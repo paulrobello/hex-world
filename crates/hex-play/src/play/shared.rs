@@ -22,11 +22,11 @@ use bevy::{
     pbr::StandardMaterialKey,
     prelude::*,
     render::render_resource::{
-        Extent3d, TextureDataOrder, TextureViewDescriptor, TextureViewDimension,
+        Extent3d, TextureUsages, TextureViewDescriptor, TextureViewDimension,
     },
 };
 use hex_render::{
-    kit_arrays::{KitArrayMaterial, KitLayerTable, MAX_MEMBERS},
+    kit_arrays::{KitArrayCopies, KitArrayCopy, KitArrayMaterial, KitLayerTable, MAX_MEMBERS},
     kit_material::{
         ATTRIBUTE_KIT_MEMBER, FLAG_ANIMAL, FLAG_BLOSSOM, FLAG_SLOT_COLORS, FLAG_TILEABLE,
         FLAG_VERTEX_ROUGHNESS, FLAG_WET_BAND, FLAG_WET_SEABED,
@@ -120,6 +120,10 @@ impl Canon {
         let Some(img) = images.get(id) else {
             return id;
         };
+        // Without main-world pixels there is nothing to compare: the image stands for itself.
+        if img.data.is_none() {
+            return id;
+        }
         let mut h = std::collections::hash_map::DefaultHasher::new();
         img.data.hash(&mut h);
         format!("{:?}|{:?}", img.texture_descriptor, img.sampler).hash(&mut h);
@@ -220,20 +224,19 @@ fn keys(
     let maps = maps(m);
     let canonical = maps.map(|h| h.map(|h| canon.get(images, h.id())));
     let plain = material_key(m, &format!("{canonical:?}"));
-    // Arrays need each map's main-world data, and members agreeing on size, format, mips and
-    // sampler per channel; the stem keeps a group to one variant family.
+    // Arrays need the members to agree on each map's size, format, mips and sampler per channel; the
+    // stem keeps a group to one variant family.
     let mut sig = String::new();
     let mut arrays = ARRAYS;
     for h in maps {
         match h.and_then(|h| images.get(h)) {
-            Some(img) if img.data.is_some() => sig.push_str(&format!(
+            Some(img) => sig.push_str(&format!(
                 "{:?}/{:?}/{}/{:?};",
                 img.texture_descriptor.size,
                 img.texture_descriptor.format,
                 img.texture_descriptor.mip_level_count,
                 img.sampler
             )),
-            Some(_) => arrays = false,
             None if h.is_some() => arrays = false,
             None => sig.push_str("none;"),
         }
@@ -254,6 +257,7 @@ pub(super) fn build_groups(
     materials: &mut Assets<KitMaterial>,
     arrays: &mut Assets<KitArrayMaterial>,
     images: &mut Assets<Image>,
+    copies: &mut KitArrayCopies,
 ) -> Vec<SharedGroup> {
     let mut canon = Canon::default();
     let mut keyed: Vec<(
@@ -304,7 +308,9 @@ pub(super) fn build_groups(
         let members: Vec<&FamilyInfo> = g.iter().map(|&i| keyed[i].0).collect();
         let canonical: Vec<[Option<AssetId<Image>>; CHANNELS]> =
             g.iter().map(|&i| keyed[i].3).collect();
-        if let Some(group) = build_group(&members, &canonical, meshes, materials, arrays, images) {
+        if let Some(group) = build_group(
+            &members, &canonical, meshes, materials, arrays, images, copies,
+        ) {
             out.push(group);
         }
     }
@@ -318,6 +324,7 @@ fn build_group(
     materials: &mut Assets<KitMaterial>,
     arrays: &mut Assets<KitArrayMaterial>,
     images: &mut Assets<Image>,
+    copies: &mut KitArrayCopies,
 ) -> Option<SharedGroup> {
     let mats: Vec<KitMaterial> = members
         .iter()
@@ -417,7 +424,7 @@ fn build_group(
             .flatten()
             .filter_map(|id| images.get(*id)?.data.as_ref().map(|d| d.len() as u64))
             .sum();
-        let [albedo, orm, normal, masks] = layers.map(|ids| array_image(&ids, images));
+        let [albedo, orm, normal, masks] = layers.map(|ids| array_image(&ids, images, copies));
         let arrays_mat = KitArrayMaterial {
             params: base.extension.params,
             base: base.base,
@@ -439,29 +446,35 @@ fn build_group(
     })
 }
 
-/// One `texture_2d_array` holding `ids` in order (each image's whole mip chain as a layer), or
-/// `None` for a channel no member has. Uploaded once: the main world drops its copy.
-fn array_image(ids: &[AssetId<Image>], images: &mut Assets<Image>) -> Option<Handle<Image>> {
-    let first = images.get(*ids.first()?)?.clone();
-    let mut data = Vec::new();
-    for id in ids {
-        data.extend_from_slice(images.get(*id)?.data.as_ref()?);
-    }
-    let mut img = first;
+/// One `texture_2d_array` for `ids` in order (each image's whole mip chain as a layer), or `None`
+/// for a channel no member has. It is created empty and filled on the GPU from the members'
+/// uploaded maps (`hex_render::kit_arrays::KitArrayCopies`), so no texel is copied in the main world.
+fn array_image(
+    ids: &[AssetId<Image>],
+    images: &mut Assets<Image>,
+    copies: &mut KitArrayCopies,
+) -> Option<Handle<Image>> {
+    let mut img = images.get(*ids.first()?)?.clone();
     let size = img.texture_descriptor.size;
     img.texture_descriptor.size = Extent3d {
         width: size.width,
         height: size.height,
         depth_or_array_layers: ids.len() as u32,
     };
-    img.data = Some(data);
-    img.data_order = TextureDataOrder::LayerMajor;
+    img.texture_descriptor.usage |= TextureUsages::COPY_DST;
+    img.data = None;
+    img.copy_on_resize = false;
     img.texture_view_descriptor = Some(TextureViewDescriptor {
         dimension: Some(TextureViewDimension::D2Array),
         ..default()
     });
     img.asset_usage = RenderAssetUsages::RENDER_WORLD;
-    Some(images.add(img))
+    let h = images.add(img);
+    copies.0.push(KitArrayCopy {
+        array: h.id(),
+        layers: ids.to_vec(),
+    });
+    Some(h)
 }
 
 /// The ids of a pack's pieces of kind `prop` and `tree` (shared grouping's candidates).

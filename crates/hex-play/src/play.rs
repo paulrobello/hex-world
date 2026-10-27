@@ -234,10 +234,11 @@ pub fn finish_kit(
     ),
     config: Res<GateConfig>,
     mut coalesced: Local<coalesce::KitCoalesced>,
-    (mut shared_groups, mut arrays, mut images): (
+    (mut shared_groups, mut arrays, mut images, mut array_copies): (
         Local<Vec<shared::SharedGroup>>,
         ResMut<Assets<hex_render::kit_arrays::KitArrayMaterial>>,
         ResMut<Assets<Image>>,
+        ResMut<hex_render::kit_arrays::KitArrayCopies>,
     ),
 ) {
     let (Some(kit), Some(packs)) = (kit.as_mut(), packs.as_deref_mut()) else {
@@ -321,6 +322,7 @@ pub fn finish_kit(
                 &mut materials,
                 &mut arrays,
                 &mut images,
+                &mut array_copies,
             ));
         }
     }
@@ -1215,6 +1217,7 @@ mod tests {
             .init_asset::<KitMaterial>()
             .init_asset::<Image>()
             .init_asset::<hex_render::kit_arrays::KitArrayMaterial>()
+            .init_resource::<hex_render::kit_arrays::KitArrayCopies>()
             .init_resource::<PlayView>()
             .init_resource::<PlayCatalog>()
             .init_resource::<GateConfig>()

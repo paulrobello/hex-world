@@ -157,6 +157,7 @@ impl Plugin for HexRenderPlugin {
             .add_plugins((
                 MaterialPlugin::<kit_material::KitMaterial>::default(),
                 MaterialPlugin::<kit_arrays::KitArrayMaterial>::default(),
+                kit_arrays::KitArraysPlugin,
                 kit_instances::KitInstancesPlugin,
                 tilt_shift::TiltShiftPlugin,
                 MaterialPlugin::<water::WaterMaterial>::default(),
