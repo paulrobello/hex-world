@@ -81,8 +81,8 @@ pub struct Flags {
     /// of the window (`crate::offscreen`), so a frame renders in full while the window is occluded
     /// (a locked or sleeping screen, another window on top) and presents nothing.
     pub offscreen: bool,
-    /// Perf ablation, `kit_ablate=cascade_clip,coalesce`: turns off the named close-camera draw
-    /// cuts (O5, O4) to time each against the same build (`hex_render::kit_instances::KitAblate`).
+    /// Perf ablation, `kit_ablate=cascade_clip,coalesce,shared`: turns off the named close-camera draw
+    /// cuts (O5, O4, shared scatter groups) to time each against the same build (`hex_render::kit_instances::KitAblate`).
     pub kit_ablate: hex_render::kit_instances::KitAblate,
 }
 

@@ -721,12 +721,12 @@ shots-grass:
 # road and a river, a house cluster; then a forest rising,
 # bulldozed, undone, and again under reduced motion) after every pack has landed, then
 # scatter-stream.json with the streamed packs held (a forest and the start meadow before and after
-# their packs land), then scatter-mixed.json (a 32-tile river, beach and ocean world with forest,
-# oak, meadow and road, all 52 scatter pieces drawn). Copies JPEG stills and the state dumps next to
-# it, and asserts the dumps (check.mjs: per-tile counts, roosts, undo, reduced motion, streaming,
-# the 20-tile overview's draw calls gated at 500 with the close cameras tracked, the mixed world's
-# pieces; its overview draws, over 500 until shared scatter materials land, and the scatter pairs
-# are tracked).
+# their packs land), then scatter-mixed.json (the river, beach and ocean world with forest, oak,
+# meadow and road, every scatter piece drawn) and scatter-mixed-farms.json (the same with two farms,
+# make_mixed_farms.py). Copies JPEG stills and the state dumps next to it, and asserts the dumps
+# (check.mjs: per-tile counts, roosts, undo, reduced motion, streaming, the 20-tile overview's draw
+# calls gated at 500 with the close cameras tracked, the mixed world's pieces, and both mixed
+# worlds' every-tile overviews gated at 500; the scatter pairs are tracked).
 SCATTER_SHOTS = scatter-01-overview scatter-02-forest-cluster scatter-03-meadow scatter-04-road-river scatter-05-forest-closeup scatter-06-rise-props scatter-07-rise-settled scatter-12-oak scatter-13-junction scatter-14-meadow-drifts scatter-15-mixed-overview scatter-16-mixed-farms-overview
 SCATTER_DOCS = docs/checkpoints/scatter
 shots-scatter:

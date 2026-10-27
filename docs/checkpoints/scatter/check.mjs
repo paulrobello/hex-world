@@ -10,10 +10,11 @@
 // every tile in frame, is gated at 500 draws (scatter-gate card criterion 2, 2026-10-27). History:
 // 548 on 2026-10-26, 452 after the per-cell cascade skip, 464 with B3's lily pads and reed beds,
 // 487 with B1's boulders and outcrop and the two tiles owner A30 Q4 added so every piece draws, 485
-// after the owner's seven-fold cut of their densities (2026-10-27, every piece still drawing). It
-// fits only because one tile lies past the cascade 3 bound; the structural fix is shared scatter
-// materials, not fewer props. Scatter (mesh, material) pairs are tracked, not gated (A24 Q5,
-// replacing A2 Q2's 60 per LOD and 180 in all).
+// after the owner's seven-fold cut of their densities (2026-10-27, every piece still drawing), and
+// 389 with shared scatter materials (owner A34 Q3, docs/perf/shared-scatter/: the variant families
+// draw as one where merging pays, 485 with `--kit_ablate shared`). The same world with two farms
+// (scatter-mixed-farms.json) is gated at 500 too (shared-scatter card criterion 2). Scatter
+// (mesh, material) pairs are tracked, not gated (A24 Q5, replacing A2 Q2's 60 per LOD and 180 in all).
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 
@@ -135,8 +136,14 @@ const farms = read("scatter-mixed-farms-world");
 const farmsTiles = farms.play.tiles.filter((t) => t.tile === "farm").length;
 check(farms.tiles === mixed.tiles + 2 && farmsTiles >= 2, `the mixed world plus two farms (${mixed.tiles + 2} tiles)`, { tiles: farms.tiles, farms: farmsTiles });
 check(Object.values(farms.packs).every((v) => v === "ready") && farms.scatter.waiting.length === 0, "mixed farms: every pack ready, no tile waits", farms.packs);
+// B2's walls and hedges draw once the kit has them (the manifest names the pieces).
 const farmPieces = Object.keys(farms.diag?.kit_draws?.by_piece ?? {}).join("+");
-check(/(^|\+)wall_/.test(farmPieces) && /(^|\+)hedge_/.test(farmPieces), "mixed farms: field walls and hedges draw (B2)", farmPieces.match(/(wall|hedge)_[a-z_]+/g));
+const kitHasB2 = /"wall_run"/.test(readFileSync(join(dir, "../../../assets/kit/manifest.json"), "utf8"));
+if (kitHasB2) {
+  check(/(^|\+)wall_/.test(farmPieces) && /(^|\+)hedge_/.test(farmPieces), "mixed farms: field walls and hedges draw (B2)", farmPieces.match(/(wall|hedge)_[a-z_]+/g));
+} else {
+  console.log("track mixed farms: the kit has no B2 walls or hedges yet");
+}
 const farmsOverview = census(farms);
 check(farmsOverview.passes.length > 0 && farmsOverview.draws <= 500, "mixed farms overview camera (every tile in frame): draw calls over every pass and cascade within 500 (PRD §10)", { draws: farmsOverview.draws, passes: farmsOverview.by_pass });
 const mixed20 = census(read("scatter-mixed-20tile-camera"));

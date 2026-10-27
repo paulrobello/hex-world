@@ -186,8 +186,8 @@ pub struct KitShareGroup {
 
 /// The vertex fetches one draw is worth: a view merges a (group, LOD) when the vertices its
 /// instances fetch for other members' geometry are at most this times the draws merging saves.
-/// Measured on the census (`docs/perf/shared-scatter/`): at 1,024 the mixed world's overview saves
-/// most of its scatter draws for about 2% more vertices, and the 2,066-tile world's for under 1%.
+/// Chosen on the census (`docs/perf/shared-scatter/`): it keeps the 2,066-tile cameras under 1% more
+/// vertices fetched while the small mixed worlds merge most of their scatter groups.
 pub const SHARE_DRAW_VERTICES: u64 = 2048;
 
 /// [`SHARE_DRAW_VERTICES`], or `HEXW_SHARE_DRAW_VERTICES` natively (a tuning knob for the census).
@@ -622,7 +622,7 @@ pub fn kit_frame_lods(
         .collect()
 }
 
-/// Perf ablation (`kit_ablate=cascade_clip,coalesce`): each named close-camera draw cut is turned
+/// Perf ablation (`kit_ablate=cascade_clip,coalesce,shared`): each named draw cut is turned
 /// off, so one build times it against itself (`docs/perf/large-world-o4o5/`). Set once at startup;
 /// the default turns nothing off.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
