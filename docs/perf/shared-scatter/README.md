@@ -22,7 +22,7 @@ So the member slots keep their own meshes, materials and draws, and each view de
 - The wasted vertices are each instance times (merged-mesh vertices minus its member's).
 - Merge when that waste is at most `SHARE_DRAW_VERTICES` (2,048) times the draws merging saves (members drawn minus one). Otherwise every member draws on its own as before.
 
-Small worlds and far views have few instances per group, so they merge. A dense view keeps each member's own draw. The threshold was chosen on the census: at 1,024 the mixed world with two farms (B2 branch, 549 draws without sharing) measured 487, too close to 500; at 2,048 it measured 454, and 4,096 measured 421 with 13.6% more kit vertices. At 2,048 the 2,066-tile cameras fetch under 1% more vertices. `HEXW_SHARE_DRAW_VERTICES` overrides it natively for tuning.
+Small worlds and far views have few instances per group, so they merge. A dense view keeps each member's own draw. The threshold was chosen on the census, before the boulders were thinned: at 1,024 the mixed world with two farms and B2 (549 draws without sharing) measured 487, too close to 500; at 2,048 it measured 454, and at 4,096 421 with 13.6% more kit vertices. At 2,048 the 2,066-tile cameras fetch under 1% more vertices. `HEXW_SHARE_DRAW_VERTICES` overrides it natively for tuning.
 
 ### Which pieces group
 
@@ -61,15 +61,52 @@ O4 is unchanged and runs first. Shared groups take O4's output as their units, s
 
 (Native: `--size 1600x1000` for the scatter worlds and the 2,066-tile save at 2560x1440 with grass off, as `make shots-scatter` and `e2e/perf-close-camera-native.mjs`; draws over every pass and cascade as `check.mjs` counts them; kit vertices summed over views from `diag.kit_queue`.)
 
-RESULTS_TABLE
+Draws over every pass and cascade, natively, with shared groups off (`--kit_ablate shared`, the same build) and on. Kit vertices are the instanced kit's vertex fetches summed over the views (`diag.kit_queue`; a camera's view counts once although its prepass draws it again).
+
+| World and camera | Draws off | Draws on | Kit vertices off | Kit vertices on |
+|---|---|---|---|---|
+| Mixed world, every-tile overview (gated at 500) | 485 | **389** | 839,907 | 903,012 (+7.5%) |
+| Mixed world from the 20-tile pose | 455 | 368 | 732,870 | 787,762 (+7.5%) |
+| Mixed world with two farms, overview (gated at 500) | 529 | **427** | 861,539 | 927,348 (+7.6%) |
+| The same with B2's walls and hedges (`sh-b2-trial`: main, B2's branch and this one) | 547 | **445** | 875,587 | 941,396 (+7.5%) |
+| 2,066-tile save, close camera | 1,398 | 1,260 | 13,262,633 | 13,382,171 (+0.9%) |
+| 2,066-tile save, overview | 933 | 838 | 8,453,172 | 8,510,464 (+0.7%) |
+| 20-tile world, overview (gated at 500) / forest cluster / meadow | 344 / 448 / 509 (`main`'s shots) | 314 / 420 / 473 | | |
+
+Those runs are on `main` at `4897f2e` (the boulders seven times sparser) with this branch; the B2 row merges B2's branch (`worktree-agent-a166db2800bc9c429`) as well, since B2 had not landed on `main`.
+
+On the web (GPU Chromium, WebGPU, `make web-scatter`, 1280x800, the device clamped to 16 sampled textures): the 20-tile overview draws 322 and the mixed world with two farms 443, with the kit's non-mesh draws equal to the native dump (WebGPU's `PreprocessingOnly` mode turns the multi-draw sets of the rest into batchable bins). The same holds with BC hidden (the ASTC family) and with BC and ASTC hidden (PNG): every family draws its trees, oaks and rocks textured, with no console or WebGPU error, and the array pipelines bind 13 sampled textures (11 with BC hidden). At 2560x1440 (`e2e/perf-close-camera.mjs` dry run on macdaddy, draws only) the mixed world goes 501 -> 405 and the mixed world with two farms 545 -> 443.
+
+Costs:
+
+- **GPU memory.** The arrays hold their members' maps again, on top of the members' own 2D maps, which the per-entity paths still draw: 304.2 MiB with the BC7 or ASTC family (37 groups of 102 families, 29 of them with arrays) and 908.4 MiB with the PNG fallback, whose maps are uncompressed RGBA8. They are resident whenever their packs are, merged or not. No budget covers GPU memory today. Building the arrays only for the compressed families would remove the PNG cost and keep the PNG fallback's draws as they were.
+- **wasm.** No texel passes through wasm memory (the arrays fill on the GPU). The wasm grows by about 76 KB gzipped (28.33 MB to 28.66 MB raw against the main checkout's `dist/` built at 13:06 local, inferred to be `4897f2e`), most likely `MaterialPlugin::<KitArrayMaterial>`'s code. The PNG fallback's counted initial download reads 29.63 MiB of 30 (`make checkall-ci`, report only).
+- **Download.** Nothing new is downloaded.
 
 ## Evidence
 
 - `make thumbs`: byte-identical to `main`, run twice. Negative control: tinting `KIT_SHARED` fragments red for one run changed 63 thumbnails and the contact sheet (forest, meadow, farm, river bends and springs, rail and road tiles with wildflowers), so the thumbnails do draw through the shared groups.
-- `make shots-scatter`: SHOTS_LINE
-- `make web-scatter` (GPU Chromium, WebGPU clamped to 16 sampled textures): WEB_LINE
+- `make shots-scatter`: every check passes, and both mixed overviews are gated at 500. Run with `ARGS="--kit_ablate shared"` it fails the mixed world with two farms at 529, as it should. Its stills differ from the run with sharing off no more than two runs differ: against `main`'s committed stills, the shared run and the unshared run differ alike (close cameras up to 190 of 255 on under 0.07% of pixels, from boids and timing; the overviews within 16 shared and 63 unshared).
+- `make web-scatter` (GPU Chromium, WebGPU clamped to 16 sampled textures): passes, with the mixed world with two farms on a fresh page (its own IndexedDB, so no autosave returns) and the array pipelines checked; `FAMILY=astc` and `FAMILY=png` pass too.
 - Unit tests: `kit_instances::shared_groups_merge_where_the_waste_is_worth_a_draw`; `play::shared` stems.
 
 ## MiniMac
 
-MINIMAC
+Not measured yet: frame time needs the load-guarded MiniMac (criterion 3). Recipe, one build timed against itself with sharing off:
+
+1. On macdaddy at the final SHA: `make build-web`.
+2. Copy `dist/`, `e2e/` (without `node_modules`), `web/ui/src/`, `scripts/perf/`, `docs/checkpoints/scatter/scatter-mixed.json`, `docs/checkpoints/scatter/scatter-mixed-farms.json` and `docs/perf/post-arc001-2026-10-16/local-world.hexworld` to `minimac:perf/shared-scatter/` (same relative paths), then `cd e2e && npm ci`.
+3. In the booked window:
+
+```bash
+ulimit -n 10240
+WORLDS=world2066,mixed,mixed_farms ROUNDS=5 WARMUP=1 caffeinate -d -u node e2e/perf-close-camera.mjs \
+  base=dist "noshared=dist?kit_ablate=shared" results/shared-web.json
+node e2e/perf-close-camera-summary.mjs results/shared-web.json noshared results/shared-web-summary.json
+```
+
+That times the 2,066-tile close and overview cameras, the mixed world's overview and 20-tile pose, and the mixed world with two farms. Native timing is not covered: `e2e/perf-close-camera-native.mjs` has no `--offscreen on` option, without which MiniMac's locked screen draws no main pass.
+
+## Known gaps
+
+- A view merges a group as soon as its rule says so. If the group's pipeline variant is still compiling that frame, the merged draw is skipped and the members, which that view does not draw on their own, vanish for those frames. Every capture waits long enough that no gate sees it; it is unverified either way.
