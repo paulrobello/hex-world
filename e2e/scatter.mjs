@@ -70,11 +70,14 @@ const census = (state) => {
 await mkdir(outDir, { recursive: true });
 const browser = await chromium.launch({ channel: "chromium", headless: true, args: gpuArgs });
 const errors = [];
+// The kit-load log line of the shared scatter groups (count, texture arrays, their GPU MiB), printed at the end.
+const sharedLog = [];
 // A page in its own browser context (its own IndexedDB, so no autosaved world comes back), with the
 // error listeners, the sampled-texture clamp and the probe.
 const openPage = async () => {
   const p = await (await browser.newContext({ viewport: { width: 1280, height: 800 } })).newPage();
   p.on("pageerror", (e) => errors.push(String(e)));
+  p.on("console", (m) => { if (/shared scatter groups/.test(m.text())) sharedLog.push(m.text().replace(/\s*\[.*/s, "")); });
   p.on("console", (m) => { if (m.type() === "error" || BAD_TEXT.test(m.text())) errors.push(m.text()); });
   await p.addInitScript(() => {
     if (!window.GPUAdapter) return;
@@ -191,5 +194,6 @@ try {
   await browser.close();
   server.close();
 }
+if (sharedLog.length) console.log(`track ${sharedLog.at(-1)}`);
 console.log(failed ? `web-scatter: ${failed} check(s) failed` : "web-scatter OK");
 process.exit(failed ? 1 : 0);

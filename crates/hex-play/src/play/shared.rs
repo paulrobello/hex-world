@@ -422,7 +422,7 @@ fn build_group(
         array_bytes = layers
             .iter()
             .flatten()
-            .filter_map(|id| images.get(*id)?.data.as_ref().map(|d| d.len() as u64))
+            .filter_map(|id| images.get(*id).map(gpu_bytes))
             .sum();
         let [albedo, orm, normal, masks] = layers.map(|ids| array_image(&ids, images, copies));
         let arrays_mat = KitArrayMaterial {
@@ -449,6 +449,20 @@ fn build_group(
 /// One `texture_2d_array` for `ids` in order (each image's whole mip chain as a layer), or `None`
 /// for a channel no member has. It is created empty and filled on the GPU from the members'
 /// uploaded maps (`hex_render::kit_arrays::KitArrayCopies`), so no texel is copied in the main world.
+/// The GPU bytes of one image's mip chain, from its descriptor (the main world may hold no pixels).
+fn gpu_bytes(img: &Image) -> u64 {
+    let d = &img.texture_descriptor;
+    let (bw, bh) = d.format.block_dimensions();
+    let block = u64::from(d.format.block_copy_size(None).unwrap_or(4));
+    (0..d.mip_level_count)
+        .map(|m| {
+            let s = d.size.mip_level_size(m, d.dimension);
+            u64::from(s.width.div_ceil(bw)) * u64::from(s.height.div_ceil(bh)) * block
+        })
+        .sum::<u64>()
+        * u64::from(d.size.depth_or_array_layers)
+}
+
 fn array_image(
     ids: &[AssetId<Image>],
     images: &mut Assets<Image>,
