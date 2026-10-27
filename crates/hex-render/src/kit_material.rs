@@ -63,6 +63,17 @@ pub const FLAG_VERTEX_ROUGHNESS: u32 = 2048;
 
 pub type KitMaterial = ExtendedMaterial<StandardMaterial, KitExt>;
 
+/// A shared group's member index on every vertex of its merged meshes (hex-play `play::shared`):
+/// the instanced vertex stage (`KIT_SHARED`) drops vertices whose member is not the instance's.
+pub const ATTRIBUTE_KIT_MEMBER: bevy::mesh::MeshVertexAttribute =
+    bevy::mesh::MeshVertexAttribute::new(
+        "Vertex_KitMember",
+        0x6b69_745f_6d62,
+        bevy::render::render_resource::VertexFormat::Uint32,
+    );
+/// The shader location of [`ATTRIBUTE_KIT_MEMBER`] in the kit's instanced pipelines.
+pub const KIT_MEMBER_LOCATION: u32 = 10;
+
 #[derive(Clone, Copy, Debug, Default, ShaderType, Reflect)]
 pub struct KitParams {
     pub tile_inv_m: f32,

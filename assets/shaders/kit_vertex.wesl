@@ -71,6 +71,8 @@ struct KitUncompressed {
 struct KitVertexIn {
 @if(KIT_INSTANCED)
     @location(6) kit_record: u32,
+@if(KIT_SHARED)
+    @location(10) kit_member: u32,
 @if(!KIT_INSTANCED)
     @builtin(instance_index) instance_index: u32,
 @if(VERTEX_POSITIONS && VERTEX_POSITIONS_COMPRESSED)
@@ -176,6 +178,17 @@ fn shade_kit_vertex(
 @if(KIT_INSTANCED)
 @vertex
 fn vertex(vertex_no_morph: KitVertexIn) -> KitVertexOutput {
+    let inst = kit_instances::kit_instance(vertex_no_morph.kit_record);
+    // A shared group's merged mesh (docs/perf/shared-scatter/): only the instance's own member
+    // draws. Every other member's vertex lands outside the clip volume, so its whole triangle is
+    // dropped before rasterisation.
+@if(KIT_SHARED) {
+    if (vertex_no_morph.kit_member != inst._pad) {
+        var dropped: KitVertexOutput;
+        dropped.position = kit_instances::DROPPED_POSITION;
+        return dropped;
+    }
+}
     // Decompress from kit_instances' per-slot metadata (mirrors forward_io::decompress_vertex).
     var vertex: KitUncompressed;
 @if(VERTEX_POSITIONS && VERTEX_POSITIONS_COMPRESSED)
@@ -200,8 +213,7 @@ fn vertex(vertex_no_morph: KitVertexIn) -> KitVertexOutput {
     vertex.tangent = vertex_no_morph.tangent;
 @if(VERTEX_COLORS)
     vertex.color = vertex_no_morph.color;
-    let inst = kit_instances::kit_instance(vertex_no_morph.kit_record);
-    var out = shade_kit_vertex(vertex, kit_instances::kit_world_from_local(inst), inst.translation, inst.tag);
+    var out = shade_kit_vertex(vertex, kit_instances::kit_world_from_local(inst), inst.translation, kit_instances::kit_flat_tag(inst));
     // A band draw (crates/hex-render/src/kit_instances.rs, `KitSlotDraw::band`): the part's level in
     // its LOD's cross-fade band, as the per-entity entry below writes it from the VisibilityRange.
 @if(VISIBILITY_RANGE_DITHER)

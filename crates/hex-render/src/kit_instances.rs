@@ -70,7 +70,8 @@ use bevy::{
 };
 use bytemuck::{Pod, Zeroable};
 
-use crate::kit_material::{KitMaterial, PREPASS_SHADER, SHADER, VERTEX_SHADER};
+use crate::kit_arrays::KitArrayMaterial;
+use crate::kit_material::{PREPASS_SHADER, SHADER, VERTEX_SHADER};
 
 /// One settled kit part on the GPU: `world = translation · rotation · scale`. Layout matches
 /// `hex_render::kit_instances`' `GpuKitInstance` (48 bytes, translation at 16, tag at 28).
@@ -122,7 +123,8 @@ pub struct KitSlot {
     pub mesh: [Option<AssetId<Mesh>>; 3],
     /// Indices per LOD for the census/report.
     pub tris: [u32; 3],
-    pub material: AssetId<KitMaterial>,
+    /// A `KitMaterial`, or a shared group's `KitArrayMaterial`.
+    pub material: UntypedAssetId,
     /// `StandardMaterialKey` bits (cull mode, normal map, depth bias, ...).
     pub key: u64,
     /// The mesh family, numbered from the sorted piece ids: the slot's draw-order key.
@@ -159,12 +161,48 @@ pub struct KitInstanceSetData {
     /// Each slot's `(chunk, range)` entries in chunk order, the transpose of the chunks' sparse
     /// ranges ([`KitInstanceSetData::index_slots`]).
     pub by_slot: Vec<Vec<(u32, Range<u32>)>>,
+    /// Shared scatter groups (hex-play `play::shared`, `docs/perf/shared-scatter/`).
+    pub groups: Vec<KitShareGroup>,
+    /// Each slot's group in [`Self::groups`] when it is a member ([`Self::index_slots`]).
+    pub group_of: Vec<Option<u32>>,
 }
 
+/// A shared group: member slots of several pieces whose geometry the group slot's merged meshes
+/// hold, every vertex tagged with its member index ([`crate::kit_material::ATTRIBUTE_KIT_MEMBER`])
+/// and every member record carrying it in `GpuKitInstance::_pad`. The group slot has no records of
+/// its own: in a view where merging costs fewer wasted vertices than the draws it saves
+/// ([`SHARE_DRAW_VERTICES`]), its draw takes the members' instance ids in one range, and the
+/// vertex stage drops the other members' triangles.
+#[derive(Clone, Debug)]
+pub struct KitShareGroup {
+    pub slot: u32,
+    /// (member slot, member index), in member order.
+    pub members: Vec<(u32, u32)>,
+    /// Each member's mesh vertices per LOD, in `members` order.
+    pub member_verts: Vec<[u32; 3]>,
+    /// The merged mesh's vertices per LOD.
+    pub verts: [u32; 3],
+}
+
+/// The vertex fetches one draw is worth: a view merges a (group, LOD) when the vertices its
+/// instances fetch for other members' geometry are at most this times the draws merging saves.
+/// Measured on the census (`docs/perf/shared-scatter/`): at 1,024 the mixed world's overview saves
+/// most of its scatter draws for about 2% more vertices, and the 2,066-tile world's for under 1%.
+pub const SHARE_DRAW_VERTICES: u64 = 1024;
+
 impl KitInstanceSetData {
-    /// Fills [`Self::by_slot`] from the chunks' ranges; the producer calls it once the chunks
-    /// and slots are final.
+    /// Fills [`Self::by_slot`] from the chunks' ranges and [`Self::group_of`] from the groups; the
+    /// producer calls it once the chunks, slots and groups are final.
     pub fn index_slots(&mut self) {
+        let mut group_of = vec![None; self.slots.len()];
+        for (gi, g) in self.groups.iter().enumerate() {
+            for &(slot, _) in &g.members {
+                if let Some(e) = group_of.get_mut(slot as usize) {
+                    *e = Some(gi as u32);
+                }
+            }
+        }
+        self.group_of = group_of;
         let mut by_slot = vec![vec![]; self.slots.len()];
         for (ci, c) in self.chunks.iter().enumerate() {
             for (slot, r) in &c.ranges {
@@ -240,6 +278,8 @@ pub struct KitQueueView {
     pub color_bytes: u64,
     /// Indices drawn (instances times the mesh's indices): three per triangle.
     pub indices: u64,
+    /// Each draw's (slot, LOD, instances, mesh vertices), for per-piece vertex work.
+    pub per_draw: Vec<(u32, u8, u32, u64)>,
 }
 
 /// The instanced kit's queue census (`diag.kit_queue`).
@@ -250,6 +290,8 @@ pub struct KitQueueStats {
     /// Group-2 bind groups created by the frame's prepare (one per (slot, LOD) when rebuilt).
     pub bind_groups_created: u32,
     pub views: Vec<KitQueueView>,
+    /// Each slot's piece (`KitSlot::piece`), indexed by the `per_draw` slot.
+    pub slot_pieces: Vec<Arc<str>>,
 }
 
 static QUEUE_STATS_REQUESTED: AtomicBool = AtomicBool::new(false);
@@ -283,6 +325,9 @@ fn view_census(view: String, ranges: &[(usize, Range<u32>)], info: &DrawMeshInfo
         v.vertex_bytes += n * verts * stride;
         v.color_bytes += if color { n * verts * 16 } else { 0 };
         v.indices += n * indices;
+        let meta = draw / 2;
+        v.per_draw
+            .push(((meta / 3) as u32, (meta % 3) as u8, n as u32, verts));
     }
     v
 }
@@ -442,42 +487,97 @@ pub fn kit_view_ranges(
         })
         .collect();
     let mut out = vec![];
-    for (slot, cells) in set.by_slot.iter().enumerate().take(set.slots.len()) {
-        if !cells.iter().any(|(ci, _)| visible[*ci as usize]) {
+    for slot in 0..set.slots.len() {
+        // A group's members are emitted with their group, below.
+        if set.group_of.get(slot).copied().flatten().is_some() {
             continue;
         }
-        let map = slot_lod_map(&set.slots[slot]);
         for lod in 0..3usize {
-            let first = ids.len() as u32;
-            let mut banded = false;
-            for band in [false, true] {
-                let start = ids.len();
-                for (ci, r) in cells {
-                    let ci = *ci as usize;
-                    if !visible[ci] {
-                        continue;
-                    }
-                    match lods[ci] {
-                        ChunkLod::All(p) => {
-                            if p.draws_in(map, lod, band, shadow) {
-                                ids.extend(r.clone());
-                            }
-                        }
-                        ChunkLod::Split => ids.extend(
-                            r.clone()
-                                .filter(|&i| parts[i as usize].draws_in(map, lod, band, shadow)),
-                        ),
-                    }
-                }
-                banded |= band && ids.len() > start;
+            if let Some((r, banded)) =
+                slot_lod_ids(set, slot, lod, &visible, lods, parts, shadow, ids)
+            {
+                out.push((draw_index(slot * 3 + lod, banded), r));
             }
-            let last = ids.len() as u32;
-            if last > first {
-                out.push((draw_index(slot * 3 + lod, banded), first..last));
+        }
+    }
+    let merge = !kit_ablate().shared;
+    for g in &set.groups {
+        for lod in 0..3usize {
+            // Members LOD-major, so their ids are one contiguous range.
+            let runs: Vec<(usize, Range<u32>, bool)> = g
+                .members
+                .iter()
+                .enumerate()
+                .filter_map(|(mi, &(slot, _))| {
+                    slot_lod_ids(set, slot as usize, lod, &visible, lods, parts, shadow, ids)
+                        .map(|(r, b)| (mi, r, b))
+                })
+                .collect();
+            let wasted: u64 = runs
+                .iter()
+                .map(|(mi, r, _)| {
+                    u64::from(r.end - r.start)
+                        * u64::from(g.verts[lod].saturating_sub(g.member_verts[*mi][lod]))
+                })
+                .sum();
+            if merge && runs.len() > 1 && wasted <= (runs.len() as u64 - 1) * SHARE_DRAW_VERTICES {
+                let banded = runs.iter().any(|(_, _, b)| *b);
+                let range = runs[0].1.start..runs[runs.len() - 1].1.end;
+                out.push((draw_index(g.slot as usize * 3 + lod, banded), range));
+            } else {
+                for (mi, r, banded) in runs {
+                    let slot = g.members[mi].0 as usize;
+                    out.push((draw_index(slot * 3 + lod, banded), r));
+                }
             }
         }
     }
     out
+}
+
+/// Appends slot `slot`'s visible LOD-`lod` instance ids to `ids` ([`kit_view_ranges`]) and returns
+/// their range and whether any of them lies in a band, or `None` when there are none.
+#[allow(clippy::too_many_arguments)]
+fn slot_lod_ids(
+    set: &KitInstanceSetData,
+    slot: usize,
+    lod: usize,
+    visible: &[bool],
+    lods: &[ChunkLod],
+    parts: &[PartLod],
+    shadow: bool,
+    ids: &mut Vec<u32>,
+) -> Option<(Range<u32>, bool)> {
+    let cells = set.by_slot.get(slot)?;
+    if !cells.iter().any(|(ci, _)| visible[*ci as usize]) {
+        return None;
+    }
+    let map = slot_lod_map(&set.slots[slot]);
+    let first = ids.len() as u32;
+    let mut banded = false;
+    for band in [false, true] {
+        let start = ids.len();
+        for (ci, r) in cells {
+            let ci = *ci as usize;
+            if !visible[ci] {
+                continue;
+            }
+            match lods[ci] {
+                ChunkLod::All(p) => {
+                    if p.draws_in(map, lod, band, shadow) {
+                        ids.extend(r.clone());
+                    }
+                }
+                ChunkLod::Split => ids.extend(
+                    r.clone()
+                        .filter(|&i| parts[i as usize].draws_in(map, lod, band, shadow)),
+                ),
+            }
+        }
+        banded |= band && ids.len() > start;
+    }
+    let last = ids.len() as u32;
+    (last > first).then_some((first..last, banded))
 }
 
 /// Every chunk's LOD from `eye` (all pinned to `force` when set, with no band), and the per-part
@@ -519,16 +619,19 @@ pub struct KitAblate {
     pub cascade_clip: bool,
     /// O4 off: no runtime slot coalescing; every slot draws its own mesh and material.
     pub coalesce: bool,
+    /// Shared scatter groups off: every member slot draws on its own (`docs/perf/shared-scatter/`).
+    pub shared: bool,
 }
 
 impl KitAblate {
-    /// A comma list of `cascade_clip` and `coalesce`, or `none`.
+    /// A comma list of `cascade_clip`, `coalesce` and `shared`, or `none`.
     pub fn parse(s: &str) -> Option<KitAblate> {
         let mut a = KitAblate::default();
         for w in s.split(',').map(str::trim).filter(|w| !w.is_empty()) {
             match w {
                 "cascade_clip" => a.cascade_clip = true,
                 "coalesce" => a.coalesce = true,
+                "shared" => a.shared = true,
                 "none" => {}
                 _ => return None,
             }
@@ -976,11 +1079,29 @@ fn depth_bias_of(key: u64) -> i32 {
     (key >> 32) as u32 as i32
 }
 
+/// A shared group's merged mesh carries its member index per vertex
+/// ([`crate::kit_material::ATTRIBUTE_KIT_MEMBER`]): its attribute at the member location in the
+/// mesh's interleaved buffer, or `None` for every other mesh.
+fn member_attribute(
+    layout: &MeshVertexBufferLayoutRef,
+) -> Result<Option<VertexAttribute>, SpecializedMeshPipelineError> {
+    use crate::kit_material::{ATTRIBUTE_KIT_MEMBER, KIT_MEMBER_LOCATION};
+    if !layout.0.contains(ATTRIBUTE_KIT_MEMBER) {
+        return Ok(None);
+    }
+    let l = layout
+        .0
+        .get_layout(&[ATTRIBUTE_KIT_MEMBER.at_shader_location(KIT_MEMBER_LOCATION)])?;
+    Ok(l.attributes.first().copied())
+}
+
 /// Pipeline key: the mesh key (view + mesh + material alpha bits) plus the material key bits.
 #[derive(Clone, Copy, PartialEq, Eq, Hash, Debug)]
 struct KitKey {
     mesh: MeshPipelineKey,
     mat: u64,
+    /// A shared group's `KitArrayMaterial` (`KIT_ARRAYS`), not a `KitMaterial`.
+    arrays: bool,
 }
 
 #[derive(Resource, Clone)]
@@ -988,6 +1109,7 @@ struct KitMainPipeline {
     mesh: MeshPipeline,
     instances: BindGroupLayoutDescriptor,
     material: BindGroupLayoutDescriptor,
+    arrays: BindGroupLayoutDescriptor,
     vertex: Handle<Shader>,
     fragment: Handle<Shader>,
 }
@@ -1025,7 +1147,20 @@ impl SpecializedMeshPipeline for KitMainPipeline {
         f.shader = self.fragment.clone();
         f.entry_point = Some("fragment".into());
         d.layout[2] = self.instances.clone();
-        d.layout.insert(3, self.material.clone());
+        d.layout.insert(
+            3,
+            if key.arrays {
+                self.arrays.clone()
+            } else {
+                self.material.clone()
+            },
+        );
+        if key.arrays {
+            d.vertex.shader_defs.push("KIT_ARRAYS".into());
+            if let Some(f) = d.fragment.as_mut() {
+                f.shader_defs.push("KIT_ARRAYS".into());
+            }
+        }
         // The instanced u32 record-id buffer: one u32 per instance, sliced per draw. Vertex
         // attributes carry no instance-index semantics, so the record lookup cannot drift
         // between Metal's absolute `[[instance_id]]` and WebGPU's 0-based `instance_index`.
@@ -1037,6 +1172,13 @@ impl SpecializedMeshPipeline for KitMainPipeline {
         attr.offset = 0;
         attr.shader_location = 6;
         record.attributes = vec![attr];
+        if let Some(member) = member_attribute(layout)? {
+            d.vertex.buffers[0].attributes.push(member);
+            d.vertex.shader_defs.push("KIT_SHARED".into());
+            if let Some(f) = d.fragment.as_mut() {
+                f.shader_defs.push("KIT_SHARED".into());
+            }
+        }
         d.vertex.buffers.push(record);
         d.primitive.cull_mode = cull_mode(key.mat);
         if let Some(ds) = d.depth_stencil.as_mut() {
@@ -1051,6 +1193,7 @@ struct KitPrepassPipeline {
     prepass: PrepassPipeline,
     instances: BindGroupLayoutDescriptor,
     material: BindGroupLayoutDescriptor,
+    arrays: BindGroupLayoutDescriptor,
     shader: Handle<Shader>,
     depth_clip_control: bool,
 }
@@ -1082,6 +1225,9 @@ impl SpecializedMeshPipeline for KitPrepassPipeline {
             "VERTEX_OUTPUT_INSTANCE_INDEX".into(),
         ];
         push_material_defs(&mut defs, key.mat, mesh_key);
+        if key.arrays {
+            defs.push("KIT_ARRAYS".into());
+        }
         let vp = mesh_key.intersection(MeshPipelineKey::VIEW_PROJECTION_RESERVED_BITS);
         if vp == MeshPipelineKey::VIEW_PROJECTION_NONSTANDARD {
             defs.push("VIEW_PROJECTION_NONSTANDARD".into());
@@ -1133,6 +1279,13 @@ impl SpecializedMeshPipeline for KitPrepassPipeline {
             defs.push("VERTEX_COLORS".into());
             attributes.push(Mesh::ATTRIBUTE_COLOR.at_shader_location(7));
         }
+        if layout.0.contains(crate::kit_material::ATTRIBUTE_KIT_MEMBER) {
+            defs.push("KIT_SHARED".into());
+            attributes.push(
+                crate::kit_material::ATTRIBUTE_KIT_MEMBER
+                    .at_shader_location(crate::kit_material::KIT_MEMBER_LOCATION),
+            );
+        }
         if motion {
             defs.push("MOTION_VECTOR_PREPASS".into());
             defs.push("MOTION_VECTOR_PREPASS_OR_DEFERRED_PREPASS".into());
@@ -1170,7 +1323,11 @@ impl SpecializedMeshPipeline for KitPrepassPipeline {
                 },
                 self.prepass.empty_layout.clone(),
                 self.instances.clone(),
-                self.material.clone(),
+                if key.arrays {
+                    self.arrays.clone()
+                } else {
+                    self.material.clone()
+                },
             ],
             vertex: VertexState {
                 shader: self.shader.clone(),
@@ -1254,13 +1411,19 @@ fn prepare_kit(
         return;
     }
     gpu.scene = Some(scene.0.clone());
-    let Some(slot) = scene.0.slots.first() else {
+    let kit_type = std::any::TypeId::of::<crate::kit_material::KitMaterial>();
+    let Some(slot) = scene
+        .0
+        .slots
+        .iter()
+        .find(|s| s.material.type_id() == kit_type)
+    else {
         return;
     };
     let Some(materials) = materials else {
         return;
     };
-    let Some(prepared) = materials.get(slot.material.untyped()) else {
+    let Some(prepared) = materials.get(slot.material) else {
         return;
     };
     let instances = BindGroupLayoutDescriptor::new(
@@ -1278,10 +1441,12 @@ fn prepare_kit(
         .material_layout
         .as_ref()
         .expect("kit layout");
+    let arrays = KitArrayMaterial::bind_group_layout_descriptor(&device);
     commands.insert_resource(KitMainPipeline {
         mesh: mesh_pipeline.expect("MeshPipeline").clone(),
         instances: instances.clone(),
         material: material_layout.clone(),
+        arrays: arrays.clone(),
         vertex: server.load(VERTEX_SHADER),
         fragment: server.load(SHADER),
     });
@@ -1289,6 +1454,7 @@ fn prepare_kit(
         prepass: prepass_pipeline.expect("PrepassPipeline").clone(),
         instances,
         material: material_layout.clone(),
+        arrays,
         shader: server.load(PREPASS_SHADER),
         depth_clip_control: device.features().contains(WgpuFeatures::DEPTH_CLIP_CONTROL),
     });
@@ -1475,6 +1641,7 @@ fn queue_kit(
         bits: MeshPipelineKey,
         key: u64,
         mask: bool,
+        arrays: bool,
     }
     let mut draws: Vec<Draw> = vec![];
     for (e, me, g) in &groups {
@@ -1487,7 +1654,7 @@ fn queue_kit(
         let Some(mesh) = render_meshes.get(mesh) else {
             continue;
         };
-        let Some(prepared) = materials.get(slot.material.untyped()) else {
+        let Some(prepared) = materials.get(slot.material) else {
             continue;
         };
         // As bevy's `queue_material_meshes` does: the alpha mode's key (MAY_DISCARD for Mask, so
@@ -1514,6 +1681,7 @@ fn queue_kit(
             ),
             bits,
             key: slot.key,
+            arrays: slot.material.type_id() == std::any::TypeId::of::<KitArrayMaterial>(),
             mask: matches!(
                 prepared.properties.render_phase_type,
                 RenderPhaseType::AlphaMask
@@ -1703,6 +1871,7 @@ fn queue_kit(
                         KitKey {
                             mesh: view_key | dr.topo | dr.bits | dr.dither,
                             mat: dr.key,
+                            arrays: dr.arrays,
                         },
                         &render_meshes.get(dr.mesh).expect("mesh").layout,
                     ) else {
@@ -1733,6 +1902,7 @@ fn queue_kit(
                         KitKey {
                             mesh: view_key | dr.topo | dr.bits | dr.dither,
                             mat: dr.key,
+                            arrays: dr.arrays,
                         },
                         &render_meshes.get(dr.mesh).expect("mesh").layout,
                     ) else {
@@ -1767,6 +1937,7 @@ fn queue_kit(
                                 | dr.bits
                                 | dr.dither,
                             mat: dr.key,
+                            arrays: dr.arrays,
                         },
                         &render_meshes.get(dr.mesh).expect("mesh").layout,
                     ) else {
@@ -1801,6 +1972,7 @@ fn queue_kit(
                                 | dr.bits
                                 | dr.dither,
                             mat: dr.key,
+                            arrays: dr.arrays,
                         },
                         &render_meshes.get(dr.mesh).expect("mesh").layout,
                     ) else {
@@ -1879,6 +2051,7 @@ fn queue_kit(
                 KitKey {
                     mesh: key | dr.topo | dr.bits,
                     mat: dr.key,
+                    arrays: dr.arrays,
                 },
                 &render_meshes.get(dr.mesh).expect("mesh").layout,
             ) else {
@@ -1904,6 +2077,7 @@ fn queue_kit(
         stats.slots = d.slots.len() as u32;
         stats.cells = d.chunks.len() as u32;
         stats.bind_groups_created = gpu.bind_groups_made;
+        stats.slot_pieces = d.slots.iter().map(|s| s.piece.clone()).collect();
         if let Ok(mut s) = QUEUE_STATS.lock() {
             *s = Some(stats);
         }
@@ -1963,11 +2137,11 @@ impl<P: PhaseItem> RenderCommand<P> for SetKitMaterialBindGroup {
             return RenderCommandResult::Skip;
         };
         let (materials, allocators) = (materials.into_inner(), allocators.into_inner());
-        let Some(prepared) = materials.get(slot.material.untyped()) else {
+        let Some(prepared) = materials.get(slot.material) else {
             return RenderCommandResult::Skip;
         };
         let Some(bind_group) = allocators
-            .get(&slot.material.untyped().type_id())
+            .get(&slot.material.type_id())
             .and_then(|allocator| allocator.get(prepared.binding.group))
             .and_then(|bind_group| bind_group.bind_group())
         else {
@@ -2078,6 +2252,7 @@ impl<P: PhaseItem> RenderCommand<P> for DrawKitInstances {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::kit_material::KitMaterial;
 
     /// Draw order within a pipeline follows the family, then the LOD, whatever slot index or
     /// mesh load order a run produced, and no two (slot, LOD, band) draws share a bin.
@@ -2481,7 +2656,7 @@ mod tests {
             slots: vec![KitSlot {
                 mesh: [None, None, None],
                 tris: [12; 3],
-                material: AssetId::<KitMaterial>::default().untyped().typed(),
+                material: AssetId::<KitMaterial>::default().untyped(),
                 key: 0,
                 family: 0,
                 piece: "test".into(),

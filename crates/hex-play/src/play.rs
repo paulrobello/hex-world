@@ -31,6 +31,7 @@ mod grass_bench;
 pub mod grass_gpu;
 pub mod packs;
 mod plugins;
+mod shared;
 pub use plugins::PlayPlugin;
 pub mod rise;
 pub mod scatter;
@@ -233,6 +234,11 @@ pub fn finish_kit(
     ),
     config: Res<GateConfig>,
     mut coalesced: Local<coalesce::KitCoalesced>,
+    (mut shared_groups, mut arrays, mut images): (
+        Local<Vec<shared::SharedGroup>>,
+        ResMut<Assets<hex_render::kit_arrays::KitArrayMaterial>>,
+        ResMut<Assets<Image>>,
+    ),
 ) {
     let (Some(kit), Some(packs)) = (kit.as_mut(), packs.as_deref_mut()) else {
         return;
@@ -247,7 +253,9 @@ pub fn finish_kit(
     packs.refresh_waiting(&view, &catalog.0);
     let (PlayKit::Loading(pieces) | PlayKit::Ready(pieces)) = &mut *kit;
     let mut built = HashSet::new();
+    let mut candidates: HashSet<String> = HashSet::new();
     for pack in arrived {
+        candidates.extend(shared::candidates(&packs.manifest, pack));
         let ids: Vec<String> = packs
             .manifest
             .pack_pieces(pack)
@@ -288,12 +296,52 @@ pub fn finish_kit(
         ids.sort();
         ids
     });
-    let families = chunks::KitFamilies::build(pieces, &coalesced.0);
+    // Shared scatter groups among the arrived packs' props and trees (docs/perf/shared-scatter/),
+    // built once per pack from the families as coalescing left them.
+    if !hex_render::kit_instances::kit_ablate().shared {
+        let plain = chunks::KitFamilies::build(pieces, &coalesced.0, &[]);
+        // A rotor piece's first body part per LOD stays per-entity under its rotor (as coalescing).
+        let fresh: HashSet<String> = candidates
+            .intersection(&built)
+            .filter(|id| pieces[*id].iter().all(|p| p.rotor.is_none()))
+            .cloned()
+            .collect();
+        let infos: Vec<shared::FamilyInfo> = plain.infos_of(&fresh).cloned().collect();
+        // One pack at a time keeps a group inside its pack, as its maps load with it.
+        let mut by_pack: std::collections::BTreeMap<&str, Vec<shared::FamilyInfo>> = default();
+        for f in infos {
+            if let Some(pack) = packs.manifest.piece_pack(&f.key.0) {
+                by_pack.entry(pack).or_default().push(f);
+            }
+        }
+        for (_, infos) in by_pack {
+            shared_groups.extend(shared::build_groups(
+                &infos,
+                &mut meshes,
+                &mut materials,
+                &mut arrays,
+                &mut images,
+            ));
+        }
+    }
+    let families = chunks::KitFamilies::build(pieces, &coalesced.0, &shared_groups);
+    let (shared_count, shared_members) = families.shared_counts();
+    info!(
+        "play: shared scatter groups: {shared_count} groups of {shared_members} families ({} with texture arrays): {:?}",
+        shared_groups
+            .iter()
+            .filter(|g| matches!(g.material, shared::SharedMaterial::Arrays(_)))
+            .count(),
+        shared_groups
+            .iter()
+            .map(|g| g.label.as_ref())
+            .collect::<Vec<_>>()
+    );
     let groups: Vec<_> = coalesced.0.values().flatten().collect();
     info!(
         "play: slot coalescing: {} instanced draw slots, {} without it ({} groups merge {} slots; {} groups use vertex roughness, {} more groups without it); left out: {:?}",
         families.count(),
-        chunks::KitFamilies::build(pieces, &HashMap::new()).count(),
+        chunks::KitFamilies::build(pieces, &HashMap::new(), &[]).count(),
         groups.len(),
         groups.iter().map(|g| g.members.len()).sum::<usize>(),
         groups.iter().filter(|g| g.roughness_values > 1).count(),

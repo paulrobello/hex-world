@@ -781,6 +781,13 @@ fn kit_queue_json(q: &hex_render::kit_instances::KitQueueStats) -> serde_json::V
                 "vertex_bytes": v.vertex_bytes,
                 "color_bytes": v.color_bytes,
                 "indices": v.indices,
+                "per_draw": v.per_draw.iter().map(|&(slot, lod, n, verts)| serde_json::json!({
+                    "piece": q.slot_pieces.get(slot as usize).map(|p| p.as_ref()),
+                    "slot": slot,
+                    "lod": lod,
+                    "instances": n,
+                    "vertices": verts,
+                })).collect::<Vec<_>>(),
             })
         })
         .collect();

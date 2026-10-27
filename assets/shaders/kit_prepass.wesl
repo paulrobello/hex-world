@@ -41,6 +41,9 @@ import bevy_render::utils;
 import hex_render::{kit_common, foliage_wind, animal_motion};
 @if(KIT_INSTANCED)
 import hex_render::kit_instances;
+// A shared group with texture arrays (docs/perf/shared-scatter/): the same samples on its member's layer.
+@if(KIT_ARRAYS)
+import hex_render::kit_arrays;
 
 // The prepass and shadow views bind Globals at 1 (bevy_pbr prepass/mod.rs view layouts); the main
 // pass's mesh_view_bindings::globals is at 11 and absent here.
@@ -74,6 +77,8 @@ struct KitPrepassOutput {
 struct KitPrepassIn {
 @if(KIT_INSTANCED)
     @location(6) kit_record: u32,
+@if(KIT_SHARED)
+    @location(10) kit_member: u32,
 @if(!KIT_INSTANCED)
     @builtin(instance_index) instance_index: u32,
 @if(VERTEX_POSITIONS_COMPRESSED)
@@ -138,6 +143,9 @@ fn kit_prepass_sample_color_and_alpha_discard(in: KitPrepassOutput) {
     let uv_transform = pbr_bindings::material.uv_transform;
     uv = (uv_transform * vec3(uv, 1.0)).xy;
     if (flags & pbr_types::STANDARD_MATERIAL_FLAGS_BASE_COLOR_TEXTURE_BIT) != 0u {
+@if(KIT_ARRAYS)
+        output_color = output_color * kit_arrays::albedo(uv, kit_arrays::member(in.instance_index), view.mip_bias);
+@else
         output_color = output_color * textureSampleBias(
             pbr_bindings::base_color_texture,
             pbr_bindings::base_color_sampler,
@@ -262,6 +270,15 @@ fn shade_kit_prepass_vertex(
 @if(KIT_INSTANCED)
 @vertex
 fn vertex(v: KitPrepassIn) -> KitPrepassOutput {
+    let inst = kit_instances::kit_instance(v.kit_record);
+    // A shared group's merged mesh: only the instance's own member draws (kit_vertex.wesl).
+@if(KIT_SHARED) {
+    if (v.kit_member != inst._pad) {
+        var dropped: KitPrepassOutput;
+        dropped.position = kit_instances::DROPPED_POSITION;
+        return dropped;
+    }
+}
     // Decompress from kit_instances' per-slot metadata (mirrors prepass_io::decompress_vertex).
     var vertex: KitPrepassUncompressed;
 @if(VERTEX_POSITIONS_COMPRESSED)
@@ -286,8 +303,7 @@ fn vertex(v: KitPrepassIn) -> KitPrepassOutput {
     vertex.tangent = v.tangent;
 @if(VERTEX_COLORS)
     vertex.color = v.color;
-    let inst = kit_instances::kit_instance(v.kit_record);
-    var out = shade_kit_prepass_vertex(vertex, kit_instances::kit_world_from_local(inst), inst.translation, inst.tag);
+    var out = shade_kit_prepass_vertex(vertex, kit_instances::kit_world_from_local(inst), inst.translation, kit_instances::kit_flat_tag(inst));
     // A band draw's cross-fade level, as kit_vertex.wesl writes it (the fragment dithers on it).
 @if(VISIBILITY_RANGE_DITHER)
     out.visibility_range_dither = kit_instances::kit_lod_dither_level(inst.translation, view.lod_view_world_position);
@@ -368,6 +384,7 @@ fn fragment(
 
 @if(NORMAL_PREPASS) {
     if (kit_common::tileable()) {
+@if(!KIT_ARRAYS) {
         let f = kit_common::tile_frame(in.world_normal, in.world_position.xyz);
         var n = kit_common::tiled_normal(f);
         @if(VERTEX_COLORS) {
@@ -376,6 +393,7 @@ fn fragment(
             }
         }
         out.normal = vec4(n * 0.5 + vec3(0.5), 1.0);
+}
     } else if (flags & pbr_types::STANDARD_MATERIAL_FLAGS_UNLIT_BIT) == 0u {
         let double_sided = (flags & pbr_types::STANDARD_MATERIAL_FLAGS_DOUBLE_SIDED_BIT) != 0u;
         // Foliage keeps its front normal on back faces, as in kit_material.wesl.
@@ -399,6 +417,9 @@ fn fragment(
         let uv = (uv_transform * vec3(in.uv_b, 1.0)).xy;
 @else
         let uv = (uv_transform * vec3(in.uv, 1.0)).xy;
+@if(KIT_ARRAYS)
+        let Nt = kit_arrays::normal(uv, kit_arrays::member(in.instance_index), view.mip_bias).rgb;
+@else
         let Nt = textureSampleBias(pbr_bindings::normal_map_texture, pbr_bindings::normal_map_sampler, uv, view.mip_bias).rgb;
         let TBN = pbr_functions::calculate_tbn_mikktspace(normal, in.world_tangent);
         normal = pbr_functions::apply_normal_mapping(flags, TBN, double_sided, is_logically_front, Nt);

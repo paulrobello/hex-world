@@ -8,6 +8,7 @@ pub mod grade;
 pub mod hooks;
 #[cfg(feature = "gate-tools")]
 pub mod instanced;
+pub mod kit_arrays;
 pub mod kit_instances;
 pub mod kit_material;
 pub mod kit_scene;
@@ -138,6 +139,7 @@ impl Plugin for HexRenderPlugin {
             .add_systems(Update, (kit_test::spawn_when_ready, scene::move_vehicles));
         bevy::shader::load_shader_library!(app, "kit_common.wesl");
         bevy::shader::load_shader_library!(app, "kit_instances.wesl");
+        bevy::shader::load_shader_library!(app, "kit_arrays.wesl");
         bevy::shader::load_shader_library!(app, "water_common.wesl");
         bevy::shader::load_shader_library!(app, "hooks.wesl");
         bevy::shader::load_shader_library!(app, "wind.wesl");
@@ -154,6 +156,7 @@ impl Plugin for HexRenderPlugin {
             .insert_resource(self.config)
             .add_plugins((
                 MaterialPlugin::<kit_material::KitMaterial>::default(),
+                MaterialPlugin::<kit_arrays::KitArrayMaterial>::default(),
                 kit_instances::KitInstancesPlugin,
                 tilt_shift::TiltShiftPlugin,
                 MaterialPlugin::<water::WaterMaterial>::default(),

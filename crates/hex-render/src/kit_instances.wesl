@@ -35,6 +35,21 @@ fn kit_instance(vid: u32) -> GpuKitInstance {
     return kit_instances[vid];
 }
 
+/// Where a shared group's draw sends a vertex of another member (`KIT_SHARED`): x = 2w is outside
+/// the clip volume in every pass (the shadow pass's unclipped depth clips x and y all the same),
+/// and all three vertices of the triangle land on it, so the triangle is dropped whole.
+const DROPPED_POSITION: vec4<f32> = vec4(2.0, 2.0, 0.5, 1.0);
+
+/// The flat `instance_index` varying of a record: its season tag, and under `KIT_SHARED` its
+/// member index in the high 16 bits (the fragment picks its texture array layers by it). The
+/// season reads only the low 16 bits; settled records are always untagged (0).
+fn kit_flat_tag(i: GpuKitInstance) -> u32 {
+@if(KIT_SHARED)
+    return (i.tag & 0xffffu) | (i._pad << 16u);
+@else
+    return i.tag;
+}
+
 /// `world = translation · rotation · scale` from a record.
 fn kit_world_from_local(i: GpuKitInstance) -> mat4x4<f32> {
     let x = i.rotation.x;

@@ -15,6 +15,15 @@ import bevy_pbr::render::{mesh_types, pbr_functions};
 @if(KIT_INSTANCED)
 import hex_render::kit_instances;
 import hex_render::{kit_common, hooks, water_common};
+// A shared group with texture arrays (docs/perf/shared-scatter/, crates/hex-render/src/kit_arrays.rs).
+@if(KIT_ARRAYS)
+import hex_render::kit_arrays;
+@if(KIT_ARRAYS)
+import bevy_pbr::render::{pbr_fragment, pbr_lighting, mesh_bindings::mesh, mesh_view_bindings::view};
+@if(KIT_ARRAYS && SCREEN_SPACE_AMBIENT_OCCLUSION)
+import bevy_pbr::render::mesh_view_bindings::screen_space_ambient_occlusion_texture;
+@if(KIT_ARRAYS && SCREEN_SPACE_AMBIENT_OCCLUSION)
+import bevy_pbr::ssao::utils::ssao_multibounce;
 @if(VISIBILITY_RANGE_DITHER)
 import bevy_pbr::render::pbr_functions::visibility_range_dither;
 
@@ -37,6 +46,162 @@ const DRY_SAND_OVER_SEABED: vec3<f32> = vec3(1.8285, 1.8762, 1.953);
 @group(constants::MATERIAL_BIND_GROUP) @binding(101) var masks_texture: texture_2d<f32>;
 @group(constants::MATERIAL_BIND_GROUP) @binding(102) var masks_sampler: sampler;
 
+// bevy_pbr 0.20's `pbr_input_from_standard_material` (render/pbr_fragment.wesl), its non-bindless,
+// non-meshlet branches, with each 2D map sample made on the member's layer of the group's array
+// (`kit_arrays`). Branches for maps no shared group carries (depth, emissive, specular, clearcoat,
+// anisotropy, transmission maps, lightmaps; `play::shared` keeps such slots out) are left out.
+// crates/hex-render/tests/bevy_prepass_tripwire.rs pins the upstream function this copies.
+@if(KIT_ARRAYS)
+fn pbr_input_from_kit_arrays(in_shared: VertexOutput, is_front: bool) -> pbr_types::PbrInput {
+    let m = kit_arrays::member(in_shared.instance_index);
+    // The low 16 bits are what every other kit draw passes (kit_instances::kit_flat_tag), so the
+    // mesh-uniform reads below index exactly what theirs do.
+    var in = in_shared;
+    in.instance_index = in_shared.instance_index & 0xffffu;
+    let flags = pbr_bindings::material.flags;
+    let base_color = pbr_bindings::material.base_color;
+    let deferred_lighting_pass_id = pbr_bindings::material.deferred_lighting_pass_id;
+    let alpha_cutoff = pbr_bindings::material.alpha_cutoff;
+
+    let double_sided = (flags & pbr_types::STANDARD_MATERIAL_FLAGS_DOUBLE_SIDED_BIT) != 0u;
+
+    var pbr_input: pbr_types::PbrInput = pbr_fragment::pbr_input_from_vertex_output(in, is_front, double_sided);
+    pbr_input.material.flags = flags;
+    pbr_input.material.base_color *= base_color;
+    pbr_input.material.deferred_lighting_pass_id = deferred_lighting_pass_id;
+    let is_logically_front = pbr_functions::winding_corrected_front_facing(pbr_input.flags, is_front);
+
+    let NdotV = max(dot(pbr_input.N, pbr_input.V), 0.0001);
+    let mip_bias = view.mip_bias;
+
+@if(VERTEX_UVS)
+    let uv_transform = pbr_bindings::material.uv_transform;
+@if(VERTEX_UVS)
+    pbr_input.material.uv_transform = uv_transform;
+@if(VERTEX_UVS && VERTEX_UVS_A)
+    var uv = (uv_transform * vec3(in.uv, 1.0)).xy;
+@if(VERTEX_UVS && VERTEX_UVS_B)
+    var uv_b = (uv_transform * vec3(in.uv_b, 1.0)).xy;
+@elif(VERTEX_UVS)
+    var uv_b = uv;
+
+@if(VERTEX_UVS)
+    if ((flags & pbr_types::STANDARD_MATERIAL_FLAGS_BASE_COLOR_TEXTURE_BIT) != 0u) {
+        @if(STANDARD_MATERIAL_BASE_COLOR_UV_B)
+        let coords = uv_b;
+        @else
+        let coords = uv;
+        pbr_input.material.base_color *= kit_arrays::albedo(coords, m, mip_bias);
+
+@if(ALPHA_TO_COVERAGE) {
+    let alpha_mode = flags & pbr_types::STANDARD_MATERIAL_FLAGS_ALPHA_MODE_RESERVED_BITS;
+    if alpha_mode == pbr_types::STANDARD_MATERIAL_FLAGS_ALPHA_MODE_ALPHA_TO_COVERAGE {
+        let alpha_cutoff = pbr_bindings::material.alpha_cutoff;
+        pbr_input.material.base_color.a = (pbr_input.material.base_color.a - alpha_cutoff) /
+                max(fwidth(pbr_input.material.base_color.a), 0.0001) + 0.5;
+    }
+}
+
+    }
+
+    pbr_input.material.flags = flags;
+    pbr_input.material.alpha_cutoff = alpha_cutoff;
+
+    if ((flags & pbr_types::STANDARD_MATERIAL_FLAGS_UNLIT_BIT) == 0u) {
+        pbr_input.material.ior = pbr_bindings::material.ior;
+        pbr_input.material.attenuation_color = pbr_bindings::material.attenuation_color;
+        pbr_input.material.attenuation_distance = pbr_bindings::material.attenuation_distance;
+        pbr_input.material.reflectance = pbr_bindings::material.reflectance;
+
+        var emissive: vec4<f32> = pbr_bindings::material.emissive;
+        pbr_input.material.emissive = emissive;
+
+        var metallic: f32 = pbr_bindings::material.metallic;
+        var perceptual_roughness: f32 = pbr_bindings::material.perceptual_roughness;
+@if(VERTEX_UVS)
+        if ((flags & pbr_types::STANDARD_MATERIAL_FLAGS_METALLIC_ROUGHNESS_TEXTURE_BIT) != 0u) {
+            @if(STANDARD_MATERIAL_METALLIC_ROUGHNESS_UV_B)
+            let coords = uv_b;
+            @else
+            let coords = uv;
+            let metallic_roughness = kit_arrays::orm(coords, m, mip_bias);
+            if ((flags & pbr_types::STANDARD_MATERIAL_FLAGS_METALLIC_ROUGHNESS_RG_BIT) != 0u) {
+                perceptual_roughness *= metallic_roughness.r;
+                metallic *= metallic_roughness.g;
+            } else {
+                perceptual_roughness *= metallic_roughness.g;
+                metallic *= metallic_roughness.b;
+            }
+        }
+        pbr_input.material.metallic = metallic;
+        pbr_input.material.perceptual_roughness = perceptual_roughness;
+
+        pbr_input.material.clearcoat = pbr_bindings::material.clearcoat;
+        pbr_input.material.clearcoat_perceptual_roughness =
+            pbr_bindings::material.clearcoat_perceptual_roughness;
+
+        var specular_transmission: f32 = pbr_bindings::material.specular_transmission;
+        pbr_input.material.specular_transmission = specular_transmission;
+
+        var thickness: f32 = pbr_bindings::material.thickness;
+        thickness *= length(
+            (transpose(mesh[in.instance_index].world_from_local) * vec4(pbr_input.N, 0.0)).xyz
+        );
+        pbr_input.material.thickness = thickness;
+
+        var diffuse_transmission = pbr_bindings::material.diffuse_transmission;
+        pbr_input.material.diffuse_transmission = diffuse_transmission;
+
+        var diffuse_occlusion: vec3<f32> = vec3(1.0);
+        var specular_occlusion: f32 = 1.0;
+@if(VERTEX_UVS)
+        if ((flags & pbr_types::STANDARD_MATERIAL_FLAGS_OCCLUSION_TEXTURE_BIT) != 0u) {
+            @if(STANDARD_MATERIAL_OCCLUSION_UV_B)
+            let coords = uv_b;
+            @else
+            let coords = uv;
+            diffuse_occlusion *= kit_arrays::orm(coords, m, mip_bias).r;
+        }
+@if(SCREEN_SPACE_AMBIENT_OCCLUSION) {
+        let ssao_tex_pos = vec2<i32>(in.position.xy - view.viewport.xy);
+        let ssao = textureLoad(screen_space_ambient_occlusion_texture, ssao_tex_pos, 0i).r;
+        let ssao_multibounce = ssao_multibounce(ssao, pbr_input.material.base_color.rgb);
+        diffuse_occlusion = min(diffuse_occlusion, ssao_multibounce);
+        let roughness = pbr_lighting::perceptualRoughnessToRoughness(pbr_input.material.perceptual_roughness);
+        specular_occlusion = saturate(pow(NdotV + ssao, exp2(-16.0 * roughness - 1.0)) - 1.0 + ssao);
+}
+        pbr_input.diffuse_occlusion = diffuse_occlusion;
+        pbr_input.specular_occlusion = specular_occlusion;
+
+@if(!LOAD_PREPASS_NORMALS) {
+
+        pbr_input.N = normalize(pbr_input.world_normal);
+        pbr_input.clearcoat_N = pbr_input.N;
+
+@if(VERTEX_UVS && VERTEX_TANGENTS)
+        let TBN = pbr_functions::calculate_tbn_mikktspace(pbr_input.world_normal, in.world_tangent);
+
+@if(VERTEX_UVS && VERTEX_TANGENTS && STANDARD_MATERIAL_NORMAL_MAP) {
+        @if(STANDARD_MATERIAL_NORMAL_MAP_UV_B)
+        let coords = uv_b;
+        @else
+        let coords = uv;
+        let Nt = kit_arrays::normal(coords, m, mip_bias).rgb;
+        pbr_input.N = pbr_functions::apply_normal_mapping(
+            flags,
+            TBN,
+            double_sided,
+            is_logically_front,
+            Nt,
+        );
+}
+
+}
+    }
+
+    return pbr_input;
+}
+
 @fragment
 fn fragment(in: VertexOutput, @builtin(front_facing) is_front: bool) -> FragmentOutput {
     // A LOD in its VisibilityRange cross-fade band keeps the pixels its dither pattern gives it, the
@@ -50,6 +215,9 @@ fn fragment(in: VertexOutput, @builtin(front_facing) is_front: bool) -> Fragment
     let flags = pbr_bindings::material.flags;
     let foliage = (flags & pbr_types::STANDARD_MATERIAL_FLAGS_ALPHA_MODE_RESERVED_BITS)
         == pbr_types::STANDARD_MATERIAL_FLAGS_ALPHA_MODE_MASK;
+@if(KIT_ARRAYS)
+    var pbr_input = pbr_input_from_kit_arrays(in, is_front || foliage);
+@else
     var pbr_input = pbr_input_from_standard_material(in, is_front || foliage);
     // A coalesced slot group (FLAG_SLOT_COLORS): pbr_input_from_standard_material already took
     // COLOR_0 RGB, the vertex's slot colour, as the base colour under the white material. On
@@ -82,6 +250,7 @@ fn fragment(in: VertexOutput, @builtin(front_facing) is_front: bool) -> Fragment
     }
     }
 
+@if(!KIT_ARRAYS) {
     if (kit_common::tileable()) {
         // pbr_input sampled the tile textures at UV0; base color, roughness, metallic and N are
         // all replaced here from the world-space samples (the prepass does the same for N).
@@ -109,6 +278,7 @@ fn fragment(in: VertexOutput, @builtin(front_facing) is_front: bool) -> Fragment
         pbr_input.material.metallic = orm.b;
         pbr_input.N = n;
     }
+}
 
     // Live wet band on coast-bed sand (FLAG_WET_BAND, docs/kit/water-contract.md §3): the look-dev
     // placeholder bed's band (water_terrain.wesl) on the water surface's swash at the same world
@@ -152,6 +322,7 @@ fn fragment(in: VertexOutput, @builtin(front_facing) is_front: bool) -> Fragment
         // swash bares its gravel next to dry sand. Above the water and in the shallows it takes the
         // sand slot's dry tint instead, fading back to its gravel by 0.3 m deep, and then darkens
         // like the sand: the shore reads as one wet sand from the run-up to the water.
+        @if(!KIT_ARRAYS) {
         if ((kit_common::kit.flags & kit_common::FLAG_WET_SEABED) != 0u) {
             // The sample (gravel set times the slot tint) rescaled by dry sand's mean over the
             // gravel set's: the bed keeps its grain at sand's colour and brightness. Below the
@@ -165,6 +336,7 @@ fn fragment(in: VertexOutput, @builtin(front_facing) is_front: bool) -> Fragment
             shore_wet *= 1.0 - to_gravel;
             sheen *= 1.0 - to_gravel;
         }
+        }
         pbr_input.material.base_color = vec4(c.rgb * mix(1.0, 0.55, shore_wet) * mix(1.0, 0.8 - kit_common::kit.trail_delta, sheen), c.a);
         pbr_input.material.perceptual_roughness = mix(pbr_input.material.perceptual_roughness, 0.18, shore_wet * step(-0.02, y));
         pbr_input.material.perceptual_roughness = mix(pbr_input.material.perceptual_roughness, 0.09, sheen);
@@ -174,7 +346,7 @@ fn fragment(in: VertexOutput, @builtin(front_facing) is_front: bool) -> Fragment
     // 1 - blossom coverage. Sampled here, in uniform control flow, and used only by a season that
     // hides blossom.
     var blossom = 0.0;
-    @if(VERTEX_UVS_A) {
+    @if(VERTEX_UVS_A && !KIT_ARRAYS) {
     if ((kit_common::kit.flags & kit_common::FLAG_BLOSSOM) != 0u) {
         blossom = 1.0 - textureSample(pbr_bindings::metallic_roughness_texture, pbr_bindings::metallic_roughness_sampler, in.uv).a;
     }
@@ -187,7 +359,8 @@ fn fragment(in: VertexOutput, @builtin(front_facing) is_front: bool) -> Fragment
     @if(VERTEX_OUTPUT_INSTANCE_INDEX) {
     if ((kit_common::kit.flags & kit_common::FLAG_FOLIAGE) != 0u) {
         @if(KIT_INSTANCED) {
-        let season = in.instance_index;
+        // The low 16 bits: a shared group draw carries its member above them (kit_instances::kit_flat_tag).
+        let season = in.instance_index & 0xffffu;
         }
         @else {
         let season = mesh_functions::get_tag(in.instance_index);
@@ -207,6 +380,9 @@ fn fragment(in: VertexOutput, @builtin(front_facing) is_front: bool) -> Fragment
     // hook is on. Rain wets only what the wet band left dry, so wet sand never darkens twice.
     @if(VERTEX_UVS_A) {
     if ((kit_common::kit.flags & kit_common::FLAG_MASKS) != 0u) {
+        @if(KIT_ARRAYS)
+        let m = kit_arrays::masks(in.uv, kit_arrays::member(in.instance_index));
+        @else
         let m = textureSample(masks_texture, masks_sampler, in.uv);
         pbr_input.diffuse_occlusion *= m.a;
         let cover = m.r * kit_common::kit.snow * smoothstep(0.55, 0.85, pbr_input.N.y);

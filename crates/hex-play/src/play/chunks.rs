@@ -14,16 +14,18 @@ use hex_core::{Axial, HEX_RADIUS};
 use hex_render::{
     chunks::chunk_center,
     kit_instances::{
-        GpuKitInstance, KitChunk, KitGpuMeta, KitInstanceSet, KitInstanceSetData, KitSlot,
-        KitSlotDraw,
+        GpuKitInstance, KitChunk, KitGpuMeta, KitInstanceSet, KitInstanceSetData, KitShareGroup,
+        KitSlot, KitSlotDraw,
     },
     kit_scene::KitRotor,
     scene::{Lod, LodCover, lod_cover_range, lod_range},
 };
 
 use super::{
-    KitMaterial, KitPart, PlaySpawned, PlayView, RisePart, SceneEntity, coalesce::CoalescedGroup,
+    KitMaterial, KitPart, PlaySpawned, PlayView, RisePart, SceneEntity,
+    coalesce::CoalescedGroup,
     rise::PlayRises,
+    shared::{FamilyInfo, FamilyKey, SharedGroup, SharedMaterial},
 };
 
 #[derive(Clone)]
@@ -66,6 +68,12 @@ pub(super) struct KitFamilies {
     piece_of: HashMap<u32, Arc<str>>,
     /// A coalesced family's merged material (the members' own materials are not drawn).
     material_of: HashMap<u32, Handle<KitMaterial>>,
+    /// Every family's identity, piece, drawn material and meshes, in family order.
+    infos: Vec<FamilyInfo>,
+    /// Shared groups ([`super::shared`]) resolved to families: (member families, group).
+    groups: Vec<(Vec<u32>, SharedGroup)>,
+    /// A member family's (group, member index).
+    member_of: HashMap<u32, (usize, u32)>,
 }
 
 impl KitFamilies {
@@ -73,9 +81,11 @@ impl KitFamilies {
     pub(super) fn build(
         pieces: &HashMap<String, Vec<KitPart>>,
         coalesced: &HashMap<String, Vec<CoalescedGroup>>,
+        shared: &[SharedGroup],
     ) -> Self {
         let mut out = Self::default();
-        let mut intern: HashMap<(String, AssetId<KitMaterial>, u32), u32> = HashMap::new();
+        let mut intern: HashMap<FamilyKey, u32> = HashMap::new();
+        let mut handles: HashMap<u32, Handle<KitMaterial>> = HashMap::new();
         let mut next: u32 = 0;
         let mut ids: Vec<_> = pieces.keys().cloned().collect();
         ids.sort();
@@ -99,6 +109,7 @@ impl KitFamilies {
                             out.meshes_of.insert(fid, g.meshes.clone());
                             out.piece_of.insert(fid, Arc::from(id.as_str()));
                             out.material_of.insert(fid, g.material.clone());
+                            handles.insert(fid, g.material.clone());
                             fid
                         });
                     out.family_of.insert(part.mesh.id(), (fid, part.lod as u8));
@@ -114,6 +125,7 @@ impl KitFamilies {
                         next += 1;
                         out.meshes_of.insert(fid, [None, None, None]);
                         out.piece_of.insert(fid, Arc::from(id.as_str()));
+                        handles.insert(fid, part.material.clone());
                         fid
                     });
                 out.family_of.insert(part.mesh.id(), (fid, part.lod as u8));
@@ -121,7 +133,55 @@ impl KitFamilies {
                     Some(part.mesh.clone());
             }
         }
+        let mut keys: Vec<(FamilyKey, u32)> = intern.into_iter().collect();
+        keys.sort_by_key(|(_, fid)| *fid);
+        for (key, fid) in &keys {
+            out.infos.push(FamilyInfo {
+                key: key.clone(),
+                material: handles[fid].clone(),
+                meshes: out.meshes_of[fid].clone(),
+            });
+        }
+        let fid_of: HashMap<&FamilyKey, u32> = keys.iter().map(|(k, f)| (k, *f)).collect();
+        for g in shared {
+            // A group whose members did not all build (a lost piece) is dropped whole: its merged
+            // meshes hold their geometry under fixed member indices.
+            let Some(fids) = g
+                .members
+                .iter()
+                .map(|k| fid_of.get(k).copied())
+                .collect::<Option<Vec<u32>>>()
+            else {
+                continue;
+            };
+            let gi = out.groups.len();
+            for (mi, fid) in fids.iter().enumerate() {
+                out.member_of.insert(*fid, (gi, mi as u32));
+            }
+            out.groups.push((fids, g.clone()));
+        }
         out
+    }
+
+    /// The families of the pieces `ids`, in family order (shared grouping's candidates).
+    pub(super) fn infos_of<'a>(
+        &'a self,
+        ids: &'a HashSet<String>,
+    ) -> impl Iterator<Item = &'a FamilyInfo> + 'a {
+        self.infos.iter().filter(|f| ids.contains(&f.key.0))
+    }
+
+    /// How many shared groups, and member families, the kit has.
+    pub(super) fn shared_counts(&self) -> (usize, usize) {
+        (
+            self.groups.len(),
+            self.groups.iter().map(|(m, _)| m.len()).sum(),
+        )
+    }
+
+    /// The (group, member index) of a family in a shared group.
+    fn member_of(&self, family: u32) -> Option<(usize, u32)> {
+        self.member_of.get(&family).copied()
     }
 
     fn family_of(&self, mesh: AssetId<Mesh>) -> Option<(u32, u8)> {
@@ -424,7 +484,8 @@ fn rebuild(
                     translation: part.world.translation.to_array(),
                     tag: 0,
                     scale: part.world.scale.to_array(),
-                    _pad: 0,
+                    // A shared group member's index: the group's draw keeps only its geometry.
+                    _pad: families.member_of(fid).map_or(0, |(_, mi)| mi),
                 });
                 if ranges[si].is_empty() {
                     ranges[si] = start..start + 1;
@@ -486,7 +547,7 @@ fn rebuild(
         out_slots.push(KitSlot {
             mesh: mesh_ids,
             tris,
-            material: material.id(),
+            material: material.id().untyped(),
             // The per-entity path's `StandardMaterialKey`: normal map, cull mode, depth bias.
             key: materials
                 .get(material)
@@ -494,6 +555,69 @@ fn rebuild(
             family: *fid,
             piece: families.piece_of(*fid),
         });
+    }
+    // Shared groups with two or more members in this world: one extra slot each, with no records
+    // of its own (kit_instances draws the members' ids through it where merging pays).
+    let verts = |h: Option<&Handle<Mesh>>| {
+        h.and_then(|h| meshes.get(h))
+            .map_or(0, |m| m.count_vertices() as u32)
+    };
+    let mut groups: Vec<KitShareGroup> = vec![];
+    let mut group_draws: Vec<(usize, SharedMaterial, [bool; 3])> = vec![];
+    for (members, g) in &families.groups {
+        let present: Vec<(u32, u32)> = members
+            .iter()
+            .enumerate()
+            .filter_map(|(mi, fid)| {
+                slots
+                    .iter()
+                    .position(|(f, _, _)| f == fid)
+                    .map(|si| (si as u32, mi as u32))
+            })
+            .collect();
+        if present.len() < 2 {
+            continue;
+        }
+        let si = out_slots.len();
+        let first = &out_slots[present[0].0 as usize];
+        let (family, material_id, key) = (first.family, g.material.id(), g.key);
+        let member_verts = present
+            .iter()
+            .map(|&(slot, _)| {
+                let m3 = families.meshes_of(slots[slot as usize].0);
+                [
+                    verts(m3[0].as_ref()),
+                    verts(m3[1].as_ref()),
+                    verts(m3[2].as_ref()),
+                ]
+            })
+            .collect();
+        let tri = |h: Option<&Handle<Mesh>>| {
+            h.and_then(|h| meshes.get(h))
+                .map_or(0, |m| m.indices().map_or(0, Indices::len) as u32)
+        };
+        out_slots.push(KitSlot {
+            mesh: std::array::from_fn(|i| g.meshes[i].as_ref().map(|h| h.id())),
+            tris: std::array::from_fn(|i| tri(g.meshes[i].as_ref())),
+            material: material_id,
+            key,
+            family,
+            piece: g.label.clone(),
+        });
+        for h in &g.meshes {
+            meta.push(gpu_meta(h.as_ref().and_then(|h| meshes.get(h))));
+        }
+        groups.push(KitShareGroup {
+            slot: si as u32,
+            members: present,
+            member_verts,
+            verts: std::array::from_fn(|i| verts(g.meshes[i].as_ref())),
+        });
+        group_draws.push((
+            si,
+            g.material.clone(),
+            std::array::from_fn(|i| g.meshes[i].is_some()),
+        ));
     }
     let mut out_chunks: Vec<KitChunk> = vec![];
     for (origin, aabb, origins, ranges) in per_chunk {
@@ -530,6 +654,23 @@ fn rebuild(
             }
         }
     }
+    for (si, material, lods) in group_draws {
+        for lod in (0..3u8).filter(|&l| lods[l as usize]) {
+            for band in [false, true] {
+                let draw = KitSlotDraw {
+                    slot: si as u32,
+                    lod,
+                    band,
+                };
+                let mut e = commands.spawn((draw, Visibility::Inherited, SceneEntity));
+                match &material {
+                    SharedMaterial::Kit(h) => e.insert(MeshMaterial3d(h.clone())),
+                    SharedMaterial::Arrays(h) => e.insert(MeshMaterial3d(h.clone())),
+                };
+                chunks.slot_entities.push(e.id());
+            }
+        }
+    }
     let mut set = KitInstanceSetData {
         pieces,
         slots: out_slots,
@@ -537,6 +678,8 @@ fn rebuild(
         meta,
         version: 0,
         by_slot: vec![],
+        groups,
+        group_of: vec![],
     };
     set.index_slots();
     commands.insert_resource(KitInstanceSet(Arc::new(set)));
@@ -810,6 +953,7 @@ mod tests {
         let f = KitFamilies::build(
             &HashMap::from([("bakery".to_owned(), parts.clone())]),
             &HashMap::new(),
+            &[],
         );
         let lods_of = |m: &Handle<KitMaterial>| -> Vec<[bool; 3]> {
             let mut fams: Vec<u32> = parts
