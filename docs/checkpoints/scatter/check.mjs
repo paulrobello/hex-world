@@ -127,6 +127,17 @@ const mixedOverview = census(mixed);
 check(mixedOverview.passes.length > 0, "mixed overview camera: the pass census is sampled", mixedOverview.passes.length);
 const budget = (draws) => (draws <= 500 ? "within the 500 budget" : `OVER the 500 budget by ${draws - 500}`);
 check(mixedOverview.draws <= 500, "mixed overview camera (every tile in frame): draw calls over every pass and cascade within 500 (PRD §10)", { draws: mixedOverview.draws, passes: mixedOverview.by_pass });
+// scatter-mixed-farms.json (make_mixed_farms.py): the mixed world with two farms, so the water,
+// coast and farm scatter, B1's boulders, B2's walls and hedges and B3's water props share one
+// overview. Gated at 500 draws (owner A34 Q3, shared-scatter card criterion 2).
+const farms = read("scatter-mixed-farms-world");
+const farmsTiles = farms.play.tiles.filter((t) => t.tile === "farm").length;
+check(farms.tiles === mixed.tiles + 2 && farmsTiles >= 2, `the mixed world plus two farms (${mixed.tiles + 2} tiles)`, { tiles: farms.tiles, farms: farmsTiles });
+check(Object.values(farms.packs).every((v) => v === "ready") && farms.scatter.waiting.length === 0, "mixed farms: every pack ready, no tile waits", farms.packs);
+const farmPieces = Object.keys(farms.diag?.kit_draws?.by_piece ?? {}).join("+");
+check(/(^|\+)wall_/.test(farmPieces) && /(^|\+)hedge_/.test(farmPieces), "mixed farms: field walls and hedges draw (B2)", farmPieces.match(/(wall|hedge)_[a-z_]+/g));
+const farmsOverview = census(farms);
+check(farmsOverview.passes.length > 0 && farmsOverview.draws <= 500, "mixed farms overview camera (every tile in frame): draw calls over every pass and cascade within 500 (PRD §10)", { draws: farmsOverview.draws, passes: farmsOverview.by_pass });
 const mixed20 = census(read("scatter-mixed-20tile-camera"));
 console.log(`track mixed world from the 20-tile overview pose: ${mixed20.draws} draws, ${budget(mixed20.draws)} ${JSON.stringify(mixed20.by_pass)}`);
 trackPairs("mixed world", mixed);

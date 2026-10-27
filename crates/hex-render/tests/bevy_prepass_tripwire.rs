@@ -2,7 +2,9 @@
 //!
 //! The kit prepass fragment copies the non-bindless, non-meshlet path of bevy_pbr's
 //! render/pbr_prepass.wesl and render/pbr_prepass_functions.wesl, and the kit vertex stages copy
-//! render/mesh.wesl and prepass/prepass.wesl (with their io structs) to add the foliage wind. This
+//! render/mesh.wesl and prepass/prepass.wesl (with their io structs) to add the foliage wind. The
+//! shared scatter groups' fragment (kit_material.wesl, `KIT_ARRAYS`) copies render/pbr_fragment.wesl's
+//! `pbr_input_from_standard_material` with its 2D samples on texture array layers. This
 //! test hashes those upstream files from the resolved bevy_pbr crate, so a Bevy upgrade that edits
 //! them fails here.
 //!
@@ -12,7 +14,7 @@ use sha2::{Digest, Sha256};
 use std::path::PathBuf;
 use std::process::Command;
 
-const PINNED: [(&str, &str); 6] = [
+const PINNED: [(&str, &str); 7] = [
     (
         "render/pbr_prepass.wesl",
         "8569ab217cd9f251d4325f7037d1d5e14072653cbefc02217f693a623370cca6",
@@ -38,6 +40,12 @@ const PINNED: [(&str, &str); 6] = [
     (
         "prepass/io.wesl",
         "7167a4f334344eaee52ef4c380c8c7c90ab54df4e3706df74e05a4e8bed61dba",
+    ),
+    // kit_material.wesl's `pbr_input_from_kit_arrays` copies `pbr_input_from_standard_material` for the
+    // shared scatter groups' texture arrays (docs/perf/shared-scatter/).
+    (
+        "render/pbr_fragment.wesl",
+        "81bd4a47674d61161c55b8702f383b92924d04a59627215022cedd2b52169583",
     ),
 ];
 const PINNED_VERSION: &str = "0.20.0";

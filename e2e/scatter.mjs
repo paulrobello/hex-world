@@ -4,7 +4,9 @@
 // pipeline binds exactly 16 (with the view transmission texture), the per-tile scatter equals the
 // native dump at the same seed (docs/checkpoints/scatter/scatter-10-world.json), and the overview
 // camera's pass census stays within PRD §10's 500 draws; the forest-cluster camera's census is printed
-// as a tracked value, not gated (owner A2 Q1, 2026-10-21). Writes e2e/test-results/web-scatter-*.png,
+// as a tracked value, not gated (owner A2 Q1, 2026-10-21). Then the mixed world with two farms
+// (scatter-mixed-farms.json) on a fresh page: its every-tile overview within 500 draws, and the
+// shared scatter groups' texture-array pipelines compiling under the clamp. Writes e2e/test-results/web-scatter-*.png,
 // web-scatter-state.json (overview) and web-scatter-cluster-state.json.
 // Usage: node e2e/scatter.mjs <dist> <docs/checkpoints/scatter>
 import { chromium } from "playwright";
@@ -117,9 +119,14 @@ try {
     { drawn: state.scatter.drawn, native: native.scatter.drawn, by: state.scatter.drawn_by_piece });
   check(limit === CLAMP && state.gpu?.maxSampledTexturesPerShaderStage === CLAMP, `device clamped to ${CLAMP}`, { limit, gpu: state.gpu });
   check(sampled?.max <= CLAMP, `no pipeline layout over ${CLAMP} sampled textures`, sampled?.max);
+  // A shared scatter group's KitArrayMaterial (docs/perf/shared-scatter/) binds its texture arrays at
+  // 110-117 in the material group, four sampled textures against KitMaterial's six.
+  const arrays = (k) => (k.groups?.[3] ?? []).includes(110);
   const fwd = (sampled?.kit ?? []).filter((k) => k.pass === "forward" && k.ibl);
-  check(fwd.length > 0 && fwd.every((k) => k.sampled === CLAMP && k.transmission),
-    "kit forward pipelines bind exactly 16 with the transmission texture", fwd.map((k) => k.sampled));
+  check(fwd.some((k) => !arrays(k)) && fwd.filter((k) => !arrays(k)).every((k) => k.sampled === CLAMP && k.transmission),
+    "kit forward pipelines bind exactly 16 with the transmission texture", fwd.filter((k) => !arrays(k)).map((k) => k.sampled));
+  check(fwd.some(arrays) && fwd.filter(arrays).every((k) => k.sampled <= CLAMP && k.transmission),
+    "shared scatter groups' texture-array forward pipelines compile within 16", fwd.filter(arrays).map((k) => k.sampled));
   const overview = census(state);
   check(overview.draws <= 500, "overview camera: draws over every pass and cascade within 500 (PRD §10)", overview);
   await run(cluster);
@@ -127,6 +134,30 @@ try {
   await writeFile(join(outDir, "web-scatter-cluster-state.json"), JSON.stringify(near));
   const tracked = census(near);
   console.log(`track forest-cluster camera: ${tracked.draws} draws over every pass and cascade (tracked, not gated) ${JSON.stringify(tracked.passes)}`);
+  // The mixed world with two farms (scatter-mixed-farms.json, make shots-scatter's gated world for
+  // criterion 2 of the shared-scatter card), on a fresh page: its every-tile overview within 500.
+  const farmsScript = JSON.parse(await readFile(join(docs, "scatter-mixed-farms.json"), "utf8"));
+  const farmsNative = JSON.parse(await readFile(join(docs, "scatter-mixed-farms-world.json"), "utf8"));
+  await page.goto(base + `?scenario=play&post=full&fps=off&seed=${farmsNative.seed}`);
+  await page.waitForFunction(() => window.hexWorld?.ready() === true, null, { timeout: 120_000 });
+  const until = farmsScript.findIndex((c) => c.cmd === "dump_state");
+  await run(farmsScript.slice(0, until).filter((c) => c.cmd !== "wait"));
+  const farmsDeadline = Date.now() + 180_000;
+  let farms;
+  while (Date.now() < farmsDeadline) {
+    farms = await page.evaluate(() => window.hexWorld.state());
+    if (Object.values(farms.packs ?? {}).every((v) => v === "ready") && farms.scatter?.waiting.length === 0 &&
+      farms.scatter?.drawn >= farmsNative.scatter.drawn && farms.diag?.passes?.length) break;
+    await page.waitForTimeout(500);
+  }
+  await page.evaluate((j) => window.hexWorld.cmd(j), JSON.stringify({ cmd: "wait", frames: 700 }));
+  await page.waitForTimeout(15_000);
+  farms = await page.evaluate(() => window.hexWorld.state());
+  await writeFile(join(outDir, "web-scatter-mixed-farms-state.json"), JSON.stringify(farms));
+  check(farms.tiles === farmsNative.tiles, `mixed farms: ${farmsNative.tiles} tiles, as natively`, farms.tiles);
+  const farmsCensus = census(farms);
+  check(farmsCensus.draws <= 500, `mixed farms overview: draws within 500 (native ${census(farmsNative).draws})`, farmsCensus);
+  await run([{ cmd: "screenshot", name: "web-scatter-mixed-farms" }]);
   check(errors.length === 0, "no console or uncaptured errors", errors.slice(0, 5));
 } catch (e) {
   console.error("FAIL:", String(e));

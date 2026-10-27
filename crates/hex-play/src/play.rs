@@ -327,11 +327,12 @@ pub fn finish_kit(
     let families = chunks::KitFamilies::build(pieces, &coalesced.0, &shared_groups);
     let (shared_count, shared_members) = families.shared_counts();
     info!(
-        "play: shared scatter groups: {shared_count} groups of {shared_members} families ({} with texture arrays): {:?}",
+        "play: shared scatter groups: {shared_count} groups of {shared_members} families ({} with texture arrays, {:.1} MiB of array texels): {:?}",
         shared_groups
             .iter()
             .filter(|g| matches!(g.material, shared::SharedMaterial::Arrays(_)))
             .count(),
+        shared_groups.iter().map(|g| g.array_bytes).sum::<u64>() as f64 / (1024.0 * 1024.0),
         shared_groups
             .iter()
             .map(|g| g.label.as_ref())

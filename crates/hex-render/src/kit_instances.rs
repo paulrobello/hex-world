@@ -2691,9 +2691,61 @@ mod tests {
             meta: vec![],
             version: 1,
             by_slot: vec![],
+            groups: vec![],
+            group_of: vec![],
         };
         set.index_slots();
         set
+    }
+
+    /// Two member slots of a shared group (records 0..2 and 2..4, all at LOD0) and the group's
+    /// slot, whose merged mesh has `group_verts` vertices against 10 for each member.
+    fn shared_pair(group_verts: u32) -> KitInstanceSetData {
+        let mut set = row(&[1.0, 2.0, 3.0, 4.0]);
+        let slot = set.slots[0].clone();
+        set.slots = vec![slot.clone(), slot.clone(), slot];
+        set.chunks[0].ranges = vec![(0, 0..2), (1, 2..4)];
+        set.groups = vec![KitShareGroup {
+            slot: 2,
+            members: vec![(0, 0), (1, 1)],
+            member_verts: vec![[10; 3], [10; 3]],
+            verts: [group_verts; 3],
+        }];
+        set.index_slots();
+        set
+    }
+
+    /// A group draws its members' instances in one draw while the vertices they fetch for each
+    /// other's geometry stay within the draw it saves, and member by member past that; either way
+    /// every instance draws once.
+    #[test]
+    fn shared_groups_merge_where_the_waste_is_worth_a_draw() {
+        let eye = Vec3::new(0.0, 5.0, 0.0);
+        // 4 instances x 10 wasted vertices: merged into the group slot's LOD0 draw.
+        let merged = drawn(&shared_pair(20), eye, None, false);
+        assert_eq!(merged, vec![(draw_index(2 * 3, false), vec![0, 1, 2, 3])]);
+        // 4 x (SHARE_DRAW_VERTICES) wasted: each member draws its own.
+        let apart = drawn(
+            &shared_pair(10 + SHARE_DRAW_VERTICES as u32),
+            eye,
+            None,
+            false,
+        );
+        assert_eq!(
+            apart,
+            vec![
+                (draw_index(0, false), vec![0, 1]),
+                (draw_index(3, false), vec![2, 3])
+            ]
+        );
+        // One member in view: its own draw, whatever the waste.
+        let mut one = shared_pair(20);
+        one.chunks[0].ranges = vec![(0, 0..2)];
+        one.index_slots();
+        assert_eq!(
+            drawn(&one, eye, None, false),
+            vec![(draw_index(0, false), vec![0, 1])]
+        );
     }
 
     /// The (draw, records) lists a view of `set` from `eye` draws.

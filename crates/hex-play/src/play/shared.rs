@@ -72,6 +72,8 @@ pub struct SharedGroup {
     pub key: u64,
     /// The member pieces, joined by `+` (the draw census's piece name).
     pub label: Arc<str>,
+    /// Bytes of texture data its arrays upload (GPU memory on top of the members' own maps).
+    pub array_bytes: u64,
 }
 
 /// Slots whose shader reads their own material colour or animates per slot (as coalescing).
@@ -390,6 +392,7 @@ fn build_group(
     label.dedup();
     let label: Arc<str> = Arc::from(label.join("+"));
     let same_maps = canonical.iter().all(|c| *c == canonical[0]);
+    let mut array_bytes = 0u64;
     let material = if same_maps {
         SharedMaterial::Kit(materials.add(base))
     } else {
@@ -409,6 +412,11 @@ fn build_group(
                 }
             }
         }
+        array_bytes = layers
+            .iter()
+            .flatten()
+            .filter_map(|id| images.get(*id)?.data.as_ref().map(|d| d.len() as u64))
+            .sum();
         let [albedo, orm, normal, masks] = layers.map(|ids| array_image(&ids, images));
         let arrays_mat = KitArrayMaterial {
             params: base.extension.params,
@@ -427,6 +435,7 @@ fn build_group(
         material,
         key,
         label,
+        array_bytes,
     })
 }
 
