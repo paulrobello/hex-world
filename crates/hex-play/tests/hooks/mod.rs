@@ -784,6 +784,10 @@ const SHADER_EXEMPT: &[(&str, &str)] = &[
         "instance-record library of the kit instanced path: transforms and ids, no surface",
     ),
     (
+        "crates/hex-render/src/kit_arrays.wesl",
+        "texture-array bindings of the shared scatter groups: kit_material.wesl applies the hooks to what it samples",
+    ),
+    (
         "assets/shaders/kit_prepass.wesl",
         "depth/normal prepass of the kit material: the hooks change colour, not depth or normals",
     ),

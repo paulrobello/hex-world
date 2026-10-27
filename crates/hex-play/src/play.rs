@@ -1213,6 +1213,8 @@ mod tests {
             .init_asset::<Mesh>()
             .init_asset::<StandardMaterial>()
             .init_asset::<KitMaterial>()
+            .init_asset::<Image>()
+            .init_asset::<hex_render::kit_arrays::KitArrayMaterial>()
             .init_resource::<PlayView>()
             .init_resource::<PlayCatalog>()
             .init_resource::<GateConfig>()

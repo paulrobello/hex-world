@@ -465,10 +465,7 @@ fn array_image(ids: &[AssetId<Image>], images: &mut Assets<Image>) -> Option<Han
 }
 
 /// The ids of a pack's pieces of kind `prop` and `tree` (shared grouping's candidates).
-pub(super) fn candidates<'a>(
-    manifest: &'a hex_assets::KitManifest,
-    pack: &str,
-) -> BTreeSet<String> {
+pub(super) fn candidates(manifest: &hex_assets::KitManifest, pack: &str) -> BTreeSet<String> {
     manifest
         .pack_pieces(pack)
         .filter(|p| {
