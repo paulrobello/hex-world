@@ -67,22 +67,28 @@ const census = (state) => {
 
 await mkdir(outDir, { recursive: true });
 const browser = await chromium.launch({ channel: "chromium", headless: true, args: gpuArgs });
-const page = await browser.newPage({ viewport: { width: 1280, height: 800 } });
 const errors = [];
-page.on("pageerror", (e) => errors.push(String(e)));
-page.on("console", (m) => { if (m.type() === "error" || BAD_TEXT.test(m.text())) errors.push(m.text()); });
-await page.addInitScript(() => {
-  if (!window.GPUAdapter) return;
-  const rd = GPUAdapter.prototype.requestDevice;
-  GPUAdapter.prototype.requestDevice = function (...a) {
-    return rd.apply(this, a).then((dev) => {
-      dev.addEventListener("uncapturederror", (e) => console.error("uncapturederror: " + e.error?.message));
-      return dev;
-    });
-  };
-});
-await page.addInitScript(clampSampledTextures, CLAMP);
-await page.addInitScript(countSampledTextures);
+// A page in its own browser context (its own IndexedDB, so no autosaved world comes back), with the
+// error listeners, the sampled-texture clamp and the probe.
+const openPage = async () => {
+  const p = await (await browser.newContext({ viewport: { width: 1280, height: 800 } })).newPage();
+  p.on("pageerror", (e) => errors.push(String(e)));
+  p.on("console", (m) => { if (m.type() === "error" || BAD_TEXT.test(m.text())) errors.push(m.text()); });
+  await p.addInitScript(() => {
+    if (!window.GPUAdapter) return;
+    const rd = GPUAdapter.prototype.requestDevice;
+    GPUAdapter.prototype.requestDevice = function (...a) {
+      return rd.apply(this, a).then((dev) => {
+        dev.addEventListener("uncapturederror", (e) => console.error("uncapturederror: " + e.error?.message));
+        return dev;
+      });
+    };
+  });
+  await p.addInitScript(clampSampledTextures, CLAMP);
+  await p.addInitScript(countSampledTextures);
+  return p;
+};
+let page = await openPage();
 try {
   await page.goto(base + `?scenario=play&post=full&fps=off&seed=${native.seed}`);
   await page.waitForFunction(() => window.hexWorld?.ready() === true, null, { timeout: 120_000 });
@@ -125,8 +131,6 @@ try {
   const fwd = (sampled?.kit ?? []).filter((k) => k.pass === "forward" && k.ibl);
   check(fwd.some((k) => !arrays(k)) && fwd.filter((k) => !arrays(k)).every((k) => k.sampled === CLAMP && k.transmission),
     "kit forward pipelines bind exactly 16 with the transmission texture", fwd.filter((k) => !arrays(k)).map((k) => k.sampled));
-  check(fwd.some(arrays) && fwd.filter(arrays).every((k) => k.sampled <= CLAMP && k.transmission),
-    "shared scatter groups' texture-array forward pipelines compile within 16", fwd.filter(arrays).map((k) => k.sampled));
   const overview = census(state);
   check(overview.draws <= 500, "overview camera: draws over every pass and cascade within 500 (PRD §10)", overview);
   await run(cluster);
@@ -138,10 +142,13 @@ try {
   // criterion 2 of the shared-scatter card), on a fresh page: its every-tile overview within 500.
   const farmsScript = JSON.parse(await readFile(join(docs, "scatter-mixed-farms.json"), "utf8"));
   const farmsNative = JSON.parse(await readFile(join(docs, "scatter-mixed-farms-world.json"), "utf8"));
+  page = await openPage();
   await page.goto(base + `?scenario=play&post=full&fps=off&seed=${farmsNative.seed}`);
   await page.waitForFunction(() => window.hexWorld?.ready() === true, null, { timeout: 120_000 });
   const until = farmsScript.findIndex((c) => c.cmd === "dump_state");
-  await run(farmsScript.slice(0, until).filter((c) => c.cmd !== "wait"));
+  // One command a frame, as the native script runner takes them (a hover fits the ghost's rotation to its
+  // neighbours on the next frame, and the place after it uses that rotation).
+  await run(farmsScript.slice(0, until).filter((c) => c.cmd !== "wait").flatMap((c) => [c, { cmd: "wait", frames: 1 }]));
   const farmsDeadline = Date.now() + 180_000;
   let farms;
   while (Date.now() < farmsDeadline) {
@@ -158,6 +165,12 @@ try {
   const farmsCensus = census(farms);
   check(farmsCensus.draws <= 500, `mixed farms overview: draws within 500 (native ${census(farmsNative).draws})`, farmsCensus);
   await run([{ cmd: "screenshot", name: "web-scatter-mixed-farms" }]);
+  // The groups' texture-array pipelines, compiled by now. The composed array shader drops the unused 2D
+  // masks_texture, so the probe files its forward pipelines under "prepass": they are the ones with the IBL.
+  const late = await page.evaluate(() => window.__sampledTextures);
+  const arrayFwd = (late?.kit ?? []).filter((k) => k.ibl && arrays(k));
+  check(arrayFwd.length > 0 && arrayFwd.every((k) => k.sampled <= CLAMP && k.transmission) && late.max <= CLAMP,
+    "shared scatter groups' texture-array forward pipelines compile within 16", { arrays: arrayFwd.map((k) => k.sampled), max: late?.max });
   check(errors.length === 0, "no console or uncaptured errors", errors.slice(0, 5));
 } catch (e) {
   console.error("FAIL:", String(e));
