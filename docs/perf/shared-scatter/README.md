@@ -44,7 +44,7 @@ A textured group binds `KitArrayMaterial` (`crates/hex-render/src/kit_arrays.rs`
 
 That is 4 sampled textures against `KitMaterial`'s 6. On WebGPU, clamped to 16, the array pipelines bind 13 (11 with BC hidden), against the kit's 16.
 
-- One array per channel, with one layer per distinct member image, so shared maps such as the bark set are stored once.
+- One array per channel, with one layer per distinct member image, so shared maps such as the bark set are stored once. Only the BC7 and ASTC families build arrays (see Costs).
 - The arrays are created empty and filled on the GPU (`KitArraysPlugin`, `copy_texture_to_texture` of every mip of every member map, once both are uploaded). No texel is copied in the main world, so wasm memory does not grow by the arrays, and nothing is downloaded twice. The arrays do cost GPU memory, measured below.
 - The fragment finds its layers through the member index. The vertex stage passes it in the high 16 bits of the flat `instance_index` varying (`kit_instances::kit_flat_tag`); the low bits keep the season tag, and every season read masks them.
 - `kit_material.wesl`'s `pbr_input_from_kit_arrays` copies bevy 0.20's `pbr_input_from_standard_material` (its non-bindless, non-meshlet branches) with each 2D map sample made with the same `textureSampleBias` on the member's layer. The prepass (alpha discard, unique normal map) and the masks hooks sample the arrays the same way. Same texels, same sampler, same expressions, so the pixels match. `crates/hex-render/tests/bevy_prepass_tripwire.rs` pins the upstream file.
@@ -79,7 +79,7 @@ On the web (GPU Chromium, WebGPU, `make web-scatter`, 1280x800, the device clamp
 
 Costs:
 
-- **GPU memory.** The arrays hold their members' maps again, on top of the members' own 2D maps, which the per-entity paths still draw: 304.2 MiB with the BC7 or ASTC family (37 groups of 102 families, 29 of them with arrays) and 908.4 MiB with the PNG fallback, whose maps are uncompressed RGBA8. They are resident whenever their packs are, merged or not. No budget covers GPU memory today. Building the arrays only for the compressed families would remove the PNG cost and keep the PNG fallback's draws as they were.
+- **GPU memory.** The arrays hold their members' maps again, on top of the members' own 2D maps, which the per-entity paths still draw: 304.2 MiB with the BC7 or ASTC family (37 groups of 102 families, 29 of them with arrays), resident whenever their packs are, merged or not. No budget covers GPU memory today. With the PNG fallback's uncompressed RGBA8 maps they measured 908.4 MiB, so arrays are built for the compressed families only (orchestrator decision, 2026-10-27, `play::shared::arrays_for`, tested by `the_png_family_builds_no_texture_arrays`): on PNG, groups whose members need arrays draw member by member as before, and groups with byte-identical maps still share. The PNG web-scatter run reported above predates that decision, when PNG still built arrays.
 - **wasm.** No texel passes through wasm memory (the arrays fill on the GPU). The wasm grows by about 76 KB gzipped (28.33 MB to 28.66 MB raw against the main checkout's `dist/` built at 13:06 local, inferred to be `4897f2e`), most likely `MaterialPlugin::<KitArrayMaterial>`'s code. The PNG fallback's counted initial download reads 29.63 MiB of 30 (`make checkall-ci`, report only).
 - **Download.** Nothing new is downloaded.
 

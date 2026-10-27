@@ -318,6 +318,7 @@ pub fn finish_kit(
         for (_, infos) in by_pack {
             shared_groups.extend(shared::build_groups(
                 &infos,
+                shared::arrays_for(packs.family),
                 &mut meshes,
                 &mut materials,
                 &mut arrays,

@@ -80,8 +80,13 @@ pub struct SharedGroup {
 const EXCLUDED_FLAGS: u32 =
     FLAG_ANIMAL | FLAG_BLOSSOM | FLAG_WET_BAND | FLAG_WET_SEABED | FLAG_TILEABLE;
 
-/// Whether texture arrays are built (`false` keeps only the groups whose maps are the same).
-pub const ARRAYS: bool = true;
+/// Whether the texture family builds texture arrays. Only the compressed families do (orchestrator
+/// decision, 2026-10-27): with the PNG fallback's uncompressed RGBA8 maps the arrays would hold 908 MiB
+/// of GPU memory on top of the members' own, against 304 MiB with BC7 or ASTC. On PNG, groups whose
+/// members need arrays draw member by member as before; groups with byte-identical maps still share.
+pub fn arrays_for(family: hex_assets::TextureFamily) -> bool {
+    !matches!(family, hex_assets::TextureFamily::Png)
+}
 
 /// The piece stem of a variant family: `tree_forest_b` and `tree_forest` are `tree_forest`.
 pub fn stem(id: &str) -> &str {
@@ -187,6 +192,7 @@ fn keys(
     meshes: &Assets<Mesh>,
     images: &Assets<Image>,
     canon: &mut Canon,
+    with_arrays: bool,
 ) -> Option<(String, Option<String>, [Option<AssetId<Image>>; CHANNELS])> {
     let m = materials.get(&f.material)?;
     if m.extension.params.flags & EXCLUDED_FLAGS != 0
@@ -227,7 +233,7 @@ fn keys(
     // Arrays need the members to agree on each map's size, format, mips and sampler per channel; the
     // stem keeps a group to one variant family.
     let mut sig = String::new();
-    let mut arrays = ARRAYS;
+    let mut arrays = with_arrays;
     for h in maps {
         match h.and_then(|h| images.get(h)) {
             Some(img) => sig.push_str(&format!(
@@ -250,9 +256,11 @@ fn keys(
 }
 
 /// The shared groups of the families `families` (one pack's `prop` and `tree` families, in family
-/// order), adding their merged meshes, materials and arrays to the assets.
+/// order), adding their merged meshes, materials and arrays to the assets. `with_arrays` is
+/// [`arrays_for`] the loaded texture family: without it only byte-identical-map groups form.
 pub(super) fn build_groups(
     families: &[FamilyInfo],
+    with_arrays: bool,
     meshes: &mut Assets<Mesh>,
     materials: &mut Assets<KitMaterial>,
     arrays: &mut Assets<KitArrayMaterial>,
@@ -267,7 +275,9 @@ pub(super) fn build_groups(
         [Option<AssetId<Image>>; CHANNELS],
     )> = vec![];
     for f in families {
-        if let Some((plain, array, canonical)) = keys(f, materials, meshes, images, &mut canon) {
+        if let Some((plain, array, canonical)) =
+            keys(f, materials, meshes, images, &mut canon, with_arrays)
+        {
             keyed.push((f, plain, array, canonical));
         }
     }
@@ -508,6 +518,102 @@ pub(super) fn candidates(manifest: &hex_assets::KitManifest, pack: &str) -> BTre
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    use bevy::asset::RenderAssetUsages;
+    use bevy::mesh::{Indices, PrimitiveTopology};
+    use bevy::render::render_resource::{Extent3d, TextureDimension, TextureFormat};
+
+    fn tri() -> Mesh {
+        Mesh::new(
+            PrimitiveTopology::TriangleList,
+            RenderAssetUsages::default(),
+        )
+        .with_inserted_attribute(
+            Mesh::ATTRIBUTE_POSITION,
+            vec![[0.0, 0.0, 0.0], [1.0, 0.0, 0.0], [0.0, 1.0, 0.0]],
+        )
+        .with_inserted_attribute(Mesh::ATTRIBUTE_NORMAL, vec![[0.0, 0.0, 1.0]; 3])
+        .with_inserted_attribute(Mesh::ATTRIBUTE_UV_0, vec![[0.0, 0.0]; 3])
+        .with_inserted_indices(Indices::U16(vec![0, 1, 2]))
+    }
+
+    fn image(value: u8) -> Image {
+        Image::new_fill(
+            Extent3d {
+                width: 4,
+                height: 4,
+                depth_or_array_layers: 1,
+            },
+            TextureDimension::D2,
+            &[value, value, value, 255],
+            TextureFormat::Rgba8UnormSrgb,
+            RenderAssetUsages::default(),
+        )
+    }
+
+    /// Two variants of one stem, each with its own albedo map of one size and format, and two pieces
+    /// whose masks maps are byte-identical. With arrays allowed the variants share a texture-array
+    /// group; on the PNG family no array is built (the variants stay apart) while the identical-map
+    /// pair still shares a `KitMaterial`.
+    #[test]
+    fn the_png_family_builds_no_texture_arrays() {
+        assert!(arrays_for(hex_assets::TextureFamily::Bc7));
+        assert!(arrays_for(hex_assets::TextureFamily::Astc));
+        assert!(!arrays_for(hex_assets::TextureFamily::Png));
+        for with_arrays in [true, false] {
+            let mut meshes = Assets::<Mesh>::default();
+            let mut materials = Assets::<KitMaterial>::default();
+            let mut array_mats = Assets::<KitArrayMaterial>::default();
+            let mut images = Assets::<Image>::default();
+            let mut copies = KitArrayCopies::default();
+            let mut families = vec![];
+            let mut add = |id: &str, albedo: Option<u8>, masks: u8| {
+                let mut m = KitMaterial::default();
+                m.base.base_color_texture = albedo.map(|v| images.add(image(v)));
+                m.extension.masks = Some(images.add(image(masks)));
+                let h = materials.add(m);
+                families.push(FamilyInfo {
+                    key: (id.to_owned(), h.id(), 0),
+                    material: h,
+                    meshes: [
+                        Some(meshes.add(tri())),
+                        Some(meshes.add(tri())),
+                        Some(meshes.add(tri())),
+                    ],
+                });
+            };
+            add("rock", Some(10), 1);
+            add("rock_b", Some(20), 2);
+            add("stones", None, 7);
+            add("stones_b", None, 7);
+            let groups = build_groups(
+                &families,
+                with_arrays,
+                &mut meshes,
+                &mut materials,
+                &mut array_mats,
+                &mut images,
+                &mut copies,
+            );
+            let arrays = groups
+                .iter()
+                .filter(|g| matches!(g.material, SharedMaterial::Arrays(_)))
+                .count();
+            let plain: Vec<&str> = groups
+                .iter()
+                .filter(|g| matches!(g.material, SharedMaterial::Kit(_)))
+                .map(|g| g.label.as_ref())
+                .collect();
+            assert_eq!(plain, ["stones+stones_b"], "with_arrays {with_arrays}");
+            if with_arrays {
+                assert_eq!(arrays, 1);
+                assert!(!copies.0.is_empty() && !array_mats.is_empty());
+            } else {
+                assert_eq!(arrays, 0);
+                assert!(copies.0.is_empty() && array_mats.is_empty());
+            }
+        }
+    }
 
     #[test]
     fn stems_drop_the_variant_letter() {
