@@ -188,7 +188,18 @@ pub struct KitShareGroup {
 /// instances fetch for other members' geometry are at most this times the draws merging saves.
 /// Measured on the census (`docs/perf/shared-scatter/`): at 1,024 the mixed world's overview saves
 /// most of its scatter draws for about 2% more vertices, and the 2,066-tile world's for under 1%.
-pub const SHARE_DRAW_VERTICES: u64 = 1024;
+pub const SHARE_DRAW_VERTICES: u64 = 2048;
+
+/// [`SHARE_DRAW_VERTICES`], or `HEXW_SHARE_DRAW_VERTICES` natively (a tuning knob for the census).
+fn share_draw_vertices() -> u64 {
+    static V: std::sync::OnceLock<u64> = std::sync::OnceLock::new();
+    *V.get_or_init(|| {
+        std::env::var("HEXW_SHARE_DRAW_VERTICES")
+            .ok()
+            .and_then(|v| v.parse().ok())
+            .unwrap_or(SHARE_DRAW_VERTICES)
+    })
+}
 
 impl KitInstanceSetData {
     /// Fills [`Self::by_slot`] from the chunks' ranges and [`Self::group_of`] from the groups; the
@@ -520,7 +531,8 @@ pub fn kit_view_ranges(
                         * u64::from(g.verts[lod].saturating_sub(g.member_verts[*mi][lod]))
                 })
                 .sum();
-            if merge && runs.len() > 1 && wasted <= (runs.len() as u64 - 1) * SHARE_DRAW_VERTICES {
+            if merge && runs.len() > 1 && wasted <= (runs.len() as u64 - 1) * share_draw_vertices()
+            {
                 let banded = runs.iter().any(|(_, _, b)| *b);
                 let range = runs[0].1.start..runs[runs.len() - 1].1.end;
                 out.push((draw_index(g.slot as usize * 3 + lod, banded), range));
