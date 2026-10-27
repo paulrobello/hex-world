@@ -141,7 +141,7 @@ try {
   check(sampled?.max <= CLAMP, `no pipeline layout over ${CLAMP} sampled textures`, sampled?.max);
   // A shared scatter group's KitArrayMaterial (docs/perf/shared-scatter/) binds its texture arrays at
   // 110-117 in the material group, four sampled textures against KitMaterial's six.
-  const arrays = (k) => (k.groups?.[3] ?? []).includes(110);
+  const arrays = (k) => k.pass === "forward-arrays" || k.pass === "prepass-arrays";
   const fwd = (sampled?.kit ?? []).filter((k) => k.pass === "forward" && k.ibl);
   check(fwd.some((k) => !arrays(k)) && fwd.filter((k) => !arrays(k)).every((k) => (HIDE.length ? k.sampled <= CLAMP : k.sampled === CLAMP) && k.transmission),
     // With BC hidden (FAMILY=astc or png) the kit forward pipelines measured 14 (bc7: 16); any count within the clamp passes.
@@ -180,10 +180,9 @@ try {
   const farmsCensus = census(farms);
   check(farmsCensus.draws <= 500, `mixed farms overview: draws within 500 (native ${census(farmsNative).draws})`, farmsCensus);
   await run([{ cmd: "screenshot", name: "web-scatter-mixed-farms" }]);
-  // The groups' texture-array pipelines, compiled by now. The composed array shader drops the unused 2D
-  // masks_texture, so the probe files its forward pipelines under "prepass": they are the ones with the IBL.
+  // The groups' texture-array pipelines, compiled by now (the probe files them as "forward-arrays").
   const late = await page.evaluate(() => window.__sampledTextures);
-  const arrayFwd = (late?.kit ?? []).filter((k) => k.ibl && arrays(k));
+  const arrayFwd = (late?.kit ?? []).filter((k) => k.pass === "forward-arrays" && k.ibl);
   check(arrayFwd.length > 0 && arrayFwd.every((k) => k.sampled <= CLAMP && k.transmission) && late.max <= CLAMP,
     "shared scatter groups' texture-array forward pipelines compile within 16", { arrays: arrayFwd.map((k) => k.sampled), max: late?.max });
   check(errors.length === 0, "no console or uncaptured errors", errors.slice(0, 5));

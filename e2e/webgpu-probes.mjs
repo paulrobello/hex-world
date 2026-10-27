@@ -20,7 +20,8 @@ export function clampSampledTextures(lim) {
 // holds `{ max, layouts, kit }`: `layouts` lists each distinct per-layout count, and `kit` lists
 // `{ pass, sampled, ibl, transmission, groups }` for each render pipeline whose fragment module is a kit shader (it declares
 // the `tile_inv_m` uniform field): `pass` is "forward" when the module also declares
-// `masks_texture` (kit_material.wesl), else "prepass" (kit_prepass.wesl); `groups` lists, per bind
+// `masks_texture` (kit_material.wesl), else "prepass" (kit_prepass.wesl), and "forward-arrays" or
+// "prepass-arrays" for a shared scatter group's texture-array variant (KIT_ARRAYS); `groups` lists, per bind
 // group, the binding numbers of those fragment-visible textures (the breakdown behind `sampled`), and
 // `transmission` is true when the layout binds the view transmission texture (group 0, binding 24). `tilt` lists `{ sampled }`
 // for each render pipeline whose fragment module is the tilt-shift shader (it declares `focus_uv_y`). `water` lists
@@ -48,7 +49,11 @@ export function countSampledTextures() {
     const code = typeof desc?.code === "string" ? desc.code : "";
     // `ibl`: the module was composed with ENVIRONMENT_MAP (Bevy declares the env-map bindings only then),
     // so a pipeline specialized before the IBL cubemaps loaded is distinguishable from the final one.
-    if (/\btile_inv_m\b/.test(code))
+    // A shared scatter group's texture-array variant (`albedo_array`, KIT_ARRAYS) drops the unused 2D
+    // masks_texture, so it is told apart by its arrays and, forward, by the lighting it composes.
+    if (/\btile_inv_m\b/.test(code) && /albedo_array/.test(code))
+      kitModules.set(mod, { pass: /apply_pbr_lighting/.test(code) ? "forward-arrays" : "prepass-arrays", ibl: /diffuse_environment_map/.test(code) });
+    else if (/\btile_inv_m\b/.test(code))
       kitModules.set(mod, { pass: /\bmasks_texture\b/.test(code) ? "forward" : "prepass", ibl: /diffuse_environment_map/.test(code) });
     // Water scenario (crates/hex-render/src/water.rs): the water surface declares `wave_count`, the
     // terrain `terrain_time`; `transmission` marks a module composed with the view transmission texture
