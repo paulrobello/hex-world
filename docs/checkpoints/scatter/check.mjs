@@ -136,11 +136,11 @@ const farms = read("scatter-mixed-farms-world");
 const farmsTiles = farms.play.tiles.filter((t) => t.tile === "farm").length;
 check(farms.tiles === mixed.tiles + 2 && farmsTiles >= 2, `the mixed world plus two farms (${mixed.tiles + 2} tiles)`, { tiles: farms.tiles, farms: farmsTiles });
 check(Object.values(farms.packs).every((v) => v === "ready") && farms.scatter.waiting.length === 0, "mixed farms: every pack ready, no tile waits", farms.packs);
-// B2's walls and hedges draw once the kit has them (the manifest names the pieces).
+// B2's boundaries draw once the kit has them (the manifest names the pieces).
 const farmPieces = Object.keys(farms.diag?.kit_draws?.by_piece ?? {}).join("+");
 const kitHasB2 = /"wall_run"/.test(readFileSync(join(dir, "../../../assets/kit/manifest.json"), "utf8"));
 if (kitHasB2) {
-  check(/(^|\+)wall_/.test(farmPieces) && /(^|\+)hedge_/.test(farmPieces), "mixed farms: field walls and hedges draw (B2)", farmPieces.match(/(wall|hedge)_[a-z_]+/g));
+  check(/(^|\+)(wall|hedge)_/.test(farmPieces), "mixed farms: field boundaries draw (B2; at seed 1 these two farms take walls only)", farmPieces.match(/(wall|hedge)_[a-z_]+/g));
 } else {
   console.log("track mixed farms: the kit has no B2 walls or hedges yet");
 }

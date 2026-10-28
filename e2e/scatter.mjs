@@ -178,12 +178,17 @@ try {
   await writeFile(join(outDir, "web-scatter-mixed-farms-state.json"), JSON.stringify(farms));
   check(farms.tiles === farmsNative.tiles, `mixed farms: ${farmsNative.tiles} tiles, as natively`, farms.tiles);
   const farmsCensus = census(farms);
-  check(farmsCensus.draws <= 500, `mixed farms overview: draws within 500 (native ${census(farmsNative).draws})`, farmsCensus);
+  // The PNG fallback builds no texture arrays (play::shared::arrays_for, GPU memory), so its array
+  // groups draw per piece and its mixed-farms overview is tracked, not gated.
+  const png = process.env.FAMILY === "png";
+  if (png) console.log(`track mixed farms overview on the PNG family: ${farmsCensus.draws} draws (not gated; native BC7 ${census(farmsNative).draws})`);
+  else check(farmsCensus.draws <= 500, `mixed farms overview: draws within 500 (native ${census(farmsNative).draws})`, farmsCensus);
   await run([{ cmd: "screenshot", name: "web-scatter-mixed-farms" }]);
   // The groups' texture-array pipelines, compiled by now (the probe files them as "forward-arrays").
   const late = await page.evaluate(() => window.__sampledTextures);
   const arrayFwd = (late?.kit ?? []).filter((k) => k.pass === "forward-arrays" && k.ibl);
-  check(arrayFwd.length > 0 && arrayFwd.every((k) => k.sampled <= CLAMP && k.transmission) && late.max <= CLAMP,
+  if (png) check(arrayFwd.length === 0 && late.max <= CLAMP, "PNG family: no texture-array pipelines (arrays are BC7/ASTC only)", { arrays: arrayFwd.map((k) => k.sampled), max: late?.max });
+  else check(arrayFwd.length > 0 && arrayFwd.every((k) => k.sampled <= CLAMP && k.transmission) && late.max <= CLAMP,
     "shared scatter groups' texture-array forward pipelines compile within 16", { arrays: arrayFwd.map((k) => k.sampled), max: late?.max });
   check(errors.length === 0, "no console or uncaptured errors", errors.slice(0, 5));
 } catch (e) {
