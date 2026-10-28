@@ -1,0 +1,7559 @@
+{
+  "date": "2026-10-28T04:25:13.409Z",
+  "host": "MiniMac.attlocal.net",
+  "cpu": "Apple M4",
+  "viewport": "2560x1440",
+  "device_scale_factor": 1,
+  "keys": {
+    "scenario": "play",
+    "tier": "high",
+    "tilt": "off",
+    "fps": "off",
+    "grass": "off",
+    "seed": "1"
+  },
+  "save": "docs/perf/post-arc001-2026-10-16/local-world.hexworld",
+  "browser": {
+    "mode": "chromium headless (new), channel chromium, uncapped",
+    "args": "--use-angle=metal --enable-gpu --ignore-gpu-blocklist --enable-unsafe-webgpu --disable-gpu-vsync --disable-frame-rate-limit"
+  },
+  "window_frames": 700,
+  "settle_frames": 300,
+  "load_limit": 15,
+  "rounds": 4,
+  "arms": [
+    {
+      "name": "noshared",
+      "dist": "dist",
+      "keys": "kit_ablate=shared"
+    },
+    {
+      "name": "t2048",
+      "dist": "dist",
+      "keys": "share_draw_vertices=2048"
+    },
+    {
+      "name": "t1536",
+      "dist": "dist",
+      "keys": "share_draw_vertices=1536"
+    },
+    {
+      "name": "t1024",
+      "dist": "dist",
+      "keys": "share_draw_vertices=1024"
+    }
+  ],
+  "rows": [
+    {
+      "round": 0,
+      "build": "noshared",
+      "keys": {
+        "kit_ablate": "shared"
+      },
+      "world": "world2066",
+      "webgpu_adapter": "apple | metal-3 | ",
+      "unmasked_renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M4, Unspecified Version)",
+      "dpr": 1,
+      "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/153.0.0.0 Safari/537.36",
+      "cameras": {
+        "close": {
+          "p50": 31.2,
+          "p95": 32.7,
+          "p99": 33.5,
+          "mean": 31.22,
+          "max": 38.2,
+          "dropped_over_25ms": 600,
+          "samples": 600,
+          "cpu": {
+            "frames": 600,
+            "mean": 17.09,
+            "p50": 17.1,
+            "p95": 17.9,
+            "max": 23.1
+          },
+          "histogram": [
+            [
+              "<8.33",
+              0
+            ],
+            [
+              "<16.7",
+              0
+            ],
+            [
+              "<20",
+              0
+            ],
+            [
+              "<25",
+              0
+            ],
+            [
+              "<33.3",
+              589
+            ],
+            [
+              "<50",
+              11
+            ],
+            [
+              "<100",
+              0
+            ],
+            [
+              ">=100",
+              0
+            ]
+          ],
+          "window_start": 420,
+          "read_at_frame": 1140,
+          "draws": 1472,
+          "passes": {
+            "main/alpha_mask": 68,
+            "main/alpha_mask_prepass": 68,
+            "main/opaque": 253,
+            "main/prepass": 249,
+            "cascade0/shadow": 74,
+            "cascade1/shadow": 167,
+            "cascade2/shadow": 342,
+            "cascade3/shadow": 251
+          },
+          "kit_draws": {
+            "slots": 140,
+            "total": 1337
+          },
+          "gpu_timing": {
+            "enabled": false,
+            "frames": 0,
+            "passes": null,
+            "reason": "off (gpu_timing=on enables it)",
+            "rejected_no_target": 0,
+            "supported": null,
+            "tail_over_25ms": [],
+            "total": null
+          },
+          "camera_pos": [
+            10,
+            12,
+            40
+          ],
+          "load_at_read": 3.0849609375
+        },
+        "overview": {
+          "p50": 39.8,
+          "p95": 41.3,
+          "p99": 41.9,
+          "mean": 39.79,
+          "max": 45.7,
+          "dropped_over_25ms": 600,
+          "samples": 600,
+          "cpu": {
+            "frames": 603,
+            "mean": 13.98,
+            "p50": 14,
+            "p95": 14.7,
+            "max": 21.1
+          },
+          "histogram": [
+            [
+              "<8.33",
+              0
+            ],
+            [
+              "<16.7",
+              0
+            ],
+            [
+              "<20",
+              0
+            ],
+            [
+              "<25",
+              0
+            ],
+            [
+              "<33.3",
+              0
+            ],
+            [
+              "<50",
+              600
+            ],
+            [
+              "<100",
+              0
+            ],
+            [
+              ">=100",
+              0
+            ]
+          ],
+          "window_start": 1140,
+          "read_at_frame": 1860,
+          "draws": 962,
+          "passes": {
+            "main/alpha_mask": 48,
+            "main/alpha_mask_prepass": 48,
+            "main/opaque": 181,
+            "main/prepass": 177,
+            "cascade0/shadow": 0,
+            "cascade1/shadow": 0,
+            "cascade2/shadow": 269,
+            "cascade3/shadow": 239
+          },
+          "kit_draws": {
+            "slots": 140,
+            "total": 881
+          },
+          "gpu_timing": {
+            "enabled": false,
+            "frames": 0,
+            "passes": null,
+            "reason": "off (gpu_timing=on enables it)",
+            "rejected_no_target": 0,
+            "supported": null,
+            "tail_over_25ms": [],
+            "total": null
+          },
+          "camera_pos": [
+            20,
+            160,
+            150
+          ],
+          "load_at_read": 3.4248046875
+        }
+      },
+      "console_errors": [],
+      "load_before": 3.31005859375,
+      "load_after": 3.4248046875,
+      "load_discarded": 0
+    },
+    {
+      "round": 0,
+      "build": "t2048",
+      "keys": {
+        "share_draw_vertices": "2048"
+      },
+      "world": "world2066",
+      "webgpu_adapter": "apple | metal-3 | ",
+      "unmasked_renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M4, Unspecified Version)",
+      "dpr": 1,
+      "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/153.0.0.0 Safari/537.36",
+      "cameras": {
+        "close": {
+          "p50": 31.2,
+          "p95": 32.9,
+          "p99": 33.7,
+          "mean": 31.25,
+          "max": 36.1,
+          "dropped_over_25ms": 600,
+          "samples": 600,
+          "cpu": {
+            "frames": 600,
+            "mean": 17.21,
+            "p50": 17.2,
+            "p95": 18,
+            "max": 22.1
+          },
+          "histogram": [
+            [
+              "<8.33",
+              0
+            ],
+            [
+              "<16.7",
+              0
+            ],
+            [
+              "<20",
+              0
+            ],
+            [
+              "<25",
+              0
+            ],
+            [
+              "<33.3",
+              582
+            ],
+            [
+              "<50",
+              18
+            ],
+            [
+              "<100",
+              0
+            ],
+            [
+              ">=100",
+              0
+            ]
+          ],
+          "window_start": 420,
+          "read_at_frame": 1140,
+          "draws": 1334,
+          "passes": {
+            "main/alpha_mask": 63,
+            "main/alpha_mask_prepass": 63,
+            "main/opaque": 234,
+            "main/prepass": 230,
+            "cascade0/shadow": 62,
+            "cascade1/shadow": 144,
+            "cascade2/shadow": 308,
+            "cascade3/shadow": 230
+          },
+          "kit_draws": {
+            "slots": 167,
+            "total": 1199
+          },
+          "gpu_timing": {
+            "enabled": false,
+            "frames": 0,
+            "passes": null,
+            "reason": "off (gpu_timing=on enables it)",
+            "rejected_no_target": 0,
+            "supported": null,
+            "tail_over_25ms": [],
+            "total": null
+          },
+          "camera_pos": [
+            10,
+            12,
+            40
+          ],
+          "load_at_read": 3.56591796875
+        },
+        "overview": {
+          "p50": 39.9,
+          "p95": 41.4,
+          "p99": 42.2,
+          "mean": 39.86,
+          "max": 44,
+          "dropped_over_25ms": 600,
+          "samples": 600,
+          "cpu": {
+            "frames": 601,
+            "mean": 14.35,
+            "p50": 14.3,
+            "p95": 15,
+            "max": 17.5
+          },
+          "histogram": [
+            [
+              "<8.33",
+              0
+            ],
+            [
+              "<16.7",
+              0
+            ],
+            [
+              "<20",
+              0
+            ],
+            [
+              "<25",
+              0
+            ],
+            [
+              "<33.3",
+              0
+            ],
+            [
+              "<50",
+              600
+            ],
+            [
+              "<100",
+              0
+            ],
+            [
+              ">=100",
+              0
+            ]
+          ],
+          "window_start": 1140,
+          "read_at_frame": 1860,
+          "draws": 867,
+          "passes": {
+            "main/alpha_mask": 40,
+            "main/alpha_mask_prepass": 40,
+            "main/opaque": 161,
+            "main/prepass": 157,
+            "cascade0/shadow": 0,
+            "cascade1/shadow": 0,
+            "cascade2/shadow": 250,
+            "cascade3/shadow": 219
+          },
+          "kit_draws": {
+            "slots": 167,
+            "total": 786
+          },
+          "gpu_timing": {
+            "enabled": false,
+            "frames": 0,
+            "passes": null,
+            "reason": "off (gpu_timing=on enables it)",
+            "rejected_no_target": 0,
+            "supported": null,
+            "tail_over_25ms": [],
+            "total": null
+          },
+          "camera_pos": [
+            20,
+            160,
+            150
+          ],
+          "load_at_read": 3.57568359375
+        }
+      },
+      "console_errors": [],
+      "load_before": 3.4248046875,
+      "load_after": 3.57568359375,
+      "load_discarded": 0
+    },
+    {
+      "round": 0,
+      "build": "t1536",
+      "keys": {
+        "share_draw_vertices": "1536"
+      },
+      "world": "world2066",
+      "webgpu_adapter": "apple | metal-3 | ",
+      "unmasked_renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M4, Unspecified Version)",
+      "dpr": 1,
+      "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/153.0.0.0 Safari/537.36",
+      "cameras": {
+        "close": {
+          "p50": 31.1,
+          "p95": 32.6,
+          "p99": 33.5,
+          "mean": 31.16,
+          "max": 36.7,
+          "dropped_over_25ms": 600,
+          "samples": 600,
+          "cpu": {
+            "frames": 603,
+            "mean": 17.28,
+            "p50": 17.3,
+            "p95": 18,
+            "max": 23.4
+          },
+          "histogram": [
+            [
+              "<8.33",
+              0
+            ],
+            [
+              "<16.7",
+              0
+            ],
+            [
+              "<20",
+              0
+            ],
+            [
+              "<25",
+              0
+            ],
+            [
+              "<33.3",
+              589
+            ],
+            [
+              "<50",
+              11
+            ],
+            [
+              "<100",
+              0
+            ],
+            [
+              ">=100",
+              0
+            ]
+          ],
+          "window_start": 420,
+          "read_at_frame": 1140,
+          "draws": 1382,
+          "passes": {
+            "main/alpha_mask": 68,
+            "main/alpha_mask_prepass": 68,
+            "main/opaque": 240,
+            "main/prepass": 236,
+            "cascade0/shadow": 64,
+            "cascade1/shadow": 149,
+            "cascade2/shadow": 315,
+            "cascade3/shadow": 242
+          },
+          "kit_draws": {
+            "slots": 167,
+            "total": 1247
+          },
+          "gpu_timing": {
+            "enabled": false,
+            "frames": 0,
+            "passes": null,
+            "reason": "off (gpu_timing=on enables it)",
+            "rejected_no_target": 0,
+            "supported": null,
+            "tail_over_25ms": [],
+            "total": null
+          },
+          "camera_pos": [
+            10,
+            12,
+            40
+          ],
+          "load_at_read": 3.5302734375
+        },
+        "overview": {
+          "p50": 39.7,
+          "p95": 41.3,
+          "p99": 42.2,
+          "mean": 39.87,
+          "max": 101.8,
+          "dropped_over_25ms": 600,
+          "samples": 600,
+          "cpu": {
+            "frames": 599,
+            "mean": 14.12,
+            "p50": 14.1,
+            "p95": 14.9,
+            "max": 20.2
+          },
+          "histogram": [
+            [
+              "<8.33",
+              0
+            ],
+            [
+              "<16.7",
+              0
+            ],
+            [
+              "<20",
+              0
+            ],
+            [
+              "<25",
+              0
+            ],
+            [
+              "<33.3",
+              1
+            ],
+            [
+              "<50",
+              597
+            ],
+            [
+              "<100",
+              1
+            ],
+            [
+              ">=100",
+              1
+            ]
+          ],
+          "window_start": 1140,
+          "read_at_frame": 1860,
+          "draws": 875,
+          "passes": {
+            "main/alpha_mask": 40,
+            "main/alpha_mask_prepass": 40,
+            "main/opaque": 162,
+            "main/prepass": 158,
+            "cascade0/shadow": 0,
+            "cascade1/shadow": 0,
+            "cascade2/shadow": 253,
+            "cascade3/shadow": 222
+          },
+          "kit_draws": {
+            "slots": 167,
+            "total": 794
+          },
+          "gpu_timing": {
+            "enabled": false,
+            "frames": 0,
+            "passes": null,
+            "reason": "off (gpu_timing=on enables it)",
+            "rejected_no_target": 0,
+            "supported": null,
+            "tail_over_25ms": [],
+            "total": null
+          },
+          "camera_pos": [
+            20,
+            160,
+            150
+          ],
+          "load_at_read": 3.8330078125
+        }
+      },
+      "console_errors": [],
+      "load_before": 3.57568359375,
+      "load_after": 3.8330078125,
+      "load_discarded": 0
+    },
+    {
+      "round": 0,
+      "build": "t1024",
+      "keys": {
+        "share_draw_vertices": "1024"
+      },
+      "world": "world2066",
+      "webgpu_adapter": "apple | metal-3 | ",
+      "unmasked_renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M4, Unspecified Version)",
+      "dpr": 1,
+      "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/153.0.0.0 Safari/537.36",
+      "cameras": {
+        "close": {
+          "p50": 31.3,
+          "p95": 33,
+          "p99": 34.2,
+          "mean": 31.48,
+          "max": 106.6,
+          "dropped_over_25ms": 598,
+          "samples": 600,
+          "cpu": {
+            "frames": 603,
+            "mean": 17.39,
+            "p50": 17.3,
+            "p95": 18.2,
+            "max": 24.3
+          },
+          "histogram": [
+            [
+              "<8.33",
+              0
+            ],
+            [
+              "<16.7",
+              0
+            ],
+            [
+              "<20",
+              0
+            ],
+            [
+              "<25",
+              2
+            ],
+            [
+              "<33.3",
+              577
+            ],
+            [
+              "<50",
+              19
+            ],
+            [
+              "<100",
+              1
+            ],
+            [
+              ">=100",
+              1
+            ]
+          ],
+          "window_start": 420,
+          "read_at_frame": 1140,
+          "draws": 1404,
+          "passes": {
+            "main/alpha_mask": 68,
+            "main/alpha_mask_prepass": 68,
+            "main/opaque": 246,
+            "main/prepass": 242,
+            "cascade0/shadow": 64,
+            "cascade1/shadow": 151,
+            "cascade2/shadow": 321,
+            "cascade3/shadow": 244
+          },
+          "kit_draws": {
+            "slots": 167,
+            "total": 1269
+          },
+          "gpu_timing": {
+            "enabled": false,
+            "frames": 0,
+            "passes": null,
+            "reason": "off (gpu_timing=on enables it)",
+            "rejected_no_target": 0,
+            "supported": null,
+            "tail_over_25ms": [],
+            "total": null
+          },
+          "camera_pos": [
+            10,
+            12,
+            40
+          ],
+          "load_at_read": 3.95361328125
+        },
+        "overview": {
+          "p50": 39.7,
+          "p95": 41.3,
+          "p99": 41.8,
+          "mean": 39.83,
+          "max": 56.7,
+          "dropped_over_25ms": 600,
+          "samples": 600,
+          "cpu": {
+            "frames": 604,
+            "mean": 14.05,
+            "p50": 14,
+            "p95": 14.8,
+            "max": 19.8
+          },
+          "histogram": [
+            [
+              "<8.33",
+              0
+            ],
+            [
+              "<16.7",
+              0
+            ],
+            [
+              "<20",
+              0
+            ],
+            [
+              "<25",
+              0
+            ],
+            [
+              "<33.3",
+              0
+            ],
+            [
+              "<50",
+              598
+            ],
+            [
+              "<100",
+              2
+            ],
+            [
+              ">=100",
+              0
+            ]
+          ],
+          "window_start": 1140,
+          "read_at_frame": 1860,
+          "draws": 893,
+          "passes": {
+            "main/alpha_mask": 40,
+            "main/alpha_mask_prepass": 40,
+            "main/opaque": 165,
+            "main/prepass": 161,
+            "cascade0/shadow": 0,
+            "cascade1/shadow": 0,
+            "cascade2/shadow": 257,
+            "cascade3/shadow": 230
+          },
+          "kit_draws": {
+            "slots": 167,
+            "total": 812
+          },
+          "gpu_timing": {
+            "enabled": false,
+            "frames": 0,
+            "passes": null,
+            "reason": "off (gpu_timing=on enables it)",
+            "rejected_no_target": 0,
+            "supported": null,
+            "tail_over_25ms": [],
+            "total": null
+          },
+          "camera_pos": [
+            20,
+            160,
+            150
+          ],
+          "load_at_read": 3.751953125
+        }
+      },
+      "console_errors": [],
+      "load_before": 3.8330078125,
+      "load_after": 3.751953125,
+      "load_discarded": 0
+    },
+    {
+      "round": 0,
+      "build": "noshared",
+      "keys": {
+        "kit_ablate": "shared"
+      },
+      "world": "mixed",
+      "webgpu_adapter": "apple | metal-3 | ",
+      "unmasked_renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M4, Unspecified Version)",
+      "dpr": 1,
+      "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/153.0.0.0 Safari/537.36",
+      "cameras": {
+        "overview": {
+          "p50": 13.6,
+          "p95": 15,
+          "p99": 15.7,
+          "mean": 13.72,
+          "max": 41.7,
+          "dropped_over_25ms": 1,
+          "samples": 600,
+          "cpu": {
+            "frames": 609,
+            "mean": 7.19,
+            "p50": 7.2,
+            "p95": 7.7,
+            "max": 8.9
+          },
+          "histogram": [
+            [
+              "<8.33",
+              1
+            ],
+            [
+              "<16.7",
+              595
+            ],
+            [
+              "<20",
+              3
+            ],
+            [
+              "<25",
+              0
+            ],
+            [
+              "<33.3",
+              0
+            ],
+            [
+              "<50",
+              1
+            ],
+            [
+              "<100",
+              0
+            ],
+            [
+              ">=100",
+              0
+            ]
+          ],
+          "window_start": 630,
+          "read_at_frame": 1350,
+          "draws": 501,
+          "passes": {
+            "main/alpha_mask": 30,
+            "main/alpha_mask_prepass": 30,
+            "main/opaque": 123,
+            "main/prepass": 119,
+            "cascade0/shadow": 0,
+            "cascade1/shadow": 0,
+            "cascade2/shadow": 149,
+            "cascade3/shadow": 50
+          },
+          "kit_draws": {
+            "slots": 134,
+            "total": 437
+          },
+          "gpu_timing": {
+            "enabled": false,
+            "frames": 0,
+            "passes": null,
+            "reason": "off (gpu_timing=on enables it)",
+            "rejected_no_target": 0,
+            "supported": null,
+            "tail_over_25ms": [],
+            "total": null
+          },
+          "camera_pos": [
+            12,
+            172,
+            165
+          ],
+          "load_at_read": 3.8681640625
+        },
+        "pose20": {
+          "p50": 14.4,
+          "p95": 15.4,
+          "p99": 16.7,
+          "mean": 14.39,
+          "max": 40.7,
+          "dropped_over_25ms": 2,
+          "samples": 600,
+          "cpu": {
+            "frames": 616,
+            "mean": 7.17,
+            "p50": 7.2,
+            "p95": 7.8,
+            "max": 8.8
+          },
+          "histogram": [
+            [
+              "<8.33",
+              0
+            ],
+            [
+              "<16.7",
+              594
+            ],
+            [
+              "<20",
+              4
+            ],
+            [
+              "<25",
+              0
+            ],
+            [
+              "<33.3",
+              1
+            ],
+            [
+              "<50",
+              1
+            ],
+            [
+              "<100",
+              0
+            ],
+            [
+              ">=100",
+              0
+            ]
+          ],
+          "window_start": 1350,
+          "read_at_frame": 2070,
+          "draws": 473,
+          "passes": {
+            "main/alpha_mask": 30,
+            "main/alpha_mask_prepass": 30,
+            "main/opaque": 123,
+            "main/prepass": 119,
+            "cascade0/shadow": 0,
+            "cascade1/shadow": 7,
+            "cascade2/shadow": 149,
+            "cascade3/shadow": 15
+          },
+          "kit_draws": {
+            "slots": 134,
+            "total": 402
+          },
+          "gpu_timing": {
+            "enabled": false,
+            "frames": 0,
+            "passes": null,
+            "reason": "off (gpu_timing=on enables it)",
+            "rejected_no_target": 0,
+            "supported": null,
+            "tail_over_25ms": [],
+            "total": null
+          },
+          "camera_pos": [
+            20,
+            160,
+            150
+          ],
+          "load_at_read": 3.80126953125
+        }
+      },
+      "console_errors": [],
+      "load_before": 3.751953125,
+      "load_after": 3.80126953125,
+      "load_discarded": 0
+    },
+    {
+      "round": 0,
+      "build": "t2048",
+      "keys": {
+        "share_draw_vertices": "2048"
+      },
+      "world": "mixed",
+      "webgpu_adapter": "apple | metal-3 | ",
+      "unmasked_renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M4, Unspecified Version)",
+      "dpr": 1,
+      "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/153.0.0.0 Safari/537.36",
+      "cameras": {
+        "overview": {
+          "p50": 13.6,
+          "p95": 14.9,
+          "p99": 18.2,
+          "mean": 13.8,
+          "max": 41.9,
+          "dropped_over_25ms": 2,
+          "samples": 600,
+          "cpu": {
+            "frames": 607,
+            "mean": 7.17,
+            "p50": 7.2,
+            "p95": 7.7,
+            "max": 16.3
+          },
+          "histogram": [
+            [
+              "<8.33",
+              1
+            ],
+            [
+              "<16.7",
+              590
+            ],
+            [
+              "<20",
+              4
+            ],
+            [
+              "<25",
+              3
+            ],
+            [
+              "<33.3",
+              1
+            ],
+            [
+              "<50",
+              1
+            ],
+            [
+              "<100",
+              0
+            ],
+            [
+              ">=100",
+              0
+            ]
+          ],
+          "window_start": 630,
+          "read_at_frame": 1350,
+          "draws": 405,
+          "passes": {
+            "main/alpha_mask": 26,
+            "main/alpha_mask_prepass": 26,
+            "main/opaque": 98,
+            "main/prepass": 94,
+            "cascade0/shadow": 0,
+            "cascade1/shadow": 0,
+            "cascade2/shadow": 120,
+            "cascade3/shadow": 41
+          },
+          "kit_draws": {
+            "slots": 161,
+            "total": 341
+          },
+          "gpu_timing": {
+            "enabled": false,
+            "frames": 0,
+            "passes": null,
+            "reason": "off (gpu_timing=on enables it)",
+            "rejected_no_target": 0,
+            "supported": null,
+            "tail_over_25ms": [],
+            "total": null
+          },
+          "camera_pos": [
+            12,
+            172,
+            165
+          ],
+          "load_at_read": 3.96337890625
+        },
+        "pose20": {
+          "p50": 14.4,
+          "p95": 15.3,
+          "p99": 15.8,
+          "mean": 14.41,
+          "max": 42,
+          "dropped_over_25ms": 1,
+          "samples": 600,
+          "cpu": {
+            "frames": 615,
+            "mean": 7.12,
+            "p50": 7.1,
+            "p95": 7.6,
+            "max": 11.7
+          },
+          "histogram": [
+            [
+              "<8.33",
+              0
+            ],
+            [
+              "<16.7",
+              597
+            ],
+            [
+              "<20",
+              1
+            ],
+            [
+              "<25",
+              1
+            ],
+            [
+              "<33.3",
+              0
+            ],
+            [
+              "<50",
+              1
+            ],
+            [
+              "<100",
+              0
+            ],
+            [
+              ">=100",
+              0
+            ]
+          ],
+          "window_start": 1350,
+          "read_at_frame": 2070,
+          "draws": 386,
+          "passes": {
+            "main/alpha_mask": 26,
+            "main/alpha_mask_prepass": 26,
+            "main/opaque": 98,
+            "main/prepass": 94,
+            "cascade0/shadow": 0,
+            "cascade1/shadow": 7,
+            "cascade2/shadow": 120,
+            "cascade3/shadow": 15
+          },
+          "kit_draws": {
+            "slots": 161,
+            "total": 315
+          },
+          "gpu_timing": {
+            "enabled": false,
+            "frames": 0,
+            "passes": null,
+            "reason": "off (gpu_timing=on enables it)",
+            "rejected_no_target": 0,
+            "supported": null,
+            "tail_over_25ms": [],
+            "total": null
+          },
+          "camera_pos": [
+            20,
+            160,
+            150
+          ],
+          "load_at_read": 4.15576171875
+        }
+      },
+      "console_errors": [],
+      "load_before": 3.80126953125,
+      "load_after": 4.15576171875,
+      "load_discarded": 0
+    },
+    {
+      "round": 0,
+      "build": "t1536",
+      "keys": {
+        "share_draw_vertices": "1536"
+      },
+      "world": "mixed",
+      "webgpu_adapter": "apple | metal-3 | ",
+      "unmasked_renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M4, Unspecified Version)",
+      "dpr": 1,
+      "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/153.0.0.0 Safari/537.36",
+      "cameras": {
+        "overview": {
+          "p50": 13.6,
+          "p95": 14.9,
+          "p99": 18.2,
+          "mean": 13.82,
+          "max": 45.5,
+          "dropped_over_25ms": 3,
+          "samples": 600,
+          "cpu": {
+            "frames": 605,
+            "mean": 7.14,
+            "p50": 7.1,
+            "p95": 7.7,
+            "max": 9.8
+          },
+          "histogram": [
+            [
+              "<8.33",
+              0
+            ],
+            [
+              "<16.7",
+              593
+            ],
+            [
+              "<20",
+              3
+            ],
+            [
+              "<25",
+              1
+            ],
+            [
+              "<33.3",
+              1
+            ],
+            [
+              "<50",
+              2
+            ],
+            [
+              "<100",
+              0
+            ],
+            [
+              ">=100",
+              0
+            ]
+          ],
+          "window_start": 630,
+          "read_at_frame": 1350,
+          "draws": 430,
+          "passes": {
+            "main/alpha_mask": 26,
+            "main/alpha_mask_prepass": 26,
+            "main/opaque": 106,
+            "main/prepass": 102,
+            "cascade0/shadow": 0,
+            "cascade1/shadow": 0,
+            "cascade2/shadow": 128,
+            "cascade3/shadow": 42
+          },
+          "kit_draws": {
+            "slots": 161,
+            "total": 366
+          },
+          "gpu_timing": {
+            "enabled": false,
+            "frames": 0,
+            "passes": null,
+            "reason": "off (gpu_timing=on enables it)",
+            "rejected_no_target": 0,
+            "supported": null,
+            "tail_over_25ms": [],
+            "total": null
+          },
+          "camera_pos": [
+            12,
+            172,
+            165
+          ],
+          "load_at_read": 4.11669921875
+        },
+        "pose20": {
+          "p50": 14.5,
+          "p95": 15.3,
+          "p99": 15.9,
+          "mean": 14.4,
+          "max": 36.4,
+          "dropped_over_25ms": 1,
+          "samples": 600,
+          "cpu": {
+            "frames": 614,
+            "mean": 7.12,
+            "p50": 7.1,
+            "p95": 7.7,
+            "max": 10.2
+          },
+          "histogram": [
+            [
+              "<8.33",
+              1
+            ],
+            [
+              "<16.7",
+              595
+            ],
+            [
+              "<20",
+              2
+            ],
+            [
+              "<25",
+              1
+            ],
+            [
+              "<33.3",
+              0
+            ],
+            [
+              "<50",
+              1
+            ],
+            [
+              "<100",
+              0
+            ],
+            [
+              ">=100",
+              0
+            ]
+          ],
+          "window_start": 1350,
+          "read_at_frame": 2070,
+          "draws": 410,
+          "passes": {
+            "main/alpha_mask": 26,
+            "main/alpha_mask_prepass": 26,
+            "main/opaque": 106,
+            "main/prepass": 102,
+            "cascade0/shadow": 0,
+            "cascade1/shadow": 7,
+            "cascade2/shadow": 128,
+            "cascade3/shadow": 15
+          },
+          "kit_draws": {
+            "slots": 161,
+            "total": 339
+          },
+          "gpu_timing": {
+            "enabled": false,
+            "frames": 0,
+            "passes": null,
+            "reason": "off (gpu_timing=on enables it)",
+            "rejected_no_target": 0,
+            "supported": null,
+            "tail_over_25ms": [],
+            "total": null
+          },
+          "camera_pos": [
+            20,
+            160,
+            150
+          ],
+          "load_at_read": 4.01806640625
+        }
+      },
+      "console_errors": [],
+      "load_before": 4.15576171875,
+      "load_after": 4.01806640625,
+      "load_discarded": 0
+    },
+    {
+      "round": 0,
+      "build": "t1024",
+      "keys": {
+        "share_draw_vertices": "1024"
+      },
+      "world": "mixed",
+      "webgpu_adapter": "apple | metal-3 | ",
+      "unmasked_renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M4, Unspecified Version)",
+      "dpr": 1,
+      "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/153.0.0.0 Safari/537.36",
+      "cameras": {
+        "overview": {
+          "p50": 13.6,
+          "p95": 14.9,
+          "p99": 17.6,
+          "mean": 13.84,
+          "max": 64.7,
+          "dropped_over_25ms": 2,
+          "samples": 600,
+          "cpu": {
+            "frames": 603,
+            "mean": 7.16,
+            "p50": 7.1,
+            "p95": 7.7,
+            "max": 11
+          },
+          "histogram": [
+            [
+              "<8.33",
+              2
+            ],
+            [
+              "<16.7",
+              589
+            ],
+            [
+              "<20",
+              6
+            ],
+            [
+              "<25",
+              1
+            ],
+            [
+              "<33.3",
+              0
+            ],
+            [
+              "<50",
+              1
+            ],
+            [
+              "<100",
+              1
+            ],
+            [
+              ">=100",
+              0
+            ]
+          ],
+          "window_start": 630,
+          "read_at_frame": 1350,
+          "draws": 445,
+          "passes": {
+            "main/alpha_mask": 26,
+            "main/alpha_mask_prepass": 26,
+            "main/opaque": 110,
+            "main/prepass": 106,
+            "cascade0/shadow": 0,
+            "cascade1/shadow": 0,
+            "cascade2/shadow": 132,
+            "cascade3/shadow": 45
+          },
+          "kit_draws": {
+            "slots": 161,
+            "total": 381
+          },
+          "gpu_timing": {
+            "enabled": false,
+            "frames": 0,
+            "passes": null,
+            "reason": "off (gpu_timing=on enables it)",
+            "rejected_no_target": 0,
+            "supported": null,
+            "tail_over_25ms": [],
+            "total": null
+          },
+          "camera_pos": [
+            12,
+            172,
+            165
+          ],
+          "load_at_read": 3.98388671875
+        },
+        "pose20": {
+          "p50": 14.4,
+          "p95": 15.3,
+          "p99": 19.3,
+          "mean": 14.47,
+          "max": 46.5,
+          "dropped_over_25ms": 2,
+          "samples": 600,
+          "cpu": {
+            "frames": 613,
+            "mean": 7.15,
+            "p50": 7.2,
+            "p95": 7.7,
+            "max": 16.9
+          },
+          "histogram": [
+            [
+              "<8.33",
+              0
+            ],
+            [
+              "<16.7",
+              590
+            ],
+            [
+              "<20",
+              4
+            ],
+            [
+              "<25",
+              4
+            ],
+            [
+              "<33.3",
+              1
+            ],
+            [
+              "<50",
+              1
+            ],
+            [
+              "<100",
+              0
+            ],
+            [
+              ">=100",
+              0
+            ]
+          ],
+          "window_start": 1350,
+          "read_at_frame": 2070,
+          "draws": 422,
+          "passes": {
+            "main/alpha_mask": 26,
+            "main/alpha_mask_prepass": 26,
+            "main/opaque": 110,
+            "main/prepass": 106,
+            "cascade0/shadow": 0,
+            "cascade1/shadow": 7,
+            "cascade2/shadow": 132,
+            "cascade3/shadow": 15
+          },
+          "kit_draws": {
+            "slots": 161,
+            "total": 351
+          },
+          "gpu_timing": {
+            "enabled": false,
+            "frames": 0,
+            "passes": null,
+            "reason": "off (gpu_timing=on enables it)",
+            "rejected_no_target": 0,
+            "supported": null,
+            "tail_over_25ms": [],
+            "total": null
+          },
+          "camera_pos": [
+            20,
+            160,
+            150
+          ],
+          "load_at_read": 3.98583984375
+        }
+      },
+      "console_errors": [],
+      "load_before": 4.01806640625,
+      "load_after": 3.98583984375,
+      "load_discarded": 0
+    },
+    {
+      "round": 0,
+      "build": "noshared",
+      "keys": {
+        "kit_ablate": "shared"
+      },
+      "world": "mixed_farms",
+      "webgpu_adapter": "apple | metal-3 | ",
+      "unmasked_renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M4, Unspecified Version)",
+      "dpr": 1,
+      "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/153.0.0.0 Safari/537.36",
+      "cameras": {
+        "overview": {
+          "p50": 13.8,
+          "p95": 15,
+          "p99": 15.5,
+          "mean": 13.93,
+          "max": 43.5,
+          "dropped_over_25ms": 1,
+          "samples": 600,
+          "cpu": {
+            "frames": 600,
+            "mean": 7.5,
+            "p50": 7.5,
+            "p95": 8.1,
+            "max": 9.6
+          },
+          "histogram": [
+            [
+              "<8.33",
+              1
+            ],
+            [
+              "<16.7",
+              595
+            ],
+            [
+              "<20",
+              3
+            ],
+            [
+              "<25",
+              0
+            ],
+            [
+              "<33.3",
+              0
+            ],
+            [
+              "<50",
+              1
+            ],
+            [
+              "<100",
+              0
+            ],
+            [
+              ">=100",
+              0
+            ]
+          ],
+          "window_start": 630,
+          "read_at_frame": 1350,
+          "draws": 563,
+          "passes": {
+            "main/alpha_mask": 30,
+            "main/alpha_mask_prepass": 30,
+            "main/opaque": 142,
+            "main/prepass": 138,
+            "cascade0/shadow": 0,
+            "cascade1/shadow": 0,
+            "cascade2/shadow": 168,
+            "cascade3/shadow": 55
+          },
+          "kit_draws": {
+            "slots": 148,
+            "total": 479
+          },
+          "gpu_timing": {
+            "enabled": false,
+            "frames": 0,
+            "passes": null,
+            "reason": "off (gpu_timing=on enables it)",
+            "rejected_no_target": 0,
+            "supported": null,
+            "tail_over_25ms": [],
+            "total": null
+          },
+          "camera_pos": [
+            12,
+            172,
+            165
+          ],
+          "load_at_read": 3.67626953125
+        }
+      },
+      "console_errors": [],
+      "load_before": 3.98583984375,
+      "load_after": 3.67626953125,
+      "load_discarded": 0
+    },
+    {
+      "round": 0,
+      "build": "t2048",
+      "keys": {
+        "share_draw_vertices": "2048"
+      },
+      "world": "mixed_farms",
+      "webgpu_adapter": "apple | metal-3 | ",
+      "unmasked_renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M4, Unspecified Version)",
+      "dpr": 1,
+      "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/153.0.0.0 Safari/537.36",
+      "cameras": {
+        "overview": {
+          "p50": 13.7,
+          "p95": 15.1,
+          "p99": 18.1,
+          "mean": 13.99,
+          "max": 40.4,
+          "dropped_over_25ms": 2,
+          "samples": 600,
+          "cpu": {
+            "frames": 616,
+            "mean": 7.46,
+            "p50": 7.5,
+            "p95": 8,
+            "max": 10
+          },
+          "histogram": [
+            [
+              "<8.33",
+              0
+            ],
+            [
+              "<16.7",
+              591
+            ],
+            [
+              "<20",
+              5
+            ],
+            [
+              "<25",
+              2
+            ],
+            [
+              "<33.3",
+              0
+            ],
+            [
+              "<50",
+              2
+            ],
+            [
+              "<100",
+              0
+            ],
+            [
+              ">=100",
+              0
+            ]
+          ],
+          "window_start": 630,
+          "read_at_frame": 1350,
+          "draws": 461,
+          "passes": {
+            "main/alpha_mask": 26,
+            "main/alpha_mask_prepass": 26,
+            "main/opaque": 115,
+            "main/prepass": 111,
+            "cascade0/shadow": 0,
+            "cascade1/shadow": 0,
+            "cascade2/shadow": 137,
+            "cascade3/shadow": 46
+          },
+          "kit_draws": {
+            "slots": 178,
+            "total": 377
+          },
+          "gpu_timing": {
+            "enabled": false,
+            "frames": 0,
+            "passes": null,
+            "reason": "off (gpu_timing=on enables it)",
+            "rejected_no_target": 0,
+            "supported": null,
+            "tail_over_25ms": [],
+            "total": null
+          },
+          "camera_pos": [
+            12,
+            172,
+            165
+          ],
+          "load_at_read": 3.6328125
+        }
+      },
+      "console_errors": [],
+      "load_before": 3.67626953125,
+      "load_after": 3.6328125,
+      "load_discarded": 0
+    },
+    {
+      "round": 0,
+      "build": "t1536",
+      "keys": {
+        "share_draw_vertices": "1536"
+      },
+      "world": "mixed_farms",
+      "webgpu_adapter": "apple | metal-3 | ",
+      "unmasked_renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M4, Unspecified Version)",
+      "dpr": 1,
+      "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/153.0.0.0 Safari/537.36",
+      "cameras": {
+        "overview": {
+          "p50": 13.8,
+          "p95": 15,
+          "p99": 18.1,
+          "mean": 14,
+          "max": 39.6,
+          "dropped_over_25ms": 3,
+          "samples": 600,
+          "cpu": {
+            "frames": 616,
+            "mean": 7.51,
+            "p50": 7.5,
+            "p95": 8.1,
+            "max": 15.6
+          },
+          "histogram": [
+            [
+              "<8.33",
+              1
+            ],
+            [
+              "<16.7",
+              592
+            ],
+            [
+              "<20",
+              3
+            ],
+            [
+              "<25",
+              1
+            ],
+            [
+              "<33.3",
+              1
+            ],
+            [
+              "<50",
+              2
+            ],
+            [
+              "<100",
+              0
+            ],
+            [
+              ">=100",
+              0
+            ]
+          ],
+          "window_start": 630,
+          "read_at_frame": 1350,
+          "draws": 486,
+          "passes": {
+            "main/alpha_mask": 26,
+            "main/alpha_mask_prepass": 26,
+            "main/opaque": 123,
+            "main/prepass": 119,
+            "cascade0/shadow": 0,
+            "cascade1/shadow": 0,
+            "cascade2/shadow": 145,
+            "cascade3/shadow": 47
+          },
+          "kit_draws": {
+            "slots": 178,
+            "total": 402
+          },
+          "gpu_timing": {
+            "enabled": false,
+            "frames": 0,
+            "passes": null,
+            "reason": "off (gpu_timing=on enables it)",
+            "rejected_no_target": 0,
+            "supported": null,
+            "tail_over_25ms": [],
+            "total": null
+          },
+          "camera_pos": [
+            12,
+            172,
+            165
+          ],
+          "load_at_read": 4.10595703125
+        }
+      },
+      "console_errors": [],
+      "load_before": 3.6328125,
+      "load_after": 4.10595703125,
+      "load_discarded": 0
+    },
+    {
+      "round": 0,
+      "build": "t1024",
+      "keys": {
+        "share_draw_vertices": "1024"
+      },
+      "world": "mixed_farms",
+      "webgpu_adapter": "apple | metal-3 | ",
+      "unmasked_renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M4, Unspecified Version)",
+      "dpr": 1,
+      "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/153.0.0.0 Safari/537.36",
+      "cameras": {
+        "overview": {
+          "p50": 13.8,
+          "p95": 15.1,
+          "p99": 19.1,
+          "mean": 14,
+          "max": 42,
+          "dropped_over_25ms": 2,
+          "samples": 600,
+          "cpu": {
+            "frames": 614,
+            "mean": 7.51,
+            "p50": 7.5,
+            "p95": 8.1,
+            "max": 10
+          },
+          "histogram": [
+            [
+              "<8.33",
+              0
+            ],
+            [
+              "<16.7",
+              591
+            ],
+            [
+              "<20",
+              5
+            ],
+            [
+              "<25",
+              1
+            ],
+            [
+              "<33.3",
+              1
+            ],
+            [
+              "<50",
+              2
+            ],
+            [
+              "<100",
+              0
+            ],
+            [
+              ">=100",
+              0
+            ]
+          ],
+          "window_start": 630,
+          "read_at_frame": 1350,
+          "draws": 501,
+          "passes": {
+            "main/alpha_mask": 26,
+            "main/alpha_mask_prepass": 26,
+            "main/opaque": 127,
+            "main/prepass": 123,
+            "cascade0/shadow": 0,
+            "cascade1/shadow": 0,
+            "cascade2/shadow": 149,
+            "cascade3/shadow": 50
+          },
+          "kit_draws": {
+            "slots": 178,
+            "total": 417
+          },
+          "gpu_timing": {
+            "enabled": false,
+            "frames": 0,
+            "passes": null,
+            "reason": "off (gpu_timing=on enables it)",
+            "rejected_no_target": 0,
+            "supported": null,
+            "tail_over_25ms": [],
+            "total": null
+          },
+          "camera_pos": [
+            12,
+            172,
+            165
+          ],
+          "load_at_read": 4.4599609375
+        }
+      },
+      "console_errors": [],
+      "load_before": 4.10595703125,
+      "load_after": 4.4599609375,
+      "load_discarded": 0
+    },
+    {
+      "round": 1,
+      "build": "t2048",
+      "keys": {
+        "share_draw_vertices": "2048"
+      },
+      "world": "world2066",
+      "webgpu_adapter": "apple | metal-3 | ",
+      "unmasked_renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M4, Unspecified Version)",
+      "dpr": 1,
+      "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/153.0.0.0 Safari/537.36",
+      "cameras": {
+        "close": {
+          "p50": 31.3,
+          "p95": 33,
+          "p99": 33.7,
+          "mean": 31.3,
+          "max": 37.5,
+          "dropped_over_25ms": 600,
+          "samples": 600,
+          "cpu": {
+            "frames": 606,
+            "mean": 17.55,
+            "p50": 17.5,
+            "p95": 18.4,
+            "max": 23.6
+          },
+          "histogram": [
+            [
+              "<8.33",
+              0
+            ],
+            [
+              "<16.7",
+              0
+            ],
+            [
+              "<20",
+              0
+            ],
+            [
+              "<25",
+              0
+            ],
+            [
+              "<33.3",
+              580
+            ],
+            [
+              "<50",
+              20
+            ],
+            [
+              "<100",
+              0
+            ],
+            [
+              ">=100",
+              0
+            ]
+          ],
+          "window_start": 420,
+          "read_at_frame": 1140,
+          "draws": 1334,
+          "passes": {
+            "main/alpha_mask": 63,
+            "main/alpha_mask_prepass": 63,
+            "main/opaque": 234,
+            "main/prepass": 230,
+            "cascade0/shadow": 62,
+            "cascade1/shadow": 144,
+            "cascade2/shadow": 308,
+            "cascade3/shadow": 230
+          },
+          "kit_draws": {
+            "slots": 167,
+            "total": 1199
+          },
+          "gpu_timing": {
+            "enabled": false,
+            "frames": 0,
+            "passes": null,
+            "reason": "off (gpu_timing=on enables it)",
+            "rejected_no_target": 0,
+            "supported": null,
+            "tail_over_25ms": [],
+            "total": null
+          },
+          "camera_pos": [
+            10,
+            12,
+            40
+          ],
+          "load_at_read": 4.404296875
+        },
+        "overview": {
+          "p50": 39.8,
+          "p95": 41.3,
+          "p99": 41.9,
+          "mean": 39.78,
+          "max": 46.4,
+          "dropped_over_25ms": 600,
+          "samples": 600,
+          "cpu": {
+            "frames": 605,
+            "mean": 14.19,
+            "p50": 14.2,
+            "p95": 14.9,
+            "max": 21.3
+          },
+          "histogram": [
+            [
+              "<8.33",
+              0
+            ],
+            [
+              "<16.7",
+              0
+            ],
+            [
+              "<20",
+              0
+            ],
+            [
+              "<25",
+              0
+            ],
+            [
+              "<33.3",
+              0
+            ],
+            [
+              "<50",
+              600
+            ],
+            [
+              "<100",
+              0
+            ],
+            [
+              ">=100",
+              0
+            ]
+          ],
+          "window_start": 1140,
+          "read_at_frame": 1860,
+          "draws": 867,
+          "passes": {
+            "main/alpha_mask": 40,
+            "main/alpha_mask_prepass": 40,
+            "main/opaque": 161,
+            "main/prepass": 157,
+            "cascade0/shadow": 0,
+            "cascade1/shadow": 0,
+            "cascade2/shadow": 250,
+            "cascade3/shadow": 219
+          },
+          "kit_draws": {
+            "slots": 167,
+            "total": 786
+          },
+          "gpu_timing": {
+            "enabled": false,
+            "frames": 0,
+            "passes": null,
+            "reason": "off (gpu_timing=on enables it)",
+            "rejected_no_target": 0,
+            "supported": null,
+            "tail_over_25ms": [],
+            "total": null
+          },
+          "camera_pos": [
+            20,
+            160,
+            150
+          ],
+          "load_at_read": 3.57763671875
+        }
+      },
+      "console_errors": [],
+      "load_before": 4.4599609375,
+      "load_after": 3.57763671875,
+      "load_discarded": 0
+    },
+    {
+      "round": 1,
+      "build": "t1536",
+      "keys": {
+        "share_draw_vertices": "1536"
+      },
+      "world": "world2066",
+      "webgpu_adapter": "apple | metal-3 | ",
+      "unmasked_renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M4, Unspecified Version)",
+      "dpr": 1,
+      "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/153.0.0.0 Safari/537.36",
+      "cameras": {
+        "close": {
+          "p50": 31.3,
+          "p95": 33,
+          "p99": 34.2,
+          "mean": 31.36,
+          "max": 51.7,
+          "dropped_over_25ms": 600,
+          "samples": 600,
+          "cpu": {
+            "frames": 604,
+            "mean": 17.45,
+            "p50": 17.4,
+            "p95": 18.2,
+            "max": 23.1
+          },
+          "histogram": [
+            [
+              "<8.33",
+              0
+            ],
+            [
+              "<16.7",
+              0
+            ],
+            [
+              "<20",
+              0
+            ],
+            [
+              "<25",
+              0
+            ],
+            [
+              "<33.3",
+              579
+            ],
+            [
+              "<50",
+              20
+            ],
+            [
+              "<100",
+              1
+            ],
+            [
+              ">=100",
+              0
+            ]
+          ],
+          "window_start": 420,
+          "read_at_frame": 1140,
+          "draws": 1382,
+          "passes": {
+            "main/alpha_mask": 68,
+            "main/alpha_mask_prepass": 68,
+            "main/opaque": 240,
+            "main/prepass": 236,
+            "cascade0/shadow": 64,
+            "cascade1/shadow": 149,
+            "cascade2/shadow": 315,
+            "cascade3/shadow": 242
+          },
+          "kit_draws": {
+            "slots": 167,
+            "total": 1247
+          },
+          "gpu_timing": {
+            "enabled": false,
+            "frames": 0,
+            "passes": null,
+            "reason": "off (gpu_timing=on enables it)",
+            "rejected_no_target": 0,
+            "supported": null,
+            "tail_over_25ms": [],
+            "total": null
+          },
+          "camera_pos": [
+            10,
+            12,
+            40
+          ],
+          "load_at_read": 3.81591796875
+        },
+        "overview": {
+          "p50": 39.7,
+          "p95": 41.3,
+          "p99": 42.4,
+          "mean": 39.85,
+          "max": 82.9,
+          "dropped_over_25ms": 600,
+          "samples": 600,
+          "cpu": {
+            "frames": 602,
+            "mean": 14.2,
+            "p50": 14.2,
+            "p95": 14.9,
+            "max": 18.5
+          },
+          "histogram": [
+            [
+              "<8.33",
+              0
+            ],
+            [
+              "<16.7",
+              0
+            ],
+            [
+              "<20",
+              0
+            ],
+            [
+              "<25",
+              0
+            ],
+            [
+              "<33.3",
+              0
+            ],
+            [
+              "<50",
+              598
+            ],
+            [
+              "<100",
+              2
+            ],
+            [
+              ">=100",
+              0
+            ]
+          ],
+          "window_start": 1140,
+          "read_at_frame": 1860,
+          "draws": 875,
+          "passes": {
+            "main/alpha_mask": 40,
+            "main/alpha_mask_prepass": 40,
+            "main/opaque": 162,
+            "main/prepass": 158,
+            "cascade0/shadow": 0,
+            "cascade1/shadow": 0,
+            "cascade2/shadow": 253,
+            "cascade3/shadow": 222
+          },
+          "kit_draws": {
+            "slots": 167,
+            "total": 794
+          },
+          "gpu_timing": {
+            "enabled": false,
+            "frames": 0,
+            "passes": null,
+            "reason": "off (gpu_timing=on enables it)",
+            "rejected_no_target": 0,
+            "supported": null,
+            "tail_over_25ms": [],
+            "total": null
+          },
+          "camera_pos": [
+            20,
+            160,
+            150
+          ],
+          "load_at_read": 3.4052734375
+        }
+      },
+      "console_errors": [],
+      "load_before": 3.57763671875,
+      "load_after": 3.4052734375,
+      "load_discarded": 0
+    },
+    {
+      "round": 1,
+      "build": "t1024",
+      "keys": {
+        "share_draw_vertices": "1024"
+      },
+      "world": "world2066",
+      "webgpu_adapter": "apple | metal-3 | ",
+      "unmasked_renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M4, Unspecified Version)",
+      "dpr": 1,
+      "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/153.0.0.0 Safari/537.36",
+      "cameras": {
+        "close": {
+          "p50": 31.3,
+          "p95": 32.9,
+          "p99": 33.4,
+          "mean": 31.32,
+          "max": 36.7,
+          "dropped_over_25ms": 600,
+          "samples": 600,
+          "cpu": {
+            "frames": 606,
+            "mean": 17.65,
+            "p50": 17.6,
+            "p95": 18.4,
+            "max": 22.8
+          },
+          "histogram": [
+            [
+              "<8.33",
+              0
+            ],
+            [
+              "<16.7",
+              0
+            ],
+            [
+              "<20",
+              0
+            ],
+            [
+              "<25",
+              0
+            ],
+            [
+              "<33.3",
+              588
+            ],
+            [
+              "<50",
+              12
+            ],
+            [
+              "<100",
+              0
+            ],
+            [
+              ">=100",
+              0
+            ]
+          ],
+          "window_start": 420,
+          "read_at_frame": 1140,
+          "draws": 1404,
+          "passes": {
+            "main/alpha_mask": 68,
+            "main/alpha_mask_prepass": 68,
+            "main/opaque": 246,
+            "main/prepass": 242,
+            "cascade0/shadow": 64,
+            "cascade1/shadow": 151,
+            "cascade2/shadow": 321,
+            "cascade3/shadow": 244
+          },
+          "kit_draws": {
+            "slots": 167,
+            "total": 1269
+          },
+          "gpu_timing": {
+            "enabled": false,
+            "frames": 0,
+            "passes": null,
+            "reason": "off (gpu_timing=on enables it)",
+            "rejected_no_target": 0,
+            "supported": null,
+            "tail_over_25ms": [],
+            "total": null
+          },
+          "camera_pos": [
+            10,
+            12,
+            40
+          ],
+          "load_at_read": 4.0244140625
+        },
+        "overview": {
+          "p50": 39.8,
+          "p95": 41.3,
+          "p99": 41.8,
+          "mean": 39.79,
+          "max": 46.7,
+          "dropped_over_25ms": 600,
+          "samples": 600,
+          "cpu": {
+            "frames": 600,
+            "mean": 14.14,
+            "p50": 14.1,
+            "p95": 14.9,
+            "max": 20.5
+          },
+          "histogram": [
+            [
+              "<8.33",
+              0
+            ],
+            [
+              "<16.7",
+              0
+            ],
+            [
+              "<20",
+              0
+            ],
+            [
+              "<25",
+              0
+            ],
+            [
+              "<33.3",
+              0
+            ],
+            [
+              "<50",
+              600
+            ],
+            [
+              "<100",
+              0
+            ],
+            [
+              ">=100",
+              0
+            ]
+          ],
+          "window_start": 1140,
+          "read_at_frame": 1860,
+          "draws": 893,
+          "passes": {
+            "main/alpha_mask": 40,
+            "main/alpha_mask_prepass": 40,
+            "main/opaque": 165,
+            "main/prepass": 161,
+            "cascade0/shadow": 0,
+            "cascade1/shadow": 0,
+            "cascade2/shadow": 257,
+            "cascade3/shadow": 230
+          },
+          "kit_draws": {
+            "slots": 167,
+            "total": 812
+          },
+          "gpu_timing": {
+            "enabled": false,
+            "frames": 0,
+            "passes": null,
+            "reason": "off (gpu_timing=on enables it)",
+            "rejected_no_target": 0,
+            "supported": null,
+            "tail_over_25ms": [],
+            "total": null
+          },
+          "camera_pos": [
+            20,
+            160,
+            150
+          ],
+          "load_at_read": 4.21240234375
+        }
+      },
+      "console_errors": [],
+      "load_before": 3.4052734375,
+      "load_after": 4.21240234375,
+      "load_discarded": 0
+    },
+    {
+      "round": 1,
+      "build": "noshared",
+      "keys": {
+        "kit_ablate": "shared"
+      },
+      "world": "world2066",
+      "webgpu_adapter": "apple | metal-3 | ",
+      "unmasked_renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M4, Unspecified Version)",
+      "dpr": 1,
+      "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/153.0.0.0 Safari/537.36",
+      "cameras": {
+        "close": {
+          "p50": 31.3,
+          "p95": 32.9,
+          "p99": 34.5,
+          "mean": 31.47,
+          "max": 122.5,
+          "dropped_over_25ms": 599,
+          "samples": 600,
+          "cpu": {
+            "frames": 602,
+            "mean": 17.44,
+            "p50": 17.4,
+            "p95": 18.2,
+            "max": 23.9
+          },
+          "histogram": [
+            [
+              "<8.33",
+              0
+            ],
+            [
+              "<16.7",
+              0
+            ],
+            [
+              "<20",
+              0
+            ],
+            [
+              "<25",
+              1
+            ],
+            [
+              "<33.3",
+              584
+            ],
+            [
+              "<50",
+              14
+            ],
+            [
+              "<100",
+              0
+            ],
+            [
+              ">=100",
+              1
+            ]
+          ],
+          "window_start": 420,
+          "read_at_frame": 1140,
+          "draws": 1472,
+          "passes": {
+            "main/alpha_mask": 68,
+            "main/alpha_mask_prepass": 68,
+            "main/opaque": 253,
+            "main/prepass": 249,
+            "cascade0/shadow": 74,
+            "cascade1/shadow": 167,
+            "cascade2/shadow": 342,
+            "cascade3/shadow": 251
+          },
+          "kit_draws": {
+            "slots": 140,
+            "total": 1337
+          },
+          "gpu_timing": {
+            "enabled": false,
+            "frames": 0,
+            "passes": null,
+            "reason": "off (gpu_timing=on enables it)",
+            "rejected_no_target": 0,
+            "supported": null,
+            "tail_over_25ms": [],
+            "total": null
+          },
+          "camera_pos": [
+            10,
+            12,
+            40
+          ],
+          "load_at_read": 3.87548828125
+        },
+        "overview": {
+          "p50": 39.7,
+          "p95": 41.4,
+          "p99": 42.1,
+          "mean": 39.72,
+          "max": 45.8,
+          "dropped_over_25ms": 600,
+          "samples": 600,
+          "cpu": {
+            "frames": 600,
+            "mean": 13.97,
+            "p50": 14,
+            "p95": 14.7,
+            "max": 20.4
+          },
+          "histogram": [
+            [
+              "<8.33",
+              0
+            ],
+            [
+              "<16.7",
+              0
+            ],
+            [
+              "<20",
+              0
+            ],
+            [
+              "<25",
+              0
+            ],
+            [
+              "<33.3",
+              0
+            ],
+            [
+              "<50",
+              600
+            ],
+            [
+              "<100",
+              0
+            ],
+            [
+              ">=100",
+              0
+            ]
+          ],
+          "window_start": 1140,
+          "read_at_frame": 1860,
+          "draws": 962,
+          "passes": {
+            "main/alpha_mask": 48,
+            "main/alpha_mask_prepass": 48,
+            "main/opaque": 181,
+            "main/prepass": 177,
+            "cascade0/shadow": 0,
+            "cascade1/shadow": 0,
+            "cascade2/shadow": 269,
+            "cascade3/shadow": 239
+          },
+          "kit_draws": {
+            "slots": 140,
+            "total": 881
+          },
+          "gpu_timing": {
+            "enabled": false,
+            "frames": 0,
+            "passes": null,
+            "reason": "off (gpu_timing=on enables it)",
+            "rejected_no_target": 0,
+            "supported": null,
+            "tail_over_25ms": [],
+            "total": null
+          },
+          "camera_pos": [
+            20,
+            160,
+            150
+          ],
+          "load_at_read": 3.77294921875
+        }
+      },
+      "console_errors": [],
+      "load_before": 4.21240234375,
+      "load_after": 3.77294921875,
+      "load_discarded": 0
+    },
+    {
+      "round": 1,
+      "build": "t2048",
+      "keys": {
+        "share_draw_vertices": "2048"
+      },
+      "world": "mixed",
+      "webgpu_adapter": "apple | metal-3 | ",
+      "unmasked_renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M4, Unspecified Version)",
+      "dpr": 1,
+      "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/153.0.0.0 Safari/537.36",
+      "cameras": {
+        "overview": {
+          "p50": 13.5,
+          "p95": 14.8,
+          "p99": 15.3,
+          "mean": 13.74,
+          "max": 40.8,
+          "dropped_over_25ms": 2,
+          "samples": 600,
+          "cpu": {
+            "frames": 609,
+            "mean": 7.09,
+            "p50": 7.1,
+            "p95": 7.7,
+            "max": 15.1
+          },
+          "histogram": [
+            [
+              "<8.33",
+              1
+            ],
+            [
+              "<16.7",
+              594
+            ],
+            [
+              "<20",
+              2
+            ],
+            [
+              "<25",
+              1
+            ],
+            [
+              "<33.3",
+              1
+            ],
+            [
+              "<50",
+              1
+            ],
+            [
+              "<100",
+              0
+            ],
+            [
+              ">=100",
+              0
+            ]
+          ],
+          "window_start": 630,
+          "read_at_frame": 1350,
+          "draws": 405,
+          "passes": {
+            "main/alpha_mask": 26,
+            "main/alpha_mask_prepass": 26,
+            "main/opaque": 98,
+            "main/prepass": 94,
+            "cascade0/shadow": 0,
+            "cascade1/shadow": 0,
+            "cascade2/shadow": 120,
+            "cascade3/shadow": 41
+          },
+          "kit_draws": {
+            "slots": 161,
+            "total": 341
+          },
+          "gpu_timing": {
+            "enabled": false,
+            "frames": 0,
+            "passes": null,
+            "reason": "off (gpu_timing=on enables it)",
+            "rejected_no_target": 0,
+            "supported": null,
+            "tail_over_25ms": [],
+            "total": null
+          },
+          "camera_pos": [
+            12,
+            172,
+            165
+          ],
+          "load_at_read": 3.416015625
+        },
+        "pose20": {
+          "p50": 14.4,
+          "p95": 15.3,
+          "p99": 15.8,
+          "mean": 14.4,
+          "max": 58,
+          "dropped_over_25ms": 1,
+          "samples": 600,
+          "cpu": {
+            "frames": 600,
+            "mean": 7.06,
+            "p50": 7.1,
+            "p95": 7.6,
+            "max": 8.2
+          },
+          "histogram": [
+            [
+              "<8.33",
+              1
+            ],
+            [
+              "<16.7",
+              596
+            ],
+            [
+              "<20",
+              2
+            ],
+            [
+              "<25",
+              0
+            ],
+            [
+              "<33.3",
+              0
+            ],
+            [
+              "<50",
+              0
+            ],
+            [
+              "<100",
+              1
+            ],
+            [
+              ">=100",
+              0
+            ]
+          ],
+          "window_start": 1350,
+          "read_at_frame": 2070,
+          "draws": 386,
+          "passes": {
+            "main/alpha_mask": 26,
+            "main/alpha_mask_prepass": 26,
+            "main/opaque": 98,
+            "main/prepass": 94,
+            "cascade0/shadow": 0,
+            "cascade1/shadow": 7,
+            "cascade2/shadow": 120,
+            "cascade3/shadow": 15
+          },
+          "kit_draws": {
+            "slots": 161,
+            "total": 315
+          },
+          "gpu_timing": {
+            "enabled": false,
+            "frames": 0,
+            "passes": null,
+            "reason": "off (gpu_timing=on enables it)",
+            "rejected_no_target": 0,
+            "supported": null,
+            "tail_over_25ms": [],
+            "total": null
+          },
+          "camera_pos": [
+            20,
+            160,
+            150
+          ],
+          "load_at_read": 3.2041015625
+        }
+      },
+      "console_errors": [],
+      "load_before": 3.77294921875,
+      "load_after": 3.2041015625,
+      "load_discarded": 0
+    },
+    {
+      "round": 1,
+      "build": "t1536",
+      "keys": {
+        "share_draw_vertices": "1536"
+      },
+      "world": "mixed",
+      "webgpu_adapter": "apple | metal-3 | ",
+      "unmasked_renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M4, Unspecified Version)",
+      "dpr": 1,
+      "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/153.0.0.0 Safari/537.36",
+      "cameras": {
+        "overview": {
+          "p50": 13.6,
+          "p95": 15,
+          "p99": 18.6,
+          "mean": 13.82,
+          "max": 38.4,
+          "dropped_over_25ms": 4,
+          "samples": 600,
+          "cpu": {
+            "frames": 606,
+            "mean": 7.2,
+            "p50": 7.2,
+            "p95": 7.8,
+            "max": 9.9
+          },
+          "histogram": [
+            [
+              "<8.33",
+              0
+            ],
+            [
+              "<16.7",
+              592
+            ],
+            [
+              "<20",
+              4
+            ],
+            [
+              "<25",
+              0
+            ],
+            [
+              "<33.3",
+              3
+            ],
+            [
+              "<50",
+              1
+            ],
+            [
+              "<100",
+              0
+            ],
+            [
+              ">=100",
+              0
+            ]
+          ],
+          "window_start": 630,
+          "read_at_frame": 1350,
+          "draws": 430,
+          "passes": {
+            "main/alpha_mask": 26,
+            "main/alpha_mask_prepass": 26,
+            "main/opaque": 106,
+            "main/prepass": 102,
+            "cascade0/shadow": 0,
+            "cascade1/shadow": 0,
+            "cascade2/shadow": 128,
+            "cascade3/shadow": 42
+          },
+          "kit_draws": {
+            "slots": 161,
+            "total": 366
+          },
+          "gpu_timing": {
+            "enabled": false,
+            "frames": 0,
+            "passes": null,
+            "reason": "off (gpu_timing=on enables it)",
+            "rejected_no_target": 0,
+            "supported": null,
+            "tail_over_25ms": [],
+            "total": null
+          },
+          "camera_pos": [
+            12,
+            172,
+            165
+          ],
+          "load_at_read": 3.2626953125
+        },
+        "pose20": {
+          "p50": 14.5,
+          "p95": 15.4,
+          "p99": 17.6,
+          "mean": 14.47,
+          "max": 44.5,
+          "dropped_over_25ms": 2,
+          "samples": 600,
+          "cpu": {
+            "frames": 613,
+            "mean": 7.18,
+            "p50": 7.2,
+            "p95": 7.8,
+            "max": 16.9
+          },
+          "histogram": [
+            [
+              "<8.33",
+              0
+            ],
+            [
+              "<16.7",
+              592
+            ],
+            [
+              "<20",
+              5
+            ],
+            [
+              "<25",
+              1
+            ],
+            [
+              "<33.3",
+              0
+            ],
+            [
+              "<50",
+              2
+            ],
+            [
+              "<100",
+              0
+            ],
+            [
+              ">=100",
+              0
+            ]
+          ],
+          "window_start": 1350,
+          "read_at_frame": 2070,
+          "draws": 410,
+          "passes": {
+            "main/alpha_mask": 26,
+            "main/alpha_mask_prepass": 26,
+            "main/opaque": 106,
+            "main/prepass": 102,
+            "cascade0/shadow": 0,
+            "cascade1/shadow": 7,
+            "cascade2/shadow": 128,
+            "cascade3/shadow": 15
+          },
+          "kit_draws": {
+            "slots": 161,
+            "total": 339
+          },
+          "gpu_timing": {
+            "enabled": false,
+            "frames": 0,
+            "passes": null,
+            "reason": "off (gpu_timing=on enables it)",
+            "rejected_no_target": 0,
+            "supported": null,
+            "tail_over_25ms": [],
+            "total": null
+          },
+          "camera_pos": [
+            20,
+            160,
+            150
+          ],
+          "load_at_read": 2.98779296875
+        }
+      },
+      "console_errors": [],
+      "load_before": 3.2041015625,
+      "load_after": 2.98779296875,
+      "load_discarded": 0
+    },
+    {
+      "round": 1,
+      "build": "t1024",
+      "keys": {
+        "share_draw_vertices": "1024"
+      },
+      "world": "mixed",
+      "webgpu_adapter": "apple | metal-3 | ",
+      "unmasked_renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M4, Unspecified Version)",
+      "dpr": 1,
+      "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/153.0.0.0 Safari/537.36",
+      "cameras": {
+        "overview": {
+          "p50": 13.6,
+          "p95": 14.9,
+          "p99": 18.5,
+          "mean": 13.84,
+          "max": 60.7,
+          "dropped_over_25ms": 2,
+          "samples": 600,
+          "cpu": {
+            "frames": 604,
+            "mean": 7.19,
+            "p50": 7.2,
+            "p95": 7.8,
+            "max": 12.3
+          },
+          "histogram": [
+            [
+              "<8.33",
+              1
+            ],
+            [
+              "<16.7",
+              589
+            ],
+            [
+              "<20",
+              7
+            ],
+            [
+              "<25",
+              1
+            ],
+            [
+              "<33.3",
+              0
+            ],
+            [
+              "<50",
+              1
+            ],
+            [
+              "<100",
+              1
+            ],
+            [
+              ">=100",
+              0
+            ]
+          ],
+          "window_start": 630,
+          "read_at_frame": 1350,
+          "draws": 445,
+          "passes": {
+            "main/alpha_mask": 26,
+            "main/alpha_mask_prepass": 26,
+            "main/opaque": 110,
+            "main/prepass": 106,
+            "cascade0/shadow": 0,
+            "cascade1/shadow": 0,
+            "cascade2/shadow": 132,
+            "cascade3/shadow": 45
+          },
+          "kit_draws": {
+            "slots": 161,
+            "total": 381
+          },
+          "gpu_timing": {
+            "enabled": false,
+            "frames": 0,
+            "passes": null,
+            "reason": "off (gpu_timing=on enables it)",
+            "rejected_no_target": 0,
+            "supported": null,
+            "tail_over_25ms": [],
+            "total": null
+          },
+          "camera_pos": [
+            12,
+            172,
+            165
+          ],
+          "load_at_read": 3.6875
+        },
+        "pose20": {
+          "p50": 14.4,
+          "p95": 15.4,
+          "p99": 17.9,
+          "mean": 14.45,
+          "max": 44.1,
+          "dropped_over_25ms": 2,
+          "samples": 600,
+          "cpu": {
+            "frames": 614,
+            "mean": 7.17,
+            "p50": 7.2,
+            "p95": 7.8,
+            "max": 12.6
+          },
+          "histogram": [
+            [
+              "<8.33",
+              0
+            ],
+            [
+              "<16.7",
+              592
+            ],
+            [
+              "<20",
+              5
+            ],
+            [
+              "<25",
+              1
+            ],
+            [
+              "<33.3",
+              0
+            ],
+            [
+              "<50",
+              2
+            ],
+            [
+              "<100",
+              0
+            ],
+            [
+              ">=100",
+              0
+            ]
+          ],
+          "window_start": 1350,
+          "read_at_frame": 2070,
+          "draws": 422,
+          "passes": {
+            "main/alpha_mask": 26,
+            "main/alpha_mask_prepass": 26,
+            "main/opaque": 110,
+            "main/prepass": 106,
+            "cascade0/shadow": 0,
+            "cascade1/shadow": 7,
+            "cascade2/shadow": 132,
+            "cascade3/shadow": 15
+          },
+          "kit_draws": {
+            "slots": 161,
+            "total": 351
+          },
+          "gpu_timing": {
+            "enabled": false,
+            "frames": 0,
+            "passes": null,
+            "reason": "off (gpu_timing=on enables it)",
+            "rejected_no_target": 0,
+            "supported": null,
+            "tail_over_25ms": [],
+            "total": null
+          },
+          "camera_pos": [
+            20,
+            160,
+            150
+          ],
+          "load_at_read": 3.6552734375
+        }
+      },
+      "console_errors": [],
+      "load_before": 2.98779296875,
+      "load_after": 3.6552734375,
+      "load_discarded": 0
+    },
+    {
+      "round": 1,
+      "build": "noshared",
+      "keys": {
+        "kit_ablate": "shared"
+      },
+      "world": "mixed",
+      "webgpu_adapter": "apple | metal-3 | ",
+      "unmasked_renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M4, Unspecified Version)",
+      "dpr": 1,
+      "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/153.0.0.0 Safari/537.36",
+      "cameras": {
+        "overview": {
+          "p50": 13.6,
+          "p95": 14.9,
+          "p99": 15.5,
+          "mean": 13.75,
+          "max": 51,
+          "dropped_over_25ms": 1,
+          "samples": 600,
+          "cpu": {
+            "frames": 609,
+            "mean": 7.18,
+            "p50": 7.2,
+            "p95": 7.7,
+            "max": 15.4
+          },
+          "histogram": [
+            [
+              "<8.33",
+              1
+            ],
+            [
+              "<16.7",
+              595
+            ],
+            [
+              "<20",
+              2
+            ],
+            [
+              "<25",
+              1
+            ],
+            [
+              "<33.3",
+              0
+            ],
+            [
+              "<50",
+              0
+            ],
+            [
+              "<100",
+              1
+            ],
+            [
+              ">=100",
+              0
+            ]
+          ],
+          "window_start": 630,
+          "read_at_frame": 1350,
+          "draws": 501,
+          "passes": {
+            "main/alpha_mask": 30,
+            "main/alpha_mask_prepass": 30,
+            "main/opaque": 123,
+            "main/prepass": 119,
+            "cascade0/shadow": 0,
+            "cascade1/shadow": 0,
+            "cascade2/shadow": 149,
+            "cascade3/shadow": 50
+          },
+          "kit_draws": {
+            "slots": 134,
+            "total": 437
+          },
+          "gpu_timing": {
+            "enabled": false,
+            "frames": 0,
+            "passes": null,
+            "reason": "off (gpu_timing=on enables it)",
+            "rejected_no_target": 0,
+            "supported": null,
+            "tail_over_25ms": [],
+            "total": null
+          },
+          "camera_pos": [
+            12,
+            172,
+            165
+          ],
+          "load_at_read": 3.7958984375
+        },
+        "pose20": {
+          "p50": 14.4,
+          "p95": 15.4,
+          "p99": 17.2,
+          "mean": 14.42,
+          "max": 36.7,
+          "dropped_over_25ms": 2,
+          "samples": 600,
+          "cpu": {
+            "frames": 599,
+            "mean": 7.16,
+            "p50": 7.2,
+            "p95": 7.8,
+            "max": 12.3
+          },
+          "histogram": [
+            [
+              "<8.33",
+              0
+            ],
+            [
+              "<16.7",
+              593
+            ],
+            [
+              "<20",
+              5
+            ],
+            [
+              "<25",
+              0
+            ],
+            [
+              "<33.3",
+              1
+            ],
+            [
+              "<50",
+              1
+            ],
+            [
+              "<100",
+              0
+            ],
+            [
+              ">=100",
+              0
+            ]
+          ],
+          "window_start": 1350,
+          "read_at_frame": 2070,
+          "draws": 473,
+          "passes": {
+            "main/alpha_mask": 30,
+            "main/alpha_mask_prepass": 30,
+            "main/opaque": 123,
+            "main/prepass": 119,
+            "cascade0/shadow": 0,
+            "cascade1/shadow": 7,
+            "cascade2/shadow": 149,
+            "cascade3/shadow": 15
+          },
+          "kit_draws": {
+            "slots": 134,
+            "total": 402
+          },
+          "gpu_timing": {
+            "enabled": false,
+            "frames": 0,
+            "passes": null,
+            "reason": "off (gpu_timing=on enables it)",
+            "rejected_no_target": 0,
+            "supported": null,
+            "tail_over_25ms": [],
+            "total": null
+          },
+          "camera_pos": [
+            20,
+            160,
+            150
+          ],
+          "load_at_read": 3.6796875
+        }
+      },
+      "console_errors": [],
+      "load_before": 3.6552734375,
+      "load_after": 3.6796875,
+      "load_discarded": 0
+    },
+    {
+      "round": 1,
+      "build": "t2048",
+      "keys": {
+        "share_draw_vertices": "2048"
+      },
+      "world": "mixed_farms",
+      "webgpu_adapter": "apple | metal-3 | ",
+      "unmasked_renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M4, Unspecified Version)",
+      "dpr": 1,
+      "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/153.0.0.0 Safari/537.36",
+      "cameras": {
+        "overview": {
+          "p50": 13.8,
+          "p95": 15.1,
+          "p99": 18.5,
+          "mean": 14.03,
+          "max": 44.1,
+          "dropped_over_25ms": 3,
+          "samples": 600,
+          "cpu": {
+            "frames": 611,
+            "mean": 7.42,
+            "p50": 7.4,
+            "p95": 8,
+            "max": 9.5
+          },
+          "histogram": [
+            [
+              "<8.33",
+              1
+            ],
+            [
+              "<16.7",
+              590
+            ],
+            [
+              "<20",
+              5
+            ],
+            [
+              "<25",
+              1
+            ],
+            [
+              "<33.3",
+              1
+            ],
+            [
+              "<50",
+              2
+            ],
+            [
+              "<100",
+              0
+            ],
+            [
+              ">=100",
+              0
+            ]
+          ],
+          "window_start": 630,
+          "read_at_frame": 1350,
+          "draws": 461,
+          "passes": {
+            "main/alpha_mask": 26,
+            "main/alpha_mask_prepass": 26,
+            "main/opaque": 115,
+            "main/prepass": 111,
+            "cascade0/shadow": 0,
+            "cascade1/shadow": 0,
+            "cascade2/shadow": 137,
+            "cascade3/shadow": 46
+          },
+          "kit_draws": {
+            "slots": 178,
+            "total": 377
+          },
+          "gpu_timing": {
+            "enabled": false,
+            "frames": 0,
+            "passes": null,
+            "reason": "off (gpu_timing=on enables it)",
+            "rejected_no_target": 0,
+            "supported": null,
+            "tail_over_25ms": [],
+            "total": null
+          },
+          "camera_pos": [
+            12,
+            172,
+            165
+          ],
+          "load_at_read": 3.85009765625
+        }
+      },
+      "console_errors": [],
+      "load_before": 3.6796875,
+      "load_after": 3.85009765625,
+      "load_discarded": 0
+    },
+    {
+      "round": 1,
+      "build": "t1536",
+      "keys": {
+        "share_draw_vertices": "1536"
+      },
+      "world": "mixed_farms",
+      "webgpu_adapter": "apple | metal-3 | ",
+      "unmasked_renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M4, Unspecified Version)",
+      "dpr": 1,
+      "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/153.0.0.0 Safari/537.36",
+      "cameras": {
+        "overview": {
+          "p50": 13.8,
+          "p95": 15,
+          "p99": 19.1,
+          "mean": 14.02,
+          "max": 62.8,
+          "dropped_over_25ms": 3,
+          "samples": 600,
+          "cpu": {
+            "frames": 612,
+            "mean": 7.53,
+            "p50": 7.5,
+            "p95": 8.1,
+            "max": 13.4
+          },
+          "histogram": [
+            [
+              "<8.33",
+              0
+            ],
+            [
+              "<16.7",
+              591
+            ],
+            [
+              "<20",
+              6
+            ],
+            [
+              "<25",
+              0
+            ],
+            [
+              "<33.3",
+              1
+            ],
+            [
+              "<50",
+              1
+            ],
+            [
+              "<100",
+              1
+            ],
+            [
+              ">=100",
+              0
+            ]
+          ],
+          "window_start": 630,
+          "read_at_frame": 1350,
+          "draws": 486,
+          "passes": {
+            "main/alpha_mask": 26,
+            "main/alpha_mask_prepass": 26,
+            "main/opaque": 123,
+            "main/prepass": 119,
+            "cascade0/shadow": 0,
+            "cascade1/shadow": 0,
+            "cascade2/shadow": 145,
+            "cascade3/shadow": 47
+          },
+          "kit_draws": {
+            "slots": 178,
+            "total": 402
+          },
+          "gpu_timing": {
+            "enabled": false,
+            "frames": 0,
+            "passes": null,
+            "reason": "off (gpu_timing=on enables it)",
+            "rejected_no_target": 0,
+            "supported": null,
+            "tail_over_25ms": [],
+            "total": null
+          },
+          "camera_pos": [
+            12,
+            172,
+            165
+          ],
+          "load_at_read": 4.4580078125
+        }
+      },
+      "console_errors": [],
+      "load_before": 3.85009765625,
+      "load_after": 4.4580078125,
+      "load_discarded": 0
+    },
+    {
+      "round": 1,
+      "build": "t1024",
+      "keys": {
+        "share_draw_vertices": "1024"
+      },
+      "world": "mixed_farms",
+      "webgpu_adapter": "apple | metal-3 | ",
+      "unmasked_renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M4, Unspecified Version)",
+      "dpr": 1,
+      "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/153.0.0.0 Safari/537.36",
+      "cameras": {
+        "overview": {
+          "p50": 13.8,
+          "p95": 15,
+          "p99": 18.7,
+          "mean": 14.02,
+          "max": 65.6,
+          "dropped_over_25ms": 2,
+          "samples": 600,
+          "cpu": {
+            "frames": 615,
+            "mean": 7.51,
+            "p50": 7.5,
+            "p95": 8,
+            "max": 15.2
+          },
+          "histogram": [
+            [
+              "<8.33",
+              0
+            ],
+            [
+              "<16.7",
+              590
+            ],
+            [
+              "<20",
+              5
+            ],
+            [
+              "<25",
+              3
+            ],
+            [
+              "<33.3",
+              0
+            ],
+            [
+              "<50",
+              1
+            ],
+            [
+              "<100",
+              1
+            ],
+            [
+              ">=100",
+              0
+            ]
+          ],
+          "window_start": 630,
+          "read_at_frame": 1350,
+          "draws": 501,
+          "passes": {
+            "main/alpha_mask": 26,
+            "main/alpha_mask_prepass": 26,
+            "main/opaque": 127,
+            "main/prepass": 123,
+            "cascade0/shadow": 0,
+            "cascade1/shadow": 0,
+            "cascade2/shadow": 149,
+            "cascade3/shadow": 50
+          },
+          "kit_draws": {
+            "slots": 178,
+            "total": 417
+          },
+          "gpu_timing": {
+            "enabled": false,
+            "frames": 0,
+            "passes": null,
+            "reason": "off (gpu_timing=on enables it)",
+            "rejected_no_target": 0,
+            "supported": null,
+            "tail_over_25ms": [],
+            "total": null
+          },
+          "camera_pos": [
+            12,
+            172,
+            165
+          ],
+          "load_at_read": 4.46875
+        }
+      },
+      "console_errors": [],
+      "load_before": 4.4580078125,
+      "load_after": 5.63232421875,
+      "load_discarded": 0
+    },
+    {
+      "round": 1,
+      "build": "noshared",
+      "keys": {
+        "kit_ablate": "shared"
+      },
+      "world": "mixed_farms",
+      "webgpu_adapter": "apple | metal-3 | ",
+      "unmasked_renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M4, Unspecified Version)",
+      "dpr": 1,
+      "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/153.0.0.0 Safari/537.36",
+      "cameras": {
+        "overview": {
+          "p50": 13.8,
+          "p95": 15,
+          "p99": 15.8,
+          "mean": 13.94,
+          "max": 42.5,
+          "dropped_over_25ms": 1,
+          "samples": 600,
+          "cpu": {
+            "frames": 599,
+            "mean": 7.47,
+            "p50": 7.5,
+            "p95": 8,
+            "max": 13.3
+          },
+          "histogram": [
+            [
+              "<8.33",
+              0
+            ],
+            [
+              "<16.7",
+              595
+            ],
+            [
+              "<20",
+              3
+            ],
+            [
+              "<25",
+              1
+            ],
+            [
+              "<33.3",
+              0
+            ],
+            [
+              "<50",
+              1
+            ],
+            [
+              "<100",
+              0
+            ],
+            [
+              ">=100",
+              0
+            ]
+          ],
+          "window_start": 660,
+          "read_at_frame": 1380,
+          "draws": 563,
+          "passes": {
+            "main/alpha_mask": 30,
+            "main/alpha_mask_prepass": 30,
+            "main/opaque": 142,
+            "main/prepass": 138,
+            "cascade0/shadow": 0,
+            "cascade1/shadow": 0,
+            "cascade2/shadow": 168,
+            "cascade3/shadow": 55
+          },
+          "kit_draws": {
+            "slots": 148,
+            "total": 479
+          },
+          "gpu_timing": {
+            "enabled": false,
+            "frames": 0,
+            "passes": null,
+            "reason": "off (gpu_timing=on enables it)",
+            "rejected_no_target": 0,
+            "supported": null,
+            "tail_over_25ms": [],
+            "total": null
+          },
+          "camera_pos": [
+            12,
+            172,
+            165
+          ],
+          "load_at_read": 5.6787109375
+        }
+      },
+      "console_errors": [],
+      "load_before": 5.63232421875,
+      "load_after": 5.6787109375,
+      "load_discarded": 0
+    },
+    {
+      "round": 2,
+      "build": "t1536",
+      "keys": {
+        "share_draw_vertices": "1536"
+      },
+      "world": "world2066",
+      "webgpu_adapter": "apple | metal-3 | ",
+      "unmasked_renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M4, Unspecified Version)",
+      "dpr": 1,
+      "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/153.0.0.0 Safari/537.36",
+      "cameras": {
+        "close": {
+          "p50": 31.3,
+          "p95": 33,
+          "p99": 33.9,
+          "mean": 31.31,
+          "max": 36.2,
+          "dropped_over_25ms": 600,
+          "samples": 600,
+          "cpu": {
+            "frames": 606,
+            "mean": 17.52,
+            "p50": 17.5,
+            "p95": 18.3,
+            "max": 22.8
+          },
+          "histogram": [
+            [
+              "<8.33",
+              0
+            ],
+            [
+              "<16.7",
+              0
+            ],
+            [
+              "<20",
+              0
+            ],
+            [
+              "<25",
+              0
+            ],
+            [
+              "<33.3",
+              583
+            ],
+            [
+              "<50",
+              17
+            ],
+            [
+              "<100",
+              0
+            ],
+            [
+              ">=100",
+              0
+            ]
+          ],
+          "window_start": 420,
+          "read_at_frame": 1140,
+          "draws": 1382,
+          "passes": {
+            "main/alpha_mask": 68,
+            "main/alpha_mask_prepass": 68,
+            "main/opaque": 240,
+            "main/prepass": 236,
+            "cascade0/shadow": 64,
+            "cascade1/shadow": 149,
+            "cascade2/shadow": 315,
+            "cascade3/shadow": 242
+          },
+          "kit_draws": {
+            "slots": 167,
+            "total": 1247
+          },
+          "gpu_timing": {
+            "enabled": false,
+            "frames": 0,
+            "passes": null,
+            "reason": "off (gpu_timing=on enables it)",
+            "rejected_no_target": 0,
+            "supported": null,
+            "tail_over_25ms": [],
+            "total": null
+          },
+          "camera_pos": [
+            10,
+            12,
+            40
+          ],
+          "load_at_read": 4.94091796875
+        },
+        "overview": {
+          "p50": 39.7,
+          "p95": 41.5,
+          "p99": 42.4,
+          "mean": 39.84,
+          "max": 85.4,
+          "dropped_over_25ms": 600,
+          "samples": 600,
+          "cpu": {
+            "frames": 602,
+            "mean": 14.05,
+            "p50": 14.1,
+            "p95": 14.8,
+            "max": 19.6
+          },
+          "histogram": [
+            [
+              "<8.33",
+              0
+            ],
+            [
+              "<16.7",
+              0
+            ],
+            [
+              "<20",
+              0
+            ],
+            [
+              "<25",
+              0
+            ],
+            [
+              "<33.3",
+              0
+            ],
+            [
+              "<50",
+              598
+            ],
+            [
+              "<100",
+              2
+            ],
+            [
+              ">=100",
+              0
+            ]
+          ],
+          "window_start": 1140,
+          "read_at_frame": 1860,
+          "draws": 875,
+          "passes": {
+            "main/alpha_mask": 40,
+            "main/alpha_mask_prepass": 40,
+            "main/opaque": 162,
+            "main/prepass": 158,
+            "cascade0/shadow": 0,
+            "cascade1/shadow": 0,
+            "cascade2/shadow": 253,
+            "cascade3/shadow": 222
+          },
+          "kit_draws": {
+            "slots": 167,
+            "total": 794
+          },
+          "gpu_timing": {
+            "enabled": false,
+            "frames": 0,
+            "passes": null,
+            "reason": "off (gpu_timing=on enables it)",
+            "rejected_no_target": 0,
+            "supported": null,
+            "tail_over_25ms": [],
+            "total": null
+          },
+          "camera_pos": [
+            20,
+            160,
+            150
+          ],
+          "load_at_read": 4.41796875
+        }
+      },
+      "console_errors": [],
+      "load_before": 5.6787109375,
+      "load_after": 4.41796875,
+      "load_discarded": 0
+    },
+    {
+      "round": 2,
+      "build": "t1024",
+      "keys": {
+        "share_draw_vertices": "1024"
+      },
+      "world": "world2066",
+      "webgpu_adapter": "apple | metal-3 | ",
+      "unmasked_renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M4, Unspecified Version)",
+      "dpr": 1,
+      "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/153.0.0.0 Safari/537.36",
+      "cameras": {
+        "close": {
+          "p50": 31.2,
+          "p95": 32.9,
+          "p99": 33.6,
+          "mean": 31.24,
+          "max": 37.3,
+          "dropped_over_25ms": 600,
+          "samples": 600,
+          "cpu": {
+            "frames": 601,
+            "mean": 17.43,
+            "p50": 17.4,
+            "p95": 18.2,
+            "max": 23.7
+          },
+          "histogram": [
+            [
+              "<8.33",
+              0
+            ],
+            [
+              "<16.7",
+              0
+            ],
+            [
+              "<20",
+              0
+            ],
+            [
+              "<25",
+              0
+            ],
+            [
+              "<33.3",
+              584
+            ],
+            [
+              "<50",
+              16
+            ],
+            [
+              "<100",
+              0
+            ],
+            [
+              ">=100",
+              0
+            ]
+          ],
+          "window_start": 420,
+          "read_at_frame": 1140,
+          "draws": 1404,
+          "passes": {
+            "main/alpha_mask": 68,
+            "main/alpha_mask_prepass": 68,
+            "main/opaque": 246,
+            "main/prepass": 242,
+            "cascade0/shadow": 64,
+            "cascade1/shadow": 151,
+            "cascade2/shadow": 321,
+            "cascade3/shadow": 244
+          },
+          "kit_draws": {
+            "slots": 167,
+            "total": 1269
+          },
+          "gpu_timing": {
+            "enabled": false,
+            "frames": 0,
+            "passes": null,
+            "reason": "off (gpu_timing=on enables it)",
+            "rejected_no_target": 0,
+            "supported": null,
+            "tail_over_25ms": [],
+            "total": null
+          },
+          "camera_pos": [
+            10,
+            12,
+            40
+          ],
+          "load_at_read": 4.44287109375
+        },
+        "overview": {
+          "p50": 39.7,
+          "p95": 41.3,
+          "p99": 42,
+          "mean": 39.82,
+          "max": 74.6,
+          "dropped_over_25ms": 600,
+          "samples": 600,
+          "cpu": {
+            "frames": 604,
+            "mean": 14.09,
+            "p50": 14.1,
+            "p95": 14.8,
+            "max": 20.1
+          },
+          "histogram": [
+            [
+              "<8.33",
+              0
+            ],
+            [
+              "<16.7",
+              0
+            ],
+            [
+              "<20",
+              0
+            ],
+            [
+              "<25",
+              0
+            ],
+            [
+              "<33.3",
+              0
+            ],
+            [
+              "<50",
+              598
+            ],
+            [
+              "<100",
+              2
+            ],
+            [
+              ">=100",
+              0
+            ]
+          ],
+          "window_start": 1140,
+          "read_at_frame": 1860,
+          "draws": 893,
+          "passes": {
+            "main/alpha_mask": 40,
+            "main/alpha_mask_prepass": 40,
+            "main/opaque": 165,
+            "main/prepass": 161,
+            "cascade0/shadow": 0,
+            "cascade1/shadow": 0,
+            "cascade2/shadow": 257,
+            "cascade3/shadow": 230
+          },
+          "kit_draws": {
+            "slots": 167,
+            "total": 812
+          },
+          "gpu_timing": {
+            "enabled": false,
+            "frames": 0,
+            "passes": null,
+            "reason": "off (gpu_timing=on enables it)",
+            "rejected_no_target": 0,
+            "supported": null,
+            "tail_over_25ms": [],
+            "total": null
+          },
+          "camera_pos": [
+            20,
+            160,
+            150
+          ],
+          "load_at_read": 3.82177734375
+        }
+      },
+      "console_errors": [],
+      "load_before": 4.41796875,
+      "load_after": 3.82177734375,
+      "load_discarded": 0
+    },
+    {
+      "round": 2,
+      "build": "noshared",
+      "keys": {
+        "kit_ablate": "shared"
+      },
+      "world": "world2066",
+      "webgpu_adapter": "apple | metal-3 | ",
+      "unmasked_renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M4, Unspecified Version)",
+      "dpr": 1,
+      "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/153.0.0.0 Safari/537.36",
+      "cameras": {
+        "close": {
+          "p50": 31.3,
+          "p95": 33,
+          "p99": 33.8,
+          "mean": 31.31,
+          "max": 38.3,
+          "dropped_over_25ms": 600,
+          "samples": 600,
+          "cpu": {
+            "frames": 605,
+            "mean": 17.41,
+            "p50": 17.4,
+            "p95": 18.2,
+            "max": 23.7
+          },
+          "histogram": [
+            [
+              "<8.33",
+              0
+            ],
+            [
+              "<16.7",
+              0
+            ],
+            [
+              "<20",
+              0
+            ],
+            [
+              "<25",
+              0
+            ],
+            [
+              "<33.3",
+              584
+            ],
+            [
+              "<50",
+              16
+            ],
+            [
+              "<100",
+              0
+            ],
+            [
+              ">=100",
+              0
+            ]
+          ],
+          "window_start": 420,
+          "read_at_frame": 1140,
+          "draws": 1472,
+          "passes": {
+            "main/alpha_mask": 68,
+            "main/alpha_mask_prepass": 68,
+            "main/opaque": 253,
+            "main/prepass": 249,
+            "cascade0/shadow": 74,
+            "cascade1/shadow": 167,
+            "cascade2/shadow": 342,
+            "cascade3/shadow": 251
+          },
+          "kit_draws": {
+            "slots": 140,
+            "total": 1337
+          },
+          "gpu_timing": {
+            "enabled": false,
+            "frames": 0,
+            "passes": null,
+            "reason": "off (gpu_timing=on enables it)",
+            "rejected_no_target": 0,
+            "supported": null,
+            "tail_over_25ms": [],
+            "total": null
+          },
+          "camera_pos": [
+            10,
+            12,
+            40
+          ],
+          "load_at_read": 3.822265625
+        },
+        "overview": {
+          "p50": 39.6,
+          "p95": 41.4,
+          "p99": 42.1,
+          "mean": 39.71,
+          "max": 44.8,
+          "dropped_over_25ms": 600,
+          "samples": 600,
+          "cpu": {
+            "frames": 606,
+            "mean": 13.9,
+            "p50": 13.9,
+            "p95": 14.6,
+            "max": 17.5
+          },
+          "histogram": [
+            [
+              "<8.33",
+              0
+            ],
+            [
+              "<16.7",
+              0
+            ],
+            [
+              "<20",
+              0
+            ],
+            [
+              "<25",
+              0
+            ],
+            [
+              "<33.3",
+              0
+            ],
+            [
+              "<50",
+              600
+            ],
+            [
+              "<100",
+              0
+            ],
+            [
+              ">=100",
+              0
+            ]
+          ],
+          "window_start": 1140,
+          "read_at_frame": 1860,
+          "draws": 962,
+          "passes": {
+            "main/alpha_mask": 48,
+            "main/alpha_mask_prepass": 48,
+            "main/opaque": 181,
+            "main/prepass": 177,
+            "cascade0/shadow": 0,
+            "cascade1/shadow": 0,
+            "cascade2/shadow": 269,
+            "cascade3/shadow": 239
+          },
+          "kit_draws": {
+            "slots": 140,
+            "total": 881
+          },
+          "gpu_timing": {
+            "enabled": false,
+            "frames": 0,
+            "passes": null,
+            "reason": "off (gpu_timing=on enables it)",
+            "rejected_no_target": 0,
+            "supported": null,
+            "tail_over_25ms": [],
+            "total": null
+          },
+          "camera_pos": [
+            20,
+            160,
+            150
+          ],
+          "load_at_read": 3.43896484375
+        }
+      },
+      "console_errors": [],
+      "load_before": 3.82177734375,
+      "load_after": 3.43896484375,
+      "load_discarded": 0
+    },
+    {
+      "round": 2,
+      "build": "t2048",
+      "keys": {
+        "share_draw_vertices": "2048"
+      },
+      "world": "world2066",
+      "webgpu_adapter": "apple | metal-3 | ",
+      "unmasked_renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M4, Unspecified Version)",
+      "dpr": 1,
+      "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/153.0.0.0 Safari/537.36",
+      "cameras": {
+        "close": {
+          "p50": 31.3,
+          "p95": 33.1,
+          "p99": 34.1,
+          "mean": 31.47,
+          "max": 70.6,
+          "dropped_over_25ms": 600,
+          "samples": 600,
+          "cpu": {
+            "frames": 603,
+            "mean": 17.43,
+            "p50": 17.4,
+            "p95": 18.1,
+            "max": 23.2
+          },
+          "histogram": [
+            [
+              "<8.33",
+              0
+            ],
+            [
+              "<16.7",
+              0
+            ],
+            [
+              "<20",
+              0
+            ],
+            [
+              "<25",
+              0
+            ],
+            [
+              "<33.3",
+              576
+            ],
+            [
+              "<50",
+              21
+            ],
+            [
+              "<100",
+              3
+            ],
+            [
+              ">=100",
+              0
+            ]
+          ],
+          "window_start": 420,
+          "read_at_frame": 1140,
+          "draws": 1334,
+          "passes": {
+            "main/alpha_mask": 63,
+            "main/alpha_mask_prepass": 63,
+            "main/opaque": 234,
+            "main/prepass": 230,
+            "cascade0/shadow": 62,
+            "cascade1/shadow": 144,
+            "cascade2/shadow": 308,
+            "cascade3/shadow": 230
+          },
+          "kit_draws": {
+            "slots": 167,
+            "total": 1199
+          },
+          "gpu_timing": {
+            "enabled": false,
+            "frames": 0,
+            "passes": null,
+            "reason": "off (gpu_timing=on enables it)",
+            "rejected_no_target": 0,
+            "supported": null,
+            "tail_over_25ms": [],
+            "total": null
+          },
+          "camera_pos": [
+            10,
+            12,
+            40
+          ],
+          "load_at_read": 4.1064453125
+        },
+        "overview": {
+          "p50": 39.7,
+          "p95": 41.4,
+          "p99": 42.2,
+          "mean": 39.88,
+          "max": 86.4,
+          "dropped_over_25ms": 600,
+          "samples": 600,
+          "cpu": {
+            "frames": 602,
+            "mean": 14.14,
+            "p50": 14.1,
+            "p95": 14.8,
+            "max": 18.9
+          },
+          "histogram": [
+            [
+              "<8.33",
+              0
+            ],
+            [
+              "<16.7",
+              0
+            ],
+            [
+              "<20",
+              0
+            ],
+            [
+              "<25",
+              0
+            ],
+            [
+              "<33.3",
+              1
+            ],
+            [
+              "<50",
+              597
+            ],
+            [
+              "<100",
+              2
+            ],
+            [
+              ">=100",
+              0
+            ]
+          ],
+          "window_start": 1140,
+          "read_at_frame": 1860,
+          "draws": 867,
+          "passes": {
+            "main/alpha_mask": 40,
+            "main/alpha_mask_prepass": 40,
+            "main/opaque": 161,
+            "main/prepass": 157,
+            "cascade0/shadow": 0,
+            "cascade1/shadow": 0,
+            "cascade2/shadow": 250,
+            "cascade3/shadow": 219
+          },
+          "kit_draws": {
+            "slots": 167,
+            "total": 786
+          },
+          "gpu_timing": {
+            "enabled": false,
+            "frames": 0,
+            "passes": null,
+            "reason": "off (gpu_timing=on enables it)",
+            "rejected_no_target": 0,
+            "supported": null,
+            "tail_over_25ms": [],
+            "total": null
+          },
+          "camera_pos": [
+            20,
+            160,
+            150
+          ],
+          "load_at_read": 4.55615234375
+        }
+      },
+      "console_errors": [],
+      "load_before": 3.43896484375,
+      "load_after": 4.55615234375,
+      "load_discarded": 0
+    },
+    {
+      "round": 2,
+      "build": "t1536",
+      "keys": {
+        "share_draw_vertices": "1536"
+      },
+      "world": "mixed",
+      "webgpu_adapter": "apple | metal-3 | ",
+      "unmasked_renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M4, Unspecified Version)",
+      "dpr": 1,
+      "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/153.0.0.0 Safari/537.36",
+      "cameras": {
+        "overview": {
+          "p50": 13.6,
+          "p95": 14.9,
+          "p99": 16.1,
+          "mean": 13.84,
+          "max": 44.3,
+          "dropped_over_25ms": 3,
+          "samples": 600,
+          "cpu": {
+            "frames": 605,
+            "mean": 7.18,
+            "p50": 7.2,
+            "p95": 7.7,
+            "max": 8.3
+          },
+          "histogram": [
+            [
+              "<8.33",
+              1
+            ],
+            [
+              "<16.7",
+              593
+            ],
+            [
+              "<20",
+              2
+            ],
+            [
+              "<25",
+              1
+            ],
+            [
+              "<33.3",
+              0
+            ],
+            [
+              "<50",
+              3
+            ],
+            [
+              "<100",
+              0
+            ],
+            [
+              ">=100",
+              0
+            ]
+          ],
+          "window_start": 630,
+          "read_at_frame": 1350,
+          "draws": 430,
+          "passes": {
+            "main/alpha_mask": 26,
+            "main/alpha_mask_prepass": 26,
+            "main/opaque": 106,
+            "main/prepass": 102,
+            "cascade0/shadow": 0,
+            "cascade1/shadow": 0,
+            "cascade2/shadow": 128,
+            "cascade3/shadow": 42
+          },
+          "kit_draws": {
+            "slots": 161,
+            "total": 366
+          },
+          "gpu_timing": {
+            "enabled": false,
+            "frames": 0,
+            "passes": null,
+            "reason": "off (gpu_timing=on enables it)",
+            "rejected_no_target": 0,
+            "supported": null,
+            "tail_over_25ms": [],
+            "total": null
+          },
+          "camera_pos": [
+            12,
+            172,
+            165
+          ],
+          "load_at_read": 4.50146484375
+        },
+        "pose20": {
+          "p50": 14.4,
+          "p95": 15.3,
+          "p99": 17.9,
+          "mean": 14.48,
+          "max": 61.8,
+          "dropped_over_25ms": 2,
+          "samples": 600,
+          "cpu": {
+            "frames": 613,
+            "mean": 7.16,
+            "p50": 7.1,
+            "p95": 7.8,
+            "max": 10.2
+          },
+          "histogram": [
+            [
+              "<8.33",
+              1
+            ],
+            [
+              "<16.7",
+              590
+            ],
+            [
+              "<20",
+              6
+            ],
+            [
+              "<25",
+              1
+            ],
+            [
+              "<33.3",
+              1
+            ],
+            [
+              "<50",
+              0
+            ],
+            [
+              "<100",
+              1
+            ],
+            [
+              ">=100",
+              0
+            ]
+          ],
+          "window_start": 1350,
+          "read_at_frame": 2070,
+          "draws": 410,
+          "passes": {
+            "main/alpha_mask": 26,
+            "main/alpha_mask_prepass": 26,
+            "main/opaque": 106,
+            "main/prepass": 102,
+            "cascade0/shadow": 0,
+            "cascade1/shadow": 7,
+            "cascade2/shadow": 128,
+            "cascade3/shadow": 15
+          },
+          "kit_draws": {
+            "slots": 161,
+            "total": 339
+          },
+          "gpu_timing": {
+            "enabled": false,
+            "frames": 0,
+            "passes": null,
+            "reason": "off (gpu_timing=on enables it)",
+            "rejected_no_target": 0,
+            "supported": null,
+            "tail_over_25ms": [],
+            "total": null
+          },
+          "camera_pos": [
+            20,
+            160,
+            150
+          ],
+          "load_at_read": 4.4912109375
+        }
+      },
+      "console_errors": [],
+      "load_before": 4.55615234375,
+      "load_after": 4.4912109375,
+      "load_discarded": 0
+    },
+    {
+      "round": 2,
+      "build": "t1024",
+      "keys": {
+        "share_draw_vertices": "1024"
+      },
+      "world": "mixed",
+      "webgpu_adapter": "apple | metal-3 | ",
+      "unmasked_renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M4, Unspecified Version)",
+      "dpr": 1,
+      "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/153.0.0.0 Safari/537.36",
+      "cameras": {
+        "overview": {
+          "p50": 13.5,
+          "p95": 15,
+          "p99": 18.4,
+          "mean": 13.82,
+          "max": 47.2,
+          "dropped_over_25ms": 2,
+          "samples": 600,
+          "cpu": {
+            "frames": 606,
+            "mean": 7.15,
+            "p50": 7.1,
+            "p95": 7.7,
+            "max": 12
+          },
+          "histogram": [
+            [
+              "<8.33",
+              0
+            ],
+            [
+              "<16.7",
+              590
+            ],
+            [
+              "<20",
+              6
+            ],
+            [
+              "<25",
+              2
+            ],
+            [
+              "<33.3",
+              0
+            ],
+            [
+              "<50",
+              2
+            ],
+            [
+              "<100",
+              0
+            ],
+            [
+              ">=100",
+              0
+            ]
+          ],
+          "window_start": 630,
+          "read_at_frame": 1350,
+          "draws": 445,
+          "passes": {
+            "main/alpha_mask": 26,
+            "main/alpha_mask_prepass": 26,
+            "main/opaque": 110,
+            "main/prepass": 106,
+            "cascade0/shadow": 0,
+            "cascade1/shadow": 0,
+            "cascade2/shadow": 132,
+            "cascade3/shadow": 45
+          },
+          "kit_draws": {
+            "slots": 161,
+            "total": 381
+          },
+          "gpu_timing": {
+            "enabled": false,
+            "frames": 0,
+            "passes": null,
+            "reason": "off (gpu_timing=on enables it)",
+            "rejected_no_target": 0,
+            "supported": null,
+            "tail_over_25ms": [],
+            "total": null
+          },
+          "camera_pos": [
+            12,
+            172,
+            165
+          ],
+          "load_at_read": 4.86181640625
+        },
+        "pose20": {
+          "p50": 14.4,
+          "p95": 15.4,
+          "p99": 18.3,
+          "mean": 14.44,
+          "max": 41.4,
+          "dropped_over_25ms": 3,
+          "samples": 600,
+          "cpu": {
+            "frames": 617,
+            "mean": 7.15,
+            "p50": 7.2,
+            "p95": 7.8,
+            "max": 10.8
+          },
+          "histogram": [
+            [
+              "<8.33",
+              1
+            ],
+            [
+              "<16.7",
+              589
+            ],
+            [
+              "<20",
+              5
+            ],
+            [
+              "<25",
+              2
+            ],
+            [
+              "<33.3",
+              2
+            ],
+            [
+              "<50",
+              1
+            ],
+            [
+              "<100",
+              0
+            ],
+            [
+              ">=100",
+              0
+            ]
+          ],
+          "window_start": 1350,
+          "read_at_frame": 2070,
+          "draws": 422,
+          "passes": {
+            "main/alpha_mask": 26,
+            "main/alpha_mask_prepass": 26,
+            "main/opaque": 110,
+            "main/prepass": 106,
+            "cascade0/shadow": 0,
+            "cascade1/shadow": 7,
+            "cascade2/shadow": 132,
+            "cascade3/shadow": 15
+          },
+          "kit_draws": {
+            "slots": 161,
+            "total": 351
+          },
+          "gpu_timing": {
+            "enabled": false,
+            "frames": 0,
+            "passes": null,
+            "reason": "off (gpu_timing=on enables it)",
+            "rejected_no_target": 0,
+            "supported": null,
+            "tail_over_25ms": [],
+            "total": null
+          },
+          "camera_pos": [
+            20,
+            160,
+            150
+          ],
+          "load_at_read": 4.74169921875
+        }
+      },
+      "console_errors": [],
+      "load_before": 4.4912109375,
+      "load_after": 4.74169921875,
+      "load_discarded": 0
+    },
+    {
+      "round": 2,
+      "build": "noshared",
+      "keys": {
+        "kit_ablate": "shared"
+      },
+      "world": "mixed",
+      "webgpu_adapter": "apple | metal-3 | ",
+      "unmasked_renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M4, Unspecified Version)",
+      "dpr": 1,
+      "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/153.0.0.0 Safari/537.36",
+      "cameras": {
+        "overview": {
+          "p50": 13.6,
+          "p95": 14.9,
+          "p99": 17.8,
+          "mean": 13.84,
+          "max": 54.5,
+          "dropped_over_25ms": 2,
+          "samples": 600,
+          "cpu": {
+            "frames": 604,
+            "mean": 7.31,
+            "p50": 7.3,
+            "p95": 8.2,
+            "max": 12.9
+          },
+          "histogram": [
+            [
+              "<8.33",
+              0
+            ],
+            [
+              "<16.7",
+              593
+            ],
+            [
+              "<20",
+              4
+            ],
+            [
+              "<25",
+              1
+            ],
+            [
+              "<33.3",
+              0
+            ],
+            [
+              "<50",
+              1
+            ],
+            [
+              "<100",
+              1
+            ],
+            [
+              ">=100",
+              0
+            ]
+          ],
+          "window_start": 630,
+          "read_at_frame": 1350,
+          "draws": 501,
+          "passes": {
+            "main/alpha_mask": 30,
+            "main/alpha_mask_prepass": 30,
+            "main/opaque": 123,
+            "main/prepass": 119,
+            "cascade0/shadow": 0,
+            "cascade1/shadow": 0,
+            "cascade2/shadow": 149,
+            "cascade3/shadow": 50
+          },
+          "kit_draws": {
+            "slots": 134,
+            "total": 437
+          },
+          "gpu_timing": {
+            "enabled": false,
+            "frames": 0,
+            "passes": null,
+            "reason": "off (gpu_timing=on enables it)",
+            "rejected_no_target": 0,
+            "supported": null,
+            "tail_over_25ms": [],
+            "total": null
+          },
+          "camera_pos": [
+            12,
+            172,
+            165
+          ],
+          "load_at_read": 4.78662109375
+        },
+        "pose20": {
+          "p50": 14.4,
+          "p95": 15.5,
+          "p99": 16.4,
+          "mean": 14.45,
+          "max": 43.9,
+          "dropped_over_25ms": 2,
+          "samples": 600,
+          "cpu": {
+            "frames": 615,
+            "mean": 7.36,
+            "p50": 7.3,
+            "p95": 8.2,
+            "max": 14.9
+          },
+          "histogram": [
+            [
+              "<8.33",
+              0
+            ],
+            [
+              "<16.7",
+              594
+            ],
+            [
+              "<20",
+              3
+            ],
+            [
+              "<25",
+              1
+            ],
+            [
+              "<33.3",
+              0
+            ],
+            [
+              "<50",
+              2
+            ],
+            [
+              "<100",
+              0
+            ],
+            [
+              ">=100",
+              0
+            ]
+          ],
+          "window_start": 1350,
+          "read_at_frame": 2070,
+          "draws": 473,
+          "passes": {
+            "main/alpha_mask": 30,
+            "main/alpha_mask_prepass": 30,
+            "main/opaque": 123,
+            "main/prepass": 119,
+            "cascade0/shadow": 0,
+            "cascade1/shadow": 7,
+            "cascade2/shadow": 149,
+            "cascade3/shadow": 15
+          },
+          "kit_draws": {
+            "slots": 134,
+            "total": 402
+          },
+          "gpu_timing": {
+            "enabled": false,
+            "frames": 0,
+            "passes": null,
+            "reason": "off (gpu_timing=on enables it)",
+            "rejected_no_target": 0,
+            "supported": null,
+            "tail_over_25ms": [],
+            "total": null
+          },
+          "camera_pos": [
+            20,
+            160,
+            150
+          ],
+          "load_at_read": 4.5849609375
+        }
+      },
+      "console_errors": [],
+      "load_before": 4.74169921875,
+      "load_after": 4.5849609375,
+      "load_discarded": 0
+    },
+    {
+      "round": 2,
+      "build": "t2048",
+      "keys": {
+        "share_draw_vertices": "2048"
+      },
+      "world": "mixed",
+      "webgpu_adapter": "apple | metal-3 | ",
+      "unmasked_renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M4, Unspecified Version)",
+      "dpr": 1,
+      "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/153.0.0.0 Safari/537.36",
+      "cameras": {
+        "overview": {
+          "p50": 13.7,
+          "p95": 15.1,
+          "p99": 18.1,
+          "mean": 13.92,
+          "max": 50.6,
+          "dropped_over_25ms": 3,
+          "samples": 600,
+          "cpu": {
+            "frames": 601,
+            "mean": 7.8,
+            "p50": 7.8,
+            "p95": 8.7,
+            "max": 10.3
+          },
+          "histogram": [
+            [
+              "<8.33",
+              0
+            ],
+            [
+              "<16.7",
+              593
+            ],
+            [
+              "<20",
+              3
+            ],
+            [
+              "<25",
+              1
+            ],
+            [
+              "<33.3",
+              1
+            ],
+            [
+              "<50",
+              1
+            ],
+            [
+              "<100",
+              1
+            ],
+            [
+              ">=100",
+              0
+            ]
+          ],
+          "window_start": 630,
+          "read_at_frame": 1350,
+          "draws": 405,
+          "passes": {
+            "main/alpha_mask": 26,
+            "main/alpha_mask_prepass": 26,
+            "main/opaque": 98,
+            "main/prepass": 94,
+            "cascade0/shadow": 0,
+            "cascade1/shadow": 0,
+            "cascade2/shadow": 120,
+            "cascade3/shadow": 41
+          },
+          "kit_draws": {
+            "slots": 161,
+            "total": 341
+          },
+          "gpu_timing": {
+            "enabled": false,
+            "frames": 0,
+            "passes": null,
+            "reason": "off (gpu_timing=on enables it)",
+            "rejected_no_target": 0,
+            "supported": null,
+            "tail_over_25ms": [],
+            "total": null
+          },
+          "camera_pos": [
+            12,
+            172,
+            165
+          ],
+          "load_at_read": 4.77734375
+        },
+        "pose20": {
+          "p50": 14.4,
+          "p95": 15.8,
+          "p99": 19.2,
+          "mean": 14.57,
+          "max": 43.3,
+          "dropped_over_25ms": 3,
+          "samples": 600,
+          "cpu": {
+            "frames": 609,
+            "mean": 7.69,
+            "p50": 7.7,
+            "p95": 8.6,
+            "max": 11.5
+          },
+          "histogram": [
+            [
+              "<8.33",
+              0
+            ],
+            [
+              "<16.7",
+              591
+            ],
+            [
+              "<20",
+              3
+            ],
+            [
+              "<25",
+              3
+            ],
+            [
+              "<33.3",
+              2
+            ],
+            [
+              "<50",
+              1
+            ],
+            [
+              "<100",
+              0
+            ],
+            [
+              ">=100",
+              0
+            ]
+          ],
+          "window_start": 1350,
+          "read_at_frame": 2070,
+          "draws": 386,
+          "passes": {
+            "main/alpha_mask": 26,
+            "main/alpha_mask_prepass": 26,
+            "main/opaque": 98,
+            "main/prepass": 94,
+            "cascade0/shadow": 0,
+            "cascade1/shadow": 7,
+            "cascade2/shadow": 120,
+            "cascade3/shadow": 15
+          },
+          "kit_draws": {
+            "slots": 161,
+            "total": 315
+          },
+          "gpu_timing": {
+            "enabled": false,
+            "frames": 0,
+            "passes": null,
+            "reason": "off (gpu_timing=on enables it)",
+            "rejected_no_target": 0,
+            "supported": null,
+            "tail_over_25ms": [],
+            "total": null
+          },
+          "camera_pos": [
+            20,
+            160,
+            150
+          ],
+          "load_at_read": 4.5771484375
+        }
+      },
+      "console_errors": [],
+      "load_before": 4.5849609375,
+      "load_after": 4.5771484375,
+      "load_discarded": 0
+    },
+    {
+      "round": 2,
+      "build": "t1536",
+      "keys": {
+        "share_draw_vertices": "1536"
+      },
+      "world": "mixed_farms",
+      "webgpu_adapter": "apple | metal-3 | ",
+      "unmasked_renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M4, Unspecified Version)",
+      "dpr": 1,
+      "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/153.0.0.0 Safari/537.36",
+      "cameras": {
+        "overview": {
+          "p50": 13.9,
+          "p95": 15.4,
+          "p99": 18.5,
+          "mean": 14.12,
+          "max": 48.8,
+          "dropped_over_25ms": 3,
+          "samples": 600,
+          "cpu": {
+            "frames": 607,
+            "mean": 8.33,
+            "p50": 8.3,
+            "p95": 9.1,
+            "max": 11.6
+          },
+          "histogram": [
+            [
+              "<8.33",
+              0
+            ],
+            [
+              "<16.7",
+              593
+            ],
+            [
+              "<20",
+              2
+            ],
+            [
+              "<25",
+              2
+            ],
+            [
+              "<33.3",
+              1
+            ],
+            [
+              "<50",
+              2
+            ],
+            [
+              "<100",
+              0
+            ],
+            [
+              ">=100",
+              0
+            ]
+          ],
+          "window_start": 630,
+          "read_at_frame": 1350,
+          "draws": 486,
+          "passes": {
+            "main/alpha_mask": 26,
+            "main/alpha_mask_prepass": 26,
+            "main/opaque": 123,
+            "main/prepass": 119,
+            "cascade0/shadow": 0,
+            "cascade1/shadow": 0,
+            "cascade2/shadow": 145,
+            "cascade3/shadow": 47
+          },
+          "kit_draws": {
+            "slots": 178,
+            "total": 402
+          },
+          "gpu_timing": {
+            "enabled": false,
+            "frames": 0,
+            "passes": null,
+            "reason": "off (gpu_timing=on enables it)",
+            "rejected_no_target": 0,
+            "supported": null,
+            "tail_over_25ms": [],
+            "total": null
+          },
+          "camera_pos": [
+            12,
+            172,
+            165
+          ],
+          "load_at_read": 4.74365234375
+        }
+      },
+      "console_errors": [],
+      "load_before": 4.5771484375,
+      "load_after": 4.74365234375,
+      "load_discarded": 0
+    },
+    {
+      "round": 2,
+      "build": "t1024",
+      "keys": {
+        "share_draw_vertices": "1024"
+      },
+      "world": "mixed_farms",
+      "webgpu_adapter": "apple | metal-3 | ",
+      "unmasked_renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M4, Unspecified Version)",
+      "dpr": 1,
+      "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/153.0.0.0 Safari/537.36",
+      "cameras": {
+        "overview": {
+          "p50": 14,
+          "p95": 15.3,
+          "p99": 19.5,
+          "mean": 14.12,
+          "max": 43.8,
+          "dropped_over_25ms": 3,
+          "samples": 600,
+          "cpu": {
+            "frames": 606,
+            "mean": 8.22,
+            "p50": 8.2,
+            "p95": 9.2,
+            "max": 10.8
+          },
+          "histogram": [
+            [
+              "<8.33",
+              0
+            ],
+            [
+              "<16.7",
+              592
+            ],
+            [
+              "<20",
+              2
+            ],
+            [
+              "<25",
+              3
+            ],
+            [
+              "<33.3",
+              1
+            ],
+            [
+              "<50",
+              2
+            ],
+            [
+              "<100",
+              0
+            ],
+            [
+              ">=100",
+              0
+            ]
+          ],
+          "window_start": 630,
+          "read_at_frame": 1350,
+          "draws": 501,
+          "passes": {
+            "main/alpha_mask": 26,
+            "main/alpha_mask_prepass": 26,
+            "main/opaque": 127,
+            "main/prepass": 123,
+            "cascade0/shadow": 0,
+            "cascade1/shadow": 0,
+            "cascade2/shadow": 149,
+            "cascade3/shadow": 50
+          },
+          "kit_draws": {
+            "slots": 178,
+            "total": 417
+          },
+          "gpu_timing": {
+            "enabled": false,
+            "frames": 0,
+            "passes": null,
+            "reason": "off (gpu_timing=on enables it)",
+            "rejected_no_target": 0,
+            "supported": null,
+            "tail_over_25ms": [],
+            "total": null
+          },
+          "camera_pos": [
+            12,
+            172,
+            165
+          ],
+          "load_at_read": 5.0048828125
+        }
+      },
+      "console_errors": [],
+      "load_before": 4.74365234375,
+      "load_after": 5.0048828125,
+      "load_discarded": 0
+    },
+    {
+      "round": 2,
+      "build": "noshared",
+      "keys": {
+        "kit_ablate": "shared"
+      },
+      "world": "mixed_farms",
+      "webgpu_adapter": "apple | metal-3 | ",
+      "unmasked_renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M4, Unspecified Version)",
+      "dpr": 1,
+      "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/153.0.0.0 Safari/537.36",
+      "cameras": {
+        "overview": {
+          "p50": 13.9,
+          "p95": 15.2,
+          "p99": 15.9,
+          "mean": 13.97,
+          "max": 30.3,
+          "dropped_over_25ms": 1,
+          "samples": 600,
+          "cpu": {
+            "frames": 611,
+            "mean": 8.07,
+            "p50": 8,
+            "p95": 9,
+            "max": 12.8
+          },
+          "histogram": [
+            [
+              "<8.33",
+              0
+            ],
+            [
+              "<16.7",
+              595
+            ],
+            [
+              "<20",
+              2
+            ],
+            [
+              "<25",
+              2
+            ],
+            [
+              "<33.3",
+              1
+            ],
+            [
+              "<50",
+              0
+            ],
+            [
+              "<100",
+              0
+            ],
+            [
+              ">=100",
+              0
+            ]
+          ],
+          "window_start": 660,
+          "read_at_frame": 1380,
+          "draws": 563,
+          "passes": {
+            "main/alpha_mask": 30,
+            "main/alpha_mask_prepass": 30,
+            "main/opaque": 142,
+            "main/prepass": 138,
+            "cascade0/shadow": 0,
+            "cascade1/shadow": 0,
+            "cascade2/shadow": 168,
+            "cascade3/shadow": 55
+          },
+          "kit_draws": {
+            "slots": 148,
+            "total": 479
+          },
+          "gpu_timing": {
+            "enabled": false,
+            "frames": 0,
+            "passes": null,
+            "reason": "off (gpu_timing=on enables it)",
+            "rejected_no_target": 0,
+            "supported": null,
+            "tail_over_25ms": [],
+            "total": null
+          },
+          "camera_pos": [
+            12,
+            172,
+            165
+          ],
+          "load_at_read": 4.951171875
+        }
+      },
+      "console_errors": [],
+      "load_before": 5.0048828125,
+      "load_after": 4.951171875,
+      "load_discarded": 0
+    },
+    {
+      "round": 2,
+      "build": "t2048",
+      "keys": {
+        "share_draw_vertices": "2048"
+      },
+      "world": "mixed_farms",
+      "webgpu_adapter": "apple | metal-3 | ",
+      "unmasked_renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M4, Unspecified Version)",
+      "dpr": 1,
+      "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/153.0.0.0 Safari/537.36",
+      "cameras": {
+        "overview": {
+          "p50": 13.9,
+          "p95": 15.4,
+          "p99": 20,
+          "mean": 14.07,
+          "max": 41.9,
+          "dropped_over_25ms": 3,
+          "samples": 600,
+          "cpu": {
+            "frames": 609,
+            "mean": 8.02,
+            "p50": 7.9,
+            "p95": 9,
+            "max": 12.1
+          },
+          "histogram": [
+            [
+              "<8.33",
+              0
+            ],
+            [
+              "<16.7",
+              591
+            ],
+            [
+              "<20",
+              2
+            ],
+            [
+              "<25",
+              4
+            ],
+            [
+              "<33.3",
+              2
+            ],
+            [
+              "<50",
+              1
+            ],
+            [
+              "<100",
+              0
+            ],
+            [
+              ">=100",
+              0
+            ]
+          ],
+          "window_start": 630,
+          "read_at_frame": 1350,
+          "draws": 461,
+          "passes": {
+            "main/alpha_mask": 26,
+            "main/alpha_mask_prepass": 26,
+            "main/opaque": 115,
+            "main/prepass": 111,
+            "cascade0/shadow": 0,
+            "cascade1/shadow": 0,
+            "cascade2/shadow": 137,
+            "cascade3/shadow": 46
+          },
+          "kit_draws": {
+            "slots": 178,
+            "total": 377
+          },
+          "gpu_timing": {
+            "enabled": false,
+            "frames": 0,
+            "passes": null,
+            "reason": "off (gpu_timing=on enables it)",
+            "rejected_no_target": 0,
+            "supported": null,
+            "tail_over_25ms": [],
+            "total": null
+          },
+          "camera_pos": [
+            12,
+            172,
+            165
+          ],
+          "load_at_read": 4.38134765625
+        }
+      },
+      "console_errors": [],
+      "load_before": 4.951171875,
+      "load_after": 4.38134765625,
+      "load_discarded": 0
+    },
+    {
+      "round": 3,
+      "build": "t1024",
+      "keys": {
+        "share_draw_vertices": "1024"
+      },
+      "world": "world2066",
+      "webgpu_adapter": "apple | metal-3 | ",
+      "unmasked_renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M4, Unspecified Version)",
+      "dpr": 1,
+      "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/153.0.0.0 Safari/537.36",
+      "cameras": {
+        "close": {
+          "p50": 31.3,
+          "p95": 34,
+          "p99": 37,
+          "mean": 31.48,
+          "max": 79.6,
+          "dropped_over_25ms": 599,
+          "samples": 600,
+          "cpu": {
+            "frames": 604,
+            "mean": 18.82,
+            "p50": 18.4,
+            "p95": 22.1,
+            "max": 28.7
+          },
+          "histogram": [
+            [
+              "<8.33",
+              0
+            ],
+            [
+              "<16.7",
+              0
+            ],
+            [
+              "<20",
+              0
+            ],
+            [
+              "<25",
+              1
+            ],
+            [
+              "<33.3",
+              549
+            ],
+            [
+              "<50",
+              48
+            ],
+            [
+              "<100",
+              2
+            ],
+            [
+              ">=100",
+              0
+            ]
+          ],
+          "window_start": 420,
+          "read_at_frame": 1140,
+          "draws": 1404,
+          "passes": {
+            "main/alpha_mask": 68,
+            "main/alpha_mask_prepass": 68,
+            "main/opaque": 246,
+            "main/prepass": 242,
+            "cascade0/shadow": 64,
+            "cascade1/shadow": 151,
+            "cascade2/shadow": 321,
+            "cascade3/shadow": 244
+          },
+          "kit_draws": {
+            "slots": 167,
+            "total": 1269
+          },
+          "gpu_timing": {
+            "enabled": false,
+            "frames": 0,
+            "passes": null,
+            "reason": "off (gpu_timing=on enables it)",
+            "rejected_no_target": 0,
+            "supported": null,
+            "tail_over_25ms": [],
+            "total": null
+          },
+          "camera_pos": [
+            10,
+            12,
+            40
+          ],
+          "load_at_read": 4.70166015625
+        },
+        "overview": {
+          "p50": 39.8,
+          "p95": 41.4,
+          "p99": 42,
+          "mean": 39.83,
+          "max": 55.4,
+          "dropped_over_25ms": 600,
+          "samples": 600,
+          "cpu": {
+            "frames": 604,
+            "mean": 14.14,
+            "p50": 14.1,
+            "p95": 15,
+            "max": 18.6
+          },
+          "histogram": [
+            [
+              "<8.33",
+              0
+            ],
+            [
+              "<16.7",
+              0
+            ],
+            [
+              "<20",
+              0
+            ],
+            [
+              "<25",
+              0
+            ],
+            [
+              "<33.3",
+              0
+            ],
+            [
+              "<50",
+              598
+            ],
+            [
+              "<100",
+              2
+            ],
+            [
+              ">=100",
+              0
+            ]
+          ],
+          "window_start": 1140,
+          "read_at_frame": 1860,
+          "draws": 893,
+          "passes": {
+            "main/alpha_mask": 40,
+            "main/alpha_mask_prepass": 40,
+            "main/opaque": 165,
+            "main/prepass": 161,
+            "cascade0/shadow": 0,
+            "cascade1/shadow": 0,
+            "cascade2/shadow": 257,
+            "cascade3/shadow": 230
+          },
+          "kit_draws": {
+            "slots": 167,
+            "total": 812
+          },
+          "gpu_timing": {
+            "enabled": false,
+            "frames": 0,
+            "passes": null,
+            "reason": "off (gpu_timing=on enables it)",
+            "rejected_no_target": 0,
+            "supported": null,
+            "tail_over_25ms": [],
+            "total": null
+          },
+          "camera_pos": [
+            20,
+            160,
+            150
+          ],
+          "load_at_read": 4.0498046875
+        }
+      },
+      "console_errors": [],
+      "load_before": 4.38134765625,
+      "load_after": 4.0498046875,
+      "load_discarded": 0
+    },
+    {
+      "round": 3,
+      "build": "noshared",
+      "keys": {
+        "kit_ablate": "shared"
+      },
+      "world": "world2066",
+      "webgpu_adapter": "apple | metal-3 | ",
+      "unmasked_renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M4, Unspecified Version)",
+      "dpr": 1,
+      "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/153.0.0.0 Safari/537.36",
+      "cameras": {
+        "close": {
+          "p50": 31.3,
+          "p95": 33,
+          "p99": 33.9,
+          "mean": 31.31,
+          "max": 35.8,
+          "dropped_over_25ms": 600,
+          "samples": 600,
+          "cpu": {
+            "frames": 605,
+            "mean": 17.34,
+            "p50": 17.3,
+            "p95": 18.1,
+            "max": 22.6
+          },
+          "histogram": [
+            [
+              "<8.33",
+              0
+            ],
+            [
+              "<16.7",
+              0
+            ],
+            [
+              "<20",
+              0
+            ],
+            [
+              "<25",
+              0
+            ],
+            [
+              "<33.3",
+              583
+            ],
+            [
+              "<50",
+              17
+            ],
+            [
+              "<100",
+              0
+            ],
+            [
+              ">=100",
+              0
+            ]
+          ],
+          "window_start": 420,
+          "read_at_frame": 1140,
+          "draws": 1472,
+          "passes": {
+            "main/alpha_mask": 68,
+            "main/alpha_mask_prepass": 68,
+            "main/opaque": 253,
+            "main/prepass": 249,
+            "cascade0/shadow": 74,
+            "cascade1/shadow": 167,
+            "cascade2/shadow": 342,
+            "cascade3/shadow": 251
+          },
+          "kit_draws": {
+            "slots": 140,
+            "total": 1337
+          },
+          "gpu_timing": {
+            "enabled": false,
+            "frames": 0,
+            "passes": null,
+            "reason": "off (gpu_timing=on enables it)",
+            "rejected_no_target": 0,
+            "supported": null,
+            "tail_over_25ms": [],
+            "total": null
+          },
+          "camera_pos": [
+            10,
+            12,
+            40
+          ],
+          "load_at_read": 4.2822265625
+        },
+        "overview": {
+          "p50": 39.7,
+          "p95": 41.3,
+          "p99": 42.3,
+          "mean": 39.73,
+          "max": 44,
+          "dropped_over_25ms": 600,
+          "samples": 600,
+          "cpu": {
+            "frames": 600,
+            "mean": 13.98,
+            "p50": 14,
+            "p95": 14.8,
+            "max": 18.4
+          },
+          "histogram": [
+            [
+              "<8.33",
+              0
+            ],
+            [
+              "<16.7",
+              0
+            ],
+            [
+              "<20",
+              0
+            ],
+            [
+              "<25",
+              0
+            ],
+            [
+              "<33.3",
+              0
+            ],
+            [
+              "<50",
+              600
+            ],
+            [
+              "<100",
+              0
+            ],
+            [
+              ">=100",
+              0
+            ]
+          ],
+          "window_start": 1140,
+          "read_at_frame": 1860,
+          "draws": 962,
+          "passes": {
+            "main/alpha_mask": 48,
+            "main/alpha_mask_prepass": 48,
+            "main/opaque": 181,
+            "main/prepass": 177,
+            "cascade0/shadow": 0,
+            "cascade1/shadow": 0,
+            "cascade2/shadow": 269,
+            "cascade3/shadow": 239
+          },
+          "kit_draws": {
+            "slots": 140,
+            "total": 881
+          },
+          "gpu_timing": {
+            "enabled": false,
+            "frames": 0,
+            "passes": null,
+            "reason": "off (gpu_timing=on enables it)",
+            "rejected_no_target": 0,
+            "supported": null,
+            "tail_over_25ms": [],
+            "total": null
+          },
+          "camera_pos": [
+            20,
+            160,
+            150
+          ],
+          "load_at_read": 4.03662109375
+        }
+      },
+      "console_errors": [],
+      "load_before": 4.0498046875,
+      "load_after": 4.03662109375,
+      "load_discarded": 0
+    },
+    {
+      "round": 3,
+      "build": "t2048",
+      "keys": {
+        "share_draw_vertices": "2048"
+      },
+      "world": "world2066",
+      "webgpu_adapter": "apple | metal-3 | ",
+      "unmasked_renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M4, Unspecified Version)",
+      "dpr": 1,
+      "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/153.0.0.0 Safari/537.36",
+      "cameras": {
+        "close": {
+          "p50": 31.3,
+          "p95": 32.9,
+          "p99": 33.9,
+          "mean": 31.44,
+          "max": 111.8,
+          "dropped_over_25ms": 599,
+          "samples": 600,
+          "cpu": {
+            "frames": 604,
+            "mean": 17.28,
+            "p50": 17.3,
+            "p95": 18.1,
+            "max": 20.6
+          },
+          "histogram": [
+            [
+              "<8.33",
+              0
+            ],
+            [
+              "<16.7",
+              0
+            ],
+            [
+              "<20",
+              0
+            ],
+            [
+              "<25",
+              1
+            ],
+            [
+              "<33.3",
+              582
+            ],
+            [
+              "<50",
+              16
+            ],
+            [
+              "<100",
+              0
+            ],
+            [
+              ">=100",
+              1
+            ]
+          ],
+          "window_start": 420,
+          "read_at_frame": 1140,
+          "draws": 1334,
+          "passes": {
+            "main/alpha_mask": 63,
+            "main/alpha_mask_prepass": 63,
+            "main/opaque": 234,
+            "main/prepass": 230,
+            "cascade0/shadow": 62,
+            "cascade1/shadow": 144,
+            "cascade2/shadow": 308,
+            "cascade3/shadow": 230
+          },
+          "kit_draws": {
+            "slots": 167,
+            "total": 1199
+          },
+          "gpu_timing": {
+            "enabled": false,
+            "frames": 0,
+            "passes": null,
+            "reason": "off (gpu_timing=on enables it)",
+            "rejected_no_target": 0,
+            "supported": null,
+            "tail_over_25ms": [],
+            "total": null
+          },
+          "camera_pos": [
+            10,
+            12,
+            40
+          ],
+          "load_at_read": 4.44384765625
+        },
+        "overview": {
+          "p50": 39.8,
+          "p95": 41.5,
+          "p99": 41.9,
+          "mean": 39.91,
+          "max": 91.6,
+          "dropped_over_25ms": 600,
+          "samples": 600,
+          "cpu": {
+            "frames": 604,
+            "mean": 14.12,
+            "p50": 14.1,
+            "p95": 14.8,
+            "max": 20.5
+          },
+          "histogram": [
+            [
+              "<8.33",
+              0
+            ],
+            [
+              "<16.7",
+              0
+            ],
+            [
+              "<20",
+              0
+            ],
+            [
+              "<25",
+              0
+            ],
+            [
+              "<33.3",
+              0
+            ],
+            [
+              "<50",
+              598
+            ],
+            [
+              "<100",
+              2
+            ],
+            [
+              ">=100",
+              0
+            ]
+          ],
+          "window_start": 1140,
+          "read_at_frame": 1860,
+          "draws": 867,
+          "passes": {
+            "main/alpha_mask": 40,
+            "main/alpha_mask_prepass": 40,
+            "main/opaque": 161,
+            "main/prepass": 157,
+            "cascade0/shadow": 0,
+            "cascade1/shadow": 0,
+            "cascade2/shadow": 250,
+            "cascade3/shadow": 219
+          },
+          "kit_draws": {
+            "slots": 167,
+            "total": 786
+          },
+          "gpu_timing": {
+            "enabled": false,
+            "frames": 0,
+            "passes": null,
+            "reason": "off (gpu_timing=on enables it)",
+            "rejected_no_target": 0,
+            "supported": null,
+            "tail_over_25ms": [],
+            "total": null
+          },
+          "camera_pos": [
+            20,
+            160,
+            150
+          ],
+          "load_at_read": 4.6728515625
+        }
+      },
+      "console_errors": [],
+      "load_before": 4.03662109375,
+      "load_after": 4.6728515625,
+      "load_discarded": 0
+    },
+    {
+      "round": 3,
+      "build": "t1536",
+      "keys": {
+        "share_draw_vertices": "1536"
+      },
+      "world": "world2066",
+      "webgpu_adapter": "apple | metal-3 | ",
+      "unmasked_renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M4, Unspecified Version)",
+      "dpr": 1,
+      "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/153.0.0.0 Safari/537.36",
+      "cameras": {
+        "close": {
+          "p50": 31.3,
+          "p95": 33,
+          "p99": 33.4,
+          "mean": 31.31,
+          "max": 37.3,
+          "dropped_over_25ms": 600,
+          "samples": 600,
+          "cpu": {
+            "frames": 608,
+            "mean": 17.51,
+            "p50": 17.5,
+            "p95": 18.2,
+            "max": 23.1
+          },
+          "histogram": [
+            [
+              "<8.33",
+              0
+            ],
+            [
+              "<16.7",
+              0
+            ],
+            [
+              "<20",
+              0
+            ],
+            [
+              "<25",
+              0
+            ],
+            [
+              "<33.3",
+              585
+            ],
+            [
+              "<50",
+              15
+            ],
+            [
+              "<100",
+              0
+            ],
+            [
+              ">=100",
+              0
+            ]
+          ],
+          "window_start": 420,
+          "read_at_frame": 1140,
+          "draws": 1382,
+          "passes": {
+            "main/alpha_mask": 68,
+            "main/alpha_mask_prepass": 68,
+            "main/opaque": 240,
+            "main/prepass": 236,
+            "cascade0/shadow": 64,
+            "cascade1/shadow": 149,
+            "cascade2/shadow": 315,
+            "cascade3/shadow": 242
+          },
+          "kit_draws": {
+            "slots": 167,
+            "total": 1247
+          },
+          "gpu_timing": {
+            "enabled": false,
+            "frames": 0,
+            "passes": null,
+            "reason": "off (gpu_timing=on enables it)",
+            "rejected_no_target": 0,
+            "supported": null,
+            "tail_over_25ms": [],
+            "total": null
+          },
+          "camera_pos": [
+            10,
+            12,
+            40
+          ],
+          "load_at_read": 4.3857421875
+        },
+        "overview": {
+          "p50": 39.7,
+          "p95": 41.3,
+          "p99": 42,
+          "mean": 39.84,
+          "max": 78.3,
+          "dropped_over_25ms": 600,
+          "samples": 600,
+          "cpu": {
+            "frames": 603,
+            "mean": 14.09,
+            "p50": 14.1,
+            "p95": 14.9,
+            "max": 19.2
+          },
+          "histogram": [
+            [
+              "<8.33",
+              0
+            ],
+            [
+              "<16.7",
+              0
+            ],
+            [
+              "<20",
+              0
+            ],
+            [
+              "<25",
+              0
+            ],
+            [
+              "<33.3",
+              0
+            ],
+            [
+              "<50",
+              598
+            ],
+            [
+              "<100",
+              2
+            ],
+            [
+              ">=100",
+              0
+            ]
+          ],
+          "window_start": 1140,
+          "read_at_frame": 1860,
+          "draws": 875,
+          "passes": {
+            "main/alpha_mask": 40,
+            "main/alpha_mask_prepass": 40,
+            "main/opaque": 162,
+            "main/prepass": 158,
+            "cascade0/shadow": 0,
+            "cascade1/shadow": 0,
+            "cascade2/shadow": 253,
+            "cascade3/shadow": 222
+          },
+          "kit_draws": {
+            "slots": 167,
+            "total": 794
+          },
+          "gpu_timing": {
+            "enabled": false,
+            "frames": 0,
+            "passes": null,
+            "reason": "off (gpu_timing=on enables it)",
+            "rejected_no_target": 0,
+            "supported": null,
+            "tail_over_25ms": [],
+            "total": null
+          },
+          "camera_pos": [
+            20,
+            160,
+            150
+          ],
+          "load_at_read": 3.958984375
+        }
+      },
+      "console_errors": [],
+      "load_before": 4.6728515625,
+      "load_after": 3.958984375,
+      "load_discarded": 0
+    },
+    {
+      "round": 3,
+      "build": "t1024",
+      "keys": {
+        "share_draw_vertices": "1024"
+      },
+      "world": "mixed",
+      "webgpu_adapter": "apple | metal-3 | ",
+      "unmasked_renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M4, Unspecified Version)",
+      "dpr": 1,
+      "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/153.0.0.0 Safari/537.36",
+      "cameras": {
+        "overview": {
+          "p50": 13.6,
+          "p95": 14.9,
+          "p99": 18.2,
+          "mean": 13.82,
+          "max": 50.6,
+          "dropped_over_25ms": 3,
+          "samples": 600,
+          "cpu": {
+            "frames": 605,
+            "mean": 7.2,
+            "p50": 7.2,
+            "p95": 7.8,
+            "max": 11.5
+          },
+          "histogram": [
+            [
+              "<8.33",
+              0
+            ],
+            [
+              "<16.7",
+              592
+            ],
+            [
+              "<20",
+              5
+            ],
+            [
+              "<25",
+              0
+            ],
+            [
+              "<33.3",
+              2
+            ],
+            [
+              "<50",
+              0
+            ],
+            [
+              "<100",
+              1
+            ],
+            [
+              ">=100",
+              0
+            ]
+          ],
+          "window_start": 630,
+          "read_at_frame": 1350,
+          "draws": 445,
+          "passes": {
+            "main/alpha_mask": 26,
+            "main/alpha_mask_prepass": 26,
+            "main/opaque": 110,
+            "main/prepass": 106,
+            "cascade0/shadow": 0,
+            "cascade1/shadow": 0,
+            "cascade2/shadow": 132,
+            "cascade3/shadow": 45
+          },
+          "kit_draws": {
+            "slots": 161,
+            "total": 381
+          },
+          "gpu_timing": {
+            "enabled": false,
+            "frames": 0,
+            "passes": null,
+            "reason": "off (gpu_timing=on enables it)",
+            "rejected_no_target": 0,
+            "supported": null,
+            "tail_over_25ms": [],
+            "total": null
+          },
+          "camera_pos": [
+            12,
+            172,
+            165
+          ],
+          "load_at_read": 3.92578125
+        },
+        "pose20": {
+          "p50": 14.4,
+          "p95": 15.4,
+          "p99": 18.1,
+          "mean": 14.47,
+          "max": 45.4,
+          "dropped_over_25ms": 2,
+          "samples": 600,
+          "cpu": {
+            "frames": 613,
+            "mean": 7.19,
+            "p50": 7.2,
+            "p95": 7.8,
+            "max": 8.3
+          },
+          "histogram": [
+            [
+              "<8.33",
+              0
+            ],
+            [
+              "<16.7",
+              591
+            ],
+            [
+              "<20",
+              5
+            ],
+            [
+              "<25",
+              2
+            ],
+            [
+              "<33.3",
+              0
+            ],
+            [
+              "<50",
+              2
+            ],
+            [
+              "<100",
+              0
+            ],
+            [
+              ">=100",
+              0
+            ]
+          ],
+          "window_start": 1350,
+          "read_at_frame": 2070,
+          "draws": 422,
+          "passes": {
+            "main/alpha_mask": 26,
+            "main/alpha_mask_prepass": 26,
+            "main/opaque": 110,
+            "main/prepass": 106,
+            "cascade0/shadow": 0,
+            "cascade1/shadow": 7,
+            "cascade2/shadow": 132,
+            "cascade3/shadow": 15
+          },
+          "kit_draws": {
+            "slots": 161,
+            "total": 351
+          },
+          "gpu_timing": {
+            "enabled": false,
+            "frames": 0,
+            "passes": null,
+            "reason": "off (gpu_timing=on enables it)",
+            "rejected_no_target": 0,
+            "supported": null,
+            "tail_over_25ms": [],
+            "total": null
+          },
+          "camera_pos": [
+            20,
+            160,
+            150
+          ],
+          "load_at_read": 4.09716796875
+        }
+      },
+      "console_errors": [],
+      "load_before": 3.958984375,
+      "load_after": 4.09716796875,
+      "load_discarded": 0
+    },
+    {
+      "round": 3,
+      "build": "noshared",
+      "keys": {
+        "kit_ablate": "shared"
+      },
+      "world": "mixed",
+      "webgpu_adapter": "apple | metal-3 | ",
+      "unmasked_renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M4, Unspecified Version)",
+      "dpr": 1,
+      "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/153.0.0.0 Safari/537.36",
+      "cameras": {
+        "overview": {
+          "p50": 13.6,
+          "p95": 14.9,
+          "p99": 18.4,
+          "mean": 13.81,
+          "max": 42.6,
+          "dropped_over_25ms": 2,
+          "samples": 600,
+          "cpu": {
+            "frames": 605,
+            "mean": 7.18,
+            "p50": 7.2,
+            "p95": 7.7,
+            "max": 13.8
+          },
+          "histogram": [
+            [
+              "<8.33",
+              0
+            ],
+            [
+              "<16.7",
+              592
+            ],
+            [
+              "<20",
+              5
+            ],
+            [
+              "<25",
+              1
+            ],
+            [
+              "<33.3",
+              0
+            ],
+            [
+              "<50",
+              2
+            ],
+            [
+              "<100",
+              0
+            ],
+            [
+              ">=100",
+              0
+            ]
+          ],
+          "window_start": 630,
+          "read_at_frame": 1350,
+          "draws": 501,
+          "passes": {
+            "main/alpha_mask": 30,
+            "main/alpha_mask_prepass": 30,
+            "main/opaque": 123,
+            "main/prepass": 119,
+            "cascade0/shadow": 0,
+            "cascade1/shadow": 0,
+            "cascade2/shadow": 149,
+            "cascade3/shadow": 50
+          },
+          "kit_draws": {
+            "slots": 134,
+            "total": 437
+          },
+          "gpu_timing": {
+            "enabled": false,
+            "frames": 0,
+            "passes": null,
+            "reason": "off (gpu_timing=on enables it)",
+            "rejected_no_target": 0,
+            "supported": null,
+            "tail_over_25ms": [],
+            "total": null
+          },
+          "camera_pos": [
+            12,
+            172,
+            165
+          ],
+          "load_at_read": 4.27294921875
+        },
+        "pose20": {
+          "p50": 14.4,
+          "p95": 15.3,
+          "p99": 17.7,
+          "mean": 14.44,
+          "max": 50.5,
+          "dropped_over_25ms": 1,
+          "samples": 600,
+          "cpu": {
+            "frames": 598,
+            "mean": 7.16,
+            "p50": 7.2,
+            "p95": 7.7,
+            "max": 14.1
+          },
+          "histogram": [
+            [
+              "<8.33",
+              0
+            ],
+            [
+              "<16.7",
+              592
+            ],
+            [
+              "<20",
+              4
+            ],
+            [
+              "<25",
+              3
+            ],
+            [
+              "<33.3",
+              0
+            ],
+            [
+              "<50",
+              0
+            ],
+            [
+              "<100",
+              1
+            ],
+            [
+              ">=100",
+              0
+            ]
+          ],
+          "window_start": 1350,
+          "read_at_frame": 2070,
+          "draws": 473,
+          "passes": {
+            "main/alpha_mask": 30,
+            "main/alpha_mask_prepass": 30,
+            "main/opaque": 123,
+            "main/prepass": 119,
+            "cascade0/shadow": 0,
+            "cascade1/shadow": 7,
+            "cascade2/shadow": 149,
+            "cascade3/shadow": 15
+          },
+          "kit_draws": {
+            "slots": 134,
+            "total": 402
+          },
+          "gpu_timing": {
+            "enabled": false,
+            "frames": 0,
+            "passes": null,
+            "reason": "off (gpu_timing=on enables it)",
+            "rejected_no_target": 0,
+            "supported": null,
+            "tail_over_25ms": [],
+            "total": null
+          },
+          "camera_pos": [
+            20,
+            160,
+            150
+          ],
+          "load_at_read": 4.150390625
+        }
+      },
+      "console_errors": [],
+      "load_before": 4.09716796875,
+      "load_after": 4.150390625,
+      "load_discarded": 0
+    },
+    {
+      "round": 3,
+      "build": "t2048",
+      "keys": {
+        "share_draw_vertices": "2048"
+      },
+      "world": "mixed",
+      "webgpu_adapter": "apple | metal-3 | ",
+      "unmasked_renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M4, Unspecified Version)",
+      "dpr": 1,
+      "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/153.0.0.0 Safari/537.36",
+      "cameras": {
+        "overview": {
+          "p50": 13.6,
+          "p95": 14.9,
+          "p99": 18.2,
+          "mean": 13.83,
+          "max": 51.5,
+          "dropped_over_25ms": 3,
+          "samples": 600,
+          "cpu": {
+            "frames": 609,
+            "mean": 7.16,
+            "p50": 7.1,
+            "p95": 7.8,
+            "max": 12.2
+          },
+          "histogram": [
+            [
+              "<8.33",
+              1
+            ],
+            [
+              "<16.7",
+              591
+            ],
+            [
+              "<20",
+              5
+            ],
+            [
+              "<25",
+              0
+            ],
+            [
+              "<33.3",
+              1
+            ],
+            [
+              "<50",
+              1
+            ],
+            [
+              "<100",
+              1
+            ],
+            [
+              ">=100",
+              0
+            ]
+          ],
+          "window_start": 630,
+          "read_at_frame": 1350,
+          "draws": 405,
+          "passes": {
+            "main/alpha_mask": 26,
+            "main/alpha_mask_prepass": 26,
+            "main/opaque": 98,
+            "main/prepass": 94,
+            "cascade0/shadow": 0,
+            "cascade1/shadow": 0,
+            "cascade2/shadow": 120,
+            "cascade3/shadow": 41
+          },
+          "kit_draws": {
+            "slots": 161,
+            "total": 341
+          },
+          "gpu_timing": {
+            "enabled": false,
+            "frames": 0,
+            "passes": null,
+            "reason": "off (gpu_timing=on enables it)",
+            "rejected_no_target": 0,
+            "supported": null,
+            "tail_over_25ms": [],
+            "total": null
+          },
+          "camera_pos": [
+            12,
+            172,
+            165
+          ],
+          "load_at_read": 4.04736328125
+        },
+        "pose20": {
+          "p50": 14.4,
+          "p95": 15.4,
+          "p99": 16.2,
+          "mean": 14.46,
+          "max": 56.7,
+          "dropped_over_25ms": 1,
+          "samples": 600,
+          "cpu": {
+            "frames": 610,
+            "mean": 7.27,
+            "p50": 7.2,
+            "p95": 8.1,
+            "max": 10.8
+          },
+          "histogram": [
+            [
+              "<8.33",
+              0
+            ],
+            [
+              "<16.7",
+              596
+            ],
+            [
+              "<20",
+              3
+            ],
+            [
+              "<25",
+              0
+            ],
+            [
+              "<33.3",
+              0
+            ],
+            [
+              "<50",
+              0
+            ],
+            [
+              "<100",
+              1
+            ],
+            [
+              ">=100",
+              0
+            ]
+          ],
+          "window_start": 1350,
+          "read_at_frame": 2070,
+          "draws": 386,
+          "passes": {
+            "main/alpha_mask": 26,
+            "main/alpha_mask_prepass": 26,
+            "main/opaque": 98,
+            "main/prepass": 94,
+            "cascade0/shadow": 0,
+            "cascade1/shadow": 7,
+            "cascade2/shadow": 120,
+            "cascade3/shadow": 15
+          },
+          "kit_draws": {
+            "slots": 161,
+            "total": 315
+          },
+          "gpu_timing": {
+            "enabled": false,
+            "frames": 0,
+            "passes": null,
+            "reason": "off (gpu_timing=on enables it)",
+            "rejected_no_target": 0,
+            "supported": null,
+            "tail_over_25ms": [],
+            "total": null
+          },
+          "camera_pos": [
+            20,
+            160,
+            150
+          ],
+          "load_at_read": 3.892578125
+        }
+      },
+      "console_errors": [],
+      "load_before": 4.150390625,
+      "load_after": 3.892578125,
+      "load_discarded": 0
+    },
+    {
+      "round": 3,
+      "build": "t1536",
+      "keys": {
+        "share_draw_vertices": "1536"
+      },
+      "world": "mixed",
+      "webgpu_adapter": "apple | metal-3 | ",
+      "unmasked_renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M4, Unspecified Version)",
+      "dpr": 1,
+      "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/153.0.0.0 Safari/537.36",
+      "cameras": {
+        "overview": {
+          "p50": 13.6,
+          "p95": 14.9,
+          "p99": 18.9,
+          "mean": 13.84,
+          "max": 40.3,
+          "dropped_over_25ms": 3,
+          "samples": 600,
+          "cpu": {
+            "frames": 604,
+            "mean": 7.21,
+            "p50": 7.2,
+            "p95": 7.8,
+            "max": 12.3
+          },
+          "histogram": [
+            [
+              "<8.33",
+              1
+            ],
+            [
+              "<16.7",
+              589
+            ],
+            [
+              "<20",
+              6
+            ],
+            [
+              "<25",
+              1
+            ],
+            [
+              "<33.3",
+              1
+            ],
+            [
+              "<50",
+              2
+            ],
+            [
+              "<100",
+              0
+            ],
+            [
+              ">=100",
+              0
+            ]
+          ],
+          "window_start": 630,
+          "read_at_frame": 1350,
+          "draws": 430,
+          "passes": {
+            "main/alpha_mask": 26,
+            "main/alpha_mask_prepass": 26,
+            "main/opaque": 106,
+            "main/prepass": 102,
+            "cascade0/shadow": 0,
+            "cascade1/shadow": 0,
+            "cascade2/shadow": 128,
+            "cascade3/shadow": 42
+          },
+          "kit_draws": {
+            "slots": 161,
+            "total": 366
+          },
+          "gpu_timing": {
+            "enabled": false,
+            "frames": 0,
+            "passes": null,
+            "reason": "off (gpu_timing=on enables it)",
+            "rejected_no_target": 0,
+            "supported": null,
+            "tail_over_25ms": [],
+            "total": null
+          },
+          "camera_pos": [
+            12,
+            172,
+            165
+          ],
+          "load_at_read": 4.8408203125
+        },
+        "pose20": {
+          "p50": 14.4,
+          "p95": 15.4,
+          "p99": 16.6,
+          "mean": 14.47,
+          "max": 63.2,
+          "dropped_over_25ms": 2,
+          "samples": 600,
+          "cpu": {
+            "frames": 611,
+            "mean": 7.2,
+            "p50": 7.2,
+            "p95": 7.8,
+            "max": 9
+          },
+          "histogram": [
+            [
+              "<8.33",
+              0
+            ],
+            [
+              "<16.7",
+              594
+            ],
+            [
+              "<20",
+              4
+            ],
+            [
+              "<25",
+              0
+            ],
+            [
+              "<33.3",
+              0
+            ],
+            [
+              "<50",
+              1
+            ],
+            [
+              "<100",
+              1
+            ],
+            [
+              ">=100",
+              0
+            ]
+          ],
+          "window_start": 1350,
+          "read_at_frame": 2070,
+          "draws": 410,
+          "passes": {
+            "main/alpha_mask": 26,
+            "main/alpha_mask_prepass": 26,
+            "main/opaque": 106,
+            "main/prepass": 102,
+            "cascade0/shadow": 0,
+            "cascade1/shadow": 7,
+            "cascade2/shadow": 128,
+            "cascade3/shadow": 15
+          },
+          "kit_draws": {
+            "slots": 161,
+            "total": 339
+          },
+          "gpu_timing": {
+            "enabled": false,
+            "frames": 0,
+            "passes": null,
+            "reason": "off (gpu_timing=on enables it)",
+            "rejected_no_target": 0,
+            "supported": null,
+            "tail_over_25ms": [],
+            "total": null
+          },
+          "camera_pos": [
+            20,
+            160,
+            150
+          ],
+          "load_at_read": 4.9580078125
+        }
+      },
+      "console_errors": [],
+      "load_before": 3.892578125,
+      "load_after": 4.9580078125,
+      "load_discarded": 0
+    },
+    {
+      "round": 3,
+      "build": "t1024",
+      "keys": {
+        "share_draw_vertices": "1024"
+      },
+      "world": "mixed_farms",
+      "webgpu_adapter": "apple | metal-3 | ",
+      "unmasked_renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M4, Unspecified Version)",
+      "dpr": 1,
+      "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/153.0.0.0 Safari/537.36",
+      "cameras": {
+        "overview": {
+          "p50": 13.8,
+          "p95": 15.1,
+          "p99": 18.7,
+          "mean": 14.02,
+          "max": 55.3,
+          "dropped_over_25ms": 3,
+          "samples": 600,
+          "cpu": {
+            "frames": 613,
+            "mean": 7.57,
+            "p50": 7.6,
+            "p95": 8.2,
+            "max": 13.7
+          },
+          "histogram": [
+            [
+              "<8.33",
+              1
+            ],
+            [
+              "<16.7",
+              589
+            ],
+            [
+              "<20",
+              6
+            ],
+            [
+              "<25",
+              1
+            ],
+            [
+              "<33.3",
+              1
+            ],
+            [
+              "<50",
+              1
+            ],
+            [
+              "<100",
+              1
+            ],
+            [
+              ">=100",
+              0
+            ]
+          ],
+          "window_start": 630,
+          "read_at_frame": 1350,
+          "draws": 501,
+          "passes": {
+            "main/alpha_mask": 26,
+            "main/alpha_mask_prepass": 26,
+            "main/opaque": 127,
+            "main/prepass": 123,
+            "cascade0/shadow": 0,
+            "cascade1/shadow": 0,
+            "cascade2/shadow": 149,
+            "cascade3/shadow": 50
+          },
+          "kit_draws": {
+            "slots": 178,
+            "total": 417
+          },
+          "gpu_timing": {
+            "enabled": false,
+            "frames": 0,
+            "passes": null,
+            "reason": "off (gpu_timing=on enables it)",
+            "rejected_no_target": 0,
+            "supported": null,
+            "tail_over_25ms": [],
+            "total": null
+          },
+          "camera_pos": [
+            12,
+            172,
+            165
+          ],
+          "load_at_read": 4.45068359375
+        }
+      },
+      "console_errors": [],
+      "load_before": 4.9580078125,
+      "load_after": 4.45068359375,
+      "load_discarded": 0
+    },
+    {
+      "round": 3,
+      "build": "noshared",
+      "keys": {
+        "kit_ablate": "shared"
+      },
+      "world": "mixed_farms",
+      "webgpu_adapter": "apple | metal-3 | ",
+      "unmasked_renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M4, Unspecified Version)",
+      "dpr": 1,
+      "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/153.0.0.0 Safari/537.36",
+      "cameras": {
+        "overview": {
+          "p50": 13.8,
+          "p95": 15.1,
+          "p99": 16,
+          "mean": 13.99,
+          "max": 49.9,
+          "dropped_over_25ms": 2,
+          "samples": 600,
+          "cpu": {
+            "frames": 615,
+            "mean": 7.49,
+            "p50": 7.5,
+            "p95": 8.1,
+            "max": 8.8
+          },
+          "histogram": [
+            [
+              "<8.33",
+              1
+            ],
+            [
+              "<16.7",
+              593
+            ],
+            [
+              "<20",
+              4
+            ],
+            [
+              "<25",
+              0
+            ],
+            [
+              "<33.3",
+              0
+            ],
+            [
+              "<50",
+              2
+            ],
+            [
+              "<100",
+              0
+            ],
+            [
+              ">=100",
+              0
+            ]
+          ],
+          "window_start": 660,
+          "read_at_frame": 1380,
+          "draws": 563,
+          "passes": {
+            "main/alpha_mask": 30,
+            "main/alpha_mask_prepass": 30,
+            "main/opaque": 142,
+            "main/prepass": 138,
+            "cascade0/shadow": 0,
+            "cascade1/shadow": 0,
+            "cascade2/shadow": 168,
+            "cascade3/shadow": 55
+          },
+          "kit_draws": {
+            "slots": 148,
+            "total": 479
+          },
+          "gpu_timing": {
+            "enabled": false,
+            "frames": 0,
+            "passes": null,
+            "reason": "off (gpu_timing=on enables it)",
+            "rejected_no_target": 0,
+            "supported": null,
+            "tail_over_25ms": [],
+            "total": null
+          },
+          "camera_pos": [
+            12,
+            172,
+            165
+          ],
+          "load_at_read": 4.3603515625
+        }
+      },
+      "console_errors": [],
+      "load_before": 4.45068359375,
+      "load_after": 4.3603515625,
+      "load_discarded": 0
+    },
+    {
+      "round": 3,
+      "build": "t2048",
+      "keys": {
+        "share_draw_vertices": "2048"
+      },
+      "world": "mixed_farms",
+      "webgpu_adapter": "apple | metal-3 | ",
+      "unmasked_renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M4, Unspecified Version)",
+      "dpr": 1,
+      "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/153.0.0.0 Safari/537.36",
+      "cameras": {
+        "overview": {
+          "p50": 13.7,
+          "p95": 15,
+          "p99": 17.3,
+          "mean": 14.01,
+          "max": 54.2,
+          "dropped_over_25ms": 2,
+          "samples": 600,
+          "cpu": {
+            "frames": 616,
+            "mean": 7.21,
+            "p50": 7.2,
+            "p95": 7.7,
+            "max": 9.8
+          },
+          "histogram": [
+            [
+              "<8.33",
+              0
+            ],
+            [
+              "<16.7",
+              593
+            ],
+            [
+              "<20",
+              4
+            ],
+            [
+              "<25",
+              1
+            ],
+            [
+              "<33.3",
+              0
+            ],
+            [
+              "<50",
+              1
+            ],
+            [
+              "<100",
+              1
+            ],
+            [
+              ">=100",
+              0
+            ]
+          ],
+          "window_start": 630,
+          "read_at_frame": 1350,
+          "draws": 461,
+          "passes": {
+            "main/alpha_mask": 26,
+            "main/alpha_mask_prepass": 26,
+            "main/opaque": 115,
+            "main/prepass": 111,
+            "cascade0/shadow": 0,
+            "cascade1/shadow": 0,
+            "cascade2/shadow": 137,
+            "cascade3/shadow": 46
+          },
+          "kit_draws": {
+            "slots": 178,
+            "total": 377
+          },
+          "gpu_timing": {
+            "enabled": false,
+            "frames": 0,
+            "passes": null,
+            "reason": "off (gpu_timing=on enables it)",
+            "rejected_no_target": 0,
+            "supported": null,
+            "tail_over_25ms": [],
+            "total": null
+          },
+          "camera_pos": [
+            12,
+            172,
+            165
+          ],
+          "load_at_read": 4.56689453125
+        }
+      },
+      "console_errors": [],
+      "load_before": 4.3603515625,
+      "load_after": 4.56689453125,
+      "load_discarded": 0
+    },
+    {
+      "round": 3,
+      "build": "t1536",
+      "keys": {
+        "share_draw_vertices": "1536"
+      },
+      "world": "mixed_farms",
+      "webgpu_adapter": "apple | metal-3 | ",
+      "unmasked_renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M4, Unspecified Version)",
+      "dpr": 1,
+      "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/153.0.0.0 Safari/537.36",
+      "cameras": {
+        "overview": {
+          "p50": 13.8,
+          "p95": 15.1,
+          "p99": 18.7,
+          "mean": 14.02,
+          "max": 44.7,
+          "dropped_over_25ms": 3,
+          "samples": 600,
+          "cpu": {
+            "frames": 611,
+            "mean": 7.53,
+            "p50": 7.5,
+            "p95": 8.1,
+            "max": 10.1
+          },
+          "histogram": [
+            [
+              "<8.33",
+              0
+            ],
+            [
+              "<16.7",
+              592
+            ],
+            [
+              "<20",
+              4
+            ],
+            [
+              "<25",
+              1
+            ],
+            [
+              "<33.3",
+              2
+            ],
+            [
+              "<50",
+              1
+            ],
+            [
+              "<100",
+              0
+            ],
+            [
+              ">=100",
+              0
+            ]
+          ],
+          "window_start": 630,
+          "read_at_frame": 1350,
+          "draws": 486,
+          "passes": {
+            "main/alpha_mask": 26,
+            "main/alpha_mask_prepass": 26,
+            "main/opaque": 123,
+            "main/prepass": 119,
+            "cascade0/shadow": 0,
+            "cascade1/shadow": 0,
+            "cascade2/shadow": 145,
+            "cascade3/shadow": 47
+          },
+          "kit_draws": {
+            "slots": 178,
+            "total": 402
+          },
+          "gpu_timing": {
+            "enabled": false,
+            "frames": 0,
+            "passes": null,
+            "reason": "off (gpu_timing=on enables it)",
+            "rejected_no_target": 0,
+            "supported": null,
+            "tail_over_25ms": [],
+            "total": null
+          },
+          "camera_pos": [
+            12,
+            172,
+            165
+          ],
+          "load_at_read": 4.619140625
+        }
+      },
+      "console_errors": [],
+      "load_before": 4.56689453125,
+      "load_after": 4.619140625,
+      "load_discarded": 0
+    }
+  ],
+  "warmup": {
+    "build": "noshared",
+    "world": "world2066",
+    "error": null,
+    "load_before": 2.99755859375,
+    "load_after": 3.31005859375
+  }
+}

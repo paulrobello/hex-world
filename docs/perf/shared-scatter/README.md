@@ -104,6 +104,20 @@ Measured 2026-10-28 02:30-02:52Z on MiniMac (M4, 10-core GPU), headless GPU Chro
 
 Criterion 3 ("no worse") is **not met at the 2,066-tile overview**: sharing costs 0.24 ms of a 45 ms GPU-bound frame (0.5%) there, every round, while it removes 95 draws. The mixed world's overview leans the same way (+0.13 ms, all four rounds) without clearing the rule. The other cameras are unchanged. The frames are GPU-bound, so the main-thread saving of the fewer draws does not show; the likely cost is the merged draws' extra vertex fetches (+0.7% of the kit's vertices at that overview, +7.5% in the mixed world), not measured per pass here. A smaller `SHARE_DRAW_VERTICES` would trade some of the draw cut for less waste: on the census, 1,024 cut the overview's extra vertices to about a quarter and still saved most of the gated worlds' draws. Whether that removes the 0.24 ms needs another MiniMac run (the threshold is a native environment knob today; a web key would be needed to time it in one build).
 
+### Threshold run (owner A44 Q1 O1, 2026-10-28)
+
+The owner's bar: land a threshold only if no camera is slower than sharing off. MiniMac, 04:25-05:02Z, `bded363` (main `3042d83`, matte foliage and B2), one build with four arms rotated each round: `noshared` (`kit_ablate=shared`) and the thresholds 2,048, 1,536 and 1,024 (`share_draw_vertices=`, the new web key). 4 rounds plus a warm-up, loads 2.99-5.68 before and after every run, none discarded or failed, no console errors (`minimac/a44-web.json`, `minimac/a44-web-summary.json`). Frame times are lower than in the first run for every arm (main moved in between); only the paired deltas compare.
+
+| Camera | Off: draws, mean ms | 2,048: draws, delta | 1,536: draws, delta | 1,024: draws, delta |
+|---|---|---|---|---|
+| 2,066-tile close | 1,472, 31.31 | 1,334, +0.08 [-0.17, +0.16] | 1,382, -0.03 [-0.11, 0] | 1,404, +0.05 [-0.15, +0.26] |
+| 2,066-tile overview | 962, 39.72 | 867, +0.12 [+0.06, +0.18] | 875, **+0.12 [+0.08, +0.13] real** | 893, **+0.09 [+0.04, +0.11] real** |
+| Mixed world overview | 501, 13.78 | 405, +0.05 [-0.01, +0.08] | 430, +0.05 [0, +0.10] | 445, +0.05 [-0.02, +0.12] |
+| Mixed world, 20-tile pose | 473, 14.43 | 386, +0.02 | 410, +0.03 [+0.01, +0.05] | 422, +0.03 |
+| Mixed world with two farms | 563, 13.96 | 461, +0.08 [+0.02, +0.10] | 486, +0.08 [+0.03, +0.15] | 501, +0.08 [+0.03, +0.15] |
+
+**No threshold meets the bar.** The 2,066-tile overview is slower in every round at every threshold (+0.09 to +0.12 ms of 39.7, real at 1,536 and 1,024), and the mixed world with two farms is +0.08 ms in every round at all three. The cost barely moves with the threshold although the wasted vertices shrink about fourfold from 2,048 to 1,024, so it is not mainly the waste: something every merged draw pays, most likely its pipeline (the `KIT_SHARED` member test on every vertex, the texture-array sampling) or the shading of fewer, larger draws. That was not traced. At 1,024 the web count of the mixed world with two farms is 501 (`make web-scatter`, BC7; 485 natively), one over the gate, and 1,536 measures 486 on MiniMac's web run and 470 natively.
+
 Reproduce: `make build-web`, copy `dist/`, `e2e/` (without `node_modules`), `web/ui/src/`, `scripts/perf/`, `docs/checkpoints/scatter/scatter-mixed.json`, `docs/checkpoints/scatter/scatter-mixed-farms.json` and `docs/perf/post-arc001-2026-10-16/local-world.hexworld` to `minimac:perf/shared-scatter/`, `npm ci` in `e2e`, then:
 
 ```bash
