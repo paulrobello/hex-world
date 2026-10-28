@@ -90,22 +90,30 @@ Costs:
 - `make web-scatter` (GPU Chromium, WebGPU clamped to 16 sampled textures): passes, with the mixed world with two farms on a fresh page (its own IndexedDB, so no autosave returns) and the array pipelines checked; `FAMILY=astc` and `FAMILY=png` pass too.
 - Unit tests: `kit_instances::shared_groups_merge_where_the_waste_is_worth_a_draw`; `play::shared` stems.
 
-## MiniMac
+## MiniMac (criterion 3)
 
-Not measured yet: frame time needs the load-guarded MiniMac (criterion 3). Recipe, one build timed against itself with sharing off:
+Measured 2026-10-28 02:30-02:52Z on MiniMac (M4, 10-core GPU), headless GPU Chromium at 2560x1440, uncapped, play, High, grass off, `98d8cc2` (main `e18fe60` with B2). One build timed against itself: `base` (shared groups on) and `noshared` (`?kit_ablate=shared`), 4 rounds with the arms rotated, one warm-up discarded, loads 2.86-5.59 before and after every run, none discarded or failed, no console errors (`minimac/shared-web.json`, `minimac/shared-web-summary.json`). Deltas are on minus off, median [min, max] over the rounds; "real" is the close-camera-draws rule (every round the same sign and the median larger than the spread).
 
-1. On macdaddy at the final SHA: `make build-web`.
-2. Copy `dist/`, `e2e/` (without `node_modules`), `web/ui/src/`, `scripts/perf/`, `docs/checkpoints/scatter/scatter-mixed.json`, `docs/checkpoints/scatter/scatter-mixed-farms.json` and `docs/perf/post-arc001-2026-10-16/local-world.hexworld` to `minimac:perf/shared-scatter/` (same relative paths), then `cd e2e && npm ci`.
-3. In the booked window:
+| Camera | Draws off -> on | Mean ms off -> on | Mean delta | p95 delta | Main-thread `cpu` delta |
+|---|---|---|---|---|---|
+| 2,066-tile close | 1,472 -> 1,334 | 37.09 -> 37.13 | +0.04 [0, +0.19] | +0.1 | -0.20 |
+| 2,066-tile overview | 962 -> 867 | 44.84 -> 45.11 | **+0.24 [+0.11, +0.33], real** | +0.35 | +0.08 |
+| Mixed world overview | 501 -> 405 | 15.67 -> 15.81 | +0.13 [+0.07, +0.25], every round slower but not real | +0.1 | +0.01 |
+| Mixed world, 20-tile pose | 473 -> 386 | 16.58 -> 16.67 | +0.04 [-0.01, +0.24] | +0.05 | -0.03 |
+| Mixed world with two farms (B2) | 563 -> 461 | 16.01 -> 16.00 | +0.03 [-0.02, +0.09] | -0.05 | -0.05 |
+
+Criterion 3 ("no worse") is **not met at the 2,066-tile overview**: sharing costs 0.24 ms of a 45 ms GPU-bound frame (0.5%) there, every round, while it removes 95 draws. The mixed world's overview leans the same way (+0.13 ms, all four rounds) without clearing the rule. The other cameras are unchanged. The frames are GPU-bound, so the main-thread saving of the fewer draws does not show; the likely cost is the merged draws' extra vertex fetches (+0.7% of the kit's vertices at that overview, +7.5% in the mixed world), not measured per pass here. A smaller `SHARE_DRAW_VERTICES` would trade some of the draw cut for less waste: on the census, 1,024 cut the overview's extra vertices to about a quarter and still saved most of the gated worlds' draws. Whether that removes the 0.24 ms needs another MiniMac run (the threshold is a native environment knob today; a web key would be needed to time it in one build).
+
+Reproduce: `make build-web`, copy `dist/`, `e2e/` (without `node_modules`), `web/ui/src/`, `scripts/perf/`, `docs/checkpoints/scatter/scatter-mixed.json`, `docs/checkpoints/scatter/scatter-mixed-farms.json` and `docs/perf/post-arc001-2026-10-16/local-world.hexworld` to `minimac:perf/shared-scatter/`, `npm ci` in `e2e`, then:
 
 ```bash
 ulimit -n 10240
-WORLDS=world2066,mixed,mixed_farms ROUNDS=5 WARMUP=1 caffeinate -d -u node e2e/perf-close-camera.mjs \
+WORLDS=world2066,mixed,mixed_farms ROUNDS=4 WARMUP=1 caffeinate -d -u node e2e/perf-close-camera.mjs \
   base=dist "noshared=dist?kit_ablate=shared" results/shared-web.json
 node e2e/perf-close-camera-summary.mjs results/shared-web.json noshared results/shared-web-summary.json
 ```
 
-That times the 2,066-tile close and overview cameras, the mixed world's overview and 20-tile pose, and the mixed world with two farms. Native timing is not covered: `e2e/perf-close-camera-native.mjs` has no `--offscreen on` option, without which MiniMac's locked screen draws no main pass.
+Native timing is not covered: `e2e/perf-close-camera-native.mjs` has no `--offscreen on` option, without which MiniMac's locked screen draws no main pass.
 
 ## Known gaps
 
