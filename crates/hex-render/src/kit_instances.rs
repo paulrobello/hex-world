@@ -622,7 +622,7 @@ pub fn kit_frame_lods(
         .collect()
 }
 
-/// Perf ablation (`kit_ablate=cascade_clip,coalesce,shared`): each named draw cut is turned
+/// Perf ablation (`kit_ablate=cascade_clip,coalesce,boundaries,shared`): each named draw cut is turned
 /// off, so one build times it against itself (`docs/perf/large-world-o4o5/`). Set once at startup;
 /// the default turns nothing off.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -631,18 +631,22 @@ pub struct KitAblate {
     pub cascade_clip: bool,
     /// O4 off: no runtime slot coalescing; every slot draws its own mesh and material.
     pub coalesce: bool,
+    /// B2 off: play derives no field boundaries (walls, hedges, their hedgerow oaks), so a draw
+    /// census can be taken with and without them on one build.
+    pub boundaries: bool,
     /// Shared scatter groups off: every member slot draws on its own (`docs/perf/shared-scatter/`).
     pub shared: bool,
 }
 
 impl KitAblate {
-    /// A comma list of `cascade_clip`, `coalesce` and `shared`, or `none`.
+    /// A comma list of `cascade_clip`, `coalesce`, `boundaries` and `shared`, or `none`.
     pub fn parse(s: &str) -> Option<KitAblate> {
         let mut a = KitAblate::default();
         for w in s.split(',').map(str::trim).filter(|w| !w.is_empty()) {
             match w {
                 "cascade_clip" => a.cascade_clip = true,
                 "coalesce" => a.coalesce = true,
+                "boundaries" => a.boundaries = true,
                 "shared" => a.shared = true,
                 "none" => {}
                 _ => return None,
