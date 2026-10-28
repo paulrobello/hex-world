@@ -47,6 +47,9 @@ fn main() {
     #[cfg(not(target_arch = "wasm32"))]
     exit_guard::init(flags.dump_state.as_deref(), flags.save.as_deref());
     hex_render::kit_instances::set_kit_ablate(flags.kit_ablate);
+    if let Some(v) = flags.share_draw_vertices {
+        hex_render::kit_instances::set_share_draw_vertices(v);
+    }
 
     #[cfg_attr(target_arch = "wasm32", allow(unused_mut))]
     let mut queue = control::CommandQueue::default();

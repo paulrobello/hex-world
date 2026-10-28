@@ -89,6 +89,10 @@ pub struct Flags {
     /// close-camera draw cuts (O5, O4, shared scatter groups) to time each against the same build, or
     /// the field boundaries (B2) for a draw census without them (`hex_render::kit_instances::KitAblate`).
     pub kit_ablate: hex_render::kit_instances::KitAblate,
+    /// `share_draw_vertices=<n>`: the shared scatter groups' merge threshold, wasted vertex fetches
+    /// per saved draw (`hex_render::kit_instances::SHARE_DRAW_VERTICES` when unset), so one build
+    /// can time thresholds against each other (`docs/perf/shared-scatter/`).
+    pub share_draw_vertices: Option<u64>,
 }
 
 #[cfg_attr(target_arch = "wasm32", allow(dead_code))]
@@ -108,6 +112,11 @@ impl Flags {
         }
         implicit
     }
+}
+
+/// A merge threshold: a whole number of vertices, 0 (never merge) included.
+fn parse_share_draw_vertices(v: &str) -> Option<Option<u64>> {
+    v.trim().parse::<u64>().ok().map(Some)
 }
 
 /// `"1280x800"` -> `Some((1280, 800))`; zero or malformed sizes are rejected.
@@ -380,6 +389,15 @@ const FLAG_HANDLERS: &[(&str, FlagHandler)] = &[
         state.f.offscreen_explicit |= on.is_some();
         set_or_warn(&mut state.f.offscreen, on, k, v, &mut state.warnings)
     }),
+    ("share_draw_vertices", |state, k, v| {
+        set_or_warn(
+            &mut state.f.share_draw_vertices,
+            parse_share_draw_vertices(v),
+            k,
+            v,
+            &mut state.warnings,
+        )
+    }),
     ("kit_ablate", |state, k, v| {
         set_or_warn(
             &mut state.f.kit_ablate,
@@ -566,6 +584,7 @@ pub fn web_pairs() -> Vec<(String, String)> {
         "tier_warm",
         "gpu_timing",
         "kit_ablate",
+        "share_draw_vertices",
         "water_clock",
         "clock",
         "grass",
@@ -775,6 +794,18 @@ mod tests {
         assert!(f.kit_ablate.coalesce && f.kit_ablate.cascade_clip && w.is_empty());
         let (f, w) = flags_from_pairs(&p(&[("kit_ablate", "grass")]));
         assert!(f.kit_ablate == KitAblate::default() && w.len() == 1);
+    }
+
+    #[test]
+    fn share_draw_vertices_key() {
+        let (f, w) = flags_from_pairs(&[]);
+        assert!(f.share_draw_vertices.is_none() && w.is_empty());
+        let (f, w) = flags_from_pairs(&p(&[("share_draw_vertices", "1024")]));
+        assert!(f.share_draw_vertices == Some(1024) && w.is_empty());
+        let (f, w) = flags_from_pairs(&p(&[("share_draw_vertices", "0")]));
+        assert!(f.share_draw_vertices == Some(0) && w.is_empty());
+        let (f, w) = flags_from_pairs(&p(&[("share_draw_vertices", "lots")]));
+        assert!(f.share_draw_vertices.is_none() && w.len() == 1);
     }
 
     #[test]

@@ -186,18 +186,29 @@ pub struct KitShareGroup {
 
 /// The vertex fetches one draw is worth: a view merges a (group, LOD) when the vertices its
 /// instances fetch for other members' geometry are at most this times the draws merging saves.
-/// Chosen on the census (`docs/perf/shared-scatter/`): it keeps the 2,066-tile cameras under 1% more
-/// vertices fetched while the small mixed worlds merge most of their scatter groups.
-pub const SHARE_DRAW_VERTICES: u64 = 2048;
+/// Owner A44 Q1 O1 (2026-10-28): 1,024, down from 2,048, which cost the 2,066-tile overview
+/// 0.24 ms on MiniMac for its extra vertex fetches (`docs/perf/shared-scatter/`).
+pub const SHARE_DRAW_VERTICES: u64 = 1024;
 
-/// [`SHARE_DRAW_VERTICES`], or `HEXW_SHARE_DRAW_VERTICES` natively (a tuning knob for the census).
-fn share_draw_vertices() -> u64 {
-    static V: std::sync::OnceLock<u64> = std::sync::OnceLock::new();
-    *V.get_or_init(|| {
-        std::env::var("HEXW_SHARE_DRAW_VERTICES")
-            .ok()
-            .and_then(|v| v.parse().ok())
-            .unwrap_or(SHARE_DRAW_VERTICES)
+static SHARE_DRAW_VERTICES_SET: std::sync::OnceLock<u64> = std::sync::OnceLock::new();
+
+/// Sets the process's merge threshold (`share_draw_vertices=<n>`, web key and native flag); only
+/// the first call takes effect.
+pub fn set_share_draw_vertices(v: u64) {
+    let _ = SHARE_DRAW_VERTICES_SET.set(v);
+}
+
+/// The merge threshold: the `share_draw_vertices` key, else `HEXW_SHARE_DRAW_VERTICES` (native),
+/// else [`SHARE_DRAW_VERTICES`].
+pub fn share_draw_vertices() -> u64 {
+    static ENV: std::sync::OnceLock<u64> = std::sync::OnceLock::new();
+    SHARE_DRAW_VERTICES_SET.get().copied().unwrap_or_else(|| {
+        *ENV.get_or_init(|| {
+            std::env::var("HEXW_SHARE_DRAW_VERTICES")
+                .ok()
+                .and_then(|v| v.parse().ok())
+                .unwrap_or(SHARE_DRAW_VERTICES)
+        })
     })
 }
 
