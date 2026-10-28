@@ -83,6 +83,8 @@ pub struct Flags {
     /// and screenshots capture the image. A capture run turns it on unless the key is given
     /// ([`Flags::capture_default`]).
     pub offscreen: bool,
+    /// An `offscreen` key was given: it wins over the capture-run default.
+    pub offscreen_explicit: bool,
     /// Perf ablation, `kit_ablate=cascade_clip,coalesce,boundaries,shared`: turns off the named
     /// close-camera draw cuts (O5, O4, shared scatter groups) to time each against the same build, or
     /// the field boundaries (B2) for a draw census without them (`hex_render::kit_instances::KitAblate`).
