@@ -45,6 +45,7 @@ F1, F2, F3 and F7 are fixed on the branch and re-shot on MiniMac (load under 3 t
 
 - **WF-Q8. Merge the look fix?** O1: merge as shot. O2: revise first. Open points: in the close lip view the ledge churn looks a little blocky and some shelf rock shows between tiers; the pool-ring stones still sit at the seam (4.5 m off the pool centre at a 3-level drop); the kit sockets and spec still say an 8 m sheet at every lip. Recommended: O1, with the stones and spec width as a follow-up.
   - **Answered 2026-12-03: O2, revise first.** F1 still needs fixing: the tiers read as separate stacked curtains (each lower sheet starts with a hard top edge). F2 approved. F3: the foot landing on dirt is fine, but drop the per-tier narrowing (it looks odd), so every tier keeps the 8 m sheet. F7 approved. The off-centre pool stones are fine. Re-judge the ledge churn once F1 is fixed.
+  - **Revision 2 (2026-12-03, branch at 3a8fbf3, re-shot on MiniMac):** every tier keeps the 8 m sheet. Each lower tier starts as water on the ledge shelf, under the foot of the tier above, so no tier shows a top edge. Lower tiers now arrive white at High rather than clear below the lip (a reversible change to RQ5 O2, noted in docs/kit/water-contract.md). Open points: each ledge crest is still a fairly even white roll, and from an angle the lower crest's corner shows past the upper sheet's edge. **WF-Q9:** merge as shot (O1), or revise the crest churn first (O2)?
 
 
 ## Far-cascade shadow proxies (2026-12-03, branch `worktree-agent-af0b3ac08fde42d84`, not merged)
