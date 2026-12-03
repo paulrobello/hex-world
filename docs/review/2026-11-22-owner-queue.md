@@ -38,3 +38,9 @@ Shots: `docs/checkpoints/waterfall/runtime/high/` and `runtime/low/` (13 each), 
 - **WF-Q5. Texel density floor** (above): judge on the side boulders in `high/waterfall-0{1,2,3}-*-lip.jpg` and `-pool.jpg`. Recommended: O1.
 - **WF-Q6. Waterfall sound** (by ear): `assets/audio/ambience/waterfall.{webm,m4a}`, RQ10 O1 positional loop at each pool, gain by drop. O2 (occasional splash one-shots) if it reads as fan noise.
 - **WF-Q7. Overview draws with falls.** The staircase world's overview is 537 draws (mixed world at that pose 502, the 10 extra flat tiles +25, the falls +10). O1: track it without gating, as A45 O1 did for the 547-draw farms world. O2: hold it to 500 (needs the shared scatter materials card or the far-cascade work). Recommended: O1.
+
+### Waterfall look fix (2026-12-02, branch `worktree-agent-ae24d798294c0e899`, not merged)
+
+F1, F2, F3 and F7 are fixed on the branch and re-shot on MiniMac (load under 3 throughout, `make thumbs` changed 0 of 249). Each tier now ends in ragged strands on the ledge shelf and the next tier comes over the nose churned white. The sheet narrows from 8 m at the top lip to 6.6/6.0/5.4 m at the foot of a 1/2/3-level fall so its foot lands in water. The plunge pool is centred where the sheet lands, and the waterfall row runs in photo mode. Shots: the branch's `docs/checkpoints/waterfall/runtime/{high,low}/`, `staircase/` and `ghost/`; compare with main's.
+
+- **WF-Q8. Merge the look fix?** O1: merge as shot. O2: revise first. Open points: in the close lip view the ledge churn looks a little blocky and some shelf rock shows between tiers; the pool-ring stones still sit at the seam (4.5 m off the pool centre at a 3-level drop); the kit sockets and spec still say an 8 m sheet at every lip. Recommended: O1, with the stones and spec width as a follow-up.
