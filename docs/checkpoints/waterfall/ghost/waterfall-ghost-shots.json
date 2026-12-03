@@ -1,0 +1,54 @@
+{
+  "command": [
+    "target/release/hex-world",
+    "--script",
+    "docs/checkpoints/waterfall/ghost/waterfall-ghost.json",
+    "--size",
+    "1600x1000",
+    "--seed",
+    "1",
+    "--fps",
+    "off",
+    "--tilt",
+    "off",
+    "--scenario",
+    "play",
+    "--clock",
+    "fixed",
+    "--water_clock",
+    "fixed"
+  ],
+  "env": {},
+  "attempts": [
+    {
+      "load_before": [
+        3.88,
+        6.08,
+        4.41
+      ],
+      "exit": 0,
+      "timed_out": false,
+      "seconds": 15.2,
+      "load_after": [
+        4.27,
+        6.06,
+        4.43
+      ],
+      "frames": {
+        "waterfall-ghost-01-below-fall": {
+          "mean": 0.2768,
+          "problem": null
+        },
+        "waterfall-ghost-02-above": {
+          "mean": 0.2641,
+          "problem": null
+        },
+        "waterfall-ghost-03-fall-marker": {
+          "mean": 0.2713,
+          "problem": null
+        }
+      },
+      "problems": []
+    }
+  ]
+}

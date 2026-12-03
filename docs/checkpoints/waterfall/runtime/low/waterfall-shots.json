@@ -1,0 +1,96 @@
+{
+  "command": [
+    "target/release/hex-world",
+    "--script",
+    "docs/checkpoints/waterfall/runtime/waterfall.json",
+    "--size",
+    "1600x1000",
+    "--seed",
+    "1",
+    "--fps",
+    "off",
+    "--tilt",
+    "off",
+    "--scenario",
+    "play",
+    "--clock",
+    "fixed",
+    "--water_clock",
+    "fixed",
+    "--tier",
+    "low"
+  ],
+  "env": {},
+  "attempts": [
+    {
+      "load_before": [
+        5.5,
+        6.6,
+        4.52
+      ],
+      "exit": 0,
+      "timed_out": false,
+      "seconds": 37.5,
+      "load_after": [
+        3.88,
+        6.08,
+        4.41
+      ],
+      "frames": {
+        "waterfall-00-overview": {
+          "mean": 0.1751,
+          "problem": null
+        },
+        "waterfall-01-drop1": {
+          "mean": 0.2667,
+          "problem": null
+        },
+        "waterfall-01-drop1-lip": {
+          "mean": 0.3125,
+          "problem": null
+        },
+        "waterfall-01-drop1-pool": {
+          "mean": 0.3637,
+          "problem": null
+        },
+        "waterfall-02-drop2": {
+          "mean": 0.2922,
+          "problem": null
+        },
+        "waterfall-02-drop2-lip": {
+          "mean": 0.337,
+          "problem": null
+        },
+        "waterfall-02-drop2-pool": {
+          "mean": 0.41,
+          "problem": null
+        },
+        "waterfall-03-drop3": {
+          "mean": 0.3193,
+          "problem": null
+        },
+        "waterfall-03-drop3-lip": {
+          "mean": 0.3347,
+          "problem": null
+        },
+        "waterfall-03-drop3-pool": {
+          "mean": 0.4281,
+          "problem": null
+        },
+        "waterfall-04-onto-mouth": {
+          "mean": 0.3499,
+          "problem": null
+        },
+        "waterfall-04-onto-mouth-lip": {
+          "mean": 0.34,
+          "problem": null
+        },
+        "waterfall-04-onto-mouth-pool": {
+          "mean": 0.4401,
+          "problem": null
+        }
+      },
+      "problems": []
+    }
+  ]
+}

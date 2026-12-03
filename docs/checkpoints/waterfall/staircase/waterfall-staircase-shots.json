@@ -1,0 +1,86 @@
+{
+  "command": [
+    "target/release/hex-world",
+    "--script",
+    "docs/checkpoints/waterfall/staircase/waterfall-staircase.json",
+    "--size",
+    "1600x1000",
+    "--seed",
+    "1",
+    "--fps",
+    "off",
+    "--tilt",
+    "off",
+    "--scenario",
+    "play",
+    "--clock",
+    "fixed",
+    "--water_clock",
+    "fixed"
+  ],
+  "env": {},
+  "attempts": [
+    {
+      "load_before": [
+        4.27,
+        6.06,
+        4.43
+      ],
+      "exit": 0,
+      "timed_out": false,
+      "seconds": 39.9,
+      "load_after": [
+        4.3,
+        5.83,
+        4.42
+      ],
+      "frames": {
+        "waterfall-staircase-00-overview": {
+          "mean": 0.1488,
+          "problem": null
+        },
+        "waterfall-staircase-01-fall3to2": {
+          "mean": 0.276,
+          "problem": null
+        },
+        "waterfall-staircase-01-fall3to2-lip": {
+          "mean": 0.3128,
+          "problem": null
+        },
+        "waterfall-staircase-01-fall3to2-pool": {
+          "mean": 0.3739,
+          "problem": null
+        },
+        "waterfall-staircase-02-fall2to1": {
+          "mean": 0.2965,
+          "problem": null
+        },
+        "waterfall-staircase-02-fall2to1-lip": {
+          "mean": 0.338,
+          "problem": null
+        },
+        "waterfall-staircase-02-fall2to1-pool": {
+          "mean": 0.3907,
+          "problem": null
+        },
+        "waterfall-staircase-03-fall1to0": {
+          "mean": 0.3068,
+          "problem": null
+        },
+        "waterfall-staircase-03-fall1to0-lip": {
+          "mean": 0.3524,
+          "problem": null
+        },
+        "waterfall-staircase-03-fall1to0-pool": {
+          "mean": 0.39,
+          "problem": null
+        },
+        "waterfall-staircase-04-full": {
+          "mean": 0.2106,
+          "problem": null
+        }
+      },
+      "problems": []
+    }
+  ]
+}
