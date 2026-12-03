@@ -44,6 +44,7 @@ Shots: `docs/checkpoints/waterfall/runtime/high/` and `runtime/low/` (13 each), 
 F1, F2, F3 and F7 are fixed on the branch and re-shot on MiniMac (load under 3 throughout, `make thumbs` changed 0 of 249). Each tier now ends in ragged strands on the ledge shelf and the next tier comes over the nose churned white. The sheet narrows from 8 m at the top lip to 6.6/6.0/5.4 m at the foot of a 1/2/3-level fall so its foot lands in water. The plunge pool is centred where the sheet lands, and the waterfall row runs in photo mode. Shots: the branch's `docs/checkpoints/waterfall/runtime/{high,low}/`, `staircase/` and `ghost/`; compare with main's.
 
 - **WF-Q8. Merge the look fix?** O1: merge as shot. O2: revise first. Open points: in the close lip view the ledge churn looks a little blocky and some shelf rock shows between tiers; the pool-ring stones still sit at the seam (4.5 m off the pool centre at a 3-level drop); the kit sockets and spec still say an 8 m sheet at every lip. Recommended: O1, with the stones and spec width as a follow-up.
+  - **Answered 2026-12-03: O2, revise first.** F1 still needs fixing: the tiers read as separate stacked curtains (each lower sheet starts with a hard top edge). F2 approved. F3: the foot landing on dirt is fine, but drop the per-tier narrowing (it looks odd), so every tier keeps the 8 m sheet. F7 approved. The off-centre pool stones are fine. Re-judge the ledge churn once F1 is fixed.
 
 
 ## Far-cascade shadow proxies (2026-12-03, branch `worktree-agent-af0b3ac08fde42d84`, not merged)
