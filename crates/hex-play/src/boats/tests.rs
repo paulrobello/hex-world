@@ -974,7 +974,7 @@ fn a_rowing_run_ends_at_a_waterfall() {
     assert_ne!(systems(&runs)[0], systems(&runs)[1]);
 }
 
-/// Above a fall a rower turns at the line-end margin short of the lip, below it [`FALL_CLEAR`]
+/// Above a fall a rower turns at the line-end margin short of the lip, below it [`fall_clear`]
 /// short of the seam, and never crosses it.
 #[test]
 fn rowers_turn_back_short_of_a_waterfall_on_both_sides() {
@@ -1016,7 +1016,7 @@ fn rowers_turn_back_short_of_a_waterfall_on_both_sides() {
                 let run = &plan.runs[r.run];
                 assert_eq!(Some(&(b.id, r.run)), start.iter().find(|s| s.0 == b.id));
                 if r.run == below {
-                    assert!(r.u >= FALL_CLEAR - 1e-3, "seed {seed}: u {} below", r.u);
+                    assert!(r.u >= fall_clear(1) - 1e-3, "seed {seed}: u {} below", r.u);
                 } else if r.run == above {
                     let hi = run.line.length() - ROW_END_MARGIN;
                     assert!(r.u <= hi + 1e-3, "seed {seed}: u {} above", r.u);
@@ -1075,10 +1075,11 @@ fn hull_points(p: Vec2, h: Vec2) -> [Vec2; 9] {
 }
 
 /// No rowing hull ever enters a plunge pool's foam disc: every hull point on a fall's lower tile
-/// keeps [`PLUNGE_R`] from the seam's midpoint, across seeds and ticks.
+/// keeps [`PLUNGE_R`] from the pool's centre (`pool_centre`, where the sheet lands), across seeds
+/// and ticks.
 #[test]
 fn no_hull_enters_a_plunge_pool() {
-    use crate::water::tiles::PLUNGE_R;
+    use crate::water::tiles::{PLUNGE_R, pool_centre};
     let worlds = [
         vec![
             river("river_straight", (0, 0), 0, 1),
@@ -1095,14 +1096,14 @@ fn no_hull_enters_a_plunge_pool() {
     let mut checked = 0usize;
     for (wi, tiles) in worlds.iter().enumerate() {
         let lay = layout(tiles, &cat(), |_| true);
-        // (lower cell, seam midpoint) of every fall.
+        // (lower cell, pool centre) of every fall.
         let pools: Vec<(Axial, Vec2)> = lay
             .iter()
             .flat_map(|(c, w)| {
                 w.falls.iter().filter(|f| !f.upper).map(move |f| {
                     let a = Vec2::from(c.to_world(hex_core::HEX_RADIUS));
                     let b = Vec2::from(c.neighbor(f.edge).to_world(hex_core::HEX_RADIUS));
-                    (*c, a.midpoint(b))
+                    (*c, pool_centre(a.midpoint(b), (a - b).normalize(), f.drop))
                 })
             })
             .collect();
@@ -1124,7 +1125,7 @@ fn no_hull_enters_a_plunge_pool() {
                                 assert!(
                                     d >= PLUNGE_R - 1e-3,
                                     "world {wi} seed {seed} tick {t}: boat {} hull point {q} \
-                                     {d:.2} m from the seam (pose {p}, {:?})",
+                                     {d:.2} m from the pool's centre (pose {p}, {:?})",
                                     b.id,
                                     b.motion
                                 );

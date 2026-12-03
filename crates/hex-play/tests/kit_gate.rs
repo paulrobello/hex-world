@@ -12,8 +12,8 @@ use ::bevy::{
 use hex_assets::*;
 use hex_play::play::{PlayTile, fall_face_local, fall_face_piece, tile_rest};
 use hex_play::water::tiles::{
-    Coastline, LEDGE_STEP, Mouth, WATER_Y, coast_height, fall_tiers, layout, river_height,
-    sheet_mesh,
+    Coastline, LEDGE_STEP, Mouth, NOSE_OVER, SHELF_PATH, WATER_Y, coast_height, fall_tiers, layout,
+    river_height, sheet_mesh,
 };
 use sha2::{Digest, Sha256};
 use std::collections::{BTreeMap, BTreeSet};
@@ -3282,8 +3282,9 @@ const FACE_SHEET_TOL: f32 = 0.05;
 
 /// Play draws each fall face where its water falls (Task 19): for every drop and several upper
 /// rotations and fall edges, each lip socket of `waterfall_l<drop>`, under the upper tile's rest
-/// transform and `fall_face_local`, lies within 5 cm of its tier's lip on `sheet_mesh` (the
-/// sheet's top row at the lane's centre).
+/// transform and `fall_face_local`, lies within 5 cm of its tier's lip on `sheet_mesh` (at the
+/// lane's centre: the top tier's lip row, and for a tier below a ledge its arc's top over the nose,
+/// [`NOSE_OVER`] behind and above its lip).
 #[test]
 fn fall_face_lips_meet_the_runtime_sheet() {
     let Some(kit) = kits().into_iter().find(|k| k.requires_refs) else {
@@ -3326,13 +3327,32 @@ fn fall_face_lips_meet_the_runtime_sheet() {
             };
             let (pos, uv, _) = sheet_mesh(cw, fall);
             let [cx, cz] = up.to_world(hex_core::HEX_RADIUS);
-            let lips: Vec<Vec3> = pos
+            let centre: Vec<(Vec3, f32)> = pos
                 .iter()
                 .zip(&uv)
-                .filter(|(_, u)| {
-                    u[0].abs() < 1e-4 && (u[1] - hex_play::water::SHEET_TAG).abs() < 1e-4
+                .filter(|(_, u)| u[0].abs() < 1e-4)
+                .map(|(p, u)| {
+                    let below = u[1] - hex_play::water::SHEET_TAG;
+                    (Vec3::new(p[0] + cx, p[1], p[2] + cz), below)
                 })
-                .map(|(p, _)| Vec3::new(p[0] + cx, p[1], p[2] + cz))
+                .collect();
+            let top = centre[0].0;
+            let Some(&(foot, _)) = centre
+                .iter()
+                .find(|(_, b)| (b - hex_core::LEVEL_STEP).abs() < 1e-4)
+            else {
+                e.push(format!("{piece} r{rotation} edge {edge}: no foot"));
+                continue;
+            };
+            let out = (foot - top).with_y(0.0).normalize();
+            let (back, up) = NOSE_OVER;
+            let lips: Vec<Vec3> = std::iter::once(top)
+                .chain(
+                    centre
+                        .iter()
+                        .filter(|(_, b)| (b + up).abs() < 1e-4)
+                        .map(|(p, _)| *p + out * back - Vec3::Y * up),
+                )
                 .collect();
             if lips.len() != sockets.len() {
                 e.push(format!(
@@ -3353,6 +3373,116 @@ fn fall_face_lips_meet_the_runtime_sheet() {
             }
         }
     }
+    fail(e);
+}
+
+/// F1 (in-engine review 2026-12-02, owner WF-Q8 2026-12-03): every tier above another breaks on
+/// the ledge below, never on that ledge's lip edge to edge with the next sheet, and the next tier
+/// comes out of that shelf's rock and runs over it as shelf water ([`SHELF_PATH`], [`NOSE_OVER`]):
+/// its first row inside the rock, the rest at most [`SHELF_WATER`] above it, so no tier below a
+/// ledge shows a top edge. Placed as play places it (the upper tile's
+/// rest transform and `fall_face_local`), each foot vertex of `sheet_mesh` (one level under its
+/// tier's lip) stands over the LOD0 rock of `waterfall_l<drop>`: at most [`SHELF_SINK_MAX`] under
+/// the topmost near-level rock surface within a metre of it, and never above it, so the shelf hides
+/// the foot.
+#[test]
+fn upper_tiers_land_on_the_ledge_shelf_below() {
+    const SHELF_SINK_MAX: f32 = 0.4;
+    const SHELF_WATER: f32 = 0.25;
+    let Some(kit) = kits().into_iter().find(|k| k.requires_refs) else {
+        panic!("no real kit");
+    };
+    let catalog = hex_core::TileCatalog::builtin().expect("builtin tile catalog");
+    let mut e = vec![];
+    let mut checked = 0;
+    for (piece, drop) in WATERFALL_PIECES.into_iter().filter(|&(_, d)| d > 1) {
+        let p = kit.manifest.pieces.iter().find(|p| p.id == piece).unwrap();
+        let (doc, buffers, _) = plain(&kit, p).unwrap();
+        let lod0 = face_mesh(
+            &mesh_named(&doc, &lod_mesh_name(piece, 0)).expect("LOD0"),
+            &buffers,
+        );
+        for (rotation, local) in [(0u8, 0u8), (2, 3)] {
+            let edge = (local + rotation) % 6;
+            let up = hex_core::Axial::new(1, -1);
+            let upper = PlayTile {
+                cell: up,
+                tile: "river_straight".into(),
+                rotation,
+                level: drop,
+            };
+            let lower = PlayTile {
+                cell: up.neighbor(edge),
+                level: 0,
+                ..upper.clone()
+            };
+            let at = tile_rest(&upper) * fall_face_local(rotation, edge);
+            let rock: Vec<[Vec3; 3]> = lod0
+                .idx
+                .as_chunks::<3>()
+                .0
+                .iter()
+                .map(|t| t.map(|i| at.transform_point(Vec3::from(lod0.pos[i as usize]))))
+                .filter(|[a, b, c]| (*b - *a).cross(*c - *a).normalize_or_zero().y.abs() > 0.3)
+                .collect();
+            let lay = layout(&[upper.clone(), lower], &catalog, |_| true);
+            let cw = &lay[&up];
+            let fall = *cw.falls.iter().find(|f| f.upper && f.edge == edge).unwrap();
+            let (pos, uv, _) = sheet_mesh(cw, fall);
+            let [cx, cz] = up.to_world(hex_core::HEX_RADIUS);
+            let pool_y = WATER_Y;
+            let rock_top = |p: Vec3| {
+                rock.iter()
+                    .filter_map(|&[a, b, c]| {
+                        let d = (b.x - a.x) * (c.z - a.z) - (c.x - a.x) * (b.z - a.z);
+                        let s = ((p.x - a.x) * (c.z - a.z) - (c.x - a.x) * (p.z - a.z)) / d;
+                        let t = ((b.x - a.x) * (p.z - a.z) - (p.x - a.x) * (b.z - a.z)) / d;
+                        (s >= -1e-5 && t >= -1e-5 && s + t <= 1.0 + 1e-5)
+                            .then_some(a.y + s * (b.y - a.y) + t * (c.y - a.y))
+                    })
+                    .filter(|y| (y - p.y).abs() < 1.0)
+                    .fold(None, |m: Option<f32>, y| Some(m.map_or(y, |m| m.max(y))))
+            };
+            let top_y = pos.iter().fold(f32::MIN, |m, q| m.max(q[1]));
+            for (q, u) in pos.iter().zip(&uv) {
+                let below = u[1] - hex_play::water::SHEET_TAG;
+                let p = Vec3::new(q[0] + cx, q[1], q[2] + cz);
+                if (below - hex_core::LEVEL_STEP).abs() < 1e-4 && q[1] > pool_y + 1.0 {
+                    checked += 1;
+                    match rock_top(p) {
+                        None => e.push(format!(
+                            "{piece} r{rotation}: no rock under the foot at {p}"
+                        )),
+                        Some(y) if p.y > y + 0.02 || p.y < y - SHELF_SINK_MAX => e.push(format!(
+                            "{piece} r{rotation}: foot at {p}, the shelf at y {y:.3}"
+                        )),
+                        Some(_) => {}
+                    }
+                }
+                // A tier below a ledge, over the sheet span: its first shelf row is buried in the
+                // shelf rock, its other shelf rows and the top of its arc over the nose lie on the
+                // shelf's water, within SHELF_WATER of the rock.
+                let buried = (below + SHELF_PATH[0].1).abs() < 1e-4;
+                let shelf = buried || below < -NOSE_OVER.1 + 1e-4;
+                if q[1] > top_y - 1.0 || !shelf || u[0].abs() > 3.5 {
+                    continue;
+                }
+                checked += 1;
+                match rock_top(p) {
+                    None => e.push(format!("{piece} r{rotation}: no rock under the shelf water at {p}")),
+                    Some(y) if buried && p.y > y - 0.01 => e.push(format!(
+                        "{piece} r{rotation}: shelf water's back row at {p} stands out of the rock at y {y:.3}"
+                    )),
+                    Some(y) if !buried && (p.y < y + 0.02 || p.y > y + SHELF_WATER) => e.push(format!(
+                        "{piece} r{rotation}: shelf water at {p}, {:.3} m over the rock at y {y:.3}",
+                        p.y - y
+                    )),
+                    Some(_) => {}
+                }
+            }
+        }
+    }
+    assert!(checked > 0, "no tier landing or shelf water was checked");
     fail(e);
 }
 

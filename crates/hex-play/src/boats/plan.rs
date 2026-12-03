@@ -9,7 +9,7 @@
 //!   back [`ROW_END_MARGIN`] short of it, on a half circle of [`ROW_LANE`] radius. It keeps to the
 //!   right of its heading, so turning back puts it on the other half of the channel. A waterfall
 //!   ends the runs on both sides ([`RunEnd::Fall`]): above it the boat turns back as at a line end,
-//!   below it [`FALL_CLEAR`] short of the seam, and no stage stands on the pool's tile.
+//!   below it [`fall_clear`] short of the seam, and no stage stands on the pool's tile.
 //! - **Junctions.** A fork's arms end their runs at its node ([`RunEnd::Junction`]). Each pair of
 //!   arms is joined by a link run ([`Run::joins`]): a curve from [`JUNCTION_D`] up one arm to as far
 //!   up the other, tangent to both. A rower reaching [`JUNCTION_D`] short of the node takes a
@@ -34,7 +34,9 @@ use hex_core::{Axial, HEX_RADIUS, NetworkKind, TileCatalog, TileDef, cell_seed};
 use crate::{
     boids::plan::{FishWorld, Rng, cell_at},
     play::PlayTile,
-    water::tiles::{CellWater, Coastline, PLUNGE_R, RiverEnd, WaterKind, oriented_rivers},
+    water::tiles::{
+        CellWater, Coastline, PLUNGE_R, RiverEnd, WaterKind, oriented_rivers, pool_set_out,
+    },
 };
 
 /// Seconds per tick: the 20 Hz fixed tick the cars, trains and herds run on.
@@ -49,9 +51,12 @@ pub const ROW_LANE: f32 = 1.9;
 pub const ROW_END_MARGIN: f32 = 4.2;
 /// Shortest run a rowing boat rows (the turn needs room at both ends).
 pub const MIN_RUN: f32 = 12.0;
-/// How far below a waterfall's seam a rower turns back: the plunge pool's foam radius
-/// ([`PLUNGE_R`]) plus the line-end margin, so no part of the hull enters the disc.
-pub const FALL_CLEAR: f32 = PLUNGE_R + ROW_END_MARGIN;
+/// How far below the seam of a waterfall of `drop` levels a rower turns back: to the plunge pool's
+/// centre ([`pool_set_out`]), its foam radius ([`PLUNGE_R`]) and the line-end margin, so no part
+/// of the hull enters the disc.
+pub fn fall_clear(drop: u8) -> f32 {
+    pool_set_out(drop) + PLUNGE_R + ROW_END_MARGIN
+}
 /// How far up each arm from a junction's node a link run starts (m). The link is a quadratic
 /// curve with the node as its control point: across a fork's 120 degrees between arms its tightest
 /// radius is 1.5 times this, so the inside lane keeps 4.1 m of radius, and its midpoint passes 1 m
@@ -208,8 +213,9 @@ pub struct Run {
     /// A link run: the (arm run, its end: 0 upstream, 1 downstream) it leaves from at its start
     /// and the one it reaches at its end, each [`JUNCTION_D`] from the node. `None` on river runs.
     pub joins: Option<[(usize, usize); 2]>,
-    /// Whether each end (upstream, downstream) is the lower side of a waterfall: its plunge pool.
-    pub pool: [bool; 2],
+    /// The drop (levels) of the waterfall each end (upstream, downstream) is the lower side of (its
+    /// plunge pool), if any.
+    pub pool: [Option<u8>; 2],
 }
 
 /// A river tile a boat may row on: river water that is no bridge, spring or mouth. A fork and the
@@ -251,7 +257,8 @@ pub fn runs(
     let pool = |cell: Axial, end: RiverEnd| {
         end.edge()
             .and_then(|e| fall_at(cell, e))
-            .is_some_and(|f| !f.upper)
+            .filter(|f| !f.upper)
+            .map(|f| f.drop)
     };
     // The segment across `end` of `cell` whose other end meets it with `want` (up or down). A
     // waterfall seam is not continuous water: no segment is across it.
@@ -357,7 +364,7 @@ pub fn runs(
                         ends: [RunEnd::Junction; 2],
                         cell_start: vec![0.0],
                         joins: Some([a, b]),
-                        pool: [false; 2],
+                        pool: [None; 2],
                     });
                 }
             }
@@ -428,15 +435,15 @@ pub fn onward(runs: &[Run], run: usize, end: usize, draw: &mut u64) -> Option<(u
 }
 
 /// How far in from `end` of `run` a rower turns back or goes on: 0 on a link, [`JUNCTION_D`] at a
-/// junction (where the links start), [`FALL_CLEAR`] below a waterfall (above one, at the lip,
+/// junction (where the links start), [`fall_clear`] below a waterfall (above one, at the lip,
 /// the line-end margin), [`ROW_END_MARGIN`] elsewhere.
 fn inset(run: &Run, end: usize) -> f32 {
     if run.joins.is_some() {
         0.0
     } else if run.ends[end] == RunEnd::Junction {
         JUNCTION_D
-    } else if run.pool[end] {
-        FALL_CLEAR
+    } else if let Some(drop) = run.pool[end] {
+        fall_clear(drop)
     } else {
         ROW_END_MARGIN
     }

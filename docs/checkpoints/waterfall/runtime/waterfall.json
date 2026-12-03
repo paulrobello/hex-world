@@ -35,6 +35,8 @@
   {"cmd": "place", "q": 10, "r": -1, "level": 1},
   {"cmd": "select_tile", "id": "river_mouth"},
   {"cmd": "place", "q": 11, "r": -1, "level": 0},
+  {"cmd": "toggle", "what": "photo"},
+  {"cmd": "photo", "dof": "off", "pause_agents": false},
   {"cmd": "wait", "frames": 240},
   {"cmd": "camera", "pos": [124.7,70,60], "look_at": [124.7,0,-24]},
   {"cmd": "wait", "frames": 30},

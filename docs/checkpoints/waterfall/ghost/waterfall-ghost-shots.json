@@ -22,29 +22,29 @@
   "attempts": [
     {
       "load_before": [
-        3.88,
-        6.08,
-        4.41
+        3.1,
+        3.38,
+        3.45
       ],
       "exit": 0,
       "timed_out": false,
-      "seconds": 15.2,
+      "seconds": 15.6,
       "load_after": [
-        4.27,
-        6.06,
-        4.43
+        3.47,
+        3.44,
+        3.47
       ],
       "frames": {
         "waterfall-ghost-01-below-fall": {
-          "mean": 0.2768,
+          "mean": 0.2774,
           "problem": null
         },
         "waterfall-ghost-02-above": {
-          "mean": 0.2641,
+          "mean": 0.2642,
           "problem": null
         },
         "waterfall-ghost-03-fall-marker": {
-          "mean": 0.2713,
+          "mean": 0.2714,
           "problem": null
         }
       },

@@ -55,7 +55,7 @@ pub struct PlayScatter {
     pub(crate) fence_builds: u64,
     /// The waterfall seams per drawn tile (world edge, upper side), with the fingerprint of the
     /// placed tiles and levels they were derived from.
-    falls: (u64, Arc<HashMap<Axial, Vec<(u8, bool)>>>),
+    falls: (u64, Arc<HashMap<Axial, Vec<(u8, bool, u8)>>>),
 }
 
 impl PlayScatter {
@@ -429,15 +429,20 @@ pub fn sync(
 }
 
 /// The waterfall seams of every drawn tile that has one, by cell: (world edge, whether the tile is
-/// the upper side), from the water layout's fall edges.
+/// the upper side, drop), from the water layout's fall edges.
 pub(super) fn fall_edges(
     tiles: &[super::super::PlayTile],
     catalog: &TileCatalog,
-) -> HashMap<Axial, Vec<(u8, bool)>> {
+) -> HashMap<Axial, Vec<(u8, bool, u8)>> {
     crate::water::tiles::layout(tiles, catalog, |_| true)
         .into_iter()
         .filter(|(_, w)| !w.falls.is_empty())
-        .map(|(c, w)| (c, w.falls.iter().map(|f| (f.edge, f.upper)).collect()))
+        .map(|(c, w)| {
+            (
+                c,
+                w.falls.iter().map(|f| (f.edge, f.upper, f.drop)).collect(),
+            )
+        })
         .collect()
 }
 

@@ -2643,12 +2643,14 @@ fn the_fall_constants_match_the_pool() {
 /// is not the pool, and the redraw key differs per edge and side.
 #[test]
 fn fall_seams_follow_the_tile_rotation() {
-    let s = fall_seams(&[(2, true)], 0);
+    let s = fall_seams(&[(2, true, 1)], 0);
     assert_eq!(s.len(), 1);
     assert!(!s[0].lower);
     assert!((s[0].mid - FallSeam::on_edge(2, false).mid).length() < 1e-4);
-    let turned = fall_seams(&[(2, false)], 1);
+    let turned = fall_seams(&[(2, false, 3)], 1);
     assert!(turned[0].lower);
+    assert_eq!(turned[0].drop, 3);
+    assert_ne!(seams_sig(&turned), seams_sig(&[turned[0].with_drop(1)]));
     assert!((turned[0].mid - FallSeam::on_edge(1, true).mid).length() < 1e-4);
     assert_eq!(seams_sig(&[]), 0);
     let sigs: HashSet<u64> = (0..6)
@@ -2674,7 +2676,7 @@ fn edge_distance(edge: u8, p: Vec2) -> f32 {
 
 /// Nothing stands within [`FALL_CLEAR`] of a seam, measured from the hex edge's corners: the upper
 /// side keeps all of it clear, and on the lower side the only instances nearer are exactly the
-/// stones [`fall_rocks`] returns.
+/// stones [`fall_rocks`] returns. Past it, only water props in the pool's disc are dropped.
 #[test]
 fn no_bank_props_within_six_metres_of_a_waterfall_seam() {
     let mut cleared = 0;
@@ -2682,13 +2684,20 @@ fn no_bank_props_within_six_metres_of_a_waterfall_seam() {
         for edge in 0..6u8 {
             for lower in [false, true] {
                 let seams = [FallSeam::on_edge(edge, lower)];
+                let pool = seams[0].pool();
                 for s in 0..256 {
                     let seed = seed_of(s);
                     let base = layout(&def, seed, &g);
+                    let in_pool = |i: &Instance| {
+                        water_prop(def.props.scatter[i.rule as usize].piece.as_str())
+                            && pool.is_some_and(|c| {
+                                i.pos.xz().distance(c) < crate::water::tiles::PLUNGE_R
+                            })
+                    };
                     let kept: Vec<Instance> = base
                         .instances
                         .iter()
-                        .filter(|i| edge_distance(edge, i.pos.xz()) >= FALL_CLEAR)
+                        .filter(|i| edge_distance(edge, i.pos.xz()) >= FALL_CLEAR && !in_pool(i))
                         .cloned()
                         .collect();
                     cleared += base.instances.len() - kept.len();
@@ -2720,8 +2729,9 @@ fn no_bank_props_within_six_metres_of_a_waterfall_seam() {
     assert!(cleared > 0, "some bank prop stood in the way");
 }
 
-/// A spring or bend falling onto a pool: no lily cluster or reed bed has any part of its centre
-/// in the plunge disc, and some would have without the fall.
+/// A spring or bend falling onto a pool: no lily cluster or reed bed has its centre in the plunge
+/// disc (`PLUNGE_R` from the pool's centre, where a fall of each drop lands), and some would have
+/// without the fall.
 #[test]
 fn lilies_and_reed_beds_stay_out_of_the_plunge_disc() {
     use crate::water::tiles::PLUNGE_R;
@@ -2735,8 +2745,9 @@ fn lilies_and_reed_beds_stay_out_of_the_plunge_disc() {
         {
             continue;
         }
-        for edge in 0..6u8 {
-            let seam = FallSeam::on_edge(edge, true);
+        for (edge, drop) in (0..6u8).flat_map(|e| [(e, 1u8), (e, 3)]) {
+            let seam = FallSeam::on_edge(edge, true).with_drop(drop);
+            let pool = seam.pool().expect("a lower seam has a pool");
             for s in 0..256 {
                 let seed = seed_of(s);
                 let base = layout(&def, seed, &g);
@@ -2747,13 +2758,13 @@ fn lilies_and_reed_beds_stay_out_of_the_plunge_disc() {
                     .instances
                     .iter()
                     .filter(water)
-                    .filter(|i| i.pos.xz().distance(seam.mid) < PLUNGE_R)
+                    .filter(|i| i.pos.xz().distance(pool) < PLUNGE_R)
                     .count();
                 for i in l.instances.iter().filter(water) {
                     waters += 1;
                     assert!(
-                        i.pos.xz().distance(seam.mid) >= PLUNGE_R,
-                        "{} edge {edge} seed {seed}: a water prop in the pool",
+                        i.pos.xz().distance(pool) >= PLUNGE_R,
+                        "{} edge {edge} drop {drop} seed {seed}: a water prop in the pool",
                         def.id
                     );
                 }
@@ -3024,7 +3035,7 @@ fn the_core_waterfalls_and_the_water_layout_agree() {
             .collect();
         let layout_edges: HashSet<(Axial, u8)> = fall_edges(&play, &c)
             .into_iter()
-            .flat_map(|(cell, f)| f.into_iter().map(move |(e, _)| (cell, e)))
+            .flat_map(|(cell, f)| f.into_iter().map(move |(e, _, _)| (cell, e)))
             .collect();
         assert!(!core.is_empty(), "{name}: the world forms a fall");
         assert_eq!(layout_edges, core, "{name}");

@@ -22,17 +22,17 @@
   "attempts": [
     {
       "load_before": [
-        4.27,
-        6.06,
-        4.43
+        4.46,
+        3.63,
+        3.54
       ],
       "exit": 0,
       "timed_out": false,
-      "seconds": 39.9,
+      "seconds": 36.5,
       "load_after": [
-        4.3,
-        5.83,
-        4.42
+        3.1,
+        3.38,
+        3.45
       ],
       "frames": {
         "waterfall-staircase-00-overview": {
@@ -40,43 +40,43 @@
           "problem": null
         },
         "waterfall-staircase-01-fall3to2": {
-          "mean": 0.276,
+          "mean": 0.2786,
           "problem": null
         },
         "waterfall-staircase-01-fall3to2-lip": {
-          "mean": 0.3128,
+          "mean": 0.3252,
           "problem": null
         },
         "waterfall-staircase-01-fall3to2-pool": {
-          "mean": 0.3739,
+          "mean": 0.3819,
           "problem": null
         },
         "waterfall-staircase-02-fall2to1": {
-          "mean": 0.2965,
+          "mean": 0.2991,
           "problem": null
         },
         "waterfall-staircase-02-fall2to1-lip": {
-          "mean": 0.338,
+          "mean": 0.3512,
           "problem": null
         },
         "waterfall-staircase-02-fall2to1-pool": {
-          "mean": 0.3907,
+          "mean": 0.3975,
           "problem": null
         },
         "waterfall-staircase-03-fall1to0": {
-          "mean": 0.3068,
+          "mean": 0.3094,
           "problem": null
         },
         "waterfall-staircase-03-fall1to0-lip": {
-          "mean": 0.3524,
+          "mean": 0.3647,
           "problem": null
         },
         "waterfall-staircase-03-fall1to0-pool": {
-          "mean": 0.39,
+          "mean": 0.3974,
           "problem": null
         },
         "waterfall-staircase-04-full": {
-          "mean": 0.2106,
+          "mean": 0.2118,
           "problem": null
         }
       },

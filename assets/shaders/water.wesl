@@ -63,12 +63,14 @@ struct WaterVarying {
     // tile's level * LEVEL_STEP, 0 at level 0.
     @location(8) @interpolate(flat) lift: f32,
     // Waterfall sheet (water.rs `SHEET_TAG`, hex_play water::tiles `sheet_mesh`): (1 on a sheet
-    // vertex else 0, lateral offset along the lip in m, metres below its tier's lip).
+    // vertex else 0, lateral offset along the lip in m, metres below its tier's lip line: negative
+    // where a tier below a ledge runs over that ledge's shelf and nose).
     @location(9) sheet: vec3<f32>,
     // The sheet's world normal (the mesh normal).
     @location(10) sheet_n: vec3<f32>,
     // Plunge pool proximity (water.rs `WaterField::plunge`, UV_1.y): 1 at a waterfall seam's
-    // midpoint on the lower tile, 0 from PLUNGE_R on and on every other tile.
+    // midpoint on the lower tile, 0 from PLUNGE_R on and on every other tile. On a sheet: 1 on a
+    // tier that lands on a ledge, 0 on the last tier.
     @location(11) plunge: f32,
 }
 
@@ -89,9 +91,16 @@ const SHEET_THICK: f32 = 0.3;
 const SHEET_FALL: f32 = 3.5;
 // hex_core LEVEL_STEP: each tier of a fall drops one level (m).
 const FALL_LEVEL: f32 = 4.0;
-// The foot of each tier (m above where it lands) churns white where the water hits the lip below
+// The foot of each tier (m above where it lands) churns white where the water hits the ledge below
 // or the plunge pool.
 const SHEET_SPLASH: f32 = 1.1;
+// The last tier's foot breaks up over this far (m) above the pool, in ragged strands that run down
+// with the water, so it never ends in a straight cut. A tier landing on a ledge ends under the next
+// tier's shelf water instead.
+const FOOT_RAG: f32 = 0.55;
+// A tier below a ledge comes off the shelf and over the nose as solid churn, which gives way to
+// streaks around this far (m) below the lip line, the depth wandering 0.35x to 1.65x across the sheet.
+const LEDGE_CHURN: f32 = 1.0;
 
 @vertex
 fn vertex(v: Vertex) -> WaterVarying {
@@ -142,7 +151,7 @@ fn vertex(v: Vertex) -> WaterVarying {
     out.site = vec3(river, depth, shore);
     out.instance_index = v.instance_index;
     out.lift = lift;
-    out.sheet = vec3(select(0.0, 1.0, sheet), u.uv.x, max(u.uv.y - SHEET_TAG, 0.0));
+    out.sheet = vec3(select(0.0, 1.0, sheet), u.uv.x, select(0.0, u.uv.y - SHEET_TAG, sheet));
     out.sheet_n = sheet_n;
     out.plunge = plunge;
     return out;
@@ -243,6 +252,11 @@ fn fragment(in: WaterVarying) -> @location(0) vec4<f32> {
     // coordinates (along the lip, metres below the upper water), which stay continuous over the tiers.
     // Only sheet pixels sample it.
     var fall_streak = 0.5;
+    var tier_drop = 0.0;
+    // Churn on a tier below a ledge (see below_ledge) and its froth: foam clumps of two noise
+    // fields drifting down at different rates.
+    var ledge_churn = 0.0;
+    var froth = vec2(0.5);
     if (sheet) {
         // Down the tier in a coordinate the streaks advect through at a steady rate: the water's
         // speed grows from SHEET_FALL at the lip to three times that at the foot, so the streaks
@@ -253,6 +267,31 @@ fn fragment(in: WaterVarying) -> @location(0) vec4<f32> {
         let fs0 = sheet_noise(fall_q - vec2(0.0, SHEET_FALL * ph0 * period));
         let fs1 = sheet_noise(fall_q - vec2(-0.37, SHEET_FALL * ph1 * period));
         fall_streak = mix(fs0, fs1, w1);
+        tier_drop = tier_top;
+        // A tier below a ledge (every tier but the top) is the tier above's water, broken white
+        // where it landed on the shelf: it comes off the shelf and over the nose as frothing churn
+        // that gives way to streaks at a depth wandering across the sheet and drifting down with
+        // the water, so neither its top nor the hand-over is a straight line (owner WF-Q8 F1,
+        // 2026-12-03).
+        // The foot of a tier landing on a ledge froths the same way, so the churn runs on across
+        // where the next tier's crest passes in front of it.
+        let foot_churn = select(0.0, smoothstep(FALL_LEVEL - SHEET_SPLASH, FALL_LEVEL, z), in.plunge > 0.5);
+        if (tier_drop > 0.5 || foot_churn > 0.0) {
+            let churn_n = textureSampleLevel(water_noise_texture, water_noise_sampler, vec2(in.sheet.y / 3.1, (z - t * 2.6) / 2.3), 0.0).b;
+            ledge_churn = select(0.0, 1.0 - smoothstep(0.0, LEDGE_CHURN * (0.35 + 1.3 * churn_n), z), tier_drop > 0.5);
+            ledge_churn = max(ledge_churn, foot_churn);
+            froth = vec2(
+                textureSampleLevel(water_noise_texture, water_noise_sampler, vec2(in.sheet.y * 0.9, z - t * 2.2) / 1.3, 0.0).b,
+                textureSampleLevel(water_noise_texture, water_noise_sampler, vec2(in.sheet.y * 1.1 + 0.37, z * 0.8 - t * 3.1) / 0.9, 0.0).b,
+            );
+        }
+        // The last tier's foot breaks into strands that fall into the pool's churn.
+        if (in.plunge < 0.5) {
+            let rag = textureSampleLevel(water_noise_texture, water_noise_sampler, vec2(in.sheet.y * 0.8, z * 0.5 - t * 1.9) / 2.1, 0.0).b;
+            if (FALL_LEVEL - z < FOOT_RAG * (0.15 + 0.85 * rag)) {
+                discard;
+            }
+        }
     }
     // A cut face exists only where water stands above the terrain: inside a bank it is clipped away.
     if (skirt && in.world_position.y < in.ground) {
@@ -264,7 +303,7 @@ fn fragment(in: WaterVarying) -> @location(0) vec4<f32> {
     }
     // On a cut face the view looks straight into the volume: no surface slope to refract along.
     // A sheet takes its own normal, broken up by its streaks.
-    let n_sheet = normalize(normalize(in.sheet_n) + vec3(fall_streak - 0.5, 0.0, 0.5 - fall_streak) * 0.25);
+    let n_sheet = normalize(normalize(in.sheet_n) + vec3(fall_streak - 0.5, 0.0, 0.5 - fall_streak) * 0.25 + vec3(froth.x - 0.5, 0.0, froth.y - 0.5) * 0.9 * ledge_churn);
     let n = select(select(normalize(n_wave + vec3(detail.x, 0.0, detail.y)), vec3(0.0, 1.0, 0.0), skirt), n_sheet, sheet);
 
     // What lies behind the surface: the bed (or bank, or sky) from the depth prepass.
@@ -324,15 +363,19 @@ fn fragment(in: WaterVarying) -> @location(0) vec4<f32> {
     // the fall (both 0 off a pool).
     let pool_r = (1.0 - in.plunge) * PLUNGE_R;
     let rings = in.plunge * smoothstep(0.55, 0.95, sin(pool_r * 2.4 - t * 3.0)) * 0.5;
-    // The water nearest the fall boils: two noise fields drifting apart churn the white.
+    // The water nearest the fall boils: two noise fields drifting apart churn the white, a solid
+    // white core round the sheet's foot breaking up toward the pool's rim.
     let boil = noise_b(p + t * vec2(0.55, -0.35), 1.9) * noise_b(p - t * vec2(0.3, 0.6), 2.7);
-    let mist = in.plunge * in.plunge * (0.3 + 0.55 * smoothstep(0.08, 0.4, boil));
+    let core = smoothstep(0.3, 0.8, in.plunge) * (0.6 + 0.4 * smoothstep(0.05, 0.3, boil));
+    let mist = max(in.plunge * in.plunge * (0.3 + 0.55 * smoothstep(0.08, 0.4, boil)), core);
     let raw = max(contact, lines * 0.75) + crest + rapids + meet + churn + rings;
-    // The sheet is aerated white water (RQ5 O1). At High and Ultra it stays clear and refracts
-    // within SHEET_CLEAR m below each tier's lip, turning white below (RQ5 O2).
+    let below_ledge = sheet && tier_drop > 0.5;
+    // The sheet is aerated white water (RQ5 O1). At High and Ultra the top tier stays clear and
+    // refracts within SHEET_CLEAR m below its lip, turning white below (RQ5 O2); a tier below a
+    // ledge arrives white.
     var sheet_foam = 1.0;
     @if(WATER_HQ) {
-        sheet_foam = mix(0.2 + 0.4 * fall_streak, 1.0, smoothstep(0.0, SHEET_CLEAR, in.sheet.z));
+        sheet_foam = select(mix(0.2 + 0.4 * fall_streak, 1.0, smoothstep(0.0, SHEET_CLEAR, in.sheet.z)), 1.0, below_ledge);
     }
     let foam = select(max(select(clamp((raw - (1.0 - nb) * 0.85) * 2.4, 0.0, 1.0), 0.0, skirt), mist), sheet_foam, sheet);
 
@@ -353,8 +396,10 @@ fn fragment(in: WaterVarying) -> @location(0) vec4<f32> {
     if (sheet) {
         let strand = smoothstep(0.3, 0.75, fall_streak);
         let splash_n = textureSampleLevel(water_noise_texture, water_noise_sampler, vec2(in.sheet.y, in.sheet.z) / 1.4 + t * vec2(0.4, -1.6), 0.0).b;
-        let splash = smoothstep(FALL_LEVEL - SHEET_SPLASH, FALL_LEVEL, in.sheet.z) * (0.55 + 0.45 * splash_n);
-        let white = mix(vec3(0.82, 0.85, 0.86) * (0.66 + 0.34 * strand), vec3(0.93, 0.95, 0.96), splash);
+        let splash = max(smoothstep(FALL_LEVEL - SHEET_SPLASH, FALL_LEVEL, in.sheet.z), ledge_churn) * (0.55 + 0.45 * splash_n);
+        // The churn below a ledge is clumps of foam, greyer where they part.
+        let clumps = mix(1.0, 0.74 + 0.3 * smoothstep(0.12, 0.42, froth.x * froth.y * 1.6), ledge_churn);
+        let white = mix(vec3(0.82, 0.85, 0.86) * (0.66 + 0.34 * strand), vec3(0.93, 0.95, 0.96), splash) * clumps;
         pbr.material.base_color = vec4(mix(body, white, foam), 1.0);
     }
     pbr.material.perceptual_roughness = mix(0.07, 0.6, foam);

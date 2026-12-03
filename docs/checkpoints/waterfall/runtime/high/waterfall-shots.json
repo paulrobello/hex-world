@@ -24,69 +24,69 @@
   "attempts": [
     {
       "load_before": [
-        9.83,
-        7.41,
-        4.67
+        9.92,
+        5.84,
+        5.29
       ],
       "exit": 0,
       "timed_out": false,
-      "seconds": 44.9,
+      "seconds": 30.1,
       "load_after": [
-        5.5,
-        6.6,
-        4.52
+        7.0,
+        5.52,
+        5.2
       ],
       "frames": {
         "waterfall-00-overview": {
-          "mean": 0.175,
+          "mean": 0.173,
           "problem": null
         },
         "waterfall-01-drop1": {
-          "mean": 0.2848,
+          "mean": 0.2861,
           "problem": null
         },
         "waterfall-01-drop1-lip": {
-          "mean": 0.323,
+          "mean": 0.3349,
           "problem": null
         },
         "waterfall-01-drop1-pool": {
-          "mean": 0.3756,
+          "mean": 0.3829,
           "problem": null
         },
         "waterfall-02-drop2": {
-          "mean": 0.3007,
+          "mean": 0.3061,
           "problem": null
         },
         "waterfall-02-drop2-lip": {
-          "mean": 0.3343,
+          "mean": 0.3373,
           "problem": null
         },
         "waterfall-02-drop2-pool": {
-          "mean": 0.4128,
+          "mean": 0.4335,
           "problem": null
         },
         "waterfall-03-drop3": {
-          "mean": 0.325,
+          "mean": 0.3331,
           "problem": null
         },
         "waterfall-03-drop3-lip": {
-          "mean": 0.3328,
+          "mean": 0.3338,
           "problem": null
         },
         "waterfall-03-drop3-pool": {
-          "mean": 0.4305,
+          "mean": 0.4592,
           "problem": null
         },
         "waterfall-04-onto-mouth": {
-          "mean": 0.3545,
+          "mean": 0.355,
           "problem": null
         },
         "waterfall-04-onto-mouth-lip": {
-          "mean": 0.3436,
+          "mean": 0.3543,
           "problem": null
         },
         "waterfall-04-onto-mouth-pool": {
-          "mean": 0.4439,
+          "mean": 0.4506,
           "problem": null
         }
       },

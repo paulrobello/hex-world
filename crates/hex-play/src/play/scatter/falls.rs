@@ -4,19 +4,20 @@
 //!
 //! A fall is applied to a finished [`Layout`] ([`with_falls`]), after the darts, the way a field
 //! boundary is, so the darts' stream is untouched and a tile with no fall keeps its layout bit for
-//! bit. Lily clusters and reed beds keep out of the pool disc ([`PLUNGE_R`](crate::water::tiles::PLUNGE_R)) because the disc lies
-//! inside the clear zone.
+//! bit. Lily clusters and reed beds keep out of the pool disc ([`PLUNGE_R`](crate::water::tiles::PLUNGE_R) from the pool's
+//! centre, [`FallSeam::pool`]), which reaches past the clear zone below a taller fall.
 
 use bevy::prelude::*;
 use hex_core::{HEX_RADIUS, TileDef};
 
 use super::super::APOTHEM;
-use super::bands::{bank_band, floor_slots};
+use super::bands::{bank_band, floor_slots, water_prop};
 use super::layout::{Instance, Layout, Prepared, Rng, along_yaw, contour, scale_jitter, stand};
 use super::tables::{family, footprint, group_footprint, pick_variant, variant_piece};
 
 /// No scatter instance stands within this (m) of a waterfall's seam line, either side. Covers the
-/// pool disc ([`PLUNGE_R`](crate::water::tiles::PLUNGE_R)) and the three-level fall's rock, set out 3 m into the lower tile.
+/// three-level fall's rock, set out 3 m into the lower tile; water props also keep out of the pool
+/// disc ([`FallSeam::pool`]), which reaches further below a taller fall.
 pub const FALL_CLEAR: f32 = 6.0;
 
 /// Most stone clusters ringing a plunge pool (first value pending the owner's look).
@@ -34,6 +35,8 @@ pub struct FallSeam {
     pub out: Vec2,
     /// Whether this tile is the lower side (the pool).
     pub lower: bool,
+    /// The fall's drop in levels, which sets where its sheet lands in the pool.
+    pub drop: u8,
 }
 
 impl FallSeam {
@@ -45,7 +48,20 @@ impl FallSeam {
             mid: out * APOTHEM,
             out,
             lower,
+            drop: 1,
         }
+    }
+
+    /// The same seam on a fall of `drop` levels.
+    pub fn with_drop(self, drop: u8) -> Self {
+        FallSeam { drop, ..self }
+    }
+
+    /// The plunge pool's centre on a lower seam, where the sheet lands
+    /// ([`pool_centre`](crate::water::tiles::pool_centre)); `None` on the upper side.
+    pub fn pool(&self) -> Option<Vec2> {
+        self.lower
+            .then(|| crate::water::tiles::pool_centre(self.mid, -self.out, self.drop))
     }
 
     /// Distance (m) from `p` to the seam line, the hex edge's full length.
@@ -58,11 +74,14 @@ impl FallSeam {
     }
 }
 
-/// The seams of a tile turned `rotation` steps, from its falls as (world edge, is the upper side).
-pub fn fall_seams(falls: &[(u8, bool)], rotation: u8) -> Vec<FallSeam> {
+/// The seams of a tile turned `rotation` steps, from its falls as (world edge, is the upper side,
+/// drop).
+pub fn fall_seams(falls: &[(u8, bool, u8)], rotation: u8) -> Vec<FallSeam> {
     falls
         .iter()
-        .map(|&(world, upper)| FallSeam::on_edge((world % 6 + 6 - rotation % 6) % 6, !upper))
+        .map(|&(world, upper, drop)| {
+            FallSeam::on_edge((world % 6 + 6 - rotation % 6) % 6, !upper).with_drop(drop)
+        })
         .collect()
 }
 
@@ -70,14 +89,17 @@ pub fn fall_seams(falls: &[(u8, bool)], rotation: u8) -> Vec<FallSeam> {
 pub fn seams_sig(seams: &[FallSeam]) -> u64 {
     let mut h: u64 = 0;
     for s in seams {
-        let k = ((s.out.y.atan2(s.out.x) * 1000.0).round() as i64 as u64) << 1 | u64::from(s.lower);
+        let k = (((s.out.y.atan2(s.out.x) * 1000.0).round() as i64 as u64) << 1
+            | u64::from(s.lower))
+            ^ u64::from(s.drop) << 40;
         h = (h ^ k.wrapping_add(1)).wrapping_mul(0x0100_0000_01B3);
     }
     h
 }
 
-/// `layout` as a tile with `seams` draws it: every instance within [`FALL_CLEAR`] of a seam
-/// dropped (not replaced, so a tile may place fewer than planned), then each pool ringed with
+/// `layout` as a tile with `seams` draws it: every instance within [`FALL_CLEAR`] of a seam, and
+/// every lily cluster and reed bed with its centre in a pool's disc ([`FallSeam::pool`]), dropped
+/// (not replaced, so a tile may place fewer than planned), then each pool ringed with
 /// [`fall_rocks`]. A tile with no seam is returned as it is.
 pub fn with_falls(
     mut layout: Layout,
@@ -89,9 +111,15 @@ pub fn with_falls(
     if seams.is_empty() {
         return layout;
     }
+    let pools: Vec<Vec2> = seams.iter().filter_map(FallSeam::pool).collect();
     layout.instances.retain(|i| {
         let p = i.pos.xz();
+        let water = water_prop(def.props.scatter[i.rule as usize].piece.as_str());
         seams.iter().all(|s| s.distance(p) >= FALL_CLEAR)
+            && !(water
+                && pools
+                    .iter()
+                    .any(|c| p.distance(*c) < crate::water::tiles::PLUNGE_R))
     });
     let rocks = fall_rocks(def, seed, ground, seams, &layout.instances);
     if let Some(r) = rocks.first().map(|i| i.rule as usize) {

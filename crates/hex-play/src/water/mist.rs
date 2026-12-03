@@ -1,7 +1,10 @@
 //! Waterfall spray and mist (owner, 2026-11-24: "the waterfall needs some kind of mist particles
 //! or animation where it hits each level"). Every tier landing of every drawn fall
-//! ([`MistLanding`]: each lip below the top, then the plunge pool) gets soft camera-facing
-//! puffs that rise, drift out over the lower tile and fade. All falls' puffs are quads of one mesh
+//! ([`MistLanding`]: each ledge shelf below the top, then the plunge pool) gets soft
+//! camera-facing puffs that rise, drift out over the lower tile and fade. A ledge's mist is the
+//! pool's (owner WF-Q9, 2026-12-03: mist at the foot of every tier), in smaller and fewer puffs,
+//! so the plunge pool still reads as the main splash, drawn white and brighter than the pool's
+//! grey and thinner, so it shows against the sheet without veiling it (owner WF-Q10, 2026-12-03). All falls' puffs are quads of one mesh
 //! drawn with one [`FallMistMaterial`]: one draw while any fall stands, none otherwise, and no
 //! entity per particle. The CPU builds the mesh only when the landings or the tier change; the
 //! vertex shader (`assets/shaders/fall_mist.wesl`) moves each puff as a pure function of the water
@@ -27,22 +30,34 @@ use super::{
     tiles::{MistLanding, PlayWater},
 };
 use crate::play::rise::{ReducedMotion, hash01};
+use crate::water::tiles::{NOSE_OVER, SHELF_BACK};
 
 pub const MIST_SHADER: &str = "shaders/fall_mist.wesl";
 
 /// Peak opacity of one puff's core (a first value, pending the owner's look).
 const MIST_ALPHA: f32 = 0.42;
-/// A lip puff's full-grown radius scale (m): small, so each tier's spray stays a band at its foot.
-const LIP_SIZE: f32 = 0.95;
+/// A ledge puff's radius scale (m): under the smallest pool puff's, so a ledge's mist stays a
+/// soft band at the foot of the tier above.
+const LEDGE_SIZE: f32 = 0.95;
+/// A ledge puff's opacity, as a multiple of a pool puff's. Owner WF-Q10 O2 (2026-12-03): the
+/// ledge's mist is whiter and brighter than the pool's (`fall_mist.wesl` `LEDGE_GLOW`) so it shows
+/// against the white sheet, which the pool's grey did not, and thinner, so the fall reads through.
+const LEDGE_STRENGTH: f32 = 0.8;
+/// How far along the lip a ledge's puffs spread: within the sheet's 8 m lane, so no puff stands
+/// alone on the rock beside it (WF-Q10).
+const LEDGE_SPREAD: f32 = 3.6;
 /// A plunge-pool puff's radius scale (m): this, plus [`POOL_SIZE_PER_LEVEL`] per level of drop.
 /// Owner 2026-11-24: the pool's mist hugs the water at the sheet's foot, not a cloud above it.
 const POOL_SIZE: f32 = 1.05;
 const POOL_SIZE_PER_LEVEL: f32 = 0.2;
 /// How far along the lip (m, either side of its midpoint) the pool's puffs spread: the sheet's
-/// 8 m lane less a margin.
+/// 8 m lane ([`SHEET_HALF`](crate::water::tiles::SHEET_HALF)) less a margin.
 const SPREAD: f32 = 3.4;
-/// How far along the lip a lip's spray spreads: within the sheet, so none floats off its sides.
-const LIP_SPREAD: f32 = 3.2;
+/// Where a ledge landing's mist rises, from the tier's foot ([`SHELF_BACK`] behind the next lip,
+/// on its lip line), as (m out, m up): the top of the next tier's crest over the ledge's nose
+/// ([`NOSE_OVER`]), where the foot of the sheet above meets it in view; behind the crest the
+/// water and rock hide most of each puff.
+const LEDGE_RISE: (f32, f32) = (SHELF_BACK - NOSE_OVER.0, NOSE_OVER.1);
 
 /// Mist uniforms: the water clock time and the puffs' peak opacity.
 #[derive(Clone, Copy, Debug, Default, ShaderType, Reflect)]
@@ -103,30 +118,31 @@ impl Material for FallMistMaterial {
     }
 }
 
-/// Puffs at one landing on `tier`: a lip spray, or the plunge pool's cloud, which grows with the
-/// fall's `drop`. Low draws the fewest.
+/// Puffs at one landing on `tier`: a ledge's mist, or the plunge pool's cloud, which grows with
+/// the fall's `drop`. Low draws the fewest.
 pub fn puffs_at(tier: QualityTier, pool: bool, drop: u8) -> u32 {
-    let (lip, base, per_level) = match tier {
-        QualityTier::Low => (4, 6, 2),
-        QualityTier::Medium => (6, 10, 3),
-        QualityTier::High => (10, 14, 4),
-        QualityTier::Ultra => (14, 18, 6),
+    let (ledge, base, per_level) = match tier {
+        QualityTier::Low => (6, 6, 2),
+        QualityTier::Medium => (9, 10, 3),
+        QualityTier::High => (14, 14, 4),
+        QualityTier::Ultra => (18, 18, 6),
     };
     if pool {
         base + per_level * u32::from(drop)
     } else {
-        lip
+        ledge
     }
 }
 
 /// One puff as the mesh carries it.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Puff {
-    /// Where it starts (world): on the landing, spread along the lip.
+    /// Where it starts (world): on the water at the landing, spread along the lip.
     pub origin: Vec3,
     /// Unit plan direction it drifts in (down the fall, out over the lower tile).
     pub out: Vec2,
-    /// Its phase in its life cycle, its seed, its radius scale (m) and 1 in the plunge pool.
+    /// Its phase in its life cycle, its seed, its radius scale (m), and whether it is the plunge
+    /// pool's (else a ledge's, drawn with the ledge look at [`LEDGE_STRENGTH`]).
     pub phase: f32,
     pub seed: f32,
     pub size: f32,
@@ -142,18 +158,22 @@ pub fn puffs(landings: &[MistLanding], tier: QualityTier) -> Vec<Puff> {
         let size = if l.pool {
             POOL_SIZE + POOL_SIZE_PER_LEVEL * f32::from(l.drop)
         } else {
-            LIP_SIZE
+            LEDGE_SIZE
+        };
+        let (spread, (fore, lift)) = if l.pool {
+            (SPREAD, (0.0, 0.0))
+        } else {
+            (LEDGE_SPREAD, LEDGE_RISE)
         };
         let salt = u32::from(l.tier) * 7919;
-        let spread = if l.pool { SPREAD } else { LIP_SPREAD };
         for i in 0..n {
             let h = |k: u32| hash01(l.upper, i, salt + k);
             let along = spread * (2.0 * (i as f32 + h(1)) / n as f32 - 1.0);
             // Owner 2026-11-24: the mist stands where the water lands, not out past it.
-            let ahead = 0.2 * h(2);
+            let ahead = fore + 0.2 * h(2);
             let p = l.pos.xz() + l.lat * along + l.out * ahead;
             out.push(Puff {
-                origin: Vec3::new(p.x, l.pos.y, p.y),
+                origin: Vec3::new(p.x, l.pos.y + lift, p.y),
                 out: l.out,
                 phase: (i as f32 * 0.618_034 + 0.3 * h(3)).fract(),
                 seed: h(4),
@@ -166,7 +186,8 @@ pub fn puffs(landings: &[MistLanding], tier: QualityTier) -> Vec<Puff> {
 }
 
 /// One quad per puff: POSITION its origin, NORMAL its drift, UV_0 the corner (±1, ±1), COLOR
-/// (phase, seed, size, pool).
+/// (phase, seed, size, opacity scale: 1 in the plunge pool, minus [`LEDGE_STRENGTH`] on a ledge,
+/// the sign telling the shader to draw it whiter and brighter).
 pub fn mist_mesh(puffs: &[Puff]) -> Mesh {
     let (mut pos, mut nor, mut uv, mut col, mut idx) = (vec![], vec![], vec![], vec![], vec![]);
     for (i, p) in puffs.iter().enumerate() {
@@ -175,7 +196,12 @@ pub fn mist_mesh(puffs: &[Puff]) -> Mesh {
             pos.push(p.origin.to_array());
             nor.push([p.out.x, 0.0, p.out.y]);
             uv.push(corner);
-            col.push([p.phase, p.seed, p.size, if p.pool { 1.0 } else { 0.0 }]);
+            col.push([
+                p.phase,
+                p.seed,
+                p.size,
+                if p.pool { 1.0 } else { -LEDGE_STRENGTH },
+            ]);
         }
         idx.extend([base, base + 1, base + 2, base + 2, base + 1, base + 3]);
     }
@@ -322,10 +348,21 @@ mod tests {
         }
     }
 
-    /// A 3-level fall's landings: two lips and the pool, the puffs counted per landing, spread
-    /// along the lip (a lip's past the sheet's sides), and the pool's bigger.
+    /// A 3-level fall's landings: two ledges and the pool, the puffs counted per landing and spread
+    /// along the lip within the 8 m sheet; a ledge's puffs smaller than the pool's, risen to the
+    /// next tier's crest and marked for the ledge look (owner WF-Q9, WF-Q10).
     #[test]
     fn puffs_follow_the_landings() {
+        // Every landing's mist stays within the sheet.
+        const {
+            assert!(
+                SPREAD < crate::water::tiles::SHEET_HALF
+                    && LEDGE_SPREAD < crate::water::tiles::SHEET_HALF
+                    && LEDGE_STRENGTH > 0.0
+            )
+        };
+        // A ledge's mist rises at the next tier's crest, in front of where the tier above lands.
+        const { assert!(LEDGE_RISE.0 > 0.0 && LEDGE_RISE.1 > 0.0) };
         let ls = [
             landing(false, 3, 0),
             landing(false, 3, 1),
@@ -339,10 +376,12 @@ mod tests {
             assert!(ps[..2 * lip].iter().all(|p| !p.pool));
             assert!(ps[2 * lip..].iter().all(|p| p.pool));
             for p in &ps {
-                let spread = if p.pool { SPREAD } else { LIP_SPREAD };
+                let spread = if p.pool { SPREAD } else { LEDGE_SPREAD };
                 assert!(p.origin.z.abs() <= spread + 1e-4, "{p:?}");
                 assert!((0.0..1.0).contains(&p.phase) && (0.0..1.0).contains(&p.seed));
-                assert_eq!(p.origin.y, -1.0);
+                let (fore, lift) = if p.pool { (0.0, 0.0) } else { LEDGE_RISE };
+                assert!((fore..=fore + 0.2).contains(&p.origin.x), "{p:?}");
+                assert_eq!(p.origin.y, -1.0 + lift);
             }
             let max_lip = ps[..2 * lip].iter().map(|p| p.size).fold(0.0, f32::max);
             let min_pool = ps[2 * lip..]
@@ -351,7 +390,16 @@ mod tests {
                 .fold(f32::MAX, f32::min);
             assert!(min_pool > max_lip);
         }
-        // Seeded: the same landings give the same puffs; the two lips differ.
+        let m = mist_mesh(&puffs(&ls, QualityTier::High));
+        let Some(bevy::mesh::VertexAttributeValues::Float32x4(col)) =
+            m.attribute(Mesh::ATTRIBUTE_COLOR)
+        else {
+            panic!("colour");
+        };
+        let lip = 4 * puffs_at(QualityTier::High, false, 3) as usize;
+        assert!(col[..2 * lip].iter().all(|c| c[3] == -LEDGE_STRENGTH));
+        assert!(col[2 * lip..].iter().all(|c| c[3] == 1.0));
+        // Seeded: the same landings give the same puffs; the two ledges differ.
         assert_eq!(puffs(&ls, QualityTier::High), puffs(&ls, QualityTier::High));
         let ps = puffs(&ls, QualityTier::High);
         assert_ne!(ps[0].phase, ps[8].phase);
@@ -379,12 +427,14 @@ mod tests {
                 let want = crate::water::tiles::water_y(drop) - LEVEL_STEP * (i as f32 + 1.0);
                 assert!((p.y - want).abs() < 1e-4);
             }
-            // The pool landing is on the lower tile's water, inside the pool's disc.
+            // The pool landing is on the lower tile's water, at the pool's centre.
             let (last, _) = ls[ls.len() - 1];
             assert!((last.y - crate::water::tiles::water_y(0)).abs() < 1e-4);
             let apothem = hex_core::HEX_RADIUS * 0.866_025_4;
-            assert!(last.xz().length() - apothem < PLUNGE_R);
-            assert!(last.xz().length() > apothem);
+            let seam = Vec2::X * apothem;
+            let centre = crate::water::tiles::pool_centre(seam, Vec2::X, drop);
+            assert!(last.xz().distance(centre) < 1e-4);
+            assert!(centre.distance(seam) < PLUNGE_R);
         }
     }
 }

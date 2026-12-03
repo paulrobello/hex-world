@@ -87,21 +87,38 @@ const MOUTH_FOAM_S: f32 = 1.0;
 /// Spring pool (water contract §3b): the bowl's carve half-width (5.5 m of water, the channel's
 /// 4.33 / 4.0 ratio), the surface disc's radius and the run over which the flow picks up.
 pub const POOL_W: f32 = 5.95;
-/// Waterfall plunge pool: its foam and ripple radius (m) from the fall seam's midpoint, on the
-/// lower tile.
+/// Waterfall plunge pool: its foam and ripple radius (m) on the lower tile from the pool's centre,
+/// the midpoint of where the sheet lands, [`pool_set_out`] in from the seam's midpoint
+/// ([`pool_centre`]). Boats, lily clusters and reed beds keep out of that disc.
 pub const PLUNGE_R: f32 = 6.0;
-/// The plunge pool's churn (m/s², `TileField::churn`) at the seam's midpoint, easing to 0 at
+/// The plunge pool's churn (m/s², `TileField::churn`) at the pool's centre, easing to 0 at
 /// [`PLUNGE_R`]: past the 0.22 at which `water.wesl` turns churn fully white.
 pub const PLUNGE_CHURN: f32 = 0.3;
 /// Waterfall tiers (owner WF-Q3, 2026-11-22): the fall face steps out by this much (m) toward the
 /// lower tile at each level of the drop, and the falling water is one sheet per tier.
 pub const LEDGE_STEP: f32 = 1.5;
-/// The sheet's half-width (m): the 8 m lane, so its edges meet the channel profile at the
-/// waterline.
-const SHEET_HALF: f32 = 4.0;
-/// Lateral steps of the sheet and its rows per tier (each tier falls one level).
+/// The sheet's half-width (m) at every tier, lip to foot: the 8 m lane of the kit's lip sockets, so
+/// its edges meet the channel profile at the waterline (owner WF-Q8, 2026-12-03: no narrowing).
+pub const SHEET_HALF: f32 = 4.0;
+/// How far (m) behind the next tier's lip a tier above it lands: on that ledge's shelf, where the
+/// rock hides its foot, instead of on the lip, where the two sheets would meet edge to edge.
+pub const SHELF_BACK: f32 = 0.3;
+/// Lateral steps of the sheet and its rows per tier down the fall (each tier falls one level).
 const SHEET_COLS: u32 = 8;
 const SHEET_ROWS: u32 = 10;
+/// F1 (owner WF-Q8, 2026-12-03): a tier below a ledge is the water of the tier above, which lands
+/// on that ledge's shelf, so it starts on the shelf behind where the tier above lands and runs out
+/// over the ledge's rounded nose (`_waterfall.py` NOSE and SHELF: up to 0.22 m above the lip line
+/// at the nose, rising 0.2 m back into the masonry). Its rows there, as (m behind its lip, m above
+/// it): the first buried in the shelf rock, so the water comes out of the rock, the rest just over
+/// it (`kit_gate` `upper_tiers_land_on_the_ledge_shelf_below`). The top tier's lip is the upper
+/// river's own surface, so its shelf rows sit on its lip, zero length.
+pub const SHELF_PATH: [(f32, f32); 3] = [(0.9, 0.1), (0.55, 0.3), (0.3, 0.3)];
+/// Where (m behind its lip, m above it) a tier below a ledge comes over the ledge's nose: the top
+/// of its fall's arc, clear of the nose's rock.
+pub const NOSE_OVER: (f32, f32) = (0.12, 0.27);
+/// Rows of one tier: [`SHELF_PATH`], then [`SHEET_ROWS`] + 1 down the fall.
+const TIER_ROWS: u32 = SHELF_PATH.len() as u32 + SHEET_ROWS + 1;
 /// Flow speed (m/s) carried on the sheet's vertices, pointing down the sheet (out over the lower
 /// tile in plan), and the water depth they report.
 const SHEET_SPEED: f32 = 6.0;
@@ -117,20 +134,49 @@ const APOTHEM: f32 = HEX_RADIUS * 0.866_025_4;
 
 /// The tiers of a fall of `drop` levels, top first: tier i's lip stands `lip_drop_m` below the
 /// upper water (`water_y(upper)`) and `setout_m` out from the seam toward the lower tile. Each
-/// tier's sheet falls one [`LEVEL_STEP`], from its lip to the next lip (or to the pool), and steps
-/// out [`LEDGE_STEP`] on the way.
+/// tier's sheet falls one [`LEVEL_STEP`], from its lip onto the next ledge's shelf (or into the
+/// pool), arcing out [`tier_reach`] on the way.
 pub fn fall_tiers(drop: u8) -> Vec<(f32, f32)> {
     (0..drop)
         .map(|i| (LEVEL_STEP * f32::from(i), LEDGE_STEP * f32::from(i)))
         .collect()
 }
 
+/// How far out (m) tier `tier` of a fall of `drop` levels arcs from its lip as it falls one
+/// level: onto the next ledge's shelf, [`SHELF_BACK`] behind that ledge's lip, or a full
+/// [`LEDGE_STEP`] into the plunge pool from the last tier.
+pub fn tier_reach(tier: u8, drop: u8) -> f32 {
+    if tier + 1 >= drop {
+        LEDGE_STEP
+    } else {
+        LEDGE_STEP - SHELF_BACK
+    }
+}
+
+/// How far (m) from the seam, into the lower tile, a fall of `drop` levels lands in its plunge
+/// pool: the last tier's lip set-out plus its reach. The pool's foam disc ([`PLUNGE_R`]) is centred
+/// on that landing's midpoint.
+pub fn pool_set_out(drop: u8) -> f32 {
+    LEDGE_STEP * f32::from(drop.saturating_sub(1)) + tier_reach(drop.saturating_sub(1), drop)
+}
+
+/// The centre of the plunge pool of a fall of `drop` levels whose seam's midpoint is `seam_mid`,
+/// `into` the unit direction from the seam into the lower tile: where the sheet's foot lands
+/// ([`pool_set_out`]). The pool's foam disc ([`PLUNGE_R`]) is centred here.
+pub fn pool_centre(seam_mid: Vec2, into: Vec2, drop: u8) -> Vec2 {
+    seam_mid + into * pool_set_out(drop)
+}
+
 /// The falling sheet of `upper`'s waterfall `fall` (water contract §5), cell-centred and
-/// unrotated: one strip per tier ([`fall_tiers`]), [`SHEET_ROWS`] + 1 rows of [`SHEET_COLS`] + 1
-/// vertices each, 8 m wide on the lane. Each tier leaves its lip level and arcs out [`LEDGE_STEP`]
-/// as it falls one level, so the top row is the upper water at the seam and the last row the lower
-/// water. Returns positions, UV_0 (lateral offset along the lip, [`SHEET_TAG`] + metres below the
-/// tier's lip) and COLOR (flow down the sheet in plan, river 1, depth).
+/// unrotated: one strip per tier ([`fall_tiers`]), `TIER_ROWS` rows of [`SHEET_COLS`] + 1
+/// vertices each, centred on the lane and 8 m wide ([`SHEET_HALF`]) at every tier: a tier below a
+/// ledge runs over that ledge's shelf ([`SHELF_PATH`]) and the nose ([`NOSE_OVER`]) first, from
+/// under the foot of the tier above. Each
+/// tier leaves its lip level and arcs out [`tier_reach`] as it falls one level: the top row is the
+/// upper water at the seam, a tier above another lands on that one's ledge shelf, behind its lip
+/// (WF-Q3: each tier breaks on the ledge below), and the last row is the lower water. Returns
+/// positions, UV_0 (lateral offset along the lip, [`SHEET_TAG`] + metres below the tier's lip line,
+/// negative over its ledge) and COLOR (flow down the sheet in plan, river 1, depth).
 pub fn sheet_mesh(
     upper: &CellWater,
     fall: FallEdge,
@@ -146,16 +192,27 @@ fn sheet_at(level: u8, edge: u8, drop: u8) -> (Vec<[f32; 3]>, Vec<[f32; 2]>, Vec
     let lip = out * APOTHEM;
     let top = water_y(level);
     let (mut pos, mut uv, mut col) = (vec![], vec![], vec![]);
-    for (lip_drop, setout) in fall_tiers(drop) {
-        for j in 0..=SHEET_ROWS {
+    for (tier, (lip_drop, setout)) in fall_tiers(drop).into_iter().enumerate() {
+        let reach = tier_reach(tier as u8, drop);
+        let ledge = tier > 0;
+        let (back, rise) = if ledge { NOSE_OVER } else { (0.0, 0.0) };
+        let shelf = SHELF_PATH.map(|(b, r)| if ledge { (-b, r) } else { (0.0, 0.0) });
+        // Each row as (m out from the lip, m above the lip line): the shelf, then a projectile
+        // arc from over the nose to where the tier lands, one level under its lip.
+        let fall = (0..=SHEET_ROWS).map(|j| {
             let f = j as f32 / SHEET_ROWS as f32;
-            let below = LEVEL_STEP * f * f;
-            let at = lip + out * (setout + LEDGE_STEP * f);
+            (
+                -back + (reach + back) * f,
+                rise - (rise + LEVEL_STEP) * f * f,
+            )
+        });
+        for (ahead, up) in shelf.into_iter().chain(fall) {
+            let at = lip + out * (setout + ahead);
             for k in 0..=SHEET_COLS {
                 let o = SHEET_HALF * (2.0 * k as f32 / SHEET_COLS as f32 - 1.0);
                 let p = at + lat * o;
-                pos.push([p.x, top - lip_drop - below, p.y]);
-                uv.push([o, SHEET_TAG + below]);
+                pos.push([p.x, top - lip_drop + up, p.y]);
+                uv.push([o, SHEET_TAG - up]);
                 col.push([out.x * SHEET_SPEED, out.y * SHEET_SPEED, 1.0, SHEET_DEPTH]);
             }
         }
@@ -165,8 +222,9 @@ fn sheet_at(level: u8, edge: u8, drop: u8) -> (Vec<[f32; 3]>, Vec<[f32; 2]>, Vec
 
 /// Where each tier of a fall of `drop` levels over `edge` of an upper tile at `level` lands
 /// (cell-centred, unrotated, like `sheet_at`): the midpoint of its sheet's last row, one
-/// [`LEVEL_STEP`] under its lip and [`LEDGE_STEP`] further out. Tier i lands on tier i + 1's lip;
-/// the last tier (`true`) lands in the plunge pool, on the lower tile's water.
+/// [`LEVEL_STEP`] under its lip and [`tier_reach`] further out. Tier i lands on tier i + 1's
+/// ledge shelf, behind its lip; the last tier (`true`) lands in the plunge pool, on the lower
+/// tile's water.
 pub fn fall_landings(level: u8, edge: u8, drop: u8) -> Vec<(Vec3, bool)> {
     let out = edge_dir(edge);
     let top = water_y(level);
@@ -174,7 +232,7 @@ pub fn fall_landings(level: u8, edge: u8, drop: u8) -> Vec<(Vec3, bool)> {
         .into_iter()
         .enumerate()
         .map(|(i, (lip_drop, setout))| {
-            let p = out * (APOTHEM + setout + LEDGE_STEP);
+            let p = out * (APOTHEM + setout + tier_reach(i as u8, drop));
             let pool = i + 1 == usize::from(drop);
             (Vec3::new(p.x, top - lip_drop - LEVEL_STEP, p.y), pool)
         })
@@ -231,12 +289,13 @@ pub fn mist_landings(layout: &BTreeMap<Axial, CellWater>) -> Vec<MistLanding> {
     out
 }
 
-/// The sheet's normal (world, unrotated) on `edge`'s fall `below` m under a tier's lip: up at the
-/// lip, turning out toward the lower tile as the water falls.
-fn sheet_normal(edge: u8, below: f32) -> Vec3 {
+/// The sheet's normal (world, unrotated) on `edge`'s fall `below` m under the lip of a tier that
+/// arcs out `reach` m ([`tier_reach`]): up at the lip, turning out toward the lower tile as the
+/// water falls.
+fn sheet_normal(edge: u8, below: f32, reach: f32) -> Vec3 {
     let f = (below / LEVEL_STEP).max(0.0).sqrt();
     let out = edge_dir(edge) * (2.0 * LEVEL_STEP * f);
-    Vec3::new(out.x, LEDGE_STEP, out.y).normalize()
+    Vec3::new(out.x, reach, out.y).normalize()
 }
 
 /// The sheet of the fall seen from its lower tile `lower` (`fall.upper` false) as a [`Mesh`] in
@@ -258,15 +317,28 @@ fn sheet_for(lower: &CellWater, fall: FallEdge, t: &Transform) -> Mesh {
                 .to_array()
         })
         .collect();
+    let stride = SHEET_COLS + 1;
+    let tier_len = (TIER_ROWS * stride) as usize;
     let normals: Vec<[f32; 3]> = uv
         .iter()
-        .map(|u| (t.rotation.inverse() * sheet_normal(edge, u[1] - SHEET_TAG)).to_array())
+        .enumerate()
+        .map(|(k, u)| {
+            let reach = tier_reach((k / tier_len) as u8, fall.drop);
+            (t.rotation.inverse() * sheet_normal(edge, u[1] - SHEET_TAG, reach)).to_array()
+        })
         .collect();
-    let stride = SHEET_COLS + 1;
+    // Bottom tier first: at Low, where water blends without writing depth, a tier draws over the
+    // shelf water of the tier below it, which starts behind its foot.
     let mut idx = vec![];
-    for tier in 0..u32::from(fall.drop) {
-        let base = tier * (SHEET_ROWS + 1) * stride;
-        for i in 0..SHEET_ROWS {
+    for tier in (0..u32::from(fall.drop)).rev() {
+        let base = tier * TIER_ROWS * stride;
+        // The top tier's shelf rows sit on its lip: no triangles.
+        let first = if tier == 0 {
+            SHELF_PATH.len() as u32
+        } else {
+            0
+        };
+        for i in first..TIER_ROWS - 1 {
             for j in 0..SHEET_COLS {
                 let a = base + i * stride + j;
                 let (b, c, d) = (a + 1, a + stride, a + stride + 1);
@@ -281,8 +353,15 @@ fn sheet_for(lower: &CellWater, fall: FallEdge, t: &Transform) -> Mesh {
             }
         }
     }
-    let n = local.len();
     let lift = f32::from(level) * LEVEL_STEP;
+    // UV_1.y on a sheet: 1 on a tier that lands on a ledge (its foot ends under the next tier's
+    // shelf water), 0 on the last, whose foot breaks up in the pool (`water.wesl`).
+    let uv1: Vec<[f32; 2]> = (0..local.len())
+        .map(|k| {
+            let ledge = k / tier_len + 1 < usize::from(fall.drop);
+            [lift, if ledge { 1.0 } else { 0.0 }]
+        })
+        .collect();
     Mesh::new(
         PrimitiveTopology::TriangleList,
         RenderAssetUsages::default(),
@@ -290,7 +369,7 @@ fn sheet_for(lower: &CellWater, fall: FallEdge, t: &Transform) -> Mesh {
     .with_inserted_attribute(Mesh::ATTRIBUTE_POSITION, local)
     .with_inserted_attribute(Mesh::ATTRIBUTE_NORMAL, normals)
     .with_inserted_attribute(Mesh::ATTRIBUTE_UV_0, uv)
-    .with_inserted_attribute(Mesh::ATTRIBUTE_UV_1, vec![[lift, 0.0]; n])
+    .with_inserted_attribute(Mesh::ATTRIBUTE_UV_1, uv1)
     .with_inserted_attribute(Mesh::ATTRIBUTE_COLOR, col)
     .with_inserted_indices(Indices::U32(idx))
 }
@@ -887,19 +966,22 @@ impl TileField<'_> {
         p.distance(center(self.cell.tile.cell) + node)
     }
 
-    /// Distance (m) from `p` to the midpoint of the nearest fall seam this tile is the lower side
-    /// of (its plunge pool), if it has one.
+    /// Distance (m) from `p` to the centre ([`pool_centre`]) of the nearest plunge pool on this
+    /// tile (a fall it is the lower side of), if it has one.
     fn pool_distance(&self, p: Vec2) -> Option<f32> {
         let c = center(self.cell.tile.cell);
         self.cell
             .falls
             .iter()
             .filter(|f| !f.upper)
-            .map(|f| p.distance(c + edge_dir(f.edge) * APOTHEM))
+            .map(|f| {
+                let out = edge_dir(f.edge);
+                p.distance(pool_centre(c + out * APOTHEM, -out, f.drop))
+            })
             .min_by(f32::total_cmp)
     }
 
-    /// The plunge pool's churn at `p`: [`PLUNGE_CHURN`] at the seam's midpoint, easing to 0 at
+    /// The plunge pool's churn at `p`: [`PLUNGE_CHURN`] at the pool's centre, easing to 0 at
     /// [`PLUNGE_R`]. A fall seam is not a continuous seam, so it is exempt from the churn's edge
     /// fade.
     fn pool_churn(&self, p: Vec2) -> f32 {
@@ -1781,7 +1863,7 @@ mod tests {
             let (cw, fall) = upper_fall(&lay);
             assert_eq!((fall.edge, fall.drop, fall.upper), (0, drop, true));
             let (p, uv, flow) = sheet_mesh(cw, fall);
-            assert!(uv.iter().all(|u| u[1] >= SHEET_TAG), "drop {drop}");
+            assert!(uv.iter().all(|u| u[1] >= SHEET_TAG - 1.0), "drop {drop}");
             let (top, bot) = min_max_y(&p);
             assert!((top - water_y(drop)).abs() < 1e-3, "drop {drop}: top {top}");
             assert!((bot - water_y(0)).abs() < 1e-3, "drop {drop}: bottom {bot}");
@@ -1825,7 +1907,9 @@ mod tests {
     }
 
     /// WF-Q3: one sheet per tier. Tier i's lip stands `lip_drop` below the upper water and
-    /// `setout` out from the seam ([`fall_tiers`]), and it falls one level to the next lip.
+    /// `setout` out from the seam ([`fall_tiers`]), and it falls one level to the next lip. A tier
+    /// below a ledge first runs over the ledge's shelf ([`SHELF_PATH`]) and comes over its nose
+    /// ([`NOSE_OVER`]); the top tier's shelf rows sit on its lip.
     #[test]
     fn the_tiers_lips_follow_fall_tiers() {
         assert_eq!(fall_tiers(1), vec![(0.0, 0.0)]);
@@ -1835,31 +1919,94 @@ mod tests {
             let lay = fall_pair(drop, "river_straight");
             let (cw, fall) = upper_fall(&lay);
             let (p, uv, _) = sheet_mesh(cw, fall);
-            let tier_len = ((SHEET_ROWS + 1) * (SHEET_COLS + 1)) as usize;
+            let row = (SHEET_COLS + 1) as usize;
+            let tier_len = TIER_ROWS as usize * row;
             assert_eq!(p.len(), tier_len * usize::from(drop));
             let tiers = fall_tiers(drop);
             for (i, (lip_drop, setout)) in tiers.iter().enumerate() {
                 let tier = &p[i * tier_len..(i + 1) * tier_len];
                 let out = |q: &[f32; 3]| Vec2::new(q[0], q[2]).dot(edge_dir(0)) - APOTHEM;
                 let lip_y = water_y(drop) - lip_drop;
-                for q in &tier[..=SHEET_COLS as usize] {
-                    assert!((q[1] - lip_y).abs() < 1e-4, "tier {i}: lip y {}", q[1]);
-                    assert!(
-                        (out(q) - setout).abs() < 1e-4,
-                        "tier {i}: setout {}",
-                        out(q)
-                    );
+                let (back, rise) = if i == 0 { (0.0, 0.0) } else { NOSE_OVER };
+                let path = SHELF_PATH
+                    .map(|s| if i == 0 { (0.0, 0.0) } else { s })
+                    .into_iter()
+                    .chain([(back, rise)]);
+                for (r, (b, up)) in path.enumerate() {
+                    for q in &tier[r * row..(r + 1) * row] {
+                        assert!(
+                            (q[1] - (lip_y + up)).abs() < 1e-4,
+                            "tier {i} row {r}: {}",
+                            q[1]
+                        );
+                        assert!(
+                            (out(q) - (setout - b)).abs() < 1e-4,
+                            "tier {i} row {r}: setout {}",
+                            out(q)
+                        );
+                    }
                 }
                 for q in &tier[tier_len - SHEET_COLS as usize - 1..] {
                     assert!((q[1] - (lip_y - LEVEL_STEP)).abs() < 1e-4, "tier {i}: foot");
-                    assert!((out(q) - (setout + LEDGE_STEP)).abs() < 1e-4);
+                    assert!((out(q) - (setout + tier_reach(i as u8, drop))).abs() < 1e-4);
                 }
                 let below = &uv[i * tier_len..(i + 1) * tier_len];
+                assert!(below.iter().zip(tier).all(|(u, q)| {
+                    (-0.5..=LEVEL_STEP + 1e-4).contains(&(u[1] - SHEET_TAG))
+                        && (lip_y - q[1] - (u[1] - SHEET_TAG)).abs() < 1e-4
+                }));
+            }
+        }
+    }
+
+    /// F1 (in-engine review 2026-12-02): the tiers never meet edge to edge. Every row of every tier
+    /// is the 8 m sheet ([`SHEET_HALF`], owner WF-Q8 2026-12-03: no narrowing); a tier above another
+    /// lands [`SHELF_BACK`] behind that tier's lip, on its ledge's shelf, at the lip's height; and
+    /// the last tier lands [`pool_set_out`] from the seam.
+    #[test]
+    fn each_tier_breaks_on_the_ledge_below_at_the_full_width() {
+        assert_eq!(pool_set_out(1), LEDGE_STEP);
+        assert_eq!(pool_set_out(3), 3.0 * LEDGE_STEP);
+        let row = (SHEET_COLS + 1) as usize;
+        let tier_len = TIER_ROWS as usize * row;
+        for drop in 1..=3u8 {
+            let lay = fall_pair(drop, "river_straight");
+            let (cw, fall) = upper_fall(&lay);
+            let (p, uv, _) = sheet_mesh(cw, fall);
+            let out = |q: &[f32; 3]| Vec2::new(q[0], q[2]).dot(edge_dir(0)) - APOTHEM;
+            let lat = |q: &[f32; 3]| Vec2::new(q[0], q[2]).dot(edge_dir(0).perp());
+            let top = water_y(drop);
+            for r in p.chunks(row).zip(uv.chunks(row)) {
+                let (pos, uv) = r;
                 assert!(
-                    below
-                        .iter()
-                        .all(|u| (0.0..=LEVEL_STEP + 1e-4).contains(&(u[1] - SHEET_TAG)))
+                    (lat(&pos[0]) + SHEET_HALF).abs() < 1e-3,
+                    "drop {drop}: {pos:?}"
                 );
+                assert!(
+                    (lat(&pos[row - 1]) - SHEET_HALF).abs() < 1e-3,
+                    "drop {drop}"
+                );
+                assert!(
+                    uv.iter()
+                        .zip(pos)
+                        .all(|(u, q)| (u[0] - lat(q)).abs() < 1e-3)
+                );
+            }
+            let tiers = fall_tiers(drop);
+            for i in 0..tiers.len() {
+                let tier = &p[i * tier_len..(i + 1) * tier_len];
+                let foot = &tier[tier_len - row..];
+                if let Some(&(next_drop, next_setout)) = tiers.get(i + 1) {
+                    for q in foot {
+                        assert!((out(q) - (next_setout - SHELF_BACK)).abs() < 1e-4);
+                        assert!((q[1] - (top - next_drop)).abs() < 1e-4);
+                    }
+                } else {
+                    assert!(
+                        foot.iter()
+                            .all(|q| (out(q) - pool_set_out(drop)).abs() < 1e-4)
+                    );
+                }
             }
         }
     }
@@ -1896,7 +2043,7 @@ mod tests {
             panic!("indices");
         };
         let world = |i: usize| t.transform_point(Vec3::from(pos[i]));
-        let is_sheet = |i: u32| uv[i as usize][1] >= SHEET_TAG;
+        let is_sheet = |i: u32| uv[i as usize][1] >= SHEET_TAG - 1.0;
         let tris: Vec<&[u32]> = idx.chunks(3).collect();
         let first = tris
             .iter()
@@ -1913,17 +2060,20 @@ mod tests {
                 .iter()
                 .all(|tri| tri.iter().all(|&i| is_sheet(i)))
         );
-        assert_eq!(
-            (tris.len() - first) as u32,
-            2 * u32::from(drop) * SHEET_ROWS * SHEET_COLS
-        );
+        let quad_rows =
+            u32::from(drop) * SHEET_ROWS + u32::from(drop - 1) * SHELF_PATH.len() as u32;
+        assert_eq!((tris.len() - first) as u32, 2 * quad_rows * SHEET_COLS);
         let level = lay[&upper].tile.level;
         let (c, out) = (center(upper), edge_dir(edge));
         let lip: Vec<Vec3> = (0..pos.len())
             .filter(|&i| uv[i][1] == SHEET_TAG && world(i).y > water_y(level) - 1e-3)
             .map(world)
             .collect();
-        assert_eq!(lip.len(), SHEET_COLS as usize + 1);
+        // The top tier's shelf rows sit on its lip.
+        assert_eq!(
+            lip.len(),
+            (SHELF_PATH.len() + 1) * (SHEET_COLS as usize + 1)
+        );
         for p in &lip {
             assert!((p.y - water_y(level)).abs() < 1e-4, "{p}");
             assert!(
@@ -1937,10 +2087,12 @@ mod tests {
             .fold(0.0, f32::max);
         assert!((width - 8.0).abs() < 0.05, "{width}");
         let out3 = Vec3::new(out.x, 0.0, out.y);
+        // Over a ledge's shelf the water faces up; down the fall it faces out too.
         for tri in &tris[first..] {
             let [a, b, c] = [0, 1, 2].map(|k| world(tri[k] as usize));
             let n = (b - a).cross(c - a);
-            assert!(n.dot(out3) > 0.0 && n.y > 0.0, "{n}");
+            let falling = tri.iter().any(|&i| uv[i as usize][1] > SHEET_TAG);
+            assert!(n.y > 0.0 && (!falling || n.dot(out3) > 0.0), "{n}");
         }
         t
     }
@@ -2015,39 +2167,51 @@ mod tests {
         );
     }
 
+    /// F2 (in-engine review 2026-12-02): the pool boils where the sheet lands, at every drop, not
+    /// at the seam, where the rock of a taller fall stands over it.
     #[test]
-    fn plunge_churn_is_full_at_the_seam_and_zero_past_plunge_r() {
+    fn plunge_churn_is_full_where_the_sheet_lands_and_zero_past_plunge_r() {
         for lower in ["river_straight", "river_mouth", "river_mouth_l"] {
-            let lay = fall_pair(1, lower);
-            let cw = &lay[&ax(1, 0)];
-            assert_eq!(
-                cw.falls,
-                vec![FallEdge {
-                    edge: 3,
-                    drop: 1,
-                    upper: false
-                }],
-                "{lower}"
-            );
-            let f = cw.field();
-            let c = center(cw.tile.cell);
-            let seam = c + edge_dir(3) * APOTHEM;
-            assert!(f.churn(seam.x, seam.y) >= 0.22, "{lower}");
-            assert_eq!(f.meet(seam.x, seam.y), 0.0, "{lower}");
-            assert!(
-                super::super::foam_tag(&f, seam.x, seam.y) <= -0.22,
-                "{lower}"
-            );
-            assert_eq!(f.plunge(seam.x, seam.y), 1.0);
-            let past = seam - edge_dir(3) * (PLUNGE_R + 0.01);
-            assert_eq!(f.plunge(past.x, past.y), 0.0, "{lower}");
-            if lower == "river_straight" {
-                assert_eq!(f.churn(past.x, past.y), 0.0);
+            for drop in 1..=3u8 {
+                let lay = fall_pair(drop, lower);
+                let cw = &lay[&ax(1, 0)];
+                assert_eq!(
+                    cw.falls,
+                    vec![FallEdge {
+                        edge: 3,
+                        drop,
+                        upper: false
+                    }],
+                    "{lower}"
+                );
+                let f = cw.field();
+                let c = center(cw.tile.cell);
+                let seam = c + edge_dir(3) * APOTHEM;
+                let pool = pool_centre(seam, -edge_dir(3), drop);
+                assert!((pool.distance(seam) - LEDGE_STEP * f32::from(drop)).abs() < 1e-4);
+                // The sheet's foot lands on the pool's centre line.
+                let (p, _, _) = sheet_mesh(&lay[&ax(0, 0)], lay[&ax(0, 0)].falls[0]);
+                let up_c = center(ax(0, 0));
+                let row = SHEET_COLS as usize + 1;
+                let mid = p[p.len() - row / 2 - 1];
+                assert!((up_c + Vec2::new(mid[0], mid[2])).distance(pool) < 1e-3);
+                assert!(f.churn(pool.x, pool.y) >= 0.22, "{lower} {drop}");
+                assert_eq!(f.meet(pool.x, pool.y), 0.0, "{lower}");
+                assert!(
+                    super::super::foam_tag(&f, pool.x, pool.y) <= -0.22,
+                    "{lower}"
+                );
+                assert_eq!(f.plunge(pool.x, pool.y), 1.0);
+                let past = pool - edge_dir(3) * (PLUNGE_R + 0.01);
+                assert_eq!(f.plunge(past.x, past.y), 0.0, "{lower}");
+                if lower == "river_straight" {
+                    assert_eq!(f.churn(past.x, past.y), 0.0);
+                }
+                // The upper side's water keeps no pool.
+                let up = lay[&ax(0, 0)].field();
+                assert_eq!(up.plunge(seam.x, seam.y), 0.0);
+                assert_eq!(up.churn(seam.x, seam.y), 0.0);
             }
-            // The upper side's water keeps no pool.
-            let up = lay[&ax(0, 0)].field();
-            assert_eq!(up.plunge(seam.x, seam.y), 0.0);
-            assert_eq!(up.churn(seam.x, seam.y), 0.0);
         }
     }
 
@@ -2072,7 +2236,8 @@ mod tests {
         for i in -24..=24 {
             for j in -24..=24 {
                 let p = c + Vec2::new(i as f32, j as f32) * 0.5;
-                if p.distance(c + edge_dir(3) * APOTHEM) > PLUNGE_R {
+                let pool = pool_centre(c + edge_dir(3) * APOTHEM, -edge_dir(3), 1);
+                if p.distance(pool) > PLUNGE_R {
                     assert_eq!(f.churn(p.x, p.y), plain.churn(p.x, p.y), "{p}");
                 }
             }
@@ -2092,8 +2257,8 @@ mod tests {
             let ls = mist_landings(&lay);
             assert_eq!(ls.len(), usize::from(drop));
             for (i, l) in ls.iter().enumerate() {
-                let k = i * (SHEET_ROWS as usize + 1) * stride
-                    + SHEET_ROWS as usize * stride
+                let k = i * TIER_ROWS as usize * stride
+                    + (TIER_ROWS as usize - 1) * stride
                     + SHEET_COLS as usize / 2;
                 let want = Vec3::new(p[k][0] + c.x, p[k][1], p[k][2] + c.y);
                 assert!(
