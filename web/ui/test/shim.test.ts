@@ -119,7 +119,7 @@ test("exportPhoto defaults the name from the clock and sends scale 1", async () 
     undefined,
   );
   assert.equal(sent.length, 1);
-  assert.equal(sent[0]?.["scale"], 1);
+  assert.equal(sent[0]?.scale, 1);
   assert.equal(result.name, "hex-world-1750000000000");
   assert.equal(result.width, null);
 });

@@ -14,7 +14,6 @@ import type {
   PhotoExportResult,
   Rect,
   State,
-  Tool,
   ToggleTarget,
   Volumes,
 } from "./bridge.ts";
@@ -133,7 +132,7 @@ export function exportPhoto(
   name?: string,
   timeoutMs?: number,
 ): Promise<PhotoExportResult> {
-  const shot = name || "hex-world-" + deps.now();
+  const shot = name || `hex-world-${deps.now()}`;
   const deadline = deps.now() + (timeoutMs || 60000);
   deps.cmd({ cmd: "photo_export", scale: scale || 1, name: shot });
   return new Promise((resolve, reject) => {
@@ -146,7 +145,7 @@ export function exportPhoto(
       }
       const bad = deps.events.photoExportFailed(shot);
       if (bad) return reject(new Error(bad.reason));
-      if (deps.now() > deadline) return reject(new Error("hexWorld.exportPhoto timed out: " + shot));
+      if (deps.now() > deadline) return reject(new Error(`hexWorld.exportPhoto timed out: ${shot}`));
       deps.schedule(poll, 100);
     };
     poll();
@@ -160,14 +159,14 @@ export function screenshot(
   name?: string,
   timeoutMs?: number,
 ): Promise<string> {
-  const shot = name || "shot-" + deps.now();
+  const shot = name || `shot-${deps.now()}`;
   const deadline = deps.now() + (timeoutMs || 10000);
   deps.screenshot(shot);
   return new Promise((resolve, reject) => {
     const poll = () => {
       const url = deps.takeShot(shot);
       if (url) return resolve(url);
-      if (deps.now() > deadline) return reject(new Error("hexWorld.screenshot timed out: " + shot));
+      if (deps.now() > deadline) return reject(new Error(`hexWorld.screenshot timed out: ${shot}`));
       deps.schedule(poll, 100);
     };
     poll();

@@ -174,7 +174,7 @@ async function compressInto({ stageDir, work, outDir, name, budgetClass, ktxMax,
     return q.startsWith(ROOT) ? q.slice(ROOT.length + 1) : q;
   };
   const report = { name, date: new Date().toISOString(), toolVersions: {
-      gltfTransform: "4.3.0", meshoptimizer: "0.25.0", ktxSoftware: ktx("--version").trim(), node: process.version },
+      gltfTransform: "4.5.1", meshoptimizer: "0.25.0", ktxSoftware: ktx("--version").trim(), node: process.version },
     settings: { meshopt: "EXT_meshopt_compression QUANTIZE (FLOAT attributes)", uastcQuality: 4, uastcThreads: UASTC_THREADS, uastcAslrOff: true, zstd: 18, rdo: CHANNELS,
       ...(Object.keys(pngSizes).length ? { pngFallbackSize: pngSizes } : {}) },
     textureEncodes: [], budgets: { class: budgetClass, ktxMax, ktxBytes: { bc7: 0, astc: 0 } } };

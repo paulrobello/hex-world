@@ -286,7 +286,7 @@ export function rotationReadout(def: TileDef, legal: readonly number[], k: numbe
   const distinct = distinctRotations(def, legal);
   const key = orientation(def, k);
   const index = distinct.findIndex((d) => orientation(def, d) === key);
-  return { index: index < 0 ? 0 : index, count: distinct.length };
+  return { index: Math.max(index, 0), count: distinct.length };
 }
 
 /** The only tile that may cover a tunnel (hex-core `tunnel::COVER_DEF`). */

@@ -209,5 +209,5 @@ function groupReadout(
   const index = steps.findIndex(
     ([id, r]) => id === tile && orientation(tileDef(id)!, r) === orientation(tileDef(tile)!, k),
   );
-  return { index: index < 0 ? 0 : index, count: steps.length };
+  return { index: Math.max(index, 0), count: steps.length };
 }
