@@ -142,6 +142,20 @@ pub struct KitSlot {
     pub piece: Arc<str>,
 }
 
+/// One 19-hex chunk's far-cascade shadow proxy for one shadow-pipeline group: the world-space,
+/// positions-only geometry of its eligible parts at their LOD2-range mesh, cell by cell
+/// ([`KitInstanceSetData::proxies`]; `docs/superpowers/specs/2026-12-02-far-cascade-shadow-proxies-design.md`).
+#[derive(Clone, Debug)]
+pub struct KitShadowProxy {
+    pub mesh: AssetId<Mesh>,
+    /// An eligible slot's material of the group: bound only to satisfy the pipeline layout.
+    pub material: AssetId<KitMaterial>,
+    /// The group's `StandardMaterialKey` bits: cull mode and depth bias only.
+    pub key: u64,
+    /// `(cell, index range)` per cell in cell order, the ranges ascending and contiguous.
+    pub cells: Vec<(u32, Range<u32>)>,
+}
+
 /// The phase bin key of slot `slot`'s LOD `lod` draw (its band draw when `band`), in
 /// family-then-LOD order. Bins sort by key within a pipeline, and at equal depth the later draw
 /// takes the pixel (the main pass tests `GreaterEqual` against the depth prepass), so the key must
@@ -170,6 +184,13 @@ pub struct KitInstanceSetData {
     /// Each slot's `(chunk, range)` entries in chunk order, the transpose of the chunks' sparse
     /// ranges ([`KitInstanceSetData::index_slots`]).
     pub by_slot: Vec<Vec<(u32, Range<u32>)>>,
+    /// The chunks' far-cascade shadow proxies.
+    pub proxies: Vec<KitShadowProxy>,
+    /// Per slot: its parts are in the proxies, so a far cascade's proxied cells leave them out of
+    /// the slot's draws (missing entries are `false`).
+    pub proxy_slots: Vec<bool>,
+    /// GPU bytes of the proxy meshes (positions and indices), for the census.
+    pub proxy_bytes: u64,
 }
 
 impl KitInstanceSetData {
@@ -221,6 +242,14 @@ fn draw_index(meta_index: usize, band: bool) -> usize {
     meta_index * 2 + usize::from(band)
 }
 
+/// One shadow-proxy draw entity ([`KitInstanceSetData::proxies`]`[proxy]`); hex-play spawns them.
+/// It draws only into the far cascades, one `draw_indexed` per run of proxied cells.
+#[derive(Component, Clone, Copy, Debug, ExtractComponent)]
+#[extract_app(RenderApp)]
+pub struct KitShadowProxyDraw {
+    pub proxy: u32,
+}
+
 /// The debug LOD overlays for the instanced path, which has no per-part entities for the
 /// `VisibilityRange` force and the material-swap tint to act on: `force` pins every chunk to one
 /// LOD, `tint` paints each draw in its LOD's debug colour. hex-play mirrors its overlays here.
@@ -251,6 +280,10 @@ pub struct KitQueueView {
     pub color_bytes: u64,
     /// Indices drawn (instances times the mesh's indices): three per triangle.
     pub indices: u64,
+    /// Shadow-proxy draws (one per run of proxied cells), counted in `draws` too.
+    pub proxy_draws: u32,
+    /// Indices the proxy draws cover, counted in `indices` too.
+    pub proxy_indices: u64,
 }
 
 /// The instanced kit's queue census (`diag.kit_queue`).
@@ -258,8 +291,12 @@ pub struct KitQueueView {
 pub struct KitQueueStats {
     pub slots: u32,
     pub cells: u32,
-    /// Group-2 bind groups created by the frame's prepare (one per (slot, LOD) when rebuilt).
+    /// Group-2 bind groups created by the frame's prepare (one per (slot, LOD) when rebuilt, plus
+    /// the shadow proxies' one).
     pub bind_groups_created: u32,
+    /// Shadow-proxy meshes in the set and their GPU bytes.
+    pub proxies: u32,
+    pub proxy_bytes: u64,
     pub views: Vec<KitQueueView>,
 }
 
@@ -353,7 +390,11 @@ impl PartLod {
 /// there (or its LOD2 mesh with no LOD0 either), as the per-entity path does through
 /// `scene::lod_cover` (owner A2 Q4). A slot with no mesh at all (test fixtures) is a full chain.
 pub fn slot_lod_map(slot: &KitSlot) -> [Option<u8>; 3] {
-    let present = slot.mesh.map(|m| m.is_some());
+    lod_map(slot.mesh.map(|m| m.is_some()))
+}
+
+/// [`slot_lod_map`] from which LODs have a mesh.
+pub fn lod_map(present: [bool; 3]) -> [Option<u8>; 3] {
     if !present.iter().any(|&p| p) {
         return FULL_CHAIN;
     }
@@ -442,8 +483,18 @@ pub fn kit_view_ranges(
     cells: Option<&[bool]>,
     ids: &mut Vec<u32>,
 ) -> Vec<(usize, Range<u32>)> {
-    let visible: Vec<bool> = set
-        .chunks
+    let visible = kit_cell_visibility(set, frustum, shadow, cells);
+    kit_view_ranges_in(set, lods, parts, &visible, shadow, None, ids)
+}
+
+/// Per cell: inside `frustum` and not left out by `cells` (as [`kit_view_ranges`] takes them).
+pub fn kit_cell_visibility(
+    set: &KitInstanceSetData,
+    frustum: &Frustum,
+    shadow: bool,
+    cells: Option<&[bool]>,
+) -> Vec<bool> {
+    set.chunks
         .iter()
         .enumerate()
         .map(|(ci, c)| {
@@ -451,10 +502,29 @@ pub fn kit_view_ranges(
                 // Shadow casters in front of a cascade's near plane still cast into it.
                 && frustum.intersects_obb(&c.aabb, &Affine3A::IDENTITY, !shadow, true)
         })
-        .collect();
+        .collect()
+}
+
+/// [`kit_view_ranges`] over the cells `visible` marks. In a cell `proxied` marks, the slots in
+/// the shadow proxies ([`KitInstanceSetData::proxy_slots`]) draw nothing: the cell's proxy run
+/// casts them ([`kit_proxy_runs`]).
+pub fn kit_view_ranges_in(
+    set: &KitInstanceSetData,
+    lods: &[ChunkLod],
+    parts: &[PartLod],
+    visible: &[bool],
+    shadow: bool,
+    proxied: Option<&[bool]>,
+    ids: &mut Vec<u32>,
+) -> Vec<(usize, Range<u32>)> {
     let mut out = vec![];
     for (slot, cells) in set.by_slot.iter().enumerate().take(set.slots.len()) {
-        if !cells.iter().any(|(ci, _)| visible[*ci as usize]) {
+        let in_proxy = proxied.filter(|_| set.proxy_slots.get(slot).copied().unwrap_or(false));
+        let take = |ci: usize| {
+            visible.get(ci).copied().unwrap_or(false)
+                && !in_proxy.is_some_and(|p| p.get(ci).copied().unwrap_or(false))
+        };
+        if !cells.iter().any(|(ci, _)| take(*ci as usize)) {
             continue;
         }
         let map = slot_lod_map(&set.slots[slot]);
@@ -465,7 +535,7 @@ pub fn kit_view_ranges(
                 let start = ids.len();
                 for (ci, r) in cells {
                     let ci = *ci as usize;
-                    if !visible[ci] {
+                    if !take(ci) {
                         continue;
                     }
                     match lods[ci] {
@@ -486,6 +556,73 @@ pub fn kit_view_ranges(
             if last > first {
                 out.push((draw_index(slot * 3 + lod, banded), first..last));
             }
+        }
+    }
+    out
+}
+
+/// The first shadow cascade whose proxied cells cast through the chunk proxies.
+pub const PROXY_FIRST_CASCADE: usize = 2;
+
+/// Per cell: whether a far cascade casts its eligible slots through the chunk proxies: its nearest
+/// part origin lies at least `threshold` metres from `eye` (the main camera), measured as
+/// [`kit_chunk_lod`] measures it, and every proxy holding it is `ready` (its mesh is on the GPU),
+/// so a re-merged chunk's cells keep their slot draws until the new mesh can draw.
+pub fn kit_proxy_cells(
+    set: &KitInstanceSetData,
+    eye: Vec3,
+    threshold: f32,
+    ready: &[bool],
+) -> Vec<bool> {
+    let mut cells: Vec<bool> = set
+        .chunks
+        .iter()
+        .map(|c| {
+            let (lo, hi) = (Vec3::from(c.origins.min()), Vec3::from(c.origins.max()));
+            !lo.cmpgt(hi).any() && eye.distance(eye.clamp(lo, hi)) >= threshold
+        })
+        .collect();
+    for (pi, proxy) in set.proxies.iter().enumerate() {
+        if !ready.get(pi).copied().unwrap_or(false) {
+            for (ci, _) in &proxy.cells {
+                if let Some(c) = cells.get_mut(*ci as usize) {
+                    *c = false;
+                }
+            }
+        }
+    }
+    cells
+}
+
+/// Per (cascade view render entity, proxy): the draws (runs) the proxy issues there this frame, so
+/// the diag passes census counts a proxy item as the draws it makes.
+#[derive(Resource, Clone, Debug, Default)]
+pub struct KitProxyRuns(pub HashMap<(Entity, u32), u32>);
+
+/// Per proxy with anything to draw, the index ranges of its runs of consecutive cells that are
+/// both `proxied` and `visible`: one `draw_indexed` each.
+pub fn kit_proxy_runs(
+    set: &KitInstanceSetData,
+    proxied: &[bool],
+    visible: &[bool],
+) -> Vec<(usize, Vec<Range<u32>>)> {
+    let mut out = vec![];
+    for (pi, proxy) in set.proxies.iter().enumerate() {
+        let mut runs: Vec<Range<u32>> = vec![];
+        for (ci, r) in &proxy.cells {
+            let ci = *ci as usize;
+            let on = proxied.get(ci).copied().unwrap_or(false)
+                && visible.get(ci).copied().unwrap_or(false);
+            if !on || r.is_empty() {
+                continue;
+            }
+            match runs.last_mut() {
+                Some(last) if last.end == r.start => last.end = r.end,
+                _ => runs.push(r.clone()),
+            }
+        }
+        if !runs.is_empty() {
+            out.push((pi, runs));
         }
     }
     out
@@ -553,6 +690,51 @@ impl KitAblate {
 }
 
 static KIT_ABLATE: std::sync::OnceLock<KitAblate> = std::sync::OnceLock::new();
+
+/// Far-cascade shadow proxies (`shadow_proxy=off|<m>`): from cascade [`PROXY_FIRST_CASCADE`] on, a
+/// cell whose nearest part origin lies at least `threshold` metres from the main camera casts its
+/// eligible slots through its chunk's proxy mesh. `None` turns them off.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct ShadowProxy {
+    pub threshold: Option<f32>,
+}
+
+impl Default for ShadowProxy {
+    /// 150 m (owner O4, 2026-12-03): cells from there cast LOD2 through the proxies instead of
+    /// their LOD0 or LOD1, which cuts far-cascade draws and triangles. At 405 m, where every part
+    /// already casts LOD2, the proxies kept the shadow maps but added draws
+    /// (`docs/perf/shadow-proxies-2026-12-02/`). The tile thumbnails' camera sits 108 m from its
+    /// tile, inside the threshold.
+    fn default() -> Self {
+        Self {
+            threshold: Some(150.0),
+        }
+    }
+}
+
+impl ShadowProxy {
+    /// `off`, or a threshold in metres (0 to 100,000).
+    pub fn parse(s: &str) -> Option<ShadowProxy> {
+        let s = s.trim();
+        if s == "off" {
+            return Some(Self { threshold: None });
+        }
+        let m: f32 = s.parse().ok()?;
+        (m.is_finite() && (0.0..=100_000.0).contains(&m)).then_some(Self { threshold: Some(m) })
+    }
+}
+
+static SHADOW_PROXY: std::sync::OnceLock<ShadowProxy> = std::sync::OnceLock::new();
+
+/// Sets the process's [`ShadowProxy`]; only the first call takes effect.
+pub fn set_shadow_proxy(p: ShadowProxy) {
+    let _ = SHADOW_PROXY.set(p);
+}
+
+/// The process's [`ShadowProxy`] (the default unless [`set_shadow_proxy`] said otherwise).
+pub fn shadow_proxy() -> ShadowProxy {
+    SHADOW_PROXY.get().copied().unwrap_or_default()
+}
 
 /// Sets the process's [`KitAblate`]; only the first call takes effect.
 pub fn set_kit_ablate(a: KitAblate) {
@@ -834,12 +1016,14 @@ impl Plugin for KitInstancesPlugin {
             ExtractResourcePlugin::<KitInstanceSet>::default(),
             ExtractResourcePlugin::<KitLodDebug>::default(),
             ExtractComponentPlugin::<KitSlotDraw>::default(),
+            ExtractComponentPlugin::<KitShadowProxyDraw>::default(),
         ));
         let Some(render_app) = app.get_sub_app_mut(RenderApp) else {
             return;
         };
         render_app
             .init_resource::<KitGpu>()
+            .init_resource::<KitProxyRuns>()
             .add_systems(RenderStartup, init_wind_pipeline)
             .add_systems(RenderGraph, dispatch_kit_wind.before(camera_driver))
             .init_resource::<SpecializedMeshPipelines<KitMainPipeline>>()
@@ -849,6 +1033,7 @@ impl Plugin for KitInstancesPlugin {
             .add_render_command::<Opaque3dPrepass, DrawKitPrepass>()
             .add_render_command::<AlphaMask3dPrepass, DrawKitPrepass>()
             .add_render_command::<Shadow, DrawKitPrepass>()
+            .add_render_command::<Shadow, DrawKitProxy>()
             .add_systems(
                 Render,
                 (
@@ -895,6 +1080,10 @@ struct KitGpu {
     bound: Option<(BufferId, BufferId)>,
     /// Bind groups the last prepare created (the queue census reports it).
     bind_groups_made: u32,
+    /// (view render entity, proxy) -> the index ranges of its runs this frame.
+    proxy_runs: HashMap<(Entity, usize), Vec<Range<u32>>>,
+    /// Where in `ids` this frame's identity record id sits (the proxies' one instance).
+    proxy_id: Option<u32>,
 }
 
 impl Default for KitGpu {
@@ -913,6 +1102,8 @@ impl Default for KitGpu {
             queued: Vec::new(),
             bound: None,
             bind_groups_made: 0,
+            proxy_runs: HashMap::default(),
+            proxy_id: None,
         }
     }
 }
@@ -1318,7 +1509,9 @@ fn prepare_kit(
     // The record buffer is rebuilt whenever the set swaps. The floor keeps the binding at or
     // above the shader's runtime-array minimum on near-empty worlds (wgpu validates the bound
     // size, and this app treats validation errors as fatal).
+    // The shadow proxies' world-space geometry draws through one identity record, after the set's.
     let mut records = bytemuck::cast_slice(&scene.0.pieces).to_vec();
+    records.extend_from_slice(bytemuck::bytes_of(&IDENTITY_RECORD));
     records.resize(records.len().max(256), 0);
     gpu.pieces = Some(device.create_buffer_with_data(&BufferInitDescriptor {
         label: Some("kit_instances_records"),
@@ -1345,9 +1538,19 @@ fn prepare_kit(
     gpu.meta_tint = tint;
 }
 
+/// The identity record the shadow proxies draw through (`KitInstanceSetData::pieces.len()`).
+const IDENTITY_RECORD: GpuKitInstance = GpuKitInstance {
+    rotation: [0.0, 0.0, 0.0, 1.0],
+    translation: [0.0; 3],
+    tag: 0,
+    scale: [1.0; 3],
+    _pad: 0,
+};
+
 /// The (slot, LOD) metadata entries at `stride`. Entry `slot * 3 + lod` carries the debug LOD
 /// tint in its pad words (`_pad0` 1 when tinting, `_pad1` the LOD) and the LOD's band edges, which
-/// the band draws dither on.
+/// the band draws dither on. One zero entry follows them (index `meta.len()`): the shadow proxies'
+/// uncompressed positions decode against nothing.
 fn meta_buffer(
     device: &RenderDevice,
     meta: &[KitGpuMeta],
@@ -1356,7 +1559,7 @@ fn meta_buffer(
     tint: bool,
 ) -> Buffer {
     let stride = stride as usize;
-    let mut bytes = vec![0u8; stride * meta.len()];
+    let mut bytes = vec![0u8; stride * (meta.len() + 1)];
     for (i, m) in meta.iter().enumerate() {
         let mut m = *m;
         m._pad0 = u32::from(tint);
@@ -1540,7 +1743,10 @@ fn dispatch_kit_wind(
 /// cascades. Masked slots go to `AlphaMask3d`/`AlphaMask3dPrepass`, as `RenderPhaseType` decides.
 #[allow(clippy::too_many_arguments, clippy::type_complexity)]
 fn queue_kit(
-    groups: Query<(Entity, &MainEntity, &KitSlotDraw)>,
+    (groups, proxy_groups): (
+        Query<(Entity, &MainEntity, &KitSlotDraw)>,
+        Query<(Entity, &MainEntity, &KitShadowProxyDraw)>,
+    ),
     scene: Option<Res<KitInstanceSet>>,
     main: Option<Res<KitMainPipeline>>,
     prepass: Option<Res<KitPrepassPipeline>>,
@@ -1578,13 +1784,15 @@ fn queue_kit(
         Query<(Entity, &ExtractedView, &LightEntity)>,
         Query<&ExtractedDirectionalLight>,
     ),
-    (device, queue, debug): (
+    (device, queue, debug, allocator): (
         Res<RenderDevice>,
         Res<RenderQueue>,
         Option<Res<KitLodDebug>>,
+        Res<MeshAllocator>,
     ),
-    mut gpu: ResMut<KitGpu>,
+    (mut gpu, mut run_counts): (ResMut<KitGpu>, ResMut<KitProxyRuns>),
 ) {
+    run_counts.0.clear();
     let stale = std::mem::take(&mut gpu.queued);
     unqueue(&mut opaque_phases, &stale);
     unqueue(&mut mask_phases, &stale);
@@ -1601,6 +1809,7 @@ fn queue_kit(
     let draw_prepass = prepass_draw.read().id::<DrawKitPrepass>();
     let draw_mask_prepass = mask_prepass_draw.read().id::<DrawKitPrepass>();
     let draw_shadow = shadow_draw.read().id::<DrawKitPrepass>();
+    let draw_proxy = shadow_draw.read().id::<DrawKitProxy>();
     // One queue-side record per (slot, LOD) whole or band draw: the render mesh for the
     // key/topology, the material's pipeline key bits, and the cross-fade dither for band draws.
     struct Draw {
@@ -1662,6 +1871,48 @@ fn queue_kit(
     if draws.is_empty() {
         return;
     }
+    // The shadow proxies' draws: positions-only meshes through the depth-only shadow pipeline,
+    // keyed by their group's cull mode and depth bias.
+    struct ProxyDraw {
+        entity: Entity,
+        main_entity: MainEntity,
+        proxy: usize,
+        mesh: AssetId<Mesh>,
+        topo: MeshPipelineKey,
+        bits: MeshPipelineKey,
+        key: u64,
+    }
+    let mut proxy_draws: Vec<ProxyDraw> = vec![];
+    for (e, me, p) in &proxy_groups {
+        let Some(proxy) = scene.0.proxies.get(p.proxy as usize) else {
+            continue;
+        };
+        let (Some(mesh), Some(prepared), Some(_), Some(_)) = (
+            render_meshes.get(proxy.mesh),
+            materials.get(proxy.material.untyped()),
+            allocator.mesh_vertex_slice(&proxy.mesh),
+            allocator.mesh_index_slice(&proxy.mesh),
+        ) else {
+            continue;
+        };
+        let mut bits: MeshPipelineKey = prepared.properties.mesh_pipeline_key_bits.downcast();
+        bits.insert(alpha_mode_pipeline_key(
+            prepared.properties.alpha_mode,
+            &Msaa::Off,
+        ));
+        proxy_draws.push(ProxyDraw {
+            entity: e,
+            main_entity: *me,
+            proxy: p.proxy as usize,
+            mesh: proxy.mesh,
+            topo: MeshPipelineKey::from_primitive_topology_and_strip_index(
+                mesh.primitive_topology(),
+                mesh.index_format(),
+            ),
+            bits,
+            key: proxy.key,
+        });
+    }
     let census = QUEUE_STATS_REQUESTED.swap(false, Ordering::Relaxed);
     let mut stats = KitQueueStats::default();
     let mut info = DrawMeshInfo::default();
@@ -1687,6 +1938,8 @@ fn queue_kit(
     }
     let d = scene.0.clone();
     gpu.draws.clear();
+    gpu.proxy_runs.clear();
+    gpu.proxy_id = None;
     gpu.ids.clear();
     let Some(camera) = cameras.iter().next() else {
         return;
@@ -1698,6 +1951,23 @@ fn queue_kit(
     let force = debug.and_then(|d| d.force);
     let mut parts = std::mem::take(&mut gpu.parts);
     let lods = kit_frame_lods(&d, eye, force, &mut parts);
+    // Far-cascade shadow proxies: cells far enough from the main camera cast their eligible slots
+    // through their chunk's proxy in cascades from `PROXY_FIRST_CASCADE` on. A forced debug LOD
+    // keeps every part on its slot draws.
+    let proxy_cells = match (force, shadow_proxy().threshold) {
+        (None, Some(t)) if !proxy_draws.is_empty() => {
+            let mut ready = vec![false; d.proxies.len()];
+            for pd in &proxy_draws {
+                ready[pd.proxy] = true;
+            }
+            kit_proxy_cells(&d, eye, t, &ready)
+        }
+        _ => vec![],
+    };
+    if proxy_cells.iter().any(|&p| p) {
+        gpu.proxy_id = Some(gpu.ids.len() as u32);
+        gpu.ids.push(d.pieces.len() as u32);
+    }
     // Shadow cascades whose shadow map no fragment on screen that the kit can shadow reads: the
     // kit draws nothing into them, which leaves every shaded pixel as it was (a strategic
     // camera's world lies past the first cascades and short of the last; a close camera looking
@@ -1982,20 +2252,34 @@ fn queue_kit(
         let clip_from_world = view.clip_from_view * view.world_from_view.to_matrix().inverse();
         let frustum = Frustum(ViewFrustum::from_clip_from_world(&clip_from_world));
         let mask = cell_masks.get(&ve).map(Vec::as_slice);
-        let ranges = kit_view_ranges(
+        let visible = kit_cell_visibility(&d, &frustum, true, mask);
+        let proxied = (*cascade_index >= PROXY_FIRST_CASCADE && gpu.proxy_id.is_some())
+            .then_some(proxy_cells.as_slice());
+        let ranges = kit_view_ranges_in(
             &d,
             &lods,
             &parts,
-            &frustum,
+            &visible,
             true,
-            mask,
+            proxied,
             gpu.ids.values_mut(),
         );
         for (slot_idx, r) in &ranges {
             gpu.draws.insert((ve, *slot_idx), r.clone());
         }
+        let runs = proxied
+            .map(|p| kit_proxy_runs(&d, p, &visible))
+            .unwrap_or_default();
         if census {
             let mut v = view_census(format!("cascade{cascade_index}"), &ranges, &info);
+            v.proxy_draws = runs.iter().map(|(_, r)| r.len() as u32).sum();
+            v.proxy_indices = runs
+                .iter()
+                .flat_map(|(_, r)| r)
+                .map(|r| u64::from(r.end - r.start))
+                .sum();
+            v.draws += v.proxy_draws;
+            v.indices += v.proxy_indices;
             v.cells_visible = d
                 .chunks
                 .iter()
@@ -2036,13 +2320,53 @@ fn queue_kit(
                 BinnedRenderPhaseType::NonMesh,
             );
         }
+        for (pi, r) in runs {
+            run_counts.0.insert((ve, pi as u32), r.len() as u32);
+            gpu.proxy_runs.insert((ve, pi), r);
+        }
+        for pd in &proxy_draws {
+            if !gpu.proxy_runs.contains_key(&(ve, pd.proxy)) {
+                continue;
+            }
+            let Ok(pipeline) = prepass_pipelines.specialize(
+                &pipeline_cache,
+                &prepass,
+                KitKey {
+                    mesh: key | pd.topo | pd.bits,
+                    mat: pd.key,
+                },
+                &render_meshes.get(pd.mesh).expect("mesh").layout,
+            ) else {
+                continue;
+            };
+            phase.add(
+                ShadowBatchSetKey {
+                    pipeline,
+                    draw_function: draw_proxy,
+                    material_bind_group_index: None,
+                    slabs: MeshSlabs::default(),
+                },
+                ShadowBinKey {
+                    asset_id: bin_key(u32::MAX, 2, false, pd.proxy as u32),
+                },
+                (pd.entity, pd.main_entity),
+                InputUniformIndex::default(),
+                BinnedRenderPhaseType::NonMesh,
+            );
+        }
     }
-    gpu.queued = draws.iter().map(|dr| dr.main_entity).collect();
+    gpu.queued = draws
+        .iter()
+        .map(|dr| dr.main_entity)
+        .chain(proxy_draws.iter().map(|pd| pd.main_entity))
+        .collect();
     gpu.parts = parts;
     if census {
         stats.slots = d.slots.len() as u32;
         stats.cells = d.chunks.len() as u32;
         stats.bind_groups_created = gpu.bind_groups_made;
+        stats.proxies = d.proxies.len() as u32;
+        stats.proxy_bytes = d.proxy_bytes;
         if let Ok(mut s) = QUEUE_STATS.lock() {
             *s = Some(stats);
         }
@@ -2073,6 +2397,28 @@ type DrawKitPrepass = (
     DrawKitInstances,
 );
 
+/// A shadow proxy's far-cascade draw: the kit prepass pipeline over its positions-only mesh.
+type DrawKitProxy = (
+    SetItemPipeline,
+    SetPrepassViewBindGroup<0>,
+    SetPrepassViewEmptyBindGroup<1>,
+    SetKitProxyBindGroups,
+    DrawKitProxyRuns,
+);
+
+/// The kit material `material`'s bind group, as bevy's `SetMaterialBindGroup` finds it.
+fn kit_material_bind_group<'w>(
+    material: AssetId<KitMaterial>,
+    materials: &'w ErasedRenderAssets<PreparedMaterial>,
+    allocators: &'w MaterialBindGroupAllocators,
+) -> Option<&'w BindGroup> {
+    let prepared = materials.get(material.untyped())?;
+    allocators
+        .get(&material.untyped().type_id())
+        .and_then(|allocator| allocator.get(prepared.binding.group))
+        .and_then(|bind_group| bind_group.bind_group())
+}
+
 /// Binds the slot's kit material at the material bind group. Bevy's `SetMaterialBindGroup` looks
 /// the material up in `RenderMaterialInstances`, which extraction only fills for `Mesh3d`
 /// entities; the kit draw slots have no `Mesh3d`, so it would Skip and — tuples abort on Skip —
@@ -2101,15 +2447,11 @@ impl<P: PhaseItem> RenderCommand<P> for SetKitMaterialBindGroup {
         let Some(slot) = scene.slots.get(group.slot as usize) else {
             return RenderCommandResult::Skip;
         };
-        let (materials, allocators) = (materials.into_inner(), allocators.into_inner());
-        let Some(prepared) = materials.get(slot.material.untyped()) else {
-            return RenderCommandResult::Skip;
-        };
-        let Some(bind_group) = allocators
-            .get(&slot.material.untyped().type_id())
-            .and_then(|allocator| allocator.get(prepared.binding.group))
-            .and_then(|bind_group| bind_group.bind_group())
-        else {
+        let Some(bind_group) = kit_material_bind_group(
+            slot.material,
+            materials.into_inner(),
+            allocators.into_inner(),
+        ) else {
             return RenderCommandResult::Skip;
         };
         pass.set_bind_group(MATERIAL_BIND_GROUP_INDEX, bind_group, &[]);
@@ -2209,6 +2551,109 @@ impl<P: PhaseItem> RenderCommand<P> for DrawKitInstances {
             RenderMeshBufferInfo::NonIndexed => {
                 pass.draw(vertices.range, 0..instances);
             }
+        }
+        RenderCommandResult::Success
+    }
+}
+
+/// Binds a shadow proxy's group 2 (the records and the zero metadata entry after the slots') and
+/// its group's material.
+struct SetKitProxyBindGroups;
+
+impl<P: PhaseItem> RenderCommand<P> for SetKitProxyBindGroups {
+    type Param = (
+        SRes<KitGpu>,
+        SRes<ErasedRenderAssets<PreparedMaterial>>,
+        SRes<MaterialBindGroupAllocators>,
+    );
+    type ViewQuery = ();
+    type ItemQuery = Read<KitShadowProxyDraw>;
+
+    fn render<'w>(
+        _item: &P,
+        _view: (),
+        draw: Option<&'w KitShadowProxyDraw>,
+        (gpu, materials, allocators): SystemParamItem<'w, '_, Self::Param>,
+        pass: &mut TrackedRenderPass<'w>,
+    ) -> RenderCommandResult {
+        let gpu = gpu.into_inner();
+        let (Some(draw), Some(scene)) = (draw, gpu.scene.as_ref()) else {
+            return RenderCommandResult::Skip;
+        };
+        let (Some(proxy), Some(instances)) = (
+            scene.proxies.get(draw.proxy as usize),
+            gpu.bind_groups.get(scene.meta.len()),
+        ) else {
+            return RenderCommandResult::Skip;
+        };
+        let Some(material) = kit_material_bind_group(
+            proxy.material,
+            materials.into_inner(),
+            allocators.into_inner(),
+        ) else {
+            return RenderCommandResult::Skip;
+        };
+        pass.set_bind_group(2, instances, &[]);
+        pass.set_bind_group(MATERIAL_BIND_GROUP_INDEX, material, &[]);
+        RenderCommandResult::Success
+    }
+}
+
+/// Draws a shadow proxy's runs in the view: one `draw_indexed` per run of cells, through the
+/// identity record.
+struct DrawKitProxyRuns;
+
+impl<P: PhaseItem> RenderCommand<P> for DrawKitProxyRuns {
+    type Param = (
+        SRes<KitGpu>,
+        SRes<RenderAssets<RenderMesh>>,
+        SRes<MeshAllocator>,
+    );
+    type ViewQuery = Entity;
+    type ItemQuery = Read<KitShadowProxyDraw>;
+
+    fn render<'w>(
+        _item: &P,
+        view: Entity,
+        draw: Option<&'w KitShadowProxyDraw>,
+        (gpu, meshes, allocator): SystemParamItem<'w, '_, Self::Param>,
+        pass: &mut TrackedRenderPass<'w>,
+    ) -> RenderCommandResult {
+        let (gpu, meshes, allocator) = (
+            gpu.into_inner(),
+            meshes.into_inner(),
+            allocator.into_inner(),
+        );
+        let (Some(draw), Some(scene), Some(at)) = (draw, gpu.scene.as_ref(), gpu.proxy_id) else {
+            return RenderCommandResult::Skip;
+        };
+        let (Some(runs), Some(proxy)) = (
+            gpu.proxy_runs.get(&(view, draw.proxy as usize)),
+            scene.proxies.get(draw.proxy as usize),
+        ) else {
+            return RenderCommandResult::Skip;
+        };
+        let id = proxy.mesh;
+        let (Some(mesh), Some(vertices), Some(indices), Some(ids)) = (
+            meshes.get(id),
+            allocator.mesh_vertex_slice(&id),
+            allocator.mesh_index_slice(&id),
+            gpu.ids.buffer(),
+        ) else {
+            return RenderCommandResult::Skip;
+        };
+        let RenderMeshBufferInfo::Indexed { index_format, .. } = &mesh.buffer_info else {
+            return RenderCommandResult::Skip;
+        };
+        pass.set_vertex_buffer(0, vertices.buffer.slice(..));
+        pass.set_vertex_buffer(1, ids.slice(u64::from(at) * 4..u64::from(at) * 4 + 4));
+        pass.set_index_buffer(indices.buffer.slice(..), *index_format);
+        for r in runs {
+            pass.draw_indexed(
+                indices.range.start + r.start..indices.range.start + r.end,
+                vertices.range.start as i32,
+                0..1,
+            );
         }
         RenderCommandResult::Success
     }
@@ -2642,10 +3087,205 @@ mod tests {
             }],
             meta: vec![],
             version: 1,
-            by_slot: vec![],
+            ..default()
         };
         set.index_slots();
         set
+    }
+
+    /// Two slots over cells at `xs` along +x, one record of each per cell: slot 0 is in the shadow
+    /// proxies (30 indices per cell, one proxy over every cell), slot 1 (a masked or swaying slot)
+    /// is not.
+    fn proxied_row(xs: &[f32]) -> KitInstanceSetData {
+        let mut set = row(&[0.0]);
+        set.slots.push(set.slots[0].clone());
+        set.pieces = xs
+            .iter()
+            .flat_map(|&x| [piece_at(x), piece_at(x)])
+            .collect();
+        set.chunks = xs
+            .iter()
+            .enumerate()
+            .map(|(i, &x)| {
+                let r = 2 * i as u32;
+                KitChunk {
+                    centre: Vec3::new(x, 0.0, 0.0),
+                    aabb: Aabb::from_min_max(
+                        Vec3::new(x - 2.0, -1.0, -2.0),
+                        Vec3::new(x + 2.0, 1.0, 2.0),
+                    ),
+                    origins: Aabb::from_min_max(Vec3::new(x, 0.0, 0.0), Vec3::new(x, 0.0, 0.0)),
+                    ranges: vec![(0, r..r + 1), (1, r + 1..r + 2)],
+                }
+            })
+            .collect();
+        set.index_slots();
+        set.proxy_slots = vec![true, false];
+        set.proxies = vec![KitShadowProxy {
+            mesh: AssetId::default(),
+            material: AssetId::<KitMaterial>::default().untyped().typed(),
+            key: 0,
+            cells: (0..xs.len() as u32)
+                .map(|ci| (ci, ci * 30..ci * 30 + 30))
+                .collect(),
+        }];
+        set
+    }
+
+    /// A far cascade's view of `set` from `eye`: its slot draws with their records, and the proxy
+    /// runs, over the cells `visible` marks.
+    #[allow(clippy::type_complexity)]
+    fn far_cascade(
+        set: &KitInstanceSetData,
+        eye: Vec3,
+        proxy: ShadowProxy,
+        visible: &[bool],
+    ) -> (Vec<(usize, Vec<u32>)>, Vec<(usize, Vec<Range<u32>>)>) {
+        let mut parts = vec![];
+        let lods = kit_frame_lods(set, eye, None, &mut parts);
+        let cells = proxy
+            .threshold
+            .map(|t| kit_proxy_cells(set, eye, t, &[true]))
+            .unwrap_or_default();
+        let proxied = (!cells.is_empty()).then_some(cells.as_slice());
+        let mut ids = vec![];
+        let ranges = kit_view_ranges_in(set, &lods, &parts, visible, true, proxied, &mut ids)
+            .into_iter()
+            .map(|(k, r)| (k, ids[r.start as usize..r.end as usize].to_vec()))
+            .collect();
+        let runs = proxied
+            .map(|p| kit_proxy_runs(set, p, visible))
+            .unwrap_or_default();
+        (ranges, runs)
+    }
+
+    /// Card criterion 1: in a far cascade, a cell past the threshold casts the slots in the
+    /// proxies through one proxy run instead of their per-slot draws, and consecutive such cells
+    /// share the run, so the cascade casts one LOD per chunk for them. A masked or swaying slot
+    /// keeps its per-slot draw, and a nearer cell keeps every slot draw.
+    #[test]
+    fn far_cells_cast_the_proxy_slots_through_one_run() {
+        let set = proxied_row(&[100.0, 500.0, 520.0, 540.0]);
+        let eye = Vec3::ZERO;
+        let on = ShadowProxy::default();
+        let all = [true; 4];
+        let (ranges, runs) = far_cascade(&set, eye, on, &all);
+        // Slot 0 draws only the near cell's record at LOD0; slot 1 draws its near record at LOD0
+        // and its far records at LOD2, as before.
+        assert_eq!(
+            ranges,
+            vec![
+                (draw_index(0, false), vec![0]),
+                (draw_index(3, false), vec![1]),
+                (draw_index(5, false), vec![3, 5, 7]),
+            ]
+        );
+        let whole: Range<u32> = 30..120;
+        assert_eq!(runs, [(0, vec![whole])]);
+        // A culled far cell splits the run and draws nothing of its own.
+        let (ranges, runs) = far_cascade(&set, eye, on, &[true, true, false, true]);
+        assert_eq!(runs, vec![(0, vec![30..60, 90..120])]);
+        assert_eq!(ranges[2], (draw_index(5, false), vec![3, 7]));
+    }
+
+    /// A proxy whose mesh is not on the GPU yet (a chunk re-merged this frame) leaves its cells on
+    /// their slot draws, so far shadows never drop out while it uploads.
+    #[test]
+    fn an_unready_proxy_keeps_its_cells_on_the_slot_draws() {
+        let set = proxied_row(&[100.0, 500.0, 520.0, 540.0]);
+        let cells = kit_proxy_cells(&set, Vec3::ZERO, 405.0, &[false]);
+        assert_eq!(cells, [false; 4]);
+        assert!(kit_proxy_runs(&set, &cells, &[true; 4]).is_empty());
+        assert_eq!(
+            kit_proxy_cells(&set, Vec3::ZERO, 405.0, &[]),
+            [false; 4],
+            "no ready flag is not ready"
+        );
+    }
+
+    /// Off, or with no far cell, the far cascade draws exactly what it drew before the proxies;
+    /// the near cascades and the camera views never take the proxies (they pass none).
+    #[test]
+    fn without_proxied_cells_the_ranges_are_unchanged() {
+        let set = proxied_row(&[100.0, 500.0, 520.0, 540.0]);
+        let eye = Vec3::ZERO;
+        let all = [true; 4];
+        let before = drawn(&set, eye, None, true);
+        let off = ShadowProxy { threshold: None };
+        assert_eq!(far_cascade(&set, eye, off, &all), (before.clone(), vec![]));
+        let far = ShadowProxy {
+            threshold: Some(1_000.0),
+        };
+        assert_eq!(far_cascade(&set, eye, far, &all), (before, vec![]));
+        assert_eq!(
+            drawn(&set, eye, None, false).len(),
+            4,
+            "the camera draws both slots at LOD0 and LOD2"
+        );
+    }
+
+    /// The default threshold (150 m) proxies no cell of the tile thumbnails, whose camera sits
+    /// 108 m from its tile; from 405 m a proxy casts the triangles the cell casts without it.
+    #[test]
+    fn the_default_threshold_leaves_the_thumbnail_tile_out() {
+        let t = ShadowProxy::default().threshold.expect("on by default");
+        assert_eq!(t, 150.0);
+        let set = proxied_row(&[108.0, 149.0, 150.0, 404.0, 405.0]);
+        assert_eq!(
+            kit_proxy_cells(&set, Vec3::ZERO, t, &[true]),
+            [false, false, true, true, true]
+        );
+        // From 405 m every part already casts LOD2, so a proxy there casts the same triangles.
+        assert_eq!(kit_part_lod(405.0), PartLod::Whole(2));
+        assert_eq!(
+            kit_proxy_cells(&set, Vec3::ZERO, 405.0, &[true]),
+            [false, false, false, false, true]
+        );
+        assert_eq!(
+            ShadowProxy::parse("off"),
+            Some(ShadowProxy { threshold: None })
+        );
+        assert_eq!(
+            ShadowProxy::parse("250"),
+            Some(ShadowProxy {
+                threshold: Some(250.0)
+            })
+        );
+        assert_eq!(ShadowProxy::parse("-1"), None);
+        assert_eq!(ShadowProxy::parse("far"), None);
+    }
+
+    /// Play's cascade read ranges, which the proxy design's thresholds are stated against:
+    /// cascade 2 is read from 86 to 464 m and cascade 3 from 371 m out.
+    #[test]
+    fn play_far_cascades_are_read_past_86_and_371_m() {
+        let c = play_cascades();
+        let b: Vec<f32> = c.bounds.iter().map(|b| (b * 10.0).round() / 10.0).collect();
+        assert_eq!(b, [25.0, 107.7, 464.2, 2000.0]);
+        assert!(cascade_sampled(
+            &c.bounds,
+            c.overlap_proportion,
+            2,
+            (87.0, 90.0)
+        ));
+        assert!(!cascade_sampled(
+            &c.bounds,
+            c.overlap_proportion,
+            2,
+            (465.0, 500.0)
+        ));
+        assert!(cascade_sampled(
+            &c.bounds,
+            c.overlap_proportion,
+            3,
+            (372.0, 380.0)
+        ));
+        assert!(!cascade_sampled(
+            &c.bounds,
+            c.overlap_proportion,
+            3,
+            (300.0, 370.0)
+        ));
     }
 
     /// The (draw, records) lists a view of `set` from `eye` draws.

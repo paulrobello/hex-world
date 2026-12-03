@@ -6,17 +6,19 @@ use std::{
     sync::Arc,
 };
 
+use bevy::asset::RenderAssetUsages;
 use bevy::camera::primitives::Aabb;
-use bevy::mesh::Indices;
+use bevy::mesh::{Indices, PrimitiveTopology, VertexAttributeValues};
 use bevy::pbr::StandardMaterialKey;
 use bevy::prelude::*;
 use hex_core::{Axial, HEX_RADIUS, TileDef};
 use hex_render::{
     chunks::chunk_center,
     kit_instances::{
-        GpuKitInstance, KitChunk, KitGpuMeta, KitInstanceSet, KitInstanceSetData, KitSlot,
-        KitSlotDraw,
+        GpuKitInstance, KitChunk, KitGpuMeta, KitInstanceSet, KitInstanceSetData, KitShadowProxy,
+        KitShadowProxyDraw, KitSlot, KitSlotDraw, lod_map, shadow_proxy,
     },
+    kit_material::{FLAG_WIND_PLANT, FLAG_WIND_TREE},
     kit_runtime::KitRotor,
     scene::{Lod, LodCover, lod_cover_range, lod_range},
 };
@@ -51,6 +53,171 @@ pub(super) struct PlayChunks {
     pending: bool,
     /// The (slot, LOD) draw entities of the current instance set.
     slot_entities: Vec<Entity>,
+    /// Far-cascade shadow proxies per proxy-chunk centre, kept while their parts are unchanged.
+    proxies: HashMap<Axial, ChunkProxy>,
+    /// The shadow-proxy draw entities of the current instance set.
+    proxy_entities: Vec<Entity>,
+    /// Builds no proxies, as the process's `shadow_proxy=off` does (tests set it directly).
+    proxies_off: bool,
+}
+
+/// The hexes per shadow-proxy chunk (`chunk_center`'s radius-7 super-hexes). A far cascade's
+/// proxy draws are at least one run per chunk it reads, so the chunk is the draw unit: 169 hexes
+/// drew fewer far-cascade draws than 19 or 331 on the 2,066-tile save
+/// (`docs/perf/shadow-proxies-2026-12-02/`), and a placement re-merges one chunk.
+const PROXY_CHUNK: u32 = 169;
+
+/// The `StandardMaterialKey` bits a shadow draw's raster state reads (cull mode, depth bias): the
+/// proxies group parts by them, so each part casts with the raster state its slot casts with.
+const PROXY_GROUP_BITS: u64 = 0b11 | (0xFFFF_FFFF << 32);
+
+/// One chunk's cached shadow proxies, one per group, and the signature of the parts they hold.
+struct ChunkProxy {
+    sig: u64,
+    groups: Vec<ProxyGroup>,
+}
+
+struct ProxyGroup {
+    key: u64,
+    material: Handle<KitMaterial>,
+    mesh: Handle<Mesh>,
+    cells: Vec<(Axial, Range<u32>)>,
+    bytes: u64,
+}
+
+/// One placement of a proxy-eligible slot.
+struct ProxyPart {
+    cell: Axial,
+    key: u64,
+    material: Handle<KitMaterial>,
+    mesh: Handle<Mesh>,
+    world: Transform,
+}
+
+/// Whether family `fid` drawn with `material` casts far shadows through the chunk proxies, and if so
+/// its group bits and the mesh drawing its LOD2 range (`docs/superpowers/specs/2026-12-02-far-cascade-shadow-proxies-design.md`):
+/// opaque, still (a proxy cannot sway, and the owner keeps foliage sway in every cascade), with a
+/// LOD2-range mesh of indexed triangles.
+fn proxy_source(
+    families: &KitFamilies,
+    fid: u32,
+    material: &Handle<KitMaterial>,
+    materials: &Assets<KitMaterial>,
+    meshes: &Assets<Mesh>,
+) -> Option<(u64, Handle<Mesh>)> {
+    let m = materials.get(material)?;
+    if !matches!(m.base.alpha_mode, AlphaMode::Opaque)
+        || m.extension.params.flags & (FLAG_WIND_TREE | FLAG_WIND_PLANT) != 0
+    {
+        return None;
+    }
+    let meshes3 = families.meshes_of(fid);
+    let lod = lod_map(std::array::from_fn(|l| meshes3[l].is_some()))[2]?;
+    let mesh = meshes3[lod as usize].clone()?;
+    let data = meshes.get(&mesh)?;
+    let usable = data.primitive_topology() == PrimitiveTopology::TriangleList
+        && data.indices().is_some()
+        && matches!(
+            data.attribute(Mesh::ATTRIBUTE_POSITION),
+            Some(VertexAttributeValues::Float32x3(_))
+        );
+    usable.then(|| {
+        (
+            StandardMaterialKey::from(&m.base).bits() & PROXY_GROUP_BITS,
+            mesh,
+        )
+    })
+}
+
+/// Merges `parts` (in cell order) into one world-space, positions-only triangle list: vertices weld
+/// on their exact world-space bits (so no position moves), triangles that weld to a point or an
+/// edge are dropped (they cover no texel), and each cell gets its index range.
+#[allow(clippy::type_complexity)]
+fn merge_proxy(
+    parts: &[(Axial, &Mesh, &Transform)],
+) -> (Vec<[f32; 3]>, Vec<u32>, Vec<(Axial, Range<u32>)>) {
+    let (mut positions, mut indices) = (vec![], vec![]);
+    let mut cells: Vec<(Axial, Range<u32>)> = vec![];
+    let mut weld: HashMap<[u32; 3], u32> = HashMap::new();
+    for &(cell, mesh, world) in parts {
+        let start = indices.len() as u32;
+        if let (Some(VertexAttributeValues::Float32x3(p)), Some(ix)) =
+            (mesh.attribute(Mesh::ATTRIBUTE_POSITION), mesh.indices())
+        {
+            let mut remap = Vec::with_capacity(p.len());
+            for v in p {
+                let w = world.transform_point(Vec3::from(*v)).to_array();
+                let at = *weld.entry(w.map(f32::to_bits)).or_insert_with(|| {
+                    positions.push(w);
+                    positions.len() as u32 - 1
+                });
+                remap.push(at);
+            }
+            let ix: Vec<usize> = ix.iter().collect();
+            for [i, j, k] in ix.as_chunks::<3>().0 {
+                let (Some(&a), Some(&b), Some(&c)) = (remap.get(*i), remap.get(*j), remap.get(*k))
+                else {
+                    continue;
+                };
+                if a != b && b != c && a != c {
+                    indices.extend([a, b, c]);
+                }
+            }
+        }
+        let end = indices.len() as u32;
+        match cells.last_mut() {
+            Some((c, r)) if *c == cell => r.end = end,
+            _ => cells.push((cell, start..end)),
+        }
+    }
+    (positions, indices, cells)
+}
+
+/// The signature of a chunk's proxy parts: their cells, groups, meshes and world transforms.
+fn proxy_signature(parts: &[ProxyPart]) -> u64 {
+    use std::hash::{Hash, Hasher};
+    let mut h = std::hash::DefaultHasher::new();
+    for p in parts {
+        (p.cell.q, p.cell.r, p.key, p.mesh.id(), p.material.id()).hash(&mut h);
+        placement_bits(&p.world).hash(&mut h);
+    }
+    h.finish()
+}
+
+/// Merges one chunk's proxy parts into one mesh per group, in group order.
+fn build_chunk_proxy(parts: &[ProxyPart], sig: u64, meshes: &mut Assets<Mesh>) -> ChunkProxy {
+    let mut by_key: std::collections::BTreeMap<u64, Vec<&ProxyPart>> = Default::default();
+    for p in parts {
+        by_key.entry(p.key).or_default().push(p);
+    }
+    let mut groups = vec![];
+    for (key, parts) in by_key {
+        let (positions, indices, cells) = {
+            let sources: Vec<(Axial, &Mesh, &Transform)> = parts
+                .iter()
+                .filter_map(|p| meshes.get(&p.mesh).map(|m| (p.cell, m, &p.world)))
+                .collect();
+            merge_proxy(&sources)
+        };
+        if indices.is_empty() {
+            continue;
+        }
+        let bytes = positions.len() as u64 * 12 + indices.len() as u64 * 4;
+        let mut mesh = Mesh::new(
+            PrimitiveTopology::TriangleList,
+            RenderAssetUsages::RENDER_WORLD,
+        );
+        mesh.insert_attribute(Mesh::ATTRIBUTE_POSITION, positions);
+        mesh.insert_indices(Indices::U32(indices));
+        groups.push(ProxyGroup {
+            key,
+            material: parts[0].material.clone(),
+            mesh: meshes.add(mesh),
+            cells,
+            bytes,
+        });
+    }
+    ChunkProxy { sig, groups }
 }
 
 /// Maps every kit part mesh to its (family, LOD): a family is one piece body primitive across
@@ -256,7 +423,7 @@ pub(super) fn settle(
     spawned: Option<Res<PlaySpawned>>,
     rises: Res<PlayRises>,
     mut chunks: ResMut<PlayChunks>,
-    meshes: Res<Assets<Mesh>>,
+    mut meshes: ResMut<Assets<Mesh>>,
     materials: Res<Assets<KitMaterial>>,
     families: Option<Res<KitFamilies>>,
     config: Res<hex_render::RenderConfig>,
@@ -365,7 +532,15 @@ pub(super) fn settle(
     }
     if !chunks.dirty.is_empty() {
         let families = families.as_ref().expect("families");
-        rebuild(&mut commands, &mut chunks, &meshes, &materials, families);
+        let proxies = !chunks.proxies_off && shadow_proxy().threshold.is_some();
+        rebuild(
+            &mut commands,
+            &mut chunks,
+            &mut meshes,
+            &materials,
+            families,
+            proxies,
+        );
     }
     update_report(&chunks, &mut report);
 }
@@ -375,12 +550,17 @@ pub(super) fn settle(
 fn rebuild(
     commands: &mut Commands,
     chunks: &mut PlayChunks,
-    meshes: &Assets<Mesh>,
+    meshes: &mut Assets<Mesh>,
     materials: &Assets<KitMaterial>,
     families: &KitFamilies,
+    proxies_on: bool,
 ) {
     chunks.dirty.clear();
-    for e in chunks.slot_entities.drain(..) {
+    for e in chunks
+        .slot_entities
+        .drain(..)
+        .chain(chunks.proxy_entities.drain(..))
+    {
         commands.entity(e).try_despawn();
     }
     // One culling cell per tile (owner A2 Q3 O6: a close camera or a near cascade culls tile by
@@ -399,6 +579,11 @@ fn rebuild(
     grouped.sort_by_key(|(centre, _)| (centre.q, centre.r));
     let mut slots: Vec<(u32, Handle<KitMaterial>, Vec<GpuKitInstance>)> = vec![];
     let mut slot_of: HashMap<(u32, AssetId<KitMaterial>), usize> = HashMap::new();
+    // Per slot, its shadow-proxy source when it is eligible; the eligible placements per proxy
+    // chunk, in cell order.
+    let mut slot_proxy: Vec<Option<(u64, Handle<Mesh>)>> = vec![];
+    let mut proxy_parts: std::collections::BTreeMap<(i32, i32), Vec<ProxyPart>> =
+        Default::default();
     let mut per_chunk: Vec<(Vec3, Aabb, Aabb, Vec<Range<u32>>)> = vec![];
     let mut local_bounds: HashMap<AssetId<Mesh>, (Vec3, Vec3)> = HashMap::new();
     // One instance per placement: a family's three LOD parts share it, so the first LOD seen
@@ -442,6 +627,23 @@ fn rebuild(
                     ranges.resize(slots.len(), 0..0);
                     slots.len() - 1
                 });
+                if si == slot_proxy.len() {
+                    slot_proxy.push(
+                        proxies_on
+                            .then(|| proxy_source(families, fid, &material, materials, meshes))
+                            .flatten(),
+                    );
+                }
+                if let Some((key, mesh)) = &slot_proxy[si] {
+                    let c = chunk_center(*centre, PROXY_CHUNK);
+                    proxy_parts.entry((c.q, c.r)).or_default().push(ProxyPart {
+                        cell: *centre,
+                        key: *key,
+                        material: material.clone(),
+                        mesh: mesh.clone(),
+                        world: part.world,
+                    });
+                }
                 let start = slots[si].2.len() as u32;
                 slots[si].2.push(GpuKitInstance {
                     rotation: part.world.rotation.to_array(),
@@ -556,6 +758,60 @@ fn rebuild(
             }
         }
     }
+    // The far-cascade shadow proxies: a chunk whose eligible parts are unchanged keeps its meshes.
+    let cell_index: HashMap<Axial, u32> = grouped
+        .iter()
+        .enumerate()
+        .map(|(ci, (cell, _))| (*cell, ci as u32))
+        .collect();
+    let mut cached = std::mem::take(&mut chunks.proxies);
+    let (mut proxies, mut proxy_bytes) = (vec![], 0u64);
+    let (started, mut built) = (bevy::platform::time::Instant::now(), 0usize);
+    for ((q, r), parts) in &proxy_parts {
+        let centre = Axial::new(*q, *r);
+        let sig = proxy_signature(parts);
+        let chunk = match cached.remove(&centre) {
+            Some(c) if c.sig == sig => c,
+            _ => {
+                built += 1;
+                build_chunk_proxy(parts, sig, meshes)
+            }
+        };
+        for g in &chunk.groups {
+            proxy_bytes += g.bytes;
+            proxies.push(KitShadowProxy {
+                mesh: g.mesh.id(),
+                material: g.material.id(),
+                key: g.key,
+                cells: g
+                    .cells
+                    .iter()
+                    .filter_map(|(cell, r)| cell_index.get(cell).map(|ci| (*ci, r.clone())))
+                    .collect(),
+            });
+            chunks.proxy_entities.push(
+                commands
+                    .spawn((
+                        KitShadowProxyDraw {
+                            proxy: proxies.len() as u32 - 1,
+                        },
+                        MeshMaterial3d(g.material.clone()),
+                        Visibility::Inherited,
+                        SceneEntity,
+                    ))
+                    .id(),
+            );
+        }
+        chunks.proxies.insert(centre, chunk);
+    }
+    if built > 0 {
+        info!(
+            "shadow proxies: merged {built} of {} chunks in {:.1} ms ({} bytes)",
+            proxy_parts.len(),
+            started.elapsed().as_secs_f64() * 1000.0,
+            proxy_bytes
+        );
+    }
     let mut set = KitInstanceSetData {
         pieces,
         slots: out_slots,
@@ -563,6 +819,9 @@ fn rebuild(
         meta,
         version: 0,
         by_slot: vec![],
+        proxies,
+        proxy_slots: slot_proxy.iter().map(Option::is_some).collect(),
+        proxy_bytes,
     };
     set.index_slots();
     commands.insert_resource(KitInstanceSet(Arc::new(set)));
@@ -766,6 +1025,161 @@ mod tests {
         let pair = app.world().resource::<PlaySpawned>().pair_entities[&Axial::ORIGIN][0];
         assert_ne!(pair, old_pair);
         assert!(app.world().entities().contains(root));
+    }
+
+    /// The test tile's 50 cuboid parts with a full LOD chain, even parts on an opaque still
+    /// material and odd ones on a masked one; returns the opaque material.
+    fn with_materials(app: &mut App) -> Handle<KitMaterial> {
+        let mut materials = app.world_mut().resource_mut::<Assets<KitMaterial>>();
+        let opaque = materials.add(KitMaterial::default());
+        let masked = materials.add(KitMaterial {
+            base: StandardMaterial {
+                alpha_mode: AlphaMode::Mask(0.5),
+                ..default()
+            },
+            ..default()
+        });
+        let mut families = app.world_mut().resource_mut::<KitFamilies>();
+        for meshes in families.meshes_of.values_mut() {
+            let h = meshes[0].clone();
+            *meshes = [h.clone(), h.clone(), h];
+        }
+        let parts: Vec<(Entity, Transform)> = app
+            .world_mut()
+            .query::<(Entity, &Transform, &Mesh3d)>()
+            .iter(app.world())
+            .map(|(e, t, _)| (e, *t))
+            .collect();
+        for (e, t) in parts {
+            let m = if (t.translation.x as i32) % 2 == 0 {
+                opaque.clone()
+            } else {
+                masked.clone()
+            };
+            app.world_mut().entity_mut(e).insert(MeshMaterial3d(m));
+        }
+        opaque
+    }
+
+    /// The opaque, still slots' parts merge into one world-space, positions-only proxy for the
+    /// tile's chunk, with the tile's cell's index range; the masked slots stay out of it.
+    #[test]
+    fn opaque_still_slots_merge_into_the_chunk_shadow_proxy() {
+        let (mut app, _, _) = app();
+        let opaque = with_materials(&mut app);
+        app.add_systems(Update, settle);
+        app.update();
+        let set = app.world().resource::<KitInstanceSet>().0.clone();
+        let eligible = set.proxy_slots.iter().filter(|&&p| p).count();
+        assert_eq!((set.proxy_slots.len(), eligible), (50, 25));
+        for (slot, &p) in set.slots.iter().zip(&set.proxy_slots) {
+            assert_eq!(p, slot.material == opaque.id());
+        }
+        assert_eq!(set.proxies.len(), 1);
+        let proxy = &set.proxies[0];
+        // 25 cuboids of 12 triangles, each welded to its 8 corners.
+        assert_eq!(proxy.cells, vec![(0, 0..25 * 36)]);
+        assert_eq!(set.proxy_bytes, 25 * 8 * 12 + 25 * 36 * 4);
+        assert_eq!(proxy.material, opaque.id());
+        let meshes = app.world().resource::<Assets<Mesh>>();
+        let mesh = meshes.get(proxy.mesh).expect("proxy mesh");
+        let Some(VertexAttributeValues::Float32x3(p)) = mesh.attribute(Mesh::ATTRIBUTE_POSITION)
+        else {
+            panic!("positions");
+        };
+        // The root sits at (12, 0, 3) and part i at x = i: the parts are in world space.
+        let lo = p
+            .iter()
+            .fold(Vec3::splat(f32::MAX), |a, v| a.min(Vec3::from(*v)));
+        let hi = p
+            .iter()
+            .fold(Vec3::splat(f32::MIN), |a, v| a.max(Vec3::from(*v)));
+        assert_eq!(
+            (lo, hi),
+            (Vec3::new(11.5, -1.0, 1.5), Vec3::new(60.5, 1.0, 4.5))
+        );
+        assert_eq!(mesh.attributes().count(), 1, "positions only");
+        let chunks = app.world().resource::<PlayChunks>();
+        assert_eq!(chunks.proxy_entities.len(), 1);
+    }
+
+    /// With the proxies off, a rebuild merges and keeps no proxy and marks no slot eligible, so
+    /// `shadow_proxy=off` costs neither memory nor merge time.
+    #[test]
+    fn proxies_off_builds_no_proxy() {
+        let (mut app, _, _) = app();
+        with_materials(&mut app);
+        app.world_mut().resource_mut::<PlayChunks>().proxies_off = true;
+        app.add_systems(Update, settle);
+        app.update();
+        let set = app.world().resource::<KitInstanceSet>().0.clone();
+        assert!(!set.slots.is_empty());
+        assert!(set.proxies.is_empty());
+        assert_eq!(set.proxy_bytes, 0);
+        assert!(set.proxy_slots.iter().all(|&p| !p));
+        let chunks = app.world().resource::<PlayChunks>();
+        assert!(chunks.proxies.is_empty() && chunks.proxy_entities.is_empty());
+    }
+
+    /// A rebuild keeps an unchanged chunk's proxy mesh and re-merges a chunk whose parts moved.
+    #[test]
+    fn rebuilds_reuse_unchanged_chunk_proxies() {
+        let (mut app, _, _) = app();
+        with_materials(&mut app);
+        app.add_systems(Update, settle);
+        app.update();
+        let first = app.world().resource::<KitInstanceSet>().0.proxies[0].mesh;
+        app.world_mut()
+            .resource_mut::<PlayChunks>()
+            .dirty
+            .insert(Axial::ORIGIN);
+        app.update();
+        let set = app.world().resource::<KitInstanceSet>().0.clone();
+        assert_eq!(set.proxies[0].mesh, first);
+        assert_eq!(app.world().resource::<PlayChunks>().proxy_entities.len(), 1);
+        {
+            let mut chunks = app.world_mut().resource_mut::<PlayChunks>();
+            let tile = chunks.tiles.values_mut().next().expect("a tile");
+            tile.parts[0].world.translation.y += 1.0;
+            chunks.dirty.insert(Axial::ORIGIN);
+        }
+        app.update();
+        let moved = app.world().resource::<KitInstanceSet>().0.proxies[0].mesh;
+        assert_ne!(moved, first);
+    }
+
+    /// Welding is exact (no position moves) and drops the triangles it collapses; each cell keeps
+    /// its own index range.
+    #[test]
+    fn proxy_merge_welds_exactly_and_ranges_each_cell() {
+        let mut quad = Mesh::new(
+            PrimitiveTopology::TriangleList,
+            RenderAssetUsages::default(),
+        );
+        quad.insert_attribute(
+            Mesh::ATTRIBUTE_POSITION,
+            vec![
+                [0.0, 0.0, 0.0],
+                [1.0, 0.0, 0.0],
+                [1.0, 0.0, 1.0],
+                [0.0, 0.0, 1.0],
+                [1.0, 0.0, 0.0],
+            ],
+        );
+        // Two triangles sharing an edge through a duplicate vertex, and one collapsed triangle.
+        quad.insert_indices(Indices::U16(vec![0, 1, 2, 0, 2, 3, 1, 4, 2]));
+        let at = |x: f32| Transform::from_xyz(x, 0.0, 0.0);
+        let (a, b) = (at(0.0), at(10.0));
+        let (cell_a, cell_b) = (Axial::new(0, 0), Axial::new(1, 0));
+        let (positions, indices, cells) = merge_proxy(&[
+            (cell_a, &quad, &a),
+            (cell_a, &quad, &a),
+            (cell_b, &quad, &b),
+        ]);
+        assert_eq!(positions.len(), 8);
+        assert_eq!(indices.len(), 18);
+        assert_eq!(cells, vec![(cell_a, 0..12), (cell_b, 12..18)]);
+        assert_eq!(positions[4], [10.0, 0.0, 0.0]);
     }
 
     #[test]

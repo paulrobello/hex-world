@@ -1,0 +1,325 @@
+{
+ "note": "Native census of docs/checkpoints/far-cascade-lod/world2066.json on the 2,066-tile save (census.sh): MiniMac (Apple M4), play, High, grass off, tilt off, seed 1, 2560x1440, --clock fixed --water_clock fixed --offscreen on, HEXW_KIT_QUEUE=1. draws: every pass and cascade (diag.passes, a proxy counted as its runs). c2/c3: cascade 2 and 3 draws. idx2/idx3: the kit's cascade 2 and 3 indices (kit_queue, proxy indices included). pd2/pd3: proxy draws (runs). main = 5a8e85e; the other arms are the branch with --shadow_proxy off|<m> (on = the 405 m default); c169/c331 are exploratory builds with 169- and 331-hex proxy chunks instead of 19 (not committed).",
+ "runs": {
+  "off": {
+   "label": "off",
+   "args": "--shadow_proxy off",
+   "exit": 0,
+   "seconds": 62,
+   "load_before": 9.92,
+   "load_after": 4.87,
+   "valid": true
+  },
+  "on": {
+   "label": "on",
+   "args": "",
+   "exit": 0,
+   "seconds": 61,
+   "load_before": 4.87,
+   "load_after": 3.23,
+   "valid": true
+  },
+  "off2": {
+   "label": "off2",
+   "args": "--shadow_proxy off",
+   "exit": 0,
+   "seconds": 61,
+   "load_before": 3.23,
+   "load_after": 2.53,
+   "valid": true
+  },
+  "t250": {
+   "label": "t250",
+   "args": "--shadow_proxy 250",
+   "exit": 0,
+   "seconds": 61,
+   "load_before": 2.53,
+   "load_after": 2.82,
+   "valid": true
+  },
+  "t150": {
+   "label": "t150",
+   "args": "--shadow_proxy 150",
+   "exit": 0,
+   "seconds": 61,
+   "load_before": 2.82,
+   "load_after": 2.4,
+   "valid": true
+  },
+  "main": {
+   "label": "main",
+   "args": "",
+   "exit": 0,
+   "seconds": 71,
+   "load_before": 2.4,
+   "load_after": 3.81,
+   "valid": true
+  },
+  "c169-on": {
+   "label": "c169-on",
+   "args": "",
+   "exit": 0,
+   "seconds": 61,
+   "load_before": 7.14,
+   "load_after": 3.88,
+   "valid": true
+  },
+  "c169-t150": {
+   "label": "c169-t150",
+   "args": "--shadow_proxy 150",
+   "exit": 0,
+   "seconds": 61,
+   "load_before": 3.88,
+   "load_after": 3.55,
+   "valid": true
+  },
+  "c331-on": {
+   "label": "c331-on",
+   "args": "",
+   "exit": 0,
+   "seconds": 59,
+   "load_before": 7.77,
+   "load_after": 4.89,
+   "valid": true
+  },
+  "c331-t150": {
+   "label": "c331-t150",
+   "args": "--shadow_proxy 150",
+   "exit": 0,
+   "seconds": 58,
+   "load_before": 4.89,
+   "load_after": 3.27,
+   "valid": true
+  }
+ },
+ "arms": {
+  "main": {
+   "close": {
+    "draws": 1406,
+    "c2": 327,
+    "c3": 218,
+    "idx2": 8930640,
+    "idx3": 3143250
+   },
+   "overview": {
+    "draws": 941,
+    "c2": 262,
+    "c3": 223,
+    "idx2": 7178685,
+    "idx3": 4012275
+   }
+  },
+  "off2": {
+   "close": {
+    "draws": 1406,
+    "c2": 327,
+    "c3": 218,
+    "idx2": 8930640,
+    "idx3": 3143250,
+    "pd2": 0,
+    "pd3": 0,
+    "proxies": 127,
+    "bytes": 19284564
+   },
+   "overview": {
+    "draws": 941,
+    "c2": 262,
+    "c3": 223,
+    "idx2": 7178685,
+    "idx3": 4012275,
+    "pd2": 0,
+    "pd3": 0,
+    "proxies": 127,
+    "bytes": 19284564
+   }
+  },
+  "on": {
+   "close": {
+    "draws": 1460,
+    "c2": 360,
+    "c3": 239,
+    "idx2": 8930640,
+    "idx3": 3143250,
+    "pd2": 68,
+    "pd3": 57,
+    "proxies": 127,
+    "bytes": 19284564
+   },
+   "overview": {
+    "draws": 1052,
+    "c2": 319,
+    "c3": 277,
+    "idx2": 7178685,
+    "idx3": 4012275,
+    "pd2": 91,
+    "pd3": 93,
+    "proxies": 127,
+    "bytes": 19284564
+   }
+  },
+  "t250": {
+   "close": {
+    "draws": 1383,
+    "c2": 348,
+    "c3": 174,
+    "idx2": 8280690,
+    "idx3": 2894814,
+    "pd2": 90,
+    "pd3": 69,
+    "proxies": 127,
+    "bytes": 19284564
+   },
+   "overview": {
+    "draws": 953,
+    "c2": 297,
+    "c3": 200,
+    "idx2": 6382611,
+    "idx3": 3747456,
+    "pd2": 101,
+    "pd3": 95,
+    "proxies": 127,
+    "bytes": 19284564
+   }
+  },
+  "t150": {
+   "close": {
+    "draws": 1350,
+    "c2": 315,
+    "c3": 174,
+    "idx2": 7955673,
+    "idx3": 2894814,
+    "pd2": 95,
+    "pd3": 69,
+    "proxies": 127,
+    "bytes": 19284564
+   },
+   "overview": {
+    "draws": 876,
+    "c2": 220,
+    "c3": 200,
+    "idx2": 5997600,
+    "idx3": 3747456,
+    "pd2": 108,
+    "pd3": 95,
+    "proxies": 127,
+    "bytes": 19284564
+   }
+  },
+  "c169-on": {
+   "close": {
+    "draws": 1452,
+    "c2": 360,
+    "c3": 231,
+    "idx2": 8930640,
+    "idx3": 3143250,
+    "pd2": 68,
+    "pd3": 49,
+    "proxies": 19,
+    "bytes": 19101036
+   },
+   "overview": {
+    "draws": 1001,
+    "c2": 287,
+    "c3": 258,
+    "idx2": 7178685,
+    "idx3": 4012275,
+    "pd2": 59,
+    "pd3": 74,
+    "proxies": 19,
+    "bytes": 19101036
+   }
+  },
+  "c169-t150": {
+   "close": {
+    "draws": 1316,
+    "c2": 301,
+    "c3": 154,
+    "idx2": 7955673,
+    "idx3": 2894814,
+    "pd2": 81,
+    "pd3": 49,
+    "proxies": 19,
+    "bytes": 19101036
+   },
+   "overview": {
+    "draws": 814,
+    "c2": 177,
+    "c3": 181,
+    "idx2": 5997600,
+    "idx3": 3747456,
+    "pd2": 65,
+    "pd3": 76,
+    "proxies": 19,
+    "bytes": 19101036
+   }
+  },
+  "c331-on": {
+   "close": {
+    "draws": 1440,
+    "c2": 347,
+    "c3": 232,
+    "idx2": 8930640,
+    "idx3": 3143250,
+    "pd2": 55,
+    "pd3": 50,
+    "proxies": 13,
+    "bytes": 19071564
+   },
+   "overview": {
+    "draws": 1015,
+    "c2": 303,
+    "c3": 256,
+    "idx2": 7178685,
+    "idx3": 4012275,
+    "pd2": 75,
+    "pd3": 72,
+    "proxies": 13,
+    "bytes": 19071564
+   }
+  },
+  "c331-t150": {
+   "close": {
+    "draws": 1313,
+    "c2": 299,
+    "c3": 153,
+    "idx2": 7955673,
+    "idx3": 2894814,
+    "pd2": 79,
+    "pd3": 48,
+    "proxies": 13,
+    "bytes": 19071564
+   },
+   "overview": {
+    "draws": 828,
+    "c2": 193,
+    "c3": 179,
+    "idx2": 5997600,
+    "idx3": 3747456,
+    "pd2": 81,
+    "pd3": 74,
+    "proxies": 13,
+    "bytes": 19071564
+   }
+  }
+ },
+ "merge_log": {
+  "on": [
+   "merged 1 of 1 chunks in 0.0 ms (5736 bytes)",
+   "merged 54 of 54 chunks in 3.4 ms (2416644 bytes)",
+   "merged 127 of 127 chunks in 26.9 ms (16515456 bytes)",
+   "merged 62 of 127 chunks in 20.6 ms (19284564 bytes)"
+  ],
+  "c169-on": [
+   "merged 1 of 1 chunks in 0.0 ms (5736 bytes)",
+   "merged 11 of 11 chunks in 3.7 ms (2385696 bytes)",
+   "merged 19 of 19 chunks in 27.1 ms (16331928 bytes)",
+   "merged 11 of 19 chunks in 27.5 ms (19101036 bytes)"
+  ],
+  "c331-on": [
+   "merged 1 of 1 chunks in 0.0 ms (5736 bytes)",
+   "merged 8 of 8 chunks in 3.6 ms (2376900 bytes)",
+   "merged 13 of 13 chunks in 30.8 ms (16302456 bytes)",
+   "merged 8 of 13 chunks in 26.7 ms (19071564 bytes)"
+  ]
+ }
+}

@@ -9,13 +9,11 @@ use bevy::{
 };
 use hex_core::Axial;
 
-/// Radius of the super-hex that holds `size` cells (`3k² + 3k + 1`).
+/// Radius of the super-hex that holds `size` cells (`3k² + 3k + 1`, k >= 1).
 fn chunk_radius(size: u32) -> i32 {
-    match size {
-        7 => 1,
-        19 => 2,
-        _ => panic!("chunk size {size} is not 7 or 19"),
-    }
+    (1..=64)
+        .find(|k| 3 * k * k + 3 * k + 1 == size as i32)
+        .unwrap_or_else(|| panic!("chunk size {size} is not a centred hexagonal number"))
 }
 
 /// Center of the radius-`k` super-hex containing `cell`. The centers form the lattice spanned
@@ -171,7 +169,7 @@ mod tests {
 
     #[test]
     fn every_tile_lands_in_exactly_one_compact_chunk() {
-        for (size, radius) in [(7, 1), (19, 2)] {
+        for (size, radius) in [(7, 1), (19, 2), (169, 7)] {
             let cells = spiral(GATE.tiles);
             let chunks = chunk_tiles(&cells, size);
             let mut seen = vec![0; cells.len()];
@@ -187,7 +185,7 @@ mod tests {
             }
             assert!(seen.iter().all(|&n| n == 1), "each tile assigned once");
             // The spiral fills complete rings up to radius 25 (1,951 cells): chunks whose
-            // centers sit well inside it are full.
+            // centers sit well inside it are full (a 169-hex chunk's members are counted above).
             for (center, members) in &chunks {
                 if center.distance(Axial::ORIGIN) + radius <= 25 {
                     assert_eq!(members.len(), size as usize, "interior chunk at {center:?}");

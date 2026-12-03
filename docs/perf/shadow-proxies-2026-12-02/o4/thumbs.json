@@ -1,0 +1,21 @@
+{
+ "main": {
+  "label": "main",
+  "exit": 0,
+  "seconds": 141,
+  "load_before": 2.98,
+  "load_after": 2.11,
+  "valid": true,
+  "pngs": 249
+ },
+ "branch": {
+  "label": "branch",
+  "exit": 0,
+  "seconds": 141,
+  "load_before": 2.11,
+  "load_after": 1.88,
+  "valid": true,
+  "pngs": 249
+ },
+ "diff": "diff exit 0"
+}

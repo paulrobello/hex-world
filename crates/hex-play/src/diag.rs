@@ -33,7 +33,9 @@ use bevy::{
     window::Window,
 };
 
-use hex_render::kit_instances::{KitInstanceSet, KitInstanceSetData, KitSlotDraw};
+use hex_render::kit_instances::{
+    KitInstanceSet, KitInstanceSetData, KitProxyRuns, KitShadowProxyDraw, KitSlotDraw,
+};
 use hex_render::scene::{Chunk, Lod, SceneFacts, Tile, Tris, Vehicle};
 
 const RING: usize = 600;
@@ -402,13 +404,14 @@ fn camera_census(view: &RetainedViewEntity, phases: &CameraPhases) -> Vec<PassCe
 /// main world asked for a census (outside the measured window).
 fn census_passes(
     cameras: Query<&ExtractedView, With<bevy::render::camera::ExtractedCamera>>,
-    lights: Query<(&ExtractedView, &LightEntity)>,
+    lights: Query<(Entity, &ExtractedView, &LightEntity)>,
     opaque: Res<ViewBinnedRenderPhases<Opaque3d>>,
     alpha_mask: Res<ViewBinnedRenderPhases<AlphaMask3d>>,
     prepass: Res<ViewBinnedRenderPhases<Opaque3dPrepass>>,
     alpha_mask_prepass: Res<ViewBinnedRenderPhases<AlphaMask3dPrepass>>,
     shadow: Res<ViewBinnedRenderPhases<Shadow>>,
     (kit, kit_draws): (Option<Res<KitInstanceSet>>, Query<&KitSlotDraw>),
+    (proxy_draws, proxy_runs): (Query<&KitShadowProxyDraw>, Option<Res<KitProxyRuns>>),
 ) {
     if !PASS_CENSUS_REQUESTED.swap(false, Ordering::Relaxed) {
         return;
@@ -437,7 +440,7 @@ fn census_passes(
                 count_kit_draws(&mut k, set, &kit_draws, e.into_iter(), 0);
             }
         }
-        for (v, l) in &lights {
+        for (_, v, l) in &lights {
             if let (LightEntity::Directional { .. }, Some(p)) =
                 (l, shadow.get(&v.retained_view_entity))
             {
@@ -456,11 +459,19 @@ fn census_passes(
     for v in &cameras {
         out.extend(camera_census(&v.retained_view_entity, &phases));
     }
-    for (v, l) in &lights {
+    for (e, v, l) in &lights {
         if let (LightEntity::Directional { cascade_index, .. }, Some(p)) =
             (l, shadow.get(&v.retained_view_entity))
         {
-            out.push(count_phase(format!("cascade{cascade_index}"), "shadow", p));
+            let mut row = count_phase(format!("cascade{cascade_index}"), "shadow", p);
+            // A kit shadow proxy is one item that draws once per run of its cells.
+            for item in non_mesh_entities(p) {
+                if let (Ok(d), Some(runs)) = (proxy_draws.get(item), proxy_runs.as_deref()) {
+                    let n = runs.0.get(&(e, d.proxy)).copied().unwrap_or(1) as usize;
+                    row.non_mesh += n.saturating_sub(1);
+                }
+            }
+            out.push(row);
         }
     }
     out.sort_by(|a, b| (a.phase, &a.view).cmp(&(b.phase, &b.view)));
@@ -778,6 +789,8 @@ fn kit_queue_json(q: &hex_render::kit_instances::KitQueueStats) -> serde_json::V
                 "vertex_bytes": v.vertex_bytes,
                 "color_bytes": v.color_bytes,
                 "indices": v.indices,
+                "proxy_draws": v.proxy_draws,
+                "proxy_indices": v.proxy_indices,
             })
         })
         .collect();
@@ -785,6 +798,8 @@ fn kit_queue_json(q: &hex_render::kit_instances::KitQueueStats) -> serde_json::V
         "slots": q.slots,
         "cells": q.cells,
         "bind_groups_created": q.bind_groups_created,
+        "proxies": q.proxies,
+        "proxy_bytes": q.proxy_bytes,
         "views": views,
     })
 }

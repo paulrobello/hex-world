@@ -95,6 +95,10 @@ pub struct Flags {
     /// close-camera draw cuts (O5, O4) to time each against the same build, or the field
     /// boundaries (B2) for a draw census without them (`hex_render::kit_instances::KitAblate`).
     pub kit_ablate: hex_render::kit_instances::KitAblate,
+    /// Far-cascade shadow proxies, `shadow_proxy=off|<m>` (default 150): the main-camera distance
+    /// from which a cell's eligible kit slots cast into cascades 2 and 3 through their chunk's
+    /// proxy mesh (`hex_render::kit_instances::ShadowProxy`).
+    pub shadow_proxy: hex_render::kit_instances::ShadowProxy,
 }
 
 #[cfg_attr(target_arch = "wasm32", allow(dead_code))]
@@ -395,6 +399,15 @@ const FLAG_HANDLERS: &[(&str, FlagHandler)] = &[
             &mut state.warnings,
         )
     }),
+    ("shadow_proxy", |state, k, v| {
+        set_or_warn(
+            &mut state.f.shadow_proxy,
+            hex_render::kit_instances::ShadowProxy::parse(v),
+            k,
+            v,
+            &mut state.warnings,
+        )
+    }),
     ("gpu_timing", |state, k, v| {
         set_or_warn(
             &mut state.f.gpu_timing,
@@ -572,6 +585,7 @@ pub fn web_pairs() -> Vec<(String, String)> {
         "tier_warm",
         "gpu_timing",
         "kit_ablate",
+        "shadow_proxy",
         "water_clock",
         "clock",
         "grass",
@@ -781,6 +795,19 @@ mod tests {
         assert!(f.kit_ablate.coalesce && f.kit_ablate.cascade_clip && w.is_empty());
         let (f, w) = flags_from_pairs(&p(&[("kit_ablate", "grass")]));
         assert!(f.kit_ablate == KitAblate::default() && w.len() == 1);
+    }
+
+    #[test]
+    fn shadow_proxy_key() {
+        use hex_render::kit_instances::ShadowProxy;
+        let (f, w) = flags_from_pairs(&[]);
+        assert!(f.shadow_proxy == ShadowProxy::default() && w.is_empty());
+        let (f, w) = flags_from_pairs(&p(&[("shadow_proxy", "off")]));
+        assert!(f.shadow_proxy.threshold.is_none() && w.is_empty());
+        let (f, w) = flags_from_pairs(&p(&[("shadow_proxy", "150")]));
+        assert!(f.shadow_proxy.threshold == Some(150.0) && w.is_empty());
+        let (f, w) = flags_from_pairs(&p(&[("shadow_proxy", "near")]));
+        assert!(f.shadow_proxy == ShadowProxy::default() && w.len() == 1);
     }
 
     #[test]

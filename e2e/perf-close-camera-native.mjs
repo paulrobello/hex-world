@@ -10,7 +10,9 @@
 // shaders differ.
 // The 31-tile mixed world (docs/checkpoints/scatter/scatter-mixed.json) runs at its every-tile overview and
 // the 20-tile overview pose. WORLDS (comma list) runs only the named worlds; every world by default.
-// usage: node e2e/perf-close-camera-native.mjs <repo-before> <repo-after> <out.json>   ROUNDS (default 5), WORLDS,
+// CCD_ARGS_BEFORE and CCD_ARGS_AFTER (space-separated) add flags to one arm, so one checkout can run as both
+// (e.g. CCD_ARGS_BEFORE="--shadow_proxy off").
+// usage: node e2e/perf-close-camera-native.mjs <repo-before> <repo-after> <out.json>   ROUNDS (default 5), WORLDS, CCD_OFFSCREEN,
 // SAVE (the 2,066-tile save, default docs/perf/post-arc001-2026-10-16/local-world.hexworld)
 import { spawn } from "node:child_process";
 import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
@@ -26,8 +28,12 @@ const REPOS = { before: resolve(repoBefore), after: resolve(repoAfter) };
 const binOf = (build) => join(REPOS[build], "target/release/hex-world");
 const WINDOW_FRAMES = 700;
 const shotsOf = (build) => join(REPOS[build], "target/shots");
+// CCD_OFFSCREEN=1 renders offscreen: on a locked screen (MiniMac over SSH) the window draws no main pass
+// (docs/perf/low-camera/README.md), and a row whose window drew nothing fails.
+const ARM_ARGS = Object.fromEntries(["before", "after"].map((b) =>
+  [b, (process.env[`CCD_ARGS_${b.toUpperCase()}`] ?? "").split(" ").filter(Boolean)]));
 const ARGS = ["--scenario", "play", "--tier", "high", "--grass", "off", "--tilt", "off", "--seed", "1", "--fps", "off",
-  "--present", "immediate", "--size", "2560x1440", "--diag"];
+  "--present", "immediate", "--size", "2560x1440", "--diag", ...(process.env.CCD_OFFSCREEN === "1" ? ["--offscreen", "on"] : [])];
 
 const place = (list) => list.flatMap(([id, cells]) => [{ cmd: "select_tile", id }, ...cells.map(([q, r]) => ({ cmd: "place", q, r }))]);
 const world20 = place([["forest", [[1, 0]]], ["oak", [[2, 0]]], ["forest", [[1, -1], [2, -1]]], ["oak", [[3, -1]]],
@@ -88,7 +94,7 @@ async function run(build, worldName) {
   const scriptPath = join(SHOTS, `ccd-${build}-${worldName}-script.json`);
   await writeFile(scriptPath, JSON.stringify(script));
   for (const c of Object.keys(world.cameras)) await rm(join(SHOTS, `${name(c)}.json`), { force: true });
-  const args = [...ARGS, ...world.args, "--script", scriptPath];
+  const args = [...ARGS, ...world.args, ...ARM_ARGS[build], "--script", scriptPath];
   const log = [];
   const code = await new Promise((accept, reject) => {
     const child = spawn(binOf(build), args, { cwd: REPOS[build] });
@@ -106,6 +112,7 @@ async function run(build, worldName) {
     const d = st.diag ?? {};
     if (st.play?.tiles?.length !== world.tiles) throw new Error(`world has ${st.play?.tiles?.length} tiles`);
     if (st.tier?.tier !== "high" || (d.samples ?? 0) < 600) throw new Error(`tier ${st.tier?.tier}, ${d.samples} samples`);
+    if ((d.window?.not_acquired ?? 0) > 0) throw new Error(`window drew no main pass on ${d.window.not_acquired} frames; set CCD_OFFSCREEN=1`);
     const count = (p) => p.multidraw_sets + p.batchable_bins + p.unbatchable + p.non_mesh;
     cameras[c] = { p50: d.p50, p95: d.p95, p99: d.p99, mean: d.mean, max: d.max, dropped_over_25ms: d.dropped_over_25ms,
       samples: d.samples, draws: (d.passes ?? []).reduce((n, p) => n + count(p), 0),
@@ -115,7 +122,7 @@ async function run(build, worldName) {
   return { build, world: worldName, args, cameras };
 }
 
-const result = { date: new Date().toISOString(), host: hostname(), cpu: cpus()[0]?.model, repos: REPOS, args: ARGS,
+const result = { date: new Date().toISOString(), host: hostname(), cpu: cpus()[0]?.model, repos: REPOS, args: ARGS, arm_args: ARM_ARGS,
   save: SAVE, window_frames: WINDOW_FRAMES, load_limit: LOAD_LIMIT, rounds: ROUNDS,
   pacing_note: "Play may impose 60 Hz despite immediate presentation; compare mean and p95, and the GPU timing when present.",
   rows: [] };

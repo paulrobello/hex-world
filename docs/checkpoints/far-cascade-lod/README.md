@@ -21,3 +21,7 @@ Two rules cut those draws. Both are reverted, and far cascades cast as on `041ad
 - `kit-queue/`: the clamp's 2,066-tile `diag.kit_queue` dumps (`HEXW_KIT_QUEUE=1`). Their `camera_lod_*` fields are what each cascade would have drawn at the main camera's LODs. The census no longer records those fields.
 
 What stays from this work: the kit's group-2 bind-group cache, and the `kit_queue` census (`HEXW_KIT_QUEUE`, native).
+
+## Shadow proxies (2026-12-02)
+
+The A51 follow-up, per-chunk shadow proxies (`docs/superpowers/specs/2026-12-02-far-cascade-shadow-proxies-design.md`), is measured in `docs/perf/shadow-proxies-2026-12-02/`. `proxies/` holds its `world2066.json` shots from MiniMac: `close-off.jpg` and `overview-off.jpg` (`--shadow_proxy off`; the 405 m default is byte-identical to them), the same at 250 m and 150 m, and each one's difference from `off` times 32 (`*-diff-x32.jpg`). Those are the first version's 19-hex chunks. `close-o4.jpg` and `overview-o4.jpg` are the O4 default (169-hex chunks at 150 m), with `*-o4-diff-x32.jpg` their difference from `off`, differences of 2 or less (run-to-run noise) dropped and the rest times 32. They await owner review before any merge.

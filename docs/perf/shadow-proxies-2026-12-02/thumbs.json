@@ -1,0 +1,21 @@
+{
+ "main": {
+  "label": "main",
+  "exit": 0,
+  "seconds": 141,
+  "load_before": 3.81,
+  "load_after": 3.87,
+  "valid": true,
+  "pngs": 249
+ },
+ "branch": {
+  "label": "branch",
+  "exit": 0,
+  "seconds": 142,
+  "load_before": 3.87,
+  "load_after": 3.99,
+  "valid": true,
+  "pngs": 249
+ },
+ "diff": "diff -rq main/thumbs branch/thumbs: exit 0, no file differs (249 PNGs plus plan.json)"
+}

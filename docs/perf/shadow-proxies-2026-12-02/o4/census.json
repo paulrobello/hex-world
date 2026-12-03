@@ -1,0 +1,142 @@
+{
+ "note": "O4 native census of docs/checkpoints/far-cascade-lod/world2066.json on the 2,066-tile save (census.sh, driver.sh census2): MiniMac (Apple M4), play, High, grass off, tilt off, seed 1, 2560x1440, --clock fixed --water_clock fixed --offscreen on, HEXW_KIT_QUEUE=1. draws: every pass and cascade (diag.passes, a proxy counted as its runs). c2/c3: cascade 2 and 3 draws. idx2/idx3: the kit's cascade 2 and 3 indices (kit_queue, proxy indices included). pd2/pd3: proxy draws (runs). proxies/bytes: the built proxies and their bytes (kit_queue.proxy_bytes). main = 5a8e85e; the other arms are the branch (169-hex proxy chunks) with --shadow_proxy off, and on = the 150 m default. merge_log: the chunks::rebuild log lines per settle wave (none when off).",
+ "runs": {
+  "off": {
+   "label": "off",
+   "args": "--shadow_proxy off",
+   "exit": 0,
+   "seconds": 61,
+   "load_before": 1.75,
+   "load_after": 2.69,
+   "valid": true
+  },
+  "on": {
+   "label": "on",
+   "args": "",
+   "exit": 0,
+   "seconds": 60,
+   "load_before": 2.69,
+   "load_after": 2.36,
+   "valid": true
+  },
+  "off2": {
+   "label": "off2",
+   "args": "--shadow_proxy off",
+   "exit": 0,
+   "seconds": 60,
+   "load_before": 2.36,
+   "load_after": 2.05,
+   "valid": true
+  },
+  "main": {
+   "label": "main",
+   "args": "",
+   "exit": 0,
+   "seconds": 61,
+   "load_before": 2.05,
+   "load_after": 2.98,
+   "valid": true
+  }
+ },
+ "arms": {
+  "main": {
+   "close": {
+    "draws": 1406,
+    "c2": 327,
+    "c3": 218,
+    "idx2": 8930640,
+    "idx3": 3143250
+   },
+   "overview": {
+    "draws": 941,
+    "c2": 262,
+    "c3": 223,
+    "idx2": 7178685,
+    "idx3": 4012275
+   }
+  },
+  "off": {
+   "close": {
+    "draws": 1406,
+    "c2": 327,
+    "c3": 218,
+    "idx2": 8930640,
+    "idx3": 3143250,
+    "pd2": 0,
+    "pd3": 0,
+    "proxies": 0,
+    "bytes": 0
+   },
+   "overview": {
+    "draws": 941,
+    "c2": 262,
+    "c3": 223,
+    "idx2": 7178685,
+    "idx3": 4012275,
+    "pd2": 0,
+    "pd3": 0,
+    "proxies": 0,
+    "bytes": 0
+   }
+  },
+  "off2": {
+   "close": {
+    "draws": 1406,
+    "c2": 327,
+    "c3": 218,
+    "idx2": 8930640,
+    "idx3": 3143250,
+    "pd2": 0,
+    "pd3": 0,
+    "proxies": 0,
+    "bytes": 0
+   },
+   "overview": {
+    "draws": 941,
+    "c2": 262,
+    "c3": 223,
+    "idx2": 7178685,
+    "idx3": 4012275,
+    "pd2": 0,
+    "pd3": 0,
+    "proxies": 0,
+    "bytes": 0
+   }
+  },
+  "on": {
+   "close": {
+    "draws": 1316,
+    "c2": 301,
+    "c3": 154,
+    "idx2": 7955673,
+    "idx3": 2894814,
+    "pd2": 81,
+    "pd3": 49,
+    "proxies": 19,
+    "bytes": 19101036
+   },
+   "overview": {
+    "draws": 814,
+    "c2": 177,
+    "c3": 181,
+    "idx2": 5997600,
+    "idx3": 3747456,
+    "pd2": 65,
+    "pd3": 76,
+    "proxies": 19,
+    "bytes": 19101036
+   }
+  }
+ },
+ "merge_log": {
+  "off": [],
+  "on": [
+   "merged 1 of 1 chunks in 0.0 ms (5736 bytes)",
+   "merged 11 of 11 chunks in 3.5 ms (2385696 bytes)",
+   "merged 19 of 19 chunks in 28.0 ms (16331928 bytes)",
+   "merged 11 of 19 chunks in 24.5 ms (19101036 bytes)"
+  ],
+  "off2": [],
+  "main": []
+ }
+}

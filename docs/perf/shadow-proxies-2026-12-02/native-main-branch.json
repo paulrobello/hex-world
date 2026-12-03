@@ -1,0 +1,967 @@
+{
+  "date": "2026-12-03T04:04:22.548Z",
+  "host": "MiniMac.attlocal.net",
+  "cpu": "Apple M4",
+  "repos": {
+    "before": ".",
+    "after": "."
+  },
+  "args": [
+    "--scenario",
+    "play",
+    "--tier",
+    "high",
+    "--grass",
+    "off",
+    "--tilt",
+    "off",
+    "--seed",
+    "1",
+    "--fps",
+    "off",
+    "--present",
+    "immediate",
+    "--size",
+    "2560x1440",
+    "--diag",
+    "--offscreen",
+    "on"
+  ],
+  "save": "docs/perf/post-arc001-2026-10-16/local-world.hexworld",
+  "window_frames": 700,
+  "load_limit": 15,
+  "rounds": 5,
+  "pacing_note": "Play may impose 60 Hz despite immediate presentation; compare mean and p95, and the GPU timing when present.",
+  "rows": [
+    {
+      "round": 0,
+      "build": "before",
+      "world": "world2066",
+      "args": [
+        "--scenario",
+        "play",
+        "--tier",
+        "high",
+        "--grass",
+        "off",
+        "--tilt",
+        "off",
+        "--seed",
+        "1",
+        "--fps",
+        "off",
+        "--present",
+        "immediate",
+        "--size",
+        "2560x1440",
+        "--diag",
+        "--offscreen",
+        "on",
+        "--load",
+        "docs/perf/post-arc001-2026-10-16/local-world.hexworld",
+        "--script",
+        "target/shots/ccd-before-world2066-script.json"
+      ],
+      "cameras": {
+        "close": {
+          "p50": 33.73,
+          "p95": 36.9,
+          "p99": 39.1,
+          "mean": 33.88,
+          "max": 43.17,
+          "dropped_over_25ms": 600,
+          "samples": 600,
+          "draws": 1406,
+          "kit_draws": {
+            "slots": 141,
+            "total": 1345
+          },
+          "gpu_timing": {
+            "enabled": false,
+            "frames": 0,
+            "passes": null,
+            "reason": "off (gpu_timing=on enables it)",
+            "rejected_no_target": 0,
+            "supported": null,
+            "tail_over_25ms": [],
+            "total": null
+          },
+          "camera_pos": [
+            10,
+            12,
+            40
+          ]
+        },
+        "overview": {
+          "p50": 45.83,
+          "p95": 49.91,
+          "p99": 51.82,
+          "mean": 46.2,
+          "max": 57.55,
+          "dropped_over_25ms": 600,
+          "samples": 600,
+          "draws": 941,
+          "kit_draws": {
+            "slots": 141,
+            "total": 889
+          },
+          "gpu_timing": {
+            "enabled": false,
+            "frames": 0,
+            "passes": null,
+            "reason": "off (gpu_timing=on enables it)",
+            "rejected_no_target": 0,
+            "supported": null,
+            "tail_over_25ms": [],
+            "total": null
+          },
+          "camera_pos": [
+            20,
+            160,
+            150
+          ]
+        }
+      },
+      "load_before": 3.2783203125,
+      "load_after": 1.92578125,
+      "load_discarded": 0
+    },
+    {
+      "round": 0,
+      "build": "after",
+      "world": "world2066",
+      "args": [
+        "--scenario",
+        "play",
+        "--tier",
+        "high",
+        "--grass",
+        "off",
+        "--tilt",
+        "off",
+        "--seed",
+        "1",
+        "--fps",
+        "off",
+        "--present",
+        "immediate",
+        "--size",
+        "2560x1440",
+        "--diag",
+        "--offscreen",
+        "on",
+        "--load",
+        "docs/perf/post-arc001-2026-10-16/local-world.hexworld",
+        "--script",
+        "target/shots/ccd-after-world2066-script.json"
+      ],
+      "cameras": {
+        "close": {
+          "p50": 33.94,
+          "p95": 38,
+          "p99": 40.12,
+          "mean": 33.97,
+          "max": 41.74,
+          "dropped_over_25ms": 600,
+          "samples": 600,
+          "draws": 1460,
+          "kit_draws": {
+            "slots": 141,
+            "total": 1274
+          },
+          "gpu_timing": {
+            "enabled": false,
+            "frames": 0,
+            "passes": null,
+            "reason": "off (gpu_timing=on enables it)",
+            "rejected_no_target": 0,
+            "supported": null,
+            "tail_over_25ms": [],
+            "total": null
+          },
+          "camera_pos": [
+            10,
+            12,
+            40
+          ]
+        },
+        "overview": {
+          "p50": 45.96,
+          "p95": 49.85,
+          "p99": 52.11,
+          "mean": 46.31,
+          "max": 66.41,
+          "dropped_over_25ms": 600,
+          "samples": 600,
+          "draws": 1052,
+          "kit_draws": {
+            "slots": 141,
+            "total": 816
+          },
+          "gpu_timing": {
+            "enabled": false,
+            "frames": 0,
+            "passes": null,
+            "reason": "off (gpu_timing=on enables it)",
+            "rejected_no_target": 0,
+            "supported": null,
+            "tail_over_25ms": [],
+            "total": null
+          },
+          "camera_pos": [
+            20,
+            160,
+            150
+          ]
+        }
+      },
+      "load_before": 1.92578125,
+      "load_after": 2.8779296875,
+      "load_discarded": 0
+    },
+    {
+      "round": 1,
+      "build": "after",
+      "world": "world2066",
+      "args": [
+        "--scenario",
+        "play",
+        "--tier",
+        "high",
+        "--grass",
+        "off",
+        "--tilt",
+        "off",
+        "--seed",
+        "1",
+        "--fps",
+        "off",
+        "--present",
+        "immediate",
+        "--size",
+        "2560x1440",
+        "--diag",
+        "--offscreen",
+        "on",
+        "--load",
+        "docs/perf/post-arc001-2026-10-16/local-world.hexworld",
+        "--script",
+        "target/shots/ccd-after-world2066-script.json"
+      ],
+      "cameras": {
+        "close": {
+          "p50": 33.96,
+          "p95": 37.79,
+          "p99": 40.23,
+          "mean": 34.17,
+          "max": 44.54,
+          "dropped_over_25ms": 600,
+          "samples": 600,
+          "draws": 1460,
+          "kit_draws": {
+            "slots": 141,
+            "total": 1274
+          },
+          "gpu_timing": {
+            "enabled": false,
+            "frames": 0,
+            "passes": null,
+            "reason": "off (gpu_timing=on enables it)",
+            "rejected_no_target": 0,
+            "supported": null,
+            "tail_over_25ms": [],
+            "total": null
+          },
+          "camera_pos": [
+            10,
+            12,
+            40
+          ]
+        },
+        "overview": {
+          "p50": 46.12,
+          "p95": 50.11,
+          "p99": 51.2,
+          "mean": 46.47,
+          "max": 54.34,
+          "dropped_over_25ms": 600,
+          "samples": 600,
+          "draws": 1052,
+          "kit_draws": {
+            "slots": 141,
+            "total": 816
+          },
+          "gpu_timing": {
+            "enabled": false,
+            "frames": 0,
+            "passes": null,
+            "reason": "off (gpu_timing=on enables it)",
+            "rejected_no_target": 0,
+            "supported": null,
+            "tail_over_25ms": [],
+            "total": null
+          },
+          "camera_pos": [
+            20,
+            160,
+            150
+          ]
+        }
+      },
+      "load_before": 2.8779296875,
+      "load_after": 2.291015625,
+      "load_discarded": 0
+    },
+    {
+      "round": 1,
+      "build": "before",
+      "world": "world2066",
+      "args": [
+        "--scenario",
+        "play",
+        "--tier",
+        "high",
+        "--grass",
+        "off",
+        "--tilt",
+        "off",
+        "--seed",
+        "1",
+        "--fps",
+        "off",
+        "--present",
+        "immediate",
+        "--size",
+        "2560x1440",
+        "--diag",
+        "--offscreen",
+        "on",
+        "--load",
+        "docs/perf/post-arc001-2026-10-16/local-world.hexworld",
+        "--script",
+        "target/shots/ccd-before-world2066-script.json"
+      ],
+      "cameras": {
+        "close": {
+          "p50": 34.15,
+          "p95": 37.75,
+          "p99": 40.19,
+          "mean": 34.19,
+          "max": 44.56,
+          "dropped_over_25ms": 600,
+          "samples": 600,
+          "draws": 1406,
+          "kit_draws": {
+            "slots": 141,
+            "total": 1345
+          },
+          "gpu_timing": {
+            "enabled": false,
+            "frames": 0,
+            "passes": null,
+            "reason": "off (gpu_timing=on enables it)",
+            "rejected_no_target": 0,
+            "supported": null,
+            "tail_over_25ms": [],
+            "total": null
+          },
+          "camera_pos": [
+            10,
+            12,
+            40
+          ]
+        },
+        "overview": {
+          "p50": 46.09,
+          "p95": 49.97,
+          "p99": 52.84,
+          "mean": 46.52,
+          "max": 82.87,
+          "dropped_over_25ms": 600,
+          "samples": 600,
+          "draws": 941,
+          "kit_draws": {
+            "slots": 141,
+            "total": 889
+          },
+          "gpu_timing": {
+            "enabled": false,
+            "frames": 0,
+            "passes": null,
+            "reason": "off (gpu_timing=on enables it)",
+            "rejected_no_target": 0,
+            "supported": null,
+            "tail_over_25ms": [],
+            "total": null
+          },
+          "camera_pos": [
+            20,
+            160,
+            150
+          ]
+        }
+      },
+      "load_before": 2.291015625,
+      "load_after": 2.14208984375,
+      "load_discarded": 0
+    },
+    {
+      "round": 2,
+      "build": "before",
+      "world": "world2066",
+      "args": [
+        "--scenario",
+        "play",
+        "--tier",
+        "high",
+        "--grass",
+        "off",
+        "--tilt",
+        "off",
+        "--seed",
+        "1",
+        "--fps",
+        "off",
+        "--present",
+        "immediate",
+        "--size",
+        "2560x1440",
+        "--diag",
+        "--offscreen",
+        "on",
+        "--load",
+        "docs/perf/post-arc001-2026-10-16/local-world.hexworld",
+        "--script",
+        "target/shots/ccd-before-world2066-script.json"
+      ],
+      "cameras": {
+        "close": {
+          "p50": 34.03,
+          "p95": 37.48,
+          "p99": 39.69,
+          "mean": 34.1,
+          "max": 42.88,
+          "dropped_over_25ms": 600,
+          "samples": 600,
+          "draws": 1406,
+          "kit_draws": {
+            "slots": 141,
+            "total": 1345
+          },
+          "gpu_timing": {
+            "enabled": false,
+            "frames": 0,
+            "passes": null,
+            "reason": "off (gpu_timing=on enables it)",
+            "rejected_no_target": 0,
+            "supported": null,
+            "tail_over_25ms": [],
+            "total": null
+          },
+          "camera_pos": [
+            10,
+            12,
+            40
+          ]
+        },
+        "overview": {
+          "p50": 46.21,
+          "p95": 50.08,
+          "p99": 52.34,
+          "mean": 46.53,
+          "max": 55.24,
+          "dropped_over_25ms": 600,
+          "samples": 600,
+          "draws": 941,
+          "kit_draws": {
+            "slots": 141,
+            "total": 889
+          },
+          "gpu_timing": {
+            "enabled": false,
+            "frames": 0,
+            "passes": null,
+            "reason": "off (gpu_timing=on enables it)",
+            "rejected_no_target": 0,
+            "supported": null,
+            "tail_over_25ms": [],
+            "total": null
+          },
+          "camera_pos": [
+            20,
+            160,
+            150
+          ]
+        }
+      },
+      "load_before": 2.14208984375,
+      "load_after": 2.66943359375,
+      "load_discarded": 0
+    },
+    {
+      "round": 2,
+      "build": "after",
+      "world": "world2066",
+      "args": [
+        "--scenario",
+        "play",
+        "--tier",
+        "high",
+        "--grass",
+        "off",
+        "--tilt",
+        "off",
+        "--seed",
+        "1",
+        "--fps",
+        "off",
+        "--present",
+        "immediate",
+        "--size",
+        "2560x1440",
+        "--diag",
+        "--offscreen",
+        "on",
+        "--load",
+        "docs/perf/post-arc001-2026-10-16/local-world.hexworld",
+        "--script",
+        "target/shots/ccd-after-world2066-script.json"
+      ],
+      "cameras": {
+        "close": {
+          "p50": 34.08,
+          "p95": 37.4,
+          "p99": 40.71,
+          "mean": 34.27,
+          "max": 49.07,
+          "dropped_over_25ms": 600,
+          "samples": 600,
+          "draws": 1460,
+          "kit_draws": {
+            "slots": 141,
+            "total": 1274
+          },
+          "gpu_timing": {
+            "enabled": false,
+            "frames": 0,
+            "passes": null,
+            "reason": "off (gpu_timing=on enables it)",
+            "rejected_no_target": 0,
+            "supported": null,
+            "tail_over_25ms": [],
+            "total": null
+          },
+          "camera_pos": [
+            10,
+            12,
+            40
+          ]
+        },
+        "overview": {
+          "p50": 46.1,
+          "p95": 50.62,
+          "p99": 53.38,
+          "mean": 46.54,
+          "max": 55.46,
+          "dropped_over_25ms": 600,
+          "samples": 600,
+          "draws": 1052,
+          "kit_draws": {
+            "slots": 141,
+            "total": 816
+          },
+          "gpu_timing": {
+            "enabled": false,
+            "frames": 0,
+            "passes": null,
+            "reason": "off (gpu_timing=on enables it)",
+            "rejected_no_target": 0,
+            "supported": null,
+            "tail_over_25ms": [],
+            "total": null
+          },
+          "camera_pos": [
+            20,
+            160,
+            150
+          ]
+        }
+      },
+      "load_before": 2.66943359375,
+      "load_after": 2.0283203125,
+      "load_discarded": 0
+    },
+    {
+      "round": 3,
+      "build": "after",
+      "world": "world2066",
+      "args": [
+        "--scenario",
+        "play",
+        "--tier",
+        "high",
+        "--grass",
+        "off",
+        "--tilt",
+        "off",
+        "--seed",
+        "1",
+        "--fps",
+        "off",
+        "--present",
+        "immediate",
+        "--size",
+        "2560x1440",
+        "--diag",
+        "--offscreen",
+        "on",
+        "--load",
+        "docs/perf/post-arc001-2026-10-16/local-world.hexworld",
+        "--script",
+        "target/shots/ccd-after-world2066-script.json"
+      ],
+      "cameras": {
+        "close": {
+          "p50": 35.38,
+          "p95": 38.8,
+          "p99": 42.45,
+          "mean": 34.38,
+          "max": 48.85,
+          "dropped_over_25ms": 600,
+          "samples": 600,
+          "draws": 1460,
+          "kit_draws": {
+            "slots": 141,
+            "total": 1274
+          },
+          "gpu_timing": {
+            "enabled": false,
+            "frames": 0,
+            "passes": null,
+            "reason": "off (gpu_timing=on enables it)",
+            "rejected_no_target": 0,
+            "supported": null,
+            "tail_over_25ms": [],
+            "total": null
+          },
+          "camera_pos": [
+            10,
+            12,
+            40
+          ]
+        },
+        "overview": {
+          "p50": 46.9,
+          "p95": 51.09,
+          "p99": 52.63,
+          "mean": 47.22,
+          "max": 55.01,
+          "dropped_over_25ms": 600,
+          "samples": 600,
+          "draws": 1052,
+          "kit_draws": {
+            "slots": 141,
+            "total": 816
+          },
+          "gpu_timing": {
+            "enabled": false,
+            "frames": 0,
+            "passes": null,
+            "reason": "off (gpu_timing=on enables it)",
+            "rejected_no_target": 0,
+            "supported": null,
+            "tail_over_25ms": [],
+            "total": null
+          },
+          "camera_pos": [
+            20,
+            160,
+            150
+          ]
+        }
+      },
+      "load_before": 2.0283203125,
+      "load_after": 2.9306640625,
+      "load_discarded": 0
+    },
+    {
+      "round": 3,
+      "build": "before",
+      "world": "world2066",
+      "args": [
+        "--scenario",
+        "play",
+        "--tier",
+        "high",
+        "--grass",
+        "off",
+        "--tilt",
+        "off",
+        "--seed",
+        "1",
+        "--fps",
+        "off",
+        "--present",
+        "immediate",
+        "--size",
+        "2560x1440",
+        "--diag",
+        "--offscreen",
+        "on",
+        "--load",
+        "docs/perf/post-arc001-2026-10-16/local-world.hexworld",
+        "--script",
+        "target/shots/ccd-before-world2066-script.json"
+      ],
+      "cameras": {
+        "close": {
+          "p50": 33.94,
+          "p95": 37.49,
+          "p99": 38.98,
+          "mean": 34,
+          "max": 40.65,
+          "dropped_over_25ms": 600,
+          "samples": 600,
+          "draws": 1406,
+          "kit_draws": {
+            "slots": 141,
+            "total": 1345
+          },
+          "gpu_timing": {
+            "enabled": false,
+            "frames": 0,
+            "passes": null,
+            "reason": "off (gpu_timing=on enables it)",
+            "rejected_no_target": 0,
+            "supported": null,
+            "tail_over_25ms": [],
+            "total": null
+          },
+          "camera_pos": [
+            10,
+            12,
+            40
+          ]
+        },
+        "overview": {
+          "p50": 45.83,
+          "p95": 49.73,
+          "p99": 51.31,
+          "mean": 46.21,
+          "max": 52.88,
+          "dropped_over_25ms": 600,
+          "samples": 600,
+          "draws": 941,
+          "kit_draws": {
+            "slots": 141,
+            "total": 889
+          },
+          "gpu_timing": {
+            "enabled": false,
+            "frames": 0,
+            "passes": null,
+            "reason": "off (gpu_timing=on enables it)",
+            "rejected_no_target": 0,
+            "supported": null,
+            "tail_over_25ms": [],
+            "total": null
+          },
+          "camera_pos": [
+            20,
+            160,
+            150
+          ]
+        }
+      },
+      "load_before": 2.9306640625,
+      "load_after": 2.720703125,
+      "load_discarded": 0
+    },
+    {
+      "round": 4,
+      "build": "before",
+      "world": "world2066",
+      "args": [
+        "--scenario",
+        "play",
+        "--tier",
+        "high",
+        "--grass",
+        "off",
+        "--tilt",
+        "off",
+        "--seed",
+        "1",
+        "--fps",
+        "off",
+        "--present",
+        "immediate",
+        "--size",
+        "2560x1440",
+        "--diag",
+        "--offscreen",
+        "on",
+        "--load",
+        "docs/perf/post-arc001-2026-10-16/local-world.hexworld",
+        "--script",
+        "target/shots/ccd-before-world2066-script.json"
+      ],
+      "cameras": {
+        "close": {
+          "p50": 34,
+          "p95": 37.59,
+          "p99": 39.85,
+          "mean": 34.06,
+          "max": 42.54,
+          "dropped_over_25ms": 600,
+          "samples": 600,
+          "draws": 1406,
+          "kit_draws": {
+            "slots": 141,
+            "total": 1345
+          },
+          "gpu_timing": {
+            "enabled": false,
+            "frames": 0,
+            "passes": null,
+            "reason": "off (gpu_timing=on enables it)",
+            "rejected_no_target": 0,
+            "supported": null,
+            "tail_over_25ms": [],
+            "total": null
+          },
+          "camera_pos": [
+            10,
+            12,
+            40
+          ]
+        },
+        "overview": {
+          "p50": 45.89,
+          "p95": 49.73,
+          "p99": 51.33,
+          "mean": 46.19,
+          "max": 52.43,
+          "dropped_over_25ms": 600,
+          "samples": 600,
+          "draws": 941,
+          "kit_draws": {
+            "slots": 141,
+            "total": 889
+          },
+          "gpu_timing": {
+            "enabled": false,
+            "frames": 0,
+            "passes": null,
+            "reason": "off (gpu_timing=on enables it)",
+            "rejected_no_target": 0,
+            "supported": null,
+            "tail_over_25ms": [],
+            "total": null
+          },
+          "camera_pos": [
+            20,
+            160,
+            150
+          ]
+        }
+      },
+      "load_before": 2.720703125,
+      "load_after": 1.796875,
+      "load_discarded": 0
+    },
+    {
+      "round": 4,
+      "build": "after",
+      "world": "world2066",
+      "args": [
+        "--scenario",
+        "play",
+        "--tier",
+        "high",
+        "--grass",
+        "off",
+        "--tilt",
+        "off",
+        "--seed",
+        "1",
+        "--fps",
+        "off",
+        "--present",
+        "immediate",
+        "--size",
+        "2560x1440",
+        "--diag",
+        "--offscreen",
+        "on",
+        "--load",
+        "docs/perf/post-arc001-2026-10-16/local-world.hexworld",
+        "--script",
+        "target/shots/ccd-after-world2066-script.json"
+      ],
+      "cameras": {
+        "close": {
+          "p50": 34.05,
+          "p95": 37.62,
+          "p99": 40.09,
+          "mean": 34.06,
+          "max": 42.66,
+          "dropped_over_25ms": 600,
+          "samples": 600,
+          "draws": 1460,
+          "kit_draws": {
+            "slots": 141,
+            "total": 1274
+          },
+          "gpu_timing": {
+            "enabled": false,
+            "frames": 0,
+            "passes": null,
+            "reason": "off (gpu_timing=on enables it)",
+            "rejected_no_target": 0,
+            "supported": null,
+            "tail_over_25ms": [],
+            "total": null
+          },
+          "camera_pos": [
+            10,
+            12,
+            40
+          ]
+        },
+        "overview": {
+          "p50": 46.56,
+          "p95": 50.88,
+          "p99": 52.92,
+          "mean": 47.04,
+          "max": 71.98,
+          "dropped_over_25ms": 600,
+          "samples": 600,
+          "draws": 1052,
+          "kit_draws": {
+            "slots": 141,
+            "total": 816
+          },
+          "gpu_timing": {
+            "enabled": false,
+            "frames": 0,
+            "passes": null,
+            "reason": "off (gpu_timing=on enables it)",
+            "rejected_no_target": 0,
+            "supported": null,
+            "tail_over_25ms": [],
+            "total": null
+          },
+          "camera_pos": [
+            20,
+            160,
+            150
+          ]
+        }
+      },
+      "load_before": 1.796875,
+      "load_after": 3.048828125,
+      "load_discarded": 0
+    }
+  ]
+}
