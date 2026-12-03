@@ -44,3 +44,10 @@ Shots: `docs/checkpoints/waterfall/runtime/high/` and `runtime/low/` (13 each), 
 F1, F2, F3 and F7 are fixed on the branch and re-shot on MiniMac (load under 3 throughout, `make thumbs` changed 0 of 249). Each tier now ends in ragged strands on the ledge shelf and the next tier comes over the nose churned white. The sheet narrows from 8 m at the top lip to 6.6/6.0/5.4 m at the foot of a 1/2/3-level fall so its foot lands in water. The plunge pool is centred where the sheet lands, and the waterfall row runs in photo mode. Shots: the branch's `docs/checkpoints/waterfall/runtime/{high,low}/`, `staircase/` and `ghost/`; compare with main's.
 
 - **WF-Q8. Merge the look fix?** O1: merge as shot. O2: revise first. Open points: in the close lip view the ledge churn looks a little blocky and some shelf rock shows between tiers; the pool-ring stones still sit at the seam (4.5 m off the pool centre at a 3-level drop); the kit sockets and spec still say an 8 m sheet at every lip. Recommended: O1, with the stones and spec width as a follow-up.
+
+
+## Far-cascade shadow proxies (2026-12-03, branch `worktree-agent-af0b3ac08fde42d84`, not merged)
+
+O4 as chosen: 169-hex chunks, default `shadow_proxy` 150 m, `off` builds nothing. On the 2,066-tile save: close draws 1,406 to 1,316, overview 941 to 814; web overview frame time -0.40 ms (close and native unchanged); 19.1 MB of proxies, 56 ms native load merge; thumbs 249/249 identical. Shots change 11 pixels (close) and 829 pixels (overview) on far shadow edges, max 16 of 255. Images: the branch's `docs/checkpoints/far-cascade-lod/proxies/close-o4.jpg`, `overview-o4.jpg` and the `*-o4-diff-x32.jpg` difference images. Numbers: the branch's `docs/perf/shadow-proxies-2026-12-02/README.md`.
+
+- **SH-Q1. Merge the shadow proxies at 150 m?** O1: merge (after the full gate). O2: merge with the default `off`. O3: don't merge. Recommended: O1 if the far shadow edges look unchanged to you; the gain is modest (13% fewer overview draws, 0.4 ms on the web overview).
