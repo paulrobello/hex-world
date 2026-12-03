@@ -150,7 +150,12 @@ jobs:
         run: sudo apt-get update && sudo apt-get install -y --no-install-recommends libasound2-dev libudev-dev libwayland-dev libxkbcommon-dev
       - name: Install Rust
         run: rustup show active-toolchain || rustup toolchain install
+      # The test legs run on self-hosted runners that share the host user's ~/.cargo: rust-cache's
+      # default cleanup deletes every ~/.cargo/bin file that predates the job (rustup itself, trunk,
+      # par-mux), so the bin directory stays out of the cache.
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          cache-bin: "false"
       - run: make test
 
   web:
