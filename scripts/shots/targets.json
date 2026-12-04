@@ -192,14 +192,15 @@
   {
     "name": "waterfall-staircase",
     "about": "Waterfall staircase (rivers at levels): three 1-level falls down one river, levels 3, 2, 1, 0, beside the mixed river, beach and ocean scatter world",
-    "doc": "Waterfall staircase review shots (rivers at levels, Task 15): runs `docs/checkpoints/waterfall/staircase/waterfall-staircase.json` natively under `caffeinate -d -u` with `--clock fixed --water_clock fixed` into `docs/checkpoints/waterfall/staircase/`. The world is the mixed river, beach and ocean world of `make shots-scatter` (forest, oak, meadow, road; 34 tiles, all level 0, no fall) plus a meadow row at r = -3 (q 3 to 8) and a river_straight staircase along r = -4 at q 5, 6, 7, 8 on levels 3, 2, 1, 0. Shots: an overview of the whole world (`waterfall-staircase-00-overview`), then per fall a front view, a lip view (`-lip`) and a plunge-pool view (`-pool`) for the 3 to 2, 2 to 1 and 1 to 0 falls (`waterfall-staircase-01-fall3to2`, `-02-fall2to1`, `-03-fall1to0`), and the whole 12 m staircase from the side (`-04-full`). `waterfall-staircase-state.json` is dumped. `hex-app` test `the_waterfall_staircase_world_is_the_mixed_world_plus_three_falls` replays the script. e2e/perf-close-camera.mjs and e2e/perf-close-camera-native.mjs read its placements as the `staircase` world. Booked load-sensitive window only",
+    "doc": "Waterfall staircase review shots (rivers at levels, Task 15): runs `docs/checkpoints/waterfall/staircase/waterfall-staircase.json` natively under `caffeinate -d -u` with `--clock fixed --water_clock fixed` into `docs/checkpoints/waterfall/staircase/`. The world is the mixed river, beach and ocean world of `make shots-scatter` (forest, oak, meadow, road; 34 tiles, all level 0, no fall) plus a meadow row at r = -3 (q 3 to 8) and a river_straight staircase along r = -4 at q 5, 6, 7, 8 on levels 3, 2, 1, 0. Shots: an overview of the whole world (`waterfall-staircase-00-overview`), then per fall a front view, a lip view (`-lip`) and a plunge-pool view (`-pool`) for the 3 to 2, 2 to 1 and 1 to 0 falls (`waterfall-staircase-01-fall3to2`, `-02-fall2to1`, `-03-fall1to0`), and the whole 12 m staircase from the side (`-04-full`). `waterfall-staircase-state.json` is dumped, and `waterfall-staircase-overview-state.json` at the overview, whose draws over every pass and cascade `check.mjs` gates at 500 (PRD §10, owner WF-Q7 O2, 2026-12-03: 449 at the time). `hex-app` test `the_waterfall_staircase_world_is_the_mixed_world_plus_three_falls` replays the script. e2e/perf-close-camera.mjs and e2e/perf-close-camera-native.mjs read its placements as the `staircase` world. Booked load-sensitive window only",
     "runs": [
       {
         "script": "docs/checkpoints/waterfall/staircase/waterfall-staircase.json",
         "out": "docs/checkpoints/waterfall/staircase",
         "args": "--scenario play --clock fixed --water_clock fixed"
       }
-    ]
+    ],
+    "check": "docs/checkpoints/waterfall/staircase/check.mjs"
   },
   {
     "name": "wheat-play",

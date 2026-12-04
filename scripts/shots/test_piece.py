@@ -176,6 +176,21 @@ class Targets(unittest.TestCase):
                 out = pathlib.PurePosixPath(run["out"])
                 self.assertEqual(out.parts[:2], ("docs", "checkpoints"), run["out"])
 
+    def test_every_check_exists(self) -> None:
+        if not targets.DOC.exists():
+            self.skipTest("docs/ is absent (CI sparse checkout excludes it)")
+        for row in targets.load():
+            if "check" in row:
+                self.assertTrue((targets.REPO / row["check"]).exists(), row["check"])
+
+    def test_a_check_runs_after_the_captures_on_the_last_out(self) -> None:
+        for row in targets.load():
+            line = targets.commands(row["name"], [])
+            if "check" in row:
+                self.assertTrue(line.endswith(f'&& node {row["check"]} {row["runs"][-1]["out"]}'), line)
+            else:
+                self.assertNotIn("&& node ", line)
+
     def test_doc_block_matches_the_manifest(self) -> None:
         if not targets.DOC.exists():
             self.skipTest("docs/ is absent (CI sparse checkout excludes it)")

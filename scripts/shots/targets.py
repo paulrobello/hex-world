@@ -5,6 +5,9 @@ Makefile's pattern rule) builds `hex-app` once and runs `scripts/shots/piece.py`
 entry of `runs`. An irregular target (multi-step water, photo, boids, scatter, web
 captures) keeps its explicit Makefile rule and stays out of the manifest.
 
+A row may name a `check`, a Node script run after every capture as `node <check> <out>` with
+the last run's `out` directory, so a budget or state assertion fails the target.
+
 `--commands <name> [extra...]` prints the shell lines the pattern rule runs, so `make -n
 shots-<name>` shows the resolved captures; on an unknown name or a bad manifest it prints
 a shell line that reports the error and exits 2. `--markdown` prints the doc table for
@@ -57,6 +60,9 @@ def load() -> list[dict]:
             args = run.get("args", "")
             if not isinstance(args, str):
                 raise ValueError(f"{name}: args must be one string, got {args!r}")
+        check = row.get("check")
+        if check is not None and (not isinstance(check, str) or not check.endswith(".mjs")):
+            raise ValueError(f"{name}: check must be a .mjs path, got {check!r}")
     return rows
 
 
@@ -89,6 +95,8 @@ def commands(name: str, extra: list[str]) -> str:
         return f'printf \'%s\\n\' "unknown shots target {name} (known: {known})"; exit 2'
     parts = ["cargo build -p hex-app --release"]
     parts += [RUNNER + " " + shlex.join(piece_args(run, extra)) for run in row["runs"]]
+    if "check" in row:
+        parts.append(shlex.join(["node", row["check"], row["runs"][-1]["out"]]))
     return " && ".join(parts)
 
 

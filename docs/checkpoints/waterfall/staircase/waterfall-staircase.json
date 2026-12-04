@@ -126,6 +126,7 @@
   {"cmd": "camera", "pos": [60,200,175], "look_at": [60,0,-20]},
   {"cmd": "wait", "frames": 30},
   {"cmd": "screenshot", "name": "waterfall-staircase-00-overview"},
+  {"cmd": "dump_state", "name": "waterfall-staircase-overview-state"},
   {"cmd": "camera", "pos": [121,15.6,-84], "look_at": [97,8.6,-96]},
   {"cmd": "wait", "frames": 30},
   {"cmd": "screenshot", "name": "waterfall-staircase-01-fall3to2"},
