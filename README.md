@@ -16,7 +16,7 @@ Agents and scripts can drive, screenshot and inspect the game natively and on th
 - **P2 prototypes already on main:** the hero-water look-dev scenario (`--scenario water`) and the tilt-shift post pass (`--tilt`), both owner-approved.
 - **P2 MVP vertical slice:** done (every `PRD.md` §15 P2 box checked, 2026-10-29), live at hex-world.pardev.net.
 - **P3 content ahead of recipes:** windmill, farm with wandering animals, wheat field, bakery, boats, and rail (track, bends, junction, crossing, station, river rail bridge, trains routing between stations) are in play. The recipe system is deferred by the owner.
-- **P4 elevation:** levels 0 to 3, hillsides, road ramps, road and rail tunnels, rail viaducts, single-tile hills and peaks, and the 7-cell granite massif are on main. Rivers and waterfalls at levels are deferred (`PRD.md` §15 P4).
+- **P4 elevation:** levels 0 to 3, hillsides, road ramps, road and rail tunnels, rail viaducts, single-tile hills and peaks, and the 7-cell granite massif are on main. Rivers and waterfalls at levels landed 2026-11-23 (the fall-face kit piece is still pending; `PRD.md` §15 P4).
 - **Current state for a new session:** [handoff.md](handoff.md).
 
 ## Change history
@@ -30,7 +30,7 @@ For running and checking the game:
 - Rust **stable**, with `rustfmt`, `clippy` and the `wasm32-unknown-unknown` target.
 - [Trunk](https://trunkrs.dev/) **0.21.14** (the version used by CI).
 - Node.js **22.18+** (native TypeScript stripping) and npm. CI uses **Node 24**.
-- Python 3 with Pillow (CI pins **12.2.0**): the shot runner's black-frame check (`scripts/shots/`), tested by `make checkall`.
+- Python 3 with Pillow (CI pins **13.0.0**): the shot runner's black-frame check (`scripts/shots/`), tested by `make checkall`.
 - `make`, Git and a WebGPU-capable browser. On Linux, the native build also needs the system libraries installed in `.github/workflows/ci.yml`: `libasound2-dev`, `libudev-dev`, `libwayland-dev`, `libxkbcommon-dev`.
 
 Asset authoring is optional for playing or running the normal gates. Install its tools separately:
@@ -40,7 +40,7 @@ Asset authoring is optional for playing or running the normal gates. Install its
 | Kit generation | Blender (the pipeline uses 5.2); `BLENDER=/path/to/blender` overrides the Makefile's macOS app path. |
 | Kit texture compression | KTX-Software **4.4.2**. `make fetch-tools` downloads and extracts **only this tool**, locally under `tools/`, on macOS ARM64, and writes `tools/ktx-env.sh`. Other platforms need their own KTX installation. |
 | Audio mastering and checkpoint images/video | Python 3, ffmpeg/ffprobe (including `libopus` for audio and `libx264` for video), and ImageMagick (`magick`). |
-| Tile thumbnails | [uv](https://docs.astral.sh/uv/) and Python **3.11+**. `make thumbs` uses uv to install the script's pinned **Pillow 12.2.0** dependency. |
+| Tile thumbnails | [uv](https://docs.astral.sh/uv/) and Python **3.11+**. `make thumbs` uses uv to install the script's pinned **Pillow 13.0.0** dependency. |
 | Brand rebuilds | **resvg 0.48.1**. Homebrew ships a newer build, so `cargo install resvg --version 0.48.1 --locked --root target/tools/resvg-0.48.1` and run `make brand` with `PATH="$PWD/target/tools/resvg-0.48.1/bin:$PATH"`. |
 
 ## Getting started
@@ -59,7 +59,7 @@ trunk serve
 
 Open http://127.0.0.1:8094. Trunk watches and rebuilds the game; its pre-build hook runs `make ui-build`, which installs the pinned UI npm dependencies when needed. The committed runtime assets are enough to play without Blender or KTX tools.
 
-Run `make checkall` for the fast gate (Rust formatting, Clippy, native/WASM checks, workspace tests, UI checks and the shot runner's tests). `make checkall-ci` adds the release web build and size budgets. For native iteration use `make run ARGS="--scenario play"`; for a static release web build use `make build-web`.
+Run `make checkall` for the fast gate (Rust formatting, Clippy, native/WASM checks, workspace tests, UI checks, the shot runner's tests, ruff over `scripts/` and rustdoc). `make checkall-ci` adds the release web build and size budgets. For native iteration use `make run ARGS="--scenario play"`; for a static release web build use `make build-web`.
 
 ## Where to start
 
