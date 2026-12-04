@@ -4,5 +4,12 @@
     "status": "pending",
     "requested": "2026-11-22",
     "notes": "Pending owner review; not an approval. waterfall_l3, the 12 m fall face (rivers-at-levels Task 18; refs assets-source/refs/waterfall, approved 2026-11-22): three tiers: the seam lip and two granite ledges, 1.5 m and 3.0 m out, 4 m and 8 m down, on the controller's tier contract (WF-Q3). The piece approval waits for in-engine shots of the face with its sheets (docs/checkpoints/waterfall/). The controller records the owner's decision."
+  },
+  {
+    "who": "Paul Robello (owner)",
+    "when": "2026-12-03",
+    "gate": "piece",
+    "status": "approved",
+    "notes": "Approved in chat (\"all waterfall assets approved\") from docs/review/approvals.html, generated 2026-12-03, after the in-engine waterfall shots (docs/checkpoints/waterfall/, merged 130feba). Covers WF-Q5 O1: the scoped texel floors of 100, 70 and 55 px/m for the three faces."
   }
 ]

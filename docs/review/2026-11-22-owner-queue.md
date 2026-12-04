@@ -36,6 +36,7 @@ Textured renders against the approved refs: `docs/checkpoints/waterfall/pieces-v
 Shots: `docs/checkpoints/waterfall/runtime/high/` and `runtime/low/` (13 each), `ghost/` (3), `staircase/` (11). Agent review findings, being fixed before you approve the look: F1 hard horizontal seam where tiers meet (no ledge or churn, refs ref-4/ref-7 break each tier on rock with white water), F2 foam and mist at the foot weaker than the refs, F3 the lower sheet's foot lands on the dirt bank, F7 slot outlines in the runtime shots (no photo mode). Owner judgement: F4 High and Low look alike below the lip, F5 sawtooth sand edge on river_mouth near the camera, F6 the ghost's fall marker is faint.
 
 - **WF-Q5. Texel density floor** (above): judge on the side boulders in `high/waterfall-0{1,2,3}-*-lip.jpg` and `-pool.jpg`. Recommended: O1.
+- **Answered 2026-12-03 ("all waterfall assets approved"):** WF-Q5 O1 (scoped floors 100/70/55 px/m), WF-Q6 O1 (the positional loop as auditioned), and the waterfall_l1/l2/l3 pieces.
 - **WF-Q6. Waterfall sound** (by ear): `assets/audio/ambience/waterfall.{webm,m4a}`, RQ10 O1 positional loop at each pool, gain by drop. O2 (occasional splash one-shots) if it reads as fan noise.
 - **WF-Q7. Overview draws with falls.** The staircase world's overview is 537 draws (mixed world at that pose 502, the 10 extra flat tiles +25, the falls +10). O1: track it without gating, as A45 O1 did for the 547-draw farms world. O2: hold it to 500 (needs the shared scatter materials card or the far-cascade work). Recommended: O1.
 
