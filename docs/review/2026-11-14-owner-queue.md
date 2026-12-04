@@ -36,6 +36,7 @@ Built, all gated, waiting on your look in engine:
 Built: sheet `docs/checkpoints/rail_viaduct/sheet.jpg`, the three heights `heights.jpg`, 15 play stills (captured at host load 26 to 37, above the 15 guard, so they are re-shot in the booked window). One design, pier height scaled by the deck (RL-Q4), no walking on the deck (RL-Q3).
 
 - **Answered 2026-12-03 ("approved, go with all recomendations"):** the three viaducts approved. VD-Q1 yes (a small fern and drip-staining pass, shown again before merge), VD-Q2 keep, VD-Q3 not now, VD-Q4 yes (one shared map set, done with the VD-Q1 rebuild).
+- **VD-Q1 revision answered 2026-12-03 ("yes, go back for softer, yes"):** ferns approved; drip staining goes back for a softer pass (longer, softer washed runs as in ref-4); the VD-Q4 shared-map patch is to be applied.
 - **VD-Q1. Deck ferns and drip staining.** ref-4 shows ferns on the coping and rain staining. They are missing. Add a pass? Recommendation: yes, a small one.
 - **VD-Q2. Deck 1's arches** spring at 0.5 m and read as a row of culverts. Keep? Recommendation: keep.
 - **VD-Q3. Pier walker obstacle kind.** The piers read as `rock` to the walker. A `pier` kind touches Rust and the UI. Recommendation: not now.
