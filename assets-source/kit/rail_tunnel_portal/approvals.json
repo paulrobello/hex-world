@@ -20,5 +20,12 @@
     "revision": "open-1",
     "requested": "2026-11-15",
     "notes": "Pending owner re-check; not an approval. Exterior unchanged, interior extension: owner re-check. Open tunnels (section O1, a turf ridge over the bore, owner 2026-11-14). Closed (lone or incomplete tunnel, `_open` slots hidden): the six kit renders are byte-identical to the approved look-1 renders, the baked maps and KTX2 files are byte-identical, colliderX unchanged. Complete (`_back` slots hidden: the barrel, the dark lining, the back plane and the back face's opening): a stone lining on the panel island from the soffit (x 8.306) to edge 0, under a turf ridge rising out of the mound from x 10.456 to a 5.75 m crest at edge 0, meeting rail_tunnel_bore vertex for vertex. LOD0 1,739 tris needs the requested 1,800 open-portal budget (integration.patch), over the brief's ~100-tri allowance. Review sheet: docs/checkpoints/rail_tunnel_bore/sheet.jpg. The controller records the owner's decision."
+  },
+  {
+    "who": "Paul Robello (owner)",
+    "when": "2026-12-03",
+    "gate": "piece",
+    "status": "approved",
+    "notes": "Approved in chat (\"the rest are approved\") from docs/review/approvals.html, generated 2026-12-03."
   }
 ]
