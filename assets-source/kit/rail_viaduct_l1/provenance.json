@@ -4,7 +4,7 @@
   "route": "scripted",
   "generator": {
     "path": "scripts/blender/kit/rail_viaduct_l1.py",
-    "sha256": "cf3157371e8d4070fe687f48826f1977224c16fee073bbd67beddc1ac7aa5e53"
+    "sha256": "47d95db849fdd9f9bbc8c437b7d2d394bbe1ae1080a714cfc759bdc5f20fc279"
   },
   "generatorDeps": [
     {
@@ -17,11 +17,11 @@
     },
     {
       "path": "scripts/blender/kit/_rail.py",
-      "sha256": "58dd9b13349d931609b92a82f76220d959600b0f9d18339144aab6114dec93e7"
+      "sha256": "91f6d2f909039bc83e5c7e3bc2c0266c97f8ebe8caa976bbef2959f34baaa6d1"
     },
     {
       "path": "scripts/blender/kit/_rail_viaduct.py",
-      "sha256": "773d08983af73b4e94161b4df6ba07ab97de788fc6055774321dbe5526cd9b28"
+      "sha256": "6eb1607f8bf3cf7352035f6329e9a5514ee0b153a8a52d5dbbc17227f2912a20"
     },
     {
       "path": "scripts/blender/kit/_rock.py",
@@ -38,10 +38,10 @@
   },
   "blender": "5.2.2 LTS",
   "toolVersions": {
-    "gltfTransform": "4.3.0",
+    "gltfTransform": "4.5.1",
     "meshoptimizer": "0.25.0",
     "ktxSoftware": "ktx version: v4.4.2",
-    "node": "v24.18.0"
+    "node": "v26.14.0"
   },
   "bake": {
     "aoDistanceM": 0.12,
@@ -84,7 +84,7 @@
           "v": 0.015041881240904331
         }
       },
-      "shared": true
+      "shared": false
     },
     "blender": "5.2.2 LTS",
     "cageExtrusionM": 0.05,
@@ -335,15 +335,27 @@
         594,
         194,
         127
+      ],
+      "vfern0": [
+        0,
+        941,
+        160,
+        55
+      ],
+      "vfern1": [
+        176,
+        941,
+        160,
+        55
       ]
     },
     "lod2Drops": {
       "viaduct_sleeper": "sleepers 0.26 m wide: under a pixel at 400 m (0.31 m), as on rail_straight_center, whose LOD2 has none"
     },
     "lodTris": [
-      2978,
-      1220,
-      348
+      3214,
+      1284,
+      360
     ],
     "marginPx": 8,
     "maxRayDistanceM": 0.12,
@@ -351,6 +363,12 @@
     "samples": 32,
     "skipped": false,
     "texelDensityPxPerM": {
+      "fern": {
+        "faces": 236,
+        "max": 611.6811914883771,
+        "median": 265.0564899296251,
+        "min": 164.42605944615724
+      },
       "stone": {
         "faces": 2274,
         "max": 277.5671442029403,
@@ -371,6 +389,18 @@
       "deckLevel": 1,
       "deckM": 4,
       "faceHalfWidthM": 3,
+      "growth": {
+        "copingClumps": 11,
+        "fernMinAbsYM": 2.55,
+        "innerClumps": 5,
+        "lodTris": [
+          236,
+          64,
+          12
+        ],
+        "note": "VD-Q1: ferns on one alpha-tested slot; band_top streaks painted after the shared bake; LOD2 keeps every other coping clump; no drip cards (owner 2026-12-03, O1)",
+        "trainSweptHalfWidthM": 2.5
+      },
       "parapetInnerM": 2.65,
       "parapetTopOverTileM": 5.11,
       "pierFootprintsRuntimeXZ": [
@@ -461,18 +491,18 @@
   "lods": [
     {
       "lod": 0,
-      "tris": 2978,
+      "tris": 3214,
       "ratio": 1
     },
     {
       "lod": 1,
-      "tris": 1220,
-      "ratio": 0.40967092008059103
+      "tris": 1284,
+      "ratio": 0.3995021779713752
     },
     {
       "lod": 2,
-      "tris": 348,
-      "ratio": 0.11685695097380792
+      "tris": 360,
+      "ratio": 0.11200995644057249
     }
   ],
   "collider": {
@@ -514,6 +544,12 @@
   ],
   "pivot": "hex_center",
   "texelDensityPxPerM": {
+    "fern": {
+      "faces": 236,
+      "max": 611.6811914883771,
+      "median": 265.0564899296251,
+      "min": 164.42605944615724
+    },
     "stone": {
       "faces": 2274,
       "max": 277.5671442029403,
@@ -527,10 +563,10 @@
       "class": "piece",
       "ktxMax": 1500000,
       "ktxBytes": {
-        "bc7": 990202,
-        "astc": 989177
+        "bc7": 1018211,
+        "astc": 1016409
       },
-      "glbBytes": 190408
+      "glbBytes": 213644
     },
     "textureEncodes": [
       {
@@ -541,8 +577,8 @@
         "transfer": "srgb",
         "vkFormat": 146,
         "levels": 11,
-        "bytes": 803112,
-        "sha256": "9d795b9b39bd028c6e891c2e99fedc27ab1ae2b98e96bd65bc7177667689372a"
+        "bytes": 824897,
+        "sha256": "1698df0f8639beae8db742ee32bceb5f66f53d1c8bda881bec068aec8354b4d6"
       },
       {
         "channel": "albedo",
@@ -552,8 +588,8 @@
         "transfer": "srgb",
         "vkFormat": 158,
         "levels": 11,
-        "bytes": 806933,
-        "sha256": "df440abe25da1d7131bbd23dfb5cb3e9bb4571db97d856ada14218b019c6be3b"
+        "bytes": 827927,
+        "sha256": "9741ba1c119c961846eb6cb22ed65b8e1ee2ad3fd68f2f312dfa02167632d7a1"
       },
       {
         "channel": "albedo",
@@ -561,8 +597,8 @@
         "path": "assets/kit/p1/rail_viaduct_l1/rail_viaduct_l1.albedo.png",
         "format": "PNG",
         "transfer": "srgb",
-        "bytes": 470547,
-        "sha256": "63a3ae23dfc0683eb3b93c68a854c985ad41e586c17b53dc79388d6154583cae",
+        "bytes": 486002,
+        "sha256": "5d56cebc96303e310b15948a87d560569b7e23ded59678713ddbb7ddcf70925f",
         "size": 512
       },
       {
@@ -573,8 +609,8 @@
         "transfer": "linear",
         "vkFormat": 145,
         "levels": 10,
-        "bytes": 6785,
-        "sha256": "4ce291866cdbb6c6cd2f218d3dbe87000608ac5c9b8dd9a7cdf4efe01415f657"
+        "bytes": 7458,
+        "sha256": "53e77bc95c340c9070e3165c4ca570041b533230c097e77f1d7bce10a2feffa7"
       },
       {
         "channel": "masks",
@@ -584,8 +620,8 @@
         "transfer": "linear",
         "vkFormat": 157,
         "levels": 10,
-        "bytes": 6679,
-        "sha256": "b5b49141897a88a20784e474bb8d9126b04bffe17be9c147cb8eca66be5836a3"
+        "bytes": 7358,
+        "sha256": "f402b810748e7d90b40b018fa47255f5b122456a770d10a5dfb59cd235971dec"
       },
       {
         "channel": "masks",
@@ -593,8 +629,8 @@
         "path": "assets/kit/p1/rail_viaduct_l1/rail_viaduct_l1.masks.png",
         "format": "PNG",
         "transfer": "linear",
-        "bytes": 7395,
-        "sha256": "27ed63684f4959fac0592d03be22ddd8cd3a99b6f5ac93c805d66dca111dc522"
+        "bytes": 7486,
+        "sha256": "aca337e32fefc06d32e82933ba2f2485902039cbd8e78a7bd5aaa41f5d2b9676"
       },
       {
         "channel": "normal",
@@ -604,8 +640,8 @@
         "transfer": "linear",
         "vkFormat": 145,
         "levels": 10,
-        "bytes": 110712,
-        "sha256": "7b6dc03c2a20301dbe865506511c8637778d05adcd970584f91f5f25607e8c07"
+        "bytes": 115114,
+        "sha256": "1a16ba1919a6e4e687ebc799b3d57fdc5b629689ebc5e8d835b92a40041bdcd2"
       },
       {
         "channel": "normal",
@@ -615,8 +651,8 @@
         "transfer": "linear",
         "vkFormat": 157,
         "levels": 10,
-        "bytes": 108090,
-        "sha256": "1448fd2013828e9a5b975d699fa14599b81537ff22c46fbc5ae82a3170b0436c"
+        "bytes": 112434,
+        "sha256": "dfbcbe38510a0b5a7e90947b7f4c410be4a937d46fa3755edd487a0e813b8a54"
       },
       {
         "channel": "normal",
@@ -624,8 +660,8 @@
         "path": "assets/kit/p1/rail_viaduct_l1/rail_viaduct_l1.normal.png",
         "format": "PNG",
         "transfer": "linear",
-        "bytes": 240938,
-        "sha256": "4a07166eb7ed9b790d6b7e7efa90b9b153c4fa088d50c23744d58f0d99434023"
+        "bytes": 248525,
+        "sha256": "1718ee4d3022edccc5319a54330341e37ba0f6e54650b8e875cb551cdca7502c"
       },
       {
         "channel": "orm",
@@ -635,8 +671,8 @@
         "transfer": "linear",
         "vkFormat": 145,
         "levels": 10,
-        "bytes": 69593,
-        "sha256": "bf94e15dd183c745031aa4c23d4b72d1bbd9e0f3f586e20802ac8aa110e58645"
+        "bytes": 70742,
+        "sha256": "cb0903a3b5e3e909456848eb31e7df8158e568ce3150efdca69695f410f2a7ac"
       },
       {
         "channel": "orm",
@@ -646,8 +682,8 @@
         "transfer": "linear",
         "vkFormat": 157,
         "levels": 10,
-        "bytes": 67475,
-        "sha256": "fe393339f8637d26c2a4ce8d3e52c70a54183ed79c336d3a13fc64a75b328756"
+        "bytes": 68690,
+        "sha256": "d92db8a54588704be598ddc2f7bcdab6a373d7a1600c55c8e6d62a1c1c907c59"
       },
       {
         "channel": "orm",
@@ -655,76 +691,76 @@
         "path": "assets/kit/p1/rail_viaduct_l1/rail_viaduct_l1.orm.png",
         "format": "PNG",
         "transfer": "linear",
-        "bytes": 89750,
-        "sha256": "5fddc7fbe4883f574f5774f859b2f387b9876b8309afacd023681a16b2cef806"
+        "bytes": 90398,
+        "sha256": "d1b9b31cdfa27a94dea29b0a2b0685bd81940fe249e5150efbf1f0d1b8e58947"
       }
     ]
   },
   "derivedFiles": [
     {
       "path": "assets/kit/p1/rail_viaduct_l1/rail_viaduct_l1.glb",
-      "sha256": "877462349b68626cf19ba52799c1ede9a0cdd028373a721e40f5ee0f841aff53",
-      "bytes": 190408
+      "sha256": "aec757f775af35f8bba593b024376836d3177578687d805c584bfbe404666e49",
+      "bytes": 213644
     },
     {
       "path": "assets/kit/p1/rail_viaduct_l1/rail_viaduct_l1.albedo.bc7.ktx2",
-      "sha256": "9d795b9b39bd028c6e891c2e99fedc27ab1ae2b98e96bd65bc7177667689372a",
-      "bytes": 803112
+      "sha256": "1698df0f8639beae8db742ee32bceb5f66f53d1c8bda881bec068aec8354b4d6",
+      "bytes": 824897
     },
     {
       "path": "assets/kit/p1/rail_viaduct_l1/rail_viaduct_l1.albedo.astc.ktx2",
-      "sha256": "df440abe25da1d7131bbd23dfb5cb3e9bb4571db97d856ada14218b019c6be3b",
-      "bytes": 806933
+      "sha256": "9741ba1c119c961846eb6cb22ed65b8e1ee2ad3fd68f2f312dfa02167632d7a1",
+      "bytes": 827927
     },
     {
       "path": "assets/kit/p1/rail_viaduct_l1/rail_viaduct_l1.albedo.png",
-      "sha256": "63a3ae23dfc0683eb3b93c68a854c985ad41e586c17b53dc79388d6154583cae",
-      "bytes": 470547
+      "sha256": "5d56cebc96303e310b15948a87d560569b7e23ded59678713ddbb7ddcf70925f",
+      "bytes": 486002
     },
     {
       "path": "assets/kit/p1/rail_viaduct_l1/rail_viaduct_l1.masks.bc7.ktx2",
-      "sha256": "4ce291866cdbb6c6cd2f218d3dbe87000608ac5c9b8dd9a7cdf4efe01415f657",
-      "bytes": 6785
+      "sha256": "53e77bc95c340c9070e3165c4ca570041b533230c097e77f1d7bce10a2feffa7",
+      "bytes": 7458
     },
     {
       "path": "assets/kit/p1/rail_viaduct_l1/rail_viaduct_l1.masks.astc.ktx2",
-      "sha256": "b5b49141897a88a20784e474bb8d9126b04bffe17be9c147cb8eca66be5836a3",
-      "bytes": 6679
+      "sha256": "f402b810748e7d90b40b018fa47255f5b122456a770d10a5dfb59cd235971dec",
+      "bytes": 7358
     },
     {
       "path": "assets/kit/p1/rail_viaduct_l1/rail_viaduct_l1.masks.png",
-      "sha256": "27ed63684f4959fac0592d03be22ddd8cd3a99b6f5ac93c805d66dca111dc522",
-      "bytes": 7395
+      "sha256": "aca337e32fefc06d32e82933ba2f2485902039cbd8e78a7bd5aaa41f5d2b9676",
+      "bytes": 7486
     },
     {
       "path": "assets/kit/p1/rail_viaduct_l1/rail_viaduct_l1.normal.bc7.ktx2",
-      "sha256": "7b6dc03c2a20301dbe865506511c8637778d05adcd970584f91f5f25607e8c07",
-      "bytes": 110712
+      "sha256": "1a16ba1919a6e4e687ebc799b3d57fdc5b629689ebc5e8d835b92a40041bdcd2",
+      "bytes": 115114
     },
     {
       "path": "assets/kit/p1/rail_viaduct_l1/rail_viaduct_l1.normal.astc.ktx2",
-      "sha256": "1448fd2013828e9a5b975d699fa14599b81537ff22c46fbc5ae82a3170b0436c",
-      "bytes": 108090
+      "sha256": "dfbcbe38510a0b5a7e90947b7f4c410be4a937d46fa3755edd487a0e813b8a54",
+      "bytes": 112434
     },
     {
       "path": "assets/kit/p1/rail_viaduct_l1/rail_viaduct_l1.normal.png",
-      "sha256": "4a07166eb7ed9b790d6b7e7efa90b9b153c4fa088d50c23744d58f0d99434023",
-      "bytes": 240938
+      "sha256": "1718ee4d3022edccc5319a54330341e37ba0f6e54650b8e875cb551cdca7502c",
+      "bytes": 248525
     },
     {
       "path": "assets/kit/p1/rail_viaduct_l1/rail_viaduct_l1.orm.bc7.ktx2",
-      "sha256": "bf94e15dd183c745031aa4c23d4b72d1bbd9e0f3f586e20802ac8aa110e58645",
-      "bytes": 69593
+      "sha256": "cb0903a3b5e3e909456848eb31e7df8158e568ce3150efdca69695f410f2a7ac",
+      "bytes": 70742
     },
     {
       "path": "assets/kit/p1/rail_viaduct_l1/rail_viaduct_l1.orm.astc.ktx2",
-      "sha256": "fe393339f8637d26c2a4ce8d3e52c70a54183ed79c336d3a13fc64a75b328756",
-      "bytes": 67475
+      "sha256": "d92db8a54588704be598ddc2f7bcdab6a373d7a1600c55c8e6d62a1c1c907c59",
+      "bytes": 68690
     },
     {
       "path": "assets/kit/p1/rail_viaduct_l1/rail_viaduct_l1.orm.png",
-      "sha256": "5fddc7fbe4883f574f5774f859b2f387b9876b8309afacd023681a16b2cef806",
-      "bytes": 89750
+      "sha256": "d1b9b31cdfa27a94dea29b0a2b0685bd81940fe249e5150efbf1f0d1b8e58947",
+      "bytes": 90398
     }
   ],
   "references": [
@@ -768,7 +804,7 @@
   "license": "MIT (original work, Hex World repo)",
   "validation": {
     "pass": true,
-    "date": "2026-11-15T04:22:12.600Z",
+    "date": "2026-12-04T03:21:36.813Z",
     "checks": [
       "kit_gate geometry",
       "kit_gate textures",
@@ -787,6 +823,31 @@
         "assets-source/refs/rail_viaduct/ref-4.jpg"
       ],
       "notes": "ref-2's form (three tall arches on tapering piers) with ref-4's stone and deck detail, scaled by pier height for the three levels (RL-Q2). One design for every height (RL-Q4). No walking on the deck from a raised neighbour (RL-Q3). Answered in chat 2026-11-13 against docs/review/2026-11-13-owner-queue.md RL: \"Q1 O2 / Q2 approved for O2 look / Q3 no / Q4 one design\"."
+    },
+    {
+      "gate": "piece",
+      "status": "pending",
+      "requested": "2026-11-14",
+      "notes": "Pending owner review; not an approval. Stone rail viaduct, deck 1 (rail top 4.46 m over the valley floor), against assets-source/refs/rail_viaduct (ref-2's form: three round arches on battered piers; ref-4's stone and deck detail; RL-Q2 and RL-Q4: one design, pier height scales with the deck). Built by scripts/blender/kit/_rail_viaduct.py with the tunnel portal's granite and one bake shared by all three heights. LOD tris 2978/1220/348. Review sheets: docs/checkpoints/rail_viaduct/sheet.jpg (references beside deck 2 in play: three-quarter, side, deck close-up, under the arches, the seam with rail_straight at level 2, top, overview, LOD1 and LOD2) and docs/checkpoints/rail_viaduct/heights.jpg (the three heights side by side). The controller records the owner's decision."
+    },
+    {
+      "who": "Paul Robello (owner)",
+      "when": "2026-12-03",
+      "gate": "piece",
+      "status": "approved",
+      "notes": "Approved in chat (\"approved, go with all recomendations\") from docs/review/approvals.html, generated 2026-12-03, with the heights sheet docs/checkpoints/rail_viaduct/heights.jpg. VD-Q1 to VD-Q4 answered with the recommendations: a small fern and drip-staining pass follows (shown to the owner again), deck 1's low arches stay, no pier walker kind for now, one shared map set at the next kit-compress."
+    },
+    {
+      "gate": "piece",
+      "status": "pending",
+      "requested": "2026-12-03",
+      "notes": "Pending owner review; not an approval. VD-Q1 revision of the approved viaduct (deck 1, rail top 4.46 m), after ref-4: a few fern clumps from the outer coping joints (11 per piece, four drooping fronds each at LOD0) and at the inner parapet foot beside the ballast (5, three fronds each), clear of the track's 2.5 m swept half-width, the lane borders and the deck collider (asserted per LOD by the generator); and drip staining: pairs of alpha-cut streak cards under the coping on both outer faces (10 spots) and under the string course over the piers and abutments (6), plus soft streaks painted into the course under the coping. One new alpha-tested slot rail_viaduct_l1_fern (seasonal tint like every foliage slot; not ground). Stone geometry, bake and look are otherwise unchanged (same shared bake: AO mean 0.897, albedo luma 0.538). LOD tris 2978/1220/348 -> 3278/1348/360 (growth 300/128/12; LOD2 keeps every other coping clump as one frond, with no drips). Maps unchanged in size (albedo 1024, normal/ORM/masks 512); KTX2 990,202 -> 1,029,072 B BC7 and 989,177 -> 1,027,029 B ASTC, of 1,500,000. Review first: docs/checkpoints/rail_viaduct/vdq1-l2-coping.jpg, vdq1-l2-pier.jpg, vdq1-l3-pier.jpg and vdq1-l2-deck.jpg (before | after), then sheet.jpg and heights.jpg. VD-Q4 (one shared map set) is not applied: the manifest has no shared-map concept for pieces; the proposed smallest change is docs/checkpoints/rail_viaduct/vd-q4-shared-maps.patch. The controller records the owner's decision."
+    },
+    {
+      "gate": "piece",
+      "status": "pending",
+      "requested": "2026-12-03",
+      "notes": "Pending owner review; not an approval. VD-Q1 final content, after the owner's reviews of 2026-12-03 (first pass: ferns approved as they are; drips to be softer. Soft pass: option O1, remove every drip card). The approved ferns are unchanged: 11 coping clumps and 5 inner-foot clumps on the alpha-tested slot rail_viaduct_l1_fern, at the first pass's texel density. There are no drip cards under the coping or over the piers and abutments. Drip staining is only painted into the stone: the soft-pass streaks in the course under the coping and on the string course front (14 wider, darker runs over a light wash under the drip edge), baked into the shared albedo after the bake. LOD tris 3278/1348/360 (first pass) -> 3214/1284/360 (growth 236/64/12, the 64 drip-card tris gone at LOD0 and LOD1). VD-Q4 applied: this piece owns the one shared map set that rail_viaduct_l2 and _l3 borrow. Review first: docs/checkpoints/rail_viaduct/vdq1-final-l2-coping.jpg, vdq1-final-l2-pier.jpg, vdq1-final-l3-pier.jpg and vdq1-final-l2-deck.jpg (soft pass | final), then sheet.jpg and heights.jpg. The controller records the owner's decision."
     }
   ]
 }

@@ -22,17 +22,17 @@
   "attempts": [
     {
       "load_before": [
-        66.36,
-        37.29,
-        25.42
+        2.39,
+        3.44,
+        7.26
       ],
       "exit": 0,
       "timed_out": false,
-      "seconds": 46.5,
+      "seconds": 52.8,
       "load_after": [
-        55.76,
-        39.11,
-        26.73
+        3.64,
+        3.67,
+        7.13
       ],
       "frames": {
         "viaduct-overview": {
@@ -40,59 +40,79 @@
           "problem": null
         },
         "viaduct-l1-three-quarter": {
-          "mean": 0.2406,
+          "mean": 0.2404,
           "problem": null
         },
         "viaduct-l1-front": {
-          "mean": 0.2261,
+          "mean": 0.2258,
           "problem": null
         },
         "viaduct-l1-seam": {
-          "mean": 0.2946,
+          "mean": 0.2936,
           "problem": null
         },
         "viaduct-l2-three-quarter": {
-          "mean": 0.2291,
+          "mean": 0.2289,
           "problem": null
         },
         "viaduct-l2-front": {
-          "mean": 0.1944,
+          "mean": 0.1942,
           "problem": null
         },
         "viaduct-l2-deck": {
-          "mean": 0.2709,
+          "mean": 0.2689,
           "problem": null
         },
         "viaduct-l2-under": {
-          "mean": 0.2826,
+          "mean": 0.2817,
           "problem": null
         },
         "viaduct-l2-seam": {
-          "mean": 0.2738,
+          "mean": 0.2728,
           "problem": null
         },
         "viaduct-l2-top": {
-          "mean": 0.2628,
+          "mean": 0.2627,
+          "problem": null
+        },
+        "viaduct-l2-coping": {
+          "mean": 0.2858,
+          "problem": null
+        },
+        "viaduct-l2-pier": {
+          "mean": 0.2733,
+          "problem": null
+        },
+        "viaduct-l2-pier-back": {
+          "mean": 0.0694,
+          "problem": null
+        },
+        "viaduct-l2-inner": {
+          "mean": 0.121,
           "problem": null
         },
         "viaduct-l3-three-quarter": {
-          "mean": 0.2204,
+          "mean": 0.2185,
           "problem": null
         },
         "viaduct-l3-front": {
-          "mean": 0.1787,
+          "mean": 0.1782,
           "problem": null
         },
         "viaduct-l3-seam": {
-          "mean": 0.2724,
+          "mean": 0.2628,
+          "problem": null
+        },
+        "viaduct-l3-pier": {
+          "mean": 0.2512,
           "problem": null
         },
         "viaduct-l2-lod1": {
-          "mean": 0.2265,
+          "mean": 0.229,
           "problem": null
         },
         "viaduct-l2-lod2": {
-          "mean": 0.2266,
+          "mean": 0.23,
           "problem": null
         }
       },

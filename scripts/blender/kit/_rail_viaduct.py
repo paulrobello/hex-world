@@ -24,6 +24,12 @@ Frame: Blender x runs along the track (edge 3 at -x, edge 0 at +x), y across it,
   lichen, runoff and foot damp), plus one extra non-true-scale island that carries the track's masks
   (`_rail.masks_field("straight")`, folded about x = 0). The bake depends on the templates alone, so
   the three pieces share it (cached by receiver signature in target/, outside every stage folder).
+- Growth (VD-Q1, owner 2026-12-03, ref-4): small fern clumps rooted in the coping joints (hanging out
+  over the outer face) and at the parapet's inner foot (rising along the wall, outside the train's
+  swept width), and drip stains: darker rain streaks painted into the course under the coping and
+  under the string course (band_top, after the shared bake). The ferns are one alpha-tested slot
+  (`<piece>_fern`) whose islands sit in the atlas strip under the packed islands, so every stone island
+  keeps its place. (Alpha-tested drip cards were tried and removed: owner 2026-12-03, O1.)
 """
 from __future__ import annotations
 
@@ -31,6 +37,7 @@ import json
 import math
 import os
 import pathlib
+import random
 import sys
 
 import bmesh
@@ -39,6 +46,7 @@ import numpy as np
 from mathutils import Matrix, Vector
 from mathutils.geometry import delaunay_2d_cdt
 
+import _ferns
 import _rail
 import _tunnel_portal as tp
 from lib import bake, budgets, collider, export, geom, hexgeo, materials, scene
@@ -87,6 +95,22 @@ TRACK_SLOTS = {_rail.BALLAST: "viaduct_ballast", _rail.SLEEPER: "viaduct_sleeper
                _rail.HEAD: "viaduct_head"}
 BAKE_CACHE = pathlib.Path(__file__).resolve().parents[3] / "target" / "rail_viaduct_bake"
 BAKE_SEED = "rail_viaduct"  # one template set (material names and noise) for every height
+# Growth (VD-Q1). Fern fronds FERN_L x FERN_W at the stone's texel density, in the atlas strip below
+# every packed island. Coping clumps (x, side) stand on the coping's outer edge at its LOD0 joints and
+# hang out over the face; inner clumps stand at the parapet's inner foot on the ballast's flank and
+# rise along the wall.
+FERN_L, FERN_W, FERN_VARIANTS = 0.62, 0.21, 2
+_COP_JOINT = 2 * X_END / LOD[0]["cop"]
+COPING_CLUMPS = [(-X_END + i * _COP_JOINT, 1) for i in (3, 4, 11, 17, 18, 24)] + \
+                [(-X_END + i * _COP_JOINT, -1) for i in (6, 13, 14, 22, 26)]
+INNER_CLUMPS = [(-8.3, 1), (2.2, 1), (9.4, 1), (-5.2, -1), (5.9, -1)]
+# Per LOD: fronds per coping and inner clump, segments per frond, every k-th coping clump and inner
+# clumps drawn.
+GROWTH = [{"cop_fronds": 4, "inner_fronds": 3, "segs": 2, "cop_step": 1, "inner": True},
+          {"cop_fronds": 2, "inner_fronds": 2, "segs": 1, "cop_step": 1, "inner": True},
+          {"cop_fronds": 1, "inner_fronds": 0, "segs": 1, "cop_step": 2, "inner": False}]
+INNER_Y = PAR_IN - 0.02  # the inner clumps' root, just off the parapet's inner face
+INNER_MIN_Y = SWEPT + 0.05  # no frond comes nearer the track than this
 
 
 def heights(n):
@@ -502,7 +526,149 @@ def islands():
     isl += [tp.Island(f"tuft{k}", tp.TUFT, tp.TUFT, False, (8, 8)) for k in range(tp.TUFT_VARIANTS)]
     isl.append(tp.Island("track", APOTHEM + 0.1, 2 * TRACK_T, False,
                          (int(round((APOTHEM + 0.1) * TRACK_PX_PER_M)), int(round(2 * TRACK_T * TRACK_PX_PER_M)))))
-    return tp.pack(isl)
+    packed = tp.pack(isl)
+    # The growth islands go in a row under every packed island, so adding them moves no stone island.
+    floor = max(i.y0 + i.ph + 2 * tp.GUT for i in packed.values())
+    x = 0
+    for i in [tp.Island(f"vfern{k}", FERN_L, FERN_W) for k in range(FERN_VARIANTS)]:
+        i.x0, i.y0 = x, floor
+        x += i.pw + 2 * tp.GUT
+        assert x <= tp.ATLAS and floor + i.ph + 2 * tp.GUT <= tp.ATLAS, f"growth island {i.name} overflows the atlas"
+        packed[i.name] = i
+    return packed
+
+
+def _srgb(lin):
+    return np.where(lin <= 0.0031308, lin * 12.92, 1.055 * np.power(np.clip(lin, 0.0, None), 1 / 2.4) - 0.055)
+
+
+def _lin(s):
+    return np.where(s <= 0.04045, s / 12.92, np.power((np.clip(s, 0.0, None) + 0.055) / 1.055, 2.4))
+
+
+def band_drips(alb, isl):
+    """Rain streaks in the course under the coping and under the string course (band_top): soft darker
+    runs from the course's top (under the drip edge) down, periodic across the island so it still wraps.
+    The albedo arrays hold sRGB-encoded values."""
+    bi = isl["band_top"]
+    x0, y0, x1, y1 = bi.px_box()
+    w, h = bi.pw, bi.ph  # the wrapping period (px) and the course height (px)
+    cols = np.arange(x0, x1) - (bi.x0 + tp.GUT) + 0.5
+    rows = np.arange(y0, y1) - (bi.y0 + tp.GUT) + 0.5
+    depth = (h - rows) / h  # 0 at the course's top, 1 at its foot
+    rnd = random.Random("viaduct-band-drips")
+    dark = 0.3 * np.clip(1.0 - depth / 0.3, 0.0, 1.0)[:, None] * np.ones_like(cols)[None, :]  # wash under the drip edge
+    for _ in range(14):
+        c = rnd.uniform(0, w)
+        sig = rnd.uniform(8.0, 18.0)
+        reach = rnd.uniform(1.0, 1.8)
+        k = rnd.uniform(0.6, 0.85)
+        du = (cols - c + w / 2) % w - w / 2
+        wob = 1.5 * np.sin(rows / h * rnd.uniform(4, 9) + rnd.uniform(0, 6.3))
+        across = np.exp(-((du[None, :] - wob[:, None]) / sig) ** 2)
+        along = np.clip(1.0 - depth / reach, 0.0, 1.0) ** 0.8
+        dark = np.maximum(dark, k * across * along[:, None])
+    sub = alb[y0:y1, x0:x1, :3]
+    lin = _lin(sub) * (1.0 - dark[..., None]) * np.array((0.97, 1.0, 0.94), np.float32)
+    alb[y0:y1, x0:x1, :3] = _srgb(lin)
+
+
+def growth_maps(alb, nrm, orm, msk, isl):
+    """The fern islands (`_ferns` frond tiles as on the portal) and the band drips."""
+    for k in range(FERN_VARIANTS):
+        x0, y0, x1, y1 = isl[f"vfern{k}"].px_box()
+        a, nn, r, ao = _ferns.frond_tile(x1 - x0, y1 - y0, "rail_viaduct", k)
+        alb[y0:y1, x0:x1] = a
+        nrm[y0:y1, x0:x1, :3] = nn
+        orm[y0:y1, x0:x1, 0] = ao
+        orm[y0:y1, x0:x1, 1] = np.maximum(r, 0.85)
+        orm[y0:y1, x0:x1, 2] = 0.0
+        msk[y0:y1, x0:x1] = (0.5, 0.6, 0.0, 1.0)
+    band_drips(alb, isl)
+
+
+def build_growth(name, n, lod, isl, mats):
+    """The fern clumps of one LOD (slot `fern`), in Blender coordinates."""
+    g = GROWTH[lod]
+    hh = heights(n)
+    H = hh["H"]
+    cop_top = hh["PAR_TOP"] + COP_H
+    b = tp.Builder(("fern",))
+
+    def frond(root, d, path, hw, wax, k):
+        """A frond card from `root` along horizontal unit `d`: path [(u, reach, rise)], width axis `wax`."""
+        fi = isl[f"vfern{k}"]
+        if g["segs"] == 1:
+            path = [path[0], path[-1]]
+
+        def pt(r, z, w):
+            return (root[0] + r * d[0] + w * wax[0], root[1] + r * d[1] + w * wax[1], root[2] + z + w * wax[2])
+        for (ua, ra, za), (ub, rb, zb) in zip(path, path[1:]):
+            b.face([pt(ra, za, -hw), pt(rb, zb, -hw), pt(rb, zb, hw), pt(ra, za, hw)],
+                   [fi.uv(ua * FERN_L, 0.0), fi.uv(ub * FERN_L, 0.0), fi.uv(ub * FERN_L, FERN_W),
+                    fi.uv(ua * FERN_L, FERN_W)], "fern", (0.0, 0.0, 1.0))
+
+    # Coping clumps: out over the outer face and down, never back over the coping (yaw within 50 deg).
+    for i, (x, side) in enumerate(COPING_CLUMPS):
+        if i % g["cop_step"]:
+            continue
+        rnd = random.Random(f"viaduct-cop-{i}")
+        sc, lean = rnd.uniform(0.8, 1.15), rnd.uniform(0.75, 1.25)
+        root = (x, side * (COP_OUT - 0.08), cop_top + 0.01)
+        nf = g["cop_fronds"]
+        for j in range(nf):
+            f = (j + 0.5) / nf - 0.5 if nf > 1 else rnd.uniform(-0.15, 0.15)
+            yaw = max(-0.87, min(0.87, f * 1.5 + rnd.uniform(-0.12, 0.12)))
+            d = (math.sin(yaw), side * math.cos(yaw), 0.0)
+            ln = FERN_L * sc * rnd.uniform(0.85, 1.0)
+            rise, droop = 0.22 * lean, 0.75 / lean
+            path = [(0.0, 0.0, 0.0), (0.5, 0.42 * ln, rise * ln), (1.0, 0.84 * ln, (rise - droop) * ln)]
+            frond(root, d, path, FERN_W * sc / 2, (math.cos(yaw), -side * math.sin(yaw), 0.0), (i + j) % FERN_VARIANTS)
+    # Inner clumps: up along the parapet's inner face from its foot, fanned along the wall, each card
+    # turned to face up and in toward the deck.
+    if g["inner"]:
+        z_root = _rail.TOE_Z + (INNER_Y - _rail.TOE_T) / (_rail.SINK_T - _rail.TOE_T) * (_rail.SINK_Z - _rail.TOE_Z) - 0.03
+        for i, (x, side) in enumerate(INNER_CLUMPS):
+            rnd = random.Random(f"viaduct-inner-{i}")
+            sc = rnd.uniform(0.75, 1.0)
+            root = (x, side * INNER_Y, H + z_root)
+            nf = g["inner_fronds"]
+            for j in range(nf):
+                f = (j + 0.5) / nf - 0.5
+                tilt = f * 2.0 + rnd.uniform(-0.15, 0.15)  # from vertical toward +-x
+                sgn = 1.0 if tilt >= 0 else -1.0
+                d = (sgn, 0.0, 0.0)
+                ln = FERN_L * sc * rnd.uniform(0.85, 1.0)
+                s, c = abs(math.sin(tilt)), math.cos(tilt)
+                path = [(0.0, 0.0, 0.0), (0.5, 0.5 * ln * s + 0.06 * ln, 0.5 * ln * c),
+                        (1.0, 0.92 * ln * s + 0.2 * ln, (0.62 * c - 0.12) * ln)]
+                # Width axis across the frond, tipped 69 degrees off horizontal so the card faces the deck.
+                wax = (0.0, -side * math.cos(1.2), math.sin(1.2))
+                frond(root, d, path, FERN_W * sc * 0.375, wax, (i + j + 1) % FERN_VARIANTS)
+    return b.obj(name, [mats["fern"]])
+
+
+def growth_errors(o, n):
+    """Ferns keep off the track's swept width, the lane borders, the coping and the parapet's body."""
+    hh = heights(n)
+    cop_top = hh["PAR_TOP"] + COP_H
+    errs = []
+    for v in o.data.vertices:
+        x, y, z = v.co
+        ay = abs(y)
+        if ay < INNER_MIN_Y - 1e-6:
+            errs.append(f"{o.name}: growth vertex {tuple(v.co)} inside the train's swept width")
+        if abs(x) > X_END - 0.05 or hexgeo.dist_to_border(x, y) < 0.05:
+            errs.append(f"{o.name}: growth vertex {tuple(v.co)} at a lane border")
+        if PAR_IN + 0.08 < ay < COP_OUT + 0.02 and z < cop_top - 1e-3:
+            errs.append(f"{o.name}: growth vertex {tuple(v.co)} inside the parapet or coping")
+        if ay <= PAR_IN + 0.08 and not (hh["H"] - 0.4 < z < cop_top + 0.5):
+            errs.append(f"{o.name}: inner growth vertex {tuple(v.co)} off the parapet's foot")
+        if z < 0.0:
+            errs.append(f"{o.name}: growth vertex {tuple(v.co)} under the tile")
+        if len(errs) > 8:
+            break
+    return errs
 
 
 def shared_bake(piece, isl, out):
@@ -601,6 +767,7 @@ def build_piece(n, generator):
     if stats:
         print(f"{piece}: bake stats {json.dumps(stats)}")
     alb, nrm, orm, msk = tp.compose_maps(isl, baked, {"piece": piece})
+    growth_maps(alb, nrm, orm, msk, isl)
     track_masks(msk, isl)
     bake.write_png(tp.ATLAS, alb.reshape(-1, 4), str(out / f"{piece}.albedo.png"), non_color=False)
     bake.write_png(tp.NORMAL_SIZE, tp._down(nrm, tp.ATLAS, tp.NORMAL_SIZE, renormal=True), str(out / f"{piece}.normal.png"))
@@ -611,27 +778,34 @@ def build_piece(n, generator):
             "viaduct_ballast": materials.pbr_material("viaduct_ballast", (0.205, 0.2, 0.21, 1.0), 0.95),
             "viaduct_sleeper": materials.pbr_material("viaduct_sleeper", (*_rail.SLEEPER_COLOR, 1.0), _rail.SLEEPER_ROUGH),
             "viaduct_steel": materials.pbr_material("viaduct_steel", (*_rail.STEEL_COLOR, 1.0), _rail.STEEL_ROUGH),
-            "viaduct_head": materials.pbr_material("viaduct_head", (*_rail.HEAD_COLOR, 1.0), _rail.HEAD_ROUGH)}
+            "viaduct_head": materials.pbr_material("viaduct_head", (*_rail.HEAD_COLOR, 1.0), _rail.HEAD_ROUGH),
+            "fern": materials.pbr_material(f"{piece}_fern", (0.18, 0.30, 0.12, 1.0), 0.85)}
     root = scene.empty(piece)
-    lods, errs, density = [], [], None
+    lods, errs, density, gdens, gtris = [], [], None, None, []
     for li in range(3):
         stone = build_stone(f"{piece}_lod{li}_stone", n, li, isl, mats)
+        growth = build_growth(f"{piece}_lod{li}_growth", n, li, isl, mats)
+        gtris.append(geom.tri_count(growth))
         if li == 0:
             density = tp.slot_density(stone, 0)
+            gdens = tp.slot_density(growth, 0)
+        errs += growth_errors(growth, n)
         track = build_track(f"{piece}_lod{li}_track", n, li, isl, mats)
         errs += deck_section_errors(track, n)
         for v in stone.data.vertices:
             if hexgeo.dist_to_border(v.co.x, v.co.y) < 1.5e-3:
                 errs.append(f"{stone.name}: stone vertex {tuple(v.co)} on a border")
                 break
-        body = geom.join([stone, track], f"{piece}_lod{li}")
+        body = geom.join([stone, track, growth], f"{piece}_lod{li}")
         body.parent = root
         lods.append(body)
     tris = [geom.tri_count(o) for o in lods]
-    print(f"{piece}: tris per LOD {tris}, stone density {density}, stone parts {json.dumps(PARTS)}")
+    print(f"{piece}: tris per LOD {tris} (growth {gtris}), stone density {density}, fern density {gdens}, "
+          f"stone parts {json.dumps(PARTS)}")
     assert not errs, "\n".join(errs)
     budgets.check(tris, "center", piece)
     assert density["median"] >= 256.0, density
+    assert gdens["median"] >= 256.0, gdens
     slots = [[m.name for m in o.data.materials] for o in lods]
     assert all(set(s) == set(slots[0]) for s in slots), slots
 
@@ -658,7 +832,7 @@ def build_piece(n, generator):
                   "normal": {"size": tp.NORMAL_SIZE, "colorspace": "linear"},
                   "orm": {"size": tp.ORM_SIZE, "colorspace": "linear"},
                   "masks": {"size": tp.MASK_SIZE, "colorspace": "linear"}},
-        texelDensityPxPerM={"stone": density}, bakeStats=stats, lodTris=tris,
+        texelDensityPxPerM={"stone": density, "fern": gdens}, bakeStats=stats, lodTris=tris,
         lod2Drops={"viaduct_sleeper": "sleepers 0.26 m wide: under a pixel at 400 m (0.31 m), as on "
                                       "rail_straight_center, whose LOD2 has none"},
         islands={k: [v.x0, v.y0, v.pw, v.ph] for k, v in sorted(isl.items())},
@@ -668,7 +842,12 @@ def build_piece(n, generator):
                  "crownM": round(hh["S"] + R_ARCH, 4), "faceHalfWidthM": W, "parapetInnerM": PAR_IN,
                  "parapetTopOverTileM": round(hh["PAR_TOP"] + COP_H, 4), "stringCourseM": [hh["SC_LO"], hh["SC_HI"]],
                  "stoneEndX": X_END, "pierFootprintsRuntimeXZ": runtime_piers,
-                 "sharedBake": "one bake for rail_viaduct_l1, _l2 and _l3 (same receiver signature)"},
+                 "sharedBake": "one bake for rail_viaduct_l1, _l2 and _l3 (same receiver signature)",
+                 "growth": {"lodTris": gtris, "copingClumps": len(COPING_CLUMPS), "innerClumps": len(INNER_CLUMPS),
+                            "fernMinAbsYM": INNER_MIN_Y, "trainSweptHalfWidthM": SWEPT,
+                            "note": "VD-Q1: ferns on one alpha-tested slot; band_top streaks painted after "
+                                    "the shared bake; LOD2 keeps every other coping clump; no drip cards "
+                                    "(owner 2026-12-03, O1)"}},
         skipped=skip_bake)
     print(json.dumps({"piece": piece, "tris": tris, "density": density}))
     return root, lods

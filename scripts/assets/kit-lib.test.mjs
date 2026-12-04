@@ -1,7 +1,7 @@
 // node --test scripts/assets/kit-lib.test.mjs (run by make ui-test, so CI runs it). Node builtins and kit-lib only.
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { encodeSettingsDrift, kitItemDir, ktxPlatformError } from "./kit-lib.mjs";
+import { encodeSettingsDrift, kitItemDir, ktxPlatformError, sharedMapsFrom } from "./kit-lib.mjs";
 
 const manifest = {
   version: 1,
@@ -38,8 +38,26 @@ test("a layout that cannot be derived is a clear error naming --out", () => {
     /first: cannot derive its output folder from the manifest .*no piece to follow.*--out/);
   // One entry whose files sit in two folders.
   const split = { version: 1, materials: {}, pieces: [{ id: "x", glb: "p1/x/x.glb", maps: { masks: "p1/y/x.masks" } }] };
-  assert.throws(() => kitItemDir(split, "piece", "x"), /x: manifest lists its files in more than one folder \(p1\/x, p1\/y\)/);
+  assert.throws(() => kitItemDir(split, "piece", "x"), /x: its maps sit outside its folder and are not one sibling piece's whole map set/);
+  const splitSet = { version: 1, pieces: [], materials: { s: { maps: { albedo: "p1/materials/s/s.albedo", orm: "p1/materials/t/s.orm" } } } };
+  assert.throws(() => kitItemDir(splitSet, "material", "s"), /s: manifest lists its files in more than one folder \(p1\/materials\/s, p1\/materials\/t\)/);
   assert.throws(() => kitItemDir(manifest, "prop", "x"), /unknown kind prop/);
+});
+
+test("a piece may borrow one sibling's whole map set and still lives where its GLB is", () => {
+  const maps = (id) => ({ albedo: `p1/${id}/${id}.albedo`, masks: `p1/${id}/${id}.masks` });
+  const m = { version: 1, materials: {}, pieces: [
+    { id: "v1", glb: "p1/v1/v1.glb", maps: maps("v1") },
+    { id: "v2", glb: "p1/v2/v2.glb", maps: maps("v1") },
+    { id: "v3", glb: "p1/v3/v3.glb", maps: { albedo: "p1/v1/v1.albedo" } },
+    { id: "v4", glb: "p1/v4/v4.glb", maps: maps("v2") },
+  ] };
+  assert.equal(sharedMapsFrom(m, "v1"), null);
+  assert.equal(sharedMapsFrom(m, "v2"), "v1");
+  assert.equal(kitItemDir(m, "piece", "v2"), "p1/v2");
+  // A partial set, and a set borrowed from a piece that borrows its own, are both refused.
+  assert.throws(() => sharedMapsFrom(m, "v3"), /v3: its maps sit outside its folder and are not one sibling piece's whole map set/);
+  assert.throws(() => sharedMapsFrom(m, "v4"), /v4: its maps sit outside its folder and are not one sibling piece's whole map set/);
 });
 
 test("kit-compress states its platform limit up front on any host but macOS arm64", () => {

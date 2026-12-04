@@ -2925,6 +2925,10 @@
         "rail_viaduct_l1_stone",
         "rail_viaduct_l2_stone",
         "rail_viaduct_l3_stone",
+        // The viaducts' ferns (VD-Q1): never ground for the walker or the trains.
+        "rail_viaduct_l1_fern",
+        "rail_viaduct_l2_fern",
+        "rail_viaduct_l3_fern",
         "viaduct_ballast",
         "viaduct_sleeper",
         "viaduct_steel",

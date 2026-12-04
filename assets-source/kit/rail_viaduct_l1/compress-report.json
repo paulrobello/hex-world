@@ -1,11 +1,11 @@
 {
   "name": "rail_viaduct_l1",
-  "date": "2026-11-15T04:12:31.198Z",
+  "date": "2026-12-04T03:08:21.971Z",
   "toolVersions": {
-    "gltfTransform": "4.3.0",
+    "gltfTransform": "4.5.1",
     "meshoptimizer": "0.25.0",
     "ktxSoftware": "ktx version: v4.4.2",
-    "node": "v24.18.0"
+    "node": "v26.14.0"
   },
   "settings": {
     "meshopt": "EXT_meshopt_compression QUANTIZE (FLOAT attributes)",
@@ -53,8 +53,8 @@
       "transfer": "srgb",
       "vkFormat": 146,
       "levels": 11,
-      "bytes": 803112,
-      "sha256": "9d795b9b39bd028c6e891c2e99fedc27ab1ae2b98e96bd65bc7177667689372a"
+      "bytes": 824897,
+      "sha256": "1698df0f8639beae8db742ee32bceb5f66f53d1c8bda881bec068aec8354b4d6"
     },
     {
       "channel": "albedo",
@@ -64,8 +64,8 @@
       "transfer": "srgb",
       "vkFormat": 158,
       "levels": 11,
-      "bytes": 806933,
-      "sha256": "df440abe25da1d7131bbd23dfb5cb3e9bb4571db97d856ada14218b019c6be3b"
+      "bytes": 827927,
+      "sha256": "9741ba1c119c961846eb6cb22ed65b8e1ee2ad3fd68f2f312dfa02167632d7a1"
     },
     {
       "channel": "albedo",
@@ -73,8 +73,8 @@
       "path": "assets/kit/p1/rail_viaduct_l1/rail_viaduct_l1.albedo.png",
       "format": "PNG",
       "transfer": "srgb",
-      "bytes": 470547,
-      "sha256": "63a3ae23dfc0683eb3b93c68a854c985ad41e586c17b53dc79388d6154583cae",
+      "bytes": 486002,
+      "sha256": "5d56cebc96303e310b15948a87d560569b7e23ded59678713ddbb7ddcf70925f",
       "size": 512
     },
     {
@@ -85,8 +85,8 @@
       "transfer": "linear",
       "vkFormat": 145,
       "levels": 10,
-      "bytes": 6785,
-      "sha256": "4ce291866cdbb6c6cd2f218d3dbe87000608ac5c9b8dd9a7cdf4efe01415f657"
+      "bytes": 7458,
+      "sha256": "53e77bc95c340c9070e3165c4ca570041b533230c097e77f1d7bce10a2feffa7"
     },
     {
       "channel": "masks",
@@ -96,8 +96,8 @@
       "transfer": "linear",
       "vkFormat": 157,
       "levels": 10,
-      "bytes": 6679,
-      "sha256": "b5b49141897a88a20784e474bb8d9126b04bffe17be9c147cb8eca66be5836a3"
+      "bytes": 7358,
+      "sha256": "f402b810748e7d90b40b018fa47255f5b122456a770d10a5dfb59cd235971dec"
     },
     {
       "channel": "masks",
@@ -105,8 +105,8 @@
       "path": "assets/kit/p1/rail_viaduct_l1/rail_viaduct_l1.masks.png",
       "format": "PNG",
       "transfer": "linear",
-      "bytes": 7395,
-      "sha256": "27ed63684f4959fac0592d03be22ddd8cd3a99b6f5ac93c805d66dca111dc522"
+      "bytes": 7486,
+      "sha256": "aca337e32fefc06d32e82933ba2f2485902039cbd8e78a7bd5aaa41f5d2b9676"
     },
     {
       "channel": "normal",
@@ -116,8 +116,8 @@
       "transfer": "linear",
       "vkFormat": 145,
       "levels": 10,
-      "bytes": 110712,
-      "sha256": "7b6dc03c2a20301dbe865506511c8637778d05adcd970584f91f5f25607e8c07"
+      "bytes": 115114,
+      "sha256": "1a16ba1919a6e4e687ebc799b3d57fdc5b629689ebc5e8d835b92a40041bdcd2"
     },
     {
       "channel": "normal",
@@ -127,8 +127,8 @@
       "transfer": "linear",
       "vkFormat": 157,
       "levels": 10,
-      "bytes": 108090,
-      "sha256": "1448fd2013828e9a5b975d699fa14599b81537ff22c46fbc5ae82a3170b0436c"
+      "bytes": 112434,
+      "sha256": "dfbcbe38510a0b5a7e90947b7f4c410be4a937d46fa3755edd487a0e813b8a54"
     },
     {
       "channel": "normal",
@@ -136,8 +136,8 @@
       "path": "assets/kit/p1/rail_viaduct_l1/rail_viaduct_l1.normal.png",
       "format": "PNG",
       "transfer": "linear",
-      "bytes": 240938,
-      "sha256": "4a07166eb7ed9b790d6b7e7efa90b9b153c4fa088d50c23744d58f0d99434023"
+      "bytes": 248525,
+      "sha256": "1718ee4d3022edccc5319a54330341e37ba0f6e54650b8e875cb551cdca7502c"
     },
     {
       "channel": "orm",
@@ -147,8 +147,8 @@
       "transfer": "linear",
       "vkFormat": 145,
       "levels": 10,
-      "bytes": 69593,
-      "sha256": "bf94e15dd183c745031aa4c23d4b72d1bbd9e0f3f586e20802ac8aa110e58645"
+      "bytes": 70742,
+      "sha256": "cb0903a3b5e3e909456848eb31e7df8158e568ce3150efdca69695f410f2a7ac"
     },
     {
       "channel": "orm",
@@ -158,8 +158,8 @@
       "transfer": "linear",
       "vkFormat": 157,
       "levels": 10,
-      "bytes": 67475,
-      "sha256": "fe393339f8637d26c2a4ce8d3e52c70a54183ed79c336d3a13fc64a75b328756"
+      "bytes": 68690,
+      "sha256": "d92db8a54588704be598ddc2f7bcdab6a373d7a1600c55c8e6d62a1c1c907c59"
     },
     {
       "channel": "orm",
@@ -167,21 +167,21 @@
       "path": "assets/kit/p1/rail_viaduct_l1/rail_viaduct_l1.orm.png",
       "format": "PNG",
       "transfer": "linear",
-      "bytes": 89750,
-      "sha256": "5fddc7fbe4883f574f5774f859b2f387b9876b8309afacd023681a16b2cef806"
+      "bytes": 90398,
+      "sha256": "d1b9b31cdfa27a94dea29b0a2b0685bd81940fe249e5150efbf1f0d1b8e58947"
     }
   ],
   "budgets": {
     "class": "piece",
     "ktxMax": 1500000,
     "ktxBytes": {
-      "bc7": 990202,
-      "astc": 989177
+      "bc7": 1018211,
+      "astc": 1016409
     },
-    "glbBytes": 190408
+    "glbBytes": 213644
   },
   "glb": {
-    "bytes": 190408,
-    "sha256": "877462349b68626cf19ba52799c1ede9a0cdd028373a721e40f5ee0f841aff53"
+    "bytes": 213644,
+    "sha256": "aec757f775af35f8bba593b024376836d3177578687d805c584bfbe404666e49"
   }
 }

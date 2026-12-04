@@ -42,13 +42,13 @@ def draw(cells: list[tuple[pathlib.Path, str]], cols: int, title: str, note: str
 tris = {n: report(n)[0]["lodTris"] for n in (1, 2, 3)}
 bake2, comp2 = report(2)
 dens = bake2["texelDensityPxPerM"]
-kb = comp2["budgets"]["ktxBytes"]
+kb = report(1)[1]["budgets"]["ktxBytes"]  # VD-Q4: l2 and l3 borrow l1's map set and ship no maps
 stone = dens.get("rail_viaduct_l2_stone") or next(iter(dens.values()))
 TRIS = ", ".join(f"l{n} {t[0]}/{t[1]}/{t[2]}" for n, t in tris.items())
 TITLE = (f"rail_viaduct review (in-engine play stills). Tris LOD0/1/2: {TRIS}; stone {stone['median']:.0f} px/m "
-         f"median; KTX2 {kb['bc7']:,} B BC7 / {kb['astc']:,} B ASTC each (one shared bake); pack village, kind center.")
+         f"median; KTX2 {kb['bc7']:,} B BC7 / {kb['astc']:,} B ASTC, one map set shared by all three (VD-Q4); pack village, kind center.")
 NOTE = ("Deck rail top N x 4.0 + 0.46 m, ballast 0.22 m over the raised neighbour's ground (asserted per LOD). "
-        "The deck is not ground (RL-Q3). Pending owner review.")
+        "The deck is not ground (RL-Q3). VD-Q1 ferns and painted drip streaks (no drip cards, owner O1): vdq1-final-*.jpg. Pending owner review.")
 draw(
     [
         (REFS / "ref-2.jpg", "approved ref-2: the form (three tall arches on tapering piers)"),

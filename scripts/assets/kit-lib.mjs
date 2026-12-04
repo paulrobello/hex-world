@@ -38,7 +38,9 @@ export function ktxPlatformError(platform, arch) {
 export function kitItemDir(manifest, kind, id) {
   const dirOf = (p) => p.slice(0, Math.max(0, p.lastIndexOf("/")));
   let entries;
-  if (kind === "piece") entries = (manifest.pieces ?? []).map((p) => [p.id, [p.glb, ...Object.values(p.maps ?? {})]]);
+  // A piece that borrows a sibling's maps (sharedMapsFrom) lives where its GLB is.
+  if (kind === "piece") entries = (manifest.pieces ?? []).map((p) => [p.id,
+    [p.glb, ...(p.id === id && sharedMapsFrom(manifest, id) ? [] : Object.values(p.maps ?? {}))]]);
   else if (kind === "material") entries = Object.entries(manifest.materials ?? {}).map(([k, m]) => [k, Object.values(m.maps ?? {})]);
   else throw new Error(`${id}: unknown kind ${kind} (piece or material)`);
   const own = entries.find(([k]) => k === id);
@@ -52,6 +54,22 @@ export function kitItemDir(manifest, kind, id) {
   if (parents.size === 1) return `${[...parents][0]}/${id}`;
   const why = parents.size ? `listed ${kind}s sit in ${[...parents].sort().join(", ")}` : `no ${kind} to follow`;
   throw new Error(`${id}: cannot derive its output folder from the manifest (${why}); pass --out`);
+}
+// The piece whose own maps piece `id` borrows: every map stem of `id` is that sibling's stem for the same
+// channel, and the sibling's stems sit in its own folder (VD-Q4: the three rail viaducts share one bake).
+// Null when `id` has its own maps. A partial borrow, or one from a piece that borrows in turn, throws.
+export function sharedMapsFrom(manifest, id) {
+  const pieces = manifest.pieces ?? [];
+  const p = pieces.find((e) => e.id === id);
+  const maps = Object.entries(p?.maps ?? {});
+  if (!p || !maps.length) return null;
+  const dirOf = (s) => s.slice(0, Math.max(0, s.lastIndexOf("/")));
+  const own = dirOf(p.glb);
+  if (maps.every(([, s]) => dirOf(s) === own)) return null;
+  const owner = pieces.find((e) => e.id !== id && dirOf(e.glb) === dirOf(maps[0][1]));
+  const same = owner && maps.length === Object.keys(owner.maps ?? {}).length && maps.every(([ch, s]) => owner.maps[ch] === s);
+  if (!same) throw new Error(`${id}: its maps sit outside its folder and are not one sibling piece's whole map set`);
+  return owner.id;
 }
 export const fullLevels = (w, h) => Math.floor(Math.log2(Math.max(w, h))) + 1;
 

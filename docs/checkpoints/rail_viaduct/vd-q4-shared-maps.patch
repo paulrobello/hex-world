@@ -1,0 +1,223 @@
+VD-Q4 (owner 2026-12-03: one shared map set for rail_viaduct_l1, _l2 and _l3) -- proposal, not applied.
+
+Finding. The kit manifest has no shared-map concept for pieces. A piece's `maps` are stems, and nothing
+in the format forbids a stem in another piece's folder, but the pipeline assumes every piece owns its
+maps:
+  - kit-lib.mjs kitItemDir throws "rail_viaduct_l2: manifest lists its files in more than one folder
+    (p1/rail_viaduct_l2, p1/rail_viaduct_l1)" when l2 and l3 name l1's stems, so make kit-compress
+    PIECE=rail_viaduct_l2 cannot even find its output folder (checked 2026-12-03 on the manifest).
+  - kit-compress encodes whatever <id>.<channel>.png the stage holds, so l2 and l3 would still ship
+    their own (unreferenced) copies.
+  - kit_gate required_derived wants every stem's BC7, ASTC and PNG file in the piece's provenance
+    derivedFiles, and kit-provenance only lists the piece's own encodes.
+  `materials` (tileable sets) is the only shared texture concept, and it is world-space tiling (or
+  UV-scaled bark) with AO from masks.A, never ORM.R: binding the viaduct stone through it would change
+  the look, so it is not a substitute.
+The runtime already dedupes: play/packs.rs fetch() keeps one request per map path, and Bevy's asset
+server shares one handle per path, so a shared stem loads once. Today the village pack carries three
+byte-identical sets: 1,029,072 B BC7 or 1,027,029 B ASTC each after VD-Q1 (plus 839 KB of PNG fallback each),
+so the share saves about 2.06 MB of the village pack per GPU family and 24 files in dist/.
+
+Smallest change (this patch; node --test scripts/assets/kit-lib.test.mjs passes with it, 6/6; not
+run against kit_gate, which needs the l2 and l3 recompress and provenance it enables):
+  1. kit-lib.mjs: sharedMapsFrom(manifest, id) names the sibling whose WHOLE map set a piece borrows
+     (all stems equal to that sibling's own, in its folder), null for a piece with its own maps, and
+     throws on a partial borrow. kitItemDir places a borrowing piece by its GLB.
+  2. kit-compress.mjs: a borrowing piece encodes no maps (only its GLB) and its compress report
+     records sharedMapsFrom.
+  3. kit-provenance.mjs: a borrowing piece's derivedFiles add the owner's shipped encodes (hashed
+     from disk), so kit_gate's required_derived and hash checks pass unchanged.
+  4. manifest.json: rail_viaduct_l2 and _l3 name rail_viaduct_l1's stems. After applying: re-run
+     make kit-compress for l2 and l3, delete assets/kit/p1/rail_viaduct_l{2,3}/*.{albedo,normal,orm,
+     masks}.* (24 files), then make kit-provenance for all three and make kit-check.
+No Rust change is needed: kit_gate keys every map check on the stems, and the runtime on the paths.
+A gate test that a borrowed set's owner and borrower share one bake receiverSignature would be the
+one additive check worth adding (both bake reports carry it).
+
+diff --git a/assets/kit/manifest.json b/assets/kit/manifest.json
+index 440ab20..8c58a2d 100644
+--- a/assets/kit/manifest.json
++++ b/assets/kit/manifest.json
+@@ -164,8 +164,8 @@
+                  "viaduct_sleeper": { "color": [0.075, 0.056, 0.042], "roughness": 0.85, "masks": true },
+                  "viaduct_steel": { "color": [0.13, 0.085, 0.06], "roughness": 0.6, "masks": true },
+                  "viaduct_head": { "color": [0.56, 0.56, 0.54], "roughness": 0.28, "masks": true } },
+-      "maps": { "albedo": "p1/rail_viaduct_l2/rail_viaduct_l2.albedo", "normal": "p1/rail_viaduct_l2/rail_viaduct_l2.normal",
+-                "orm": "p1/rail_viaduct_l2/rail_viaduct_l2.orm", "masks": "p1/rail_viaduct_l2/rail_viaduct_l2.masks" } },
++      "maps": { "albedo": "p1/rail_viaduct_l1/rail_viaduct_l1.albedo", "normal": "p1/rail_viaduct_l1/rail_viaduct_l1.normal",
++                "orm": "p1/rail_viaduct_l1/rail_viaduct_l1.orm", "masks": "p1/rail_viaduct_l1/rail_viaduct_l1.masks" } },
+     { "id": "rail_viaduct_l3", "pack": "village", "kind": "center", "glb": "p1/rail_viaduct_l3/rail_viaduct_l3.glb",
+       "provenance": "assets-source/kit/rail_viaduct_l3/provenance.json",
+       "slots": { "rail_viaduct_l3_stone": { "unique": true, "masks": true },
+@@ -174,8 +174,8 @@
+                  "viaduct_sleeper": { "color": [0.075, 0.056, 0.042], "roughness": 0.85, "masks": true },
+                  "viaduct_steel": { "color": [0.13, 0.085, 0.06], "roughness": 0.6, "masks": true },
+                  "viaduct_head": { "color": [0.56, 0.56, 0.54], "roughness": 0.28, "masks": true } },
+-      "maps": { "albedo": "p1/rail_viaduct_l3/rail_viaduct_l3.albedo", "normal": "p1/rail_viaduct_l3/rail_viaduct_l3.normal",
+-                "orm": "p1/rail_viaduct_l3/rail_viaduct_l3.orm", "masks": "p1/rail_viaduct_l3/rail_viaduct_l3.masks" } },
++      "maps": { "albedo": "p1/rail_viaduct_l1/rail_viaduct_l1.albedo", "normal": "p1/rail_viaduct_l1/rail_viaduct_l1.normal",
++                "orm": "p1/rail_viaduct_l1/rail_viaduct_l1.orm", "masks": "p1/rail_viaduct_l1/rail_viaduct_l1.masks" } },
+     { "id": "tree_hero_oak", "pack": "hero", "kind": "tree", "glb": "p1/tree_hero_oak/tree_hero_oak.glb",
+       "provenance": "assets-source/kit/tree_hero_oak/provenance.json",
+       "slots": { "tree_hero_oak_bark": { "tileable": "bark", "tileUvScale": 32.4, "masks": true, "wind": 0.3 },
+diff --git a/scripts/assets/kit-compress.mjs b/scripts/assets/kit-compress.mjs
+index 9809800..142c4d2 100644
+--- a/scripts/assets/kit-compress.mjs
++++ b/scripts/assets/kit-compress.mjs
+@@ -11,7 +11,7 @@ import { reorder } from "@gltf-transform/functions";
+ import { MeshoptEncoder } from "meshoptimizer";
+ import validator from "gltf-validator";
+ import sharp from "sharp";
+-import { CHANNELS, GLB_MAX, KTX_BUDGETS, VK, encodeSettingsDrift, fullLevels, kitItemDir, ktx2Header, ktxPlatformError, sha256 } from "./kit-lib.mjs";
++import { CHANNELS, GLB_MAX, KTX_BUDGETS, VK, encodeSettingsDrift, fullLevels, kitItemDir, ktx2Header, sharedMapsFrom, ktxPlatformError, sha256 } from "./kit-lib.mjs";
+ 
+ const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
+ const KTX = join(ROOT, "tools/ktx-4.4.2");
+@@ -146,7 +146,7 @@ export async function encodeMap(png, channel, outStem, run = serial, pngSize = u
+ // (default: the core count); the output bytes do not depend on it. pngSizes maps a channel to its
+ // PNG fallback size (encodeMap); channels it does not name ship their PNG at the source size.
+ export async function compressDir({ stageDir, outDir, reportPath, name, budgetClass = "piece", budgets = KTX_BUDGETS, piece = true,
+-  jobs = availableParallelism(), pngSizes = {} }) {
++  jobs = availableParallelism(), pngSizes = {}, sharedMapsFrom = null }) {
+   const ktxMax = budgets[budgetClass];
+   if (ktxMax === undefined) throw new Error(`${name}: unknown budget class "${budgetClass}" (${Object.keys(budgets)})`);
+   const shown = stageDir.startsWith(ROOT + sep) ? relative(ROOT, stageDir) : stageDir;
+@@ -155,7 +155,7 @@ export async function compressDir({ stageDir, outDir, reportPath, name, budgetCl
+   const work = `${outDir}.tmp-${process.pid}`;
+   await rm(work, { recursive: true, force: true });
+   try {
+-    const report = await compressInto({ stageDir, work, outDir, name, budgetClass, ktxMax, jobs, pngSizes });
++    const report = await compressInto({ stageDir, work, outDir, name, budgetClass, ktxMax, jobs, pngSizes, sharedMapsFrom });
+     await rm(outDir, { recursive: true, force: true });
+     await rename(work, outDir);
+     await mkdir(dirname(reportPath), { recursive: true });
+@@ -167,7 +167,7 @@ export async function compressDir({ stageDir, outDir, reportPath, name, budgetCl
+   }
+ }
+ 
+-async function compressInto({ stageDir, work, outDir, name, budgetClass, ktxMax, jobs, pngSizes }) {
++async function compressInto({ stageDir, work, outDir, name, budgetClass, ktxMax, jobs, pngSizes, sharedMapsFrom }) {
+   const files = await readdir(stageDir);
+   const finalPath = (p) => {
+     const q = join(outDir, p.slice(work.length + 1));
+@@ -183,7 +183,9 @@ async function compressInto({ stageDir, work, outDir, name, budgetClass, ktxMax,
+     report.glb = await compressGlb(join(stageDir, `${name}.glb`), join(work, `${name}.glb`));
+     report.budgets.glbBytes = report.glb.bytes;
+   }
+-  const maps = files.sort().map((f) => [f, f.match(new RegExp(`^${name}\\.(albedo|normal|orm|emissive|masks)\\.png$`))?.[1]])
++  // A piece that borrows a sibling's maps ships only its GLB; the sibling's compress encodes the maps.
++  if (sharedMapsFrom) report.sharedMapsFrom = sharedMapsFrom;
++  const maps = sharedMapsFrom ? [] : files.sort().map((f) => [f, f.match(new RegExp(`^${name}\\.(albedo|normal|orm|emissive|masks)\\.png$`))?.[1]])
+     .filter(([, ch]) => ch);
+   // A map runs its UASTC encode, then its two transcodes side by side: 2 processes per map at most.
+   const run = limiter(Math.max(1, Math.min(jobs, maps.length * 2)));
+@@ -225,9 +227,10 @@ if (import.meta.url === pathToFileURL(process.argv[1]).href) {
+   let rep;
+   try {
+     // Default output: the item's folder under assets/kit as the runtime manifest lays it out.
+-    const out = opt("out") ?? join("assets/kit",
+-      kitItemDir(JSON.parse(await readFile(join(ROOT, "assets/kit/manifest.json"), "utf8")), kind, name));
++    const manifest = JSON.parse(await readFile(join(ROOT, "assets/kit/manifest.json"), "utf8"));
++    const out = opt("out") ?? join("assets/kit", kitItemDir(manifest, kind, name));
+     rep = await compressDir({ name, budgetClass, stageDir, piece: kind === "piece", pngSizes,
++      sharedMapsFrom: kind === "piece" ? sharedMapsFrom(manifest, name) : null,
+       outDir: resolve(ROOT, out),
+       reportPath });
+   } catch (e) {
+diff --git a/scripts/assets/kit-lib.mjs b/scripts/assets/kit-lib.mjs
+index 3f4a58f..bdedaf1 100644
+--- a/scripts/assets/kit-lib.mjs
++++ b/scripts/assets/kit-lib.mjs
+@@ -38,7 +38,9 @@ export function ktxPlatformError(platform, arch) {
+ export function kitItemDir(manifest, kind, id) {
+   const dirOf = (p) => p.slice(0, Math.max(0, p.lastIndexOf("/")));
+   let entries;
+-  if (kind === "piece") entries = (manifest.pieces ?? []).map((p) => [p.id, [p.glb, ...Object.values(p.maps ?? {})]]);
++  // A piece that borrows a sibling's maps (sharedMapsFrom) lives where its GLB is.
++  if (kind === "piece") entries = (manifest.pieces ?? []).map((p) => [p.id,
++    [p.glb, ...(p.id === id && sharedMapsFrom(manifest, id) ? [] : Object.values(p.maps ?? {}))]]);
+   else if (kind === "material") entries = Object.entries(manifest.materials ?? {}).map(([k, m]) => [k, Object.values(m.maps ?? {})]);
+   else throw new Error(`${id}: unknown kind ${kind} (piece or material)`);
+   const own = entries.find(([k]) => k === id);
+@@ -53,6 +55,22 @@ export function kitItemDir(manifest, kind, id) {
+   const why = parents.size ? `listed ${kind}s sit in ${[...parents].sort().join(", ")}` : `no ${kind} to follow`;
+   throw new Error(`${id}: cannot derive its output folder from the manifest (${why}); pass --out`);
+ }
++// The piece whose own maps piece `id` borrows: every map stem of `id` is that sibling's stem for the same
++// channel, and the sibling's stems sit in its own folder (VD-Q4: the three rail viaducts share one bake).
++// Null when `id` has its own maps. A partial borrow, or one from a piece that borrows in turn, throws.
++export function sharedMapsFrom(manifest, id) {
++  const pieces = manifest.pieces ?? [];
++  const p = pieces.find((e) => e.id === id);
++  const maps = Object.entries(p?.maps ?? {});
++  if (!p || !maps.length) return null;
++  const dirOf = (s) => s.slice(0, Math.max(0, s.lastIndexOf("/")));
++  const own = dirOf(p.glb);
++  if (maps.every(([, s]) => dirOf(s) === own)) return null;
++  const owner = pieces.find((e) => e.id !== id && dirOf(e.glb) === dirOf(maps[0][1]));
++  const same = owner && maps.length === Object.keys(owner.maps ?? {}).length && maps.every(([ch, s]) => owner.maps[ch] === s);
++  if (!same) throw new Error(`${id}: its maps sit outside its folder and are not one sibling piece's whole map set`);
++  return owner.id;
++}
+ export const fullLevels = (w, h) => Math.floor(Math.log2(Math.max(w, h))) + 1;
+ 
+ // Why a re-encode's KTX2 bytes can differ from the committed ones: each encoder setting or ktx version
+diff --git a/scripts/assets/kit-lib.test.mjs b/scripts/assets/kit-lib.test.mjs
+index c737158..0676d2e 100644
+--- a/scripts/assets/kit-lib.test.mjs
++++ b/scripts/assets/kit-lib.test.mjs
+@@ -1,7 +1,7 @@
+ // node --test scripts/assets/kit-lib.test.mjs (run by make ui-test, so CI runs it). Node builtins and kit-lib only.
+ import assert from "node:assert/strict";
+ import { test } from "node:test";
+-import { encodeSettingsDrift, kitItemDir, ktxPlatformError } from "./kit-lib.mjs";
++import { encodeSettingsDrift, kitItemDir, ktxPlatformError, sharedMapsFrom } from "./kit-lib.mjs";
+ 
+ const manifest = {
+   version: 1,
+@@ -38,10 +38,28 @@ test("a layout that cannot be derived is a clear error naming --out", () => {
+     /first: cannot derive its output folder from the manifest .*no piece to follow.*--out/);
+   // One entry whose files sit in two folders.
+   const split = { version: 1, materials: {}, pieces: [{ id: "x", glb: "p1/x/x.glb", maps: { masks: "p1/y/x.masks" } }] };
+-  assert.throws(() => kitItemDir(split, "piece", "x"), /x: manifest lists its files in more than one folder \(p1\/x, p1\/y\)/);
++  assert.throws(() => kitItemDir(split, "piece", "x"), /x: its maps sit outside its folder and are not one sibling piece's whole map set/);
++  const splitSet = { version: 1, pieces: [], materials: { s: { maps: { albedo: "p1/materials/s/s.albedo", orm: "p1/materials/t/s.orm" } } } };
++  assert.throws(() => kitItemDir(splitSet, "material", "s"), /s: manifest lists its files in more than one folder \(p1\/materials\/s, p1\/materials\/t\)/);
+   assert.throws(() => kitItemDir(manifest, "prop", "x"), /unknown kind prop/);
+ });
+ 
++test("a piece may borrow one sibling's whole map set and still lives where its GLB is", () => {
++  const maps = (id) => ({ albedo: `p1/${id}/${id}.albedo`, masks: `p1/${id}/${id}.masks` });
++  const m = { version: 1, materials: {}, pieces: [
++    { id: "v1", glb: "p1/v1/v1.glb", maps: maps("v1") },
++    { id: "v2", glb: "p1/v2/v2.glb", maps: maps("v1") },
++    { id: "v3", glb: "p1/v3/v3.glb", maps: { albedo: "p1/v1/v1.albedo" } },
++    { id: "v4", glb: "p1/v4/v4.glb", maps: maps("v2") },
++  ] };
++  assert.equal(sharedMapsFrom(m, "v1"), null);
++  assert.equal(sharedMapsFrom(m, "v2"), "v1");
++  assert.equal(kitItemDir(m, "piece", "v2"), "p1/v2");
++  // A partial set, and a set borrowed from a piece that borrows its own, are both refused.
++  assert.throws(() => sharedMapsFrom(m, "v3"), /v3: its maps sit outside its folder and are not one sibling piece's whole map set/);
++  assert.throws(() => sharedMapsFrom(m, "v4"), /v4: its maps sit outside its folder and are not one sibling piece's whole map set/);
++});
++
+ test("kit-compress states its platform limit up front on any host but macOS arm64", () => {
+   assert.equal(ktxPlatformError("darwin", "arm64"), null);
+   for (const [platform, arch] of [["linux", "x64"], ["darwin", "x64"], ["win32", "arm64"], ["linux", "arm64"]]) {
+diff --git a/scripts/assets/kit-provenance.mjs b/scripts/assets/kit-provenance.mjs
+index 8aac60d..9821361 100644
+--- a/scripts/assets/kit-provenance.mjs
++++ b/scripts/assets/kit-provenance.mjs
+@@ -104,6 +104,11 @@ export async function assembleProvenance({ id, material = false, source, runtime
+   const glb = manifest.pieces.find((p) => p.id === id)?.glb ?? `${kitItemDir(manifest, "piece", id)}/${id}.glb`;
+   const derived = [await file(join(rt, glb))];
+   for (const t of cmp.textureEncodes) derived.push(await file(resolve(ROOT, t.path)));
++  // A piece that borrows a sibling's maps hashes the sibling's shipped encodes as its own derived files.
++  if (cmp.sharedMapsFrom) {
++    const own = await read(resolve(src, "..", cmp.sharedMapsFrom, "compress-report.json"));
++    for (const t of own.textureEncodes) derived.push(await file(resolve(ROOT, t.path)));
++  }
+   let references = [];
+   const approvals = [];
+   if (refs) {

@@ -39,7 +39,7 @@
         "v": 0.015041881240904331
       }
     },
-    "shared": true
+    "shared": false
   },
   "blender": "5.2.2 LTS",
   "cageExtrusionM": 0.05,
@@ -290,15 +290,27 @@
       594,
       194,
       127
+    ],
+    "vfern0": [
+      0,
+      941,
+      160,
+      55
+    ],
+    "vfern1": [
+      176,
+      941,
+      160,
+      55
     ]
   },
   "lod2Drops": {
     "viaduct_sleeper": "sleepers 0.26 m wide: under a pixel at 400 m (0.31 m), as on rail_straight_center, whose LOD2 has none"
   },
   "lodTris": [
-    2978,
-    1220,
-    348
+    3214,
+    1284,
+    360
   ],
   "marginPx": 8,
   "maxRayDistanceM": 0.12,
@@ -306,6 +318,12 @@
   "samples": 32,
   "skipped": false,
   "texelDensityPxPerM": {
+    "fern": {
+      "faces": 236,
+      "max": 611.6811914883771,
+      "median": 265.0564899296251,
+      "min": 164.42605944615724
+    },
     "stone": {
       "faces": 2274,
       "max": 277.5671442029403,
@@ -326,6 +344,18 @@
     "deckLevel": 1,
     "deckM": 4.0,
     "faceHalfWidthM": 3.0,
+    "growth": {
+      "copingClumps": 11,
+      "fernMinAbsYM": 2.55,
+      "innerClumps": 5,
+      "lodTris": [
+        236,
+        64,
+        12
+      ],
+      "note": "VD-Q1: ferns on one alpha-tested slot; band_top streaks painted after the shared bake; LOD2 keeps every other coping clump; no drip cards (owner 2026-12-03, O1)",
+      "trainSweptHalfWidthM": 2.5
+    },
     "parapetInnerM": 2.65,
     "parapetTopOverTileM": 5.11,
     "pierFootprintsRuntimeXZ": [

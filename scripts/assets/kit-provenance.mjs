@@ -104,6 +104,11 @@ export async function assembleProvenance({ id, material = false, source, runtime
   const glb = manifest.pieces.find((p) => p.id === id)?.glb ?? `${kitItemDir(manifest, "piece", id)}/${id}.glb`;
   const derived = [await file(join(rt, glb))];
   for (const t of cmp.textureEncodes) derived.push(await file(resolve(ROOT, t.path)));
+  // A piece that borrows a sibling's maps hashes the sibling's shipped encodes as its own derived files.
+  if (cmp.sharedMapsFrom) {
+    const own = await read(resolve(src, "..", cmp.sharedMapsFrom, "compress-report.json"));
+    for (const t of own.textureEncodes) derived.push(await file(resolve(ROOT, t.path)));
+  }
   let references = [];
   const approvals = [];
   if (refs) {

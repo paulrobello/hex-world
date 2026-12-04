@@ -6378,3 +6378,74 @@ fn gate_catches_a_piece_without_a_pieces_entry() {
         "{errors:?}"
     );
 }
+
+/// VD-Q4: a piece may borrow one sibling's whole map set (kit-lib.mjs `sharedMapsFrom`; the three rail
+/// viaducts share one bake). The borrower ships its GLB alone, its compress report names the owner, and
+/// both bake reports carry the same receiver signature, so the borrowed maps fit its UVs.
+#[test]
+fn a_borrowed_map_set_is_one_bake_shipped_once() {
+    let dir = |s: &str| {
+        s.rsplit_once('/')
+            .map_or(String::new(), |(d, _)| d.to_string())
+    };
+    let read = |p: PathBuf| -> serde_json::Value {
+        let s = std::fs::read_to_string(&p).unwrap_or_else(|e| panic!("{}: {e}", p.display()));
+        serde_json::from_str(&s).unwrap_or_else(|e| panic!("{}: {e}", p.display()))
+    };
+    let src = repo().join("assets-source/kit");
+    let mut errors = Vec::new();
+    for kit in kits().into_iter().filter(|k| k.requires_refs) {
+        let pieces = &kit.manifest.pieces;
+        for p in pieces {
+            let own = dir(&p.glb);
+            let Some(first) = p.maps.values().next() else {
+                continue;
+            };
+            if p.maps.values().all(|s| dir(s) == own) {
+                continue;
+            }
+            let Some(owner) = pieces
+                .iter()
+                .find(|o| o.id != p.id && dir(&o.glb) == dir(first))
+            else {
+                errors.push(format!(
+                    "{}: its maps sit in {}, which holds no piece",
+                    p.id,
+                    dir(first)
+                ));
+                continue;
+            };
+            if owner.maps != p.maps || owner.maps.values().any(|s| dir(s) != dir(&owner.glb)) {
+                errors.push(format!(
+                    "{}: borrows from {} but not exactly its own whole map set",
+                    p.id, owner.id
+                ));
+            }
+            let cmp = read(src.join(&p.id).join("compress-report.json"));
+            if cmp["sharedMapsFrom"] != owner.id.as_str() {
+                errors.push(format!(
+                    "{}: compress report sharedMapsFrom {} (want {})",
+                    p.id, cmp["sharedMapsFrom"], owner.id
+                ));
+            }
+            let sig =
+                |id: &str| read(src.join(id).join("bake-report.json"))["receiverSignature"].clone();
+            if sig(&p.id).is_null() || sig(&p.id) != sig(&owner.id) {
+                errors.push(format!(
+                    "{}: bake receiver signature differs from {}'s, whose maps it borrows",
+                    p.id, owner.id
+                ));
+            }
+            for e in std::fs::read_dir(kit.root.join(&own)).unwrap() {
+                let name = e.unwrap().file_name().to_string_lossy().into_owned();
+                if name != format!("{}.glb", p.id) {
+                    errors.push(format!(
+                        "{}: {own}/{name} ships beside a borrowed map set",
+                        p.id
+                    ));
+                }
+            }
+        }
+    }
+    fail(errors);
+}

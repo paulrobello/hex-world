@@ -62,6 +62,14 @@ for n, q in chains.items():
     shot(f"viaduct-l{n}-seam", [cx + 22, h + 6, cz + 14], [cx + 13.86, h + 0.4, cz])
     if n == 2:
         shot("viaduct-l2-top", [cx, 110, cz + 1], [cx, 0, cz])
+        # VD-Q1 close-ups (the same cameras before and after the fern and staining pass): the outer
+        # parapet and coping, the pier at x = +3.5 from each side, and the deck's inner parapet foot.
+        shot("viaduct-l2-coping", [cx + 1.5, h + 1.4, cz + 7.5], [cx - 1.5, h + 0.5, cz + 3.0])
+        shot("viaduct-l2-pier", [cx + 5.5, 3.5, cz + 10.0], [cx + 3.5, h - 2.5, cz + 3.0])
+        shot("viaduct-l2-pier-back", [cx + 1.5, 3.5, cz - 10.0], [cx + 3.5, h - 2.5, cz - 3.0])
+        shot("viaduct-l2-inner", [cx + 4.0, h + 2.4, cz + 0.6], [cx - 3.0, h + 0.3, cz - 2.6])
+    if n == 3:
+        shot("viaduct-l3-pier", [cx + 6.0, 6.0, cz + 13.0], [cx + 3.5, h - 3.0, cz + 3.0])
 cx, cz = world(chains[2], -1)
 cmds.append({"cmd": "debug", "force_lod": "1"})
 shot("viaduct-l2-lod1", [cx + 34, 16, cz + 46], [cx, 4.5, cz])

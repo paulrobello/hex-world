@@ -11,5 +11,24 @@
     "gate": "piece",
     "status": "approved",
     "notes": "Approved in chat (\"approved, go with all recomendations\") from docs/review/approvals.html, generated 2026-12-03, with the heights sheet docs/checkpoints/rail_viaduct/heights.jpg. VD-Q1 to VD-Q4 answered with the recommendations: a small fern and drip-staining pass follows (shown to the owner again), deck 1's low arches stay, no pier walker kind for now, one shared map set at the next kit-compress."
+  },
+  {
+    "gate": "piece",
+    "status": "pending",
+    "requested": "2026-12-03",
+    "notes": "Pending owner review; not an approval. VD-Q1 revision of the approved viaduct (deck 1, rail top 4.46 m), after ref-4: a few fern clumps from the outer coping joints (11 per piece, four drooping fronds each at LOD0) and at the inner parapet foot beside the ballast (5, three fronds each), clear of the track's 2.5 m swept half-width, the lane borders and the deck collider (asserted per LOD by the generator); and drip staining: pairs of alpha-cut streak cards under the coping on both outer faces (10 spots) and under the string course over the piers and abutments (6), plus soft streaks painted into the course under the coping. One new alpha-tested slot rail_viaduct_l1_fern (seasonal tint like every foliage slot; not ground). Stone geometry, bake and look are otherwise unchanged (same shared bake: AO mean 0.897, albedo luma 0.538). LOD tris 2978/1220/348 -> 3278/1348/360 (growth 300/128/12; LOD2 keeps every other coping clump as one frond, with no drips). Maps unchanged in size (albedo 1024, normal/ORM/masks 512); KTX2 990,202 -> 1,029,072 B BC7 and 989,177 -> 1,027,029 B ASTC, of 1,500,000. Review first: docs/checkpoints/rail_viaduct/vdq1-l2-coping.jpg, vdq1-l2-pier.jpg, vdq1-l3-pier.jpg and vdq1-l2-deck.jpg (before | after), then sheet.jpg and heights.jpg. VD-Q4 (one shared map set) is not applied: the manifest has no shared-map concept for pieces; the proposed smallest change is docs/checkpoints/rail_viaduct/vd-q4-shared-maps.patch. The controller records the owner's decision."
+  },
+  {
+    "gate": "piece",
+    "status": "pending",
+    "requested": "2026-12-03",
+    "notes": "Pending owner review; not an approval. VD-Q1 final content, after the owner's reviews of 2026-12-03 (first pass: ferns approved as they are; drips to be softer. Soft pass: option O1, remove every drip card). The approved ferns are unchanged: 11 coping clumps and 5 inner-foot clumps on the alpha-tested slot rail_viaduct_l1_fern, at the first pass's texel density. There are no drip cards under the coping or over the piers and abutments. Drip staining is only painted into the stone: the soft-pass streaks in the course under the coping and on the string course front (14 wider, darker runs over a light wash under the drip edge), baked into the shared albedo after the bake. LOD tris 3278/1348/360 (first pass) -> 3214/1284/360 (growth 236/64/12, the 64 drip-card tris gone at LOD0 and LOD1). VD-Q4 applied: this piece owns the one shared map set that rail_viaduct_l2 and _l3 borrow. Review first: docs/checkpoints/rail_viaduct/vdq1-final-l2-coping.jpg, vdq1-final-l2-pier.jpg, vdq1-final-l3-pier.jpg and vdq1-final-l2-deck.jpg (soft pass | final), then sheet.jpg and heights.jpg. The controller records the owner's decision."
+  },
+  {
+    "who": "Paul Robello (owner)",
+    "when": "2026-12-03",
+    "gate": "piece",
+    "status": "approved",
+    "notes": "Approved in chat (\"approved\") on 2026-12-03: VD-Q1 final (approved ferns, painted coping-course streaks, drip cards dropped per O1) with the VD-Q4 shared map set, reviewed from docs/checkpoints/rail_viaduct/vdq1-final-*.jpg, sheet.jpg and heights.jpg."
   }
 ]

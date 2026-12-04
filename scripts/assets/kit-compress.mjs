@@ -11,7 +11,7 @@ import { reorder } from "@gltf-transform/functions";
 import { MeshoptEncoder } from "meshoptimizer";
 import validator from "gltf-validator";
 import sharp from "sharp";
-import { CHANNELS, GLB_MAX, KTX_BUDGETS, VK, encodeSettingsDrift, fullLevels, kitItemDir, ktx2Header, ktxPlatformError, sha256 } from "./kit-lib.mjs";
+import { CHANNELS, GLB_MAX, KTX_BUDGETS, VK, encodeSettingsDrift, fullLevels, kitItemDir, ktx2Header, sharedMapsFrom, ktxPlatformError, sha256 } from "./kit-lib.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
 const KTX = join(ROOT, "tools/ktx-4.4.2");
@@ -146,7 +146,7 @@ export async function encodeMap(png, channel, outStem, run = serial, pngSize = u
 // (default: the core count); the output bytes do not depend on it. pngSizes maps a channel to its
 // PNG fallback size (encodeMap); channels it does not name ship their PNG at the source size.
 export async function compressDir({ stageDir, outDir, reportPath, name, budgetClass = "piece", budgets = KTX_BUDGETS, piece = true,
-  jobs = availableParallelism(), pngSizes = {} }) {
+  jobs = availableParallelism(), pngSizes = {}, sharedMapsFrom = null }) {
   const ktxMax = budgets[budgetClass];
   if (ktxMax === undefined) throw new Error(`${name}: unknown budget class "${budgetClass}" (${Object.keys(budgets)})`);
   const shown = stageDir.startsWith(ROOT + sep) ? relative(ROOT, stageDir) : stageDir;
@@ -155,7 +155,7 @@ export async function compressDir({ stageDir, outDir, reportPath, name, budgetCl
   const work = `${outDir}.tmp-${process.pid}`;
   await rm(work, { recursive: true, force: true });
   try {
-    const report = await compressInto({ stageDir, work, outDir, name, budgetClass, ktxMax, jobs, pngSizes });
+    const report = await compressInto({ stageDir, work, outDir, name, budgetClass, ktxMax, jobs, pngSizes, sharedMapsFrom });
     await rm(outDir, { recursive: true, force: true });
     await rename(work, outDir);
     await mkdir(dirname(reportPath), { recursive: true });
@@ -167,7 +167,7 @@ export async function compressDir({ stageDir, outDir, reportPath, name, budgetCl
   }
 }
 
-async function compressInto({ stageDir, work, outDir, name, budgetClass, ktxMax, jobs, pngSizes }) {
+async function compressInto({ stageDir, work, outDir, name, budgetClass, ktxMax, jobs, pngSizes, sharedMapsFrom }) {
   const files = await readdir(stageDir);
   const finalPath = (p) => {
     const q = join(outDir, p.slice(work.length + 1));
@@ -183,7 +183,9 @@ async function compressInto({ stageDir, work, outDir, name, budgetClass, ktxMax,
     report.glb = await compressGlb(join(stageDir, `${name}.glb`), join(work, `${name}.glb`));
     report.budgets.glbBytes = report.glb.bytes;
   }
-  const maps = files.sort().map((f) => [f, f.match(new RegExp(`^${name}\\.(albedo|normal|orm|emissive|masks)\\.png$`))?.[1]])
+  // A piece that borrows a sibling's maps ships only its GLB; the sibling's compress encodes the maps.
+  if (sharedMapsFrom) report.sharedMapsFrom = sharedMapsFrom;
+  const maps = sharedMapsFrom ? [] : files.sort().map((f) => [f, f.match(new RegExp(`^${name}\\.(albedo|normal|orm|emissive|masks)\\.png$`))?.[1]])
     .filter(([, ch]) => ch);
   // A map runs its UASTC encode, then its two transcodes side by side: 2 processes per map at most.
   const run = limiter(Math.max(1, Math.min(jobs, maps.length * 2)));
@@ -225,9 +227,10 @@ if (import.meta.url === pathToFileURL(process.argv[1]).href) {
   let rep;
   try {
     // Default output: the item's folder under assets/kit as the runtime manifest lays it out.
-    const out = opt("out") ?? join("assets/kit",
-      kitItemDir(JSON.parse(await readFile(join(ROOT, "assets/kit/manifest.json"), "utf8")), kind, name));
+    const manifest = JSON.parse(await readFile(join(ROOT, "assets/kit/manifest.json"), "utf8"));
+    const out = opt("out") ?? join("assets/kit", kitItemDir(manifest, kind, name));
     rep = await compressDir({ name, budgetClass, stageDir, piece: kind === "piece", pngSizes,
+      sharedMapsFrom: kind === "piece" ? sharedMapsFrom(manifest, name) : null,
       outDir: resolve(ROOT, out),
       reportPath });
   } catch (e) {

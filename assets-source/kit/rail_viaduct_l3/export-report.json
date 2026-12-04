@@ -2,7 +2,7 @@
   "blender": "5.2.2 LTS",
   "generator": {
     "path": "scripts/blender/kit/rail_viaduct_l3.py",
-    "sha256": "3566230c498426d256049d47af303e687166e057f1655771db7ebad63dd97b4b"
+    "sha256": "1f9cac6ccf890de107b5b3955fb9c5d82cf004792c686b710f394f922194d9e3"
   },
   "generatorDeps": [
     {
@@ -15,11 +15,11 @@
     },
     {
       "path": "scripts/blender/kit/_rail.py",
-      "sha256": "58dd9b13349d931609b92a82f76220d959600b0f9d18339144aab6114dec93e7"
+      "sha256": "91f6d2f909039bc83e5c7e3bc2c0266c97f8ebe8caa976bbef2959f34baaa6d1"
     },
     {
       "path": "scripts/blender/kit/_rail_viaduct.py",
-      "sha256": "773d08983af73b4e94161b4df6ba07ab97de788fc6055774321dbe5526cd9b28"
+      "sha256": "6eb1607f8bf3cf7352035f6329e9a5514ee0b153a8a52d5dbbc17227f2912a20"
     },
     {
       "path": "scripts/blender/kit/_rock.py",
@@ -31,9 +31,9 @@
     }
   ],
   "lodTris": {
-    "rail_viaduct_l3_lod0": 3602,
-    "rail_viaduct_l3_lod1": 1758,
-    "rail_viaduct_l3_lod2": 446
+    "rail_viaduct_l3_lod0": 3838,
+    "rail_viaduct_l3_lod1": 1822,
+    "rail_viaduct_l3_lod2": 458
   },
   "nodes": [
     "rail_viaduct_l3",

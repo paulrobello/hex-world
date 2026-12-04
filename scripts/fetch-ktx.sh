@@ -20,6 +20,10 @@ if [ ! -x "$bin/ktx" ]; then
   rm -rf "$dest"
   pkgutil --expand-full "$pkg" "$dest"
 fi
+# ktx is signed with the hardened runtime, so dyld drops DYLD_LIBRARY_PATH unless the parent process has
+# a developer-tools exemption (an ssh session on MiniMac has none: 2026-12-03). Its @executable_path/../lib
+# rpath finds the library through this link instead.
+[ -e "$bin/../lib" ] || ln -s ../../../../KTX-Software-4.4.2-Darwin-arm64-library.pkg/Payload/usr/local/lib "$bin/../lib"
 printf 'export PATH="%s:$PATH"\nexport DYLD_LIBRARY_PATH="%s${DYLD_LIBRARY_PATH:+:$DYLD_LIBRARY_PATH}"\n' "$bin" "$lib" > "$root/tools/ktx-env.sh"
 . "$root/tools/ktx-env.sh"
 ktx --version
