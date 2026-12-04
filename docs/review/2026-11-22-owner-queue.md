@@ -39,6 +39,7 @@ Shots: `docs/checkpoints/waterfall/runtime/high/` and `runtime/low/` (13 each), 
 - **Answered 2026-12-03 ("all waterfall assets approved"):** WF-Q5 O1 (scoped floors 100/70/55 px/m), WF-Q6 O1 (the positional loop as auditioned), and the waterfall_l1/l2/l3 pieces.
 - **WF-Q6. Waterfall sound** (by ear): `assets/audio/ambience/waterfall.{webm,m4a}`, RQ10 O1 positional loop at each pool, gain by drop. O2 (occasional splash one-shots) if it reads as fan noise.
 - **WF-Q7. Overview draws with falls.** The staircase world's overview is 537 draws (mixed world at that pose 502, the 10 extra flat tiles +25, the falls +10). O1: track it without gating, as A45 O1 did for the 547-draw farms world. O2: hold it to 500 (needs the shared scatter materials card or the far-cascade work). Recommended: O1.
+  - **Answered 2026-12-03 ("agreed"): O2.** The 537 figure was stale; the staircase overview is 449 draws after the merged work, so the waterfall world is held to the normal 500-draw overview budget with no extra work.
 
 ### Waterfall look fix (2026-12-02, branch `worktree-agent-ae24d798294c0e899`, not merged)
 
