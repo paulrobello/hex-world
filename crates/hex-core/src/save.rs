@@ -24,7 +24,7 @@ use crate::world::{
 pub const SAVE_MAGIC: [u8; 8] = *b"HEXWORLD";
 
 /// The format version [`SaveData::encode`] writes. [`SaveData::decode`] reads `1..=` this.
-pub const SAVE_FORMAT_VERSION: u16 = 3;
+pub const SAVE_FORMAT_VERSION: u16 = 4;
 
 /// Largest file [`SaveData::decode`] looks at.
 pub const MAX_SAVE_BYTES: usize = 16 * 1024 * 1024;
@@ -89,6 +89,9 @@ impl DaySpeed {
     }
 }
 
+/// The hour a world opens at when its save has no clock (format v1 to v3) and the default clock.
+pub const NOON_HOUR: f32 = 12.0;
+
 /// Linear gains in `0.0..=1.0` per mix bus (PRD §8).
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct AudioVolumes {
@@ -109,6 +112,11 @@ pub struct GameSettings {
     pub tilt_shift_chosen: bool,
     pub tilt_shift_strength: f32,
     pub volumes: AudioVolumes,
+    /// The world clock, `0.0..24.0` (format v4; earlier files load at noon).
+    pub time_of_day_hour: f32,
+    /// The clock runs at `time_of_day_speed` (format v4; earlier files load with it off).
+    pub time_of_day_auto: bool,
+    pub time_of_day_speed: DaySpeed,
 }
 
 /// Everything a save holds. Agents are not saved: they are re-derived on load (PRD §12.2).
@@ -328,8 +336,8 @@ impl std::error::Error for SaveError {}
 impl SaveData {
     /// The `.hexworld` bytes at [`SAVE_FORMAT_VERSION`]. Autosave slots store the same bytes.
     pub fn encode(&self) -> Vec<u8> {
-        let payload = postcard::to_allocvec(&v3::Save::from_runtime(self))
-            .expect("postcard serializes the v3 wire structs");
+        let payload = postcard::to_allocvec(&v4::Save::from_runtime(self))
+            .expect("postcard serializes the v4 wire structs");
         envelope(SAVE_FORMAT_VERSION, &payload)
     }
 
@@ -410,9 +418,13 @@ fn open_envelope(bytes: &[u8]) -> Result<(u16, &[u8]), SaveError> {
 /// A new version `N` adds an arm `N => …` and turns the `N - 1` arm into an upgrade step.
 pub(crate) fn migrate(version: u16, payload: &[u8]) -> Result<SaveData, SaveError> {
     match version {
-        1 => v3::Save::from(v2::Save::from(decode_exact::<v1::Save>(payload)?)).into_runtime(),
-        2 => v3::Save::from(decode_exact::<v2::Save>(payload)?).into_runtime(),
-        3 => decode_exact::<v3::Save>(payload)?.into_runtime(),
+        1 => v4::Save::from(v3::Save::from(v2::Save::from(decode_exact::<v1::Save>(
+            payload,
+        )?)))
+        .into_runtime(),
+        2 => v4::Save::from(v3::Save::from(decode_exact::<v2::Save>(payload)?)).into_runtime(),
+        3 => v4::Save::from(decode_exact::<v3::Save>(payload)?).into_runtime(),
+        4 => decode_exact::<v4::Save>(payload)?.into_runtime(),
         v => Err(SaveError::UnsupportedVersion(v)),
     }
 }
@@ -431,7 +443,7 @@ fn decode_exact<'a, T: Deserialize<'a>>(payload: &'a [u8]) -> Result<T, SaveErro
 }
 
 fn validate_values(camera: &CameraState, settings: &GameSettings) -> Result<(), SaveError> {
-    let finite: [(&'static str, f32); 7] = [
+    let finite: [(&'static str, f32); 8] = [
         ("camera.focus.x", camera.focus[0]),
         ("camera.focus.y", camera.focus[1]),
         ("camera.focus.z", camera.focus[2]),
@@ -439,9 +451,13 @@ fn validate_values(camera: &CameraState, settings: &GameSettings) -> Result<(), 
         ("camera.pitch", camera.pitch),
         ("camera.distance", camera.distance),
         ("settings.tilt_shift_strength", settings.tilt_shift_strength),
+        ("settings.time_of_day_hour", settings.time_of_day_hour),
     ];
     if let Some((field, _)) = finite.iter().find(|(_, v)| !v.is_finite()) {
         return Err(SaveError::InvalidValue(field));
+    }
+    if !(0.0..24.0).contains(&settings.time_of_day_hour) {
+        return Err(SaveError::InvalidValue("settings.time_of_day_hour"));
     }
     let v = &settings.volumes;
     let gains: [(&'static str, f32); 5] = [
@@ -1043,7 +1059,7 @@ mod v2 {
 /// Cmd-click swaps a placed tile as one undoable action). Tiles, camera and settings keep the v1 and
 /// v2 wire types. Frozen once a v3 file exists.
 mod v3 {
-    use super::v1::{Camera, Quality, Tile};
+    use super::v1::{Camera, Tile};
     use super::v2::Settings;
     use super::*;
 
@@ -1145,7 +1161,7 @@ mod v3 {
     }
 
     /// Converts one history stack; issues use [`HistoryIssue`] indices (0 = the next applied).
-    fn history_into_runtime(
+    pub(super) fn history_into_runtime(
         actions: Vec<HistoryAction>,
         stack: HistoryStack,
     ) -> Result<Vec<Action>, SaveError> {
@@ -1169,6 +1185,75 @@ mod v3 {
             })
             .collect()
     }
+}
+
+/// Format version 4: v3 plus the world clock in `Settings` (day/night, 2026-12-06): the hour, whether
+/// it runs and its speed. History, tiles and camera keep the v1 to v3 wire types. Frozen once a v4
+/// file exists.
+mod v4 {
+    use super::v1::{Camera, Quality, Tile};
+    use super::v3::HistoryAction;
+    use super::*;
+
+    #[derive(Debug, PartialEq, Serialize, Deserialize)]
+    pub(super) struct Save {
+        pub world_seed: u64,
+        /// Sorted by `(q, r)`.
+        pub tiles: Vec<Tile>,
+        /// Oldest first.
+        pub undo: Vec<HistoryAction>,
+        /// The next redo last.
+        pub redo: Vec<HistoryAction>,
+        /// Sorted.
+        pub unlocks: Vec<String>,
+        pub camera: Camera,
+        pub settings: Settings,
+    }
+
+    #[derive(Debug, PartialEq, Serialize, Deserialize)]
+    pub(super) struct Settings {
+        pub quality: Quality,
+        pub tilt_shift: bool,
+        pub tilt_shift_chosen: bool,
+        pub tilt_shift_strength: f32,
+        pub volume_master: f32,
+        pub volume_music: f32,
+        pub volume_sfx: f32,
+        pub volume_ambience: f32,
+        pub volume_ui: f32,
+        pub time_of_day_hour: f32,
+        pub time_of_day_auto: bool,
+        pub time_of_day_speed: DaySpeed,
+    }
+
+    /// v3 to v4: a v3 file has no clock, so it opens at noon with Auto off.
+    impl From<v3::Save> for Save {
+        fn from(v: v3::Save) -> Self {
+            let s = v.settings;
+            Self {
+                world_seed: v.world_seed,
+                tiles: v.tiles,
+                undo: v.undo,
+                redo: v.redo,
+                unlocks: v.unlocks,
+                camera: v.camera,
+                settings: Settings {
+                    quality: s.quality,
+                    tilt_shift: s.tilt_shift,
+                    tilt_shift_chosen: s.tilt_shift_chosen,
+                    tilt_shift_strength: s.tilt_shift_strength,
+                    volume_master: s.volume_master,
+                    volume_music: s.volume_music,
+                    volume_sfx: s.volume_sfx,
+                    volume_ambience: s.volume_ambience,
+                    volume_ui: s.volume_ui,
+                    time_of_day_hour: NOON_HOUR,
+                    time_of_day_auto: false,
+                    time_of_day_speed: DaySpeed::Off,
+                },
+            }
+        }
+    }
 
     impl Save {
         pub(super) fn from_runtime(save: &SaveData) -> Self {
@@ -1183,8 +1268,8 @@ mod v3 {
                     .iter()
                     .map(|(&cell, t)| Tile::new(cell, t))
                     .collect(),
-                undo: undo.iter().map(HistoryAction::new).collect(),
-                redo: redo.iter().map(HistoryAction::new).collect(),
+                undo: undo.iter().map(v3::HistoryAction::new).collect(),
+                redo: redo.iter().map(v3::HistoryAction::new).collect(),
                 unlocks: save.unlocks.iter().cloned().collect(),
                 camera: Camera {
                     focus: c.focus,
@@ -1208,6 +1293,9 @@ mod v3 {
                     volume_sfx: s.volumes.sfx,
                     volume_ambience: s.volumes.ambience,
                     volume_ui: s.volumes.ui,
+                    time_of_day_hour: s.time_of_day_hour,
+                    time_of_day_auto: s.time_of_day_auto,
+                    time_of_day_speed: s.time_of_day_speed,
                 },
             }
         }
@@ -1229,8 +1317,8 @@ mod v3 {
                 }
             }
             let undo: VecDeque<Action> =
-                history_into_runtime(self.undo, HistoryStack::Undo)?.into();
-            let redo: Vec<Action> = history_into_runtime(self.redo, HistoryStack::Redo)?;
+                v3::history_into_runtime(self.undo, HistoryStack::Undo)?.into();
+            let redo: Vec<Action> = v3::history_into_runtime(self.redo, HistoryStack::Redo)?;
             let s = self.settings;
             Ok(SaveData {
                 world: World::from_parts(self.world_seed, tiles, undo, redo),
@@ -1259,6 +1347,9 @@ mod v3 {
                         ambience: s.volume_ambience,
                         ui: s.volume_ui,
                     },
+                    time_of_day_hour: s.time_of_day_hour,
+                    time_of_day_auto: s.time_of_day_auto,
+                    time_of_day_speed: s.time_of_day_speed,
                 },
             })
         }
@@ -1299,6 +1390,9 @@ pub(crate) mod tests {
                 ambience: 0.7,
                 ui: 0.0,
             },
+            time_of_day_hour: 21.5,
+            time_of_day_auto: true,
+            time_of_day_speed: DaySpeed::Min5,
         }
     }
 
@@ -1342,11 +1436,11 @@ pub(crate) mod tests {
         assert_eq!(decode(&save.encode()).unwrap(), save);
     }
 
-    fn wire(save: &SaveData) -> v3::Save {
-        v3::Save::from_runtime(save)
+    fn wire(save: &SaveData) -> v4::Save {
+        v4::Save::from_runtime(save)
     }
 
-    fn file(wire: &v3::Save) -> Vec<u8> {
+    fn file(wire: &v4::Save) -> Vec<u8> {
         envelope(SAVE_FORMAT_VERSION, &postcard::to_allocvec(wire).unwrap())
     }
 
@@ -1685,14 +1779,14 @@ pub(crate) mod tests {
         );
     }
 
-    fn tile_at(w: &mut v3::Save, q: i32, r: i32) -> &mut v1::Tile {
+    fn tile_at(w: &mut v4::Save, q: i32, r: i32) -> &mut v1::Tile {
         w.tiles.iter_mut().find(|t| (t.q, t.r) == (q, r)).unwrap()
     }
 
     #[test]
     fn worlds_that_break_the_rules_are_rejected() {
         let c = catalog();
-        let invalid = |w: &v3::Save| match decode(&file(w)) {
+        let invalid = |w: &v4::Save| match decode(&file(w)) {
             Err(SaveError::InvalidWorld(issue)) => issue,
             other => panic!("expected InvalidWorld, got {other:?}"),
         };
@@ -1894,7 +1988,7 @@ pub(crate) mod tests {
     #[test]
     fn histories_that_cannot_replay_are_rejected() {
         let c = catalog();
-        let invalid = |w: &v3::Save| match decode(&file(w)) {
+        let invalid = |w: &v4::Save| match decode(&file(w)) {
             Err(SaveError::InvalidHistory(issue)) => issue,
             other => panic!("expected InvalidHistory, got {other:?}"),
         };
@@ -2457,7 +2551,7 @@ pub(crate) mod tests {
     #[test]
     fn tampered_replace_records_are_rejected() {
         let c = catalog();
-        let invalid = |w: &v3::Save| match decode(&file(w)) {
+        let invalid = |w: &v4::Save| match decode(&file(w)) {
             Err(SaveError::InvalidHistory(issue)) => issue,
             other => panic!("expected InvalidHistory, got {other:?}"),
         };
@@ -2519,6 +2613,35 @@ pub(crate) mod tests {
         ));
     }
 
+    /// The v2 wire settings of `s`, which has no clock.
+    fn v2_settings(s: &v4::Settings) -> v2::Settings {
+        v2::Settings {
+            quality: match s.quality {
+                v1::Quality::Auto => v1::Quality::Auto,
+                v1::Quality::Low => v1::Quality::Low,
+                v1::Quality::Medium => v1::Quality::Medium,
+                v1::Quality::High => v1::Quality::High,
+                v1::Quality::Ultra => v1::Quality::Ultra,
+            },
+            tilt_shift: s.tilt_shift,
+            tilt_shift_chosen: s.tilt_shift_chosen,
+            tilt_shift_strength: s.tilt_shift_strength,
+            volume_master: s.volume_master,
+            volume_music: s.volume_music,
+            volume_sfx: s.volume_sfx,
+            volume_ambience: s.volume_ambience,
+            volume_ui: s.volume_ui,
+        }
+    }
+
+    /// `save` with the clock a file older than v4 opens at.
+    fn at_noon(mut save: SaveData) -> SaveData {
+        save.settings.time_of_day_hour = NOON_HOUR;
+        save.settings.time_of_day_auto = false;
+        save.settings.time_of_day_speed = DaySpeed::Off;
+        save
+    }
+
     #[test]
     fn a_v2_payload_upgrades_with_its_history() {
         let c = catalog();
@@ -2535,18 +2658,64 @@ pub(crate) mod tests {
             },
             Action::Replace { .. } => unreachable!("the sample has no replace"),
         };
-        let w3 = wire(&save);
+        let w4 = wire(&save);
         let w2 = v2::Save {
-            world_seed: w3.world_seed,
-            tiles: w3.tiles,
+            world_seed: w4.world_seed,
+            tiles: w4.tiles,
             undo: undo.iter().map(old).collect(),
             redo: redo.iter().map(old).collect(),
-            unlocks: w3.unlocks,
-            camera: w3.camera,
-            settings: w3.settings,
+            unlocks: w4.unlocks,
+            camera: w4.camera,
+            settings: v2_settings(&w4.settings),
         };
         let bytes = envelope(2, &postcard::to_allocvec(&w2).unwrap());
-        assert_eq!(decode(&bytes), Ok(save));
+        assert_eq!(decode(&bytes), Ok(at_noon(save)));
+    }
+
+    #[test]
+    fn a_v3_payload_opens_at_noon_with_auto_off() {
+        let c = catalog();
+        let save = sample(&c);
+        let w4 = wire(&save);
+        let w3 = v3::Save {
+            world_seed: w4.world_seed,
+            tiles: w4.tiles,
+            undo: w4.undo,
+            redo: w4.redo,
+            unlocks: w4.unlocks,
+            camera: w4.camera,
+            settings: v2_settings(&w4.settings),
+        };
+        let bytes = envelope(3, &postcard::to_allocvec(&w3).unwrap());
+        let loaded = decode(&bytes).unwrap();
+        assert_eq!(loaded.settings.time_of_day_hour, NOON_HOUR);
+        assert!(!loaded.settings.time_of_day_auto);
+        assert_eq!(loaded.settings.time_of_day_speed, DaySpeed::Off);
+        assert_eq!(loaded, at_noon(save));
+    }
+
+    #[test]
+    fn a_v4_payload_round_trips_the_clock() {
+        let c = catalog();
+        let save = sample(&c);
+        let back = SaveData::decode(&save.encode(), &c).unwrap();
+        assert_eq!(back.settings.time_of_day_hour, 21.5);
+        assert!(back.settings.time_of_day_auto);
+        assert_eq!(back.settings.time_of_day_speed, DaySpeed::Min5);
+    }
+
+    #[test]
+    fn a_v4_clock_outside_0_to_24_or_not_finite_is_refused() {
+        let c = catalog();
+        for bad in [-0.5, 24.0, 99.0, f32::NAN, f32::INFINITY] {
+            let mut w = wire(&sample(&c));
+            w.settings.time_of_day_hour = bad;
+            assert_eq!(
+                decode(&file(&w)),
+                Err(SaveError::InvalidValue("settings.time_of_day_hour")),
+                "{bad}"
+            );
+        }
     }
 
     const MASSIF: &str = "massif_granite";
@@ -2659,7 +2828,7 @@ pub(crate) mod tests {
     #[test]
     fn overlapping_footprints_are_rejected() {
         let c = catalog();
-        let invalid = |w: &v3::Save| match decode(&file(w)) {
+        let invalid = |w: &v4::Save| match decode(&file(w)) {
             Err(SaveError::InvalidWorld(issue)) => issue,
             other => panic!("expected InvalidWorld, got {other:?}"),
         };
@@ -2719,7 +2888,7 @@ pub(crate) mod tests {
     #[test]
     fn massif_history_replays() {
         let c = catalog();
-        let invalid = |w: &v3::Save| match decode(&file(w)) {
+        let invalid = |w: &v4::Save| match decode(&file(w)) {
             Err(SaveError::InvalidHistory(issue)) => issue,
             other => panic!("expected InvalidHistory, got {other:?}"),
         };

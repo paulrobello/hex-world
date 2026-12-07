@@ -345,7 +345,7 @@
         ]
       }
     ],
-    "save_format": 3,
+    "save_format": 4,
     "start": "meadow",
     "stopped_end_ground": "Grass",
     "tiles": [
@@ -4577,6 +4577,11 @@
     "set_tier": [
       "tier"
     ],
+    "set_time_of_day": [
+      "auto",
+      "hour",
+      "speed"
+    ],
     "set_tool": [
       "mode"
     ],
@@ -4620,6 +4625,12 @@
     ]
   },
   "enums": {
+    "day_speed": [
+      "min1",
+      "min20",
+      "min5",
+      "off"
+    ],
     "dof": [
       "manual",
       "off",
@@ -5057,6 +5068,7 @@
       "slot_levels",
       "spawn_rate_hz",
       "tiles",
+      "time_of_day",
       "tool",
       "train_list",
       "trains",
@@ -5077,6 +5089,11 @@
       "r",
       "rotation",
       "tile"
+    ],
+    "time_of_day": [
+      "auto",
+      "hour",
+      "speed"
     ],
     "walk": [
       "airborne",

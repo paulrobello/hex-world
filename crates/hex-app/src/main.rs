@@ -253,6 +253,12 @@ fn main() {
         app.add_plugins(thumbs::ThumbsPlugin);
     }
 
+    if let Some(hour) = app.world().resource::<RunFlags>().0.time_of_day {
+        app.world_mut()
+            .resource_mut::<hex_render::hooks::TimeOfDay>()
+            .set_hour(hour);
+    }
+
     for w in warnings {
         warn!("{w}");
     }

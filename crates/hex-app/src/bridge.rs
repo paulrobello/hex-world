@@ -379,6 +379,7 @@ mod schema {
         r#"{"cmd":"set_reduced_motion","on":true}"#,
         r#"{"cmd":"set_car_cap","cap":1}"#,
         r#"{"cmd":"set_frame_cap","fps":60}"#,
+        r#"{"cmd":"set_time_of_day","hour":21.5,"auto":true,"speed":"min5"}"#,
         r#"{"cmd":"exit"}"#,
         r#"{"cmd":"select_tile","id":"meadow"}"#,
         r#"{"cmd":"hover","q":1,"r":0}"#,
@@ -423,6 +424,7 @@ mod schema {
             Command::SetReducedMotion { .. } => "set_reduced_motion",
             Command::SetCarCap { .. } => "set_car_cap",
             Command::SetFrameCap { .. } => "set_frame_cap",
+            Command::SetTimeOfDay { .. } => "set_time_of_day",
             Command::Exit => "exit",
             Command::SelectTile { .. } => "select_tile",
             Command::Hover { .. } => "hover",
@@ -720,6 +722,7 @@ mod schema {
         crate::control::extend_play_rise(&mut place, rising, false);
         let view = Transform::from_xyz(0.0, 60.0, 80.0).looking_at(Vec3::ZERO, Vec3::Y);
         crate::control::extend_play_view(&mut place, Some(&view));
+        crate::control::extend_play_time_of_day(&mut place, &Default::default());
         crate::control::extend_play_orbit(&mut place, Some(&view));
         g.apply(Action::SetTool(Tool::Bulldoze));
         g.apply(Action::Hover(Some(Axial::new(1, 0))));
@@ -768,6 +771,7 @@ mod schema {
             "tile": keys(&place["tiles"][0]),
             "rising": keys(&place["rising"][0]),
             "orbit": keys(&place["orbit"]),
+            "time_of_day": keys(&place["time_of_day"]),
             "cell": keys(&place["hovered"]),
             "hovered_kind": ["empty", "slot", "tile"],
             "photo": keys(&photo),
@@ -898,6 +902,7 @@ mod schema {
                 "grade": hex_render::Grade::ALL.iter().map(|g| g.name()).collect::<Vec<_>>(),
                 "grass": hex_play::play::grass::Density::ALIASES.iter().map(|(n, _)| *n).collect::<Vec<_>>(),
                 "grass_distance": hex_play::play::grass::GrassDistance::ALIASES.iter().map(|(n, _)| *n).collect::<Vec<_>>(),
+                "day_speed": serde_variants::<hex_core::DaySpeed>(r#""__none__""#),
             },
             "state": play_shapes(),
             "catalog": catalog(&c),

@@ -1413,6 +1413,9 @@ mod tests {
                     ambience: 0.5,
                     ui: 0.5,
                 },
+                time_of_day_hour: 12.0,
+                time_of_day_auto: false,
+                time_of_day_speed: hex_core::DaySpeed::Off,
             },
         };
         let bytes = save.encode();

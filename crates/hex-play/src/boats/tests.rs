@@ -285,6 +285,9 @@ fn boats_are_never_saved() {
                 ambience: 0.5,
                 ui: 0.5,
             },
+            time_of_day_hour: 12.0,
+            time_of_day_auto: false,
+            time_of_day_speed: hex_core::DaySpeed::Off,
         },
     };
     let tiles = |w: &World| -> Vec<PlayTile> {
@@ -675,6 +678,9 @@ fn the_checkpoint_world_holds_three_of_each() {
                     ambience: 0.5,
                     ui: 0.5,
                 },
+                time_of_day_hour: 12.0,
+                time_of_day_auto: false,
+                time_of_day_speed: hex_core::DaySpeed::Off,
             },
         };
         std::fs::write(path, save.encode()).unwrap();

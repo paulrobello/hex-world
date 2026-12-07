@@ -65,6 +65,9 @@ pub struct Flags {
     pub thumbs: bool,
     /// A valid `tier` key was given: it wins over auto-detection (`hex_play::tier`).
     pub tier_explicit: bool,
+    /// `tod=<hour>` (natively `--tod 21.5`): the world clock's hour at start, wrapped into 0..24.
+    /// A loaded save does not move it (`persist::run` re-pins it and holds Auto off).
+    pub time_of_day: Option<f32>,
     /// `gpu_timing=on`: per-pass GPU timestamps in the diag output (`hex_play::gpu_timing`).
     pub gpu_timing: bool,
     /// `photo-export=1|2|4`: once ready, export a photo-mode PNG at that scale, named
@@ -376,6 +379,12 @@ const FLAG_HANDLERS: &[(&str, FlagHandler)] = &[
         state.f.tier_explicit |= t.is_some();
         set_or_warn(&mut state.f.render.tier, t, k, v, &mut state.warnings);
     }),
+    ("tod", |state, _k, v| match v.parse::<f32>() {
+        Ok(h) if h.is_finite() => state.f.time_of_day = Some(h),
+        _ => state
+            .warnings
+            .push(format!("bad tod '{v}', expected an hour such as 21.5")),
+    }),
     ("tier_warm", |state, k, v| {
         set_or_warn(
             &mut state.f.render.tier_warm,
@@ -583,6 +592,7 @@ pub fn web_pairs() -> Vec<(String, String)> {
         "tilt_strength",
         "tier",
         "tier_warm",
+        "tod",
         "gpu_timing",
         "kit_ablate",
         "shadow_proxy",
@@ -690,6 +700,24 @@ mod tests {
         assert_eq!(f.render.tier, hex_render::post::QualityTier::High);
         assert!(!f.render.water_fixed);
         assert_eq!(w.len(), 2);
+    }
+
+    #[test]
+    fn tod_key_pins_the_start_hour_and_refuses_a_non_number() {
+        let (f, w) = flags_from_pairs(&[]);
+        assert_eq!(f.time_of_day, None);
+        assert!(w.is_empty());
+        let (f, w) = flags_from_pairs(&p(&[("tod", "21.5")]));
+        assert_eq!(f.time_of_day, Some(21.5));
+        assert!(w.is_empty());
+        let (f, w) = flags_from_pairs(&p(&[("tod", "-3")]));
+        assert_eq!(f.time_of_day, Some(-3.0), "the clock wraps it");
+        assert!(w.is_empty());
+        for bad in ["noon", "NaN", "inf", ""] {
+            let (f, w) = flags_from_pairs(&p(&[("tod", bad)]));
+            assert_eq!(f.time_of_day, None, "{bad}");
+            assert_eq!(w.len(), 1, "{bad}: {w:?}");
+        }
     }
 
     #[test]

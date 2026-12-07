@@ -11,7 +11,9 @@ use hex_play::play::{
     rise::{PlayRises, ReducedMotion},
 };
 use hex_render::{
-    ActiveScenario, Grade, Scenario, SceneEntity, setup_scene,
+    ActiveScenario, Grade, Scenario, SceneEntity,
+    hooks::{DaySpeed, TimeOfDay},
+    setup_scene,
     tilt_shift::{TiltPinned, TiltShiftSettings},
 };
 use serde::Deserialize;
@@ -154,6 +156,15 @@ pub enum Command {
     /// viewer, not in the world save.
     SetFrameCap {
         fps: Option<u32>,
+    },
+    /// The world clock (`hex_render::hooks::TimeOfDay`): any field may be omitted. `hour` wraps
+    /// into 0..24 and a non-finite hour is refused; `auto` runs the clock at `speed` (`off`,
+    /// `min1`, `min5` or `min20` real minutes per day). The photo panel sends this, and the world
+    /// save keeps all three.
+    SetTimeOfDay {
+        hour: Option<f32>,
+        auto: Option<bool>,
+        speed: Option<DaySpeed>,
     },
     Exit,
     // Play-scenario commands: each enqueues the same `Action` its key or mouse binding does.
@@ -447,6 +458,7 @@ pub struct CommandSettings<'w> {
     debug: ResMut<'w, hex_play::debug::DebugOverlays>,
     car_cap: Option<ResMut<'w, crate::sim::CarCapOverride>>,
     frame_cap: ResMut<'w, crate::frame_cap::FrameCap>,
+    tod: ResMut<'w, TimeOfDay>,
 }
 
 #[derive(bevy::ecs::system::SystemParam)]
@@ -486,6 +498,7 @@ pub fn run_commands(
         mut debug,
         mut car_cap,
         mut frame_cap,
+        mut tod,
     } = settings;
     queue.items.extend(locked(&INBOX).drain(..));
     if !*locked(&bridge::READY) {
@@ -509,6 +522,9 @@ pub fn run_commands(
         Command::SetReducedMotion { on } => reduced.0 = on,
         Command::SetCarCap { cap } => cmd_set_car_cap(car_cap.as_deref_mut(), cap),
         Command::SetFrameCap { fps } => cmd_set_frame_cap(&mut frame_cap, fps),
+        Command::SetTimeOfDay { hour, auto, speed } => {
+            cmd_set_time_of_day(&mut tod, hour, auto, speed)
+        }
         Command::Photo {
             dof,
             focus,
@@ -710,6 +726,27 @@ fn cmd_set_frame_cap(frame_cap: &mut ResMut<crate::frame_cap::FrameCap>, fps: Op
     }
 }
 
+fn cmd_set_time_of_day(
+    tod: &mut TimeOfDay,
+    hour: Option<f32>,
+    auto: Option<bool>,
+    speed: Option<DaySpeed>,
+) {
+    if let Some(h) = hour {
+        if h.is_finite() {
+            tod.set_hour(h);
+        } else {
+            warn!("set_time_of_day command: hour {h} is not a number, skipped");
+        }
+    }
+    if let Some(a) = auto {
+        tod.auto = a;
+    }
+    if let Some(s) = speed {
+        tod.speed = s;
+    }
+}
+
 fn cmd_walk(
     walk: &mut WalkSession,
     actions: &mut ActionQueue,
@@ -830,6 +867,18 @@ pub fn extend_play_view(play: &mut serde_json::Value, camera: Option<&Transform>
     map.insert("zoom".into(), zoom);
 }
 
+/// Adds `time_of_day` to the `play` state: the world clock as `{hour, auto, speed}`, `speed` one of
+/// `off`, `min1`, `min5` and `min20`.
+pub fn extend_play_time_of_day(play: &mut serde_json::Value, tod: &TimeOfDay) {
+    let serde_json::Value::Object(map) = play else {
+        return;
+    };
+    map.insert(
+        "time_of_day".into(),
+        serde_json::json!({ "hour": tod.hour, "auto": tod.auto, "speed": tod.speed }),
+    );
+}
+
 /// Adds `orbit` to the `play` state: the orbit camera's pose as a save stores it (`focus` in metres,
 /// `yaw` and `pitch` in radians, `distance` in metres), unrounded, so the overlay can put the camera
 /// back exactly with `camera`. While walking or in photo mode it is the orbit camera that leaving
@@ -899,6 +948,7 @@ pub struct PresentationSnapshot<'w> {
     debug_report: Res<'w, hex_play::debug::DebugReport>,
     farm: Option<Res<'w, hex_play::farm::FarmHerds>>,
     boats: Option<Res<'w, hex_play::boats::Boats>>,
+    tod: Res<'w, TimeOfDay>,
 }
 
 #[derive(bevy::ecs::system::SystemParam)]
@@ -974,6 +1024,7 @@ pub fn publish_state(
         debug_report,
         farm,
         boats,
+        tod,
     } = presentation;
     let CaptureSnapshot {
         photo,
@@ -1023,6 +1074,7 @@ pub fn publish_state(
         sim.extend_state(&mut p);
         extend_play_rise(&mut p, rises.report(), reduced.0);
         extend_play_view(&mut p, cameras.iter().next());
+        extend_play_time_of_day(&mut p, &tod);
         crate::walk::extend_play_view(&mut p, &walk);
         if let Some(farm) = &farm {
             p["farm"] = farm.state_json();
@@ -1181,6 +1233,89 @@ mod tests {
         );
         assert_eq!(c[1], Command::Wait { frames: 30 });
         assert_eq!(c[5], Command::Exit);
+    }
+
+    #[test]
+    fn parses_set_time_of_day_with_any_field_omitted() {
+        let c = parse_script(
+            r#"[{"cmd":"set_time_of_day","hour":21.5,"auto":true,"speed":"min5"},
+                {"cmd":"set_time_of_day","auto":false},{"cmd":"set_time_of_day"}]"#,
+        )
+        .unwrap();
+        assert_eq!(
+            c[0],
+            Command::SetTimeOfDay {
+                hour: Some(21.5),
+                auto: Some(true),
+                speed: Some(DaySpeed::Min5)
+            }
+        );
+        assert_eq!(
+            c[1],
+            Command::SetTimeOfDay {
+                hour: None,
+                auto: Some(false),
+                speed: None
+            }
+        );
+        assert!(parse_script(r#"[{"cmd":"set_time_of_day","speed":"hourly"}]"#).is_err());
+        assert_eq!(c[0].action(), None);
+    }
+
+    #[test]
+    fn set_time_of_day_command_updates_the_resource() {
+        let mut tod = TimeOfDay::default();
+        cmd_set_time_of_day(&mut tod, Some(21.5), Some(true), Some(DaySpeed::Min5));
+        assert_eq!(
+            tod,
+            TimeOfDay {
+                hour: 21.5,
+                auto: true,
+                speed: DaySpeed::Min5
+            }
+        );
+        cmd_set_time_of_day(&mut tod, Some(-1.0), None, None);
+        assert_eq!(
+            (tod.hour, tod.auto, tod.speed),
+            (23.0, true, DaySpeed::Min5),
+            "the hour wraps and the omitted fields stay"
+        );
+        cmd_set_time_of_day(&mut tod, None, Some(false), Some(DaySpeed::Off));
+        assert_eq!(
+            (tod.hour, tod.auto, tod.speed),
+            (23.0, false, DaySpeed::Off)
+        );
+    }
+
+    #[test]
+    fn set_time_of_day_rejects_nan_hour() {
+        let mut tod = TimeOfDay {
+            hour: 7.0,
+            auto: false,
+            speed: DaySpeed::Off,
+        };
+        for bad in [f32::NAN, f32::INFINITY, f32::NEG_INFINITY] {
+            cmd_set_time_of_day(&mut tod, Some(bad), Some(true), None);
+            assert_eq!(tod.hour, 7.0, "{bad} leaves the hour alone");
+            assert!(tod.auto, "the other fields still apply");
+        }
+    }
+
+    #[test]
+    fn the_play_state_reports_the_world_clock() {
+        let mut p = serde_json::json!({});
+        extend_play_time_of_day(
+            &mut p,
+            &TimeOfDay {
+                hour: 6.25,
+                auto: true,
+                speed: DaySpeed::Min20,
+            },
+        );
+        assert_eq!(
+            p["time_of_day"],
+            serde_json::json!({ "hour": 6.25, "auto": true, "speed": "min20" })
+        );
     }
 
     #[test]

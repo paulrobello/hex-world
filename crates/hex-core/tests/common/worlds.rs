@@ -105,6 +105,9 @@ pub fn save_of(world: World) -> hex_core::SaveData {
                 ambience: 0.7,
                 ui: 0.5,
             },
+            time_of_day_hour: 12.0,
+            time_of_day_auto: false,
+            time_of_day_speed: hex_core::DaySpeed::Off,
         },
     }
 }

@@ -5,9 +5,9 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
 
 use hex_core::{
-    AudioVolumes, Axial, CameraState, GameSettings, MAX_SAVE_TILES, Orientation, QualitySetting,
-    RiverEnd, SAVE_FORMAT_VERSION, SaveData, SaveError, SocketKind, TileCatalog, World, WorldIssue,
-    cell_seed,
+    AudioVolumes, Axial, CameraState, DaySpeed, GameSettings, MAX_SAVE_TILES, Orientation,
+    QualitySetting, RiverEnd, SAVE_FORMAT_VERSION, SaveData, SaveError, SocketKind, TileCatalog,
+    World, WorldIssue, cell_seed,
 };
 
 fn fixture_dir() -> PathBuf {
@@ -77,6 +77,10 @@ fn small_world_v1(c: &TileCatalog) -> SaveData {
                 ambience: 0.7,
                 ui: 0.9,
             },
+            // Format v4 added the clock: an older file loads at noon with Auto off.
+            time_of_day_hour: 12.0,
+            time_of_day_auto: false,
+            time_of_day_speed: DaySpeed::Off,
         },
     }
 }
@@ -296,9 +300,9 @@ fn v3_massif_expands_on_load() {
     let bytes = std::fs::read(fixture_dir().join("v3-massif.hexworld")).unwrap();
     let save = SaveData::decode(&bytes, &c).unwrap();
     assert_eq!(
-        save.encode(),
-        bytes,
-        "the footprint re-encodes byte for byte"
+        SaveData::decode(&save.encode(), &c).unwrap(),
+        save,
+        "the footprint survives a re-encode at the current version"
     );
     let footprint = hex_core::footprint::members(MASSIF);
     let whole = |w: &World| {
@@ -381,7 +385,7 @@ fn v3_waterfall_fixture_derives_its_falls_and_flow() {
     let c = catalog();
     let bytes = std::fs::read(fixture_dir().join("v3-waterfall.hexworld")).unwrap();
     let save = SaveData::decode(&bytes, &c).unwrap();
-    assert_eq!(save.encode(), bytes);
+    assert_eq!(SaveData::decode(&save.encode(), &c).unwrap(), save);
     let r = save.world.rivers(&c);
     assert_eq!(
         r.falls.iter().map(|f| f.drop).collect::<Vec<_>>(),
@@ -443,6 +447,9 @@ fn a_world_over_the_tile_cap_is_refused() {
             ambience: 0.7,
             ui: 0.9,
         },
+        time_of_day_hour: 12.0,
+        time_of_day_auto: false,
+        time_of_day_speed: DaySpeed::Off,
     };
     let camera = CameraState {
         focus: [12.5, 0.0, -3.25],
@@ -486,6 +493,62 @@ fn a_world_over_the_tile_cap_is_refused() {
     }
     .encode();
     SaveData::decode(&bytes, &c).expect("a world at the cap loads");
+}
+
+/// The save in `v4-night.hexworld`: the v3 replaced world with the clock at midnight, Auto on and
+/// the 5 minute day.
+fn night_v4(c: &TileCatalog) -> SaveData {
+    let mut save = replaced_v3(c);
+    save.settings.time_of_day_hour = 0.0;
+    save.settings.time_of_day_auto = true;
+    save.settings.time_of_day_speed = DaySpeed::Min5;
+    save
+}
+
+#[test]
+fn v4_save_round_trips_time_of_day() {
+    let c = catalog();
+    let bytes = std::fs::read(fixture_dir().join("v4-night.hexworld")).unwrap();
+    let save = SaveData::decode(&bytes, &c).unwrap();
+    let s = save.settings;
+    assert_eq!(s.time_of_day_hour, 0.0);
+    assert!(s.time_of_day_auto);
+    assert_eq!(s.time_of_day_speed, DaySpeed::Min5);
+    assert_eq!(save.encode(), bytes, "v4 re-encodes byte for byte");
+    if SAVE_FORMAT_VERSION == 4 {
+        assert_eq!(save, night_v4(&c));
+    }
+}
+
+#[test]
+fn v3_save_loads_at_noon_with_auto_off() {
+    let c = catalog();
+    let mut seen = 0;
+    for (path, version) in &fixtures() {
+        if *version >= 4 {
+            continue;
+        }
+        let bytes = std::fs::read(path).unwrap();
+        let s = SaveData::decode(&bytes, &c).unwrap().settings;
+        assert_eq!(s.time_of_day_hour, 12.0, "{}", path.display());
+        assert!(!s.time_of_day_auto, "{}", path.display());
+        assert_eq!(s.time_of_day_speed, DaySpeed::Off, "{}", path.display());
+        seen += 1;
+    }
+    assert!(seen >= 5, "every pre-v4 fixture was checked, saw {seen}");
+}
+
+#[test]
+#[ignore = "writes the v4 night fixture once; fixtures are frozen"]
+fn write_v4_night_fixture() {
+    let path = fixture_dir().join("v4-night.hexworld");
+    assert!(
+        !path.exists(),
+        "{} exists and is frozen; add a new version instead",
+        path.display()
+    );
+    assert_eq!(SAVE_FORMAT_VERSION, 4, "this writer only produces v4");
+    std::fs::write(&path, night_v4(&catalog()).encode()).unwrap();
 }
 
 #[test]

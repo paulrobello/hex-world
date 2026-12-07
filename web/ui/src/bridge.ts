@@ -37,6 +37,8 @@ export type GrassAlias = (typeof GRASS)[number];
  */
 export const GRASS_DISTANCE = ["near", "medium", "far", "very-far"] as const;
 export type GrassDistanceName = (typeof GRASS_DISTANCE)[number];
+/** World-clock speeds: `off` holds the clock, the others are the real minutes one game day takes (`hex_core::DaySpeed`). */
+export type DaySpeed = "off" | "min1" | "min5" | "min20";
 /** Where the tier in force came from (`docs/agent-operability.md`, "Quality tier"). */
 export type TierSource = "default" | "explicit" | "detected" | "probe" | "runtime";
 
@@ -112,6 +114,8 @@ export type Command =
   | { cmd: "set_car_cap"; cap: number | null }
   /** Frame rate cap: `null` (or 0) is Off, else one of `FRAME_CAPS`; any other value is skipped. */
   | { cmd: "set_frame_cap"; fps: FrameCapFps | null }
+  /** The world clock, each field optional: `hour` wraps into 0..24 (a non-number is skipped), `auto` runs it at `speed`. Saved with the world. */
+  | { cmd: "set_time_of_day"; hour?: number | null; auto?: boolean | null; speed?: DaySpeed | null }
   | { cmd: "exit" }
   | { cmd: "select_tile"; id: string }
   | { cmd: "hover"; q: number; r: number }
@@ -501,6 +505,15 @@ export interface PlayState {
   zoom: number | null;
   /** The orbit camera's pose, unrounded (while walking or in photo mode, the one leaving returns to); null without a camera. */
   orbit: OrbitPose | null;
+  /** The world clock: noon, Auto off and speed `off` by default. */
+  time_of_day: TimeOfDayState;
+}
+
+/** `play.time_of_day`: the hour (0 up to, not including, 24), whether the clock runs and its speed. */
+export interface TimeOfDayState {
+  hour: number;
+  auto: boolean;
+  speed: DaySpeed;
 }
 
 /** `play.orbit`: the orbit camera as a save stores it. `camera` with `pos` on the orbit and `look_at` at `focus` puts it back. */
@@ -796,6 +809,8 @@ export interface HexWorld {
   bulldoze(q: number, r: number): void;
   setTool(mode: Tool): void;
   toggle(what: ToggleTarget): void;
+  /** Sets any of the world clock's hour, Auto and speed (`set_time_of_day`). */
+  setTimeOfDay(values: { hour?: number; auto?: boolean; speed?: DaySpeed }): void;
   /** Photo-mode panel values (`{ dof, focus, aperture, exposure, fov, roll, pause_agents }`). */
   photo(values: Partial<Extract<Command, { cmd: "photo" }>>): void;
   /** Resolves once the offscreen photo export's PNG lands, or rejects with the reason. */
@@ -826,6 +841,7 @@ export const COMMAND_FIELDS: { [K in Command["cmd"]]: string[] } = {
   set_reduced_motion: keys<CommandOf<"set_reduced_motion">>({ on: true }),
   set_car_cap: keys<CommandOf<"set_car_cap">>({ cap: true }),
   set_frame_cap: keys<CommandOf<"set_frame_cap">>({ fps: true }),
+  set_time_of_day: keys<CommandOf<"set_time_of_day">>({ hour: true, auto: true, speed: true }),
   exit: keys<CommandOf<"exit">>({}),
   select_tile: keys<CommandOf<"select_tile">>({ id: true }),
   hover: keys<CommandOf<"hover">>({ q: true, r: true }),
@@ -939,6 +955,7 @@ export const ENUMS = {
   grade: [...GRADES],
   grass: [...GRASS],
   grass_distance: [...GRASS_DISTANCE],
+  day_speed: keys<Record<DaySpeed, true>>({ off: true, min1: true, min5: true, min20: true }),
 };
 
 export const STATE_FIELDS = {
@@ -982,7 +999,9 @@ export const STATE_FIELDS = {
     focus: true,
     zoom: true,
     orbit: true,
+    time_of_day: true,
   }),
+  time_of_day: keys<TimeOfDayState>({ hour: true, auto: true, speed: true }),
   orbit: keys<OrbitPose>({ focus: true, yaw: true, pitch: true, distance: true }),
   ghost: keys<Ghost>({
     q: true,

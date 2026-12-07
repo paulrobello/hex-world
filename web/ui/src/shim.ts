@@ -7,6 +7,7 @@
 // web/ui/test/shim.test.ts.
 import type {
   Command,
+  DaySpeed,
   GameEvent,
   HexWorld,
   InspectResult,
@@ -240,6 +241,8 @@ export function installShim(w: WasmBindings): void {
     bulldoze: (q, r) => cmd({ cmd: "bulldoze", q, r }),
     setTool: (mode) => cmd({ cmd: "set_tool", mode }),
     toggle: (what: ToggleTarget) => cmd({ cmd: "toggle", what }),
+    setTimeOfDay: (values: { hour?: number; auto?: boolean; speed?: DaySpeed }) =>
+      cmd(Object.assign({ cmd: "set_time_of_day" }, values)),
     // Photo mode (PRD §4.6): panel values ({ dof, focus, aperture, exposure, fov, roll, pause_agents }).
     photo: (values: Partial<Extract<Command, { cmd: "photo" }>>) => cmd(Object.assign({ cmd: "photo" }, values)),
     // Resolves to { name, width, height, url } once the offscreen PNG lands, or rejects with the reason.

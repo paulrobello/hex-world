@@ -10,6 +10,7 @@ use bevy::prelude::*;
 use hex_core::{
     GameSettings, SAVE_FORMAT_VERSION, SaveData, SaveError, TileCatalog, World, WorldIssue,
 };
+use hex_render::hooks::TimeOfDay;
 use hex_render::tilt_shift::{TiltPinned, TiltShiftSettings, TiltTierDefault};
 
 use crate::RunFlags;
@@ -131,11 +132,12 @@ pub fn decode(bytes: &[u8]) -> Result<(SaveData, u16), Refusal> {
 }
 
 /// The running game's tilt-shift: the settings, whether the player chose them (`TiltPinned`),
-/// and the tier's default.
+/// and the tier's default. It also carries the world clock, which a save restores.
 pub struct TiltLive<'a> {
     pub settings: &'a mut TiltShiftSettings,
     pub chosen: &'a mut bool,
     pub tier_default: Option<TiltShiftSettings>,
+    pub tod: &'a mut TimeOfDay,
 }
 
 /// Everything the save holds, read from the running game. `tilt_chosen` is whether the player
@@ -145,6 +147,7 @@ pub fn snapshot(
     camera: Option<&Transform>,
     tilt: &TiltShiftSettings,
     tilt_chosen: bool,
+    tod: &TimeOfDay,
     saved: &SavedSettings,
 ) -> SaveData {
     SaveData {
@@ -157,6 +160,9 @@ pub fn snapshot(
             tilt_shift_chosen: tilt_chosen,
             tilt_shift_strength: tilt.strength,
             volumes: saved.volumes,
+            time_of_day_hour: tod.hour,
+            time_of_day_auto: tod.auto,
+            time_of_day_speed: tod.speed,
         },
     }
 }
@@ -187,6 +193,9 @@ pub fn apply(
     }
     saved.quality = s.quality;
     saved.volumes = s.volumes;
+    tilt.tod.set_hour(s.time_of_day_hour);
+    tilt.tod.auto = s.time_of_day_auto;
+    tilt.tod.speed = s.time_of_day_speed;
     let event = GameEvent::Loaded {
         tiles: tile_count(&save.world),
         version,
@@ -344,10 +353,11 @@ fn save_bytes(
     game: &GameState,
     camera: Option<&Transform>,
     (tilt, tilt_chosen): (&TiltShiftSettings, bool),
+    tod: &TimeOfDay,
     saved: &SavedSettings,
     path: Option<&str>,
 ) -> Result<Vec<u8>, String> {
-    let bytes = snapshot(game, camera, tilt, tilt_chosen, saved).encode();
+    let bytes = snapshot(game, camera, tilt, tilt_chosen, tod, saved).encode();
     #[cfg(not(target_arch = "wasm32"))]
     if let Some(p) = path {
         std::fs::write(p, &bytes).map_err(|e| format!("cannot write {p}: {e}"))?;
@@ -375,7 +385,7 @@ pub fn handle(
                 saved.volumes = v.into();
             }
             let t = (&*tilt.settings, *tilt.chosen);
-            match save_bytes(game, camera.as_deref(), t, saved, path.as_deref()) {
+            match save_bytes(game, camera.as_deref(), t, tilt.tod, saved, path.as_deref()) {
                 Ok(bytes) => {
                     let len = u32::try_from(bytes.len()).unwrap_or(u32::MAX);
                     store_save(tag.as_deref().unwrap_or(""), bytes);
@@ -425,6 +435,7 @@ pub fn run(
         Option<Res<TiltTierDefault>>,
     ),
     mut saved: ResMut<SavedSettings>,
+    mut tod: ResMut<TimeOfDay>,
     mut photo: ResMut<PhotoSession>,
     flags: Res<RunFlags>,
     mut walk: ResMut<crate::walk::WalkSession>,
@@ -459,11 +470,16 @@ pub fn run(
                 settings: &mut tilt,
                 chosen: &mut pinned.0,
                 tier_default: tier_default.as_deref().map(|d| d.0),
+                tod: &mut tod,
             },
             &mut saved,
             flags.0.seed,
         );
         let loaded = matches!(event, GameEvent::Loaded { .. });
+        if let (true, Some(hour)) = (loaded, flags.0.time_of_day) {
+            tod.set_hour(hour);
+            tod.auto = false;
+        }
         if let GameEvent::Loaded {
             settings: Some(_), ..
         } = &event
@@ -501,6 +517,7 @@ pub fn keep_latest(
     game: Res<GameState>,
     cameras: Query<&Transform, hex_render::post::GameCamera>,
     (tilt, chosen): (Res<TiltShiftSettings>, Res<TiltPinned>),
+    tod: Res<TimeOfDay>,
     saved: Res<SavedSettings>,
     walk: Res<crate::walk::WalkSession>,
 ) {
@@ -516,6 +533,9 @@ pub fn keep_latest(
         tilt_shift_chosen: chosen.0,
         tilt_shift_strength: tilt.strength,
         volumes: saved.volumes,
+        time_of_day_hour: tod.hour,
+        time_of_day_auto: tod.auto,
+        time_of_day_speed: tod.speed,
     };
     let mut latest = locked(&LATEST);
     let fresh = latest.world_rev == game.world_rev;
@@ -554,7 +574,7 @@ pub fn save_on_exit(
     mut exits: MessageReader<AppExit>,
     game: Res<GameState>,
     cameras: Query<&Transform, hex_render::post::GameCamera>,
-    (tilt, chosen): (Res<TiltShiftSettings>, Res<TiltPinned>),
+    (tilt, chosen, tod): (Res<TiltShiftSettings>, Res<TiltPinned>, Res<TimeOfDay>),
     saved: Res<SavedSettings>,
     walk: Res<crate::walk::WalkSession>,
 ) {
@@ -567,6 +587,7 @@ pub fn save_on_exit(
             &game,
             orbit.as_ref().or(cameras.iter().next()),
             (&tilt, chosen.0),
+            &tod,
             &saved,
             Some(path),
         )
@@ -603,6 +624,7 @@ mod tests {
     struct Tilt {
         s: TiltShiftSettings,
         chosen: bool,
+        tod: TimeOfDay,
     }
 
     const TIER_DEFAULT: TiltShiftSettings = TiltShiftSettings {
@@ -617,6 +639,7 @@ mod tests {
                 settings: &mut self.s,
                 chosen: &mut self.chosen,
                 tier_default: Some(TIER_DEFAULT),
+                tod: &mut self.tod,
             }
         }
     }
@@ -689,6 +712,11 @@ mod tests {
                 ..Default::default()
             },
             chosen: true,
+            tod: TimeOfDay {
+                hour: 22.25,
+                auto: true,
+                speed: hex_render::hooks::DaySpeed::Min5,
+            },
         };
         let mut saved = SavedSettings::default();
         let volumes = Volumes {
@@ -749,6 +777,7 @@ mod tests {
         );
         assert_eq!((tilt2.s.enabled, tilt2.s.strength), (false, 0.35));
         assert!(tilt2.chosen, "the player's toggle travels with the save");
+        assert_eq!(tilt2.tod, tilt.tod, "the world clock travels with the save");
         assert_eq!(saved2.volumes, AudioVolumes::from(volumes));
 
         // The loaded history replays: undo and redo act exactly as they would have before.
@@ -1077,6 +1106,7 @@ mod tests {
         world.insert_resource(game);
         world.insert_resource(TiltShiftSettings::default());
         world.insert_resource(TiltPinned::default());
+        world.insert_resource(TimeOfDay::default());
         world.insert_resource(SavedSettings::default());
         world.insert_resource(crate::walk::WalkSession::default());
         world.spawn((Camera3d::default(), cam));
@@ -1196,6 +1226,7 @@ mod tests {
                 taps: 16,
             },
             chosen: false,
+            ..Default::default()
         };
         let mut saved = SavedSettings::default();
         handle(
@@ -1218,6 +1249,7 @@ mod tests {
                 taps: 16,
             },
             chosen: true,
+            ..Default::default()
         };
         apply(save, v, &mut g2, None, tilt2.live(), &mut saved);
         assert!(!tilt2.chosen, "the resume is not the player's choice");
@@ -1250,6 +1282,7 @@ mod tests {
                 taps: 16,
             },
             chosen: true,
+            ..Default::default()
         };
         let mut saved = SavedSettings::default();
         handle(
@@ -1322,6 +1355,7 @@ mod tests {
             .init_resource::<SavedSettings>()
             .init_resource::<TiltShiftSettings>()
             .init_resource::<TiltPinned>()
+            .init_resource::<TimeOfDay>()
             .init_resource::<hex_play::tier::TierChoice>()
             .insert_resource(crate::RunFlags(Default::default()));
         let orbit = Transform::from_xyz(0.0, 60.0, 80.0).looking_at(Vec3::ZERO, Vec3::Y);
@@ -1415,6 +1449,7 @@ mod tests {
             .init_resource::<SavedSettings>()
             .init_resource::<TiltShiftSettings>()
             .init_resource::<TiltPinned>()
+            .init_resource::<TimeOfDay>()
             .init_resource::<hex_play::tier::TierChoice>()
             .insert_resource(crate::RunFlags(Default::default()));
         app.world_mut().spawn((
