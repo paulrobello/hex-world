@@ -5,6 +5,7 @@ pub mod animal;
 pub mod car_material;
 pub mod chunks;
 pub mod config;
+pub mod env_blend;
 pub mod grade;
 pub mod hooks;
 #[cfg(feature = "gate-tools")]

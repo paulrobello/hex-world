@@ -842,6 +842,10 @@ const SHADER_EXEMPT: &[(&str, &str)] = &[
     ),
     ("assets/shaders/tilt_shift.wesl", "post pass: no surface"),
     (
+        "crates/hex-render/src/env_blend.wgsl",
+        "compute pass: mixes two environment keyframe cubemaps, no surface",
+    ),
+    (
         "assets/shaders/sky.wesl",
         "unlit sun, moon and star layer behind the world, fed the time of day by its own uniform",
     ),

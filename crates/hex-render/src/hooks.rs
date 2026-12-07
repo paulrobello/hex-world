@@ -114,7 +114,7 @@ pub struct Atmosphere {
     pub sun_dir: Vec3,
     pub sun_lux: f32,
     pub sun_color: Color,
-    /// IBL intensity (the sky), for the keyframe `sky::env_keyframe(hour)` binds.
+    /// IBL intensity (the sky), for the keyframe blend `sky::env_blend(hour)` binds.
     pub sky: f32,
     pub fog: Option<(Color, f32)>,
     /// Added to the camera's EV100.
@@ -209,7 +209,7 @@ pub fn atmosphere(hour: f32) -> Atmosphere {
         sun_dir,
         sun_lux: NOON_SUN_LUX * day,
         sun_color,
-        sky: IBL_INTENSITY * (0.08 + 0.92 * day) * crate::sky::env_keyframe(hour).sky_gain(),
+        sky: IBL_INTENSITY * (0.08 + 0.92 * day) * crate::sky::env_gain(hour),
         fog: (warm > 0.0).then(|| {
             (
                 Color::linear_rgba(0.9, 0.55, 0.32, 1.0),
@@ -449,7 +449,7 @@ impl Plugin for HooksPlugin {
                 (
                     advance_time_of_day,
                     apply_time_of_day,
-                    crate::sky::swap_env_keyframe,
+                    crate::sky::blend_env_keyframes,
                     apply_night_emissive,
                 )
                     .chain(),

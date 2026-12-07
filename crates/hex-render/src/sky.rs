@@ -1,10 +1,12 @@
 //! Environment keyframes and the procedural sky layer (P5 day/night, S1).
 //!
 //! Bevy 0.20.1's camera `EnvironmentMapLight` holds one diffuse and one specular map and no blend
-//! weight, so the camera swaps to the nearer baked keyframe at each midpoint between keyframe hours
-//! ([`env_keyframe`]). Every keyframe is baked to the noon diffuse map's mean luminance
-//! (`make lookdev-ibl-keyframes`); `hooks::atmosphere` scales dawn and dusk by [`Keyframe::sky_gain`]
-//! so the up-facing light, what the orbit camera mostly sees, is continuous across each swap.
+//! weight, and its light probes blend only where binding arrays exist (not on WebGPU). So the two
+//! baked keyframes either side of the hour are mixed on the GPU into one cubemap pair the camera
+//! binds (`env_blend`), with the weight easing across the whole span between keyframe hours
+//! ([`env_blend`]). Every keyframe is baked to the noon diffuse map's mean luminance
+//! (`make lookdev-ibl-keyframes`); dawn and dusk carry [`Keyframe::sky_gain`] into the mix, so at
+//! a keyframe hour the light is that keyframe's alone at the gain it had before the blend.
 //!
 //! The sky layer draws the sun disc, the moon disc and procedural stars behind the world
 //! (`assets/shaders/sky.wesl`, no sampled texture). It is spawned the first time it shows, so the
@@ -95,46 +97,72 @@ impl Keyframe {
     }
 }
 
-/// The keyframe nearer `hour` (around the clock), so the camera swaps at the midpoints between
-/// keyframe hours. Noon for 12.0 exactly and for a non-finite hour.
-pub fn env_keyframe(hour: f32) -> Keyframe {
-    if hour == crate::hooks::NOON || !hour.is_finite() {
-        return Keyframe::Noon;
+/// The keyframes either side of `hour` in clock order and the weight of the later one, eased
+/// (smoothstep) across the whole span between their hours: 0 exactly at the earlier keyframe's
+/// hour. `(Noon, Dusk, 0.0)` for a non-finite hour.
+pub fn env_blend(hour: f32) -> (Keyframe, Keyframe, f32) {
+    if !hour.is_finite() {
+        return (Keyframe::Noon, Keyframe::Dusk, 0.0);
     }
     let h = hour.rem_euclid(24.0);
-    let dist = |k: Keyframe| {
-        let d = (h - k.hour()).abs();
-        d.min(24.0 - d)
-    };
-    Keyframe::ALL
-        .into_iter()
-        .min_by(|a, b| dist(*a).total_cmp(&dist(*b)))
-        .unwrap_or(Keyframe::Noon)
+    let all = Keyframe::ALL;
+    let i = all.iter().rposition(|k| k.hour() <= h).unwrap_or(0);
+    let (a, b) = (all[i], all[(i + 1) % all.len()]);
+    let span = (b.hour() - a.hour()).rem_euclid(24.0);
+    (a, b, smoothstep(0.0, span, h - a.hour()))
 }
 
-/// The camera's IBL intensity while `bound`'s maps are still on it and `want`'s are loading: the
-/// up-facing light `want` would give at `sky`, so a swap waiting on a download does not step.
-pub fn bound_intensity(sky: f32, want: Keyframe, bound: Keyframe) -> f32 {
-    if want == bound {
+/// The sky gain of the blend at `hour`: the keyframes' [`Keyframe::sky_gain`] mixed by
+/// [`env_blend`]'s weight. Exactly the keyframe's own gain at its hour.
+pub fn env_gain(hour: f32) -> f32 {
+    let (a, b, t) = env_blend(hour);
+    (1.0 - t) * a.sky_gain() + t * b.sky_gain()
+}
+
+/// The texel weights of [`env_blend`]'s two keyframes in the blended maps, summing to 1: each
+/// keyframe's share of [`env_gain`], which the camera's intensity carries. `[1, 0]` at a keyframe
+/// hour, so the blended maps are that keyframe's texels exactly.
+pub fn env_weights(hour: f32) -> [f32; 2] {
+    let (a, b, t) = env_blend(hour);
+    let g = env_gain(hour);
+    [(1.0 - t) * a.sky_gain() / g, t * b.sky_gain() / g]
+}
+
+/// Up-facing (+Y) irradiance of the blended maps relative to noon at equal intensity.
+pub fn env_up(hour: f32) -> f32 {
+    let (a, b, _) = env_blend(hour);
+    let [wa, wb] = env_weights(hour);
+    wa * a.up_vs_noon() + wb * b.up_vs_noon()
+}
+
+/// The camera's IBL intensity while `bound`'s maps are still on it and the blend is not yet
+/// written: the up-facing light the blend would give at `sky`, so the wait for the download does
+/// not step the light an orbit camera mostly sees. `sky` exactly when the blend is `bound` alone.
+pub fn unblended_intensity(sky: f32, hour: f32, bound: Keyframe) -> f32 {
+    let up = env_up(hour);
+    if up == bound.up_vs_noon() {
         sky
     } else {
-        sky * want.up_vs_noon() / bound.up_vs_noon()
+        sky * up / bound.up_vs_noon()
     }
 }
 
-/// Swaps each look-dev camera's environment maps to [`env_keyframe`]'s pair, keeping
-/// `Atmosphere.sky` continuous through [`bound_intensity`]. Does nothing until the clock first
-/// leaves the untouched noon default; then it loads all four pairs (the dawn, dusk and night pairs
-/// are about 12 MiB, so they are not part of the initial download) and swaps a camera only once
-/// the target pair has been loaded for a frame, so the render world has it when the handles move.
-/// A camera whose maps are not a keyframe pair is left alone. Runs after `apply_time_of_day`.
-#[allow(clippy::type_complexity)]
-pub fn swap_env_keyframe(
+/// Points each look-dev camera at the blended keyframe maps ([`crate::env_blend`]) and keeps its
+/// intensity on `Atmosphere.sky`. Does nothing until the clock first leaves the untouched noon
+/// default; then it loads all four pairs (the dawn, dusk and night pairs are about 12 MiB, so they
+/// are not part of the initial download), creates the blend target and hands the GPU pass its job.
+/// A camera moves from its keyframe maps to the target only once the pass has written it; until
+/// then [`unblended_intensity`] holds its up-facing light. A camera whose maps are neither a
+/// keyframe pair nor the target is left alone. Runs after `apply_time_of_day`.
+#[allow(clippy::type_complexity, clippy::too_many_arguments)]
+pub fn blend_env_keyframes(
     tod: Res<TimeOfDay>,
     scenario: Res<ActiveScenario>,
     server: Option<Res<AssetServer>>,
+    images: Option<ResMut<Assets<Image>>>,
+    blend: Option<ResMut<crate::env_blend::EnvBlend>>,
     mut maps: Local<Vec<(Keyframe, Handle<Image>, Handle<Image>)>>,
-    mut ready: Local<[bool; 4]>,
+    mut target: Local<Option<(Handle<Image>, Handle<Image>)>>,
     mut cams: Query<(&mut EnvironmentMapLight, Option<&mut Skybox>), With<Camera3d>>,
 ) {
     let Some(server) = server else {
@@ -155,33 +183,67 @@ pub fn swap_env_keyframe(
             })
             .collect();
     }
-    let loaded: Vec<bool> = maps
-        .iter()
-        .map(|(_, d, s)| server.is_loaded(d) && server.is_loaded(s))
-        .collect();
-    let a = atmosphere(tod.hour);
-    let want = env_keyframe(tod.hour);
-    let wi = Keyframe::ALL.iter().position(|&k| k == want).unwrap_or(2);
-    let swappable = ready[wi] && loaded[wi];
-    for (mut env, sky) in &mut cams {
-        let Some(mut bound) = maps
-            .iter()
-            .find(|m| m.2.id() == env.specular_map.id())
-            .map(|m| m.0)
-        else {
-            continue;
-        };
-        let mut sky = sky;
-        if bound != want && swappable {
-            let (_, d, s) = &maps[wi];
-            env.diffuse_map = d.clone();
-            env.specular_map = s.clone();
-            if let Some(sky) = sky.as_mut() {
-                sky.image = Some(s.clone());
+    let pair = |k: Keyframe| maps.iter().find(|m| m.0 == k);
+    let loaded =
+        |k: Keyframe| pair(k).is_some_and(|(_, d, s)| server.is_loaded(d) && server.is_loaded(s));
+    if target.is_none()
+        && let Some(mut images) = images
+        && let Some(noon) = pair(Keyframe::Noon)
+        && let (Some(d), Some(s)) = (images.get(&noon.1), images.get(&noon.2))
+    {
+        let (d, s) = (
+            crate::env_blend::target_like(d),
+            crate::env_blend::target_like(s),
+        );
+        *target = Some((images.add(d), images.add(s)));
+    }
+    let (from, to, _) = env_blend(tod.hour);
+    let mut written = false;
+    if let (Some(mut blend), Some((td, ts))) = (blend, target.as_ref()) {
+        if loaded(from)
+            && loaded(to)
+            && let (Some(f), Some(t)) = (pair(from), pair(to))
+        {
+            let job = crate::env_blend::EnvBlendJob {
+                from: [f.1.id(), f.2.id()],
+                to: [t.1.id(), t.2.id()],
+                target: [td.id(), ts.id()],
+                weights: env_weights(tod.hour),
+            };
+            if blend.job != Some(job) {
+                blend.job = Some(job);
             }
-            bound = want;
         }
-        let i = bound_intensity(a.sky, want, bound);
+        written = blend.written();
+    }
+    let a = atmosphere(tod.hour);
+    for (mut env, sky) in &mut cams {
+        let mut sky = sky;
+        let on_target = target
+            .as_ref()
+            .is_some_and(|(_, s)| s.id() == env.specular_map.id());
+        let i = if on_target {
+            a.sky
+        } else {
+            let Some(bound) = maps
+                .iter()
+                .find(|m| m.2.id() == env.specular_map.id())
+                .map(|m| m.0)
+            else {
+                continue;
+            };
+            match target.as_ref() {
+                Some((d, s)) if written => {
+                    env.diffuse_map = d.clone();
+                    env.specular_map = s.clone();
+                    if let Some(sky) = sky.as_mut() {
+                        sky.image = Some(s.clone());
+                    }
+                    a.sky
+                }
+                _ => unblended_intensity(a.sky, tod.hour, bound),
+            }
+        };
         if env.intensity != i {
             env.intensity = i;
         }
@@ -190,9 +252,6 @@ pub fn swap_env_keyframe(
         {
             sky.brightness = i;
         }
-    }
-    for (r, l) in ready.iter_mut().zip(loaded) {
-        *r = l;
     }
 }
 
@@ -216,8 +275,8 @@ pub struct SkyParams {
 /// while it rises, where its light (`moon_lux`) is still near 0.
 const MOON_FLOOR: f32 = 0.35;
 
-/// The layer's uniform for `a`. `walking`: the camera draws the bound keyframe as its skybox, whose
-/// specular map already holds the baked sun, so the disc is left out.
+/// The layer's uniform for `a`. `walking`: the camera draws its environment specular map (the
+/// keyframe blend) as its skybox, which already holds the baked sun, so the disc is left out.
 pub fn sky_params(a: &Atmosphere, walking: bool) -> SkyParams {
     let up = |y: f32| smoothstep(-0.03, 0.02, y);
     let lin = |c: Color| {
@@ -372,11 +431,14 @@ pub struct SkyPlugin;
 
 impl Plugin for SkyPlugin {
     fn build(&self, app: &mut App) {
-        app.add_plugins(MaterialPlugin::<SkyMaterial>::default())
-            .add_systems(
-                Update,
-                sync_sky_layer.after(crate::hooks::apply_time_of_day),
-            );
+        app.add_plugins((
+            MaterialPlugin::<SkyMaterial>::default(),
+            crate::env_blend::EnvBlendPlugin,
+        ))
+        .add_systems(
+            Update,
+            sync_sky_layer.after(crate::hooks::apply_time_of_day),
+        );
     }
 }
 
@@ -389,54 +451,128 @@ mod tests {
         lighting::IBL_INTENSITY,
     };
 
-    fn midpoints() -> Vec<(f32, Keyframe, Keyframe)> {
-        let mut ks = Keyframe::ALL.to_vec();
-        ks.sort_by(|a, b| a.hour().total_cmp(&b.hour()));
-        (0..ks.len())
-            .map(|i| {
-                let (a, b) = (ks[i], ks[(i + 1) % ks.len()]);
-                let span = (b.hour() - a.hour()).rem_euclid(24.0);
-                ((a.hour() + span / 2.0).rem_euclid(24.0), a, b)
-            })
-            .collect()
+    /// Each keyframe's per-face diffuse irradiance relative to noon (+X, -X, +Y, -Y, +Z, -Z):
+    /// `diffuseFacesVsNoon` in `assets-source/lookdev/lookdev.json`, noon all 1.
+    fn faces(k: Keyframe) -> [f32; 6] {
+        if k == Keyframe::Noon {
+            return [1.0; 6];
+        }
+        let path = concat!(
+            env!("CARGO_MANIFEST_DIR"),
+            "/../../assets-source/lookdev/lookdev.json"
+        );
+        let doc: serde_json::Value =
+            serde_json::from_str(&std::fs::read_to_string(path).unwrap()).unwrap();
+        let f = &doc["iblKeyframes"]["keyframes"][k.stem()]["diffuseFacesVsNoon"];
+        std::array::from_fn(|i| f[i].as_f64().unwrap() as f32)
     }
 
-    #[test]
-    fn env_keyframe_changes_only_at_midpoints_and_covers_every_hour() {
-        let mids = midpoints();
-        assert_eq!(
-            mids.iter().map(|m| m.0).collect::<Vec<_>>(),
-            vec![3.25, 9.25, 14.75, 20.75]
-        );
-        let mut seen = std::collections::HashSet::new();
-        let steps = 24 * 400;
-        for i in 0..steps {
-            let (h0, h1) = (i as f32 / 400.0, (i + 1) as f32 / 400.0);
-            let (k0, k1) = (env_keyframe(h0), env_keyframe(h1 % 24.0));
-            seen.insert(k0);
-            if k0 != k1 {
-                let m = mids
-                    .iter()
-                    .find(|m| m.0 >= h0 && m.0 <= h1)
-                    .unwrap_or_else(|| panic!("{k0:?} -> {k1:?} between {h0} and {h1}"));
-                assert_eq!((k0, k1), (m.1, m.2));
+    /// The diffuse light on each face direction at `hour` relative to noon, with the day curve the
+    /// whole map shares (`atmosphere`'s `0.08 + 0.92 * day`) left out: the blend's gain times the
+    /// texel mix of the two keyframes, what the blended map gives at intensity `sky / curve`.
+    fn blend_light(hour: f32, faces: &dyn Fn(Keyframe) -> [f32; 6]) -> [f32; 6] {
+        let (a, b, _) = env_blend(hour);
+        let [wa, wb] = env_weights(hour);
+        let (fa, fb) = (faces(a), faces(b));
+        std::array::from_fn(|i| env_gain(hour) * (wa * fa[i] + wb * fb[i]))
+    }
+
+    /// The largest change of any face's light over `window` hours of clock, as a fraction of the
+    /// larger of the two, sampling every 0.01 h across the day.
+    fn worst_step(light: &dyn Fn(f32) -> [f32; 6], window: f32) -> (f32, f32, usize) {
+        let mut worst = (0.0, 0.0, 0);
+        for i in 0..2400 {
+            let h = i as f32 / 100.0;
+            let (l0, l1) = (light(h), light(h + window));
+            for f in 0..6 {
+                let step = (l1[f] - l0[f]).abs() / l0[f].max(l1[f]);
+                if step > worst.0 {
+                    worst = (step, h, f);
+                }
             }
         }
-        assert_eq!(seen.len(), 4, "{seen:?}");
-        for k in Keyframe::ALL {
-            assert_eq!(env_keyframe(k.hour()), k);
-        }
-        assert_eq!(env_keyframe(23.99), Keyframe::Night);
-        assert_eq!(env_keyframe(-1.0), Keyframe::Night);
-        assert_eq!(env_keyframe(30.0), Keyframe::Dawn);
+        worst
     }
 
     #[test]
-    fn env_keyframe_at_noon_is_noon() {
-        assert_eq!(env_keyframe(NOON), Keyframe::Noon);
+    fn env_blend_spans_neighbouring_keyframes_around_the_clock() {
+        assert_eq!(env_blend(0.0), (Keyframe::Night, Keyframe::Dawn, 0.0));
+        assert_eq!(env_blend(3.25), (Keyframe::Night, Keyframe::Dawn, 0.5));
+        assert_eq!(env_blend(9.25), (Keyframe::Dawn, Keyframe::Noon, 0.5));
+        assert_eq!(env_blend(14.75), (Keyframe::Noon, Keyframe::Dusk, 0.5));
+        assert_eq!(env_blend(20.75), (Keyframe::Dusk, Keyframe::Night, 0.5));
+        let (a, b, t) = env_blend(23.99);
+        assert_eq!((a, b), (Keyframe::Dusk, Keyframe::Night));
+        assert!(t > 0.9999, "{t}");
+        assert_eq!(env_blend(-1.0), env_blend(23.0));
+        assert_eq!(env_blend(30.0), env_blend(6.0));
         for bad in [f32::NAN, f32::INFINITY, f32::NEG_INFINITY] {
-            assert_eq!(env_keyframe(bad), Keyframe::Noon);
+            assert_eq!(env_blend(bad), (Keyframe::Noon, Keyframe::Dusk, 0.0));
+            assert_eq!(env_weights(bad), [1.0, 0.0]);
+            assert_eq!(env_gain(bad), 1.0);
         }
+        for i in 0..2400 {
+            let h = i as f32 / 100.0;
+            let [wa, wb] = env_weights(h);
+            assert!((wa + wb - 1.0).abs() < 1e-6, "{h}");
+            assert!(
+                (0.0..=1.0).contains(&wa) && (0.0..=1.0).contains(&wb),
+                "{h}"
+            );
+            // The weight eases in and out of each keyframe, so the mix moves slowest at its hours.
+            let g = |h: f32| env_gain(h);
+            assert!((g(h + 0.01) - g(h)).abs() < 0.02, "{h}");
+        }
+    }
+
+    /// At a keyframe's hour the blend is that keyframe alone at the gain it had before the blend:
+    /// weight exactly 1, gain exactly its own, so the sky intensity is unchanged bit for bit.
+    #[test]
+    fn a_keyframe_hour_is_that_keyframe_alone() {
+        for k in Keyframe::ALL {
+            let h = k.hour();
+            let (a, _, t) = env_blend(h);
+            assert_eq!((a, t), (k, 0.0), "{k:?}");
+            assert_eq!(env_weights(h), [1.0, 0.0], "{k:?}");
+            assert_eq!(env_gain(h).to_bits(), k.sky_gain().to_bits(), "{k:?}");
+            assert_eq!(env_up(h), k.up_vs_noon(), "{k:?}");
+            assert_eq!(unblended_intensity(1500.0, h, k), 1500.0, "{k:?}");
+        }
+        assert_eq!(env_gain(24.0), Keyframe::Night.sky_gain());
+    }
+
+    /// The fix for the swap's pop: on every face direction, the blended light changes by at most
+    /// 5% of the larger value over 0.1 h of clock (0.25 s at the fastest day, 1 minute; a whole
+    /// span between keyframes takes 14 to 16 s there). The swap at each midpoint stepped the worst
+    /// face by 75% in one frame. The day curve every face shares (`0.08 + 0.92 * day`) is not part
+    /// of the blend and is left out: on its own it steps about 25% per 0.1 h near the horizon
+    /// crossings, which the test prints.
+    #[test]
+    fn the_blend_moves_every_face_under_5_percent_per_tenth_of_an_hour() {
+        let (step, h, f) = worst_step(&|h| blend_light(h, &faces), 0.1);
+        let swap = |h: f32| {
+            let (a, b, t) = env_blend(h);
+            let k = if t < 0.5 { a } else { b };
+            let fk = faces(k);
+            std::array::from_fn(|i| k.sky_gain() * fk[i])
+        };
+        let (before, bh, bf) = worst_step(&swap, 0.1);
+        let lit = |h: f32| {
+            let l = blend_light(h, &faces);
+            let curve = atmosphere(h).sky / env_gain(h) / IBL_INTENSITY;
+            std::array::from_fn(|i| curve * l[i])
+        };
+        let (with_curve, ch, cf) = worst_step(&lit, 0.1);
+        println!(
+            "per 0.1 h, worst face: swap {before:.4} (h {bh}, face {bf}), blend {step:.4} \
+             (h {h}, face {f}), blend with the day curve {with_curve:.4} (h {ch}, face {cf})"
+        );
+        assert!(step < 0.05, "{step} at {h} face {f}");
+        assert!(before > 0.5, "the swap model must show the pop: {before}");
+    }
+
+    #[test]
+    fn noon_is_the_lookdev_sky() {
         assert_eq!(Keyframe::Noon.sky_gain(), 1.0);
         assert_eq!(atmosphere(NOON).sky, IBL_INTENSITY);
         assert_eq!(
@@ -457,24 +593,14 @@ mod tests {
         assert_eq!(sky_params(&atmosphere(NOON), false).star, 0.0);
     }
 
-    /// The light on an up-facing surface, sky intensity times the bound keyframe's +Y irradiance,
-    /// steps by less than 15% across every swap.
+    /// The sky intensity is the Task 1 curve times the blend's gain, and dawn and dusk lift their
+    /// up-facing light back to noon's.
     #[test]
-    fn up_facing_light_steps_under_15_percent_at_every_midpoint() {
-        let up = |h: f32| atmosphere(h).sky * env_keyframe(h).up_vs_noon();
-        for (m, a, b) in midpoints() {
-            let (before, after) = (up(m - 1e-3), up(m + 1e-3));
-            let step = (after / before - 1.0).abs();
-            assert!(step < 0.15, "{a:?} -> {b:?} at {m}: {before} -> {after}");
-        }
-    }
-
-    /// Off the midpoints the curve is the Task 1 curve times the bound keyframe's gain, so the noon
-    /// keyframe's hours keep the look-dev sky.
-    #[test]
-    fn sky_gain_applies_only_to_dawn_and_dusk_hours() {
-        for h in [10.0, 12.5, 14.0] {
-            assert_eq!(env_keyframe(h), Keyframe::Noon);
+    fn sky_gain_follows_the_blend() {
+        for h in [3.0, 6.5, 9.25, 14.75, 17.5, 21.0] {
+            let a = atmosphere(h);
+            let curve = a.sky / env_gain(h) / IBL_INTENSITY;
+            assert!((0.08..=1.0).contains(&curve), "{h} {curve}");
         }
         let a = atmosphere(6.0);
         let b = atmosphere(10.0);
@@ -510,21 +636,22 @@ mod tests {
         assert!(keys["night"]["hour"].is_null());
     }
 
-    /// While the target keyframe's maps are still loading, the bound maps are rescaled so the
-    /// up-facing light is what the target would give.
+    /// While the keyframes are still loading, the camera's own keyframe maps are rescaled so the
+    /// up-facing light is what the blend would give.
     #[test]
-    fn a_pending_swap_keeps_the_up_facing_light_continuous() {
+    fn an_unwritten_blend_keeps_the_up_facing_light_continuous() {
         for h in [3.0, 3.5, 9.0, 9.5, 15.0, 20.5, 21.0] {
             let a = atmosphere(h);
-            let want = env_keyframe(h);
             for bound in Keyframe::ALL {
-                let i = bound_intensity(a.sky, want, bound);
+                let i = unblended_intensity(a.sky, h, bound);
                 let got = i * bound.up_vs_noon();
-                let target = a.sky * want.up_vs_noon();
+                let target = a.sky * env_up(h);
                 assert!((got / target - 1.0).abs() < 1e-5, "{h} {bound:?}");
             }
-            assert_eq!(bound_intensity(a.sky, want, want), a.sky);
         }
+        let up = |h: f32| atmosphere(h).sky * env_up(h);
+        let (step, h, _) = worst_step(&|h| [up(h); 6], 0.01);
+        assert!(step < 0.05, "{step} at {h}");
     }
 
     fn tod(hour: f32, auto: bool) -> TimeOfDay {
