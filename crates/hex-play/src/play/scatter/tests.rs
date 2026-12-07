@@ -3108,3 +3108,145 @@ fn prepare_cost_over_every_definition() {
         total.as_secs_f32() * 1000.0
     );
 }
+
+/// A ground compared by value: every mask's cells and area bits, the share's bits, the surface's
+/// triangles and slots and a probe grid of `top` answers, and each ring cell's, recursively.
+fn ground_digest(g: &Prepared) -> Vec<u64> {
+    let mut out = vec![];
+    for m in &g.masks {
+        out.push(u64::from(m.area.to_bits()));
+        out.push(m.cells.len() as u64);
+        out.extend(m.cells.iter().map(|&k| u64::from(k)));
+    }
+    out.extend(g.share.iter().map(|s| u64::from(s.to_bits())));
+    out.push(g.surface.tris.len() as u64);
+    for (t, d, slot) in &g.surface.tris {
+        out.extend(t.iter().flatten().map(|v| u64::from(v.to_bits())));
+        out.push(u64::from(d.to_bits()));
+        out.push(u64::from(*slot));
+    }
+    out.extend(g.surface.slots().iter().map(|s| s.len() as u64));
+    for k in 0..40 {
+        for l in 0..40 {
+            let top = g
+                .surface
+                .top(-16.0 + k as f32 * 0.8, -16.0 + l as f32 * 0.8);
+            out.push(top.map_or(u64::MAX, |(h, s)| {
+                (u64::from(h.to_bits()) << 16) | u64::from(s)
+            }));
+        }
+    }
+    for (m, at, cell) in &g.ring {
+        out.push(m.q as u64);
+        out.push(m.r as u64);
+        out.push(u64::from(at.x.to_bits()));
+        out.push(u64::from(at.y.to_bits()));
+        out.extend(ground_digest(cell));
+    }
+    out
+}
+
+/// A ground built one unit at a time is the ground `prepare_whole` (the one-shot build the job
+/// replaced) makes: the same masks, areas, share and surface for every scattering definition
+/// including the footprint and landform ones, and the same layout fingerprint on top of it. This
+/// is what keeps `--clock fixed` captures bit-identical however a budget slices the work.
+#[test]
+fn a_ground_built_a_step_at_a_time_is_the_ground_built_whole() {
+    let c = catalog();
+    let (mut checked, mut mega, mut landforms) = (0, 0, 0);
+    for def in c.tiles() {
+        if def.props.scatter.is_empty() {
+            continue;
+        }
+        let Some(whole) = prepare_whole(def, &c, &mut |id| lod0(id)) else {
+            continue;
+        };
+        let mut job = PrepareJob::new(def, &c, &mut |id| lod0(id)).expect("same pieces");
+        let mut steps = 0;
+        let stepped = loop {
+            steps += 1;
+            if let Some(p) = job.step(def) {
+                break p;
+            }
+        };
+        assert!(
+            steps > def.props.scatter.len(),
+            "{}: {steps} steps is more than one block",
+            def.id
+        );
+        assert_eq!(
+            ground_digest(&stepped),
+            ground_digest(&whole),
+            "{}: stepped ground differs",
+            def.id
+        );
+        for seed in [1u64, 0xDEAD_BEEF, 42] {
+            assert_eq!(
+                layout(def, seed, &stepped).fingerprint(),
+                layout(def, seed, &whole).fingerprint(),
+                "{} seed {seed}",
+                def.id
+            );
+        }
+        checked += 1;
+        mega += usize::from(def.is_mega());
+        landforms += usize::from(LANDFORMS.contains(&def.id.as_str()));
+    }
+    assert!(checked > 20, "{checked} definitions");
+    assert!(
+        mega > 0 && landforms > 0,
+        "mega {mega}, landforms {landforms}"
+    );
+}
+
+/// The budgeted path through `PlayScatter::ground_step` finishes the same ground whatever the
+/// per-frame unit budget, and the immediate `ground` (the ghost's) completes a half-done job.
+#[test]
+fn a_budgeted_ground_matches_across_budgets_and_the_ghost_finishes_it() {
+    let c = catalog();
+    let def = c.get("massif_granite").unwrap();
+    let kit: HashMap<String, Vec<KitPart>> = ground_pieces(def, &c)
+        .into_iter()
+        .map(|(id, _)| (id.to_string(), vec![]))
+        .collect();
+    let whole = ground_digest(&prepare_whole(def, &c, &mut |id| lod0(id)).unwrap());
+    for units in [1u32, 2, 7, 1000] {
+        let mut s = PlayScatter::default();
+        let (mut frames, mut got) = (0, None);
+        while got.is_none() {
+            frames += 1;
+            assert!(frames < 400, "never finished at {units} units a frame");
+            let mut budget = ScatterBudget {
+                ms: None,
+                units: Some(units),
+            }
+            .frame();
+            match s.ground_step(def, &c, &kit, &mut |id| lod0(id), &mut budget) {
+                Ground::Ready(p) => got = Some(p),
+                Ground::Pending => {}
+                Ground::Missing => panic!("the pieces are in the kit"),
+            }
+        }
+        assert_eq!(ground_digest(&got.unwrap()), whole, "{units} units a frame");
+        if units == 1 {
+            assert!(
+                frames > 10,
+                "a footprint tile takes many frames at 1 unit: {frames}"
+            );
+        }
+    }
+    let mut s = PlayScatter::default();
+    let mut one = ScatterBudget {
+        ms: None,
+        units: Some(1),
+    }
+    .frame();
+    assert!(matches!(
+        s.ground_step(def, &c, &kit, &mut |id| lod0(id), &mut one),
+        Ground::Pending
+    ));
+    let finished = s
+        .ground(def, &c, &kit, &mut |id| lod0(id))
+        .expect("the ghost finishes it");
+    assert_eq!(ground_digest(&finished), whole);
+}

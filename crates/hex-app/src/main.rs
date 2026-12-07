@@ -133,6 +133,13 @@ fn main() {
         ))
         .init_resource::<hex_play::boids::FishTrack>();
     }
+    // The web build spreads scatter's ground preparation and layouts over frames so a loading
+    // world never blocks one; native runs and every `clock=fixed` capture do the work whole in the
+    // frame that first needs it, so their output cannot depend on machine speed.
+    #[cfg(target_arch = "wasm32")]
+    if !flags.clock_fixed {
+        app.insert_resource(hex_play::play::scatter::ScatterBudget::WEB);
+    }
     // Asset sources must be registered before `AssetPlugin` (inside DefaultPlugins) builds.
     app.add_plugins(MeshoptGlbPlugin)
         .add_plugins(

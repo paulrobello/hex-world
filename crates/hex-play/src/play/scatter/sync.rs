@@ -20,7 +20,7 @@ use super::super::{
 use hex_render::{ActiveScenario, Scenario, SceneEntity};
 
 use super::falls::{fall_seams, seams_sig, with_falls};
-use super::layout::{Instance, Layout, Prepared, layout, prepare};
+use super::layout::{Instance, Layout, PrepareJob, Prepared, layout};
 use super::surface::{Tri, ground_pieces, ground_tris};
 use super::tables::{footprint, group};
 
@@ -41,10 +41,84 @@ struct Key {
     cut: u64,
 }
 
+/// How much of a frame the budgeted scatter work may take: the prepare steps of a tile
+/// definition's ground, each new tile's layout and its spawn. `Default` is unbudgeted, which is
+/// what native runs and every `--clock fixed` capture use: wall-clock slices would make the order
+/// work lands in depend on machine speed, while unbudgeted work is done whole in the frame that
+/// first needs it. The web build sets [`ScatterBudget::WEB`] unless the page runs `clock=fixed`.
+#[derive(Resource, Clone, Copy, Debug, Default, PartialEq)]
+pub struct ScatterBudget {
+    /// Wall-clock milliseconds a frame may spend before the rest waits for the next one.
+    pub ms: Option<f32>,
+    /// Work units a frame may run (the deterministic form, for tests).
+    pub units: Option<u32>,
+}
+
+impl ScatterBudget {
+    /// The web build's budget: a unit is one prepare step (a raster or one rule's mask), one tile's
+    /// layout and spawn, so a frame overruns it by at most the slowest unit.
+    pub const WEB: ScatterBudget = ScatterBudget {
+        ms: Some(8.0),
+        units: None,
+    };
+
+    pub(crate) fn frame(self) -> FrameBudget {
+        FrameBudget {
+            limit: self,
+            start: bevy::platform::time::Instant::now(),
+            done: 0,
+        }
+    }
+}
+
+/// One frame's spending of a [`ScatterBudget`]. The first unit of a frame always runs, so work
+/// advances even when one unit alone is longer than the budget.
+pub(crate) struct FrameBudget {
+    limit: ScatterBudget,
+    start: bevy::platform::time::Instant,
+    done: u32,
+}
+
+impl FrameBudget {
+    pub(crate) fn spent(&self) -> bool {
+        self.done > 0
+            && (self.limit.units.is_some_and(|u| self.done >= u)
+                || self
+                    .limit
+                    .ms
+                    .is_some_and(|ms| self.start.elapsed().as_secs_f32() * 1000.0 >= ms))
+    }
+
+    pub(crate) fn count(&mut self) {
+        self.done += 1;
+    }
+}
+
+/// Syncs between two revisions of [`ScatterLayouts`] while scatter work is still pending.
+const REVISION_EVERY: u64 = 30;
+
+/// Where a definition's ground stands after a budgeted step.
+pub(crate) enum Ground {
+    Ready(Arc<Prepared>),
+    /// A ground piece is not in the kit yet.
+    Missing,
+    /// Work remains; the next frame continues it.
+    Pending,
+}
+
 /// Prepared grounds by tile id, layouts by cell, and the group drawn under each tile root.
 #[derive(Resource, Default)]
 pub struct PlayScatter {
     prepared: HashMap<String, Arc<Prepared>>,
+    /// Grounds being prepared a few steps a frame, by tile id.
+    jobs: HashMap<String, PrepareJob>,
+    /// The last sync left work for the next frame.
+    pending: bool,
+    /// Syncs run, and the one that last published a new [`ScatterLayouts::revision`].
+    runs: u64,
+    bumped_at: u64,
+    /// The published layouts changed since the last revision bump.
+    stale: bool,
     layouts: HashMap<Axial, (String, u64, u64, Arc<Layout>)>,
     roots: HashMap<Entity, (Key, Option<Entity>)>,
     /// The field boundaries' footprints per tile (tile frame), with the fingerprint of the world
@@ -63,6 +137,7 @@ impl PlayScatter {
     /// every placed tile of that definition and the ghost. A piece outside the kit holds it back
     /// only while `tris_of` has nothing for it: a piece lost for the session ([`ground_tris`])
     /// adds no ground, and the rest still grows grass and scatter.
+    /// Whole and at once, finishing any job the budgeted path left half done (the ghost).
     pub(crate) fn ground(
         &mut self,
         def: &TileDef,
@@ -70,18 +145,55 @@ impl PlayScatter {
         kit: &HashMap<String, Vec<KitPart>>,
         tris_of: &mut dyn FnMut(&str) -> Option<Vec<(Tri, String)>>,
     ) -> Option<Arc<Prepared>> {
-        if !ground_pieces(def, catalog)
-            .iter()
-            .all(|(id, _)| kit.contains_key(*id) || tris_of(id).is_some())
-        {
-            return None;
+        let mut whole = ScatterBudget::default().frame();
+        match self.ground_step(def, catalog, kit, tris_of, &mut whole) {
+            Ground::Ready(p) => Some(p),
+            Ground::Missing | Ground::Pending => None,
         }
+    }
+
+    /// [`Self::ground`] in steps within `budget`: a definition's ground is built as a
+    /// [`PrepareJob`] whose steps are the whole build's, so it is the same ground however many
+    /// frames it takes.
+    pub(crate) fn ground_step(
+        &mut self,
+        def: &TileDef,
+        catalog: &TileCatalog,
+        kit: &HashMap<String, Vec<KitPart>>,
+        tris_of: &mut dyn FnMut(&str) -> Option<Vec<(Tri, String)>>,
+        budget: &mut FrameBudget,
+    ) -> Ground {
         if let Some(p) = self.prepared.get(&def.id) {
-            return Some(p.clone());
+            return Ground::Ready(p.clone());
         }
-        let p = Arc::new(prepare(def, catalog, tris_of)?);
-        self.prepared.insert(def.id.clone(), p.clone());
-        Some(p)
+        if !self.jobs.contains_key(&def.id)
+            && !ground_pieces(def, catalog)
+                .iter()
+                .all(|(id, _)| kit.contains_key(*id) || tris_of(id).is_some())
+        {
+            return Ground::Missing;
+        }
+        loop {
+            if budget.spent() {
+                return Ground::Pending;
+            }
+            budget.count();
+            let Some(job) = self.jobs.get_mut(&def.id) else {
+                match PrepareJob::new(def, catalog, tris_of) {
+                    Some(job) => {
+                        self.jobs.insert(def.id.clone(), job);
+                        continue;
+                    }
+                    None => return Ground::Missing,
+                }
+            };
+            if let Some(p) = job.step(def) {
+                self.jobs.remove(&def.id);
+                let p = Arc::new(p);
+                self.prepared.insert(def.id.clone(), p.clone());
+                return Ground::Ready(p);
+            }
+        }
     }
 }
 
@@ -267,6 +379,10 @@ pub fn sync(
     ),
     groups: Query<(), With<ScatterGroup>>,
     mut removed: RemovedComponents<ScatterGroup>,
+    (budget, cameras): (
+        Option<Res<ScatterBudget>>,
+        Query<(&Camera, &GlobalTransform), With<Camera3d>>,
+    ),
 ) {
     let gone = removed.read().count() > 0;
     let (Scenario::Play, Some(spawned), Some(kit_res), Some(packs)) =
@@ -277,10 +393,15 @@ pub fn sync(
     let PlayKit::Ready(kit) = &*kit_res else {
         return;
     };
-    if !(view.is_changed() || spawned.is_changed() || kit_res.is_changed() || gone) {
+    if !(view.is_changed() || spawned.is_changed() || kit_res.is_changed() || gone || state.pending)
+    {
         return;
     }
     let state = &mut *state;
+    state.runs += 1;
+    state.pending = false;
+    let limit = budget.as_deref().copied().unwrap_or_default();
+    let mut frame = limit.frame();
     let assets = (&*gltfs, &*gltf_meshes, &*meshes);
     let mut roots = HashMap::new();
     let mut next_layouts = HashMap::new();
@@ -288,6 +409,20 @@ pub fn sync(
     let mut waiting = vec![];
     let mut cells: Vec<_> = spawned.tiles.iter().collect();
     cells.sort_by_key(|(c, _)| (c.q, c.r));
+    if limit != ScatterBudget::default()
+        && let Some(eye) = cameras
+            .iter()
+            .find(|(c, _)| c.is_active)
+            .map(|(_, g)| g.translation())
+    {
+        // Budgeted, the tiles nearest the camera draw first; the sort is stable, so a tie keeps
+        // the (q, r) order.
+        let away = |c: &Axial| {
+            let [x, z] = c.to_world(hex_core::HEX_RADIUS);
+            Vec2::new(x - eye.x, z - eye.z).length_squared()
+        };
+        cells.sort_by(|a, b| away(a.0).total_cmp(&away(b.0)));
+    }
     let tiles_sig = {
         let mut h: u64 = 0xCBF2_9CE4_8422_2325 ^ view.world_seed;
         for (c, (t, _)) in &cells {
@@ -324,11 +459,36 @@ pub fn sync(
         else {
             continue;
         };
-        let Some(prepared) = state.ground(def, &catalog.0, kit, &mut |id| {
-            ground_tris(id, &packs, assets)
-        }) else {
-            waiting.push((cell, def.id.clone()));
-            continue;
+        // A cell that has to wait for the next frame keeps what it drew; `held` carries it over.
+        let held = |state: &PlayScatter, roots: &mut HashMap<_, _>, tiles: &mut BTreeMap<_, _>| {
+            if let Some(e) = state.roots.get(root) {
+                roots.insert(*root, e.clone());
+            }
+            if let Some(old) = layouts.tiles.get(&cell).filter(|o| o.tile == def.id) {
+                tiles.insert(cell, old.clone());
+            }
+        };
+        let prepared = match state.ground_step(
+            def,
+            &catalog.0,
+            kit,
+            &mut |id| ground_tris(id, &packs, assets),
+            &mut frame,
+        ) {
+            Ground::Ready(p) => p,
+            Ground::Missing => {
+                waiting.push((cell, def.id.clone()));
+                continue;
+            }
+            Ground::Pending => {
+                waiting.push((cell, def.id.clone()));
+                state.pending = true;
+                held(state, &mut roots, &mut tiles);
+                if let Some(old) = state.layouts.get(&cell).filter(|o| o.0 == def.id) {
+                    next_layouts.insert(cell, old.clone());
+                }
+                continue;
+            }
         };
         let seed = cell_seed(view.world_seed, cell);
         // The field boundaries on its edges (B2): instances over them are left out, after the darts,
@@ -342,9 +502,20 @@ pub fn sync(
         let cut = super::super::boundaries::fingerprint(&fences)
             ^ ridge.map_or(0, |r| r.sig())
             ^ seams_sig(&seams);
+        let mut fresh = false;
         let layout = match state.layouts.get(&cell) {
             Some((id, s, k, l)) if *id == def.id && *s == seed && *k == cut => l.clone(),
             _ => {
+                if frame.spent() {
+                    waiting.push((cell, def.id.clone()));
+                    state.pending = true;
+                    held(state, &mut roots, &mut tiles);
+                    if let Some(old) = state.layouts.get(&cell).filter(|o| o.0 == def.id) {
+                        next_layouts.insert(cell, old.clone());
+                    }
+                    continue;
+                }
+                fresh = true;
                 let mut l = with_falls(layout(def, seed, &prepared), def, seed, &prepared, &seams);
                 // Nothing stands on a rail tunnel's turf ridge (owner Q4).
                 if let Some(r) = ridge {
@@ -385,9 +556,18 @@ pub fn sync(
         let group = match state.roots.get(root) {
             Some((k, g)) if *k == key && g.is_none_or(|g| groups.contains(g)) => *g,
             old => {
+                // A layout just made already passed the budget check as part of this unit.
+                if !fresh && frame.spent() {
+                    waiting.push((cell, def.id.clone()));
+                    state.pending = true;
+                    next_layouts.insert(cell, (def.id.clone(), seed, cut, layout));
+                    held(state, &mut roots, &mut tiles);
+                    continue;
+                }
                 if let Some((_, Some(g))) = old {
                     commands.entity(*g).try_despawn();
                 }
+                frame.count();
                 spawn_group(&mut commands, (*root, cell), kit, def, &layout, &drawn)
             }
         };
@@ -419,9 +599,17 @@ pub fn sync(
             .collect()
     };
     if sig(&layouts.tiles) != sig(&tiles) {
-        layouts.revision += 1;
         layouts.tiles = tiles;
+        state.stale = true;
     }
+    // The revision wakes the walk ground and the roosts, which redo the whole world's work: while
+    // tiles trickle in it moves every REVISION_EVERY syncs, and at once when the work is done.
+    if state.stale && (!state.pending || state.runs - state.bumped_at >= REVISION_EVERY) {
+        layouts.revision += 1;
+        state.bumped_at = state.runs;
+        state.stale = false;
+    }
+    waiting.sort_by_key(|(c, _)| (c.q, c.r));
     let json = report(view.world_seed, &layouts.tiles, &waiting, kit);
     if out.0 != json {
         out.0 = json;

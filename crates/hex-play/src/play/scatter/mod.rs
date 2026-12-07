@@ -89,6 +89,7 @@ pub use falls::{
     FALL_CLEAR, FALL_ROCK_RING, FALL_ROCKS_MAX, FallSeam, fall_rocks, fall_seams, seams_sig,
     with_falls,
 };
+pub use layout::PrepareJob;
 pub use layout::{
     BLUE_NOISE, BORDER_GAP, CAP_AREA, CROWN_OVERHANG, CROWN_SPACING, DRIFT_CELL, DRIFT_PACK,
     DRIFT_SHARE, HERO_CROWN, HERO_GAP, Instance, LANE_GAP, Layout, Mask, Prepared, RING_GROUND,
@@ -98,7 +99,10 @@ pub use layout::{
 pub(crate) use layout::{Rng, polyline_distance};
 pub use surface::{Surface, Tri, ground_pieces, member_tris};
 pub(crate) use surface::{ground_tris, kit_tris};
-pub use sync::{PlayScatter, ScatterGroup, ScatterLayouts, ScatterReport, TileScatter, sync};
+pub(crate) use sync::Ground;
+pub use sync::{
+    PlayScatter, ScatterBudget, ScatterGroup, ScatterLayouts, ScatterReport, TileScatter, sync,
+};
 pub use tables::{
     FENCE_HALF, Fence, Footprint, GroundBox, LANDFORMS, family, fence, fence_lines, footprint,
     ground_box, ground_props, group, group_footprint, is_ground_prop, is_not_ground, pick_variant,

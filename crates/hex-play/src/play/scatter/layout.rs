@@ -479,8 +479,152 @@ fn meadow_share(def: &TileDef, masks: &[Mask], reference: &[Mask]) -> Vec<f32> {
 
 /// Builds a definition's ground from its ground pieces' LOD0 triangles (`tris_of`, tile-local
 /// before the piece's turn), or `None` while one is missing. A sloped definition stands on its
-/// runtime ground ([`super::super::slope_ground::tile_ground_tris`]).
+/// runtime ground ([`super::super::slope_ground::tile_ground_tris`]). Runs a [`PrepareJob`] to its
+/// end, so the budgeted path and this one build the same ground.
 pub fn prepare(
+    def: &TileDef,
+    catalog: &TileCatalog,
+    tris_of: &mut dyn FnMut(&str) -> Option<Vec<(Tri, String)>>,
+) -> Option<Prepared> {
+    let mut job = PrepareJob::new(def, catalog, tris_of)?;
+    loop {
+        if let Some(p) = job.step(def) {
+            return Some(p);
+        }
+    }
+}
+
+/// One cell's ground, built in steps: its surface and raster, then one rule's mask per step.
+struct CellJob {
+    at: Vec2,
+    tris: Vec<(Tri, String)>,
+    ground: Option<(Surface, Vec<Option<(f32, u16)>>)>,
+    masks: Vec<Mask>,
+}
+
+impl CellJob {
+    fn new(tris: Vec<(Tri, String)>, at: Vec2) -> Self {
+        Self {
+            at,
+            tris,
+            ground: None,
+            masks: vec![],
+        }
+    }
+
+    fn done(&self, def: &TileDef) -> bool {
+        self.ground.is_some() && self.masks.len() == def.props.scatter.len()
+    }
+
+    /// One unit of the one-shot build's work, in its order.
+    fn step(&mut self, def: &TileDef) {
+        let Some((surface, raster)) = &self.ground else {
+            let surface = Surface::new(std::mem::take(&mut self.tris));
+            let raster: Vec<Option<(f32, u16)>> = (0..CELLS * CELLS)
+                .map(|k| surface.top(cell_centre(k % CELLS), cell_centre(k / CELLS)))
+                .collect();
+            self.ground = Some((surface, raster));
+            return;
+        };
+        let rule = &def.props.scatter[self.masks.len()];
+        self.masks.push(mask(def, surface, raster, rule, self.at));
+    }
+
+    fn finish(self) -> Prepared {
+        Prepared {
+            surface: self.ground.expect("a finished cell has its ground").0,
+            masks: self.masks,
+            ring: vec![],
+            share: vec![],
+        }
+    }
+}
+
+/// A definition's [`prepare`] split into steps of one raster or one rule's mask, so a frame can
+/// spend part of its time on it and continue the next. Every step is the work [`prepare`] does, in
+/// its order, so the result is identical however the steps are spread over frames.
+pub struct PrepareJob {
+    /// The cells in the order a one-shot build makes them: a single tile's one cell, or a footprint
+    /// tile's seven members, then the Meadow reference a landform or footprint tile shares by.
+    cells: Vec<CellJob>,
+    members: Vec<(Axial, Vec2)>,
+    mega: bool,
+    reference: bool,
+}
+
+impl PrepareJob {
+    /// Collects the definition's ground triangles, or `None` while a ground piece is missing.
+    pub fn new(
+        def: &TileDef,
+        catalog: &TileCatalog,
+        tris_of: &mut dyn FnMut(&str) -> Option<Vec<(Tri, String)>>,
+    ) -> Option<Self> {
+        let all = super::super::slope_ground::tile_ground_tris(def, catalog, tris_of)?;
+        let mut cells = vec![];
+        let mut members = vec![];
+        let mega = def.is_mega();
+        let reference = mega || LANDFORMS.contains(&def.id.as_str());
+        if mega {
+            for m in hex_core::footprint::members(Axial::ORIGIN) {
+                let at = Vec2::from(m.to_world(HEX_RADIUS));
+                cells.push(CellJob::new(member_tris(&all, at), at));
+                members.push((m, at));
+            }
+        } else {
+            cells.push(CellJob::new(all, Vec2::ZERO));
+        }
+        if reference {
+            let meadow = catalog.get(RING_GROUND)?;
+            let tris = super::super::slope_ground::tile_ground_tris(meadow, catalog, tris_of)?;
+            cells.push(CellJob::new(tris, Vec2::ZERO));
+        }
+        Some(Self {
+            cells,
+            members,
+            mega,
+            reference,
+        })
+    }
+
+    /// Runs one unit of work: `Some` with the finished ground once there is none left.
+    pub fn step(&mut self, def: &TileDef) -> Option<Prepared> {
+        if let Some(c) = self.cells.iter_mut().find(|c| !c.done(def)) {
+            c.step(def);
+        }
+        self.cells
+            .iter()
+            .all(|c| c.done(def))
+            .then(|| self.finish(def))
+    }
+
+    fn finish(&mut self, def: &TileDef) -> Prepared {
+        let mut cells = std::mem::take(&mut self.cells).into_iter();
+        if !self.mega {
+            let mut out = cells.next().expect("one cell").finish();
+            if self.reference {
+                let reference = cells.next().expect("reference").finish();
+                out.share = meadow_share(def, &out.masks, &reference.masks);
+            }
+            return out;
+        }
+        let mut ring: Vec<(Axial, Vec2, Prepared)> = self
+            .members
+            .iter()
+            .map(|(m, at)| (*m, *at, cells.next().expect("member").finish()))
+            .collect();
+        let reference = cells.next().expect("reference").finish();
+        let (_, _, mut out) = ring.remove(0);
+        for (_, _, cell) in &mut ring {
+            cell.share = meadow_share(def, &cell.masks, &reference.masks);
+        }
+        out.ring = ring;
+        out
+    }
+}
+
+/// The monolithic `prepare` the job replaced, kept as the oracle its steps are tested against.
+#[cfg(test)]
+pub(super) fn prepare_whole(
     def: &TileDef,
     catalog: &TileCatalog,
     tris_of: &mut dyn FnMut(&str) -> Option<Vec<(Tri, String)>>,
@@ -515,6 +659,7 @@ pub fn prepare(
 }
 
 /// One cell's ground from its triangles in its own frame, `at` from its tile's centre.
+#[cfg(test)]
 fn prepare_cell(def: &TileDef, tris: Vec<(Tri, String)>, at: Vec2) -> Prepared {
     let surface = Surface::new(tris);
     let raster: Vec<Option<(f32, u16)>> = (0..CELLS * CELLS)

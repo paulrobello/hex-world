@@ -1068,6 +1068,7 @@ pub fn sync(
     mut clock: ResMut<GrassClock>,
     cameras: Query<(&Camera, &GlobalTransform), With<Camera3d>>,
     mut groups: Query<&mut GrassGroup>,
+    scatter_budget: Option<Res<scatter::ScatterBudget>>,
 ) {
     let status = status(active.0, &config);
     let density = config.grass;
@@ -1175,6 +1176,11 @@ pub fn sync(
             state.last_swap_ms = ms;
         }
     }
+    let mut prepare_frame = scatter_budget
+        .as_deref()
+        .copied()
+        .unwrap_or_default()
+        .frame();
     let mut builds = 0;
     let frame = bevy::platform::time::Instant::now();
     // The slowest build unit's whole work this frame (ms): a further unit starts only if one more
@@ -1204,9 +1210,13 @@ pub fn sync(
         let Some(def) = catalog.0.get(&key.tile) else {
             continue;
         };
-        let Some(prepared) = ground.ground(def, &catalog.0, kit, &mut |id| {
-            scatter::ground_tris(id, packs, (&*gltfs, &*gltf_meshes, &*meshes))
-        }) else {
+        let scatter::Ground::Ready(prepared) = ground.ground_step(
+            def,
+            &catalog.0,
+            kit,
+            &mut |id| scatter::ground_tris(id, packs, (&*gltfs, &*gltf_meshes, &*meshes)),
+            &mut prepare_frame,
+        ) else {
             continue;
         };
         // Scatter publishes its layout in the same frame its ground is ready.

@@ -658,6 +658,9 @@ pub struct FishField {
     pub h: u32,
     pub chunks: Vec<i32>,
     pub samples: Vec<[f32; 4]>,
+    /// Per baked chunk (by the index `chunks` holds), the most room any of its samples has:
+    /// [`best_point`] skips a chunk that cannot beat what it has.
+    pub room_max: Vec<f32>,
 }
 
 impl FishField {
@@ -686,6 +689,7 @@ impl FishField {
             h,
             chunks: vec![-1; (w * h) as usize],
             samples: vec![],
+            room_max: vec![],
         };
         for (cx, cz) in keys {
             let origin = Vec2::new(cx as f32, cz as f32) * CHUNK;
@@ -700,6 +704,8 @@ impl FishField {
             }
             let k = (out.samples.len() / (SIDE * SIDE)) as i32;
             out.chunks[((cz - z0) as u32 * w + (cx - x0) as u32) as usize] = k;
+            out.room_max
+                .push(block.iter().map(|s| s[2]).fold(f32::MIN, f32::max));
             out.samples.extend(block);
         }
         out
@@ -939,8 +945,54 @@ impl FishWorld {
     }
 }
 
-/// The field sample of `cells` with the most room, at the middle of its band.
+/// The field sample of `cells` with the most room, at the middle of its band. Reads only the
+/// chunks around the cells and skips any whose best sample cannot beat the best so far (the
+/// comparison is strict, so the first of equals wins as in the whole-field scan it replaced): the same answer,
+/// found without reading the whole field for every region.
 fn best_point(field: &FishField, cells: &[Axial]) -> (Vec3, f32) {
+    let mut best = (Vec3::new(0.0, WATER_Y - 1.0, 0.0), f32::MIN);
+    if cells.is_empty() {
+        return best;
+    }
+    // A sample belongs to a cell when it lies within a hex radius of the cell's centre. A chunk's
+    // samples run along both its edges, so one chunk of margin around the cells' box holds them.
+    let (mut lo, mut hi) = (Vec2::splat(f32::MAX), Vec2::splat(f32::MIN));
+    for c in cells {
+        let p = Vec2::from(c.to_world(HEX_RADIUS));
+        lo = lo.min(p);
+        hi = hi.max(p);
+    }
+    let chunk = |v: f32| (v / CHUNK).floor() as i32;
+    let xs = (chunk(lo.x - HEX_RADIUS) - 1 - field.x0).max(0)
+        ..=(chunk(hi.x + HEX_RADIUS) + 1 - field.x0).min(field.w as i32 - 1);
+    let zs = (chunk(lo.y - HEX_RADIUS) - 1 - field.z0).max(0)
+        ..=(chunk(hi.y + HEX_RADIUS) + 1 - field.z0).min(field.h as i32 - 1);
+    for cz in zs {
+        for cx in xs.clone() {
+            let k = field.chunks[(cz as u32 * field.w + cx as u32) as usize];
+            if k < 0 || field.room_max[k as usize] <= best.1 {
+                continue;
+            }
+            let origin = Vec2::new((cx + field.x0) as f32, (cz + field.z0) as f32) * CHUNK;
+            for n in 0..SIDE * SIDE {
+                let s = field.samples[k as usize * SIDE * SIDE + n];
+                let p = origin + Vec2::new((n % SIDE) as f32, (n / SIDE) as f32) * STEP;
+                if s[2] > best.1
+                    && cells
+                        .binary_search_by_key(&(cell_at(p).q, cell_at(p).r), |c| (c.q, c.r))
+                        .is_ok()
+                {
+                    best = (Vec3::new(p.x, 0.5 * (s[0] + s[1]), p.y), s[2]);
+                }
+            }
+        }
+    }
+    best
+}
+
+/// The whole-field scan [`best_point`] replaced, the oracle its answer is tested against.
+#[cfg(test)]
+fn best_point_scan(field: &FishField, cells: &[Axial]) -> (Vec3, f32) {
     let mut best = (Vec3::new(0.0, WATER_Y - 1.0, 0.0), f32::MIN);
     for cz in 0..field.h as i32 {
         for cx in 0..field.w as i32 {
@@ -1284,6 +1336,9 @@ impl BoidPlan {
         // The world appears all at once (entering play draws the start world, or a loaded one, at
         // rest), so the first non-empty tile set is the opening world.
         let first = self.tiles.as_ref().is_none_or(|t| t.is_empty());
+        // The water is a function of the tiles alone: a redraw for new scatter or a newly drawn
+        // piece keeps it (planning it costs hundreds of ms in a large world).
+        let same_water = self.tiles.as_deref() == Some(tiles);
         self.tiles = Some(tiles.to_vec());
         self.drawn = now;
         self.scatter_dirty = false;
@@ -1327,7 +1382,9 @@ impl BoidPlan {
         peaks.truncate(MAX_PEAKS);
         self.peaks = peaks;
         // Water, then the split: birds fill the low slots, fish the high ones.
-        self.water = FishWorld::new(tiles, catalog);
+        if !same_water {
+            self.water = FishWorld::new(tiles, catalog);
+        }
         let (_, fish) = self.budget.split(self.water.cells.len());
         self.water.allocate(fish);
         let fish: u32 = self.water.regions.iter().map(|r| r.fish).sum();
@@ -2923,6 +2980,72 @@ mod tests {
         assert!(
             turned_back > 100,
             "the walk reached the walls: {turned_back}"
+        );
+    }
+    /// The chunk-skipping [`best_point`] answers as the whole-field scan, for every region and for
+    /// every cell subset a spawn falls back to, on a world with several water bodies.
+    #[test]
+    fn best_point_matches_the_whole_field_scan() {
+        let c = catalog();
+        let mut tiles = water_world();
+        for q in 4..9 {
+            for r in -3..3 {
+                tiles.push(tile(
+                    q,
+                    r,
+                    if (q + r) % 3 == 0 { "beach" } else { "ocean" },
+                    0,
+                ));
+            }
+        }
+        let w = FishWorld::new(&tiles, &c);
+        assert!(w.regions.len() >= 2, "{} regions", w.regions.len());
+        for r in &w.regions {
+            let want = best_point_scan(&w.field, &r.cells);
+            let got = best_point(&w.field, &r.cells);
+            assert_eq!((got.0.to_array(), got.1), (want.0.to_array(), want.1));
+            for k in 0..r.cells.len() {
+                let part = &r.cells[k..];
+                let (a, b) = (best_point(&w.field, part), best_point_scan(&w.field, part));
+                assert_eq!(
+                    (a.0.to_array(), a.1),
+                    (b.0.to_array(), b.1),
+                    "from cell {k}"
+                );
+            }
+        }
+        assert_eq!(
+            best_point(&w.field, &[]).1,
+            best_point_scan(&w.field, &[]).1
+        );
+    }
+
+    /// Time of the water plan over the real 2,066-tile save, for the native before/after number:
+    /// `cargo test -p hex-play --release plan_cost -- --ignored --nocapture`.
+    #[test]
+    #[ignore = "timing probe"]
+    fn plan_cost_over_a_large_water_world() {
+        let c = catalog();
+        let mut tiles = vec![];
+        for q in -26i32..=26 {
+            for r in -26i32..=26 {
+                if (q + r).abs() <= 26 {
+                    let t = match (q * 7 + r * 13).rem_euclid(5) {
+                        0 | 1 => "ocean",
+                        2 => "beach",
+                        _ => "meadow",
+                    };
+                    tiles.push(tile(q, r, t, 0));
+                }
+            }
+        }
+        let t = std::time::Instant::now();
+        let w = FishWorld::new(&tiles, &c);
+        println!(
+            "FishWorld::new over {} tiles ({} regions): {:.0} ms",
+            tiles.len(),
+            w.regions.len(),
+            t.elapsed().as_secs_f32() * 1000.0
         );
     }
 }
