@@ -258,40 +258,134 @@ fn lookdev(s: Scenario) -> bool {
     )
 }
 
-/// Drives the sun, sky, fog and exposure from [`TimeOfDay`]. Does nothing at noon: the look-dev
-/// values `scene::setup` spawns are the noon row of [`atmosphere`] (asserted in the tests).
-fn apply_time_of_day(
+/// The key direction moves in steps of at least this angle while the clock runs: every write
+/// re-extracts the light and moves the shadow cascades the kit's per-view cull reads. 0.5 degrees.
+pub const KEY_RECOMPUTE_RAD: f32 = 0.5 * std::f32::consts::PI / 180.0;
+/// The most real time one frame advances the clock by. A hidden tab or a stalled frame resumes
+/// where it left off rather than skipping through the day.
+pub const MAX_CLOCK_STEP_SECS: f32 = 5.0;
+
+/// Runs the clock by the real time of the frame, clamped to [`MAX_CLOCK_STEP_SECS`]. It reads
+/// `Time<Real>`: `Time<Virtual>` caps a frame at 250 ms, which would slow the day on a slow frame.
+/// Touches the resource only while it runs, so `is_changed` means the hour moved.
+pub fn advance_time_of_day(time: Res<Time<Real>>, mut tod: ResMut<TimeOfDay>) {
+    if !tod.auto || tod.speed.day_seconds().is_none() {
+        return;
+    }
+    tod.advance(time.delta_secs().min(MAX_CLOCK_STEP_SECS));
+}
+
+/// Drives the key light, sky, fog and exposure from [`TimeOfDay`]. Does nothing at noon with
+/// `auto` off until the clock has first left that state: the look-dev values `scene::setup` spawns
+/// are the noon row of [`atmosphere`] (asserted in the tests), so default captures are untouched.
+/// After that noon is applied like any hour, so scrubbing back restores the look-dev rig.
+///
+/// While `auto` runs, the key's direction is rewritten only once it has moved more than
+/// [`KEY_RECOMPUTE_RAD`] (the sun-to-moon swap always passes); a held hour writes it exactly.
+pub fn apply_time_of_day(
     tod: Res<TimeOfDay>,
     scenario: Res<ActiveScenario>,
     config: Res<RenderConfig>,
+    mut driven: Local<bool>,
     mut commands: Commands,
     mut suns: Query<(&mut DirectionalLight, &mut Transform)>,
-    mut cams: Query<(Entity, &mut Exposure, Option<&mut EnvironmentMapLight>), With<Camera3d>>,
+    mut cams: Query<
+        (
+            Entity,
+            &mut Exposure,
+            Option<&mut EnvironmentMapLight>,
+            Has<DistanceFog>,
+        ),
+        With<Camera3d>,
+    >,
 ) {
-    if tod.is_noon() || !lookdev(scenario.0) {
+    if !lookdev(scenario.0) || (tod.is_noon() && !tod.auto && !*driven) {
         return;
     }
+    *driven = true;
     let a = atmosphere(tod.hour);
+    let (key_dir, key_lux, key_color) = a.key();
     for (mut light, mut t) in &mut suns {
-        light.illuminance = a.sun_lux;
-        light.color = a.sun_color;
-        *t = Transform::from_translation(a.sun_dir * 500.0).looking_at(Vec3::ZERO, Vec3::Y);
+        if light.illuminance != key_lux {
+            light.illuminance = key_lux;
+        }
+        if light.color != key_color {
+            light.color = key_color;
+        }
+        let want = Transform::from_translation(key_dir * 500.0).looking_at(Vec3::ZERO, Vec3::Y);
+        let moved = (-t.forward().as_vec3()).angle_between(key_dir);
+        let write = if tod.auto {
+            !moved.is_finite() || moved > KEY_RECOMPUTE_RAD
+        } else {
+            *t != want
+        };
+        if write {
+            *t = want;
+        }
     }
-    for (e, mut exposure, env) in &mut cams {
-        exposure.ev100 = config.ev100.get() + a.ev100_offset;
-        if let Some(mut env) = env {
+    for (e, mut exposure, env, fogged) in &mut cams {
+        let ev100 = config.ev100.get() + a.ev100_offset;
+        if exposure.ev100 != ev100 {
+            exposure.ev100 = ev100;
+        }
+        if let Some(mut env) = env
+            && env.intensity != a.sky
+        {
             env.intensity = a.sky;
         }
         match a.fog {
-            Some((color, visibility)) => {
+            Some((color, visibility)) if tod.is_changed() || config.is_changed() || !fogged => {
                 commands.entity(e).insert(DistanceFog {
                     color,
                     falloff: FogFalloff::from_visibility(visibility),
                     ..default()
                 });
             }
-            None => {
+            Some(_) => {}
+            None if fogged => {
                 commands.entity(e).remove::<DistanceFog>();
+            }
+            None => {}
+        }
+    }
+}
+
+/// Writes `atmosphere(hour).night` into the emissive hook uniform of every kit and car material,
+/// so windows and lamps light as the hour moves. `surface_hooks(kit_hooks)` stays the static path
+/// for verification shots and is never overwritten while the clock rests at noon.
+pub fn apply_night_emissive(
+    tod: Res<TimeOfDay>,
+    scenario: Res<ActiveScenario>,
+    mut driven: Local<bool>,
+    kit: Option<ResMut<Assets<crate::kit_material::KitMaterial>>>,
+    cars: Option<ResMut<Assets<crate::car_material::CarMaterial>>>,
+) {
+    if !lookdev(scenario.0) || (tod.is_noon() && !tod.auto && !*driven) {
+        return;
+    }
+    *driven = true;
+    let night = atmosphere(tod.hour).night;
+    if let Some(mut kit) = kit {
+        let stale: Vec<_> = kit
+            .iter()
+            .filter(|(_, m)| m.extension.params.night != night)
+            .map(|(id, _)| id)
+            .collect();
+        for id in stale {
+            if let Some(mut m) = kit.get_mut(id) {
+                m.extension.params.night = night;
+            }
+        }
+    }
+    if let Some(mut cars) = cars {
+        let stale: Vec<_> = cars
+            .iter()
+            .filter(|(_, m)| m.extension.params.night != night)
+            .map(|(id, _)| id)
+            .collect();
+        for id in stale {
+            if let Some(mut m) = cars.get_mut(id) {
+                m.extension.params.night = night;
             }
         }
     }
@@ -350,7 +444,10 @@ impl Plugin for HooksPlugin {
     fn build(&self, app: &mut App) {
         let hooks = self.hooks;
         app.insert_resource(TimeOfDay::for_hooks(hooks))
-            .add_systems(Update, apply_time_of_day)
+            .add_systems(
+                Update,
+                (advance_time_of_day, apply_time_of_day, apply_night_emissive).chain(),
+            )
             .add_systems(
                 Update,
                 apply_freeze.run_if(move || hooks == KitHooks::Freeze),

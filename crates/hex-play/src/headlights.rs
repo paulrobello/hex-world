@@ -328,7 +328,10 @@ mod tests {
         app.init_resource::<Assets<Mesh>>()
             .init_resource::<Assets<StandardMaterial>>()
             .init_resource::<HeadlightAssets>()
-            .insert_resource(TimeOfDay { hour })
+            .insert_resource(TimeOfDay {
+                hour,
+                ..TimeOfDay::default()
+            })
             .insert_resource(CarsView {
                 cars: vec![CarPose {
                     id: 7,

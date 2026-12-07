@@ -1518,3 +1518,311 @@ fn print_hook_matrix() {
         }
     }
 }
+
+// ---------------------------------------------------------------------------------------------
+// Time of day: the clock and the systems that apply it, driven through `HooksPlugin`.
+
+mod clock {
+    use ::bevy::{
+        camera::Exposure,
+        light::EnvironmentMapLight,
+        pbr::DistanceFog,
+        prelude::*,
+        time::{TimePlugin, TimeUpdateStrategy},
+    };
+    use hex_render::{
+        ActiveScenario, RenderConfig, Scenario,
+        car_material::CarMaterial,
+        hooks::{
+            self, DaySpeed, KEY_RECOMPUTE_RAD, MAX_CLOCK_STEP_SECS, NOON, NOON_SUN_LUX, TimeOfDay,
+            atmosphere,
+        },
+        kit_material::KitMaterial,
+        lighting,
+    };
+    use std::time::Duration;
+
+    const SENTINEL_LUX: f32 = 1234.0;
+    const SENTINEL_EV: f32 = 3.0;
+    const SENTINEL_SKY: f32 = 7.0;
+
+    struct Rig {
+        app: App,
+        sun: Entity,
+        cam: Entity,
+    }
+
+    fn rig(tod: TimeOfDay, step: Duration) -> Rig {
+        let mut app = App::new();
+        app.add_plugins(TimePlugin)
+            .insert_resource(TimeUpdateStrategy::ManualDuration(step))
+            .insert_resource(ActiveScenario(Scenario::Kit))
+            .insert_resource(RenderConfig::default())
+            .init_resource::<Assets<KitMaterial>>()
+            .init_resource::<Assets<CarMaterial>>()
+            .add_plugins(hooks::HooksPlugin {
+                hooks: hex_render::KitHooks::None,
+            })
+            .insert_resource(tod);
+        let sun = app
+            .world_mut()
+            .spawn((
+                DirectionalLight {
+                    illuminance: SENTINEL_LUX,
+                    color: Color::BLACK,
+                    ..default()
+                },
+                Transform::from_xyz(1.0, 2.0, 3.0).looking_at(Vec3::ZERO, Vec3::Y),
+            ))
+            .id();
+        let cam = app
+            .world_mut()
+            .spawn((
+                Camera3d::default(),
+                Exposure { ev100: SENTINEL_EV },
+                EnvironmentMapLight {
+                    intensity: SENTINEL_SKY,
+                    ..default()
+                },
+            ))
+            .id();
+        // The first update has a zero time step.
+        app.update();
+        Rig { app, sun, cam }
+    }
+
+    impl Rig {
+        fn hour(&self) -> f32 {
+            self.app.world().resource::<TimeOfDay>().hour
+        }
+        fn light(&self) -> (f32, Color, Transform) {
+            let l = self.app.world().get::<DirectionalLight>(self.sun).unwrap();
+            let t = *self.app.world().get::<Transform>(self.sun).unwrap();
+            (l.illuminance, l.color, t)
+        }
+        fn set(&mut self, hour: f32, auto: bool) {
+            let mut t = self.app.world_mut().resource_mut::<TimeOfDay>();
+            t.set_hour(hour);
+            t.auto = auto;
+        }
+        fn night_of<M: Asset>(&self, id: AssetId<M>, read: fn(&M) -> f32) -> f32 {
+            read(self.app.world().resource::<Assets<M>>().get(id).unwrap())
+        }
+    }
+
+    fn kit_night(m: &KitMaterial) -> f32 {
+        m.extension.params.night
+    }
+
+    fn car_night(m: &CarMaterial) -> f32 {
+        m.extension.params.night
+    }
+
+    fn running(hour: f32, speed: DaySpeed) -> TimeOfDay {
+        TimeOfDay {
+            hour,
+            auto: true,
+            speed,
+        }
+    }
+
+    #[test]
+    fn auto_run_advances_by_elapsed_time_not_frames() {
+        let mut fast = rig(running(10.0, DaySpeed::Min1), Duration::from_millis(500));
+        let mut slow = rig(running(10.0, DaySpeed::Min1), Duration::from_millis(1000));
+        for _ in 0..8 {
+            fast.app.update();
+        }
+        for _ in 0..4 {
+            slow.app.update();
+        }
+        // Four seconds of a 60 s day is 1.6 h either way.
+        assert!((fast.hour() - 11.6).abs() < 1e-3, "{}", fast.hour());
+        assert!((slow.hour() - 11.6).abs() < 1e-3, "{}", slow.hour());
+    }
+
+    #[test]
+    fn a_two_second_frame_advances_two_seconds_of_day_time() {
+        let mut r = rig(running(10.0, DaySpeed::Min1), Duration::from_secs(2));
+        r.app.update();
+        assert!((r.hour() - 10.8).abs() < 1e-3, "{}", r.hour());
+    }
+
+    #[test]
+    fn a_long_frame_is_clamped_and_never_skips_a_day() {
+        let mut r = rig(running(10.0, DaySpeed::Min1), Duration::from_secs(300));
+        r.app.update();
+        let want = 10.0 + MAX_CLOCK_STEP_SECS / 60.0 * 24.0;
+        assert!((r.hour() - want).abs() < 1e-3, "{} vs {want}", r.hour());
+    }
+
+    #[test]
+    fn auto_off_or_speed_off_leaves_the_clock_alone() {
+        for tod in [
+            TimeOfDay {
+                auto: false,
+                ..running(10.0, DaySpeed::Min1)
+            },
+            running(10.0, DaySpeed::Off),
+        ] {
+            let mut r = rig(tod, Duration::from_secs(2));
+            r.app.update();
+            assert_eq!(r.hour(), 10.0);
+        }
+    }
+
+    #[test]
+    fn noon_default_leaves_light_untouched_with_auto_off() {
+        let mut r = rig(TimeOfDay::default(), Duration::from_millis(16));
+        let mut kit = KitMaterial::default();
+        kit.extension.params.night = 0.25;
+        let kit = r
+            .app
+            .world_mut()
+            .resource_mut::<Assets<KitMaterial>>()
+            .add(kit);
+        let mut car = CarMaterial::default();
+        car.extension.params.night = 0.25;
+        let car = r
+            .app
+            .world_mut()
+            .resource_mut::<Assets<CarMaterial>>()
+            .add(car);
+        let before = r.light();
+        for _ in 0..5 {
+            r.app.update();
+        }
+        let (lux, color, t) = r.light();
+        assert_eq!((lux, color, t), before);
+        assert_eq!(lux, SENTINEL_LUX);
+        let w = r.app.world();
+        assert_eq!(w.get::<Exposure>(r.cam).unwrap().ev100, SENTINEL_EV);
+        assert_eq!(
+            w.get::<EnvironmentMapLight>(r.cam).unwrap().intensity,
+            SENTINEL_SKY
+        );
+        assert!(w.get::<DistanceFog>(r.cam).is_none());
+        assert_eq!(r.night_of(kit.id(), kit_night), 0.25);
+        assert_eq!(r.night_of(car.id(), car_night), 0.25);
+    }
+
+    #[test]
+    fn a_night_hour_drives_light_exposure_sky_fog_and_emissives() {
+        let mut r = rig(
+            TimeOfDay {
+                hour: 0.0,
+                ..TimeOfDay::default()
+            },
+            Duration::from_millis(16),
+        );
+        let kit = r
+            .app
+            .world_mut()
+            .resource_mut::<Assets<KitMaterial>>()
+            .add(KitMaterial::default());
+        let car = r
+            .app
+            .world_mut()
+            .resource_mut::<Assets<CarMaterial>>()
+            .add(CarMaterial::default());
+        r.app.update();
+        r.app.update();
+        let a = atmosphere(0.0);
+        let (dir, lux, color) = a.key();
+        let (l, c, t) = r.light();
+        assert_eq!((l, c), (lux, color));
+        assert!((-t.forward().as_vec3()).angle_between(dir) < 1e-4);
+        let w = r.app.world();
+        let ev = RenderConfig::default().ev100.get() + a.ev100_offset;
+        assert_eq!(w.get::<Exposure>(r.cam).unwrap().ev100, ev);
+        assert_eq!(
+            w.get::<EnvironmentMapLight>(r.cam).unwrap().intensity,
+            a.sky
+        );
+        assert_eq!(a.night, 1.0);
+        assert_eq!(r.night_of(kit.id(), kit_night), 1.0);
+        assert_eq!(r.night_of(car.id(), car_night), 1.0);
+    }
+
+    #[test]
+    fn scrubbing_back_to_noon_restores_the_lookdev_rig() {
+        let mut r = rig(TimeOfDay::default(), Duration::from_millis(16));
+        r.set(17.75, false);
+        r.app.update();
+        assert!(r.app.world().get::<DistanceFog>(r.cam).is_some());
+        r.set(NOON, false);
+        r.app.update();
+        let (lux, color, t) = r.light();
+        assert_eq!((lux, color), (NOON_SUN_LUX, Color::WHITE));
+        let want = lighting::sun_transform();
+        assert!((t.translation - want.translation).length() < 1e-3);
+        assert!(t.forward().as_vec3().dot(want.forward().as_vec3()) > 0.9999);
+        let w = r.app.world();
+        assert_eq!(
+            w.get::<Exposure>(r.cam).unwrap().ev100,
+            RenderConfig::default().ev100.get()
+        );
+        assert_eq!(
+            w.get::<EnvironmentMapLight>(r.cam).unwrap().intensity,
+            lighting::IBL_INTENSITY
+        );
+        assert!(w.get::<DistanceFog>(r.cam).is_none());
+    }
+
+    #[test]
+    fn auto_run_rewrites_the_key_direction_only_past_the_recompute_angle() {
+        // 20 minutes per day moves the hour 0.02 per second, the sun about 0.3 degrees.
+        let mut r = rig(running(10.0, DaySpeed::Min20), Duration::from_secs(1));
+        r.app.update();
+        let first = r.light().2;
+        r.app.update();
+        assert_eq!(r.light().2, first, "under the threshold");
+        let mut writes = 0;
+        let mut last = first;
+        for _ in 0..40 {
+            r.app.update();
+            let now = r.light().2;
+            if now != last {
+                writes += 1;
+                let moved = (-last.forward().as_vec3()).angle_between(-now.forward().as_vec3());
+                assert!(moved > KEY_RECOMPUTE_RAD, "{moved}");
+                last = now;
+            }
+        }
+        assert!((5..40).contains(&writes), "{writes} writes in 40 s");
+        // Stopping the clock lands the light exactly on the held hour.
+        let hour = r.hour();
+        r.set(hour, false);
+        r.app.update();
+        let (_, _, t) = r.light();
+        let (dir, _, _) = atmosphere(hour).key();
+        assert!((-t.forward().as_vec3()).angle_between(dir) < 1e-4);
+    }
+
+    #[test]
+    fn key_light_direction_is_continuous_across_the_handover() {
+        let mut prev = atmosphere(0.0).key();
+        let mut swaps = 0;
+        for i in 1..=4800 {
+            let k = atmosphere(i as f32 * 0.005 % 24.0).key();
+            let turn = prev.0.angle_between(k.0);
+            if turn >= KEY_RECOMPUTE_RAD * 4.0 {
+                swaps += 1;
+                assert!(
+                    prev.1.max(k.1) < 0.01 * NOON_SUN_LUX,
+                    "direction turns {turn} rad at lux {} to {}",
+                    prev.1,
+                    k.1
+                );
+            }
+            prev = k;
+        }
+        assert_eq!(swaps, 2, "one swap at dusk and one at dawn");
+    }
+
+    #[test]
+    fn dusk_key_is_the_sun_so_the_dusk_shot_is_unchanged() {
+        let a = atmosphere(hooks::DUSK);
+        assert_eq!(a.key(), (a.sun_dir, a.sun_lux, a.sun_color));
+    }
+}
