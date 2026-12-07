@@ -19,7 +19,7 @@ STILLS = ["tile", "tower", "lantern", "yard", "back", "tile-dusk", "lantern-dusk
 CELLS = [
     (REFS / "ref-1.jpg", "reference ref-1 (approved 2026-10-20): tile, tower, cottage, wall"),
     (REFS / "ref-2.jpg", "reference ref-2 (approved): gallery on brackets, lantern, lens, cap"),
-    (REFS / "ref-3.jpg", "reference ref-3 (approved): dusk, lit lens and beam (beam not built)"),
+    (REFS / "ref-3.jpg", "reference ref-3 (approved): dusk, lit lens and beam (beam: hex_render::lighthouse)"),
     (DOCS / "eevee-tile.jpg", "EEVEE + masks: the tile (beach_base, lighthouse, house_cottage_b)"),
     (DOCS / "eevee-tower.jpg", "EEVEE: tower, red band, watch-room windows"),
     (DOCS / "eevee-lantern.jpg", "EEVEE: lantern bars round the lens (lamp head: lighthouse_lamp)"),
