@@ -370,7 +370,7 @@ export class Hud {
   render(st: PlayState, state: State = {}): void {
     syncReducedMotion(st.reduced_motion);
     this.rebuild.render(state.tier);
-    this.photo.render(st.photo_mode, state.photo);
+    this.photo.render(st.photo_mode, state.photo, st.time_of_day);
     this.walk.render(st.walk_mode);
     this.root.classList.toggle("is-walking", st.walk_mode);
     this.settings.render(state.tilt, state.tier, state.grade, state.grass, state.walk, state.debug, state.frame_cap);

@@ -78,7 +78,9 @@
 
     <h2 class="section-h">World</h2>
     <div class="field"><span class="field__label">Pause cars and birds</span><button class="switch" type="button" role="switch" aria-checked="true" aria-label="Pause cars and birds"></button></div>
-    <label class="field field--slider is-disabled"><span class="field__label">Time of day</span><output class="field__value">Noon</output><input type="range" min="0" max="24" value="12" disabled aria-label="Time of day"><span class="field__hint">Arrives with day and night.</span></label>
+    <label class="field field--slider"><span class="field__label">Time of day</span><output class="field__value">12:00</output><input type="range" min="0" max="24" step="0.1" value="12" aria-label="Time of day"></label>
+    <div class="field"><span class="field__label">Auto</span><button class="switch" type="button" role="switch" aria-checked="false" aria-label="Auto time of day"></button></div>
+    <div class="field field--force is-disabled"><span class="field__label">Day length</span><div class="seg" role="radiogroup" aria-label="Day length"><button type="button" role="radio" aria-checked="true" disabled>Off</button><button type="button" role="radio" aria-checked="false" disabled>1 min</button><button type="button" role="radio" aria-checked="false" disabled>5 min</button><button type="button" role="radio" aria-checked="false" disabled>20 min</button></div><span class="field__hint">Real time for one day while Auto runs.</span></div>
   </div>
   <div class="photo-export">
     <h2 class="section-h">Save a PNG</h2>
