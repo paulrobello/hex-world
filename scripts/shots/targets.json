@@ -227,5 +227,18 @@
         "size": "1280x800"
       }
     ]
+  },
+  {
+    "name": "day-night",
+    "about": "Day/night review shots (P5): noon, dawn, dusk, the sun-to-moon handover and night over a meadow patch",
+    "doc": "Day/night review shots (P5): runs `docs/checkpoints/day-night/day-night.json` natively at 1280x800 under `caffeinate -d -u` with `--tilt off --clock fixed --water_clock fixed`: a meadow patch at `tod-noon` (12:00), `tod-dawn` (6:30), `tod-dusk` (17:30), `tod-handover` (19:00) and `tod-night` (0:00), each with a state dump. Each shot waits long enough for the lazily loaded keyframe maps and the first environment blend. Booked load-sensitive window only; the owner reviews the stills in-engine before the work merges",
+    "runs": [
+      {
+        "script": "docs/checkpoints/day-night/day-night.json",
+        "out": "docs/checkpoints/day-night",
+        "args": "--scenario play --clock fixed --water_clock fixed",
+        "size": "1280x800"
+      }
+    ]
   }
 ]
