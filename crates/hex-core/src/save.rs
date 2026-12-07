@@ -65,6 +65,30 @@ pub enum QualitySetting {
     Ultra,
 }
 
+/// Time-of-day auto-run speed: `Off` holds the clock, the others set the real seconds one game day
+/// takes. The serde names are save format.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum DaySpeed {
+    #[default]
+    Off,
+    Min1,
+    Min5,
+    Min20,
+}
+
+impl DaySpeed {
+    /// Real seconds per game day, `None` while the clock is held.
+    pub fn day_seconds(self) -> Option<f32> {
+        match self {
+            DaySpeed::Off => None,
+            DaySpeed::Min1 => Some(60.0),
+            DaySpeed::Min5 => Some(300.0),
+            DaySpeed::Min20 => Some(1200.0),
+        }
+    }
+}
+
 /// Linear gains in `0.0..=1.0` per mix bus (PRD §8).
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct AudioVolumes {

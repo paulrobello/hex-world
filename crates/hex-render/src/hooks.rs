@@ -23,6 +23,7 @@ use bevy::{
     prelude::*,
 };
 use hex_assets::{PieceEntry, PieceKind, Slot};
+pub use hex_core::DaySpeed;
 
 use crate::{
     ActiveScenario, Scenario,
@@ -44,16 +45,24 @@ pub const SEASON_AUTUMN: [u32; 2] = [1, 2];
 /// The tileable set of tree bark: the one tree slot that is not foliage.
 pub const BARK_SET: &str = "bark";
 
-/// The time-of-day block: one hour value drives the sun, the sky (IBL), fog, exposure and the
-/// night factor of the emissive hook. Fixed at [`NOON`] in the MVP.
+/// The time-of-day block: one hour value drives the sun, the moon, the sky (IBL), fog, exposure
+/// and the night factor of the emissive hook. Noon with `auto` off is the default.
 #[derive(Resource, Clone, Copy, Debug, PartialEq)]
 pub struct TimeOfDay {
+    /// 0..24.
     pub hour: f32,
+    /// The clock runs at `speed` while set.
+    pub auto: bool,
+    pub speed: DaySpeed,
 }
 
 impl Default for TimeOfDay {
     fn default() -> Self {
-        Self { hour: NOON }
+        Self {
+            hour: NOON,
+            auto: false,
+            speed: DaySpeed::Off,
+        }
     }
 }
 
@@ -61,12 +70,41 @@ impl TimeOfDay {
     pub fn for_hooks(h: KitHooks) -> TimeOfDay {
         TimeOfDay {
             hour: if h == KitHooks::Dusk { DUSK } else { NOON },
+            ..TimeOfDay::default()
         }
     }
 
     pub fn is_noon(self) -> bool {
         self.hour == NOON
     }
+
+    /// Moves the clock by `dt_seconds` of real time while `auto` is set and `speed` is not `Off`.
+    /// Non-finite and negative steps are ignored. The hour wraps into 0..24.
+    pub fn advance(&mut self, dt_seconds: f32) {
+        let Some(day_seconds) = self.speed.day_seconds() else {
+            return;
+        };
+        if !self.auto || !dt_seconds.is_finite() || dt_seconds <= 0.0 {
+            return;
+        }
+        self.set_hour(self.hour + dt_seconds / day_seconds * 24.0);
+    }
+
+    /// Sets the hour, wrapping into 0..24. A non-finite value leaves the clock unchanged.
+    pub fn set_hour(&mut self, h: f32) {
+        if let Some(h) = wrap_hour(h) {
+            self.hour = h;
+        }
+    }
+}
+
+/// `h` wrapped into 0..24, `None` when it is not finite.
+fn wrap_hour(h: f32) -> Option<f32> {
+    if !h.is_finite() {
+        return None;
+    }
+    let w = h.rem_euclid(24.0);
+    Some(if w >= 24.0 { 0.0 } else { w })
 }
 
 /// What the time-of-day block drives. `fog` is `(colour, visibility in m)`.
@@ -83,6 +121,41 @@ pub struct Atmosphere {
     pub ev100_offset: f32,
     /// 0 by day, 1 at night: scales the emissive hook (masks.B).
     pub night: f32,
+    /// Unit vector toward the moon: the sun arc shifted 12 h.
+    pub moon_dir: Vec3,
+    pub moon_lux: f32,
+    pub moon_color: Color,
+    /// Star visibility: 0 by day, 1 in deep night.
+    pub star: f32,
+}
+
+/// Moon illuminance at its highest. Must stay low enough that at the night exposure
+/// (`ev100_offset` -2.5) it adds shadow definition without lifting the ambient-lit map.
+pub const MOON_LUX_PEAK: f32 = 420.0;
+/// Sun elevation (sine) at which the key light swaps between sun and moon.
+const KEY_SWAP_ELEV: f32 = -0.02;
+/// Half-width of the elevation band around the swap where the key light is dimmed.
+const KEY_BAND: f32 = 0.06;
+/// Key light lux at the swap, as a fraction of the current `moon_lux`.
+const KEY_FLOOR: f32 = 0.04;
+
+impl Atmosphere {
+    /// The single shadow-casting key light as `(direction toward it, lux, colour)`. It is the sun
+    /// while the sun is above [`KEY_SWAP_ELEV`] and the moon after. Inside [`KEY_BAND`] of the
+    /// swap the lux eases down to a floor, so the direction changes at the dimmest point.
+    pub fn key(&self) -> (Vec3, f32, Color) {
+        let (dir, lux, color) = if self.sun_dir.y > KEY_SWAP_ELEV {
+            (self.sun_dir, self.sun_lux, self.sun_color)
+        } else {
+            (self.moon_dir, self.moon_lux, self.moon_color)
+        };
+        let w = smoothstep(0.0, KEY_BAND, (self.sun_dir.y - KEY_SWAP_ELEV).abs());
+        if w >= 1.0 {
+            return (dir, lux, color);
+        }
+        let floor = KEY_FLOOR * self.moon_lux;
+        (dir, floor + (lux - floor).max(0.0) * w, color)
+    }
 }
 
 fn smoothstep(e0: f32, e1: f32, x: f32) -> f32 {
@@ -90,11 +163,29 @@ fn smoothstep(e0: f32, e1: f32, x: f32) -> f32 {
     t * t * (3.0 - 2.0 * t)
 }
 
+/// The sun's arc at `hour`: the unit direction toward it and its elevation sine. 06:00 to 18:00
+/// runs through the noon direction, with the hour clamped a quarter arc past each horizon.
+fn sun_arc(hour: f32) -> (Vec3, f32) {
+    let noon = KIT_SUN_DIR.normalize();
+    let t = ((hour - 6.0) / 12.0).clamp(-0.25, 1.25);
+    let elev = noon.y.asin() * (std::f32::consts::PI * t).sin();
+    let az = noon.z.atan2(noon.x) + (t - 0.5) * 2.0;
+    (
+        Vec3::new(elev.cos() * az.cos(), elev.sin(), elev.cos() * az.sin()),
+        elev.sin(),
+    )
+}
+
 /// The atmosphere at `hour`. Noon returns the look-dev values exactly (no curve is evaluated), so
 /// the MVP look cannot drift. Other hours are a first pass for the day/night phase: the sun runs
-/// an arc from 06:00 to 18:00 through the noon direction, warming and dimming toward the horizon.
+/// an arc from 06:00 to 18:00 through the noon direction, warming and dimming toward the horizon,
+/// and the moon runs the same arc 12 h later. A non-finite hour reads as noon.
 pub fn atmosphere(hour: f32) -> Atmosphere {
+    let hour = wrap_hour(hour).unwrap_or(NOON);
     let noon = KIT_SUN_DIR.normalize();
+    let (moon_dir, moon_s) = sun_arc((hour + 12.0).rem_euclid(24.0));
+    let moon_lux = MOON_LUX_PEAK * smoothstep(-0.05, 0.35, moon_s);
+    let moon_color = Color::linear_rgb(0.62, 0.72, 1.0);
     if hour == NOON {
         return Atmosphere {
             sun_dir: noon,
@@ -104,13 +195,13 @@ pub fn atmosphere(hour: f32) -> Atmosphere {
             fog: None,
             ev100_offset: 0.0,
             night: 0.0,
+            moon_dir,
+            moon_lux,
+            moon_color,
+            star: 0.0,
         };
     }
-    let t = ((hour - 6.0) / 12.0).clamp(-0.25, 1.25);
-    let elev = noon.y.asin() * (std::f32::consts::PI * t).sin();
-    let az = noon.z.atan2(noon.x) + (t - 0.5) * 2.0;
-    let sun_dir = Vec3::new(elev.cos() * az.cos(), elev.sin(), elev.cos() * az.sin());
-    let s = elev.sin();
+    let (sun_dir, s) = sun_arc(hour);
     let day = smoothstep(-0.05, 0.35, s);
     let warm = 1.0 - smoothstep(0.05, 0.4, s);
     let sun_color = Color::linear_rgb(1.0, 1.0 - 0.45 * warm, 1.0 - 0.72 * warm);
@@ -127,6 +218,10 @@ pub fn atmosphere(hour: f32) -> Atmosphere {
         }),
         ev100_offset: -2.5 * (1.0 - day),
         night: 1.0 - smoothstep(-0.05, 0.15, s),
+        moon_dir,
+        moon_lux,
+        moon_color,
+        star: 1.0 - smoothstep(-0.2, 0.05, s),
     }
 }
 
@@ -315,5 +410,151 @@ mod tests {
         assert_eq!(surface_hooks(KitHooks::Dusk)[2], a.night);
         assert!(!TimeOfDay::for_hooks(KitHooks::Dusk).is_noon());
         assert_eq!(water_freeze(KitHooks::Freeze), 1.0);
+    }
+
+    fn running(hour: f32, speed: DaySpeed) -> TimeOfDay {
+        TimeOfDay {
+            hour,
+            auto: true,
+            speed,
+        }
+    }
+
+    #[test]
+    fn advance_wraps_past_24() {
+        let mut t = running(23.5, DaySpeed::Min1);
+        t.advance(2.5);
+        assert!((t.hour - 0.5).abs() < 1e-4, "{}", t.hour);
+        let mut t = running(0.0, DaySpeed::Min1);
+        t.advance(60.0);
+        assert!(t.hour < 1e-4 || (24.0 - t.hour) < 1e-4, "{}", t.hour);
+        assert!((0.0..24.0).contains(&t.hour));
+    }
+
+    #[test]
+    fn advance_ignores_non_finite_and_negative_dt() {
+        for dt in [f32::NAN, f32::INFINITY, f32::NEG_INFINITY, -5.0, 0.0] {
+            let mut t = running(10.0, DaySpeed::Min5);
+            t.advance(dt);
+            assert_eq!(t.hour, 10.0, "dt {dt}");
+        }
+        let mut held = TimeOfDay {
+            auto: false,
+            ..running(10.0, DaySpeed::Min5)
+        };
+        held.advance(30.0);
+        assert_eq!(held.hour, 10.0);
+        let mut off = running(10.0, DaySpeed::Off);
+        off.advance(30.0);
+        assert_eq!(off.hour, 10.0);
+    }
+
+    #[test]
+    fn set_hour_wraps_negative_and_rejects_nan() {
+        let mut t = TimeOfDay::default();
+        t.set_hour(-1.0);
+        assert!((t.hour - 23.0).abs() < 1e-5);
+        t.set_hour(25.5);
+        assert!((t.hour - 1.5).abs() < 1e-5);
+        t.set_hour(24.0);
+        assert_eq!(t.hour, 0.0);
+        t.set_hour(-1e-9);
+        assert!((0.0..24.0).contains(&t.hour), "{}", t.hour);
+        t.set_hour(7.0);
+        for bad in [f32::NAN, f32::INFINITY, f32::NEG_INFINITY] {
+            t.set_hour(bad);
+            assert_eq!(t.hour, 7.0);
+        }
+    }
+
+    #[test]
+    fn speed_day_seconds_are_60_300_1200_and_none_for_off() {
+        assert_eq!(DaySpeed::Off.day_seconds(), None);
+        assert_eq!(DaySpeed::Min1.day_seconds(), Some(60.0));
+        assert_eq!(DaySpeed::Min5.day_seconds(), Some(300.0));
+        assert_eq!(DaySpeed::Min20.day_seconds(), Some(1200.0));
+        assert_eq!(DaySpeed::default(), DaySpeed::Off);
+    }
+
+    #[test]
+    fn noon_atmosphere_is_unchanged_with_default_time_of_day() {
+        let t = TimeOfDay::default();
+        assert_eq!((t.hour, t.auto, t.speed), (NOON, false, DaySpeed::Off));
+        let a = atmosphere(t.hour);
+        assert_eq!(a.sun_dir, KIT_SUN_DIR.normalize());
+        assert_eq!(a.sun_lux, NOON_SUN_LUX);
+        assert_eq!(a.sun_color, Color::WHITE);
+        assert_eq!(a.sky, IBL_INTENSITY);
+        assert_eq!(a.fog, None);
+        assert_eq!(a.ev100_offset, 0.0);
+        assert_eq!(a.night, 0.0);
+        assert_eq!(a.star, 0.0);
+        let (dir, lux, color) = a.key();
+        assert_eq!((dir, lux, color), (a.sun_dir, NOON_SUN_LUX, Color::WHITE));
+    }
+
+    #[test]
+    fn moon_is_up_at_midnight_and_below_horizon_at_noon() {
+        let night = atmosphere(0.0);
+        assert!(night.moon_dir.y > 0.5, "{:?}", night.moon_dir);
+        assert!(night.moon_lux > 0.9 * MOON_LUX_PEAK, "{}", night.moon_lux);
+        assert!(night.sun_dir.y < 0.0 && night.sun_lux == 0.0);
+        assert_eq!(night.star, 1.0);
+        assert!((night.moon_dir.length() - 1.0).abs() < 1e-5);
+        let day = atmosphere(NOON);
+        assert!(day.moon_dir.y < 0.0, "{:?}", day.moon_dir);
+        assert_eq!(day.moon_lux, 0.0);
+    }
+
+    #[test]
+    fn key_light_lux_has_a_minimum_between_sun_and_moon() {
+        const STEPS: usize = 2400;
+        let key: Vec<(f32, f32, f32)> = (0..STEPS)
+            .map(|i| {
+                let h = i as f32 * 0.01;
+                let a = atmosphere(h);
+                (h, a.key().1, a.sun_dir.y)
+            })
+            .collect();
+        let max_step = (0..STEPS)
+            .map(|i| (key[i].1 - key[(i + 1) % STEPS].1).abs())
+            .fold(0.0_f32, f32::max);
+        assert!(max_step < 0.05 * NOON_SUN_LUX, "lux jump {max_step}");
+        let minima: Vec<usize> = (0..STEPS)
+            .filter(|&i| {
+                let (prev, next) = (key[(i + STEPS - 1) % STEPS].1, key[(i + 1) % STEPS].1);
+                key[i].1 < prev && key[i].1 <= next
+            })
+            .collect();
+        assert_eq!(minima.len(), 2, "{minima:?}");
+        let crossings: Vec<f32> = (0..STEPS)
+            .filter(|&i| {
+                key[i].2 <= 0.0 && key[(i + 1) % STEPS].2 > 0.0
+                    || key[i].2 > 0.0 && key[(i + 1) % STEPS].2 <= 0.0
+            })
+            .map(|i| key[i].0)
+            .collect();
+        assert_eq!(crossings.len(), 2, "{crossings:?}");
+        for c in crossings {
+            assert!(
+                minima.iter().any(|&m| {
+                    let d = (key[m].0 - c).abs();
+                    d.min(24.0 - d) < 1.0
+                }),
+                "no minimum within 1 h of the crossing at {c}: {minima:?}"
+            );
+        }
+        for &m in &minima {
+            assert!(key[m].1 < 0.001 * NOON_SUN_LUX, "{}", key[m].1);
+        }
+    }
+
+    #[test]
+    fn key_is_the_sun_by_day_and_the_moon_at_night() {
+        let day = atmosphere(10.0);
+        assert_eq!(day.key().0, day.sun_dir);
+        let night = atmosphere(1.0);
+        assert_eq!(night.key().0, night.moon_dir);
+        assert_eq!(night.key().2, night.moon_color);
     }
 }
