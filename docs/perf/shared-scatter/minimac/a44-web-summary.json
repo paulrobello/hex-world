@@ -1,0 +1,2007 @@
+{
+  "source": "results/a44-web.json",
+  "reference": "noshared",
+  "loads": {
+    "min": 2.99,
+    "max": 5.68
+  },
+  "discarded": 0,
+  "failed": 0,
+  "cells": [
+    {
+      "world": "world2066",
+      "camera": "close",
+      "arm": "noshared",
+      "rounds": 4,
+      "stats": {
+        "mean": {
+          "median": 31.31,
+          "min": 31.22,
+          "max": 31.47,
+          "n": 4
+        },
+        "p95": {
+          "median": 32.95,
+          "min": 32.7,
+          "max": 33,
+          "n": 4
+        },
+        "p50": {
+          "median": 31.3,
+          "min": 31.2,
+          "max": 31.3,
+          "n": 4
+        },
+        "cpu_mean": {
+          "median": 17.38,
+          "min": 17.09,
+          "max": 17.44,
+          "n": 4
+        },
+        "cpu_p95": {
+          "median": 18.15,
+          "min": 17.9,
+          "max": 18.2,
+          "n": 4
+        },
+        "over_25ms": {
+          "median": 600,
+          "min": 599,
+          "max": 600,
+          "n": 4
+        },
+        "draws": {
+          "median": 1472,
+          "min": 1472,
+          "max": 1472,
+          "n": 4
+        },
+        "kit_draws": {
+          "median": 1337,
+          "min": 1337,
+          "max": 1337,
+          "n": 4
+        }
+      },
+      "delta": {}
+    },
+    {
+      "world": "world2066",
+      "camera": "close",
+      "arm": "t2048",
+      "rounds": 4,
+      "stats": {
+        "mean": {
+          "median": 31.37,
+          "min": 31.25,
+          "max": 31.47,
+          "n": 4
+        },
+        "p95": {
+          "median": 32.95,
+          "min": 32.9,
+          "max": 33.1,
+          "n": 4
+        },
+        "p50": {
+          "median": 31.3,
+          "min": 31.2,
+          "max": 31.3,
+          "n": 4
+        },
+        "cpu_mean": {
+          "median": 17.36,
+          "min": 17.21,
+          "max": 17.55,
+          "n": 4
+        },
+        "cpu_p95": {
+          "median": 18.1,
+          "min": 18,
+          "max": 18.4,
+          "n": 4
+        },
+        "over_25ms": {
+          "median": 600,
+          "min": 599,
+          "max": 600,
+          "n": 4
+        },
+        "draws": {
+          "median": 1334,
+          "min": 1334,
+          "max": 1334,
+          "n": 4
+        },
+        "kit_draws": {
+          "median": 1199,
+          "min": 1199,
+          "max": 1199,
+          "n": 4
+        }
+      },
+      "delta": {
+        "mean": {
+          "median": 0.08,
+          "min": -0.17,
+          "max": 0.16,
+          "n": 4,
+          "real": false
+        },
+        "p95": {
+          "median": 0.1,
+          "min": -0.1,
+          "max": 0.2,
+          "n": 4,
+          "real": false
+        },
+        "p50": {
+          "median": 0,
+          "min": 0,
+          "max": 0,
+          "n": 4,
+          "real": false
+        },
+        "cpu_mean": {
+          "median": 0.06,
+          "min": -0.06,
+          "max": 0.12,
+          "n": 4,
+          "real": false
+        },
+        "cpu_p95": {
+          "median": 0.05,
+          "min": -0.1,
+          "max": 0.2,
+          "n": 4,
+          "real": false
+        },
+        "over_25ms": {
+          "median": 0,
+          "min": -1,
+          "max": 1,
+          "n": 4,
+          "real": false
+        },
+        "draws": {
+          "median": -138,
+          "min": -138,
+          "max": -138,
+          "n": 4,
+          "real": true
+        },
+        "kit_draws": {
+          "median": -138,
+          "min": -138,
+          "max": -138,
+          "n": 4,
+          "real": true
+        }
+      }
+    },
+    {
+      "world": "world2066",
+      "camera": "close",
+      "arm": "t1536",
+      "rounds": 4,
+      "stats": {
+        "mean": {
+          "median": 31.31,
+          "min": 31.16,
+          "max": 31.36,
+          "n": 4
+        },
+        "p95": {
+          "median": 33,
+          "min": 32.6,
+          "max": 33,
+          "n": 4
+        },
+        "p50": {
+          "median": 31.3,
+          "min": 31.1,
+          "max": 31.3,
+          "n": 4
+        },
+        "cpu_mean": {
+          "median": 17.48,
+          "min": 17.28,
+          "max": 17.52,
+          "n": 4
+        },
+        "cpu_p95": {
+          "median": 18.2,
+          "min": 18,
+          "max": 18.3,
+          "n": 4
+        },
+        "over_25ms": {
+          "median": 600,
+          "min": 600,
+          "max": 600,
+          "n": 4
+        },
+        "draws": {
+          "median": 1382,
+          "min": 1382,
+          "max": 1382,
+          "n": 4
+        },
+        "kit_draws": {
+          "median": 1247,
+          "min": 1247,
+          "max": 1247,
+          "n": 4
+        }
+      },
+      "delta": {
+        "mean": {
+          "median": -0.03,
+          "min": -0.11,
+          "max": 0,
+          "n": 4,
+          "real": false
+        },
+        "p95": {
+          "median": 0,
+          "min": -0.1,
+          "max": 0.1,
+          "n": 4,
+          "real": false
+        },
+        "p50": {
+          "median": 0,
+          "min": -0.1,
+          "max": 0,
+          "n": 4,
+          "real": false
+        },
+        "cpu_mean": {
+          "median": 0.14,
+          "min": 0.01,
+          "max": 0.19,
+          "n": 4,
+          "real": false
+        },
+        "cpu_p95": {
+          "median": 0.1,
+          "min": 0,
+          "max": 0.1,
+          "n": 4,
+          "real": false
+        },
+        "over_25ms": {
+          "median": 0,
+          "min": 0,
+          "max": 1,
+          "n": 4,
+          "real": false
+        },
+        "draws": {
+          "median": -90,
+          "min": -90,
+          "max": -90,
+          "n": 4,
+          "real": true
+        },
+        "kit_draws": {
+          "median": -90,
+          "min": -90,
+          "max": -90,
+          "n": 4,
+          "real": true
+        }
+      }
+    },
+    {
+      "world": "world2066",
+      "camera": "close",
+      "arm": "t1024",
+      "rounds": 4,
+      "stats": {
+        "mean": {
+          "median": 31.4,
+          "min": 31.24,
+          "max": 31.48,
+          "n": 4
+        },
+        "p95": {
+          "median": 32.95,
+          "min": 32.9,
+          "max": 34,
+          "n": 4
+        },
+        "p50": {
+          "median": 31.3,
+          "min": 31.2,
+          "max": 31.3,
+          "n": 4
+        },
+        "cpu_mean": {
+          "median": 17.54,
+          "min": 17.39,
+          "max": 18.82,
+          "n": 4
+        },
+        "cpu_p95": {
+          "median": 18.3,
+          "min": 18.2,
+          "max": 22.1,
+          "n": 4
+        },
+        "over_25ms": {
+          "median": 599.5,
+          "min": 598,
+          "max": 600,
+          "n": 4
+        },
+        "draws": {
+          "median": 1404,
+          "min": 1404,
+          "max": 1404,
+          "n": 4
+        },
+        "kit_draws": {
+          "median": 1269,
+          "min": 1269,
+          "max": 1269,
+          "n": 4
+        }
+      },
+      "delta": {
+        "mean": {
+          "median": 0.05,
+          "min": -0.15,
+          "max": 0.26,
+          "n": 4,
+          "real": false
+        },
+        "p95": {
+          "median": 0.15,
+          "min": -0.1,
+          "max": 1,
+          "n": 4,
+          "real": false
+        },
+        "p50": {
+          "median": 0,
+          "min": -0.1,
+          "max": 0.1,
+          "n": 4,
+          "real": false
+        },
+        "cpu_mean": {
+          "median": 0.25,
+          "min": 0.02,
+          "max": 1.48,
+          "n": 4,
+          "real": false
+        },
+        "cpu_p95": {
+          "median": 0.25,
+          "min": 0,
+          "max": 4,
+          "n": 4,
+          "real": false
+        },
+        "over_25ms": {
+          "median": -0.5,
+          "min": -2,
+          "max": 1,
+          "n": 4,
+          "real": false
+        },
+        "draws": {
+          "median": -68,
+          "min": -68,
+          "max": -68,
+          "n": 4,
+          "real": true
+        },
+        "kit_draws": {
+          "median": -68,
+          "min": -68,
+          "max": -68,
+          "n": 4,
+          "real": true
+        }
+      }
+    },
+    {
+      "world": "world2066",
+      "camera": "overview",
+      "arm": "noshared",
+      "rounds": 4,
+      "stats": {
+        "mean": {
+          "median": 39.72,
+          "min": 39.71,
+          "max": 39.79,
+          "n": 4
+        },
+        "p95": {
+          "median": 41.35,
+          "min": 41.3,
+          "max": 41.4,
+          "n": 4
+        },
+        "p50": {
+          "median": 39.7,
+          "min": 39.6,
+          "max": 39.8,
+          "n": 4
+        },
+        "cpu_mean": {
+          "median": 13.98,
+          "min": 13.9,
+          "max": 13.98,
+          "n": 4
+        },
+        "cpu_p95": {
+          "median": 14.7,
+          "min": 14.6,
+          "max": 14.8,
+          "n": 4
+        },
+        "over_25ms": {
+          "median": 600,
+          "min": 600,
+          "max": 600,
+          "n": 4
+        },
+        "draws": {
+          "median": 962,
+          "min": 962,
+          "max": 962,
+          "n": 4
+        },
+        "kit_draws": {
+          "median": 881,
+          "min": 881,
+          "max": 881,
+          "n": 4
+        }
+      },
+      "delta": {}
+    },
+    {
+      "world": "world2066",
+      "camera": "overview",
+      "arm": "t2048",
+      "rounds": 4,
+      "stats": {
+        "mean": {
+          "median": 39.87,
+          "min": 39.78,
+          "max": 39.91,
+          "n": 4
+        },
+        "p95": {
+          "median": 41.4,
+          "min": 41.3,
+          "max": 41.5,
+          "n": 4
+        },
+        "p50": {
+          "median": 39.8,
+          "min": 39.7,
+          "max": 39.9,
+          "n": 4
+        },
+        "cpu_mean": {
+          "median": 14.17,
+          "min": 14.12,
+          "max": 14.35,
+          "n": 4
+        },
+        "cpu_p95": {
+          "median": 14.85,
+          "min": 14.8,
+          "max": 15,
+          "n": 4
+        },
+        "over_25ms": {
+          "median": 600,
+          "min": 600,
+          "max": 600,
+          "n": 4
+        },
+        "draws": {
+          "median": 867,
+          "min": 867,
+          "max": 867,
+          "n": 4
+        },
+        "kit_draws": {
+          "median": 786,
+          "min": 786,
+          "max": 786,
+          "n": 4
+        }
+      },
+      "delta": {
+        "mean": {
+          "median": 0.12,
+          "min": 0.06,
+          "max": 0.18,
+          "n": 4,
+          "real": false
+        },
+        "p95": {
+          "median": 0.05,
+          "min": -0.1,
+          "max": 0.2,
+          "n": 4,
+          "real": false
+        },
+        "p50": {
+          "median": 0.1,
+          "min": 0.1,
+          "max": 0.1,
+          "n": 4,
+          "real": true
+        },
+        "cpu_mean": {
+          "median": 0.23,
+          "min": 0.14,
+          "max": 0.37,
+          "n": 4,
+          "real": true
+        },
+        "cpu_p95": {
+          "median": 0.2,
+          "min": 0,
+          "max": 0.3,
+          "n": 4,
+          "real": false
+        },
+        "over_25ms": {
+          "median": 0,
+          "min": 0,
+          "max": 0,
+          "n": 4,
+          "real": false
+        },
+        "draws": {
+          "median": -95,
+          "min": -95,
+          "max": -95,
+          "n": 4,
+          "real": true
+        },
+        "kit_draws": {
+          "median": -95,
+          "min": -95,
+          "max": -95,
+          "n": 4,
+          "real": true
+        }
+      }
+    },
+    {
+      "world": "world2066",
+      "camera": "overview",
+      "arm": "t1536",
+      "rounds": 4,
+      "stats": {
+        "mean": {
+          "median": 39.85,
+          "min": 39.84,
+          "max": 39.87,
+          "n": 4
+        },
+        "p95": {
+          "median": 41.3,
+          "min": 41.3,
+          "max": 41.5,
+          "n": 4
+        },
+        "p50": {
+          "median": 39.7,
+          "min": 39.7,
+          "max": 39.7,
+          "n": 4
+        },
+        "cpu_mean": {
+          "median": 14.11,
+          "min": 14.05,
+          "max": 14.2,
+          "n": 4
+        },
+        "cpu_p95": {
+          "median": 14.9,
+          "min": 14.8,
+          "max": 14.9,
+          "n": 4
+        },
+        "over_25ms": {
+          "median": 600,
+          "min": 600,
+          "max": 600,
+          "n": 4
+        },
+        "draws": {
+          "median": 875,
+          "min": 875,
+          "max": 875,
+          "n": 4
+        },
+        "kit_draws": {
+          "median": 794,
+          "min": 794,
+          "max": 794,
+          "n": 4
+        }
+      },
+      "delta": {
+        "mean": {
+          "median": 0.12,
+          "min": 0.08,
+          "max": 0.13,
+          "n": 4,
+          "real": true
+        },
+        "p95": {
+          "median": 0,
+          "min": -0.1,
+          "max": 0.1,
+          "n": 4,
+          "real": false
+        },
+        "p50": {
+          "median": 0,
+          "min": -0.1,
+          "max": 0.1,
+          "n": 4,
+          "real": false
+        },
+        "cpu_mean": {
+          "median": 0.14,
+          "min": 0.11,
+          "max": 0.23,
+          "n": 4,
+          "real": true
+        },
+        "cpu_p95": {
+          "median": 0.2,
+          "min": 0.1,
+          "max": 0.2,
+          "n": 4,
+          "real": true
+        },
+        "over_25ms": {
+          "median": 0,
+          "min": 0,
+          "max": 0,
+          "n": 4,
+          "real": false
+        },
+        "draws": {
+          "median": -87,
+          "min": -87,
+          "max": -87,
+          "n": 4,
+          "real": true
+        },
+        "kit_draws": {
+          "median": -87,
+          "min": -87,
+          "max": -87,
+          "n": 4,
+          "real": true
+        }
+      }
+    },
+    {
+      "world": "world2066",
+      "camera": "overview",
+      "arm": "t1024",
+      "rounds": 4,
+      "stats": {
+        "mean": {
+          "median": 39.83,
+          "min": 39.79,
+          "max": 39.83,
+          "n": 4
+        },
+        "p95": {
+          "median": 41.3,
+          "min": 41.3,
+          "max": 41.4,
+          "n": 4
+        },
+        "p50": {
+          "median": 39.75,
+          "min": 39.7,
+          "max": 39.8,
+          "n": 4
+        },
+        "cpu_mean": {
+          "median": 14.12,
+          "min": 14.05,
+          "max": 14.14,
+          "n": 4
+        },
+        "cpu_p95": {
+          "median": 14.85,
+          "min": 14.8,
+          "max": 15,
+          "n": 4
+        },
+        "over_25ms": {
+          "median": 600,
+          "min": 600,
+          "max": 600,
+          "n": 4
+        },
+        "draws": {
+          "median": 893,
+          "min": 893,
+          "max": 893,
+          "n": 4
+        },
+        "kit_draws": {
+          "median": 812,
+          "min": 812,
+          "max": 812,
+          "n": 4
+        }
+      },
+      "delta": {
+        "mean": {
+          "median": 0.09,
+          "min": 0.04,
+          "max": 0.11,
+          "n": 4,
+          "real": true
+        },
+        "p95": {
+          "median": -0.05,
+          "min": -0.1,
+          "max": 0.1,
+          "n": 4,
+          "real": false
+        },
+        "p50": {
+          "median": 0.1,
+          "min": -0.1,
+          "max": 0.1,
+          "n": 4,
+          "real": false
+        },
+        "cpu_mean": {
+          "median": 0.17,
+          "min": 0.07,
+          "max": 0.19,
+          "n": 4,
+          "real": true
+        },
+        "cpu_p95": {
+          "median": 0.2,
+          "min": 0.1,
+          "max": 0.2,
+          "n": 4,
+          "real": true
+        },
+        "over_25ms": {
+          "median": 0,
+          "min": 0,
+          "max": 0,
+          "n": 4,
+          "real": false
+        },
+        "draws": {
+          "median": -69,
+          "min": -69,
+          "max": -69,
+          "n": 4,
+          "real": true
+        },
+        "kit_draws": {
+          "median": -69,
+          "min": -69,
+          "max": -69,
+          "n": 4,
+          "real": true
+        }
+      }
+    },
+    {
+      "world": "mixed",
+      "camera": "overview",
+      "arm": "noshared",
+      "rounds": 4,
+      "stats": {
+        "mean": {
+          "median": 13.78,
+          "min": 13.72,
+          "max": 13.84,
+          "n": 4
+        },
+        "p95": {
+          "median": 14.9,
+          "min": 14.9,
+          "max": 15,
+          "n": 4
+        },
+        "p50": {
+          "median": 13.6,
+          "min": 13.6,
+          "max": 13.6,
+          "n": 4
+        },
+        "cpu_mean": {
+          "median": 7.19,
+          "min": 7.18,
+          "max": 7.31,
+          "n": 4
+        },
+        "cpu_p95": {
+          "median": 7.7,
+          "min": 7.7,
+          "max": 8.2,
+          "n": 4
+        },
+        "over_25ms": {
+          "median": 1.5,
+          "min": 1,
+          "max": 2,
+          "n": 4
+        },
+        "draws": {
+          "median": 501,
+          "min": 501,
+          "max": 501,
+          "n": 4
+        },
+        "kit_draws": {
+          "median": 437,
+          "min": 437,
+          "max": 437,
+          "n": 4
+        }
+      },
+      "delta": {}
+    },
+    {
+      "world": "mixed",
+      "camera": "overview",
+      "arm": "t2048",
+      "rounds": 4,
+      "stats": {
+        "mean": {
+          "median": 13.82,
+          "min": 13.74,
+          "max": 13.92,
+          "n": 4
+        },
+        "p95": {
+          "median": 14.9,
+          "min": 14.8,
+          "max": 15.1,
+          "n": 4
+        },
+        "p50": {
+          "median": 13.6,
+          "min": 13.5,
+          "max": 13.7,
+          "n": 4
+        },
+        "cpu_mean": {
+          "median": 7.17,
+          "min": 7.09,
+          "max": 7.8,
+          "n": 4
+        },
+        "cpu_p95": {
+          "median": 7.75,
+          "min": 7.7,
+          "max": 8.7,
+          "n": 4
+        },
+        "over_25ms": {
+          "median": 2.5,
+          "min": 2,
+          "max": 3,
+          "n": 4
+        },
+        "draws": {
+          "median": 405,
+          "min": 405,
+          "max": 405,
+          "n": 4
+        },
+        "kit_draws": {
+          "median": 341,
+          "min": 341,
+          "max": 341,
+          "n": 4
+        }
+      },
+      "delta": {
+        "mean": {
+          "median": 0.05,
+          "min": -0.01,
+          "max": 0.08,
+          "n": 4,
+          "real": false
+        },
+        "p95": {
+          "median": -0.05,
+          "min": -0.1,
+          "max": 0.2,
+          "n": 4,
+          "real": false
+        },
+        "p50": {
+          "median": 0,
+          "min": -0.1,
+          "max": 0.1,
+          "n": 4,
+          "real": false
+        },
+        "cpu_mean": {
+          "median": -0.02,
+          "min": -0.09,
+          "max": 0.49,
+          "n": 4,
+          "real": false
+        },
+        "cpu_p95": {
+          "median": 0.05,
+          "min": 0,
+          "max": 0.5,
+          "n": 4,
+          "real": false
+        },
+        "over_25ms": {
+          "median": 1,
+          "min": 1,
+          "max": 1,
+          "n": 4,
+          "real": true
+        },
+        "draws": {
+          "median": -96,
+          "min": -96,
+          "max": -96,
+          "n": 4,
+          "real": true
+        },
+        "kit_draws": {
+          "median": -96,
+          "min": -96,
+          "max": -96,
+          "n": 4,
+          "real": true
+        }
+      }
+    },
+    {
+      "world": "mixed",
+      "camera": "overview",
+      "arm": "t1536",
+      "rounds": 4,
+      "stats": {
+        "mean": {
+          "median": 13.83,
+          "min": 13.82,
+          "max": 13.84,
+          "n": 4
+        },
+        "p95": {
+          "median": 14.9,
+          "min": 14.9,
+          "max": 15,
+          "n": 4
+        },
+        "p50": {
+          "median": 13.6,
+          "min": 13.6,
+          "max": 13.6,
+          "n": 4
+        },
+        "cpu_mean": {
+          "median": 7.19,
+          "min": 7.14,
+          "max": 7.21,
+          "n": 4
+        },
+        "cpu_p95": {
+          "median": 7.75,
+          "min": 7.7,
+          "max": 7.8,
+          "n": 4
+        },
+        "over_25ms": {
+          "median": 3,
+          "min": 3,
+          "max": 4,
+          "n": 4
+        },
+        "draws": {
+          "median": 430,
+          "min": 430,
+          "max": 430,
+          "n": 4
+        },
+        "kit_draws": {
+          "median": 366,
+          "min": 366,
+          "max": 366,
+          "n": 4
+        }
+      },
+      "delta": {
+        "mean": {
+          "median": 0.05,
+          "min": 0,
+          "max": 0.1,
+          "n": 4,
+          "real": false
+        },
+        "p95": {
+          "median": 0,
+          "min": -0.1,
+          "max": 0.1,
+          "n": 4,
+          "real": false
+        },
+        "p50": {
+          "median": 0,
+          "min": 0,
+          "max": 0,
+          "n": 4,
+          "real": false
+        },
+        "cpu_mean": {
+          "median": -0.02,
+          "min": -0.13,
+          "max": 0.03,
+          "n": 4,
+          "real": false
+        },
+        "cpu_p95": {
+          "median": 0.05,
+          "min": -0.5,
+          "max": 0.1,
+          "n": 4,
+          "real": false
+        },
+        "over_25ms": {
+          "median": 1.5,
+          "min": 1,
+          "max": 3,
+          "n": 4,
+          "real": false
+        },
+        "draws": {
+          "median": -71,
+          "min": -71,
+          "max": -71,
+          "n": 4,
+          "real": true
+        },
+        "kit_draws": {
+          "median": -71,
+          "min": -71,
+          "max": -71,
+          "n": 4,
+          "real": true
+        }
+      }
+    },
+    {
+      "world": "mixed",
+      "camera": "overview",
+      "arm": "t1024",
+      "rounds": 4,
+      "stats": {
+        "mean": {
+          "median": 13.83,
+          "min": 13.82,
+          "max": 13.84,
+          "n": 4
+        },
+        "p95": {
+          "median": 14.9,
+          "min": 14.9,
+          "max": 15,
+          "n": 4
+        },
+        "p50": {
+          "median": 13.6,
+          "min": 13.5,
+          "max": 13.6,
+          "n": 4
+        },
+        "cpu_mean": {
+          "median": 7.18,
+          "min": 7.15,
+          "max": 7.2,
+          "n": 4
+        },
+        "cpu_p95": {
+          "median": 7.75,
+          "min": 7.7,
+          "max": 7.8,
+          "n": 4
+        },
+        "over_25ms": {
+          "median": 2,
+          "min": 2,
+          "max": 3,
+          "n": 4
+        },
+        "draws": {
+          "median": 445,
+          "min": 445,
+          "max": 445,
+          "n": 4
+        },
+        "kit_draws": {
+          "median": 381,
+          "min": 381,
+          "max": 381,
+          "n": 4
+        }
+      },
+      "delta": {
+        "mean": {
+          "median": 0.05,
+          "min": -0.02,
+          "max": 0.12,
+          "n": 4,
+          "real": false
+        },
+        "p95": {
+          "median": 0,
+          "min": -0.1,
+          "max": 0.1,
+          "n": 4,
+          "real": false
+        },
+        "p50": {
+          "median": 0,
+          "min": -0.1,
+          "max": 0,
+          "n": 4,
+          "real": false
+        },
+        "cpu_mean": {
+          "median": -0.01,
+          "min": -0.16,
+          "max": 0.02,
+          "n": 4,
+          "real": false
+        },
+        "cpu_p95": {
+          "median": 0.05,
+          "min": -0.5,
+          "max": 0.1,
+          "n": 4,
+          "real": false
+        },
+        "over_25ms": {
+          "median": 1,
+          "min": 0,
+          "max": 1,
+          "n": 4,
+          "real": false
+        },
+        "draws": {
+          "median": -56,
+          "min": -56,
+          "max": -56,
+          "n": 4,
+          "real": true
+        },
+        "kit_draws": {
+          "median": -56,
+          "min": -56,
+          "max": -56,
+          "n": 4,
+          "real": true
+        }
+      }
+    },
+    {
+      "world": "mixed",
+      "camera": "pose20",
+      "arm": "noshared",
+      "rounds": 4,
+      "stats": {
+        "mean": {
+          "median": 14.43,
+          "min": 14.39,
+          "max": 14.45,
+          "n": 4
+        },
+        "p95": {
+          "median": 15.4,
+          "min": 15.3,
+          "max": 15.5,
+          "n": 4
+        },
+        "p50": {
+          "median": 14.4,
+          "min": 14.4,
+          "max": 14.4,
+          "n": 4
+        },
+        "cpu_mean": {
+          "median": 7.17,
+          "min": 7.16,
+          "max": 7.36,
+          "n": 4
+        },
+        "cpu_p95": {
+          "median": 7.8,
+          "min": 7.7,
+          "max": 8.2,
+          "n": 4
+        },
+        "over_25ms": {
+          "median": 2,
+          "min": 1,
+          "max": 2,
+          "n": 4
+        },
+        "draws": {
+          "median": 473,
+          "min": 473,
+          "max": 473,
+          "n": 4
+        },
+        "kit_draws": {
+          "median": 402,
+          "min": 402,
+          "max": 402,
+          "n": 4
+        }
+      },
+      "delta": {}
+    },
+    {
+      "world": "mixed",
+      "camera": "pose20",
+      "arm": "t2048",
+      "rounds": 4,
+      "stats": {
+        "mean": {
+          "median": 14.44,
+          "min": 14.4,
+          "max": 14.57,
+          "n": 4
+        },
+        "p95": {
+          "median": 15.35,
+          "min": 15.3,
+          "max": 15.8,
+          "n": 4
+        },
+        "p50": {
+          "median": 14.4,
+          "min": 14.4,
+          "max": 14.4,
+          "n": 4
+        },
+        "cpu_mean": {
+          "median": 7.2,
+          "min": 7.06,
+          "max": 7.69,
+          "n": 4
+        },
+        "cpu_p95": {
+          "median": 7.85,
+          "min": 7.6,
+          "max": 8.6,
+          "n": 4
+        },
+        "over_25ms": {
+          "median": 1,
+          "min": 1,
+          "max": 3,
+          "n": 4
+        },
+        "draws": {
+          "median": 386,
+          "min": 386,
+          "max": 386,
+          "n": 4
+        },
+        "kit_draws": {
+          "median": 315,
+          "min": 315,
+          "max": 315,
+          "n": 4
+        }
+      },
+      "delta": {
+        "mean": {
+          "median": 0.02,
+          "min": -0.02,
+          "max": 0.12,
+          "n": 4,
+          "real": false
+        },
+        "p95": {
+          "median": 0,
+          "min": -0.1,
+          "max": 0.3,
+          "n": 4,
+          "real": false
+        },
+        "p50": {
+          "median": 0,
+          "min": 0,
+          "max": 0,
+          "n": 4,
+          "real": false
+        },
+        "cpu_mean": {
+          "median": 0.03,
+          "min": -0.1,
+          "max": 0.33,
+          "n": 4,
+          "real": false
+        },
+        "cpu_p95": {
+          "median": 0.1,
+          "min": -0.2,
+          "max": 0.4,
+          "n": 4,
+          "real": false
+        },
+        "over_25ms": {
+          "median": -0.5,
+          "min": -1,
+          "max": 1,
+          "n": 4,
+          "real": false
+        },
+        "draws": {
+          "median": -87,
+          "min": -87,
+          "max": -87,
+          "n": 4,
+          "real": true
+        },
+        "kit_draws": {
+          "median": -87,
+          "min": -87,
+          "max": -87,
+          "n": 4,
+          "real": true
+        }
+      }
+    },
+    {
+      "world": "mixed",
+      "camera": "pose20",
+      "arm": "t1536",
+      "rounds": 4,
+      "stats": {
+        "mean": {
+          "median": 14.47,
+          "min": 14.4,
+          "max": 14.48,
+          "n": 4
+        },
+        "p95": {
+          "median": 15.35,
+          "min": 15.3,
+          "max": 15.4,
+          "n": 4
+        },
+        "p50": {
+          "median": 14.45,
+          "min": 14.4,
+          "max": 14.5,
+          "n": 4
+        },
+        "cpu_mean": {
+          "median": 7.17,
+          "min": 7.12,
+          "max": 7.2,
+          "n": 4
+        },
+        "cpu_p95": {
+          "median": 7.8,
+          "min": 7.7,
+          "max": 7.8,
+          "n": 4
+        },
+        "over_25ms": {
+          "median": 2,
+          "min": 1,
+          "max": 2,
+          "n": 4
+        },
+        "draws": {
+          "median": 410,
+          "min": 410,
+          "max": 410,
+          "n": 4
+        },
+        "kit_draws": {
+          "median": 339,
+          "min": 339,
+          "max": 339,
+          "n": 4
+        }
+      },
+      "delta": {
+        "mean": {
+          "median": 0.03,
+          "min": 0.01,
+          "max": 0.05,
+          "n": 4,
+          "real": false
+        },
+        "p95": {
+          "median": -0.05,
+          "min": -0.2,
+          "max": 0.1,
+          "n": 4,
+          "real": false
+        },
+        "p50": {
+          "median": 0.05,
+          "min": 0,
+          "max": 0.1,
+          "n": 4,
+          "real": false
+        },
+        "cpu_mean": {
+          "median": -0.02,
+          "min": -0.2,
+          "max": 0.04,
+          "n": 4,
+          "real": false
+        },
+        "cpu_p95": {
+          "median": -0.05,
+          "min": -0.4,
+          "max": 0.1,
+          "n": 4,
+          "real": false
+        },
+        "over_25ms": {
+          "median": 0,
+          "min": -1,
+          "max": 1,
+          "n": 4,
+          "real": false
+        },
+        "draws": {
+          "median": -63,
+          "min": -63,
+          "max": -63,
+          "n": 4,
+          "real": true
+        },
+        "kit_draws": {
+          "median": -63,
+          "min": -63,
+          "max": -63,
+          "n": 4,
+          "real": true
+        }
+      }
+    },
+    {
+      "world": "mixed",
+      "camera": "pose20",
+      "arm": "t1024",
+      "rounds": 4,
+      "stats": {
+        "mean": {
+          "median": 14.46,
+          "min": 14.44,
+          "max": 14.47,
+          "n": 4
+        },
+        "p95": {
+          "median": 15.4,
+          "min": 15.3,
+          "max": 15.4,
+          "n": 4
+        },
+        "p50": {
+          "median": 14.4,
+          "min": 14.4,
+          "max": 14.4,
+          "n": 4
+        },
+        "cpu_mean": {
+          "median": 7.16,
+          "min": 7.15,
+          "max": 7.19,
+          "n": 4
+        },
+        "cpu_p95": {
+          "median": 7.8,
+          "min": 7.7,
+          "max": 7.8,
+          "n": 4
+        },
+        "over_25ms": {
+          "median": 2,
+          "min": 2,
+          "max": 3,
+          "n": 4
+        },
+        "draws": {
+          "median": 422,
+          "min": 422,
+          "max": 422,
+          "n": 4
+        },
+        "kit_draws": {
+          "median": 351,
+          "min": 351,
+          "max": 351,
+          "n": 4
+        }
+      },
+      "delta": {
+        "mean": {
+          "median": 0.03,
+          "min": -0.01,
+          "max": 0.08,
+          "n": 4,
+          "real": false
+        },
+        "p95": {
+          "median": -0.05,
+          "min": -0.1,
+          "max": 0.1,
+          "n": 4,
+          "real": false
+        },
+        "p50": {
+          "median": 0,
+          "min": 0,
+          "max": 0,
+          "n": 4,
+          "real": false
+        },
+        "cpu_mean": {
+          "median": 0,
+          "min": -0.21,
+          "max": 0.03,
+          "n": 4,
+          "real": false
+        },
+        "cpu_p95": {
+          "median": -0.05,
+          "min": -0.4,
+          "max": 0.1,
+          "n": 4,
+          "real": false
+        },
+        "over_25ms": {
+          "median": 0.5,
+          "min": 0,
+          "max": 1,
+          "n": 4,
+          "real": false
+        },
+        "draws": {
+          "median": -51,
+          "min": -51,
+          "max": -51,
+          "n": 4,
+          "real": true
+        },
+        "kit_draws": {
+          "median": -51,
+          "min": -51,
+          "max": -51,
+          "n": 4,
+          "real": true
+        }
+      }
+    },
+    {
+      "world": "mixed_farms",
+      "camera": "overview",
+      "arm": "noshared",
+      "rounds": 4,
+      "stats": {
+        "mean": {
+          "median": 13.96,
+          "min": 13.93,
+          "max": 13.99,
+          "n": 4
+        },
+        "p95": {
+          "median": 15.05,
+          "min": 15,
+          "max": 15.2,
+          "n": 4
+        },
+        "p50": {
+          "median": 13.8,
+          "min": 13.8,
+          "max": 13.9,
+          "n": 4
+        },
+        "cpu_mean": {
+          "median": 7.5,
+          "min": 7.47,
+          "max": 8.07,
+          "n": 4
+        },
+        "cpu_p95": {
+          "median": 8.1,
+          "min": 8,
+          "max": 9,
+          "n": 4
+        },
+        "over_25ms": {
+          "median": 1,
+          "min": 1,
+          "max": 2,
+          "n": 4
+        },
+        "draws": {
+          "median": 563,
+          "min": 563,
+          "max": 563,
+          "n": 4
+        },
+        "kit_draws": {
+          "median": 479,
+          "min": 479,
+          "max": 479,
+          "n": 4
+        }
+      },
+      "delta": {}
+    },
+    {
+      "world": "mixed_farms",
+      "camera": "overview",
+      "arm": "t2048",
+      "rounds": 4,
+      "stats": {
+        "mean": {
+          "median": 14.02,
+          "min": 13.99,
+          "max": 14.07,
+          "n": 4
+        },
+        "p95": {
+          "median": 15.1,
+          "min": 15,
+          "max": 15.4,
+          "n": 4
+        },
+        "p50": {
+          "median": 13.75,
+          "min": 13.7,
+          "max": 13.9,
+          "n": 4
+        },
+        "cpu_mean": {
+          "median": 7.44,
+          "min": 7.21,
+          "max": 8.02,
+          "n": 4
+        },
+        "cpu_p95": {
+          "median": 8,
+          "min": 7.7,
+          "max": 9,
+          "n": 4
+        },
+        "over_25ms": {
+          "median": 2.5,
+          "min": 2,
+          "max": 3,
+          "n": 4
+        },
+        "draws": {
+          "median": 461,
+          "min": 461,
+          "max": 461,
+          "n": 4
+        },
+        "kit_draws": {
+          "median": 377,
+          "min": 377,
+          "max": 377,
+          "n": 4
+        }
+      },
+      "delta": {
+        "mean": {
+          "median": 0.08,
+          "min": 0.02,
+          "max": 0.1,
+          "n": 4,
+          "real": false
+        },
+        "p95": {
+          "median": 0.1,
+          "min": -0.1,
+          "max": 0.2,
+          "n": 4,
+          "real": false
+        },
+        "p50": {
+          "median": -0.05,
+          "min": -0.1,
+          "max": 0,
+          "n": 4,
+          "real": false
+        },
+        "cpu_mean": {
+          "median": -0.05,
+          "min": -0.28,
+          "max": -0.04,
+          "n": 4,
+          "real": false
+        },
+        "cpu_p95": {
+          "median": -0.05,
+          "min": -0.4,
+          "max": 0,
+          "n": 4,
+          "real": false
+        },
+        "over_25ms": {
+          "median": 1.5,
+          "min": 0,
+          "max": 2,
+          "n": 4,
+          "real": false
+        },
+        "draws": {
+          "median": -102,
+          "min": -102,
+          "max": -102,
+          "n": 4,
+          "real": true
+        },
+        "kit_draws": {
+          "median": -102,
+          "min": -102,
+          "max": -102,
+          "n": 4,
+          "real": true
+        }
+      }
+    },
+    {
+      "world": "mixed_farms",
+      "camera": "overview",
+      "arm": "t1536",
+      "rounds": 4,
+      "stats": {
+        "mean": {
+          "median": 14.02,
+          "min": 14,
+          "max": 14.12,
+          "n": 4
+        },
+        "p95": {
+          "median": 15.05,
+          "min": 15,
+          "max": 15.4,
+          "n": 4
+        },
+        "p50": {
+          "median": 13.8,
+          "min": 13.8,
+          "max": 13.9,
+          "n": 4
+        },
+        "cpu_mean": {
+          "median": 7.53,
+          "min": 7.51,
+          "max": 8.33,
+          "n": 4
+        },
+        "cpu_p95": {
+          "median": 8.1,
+          "min": 8.1,
+          "max": 9.1,
+          "n": 4
+        },
+        "over_25ms": {
+          "median": 3,
+          "min": 3,
+          "max": 3,
+          "n": 4
+        },
+        "draws": {
+          "median": 486,
+          "min": 486,
+          "max": 486,
+          "n": 4
+        },
+        "kit_draws": {
+          "median": 402,
+          "min": 402,
+          "max": 402,
+          "n": 4
+        }
+      },
+      "delta": {
+        "mean": {
+          "median": 0.08,
+          "min": 0.03,
+          "max": 0.15,
+          "n": 4,
+          "real": false
+        },
+        "p95": {
+          "median": 0,
+          "min": 0,
+          "max": 0.2,
+          "n": 4,
+          "real": false
+        },
+        "p50": {
+          "median": 0,
+          "min": 0,
+          "max": 0,
+          "n": 4,
+          "real": false
+        },
+        "cpu_mean": {
+          "median": 0.05,
+          "min": 0.01,
+          "max": 0.26,
+          "n": 4,
+          "real": false
+        },
+        "cpu_p95": {
+          "median": 0.05,
+          "min": 0,
+          "max": 0.1,
+          "n": 4,
+          "real": false
+        },
+        "over_25ms": {
+          "median": 2,
+          "min": 1,
+          "max": 2,
+          "n": 4,
+          "real": true
+        },
+        "draws": {
+          "median": -77,
+          "min": -77,
+          "max": -77,
+          "n": 4,
+          "real": true
+        },
+        "kit_draws": {
+          "median": -77,
+          "min": -77,
+          "max": -77,
+          "n": 4,
+          "real": true
+        }
+      }
+    },
+    {
+      "world": "mixed_farms",
+      "camera": "overview",
+      "arm": "t1024",
+      "rounds": 4,
+      "stats": {
+        "mean": {
+          "median": 14.02,
+          "min": 14,
+          "max": 14.12,
+          "n": 4
+        },
+        "p95": {
+          "median": 15.1,
+          "min": 15,
+          "max": 15.3,
+          "n": 4
+        },
+        "p50": {
+          "median": 13.8,
+          "min": 13.8,
+          "max": 14,
+          "n": 4
+        },
+        "cpu_mean": {
+          "median": 7.54,
+          "min": 7.51,
+          "max": 8.22,
+          "n": 4
+        },
+        "cpu_p95": {
+          "median": 8.15,
+          "min": 8,
+          "max": 9.2,
+          "n": 4
+        },
+        "over_25ms": {
+          "median": 2.5,
+          "min": 2,
+          "max": 3,
+          "n": 4
+        },
+        "draws": {
+          "median": 501,
+          "min": 501,
+          "max": 501,
+          "n": 4
+        },
+        "kit_draws": {
+          "median": 417,
+          "min": 417,
+          "max": 417,
+          "n": 4
+        }
+      },
+      "delta": {
+        "mean": {
+          "median": 0.08,
+          "min": 0.03,
+          "max": 0.15,
+          "n": 4,
+          "real": false
+        },
+        "p95": {
+          "median": 0.05,
+          "min": 0,
+          "max": 0.1,
+          "n": 4,
+          "real": false
+        },
+        "p50": {
+          "median": 0,
+          "min": 0,
+          "max": 0.1,
+          "n": 4,
+          "real": false
+        },
+        "cpu_mean": {
+          "median": 0.06,
+          "min": 0.01,
+          "max": 0.15,
+          "n": 4,
+          "real": false
+        },
+        "cpu_p95": {
+          "median": 0.05,
+          "min": 0,
+          "max": 0.2,
+          "n": 4,
+          "real": false
+        },
+        "over_25ms": {
+          "median": 1,
+          "min": 1,
+          "max": 2,
+          "n": 4,
+          "real": false
+        },
+        "draws": {
+          "median": -62,
+          "min": -62,
+          "max": -62,
+          "n": 4,
+          "real": true
+        },
+        "kit_draws": {
+          "median": -62,
+          "min": -62,
+          "max": -62,
+          "n": 4,
+          "real": true
+        }
+      }
+    }
+  ]
+}
