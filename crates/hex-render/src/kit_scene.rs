@@ -18,6 +18,7 @@ use crate::{
     config::RenderConfig,
     kit_material::{KitMaterial, build_material, slot_requests},
     kit_runtime::{KitRotor, MANIFEST, piece_rotation, rotor_phase},
+    lighthouse::{LAMP_PART, LighthouseLamp, is_lighthouse},
     scene::{Lod, lod_cover, lod_cover_range},
     workload::{GateWorkload, KitSource},
 };
@@ -1137,6 +1138,7 @@ pub fn finish_kit(
                 }
             }
         }
+        let mut beam = is_lighthouse(p.piece);
         for lod in 0..3usize {
             let Some(mh) = g.named_meshes.get(lod_mesh_name(p.piece, lod).as_str()) else {
                 // A piece may end at 400 m with no LOD2 (the small boulders, owner A25).
@@ -1148,7 +1150,7 @@ pub fn finish_kit(
             let Some(gm) = gltf_meshes.get(mh) else {
                 continue;
             };
-            let mut parts = vec![(gm, place, None)];
+            let mut parts = vec![(gm, place, None, None)];
             // A rotor node draws at its own transform under the placement and turns about local X.
             if let Some(node) = g
                 .named_nodes
@@ -1158,23 +1160,30 @@ pub fn finish_kit(
             {
                 let base = place * node.transform;
                 let phase = rotor_phase(base.translation);
-                parts.push((rm, base, Some(KitRotor { base, phase })));
+                parts.push((rm, base, Some(KitRotor { base, phase }), None));
             }
             // Animatable parts (a boat's oars and sails) draw at rest at their node transforms; the
-            // runtime that owns the piece moves them.
+            // runtime that owns the piece moves them. A lighthouse's lamp turns (`spin_lamps`).
             for (name, h) in &g.named_nodes {
-                if part_of(p.piece, lod, name).is_none() {
+                let Some(part) = part_of(p.piece, lod, name) else {
                     continue;
-                }
+                };
                 if let Some(node) = gltf_nodes.get(h)
                     && let Some(pm) = node.mesh.as_ref().and_then(|h| gltf_meshes.get(h))
                 {
-                    parts.push((pm, place * node.transform, None));
+                    let base = place * node.transform;
+                    let lamp =
+                        (is_lighthouse(p.piece) && part == LAMP_PART).then(|| LighthouseLamp {
+                            base,
+                            phase: rotor_phase(base.translation),
+                            beam: false,
+                        });
+                    parts.push((pm, base, None, lamp));
                 }
             }
-            for (prim, t, rotor) in parts
+            for (prim, t, rotor, lamp) in parts
                 .into_iter()
-                .flat_map(|(gm, t, r)| gm.primitives.iter().map(move |prim| (prim, t, r)))
+                .flat_map(|(gm, t, r, l)| gm.primitives.iter().map(move |prim| (prim, t, r, l)))
             {
                 let slot_name = prim
                     .material
@@ -1227,6 +1236,12 @@ pub fn finish_kit(
                 }
                 if let Some(r) = rotor {
                     e.insert(r);
+                }
+                if let Some(l) = lamp {
+                    e.insert(LighthouseLamp {
+                        beam: lod == 0 && std::mem::take(&mut beam),
+                        ..l
+                    });
                 }
                 spawned += 1;
             }

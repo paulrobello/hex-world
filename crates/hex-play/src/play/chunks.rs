@@ -20,6 +20,7 @@ use hex_render::{
     },
     kit_material::{FLAG_WIND_PLANT, FLAG_WIND_TREE},
     kit_runtime::KitRotor,
+    lighthouse::LighthouseLamp,
     scene::{Lod, LodCover, lod_cover_range, lod_range},
 };
 
@@ -438,11 +439,11 @@ pub(super) fn settle(
             &Lod,
             Option<&LodCover>,
         ),
-        (Without<KitRotor>,),
+        (Without<KitRotor>, Without<LighthouseLamp>),
     >,
     hierarchy: Query<(&Transform, Option<&ChildOf>)>,
     children: Query<&Children>,
-    rotors: Query<(), With<KitRotor>>,
+    rotors: Query<(), Or<(With<KitRotor>, With<LighthouseLamp>)>>,
     herd: Query<(), With<crate::farm::HerdAnimal>>,
 ) {
     let Some(spawned) = spawned else { return };
@@ -1268,6 +1269,42 @@ mod tests {
         assert_eq!(lods_of(&walls), vec![[true; 3]]);
         assert_eq!(lods_of(&roof), vec![[true; 3]], "the roof stays one family");
         assert_eq!(lods_of(&bread), vec![[true, false, false]]);
+    }
+
+    /// A lighthouse lamp turns every frame: neither the lamp nor the body it hangs from is merged
+    /// into the static chunk, while the tile's other parts are.
+    #[test]
+    fn a_lighthouse_lamp_and_its_body_stay_per_entity() {
+        let (mut app, _, body) = app();
+        let mesh = app.world().entity(body).get::<Mesh3d>().unwrap().0.clone();
+        let lamp = app
+            .world_mut()
+            .spawn((
+                Mesh3d(mesh),
+                MeshMaterial3d::<KitMaterial>(Handle::default()),
+                Transform::IDENTITY,
+                Lod(0),
+                LighthouseLamp {
+                    base: Transform::IDENTITY,
+                    phase: 0.0,
+                    beam: true,
+                },
+                ChildOf(body),
+            ))
+            .id();
+        app.add_systems(Update, settle);
+        app.update();
+        let merged: HashSet<Entity> = app
+            .world()
+            .resource::<PlayChunks>()
+            .tiles
+            .values()
+            .flat_map(|t| t.parts.iter().map(|p| p.entity))
+            .collect();
+        assert_eq!(merged.len(), 49);
+        assert!(!merged.contains(&body) && !merged.contains(&lamp));
+        assert!(app.world().entity(lamp).contains::<Mesh3d>());
+        assert!(app.world().entity(body).contains::<Mesh3d>());
     }
 
     #[test]

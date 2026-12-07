@@ -15,7 +15,7 @@ use bevy::{
     prelude::*,
     render::{renderer::RenderDevice, settings::WgpuFeatures},
 };
-use hex_assets::{parse_manifest, rotor_mesh_name, select_family};
+use hex_assets::{parse_manifest, part_mesh_name, rotor_mesh_name, select_family};
 use hex_core::{
     Axial, Biome, HEX_RADIUS, LEVEL_STEP, PairPieces, SocketKind, TileCatalog, TileDef, hex_prism,
     rail_end::{self, BUFFER_STOP, BufferStop},
@@ -49,6 +49,7 @@ use hex_render::{
     config::RenderConfig,
     kit_material::{KitMaterial, build_material, slot_requests},
     kit_runtime::{KitRotor, MANIFEST, piece_rotation, rotor_phase},
+    lighthouse::{LAMP_PART, LighthouseLamp, is_lighthouse},
     scene::{Lod, LodCover, lod_cover, lod_cover_range, lod_range},
 };
 
@@ -358,7 +359,8 @@ pub fn finish_kit(
 }
 
 /// One loaded piece's parts by LOD, with a material per manifest slot, and each LOD's rotor (the
-/// node lookup of `kit_scene::finish_kit`) after its body.
+/// node lookup of `kit_scene::finish_kit`) after its body. A lighthouse's lamp part
+/// (`<id>_lamp_lod<n>`) rides the rotor channel: it draws at its node under its LOD's body.
 fn build_piece(
     id: &str,
     packs: &PlayPacks,
@@ -402,9 +404,21 @@ fn build_piece(
                 let rm = node.mesh.as_ref().and_then(|h| gltf_meshes.get(h))?;
                 Some((rm, node.transform))
             });
+        let lamp = is_lighthouse(id)
+            .then(|| {
+                g.named_nodes
+                    .get(part_mesh_name(id, LAMP_PART, lod).as_str())
+            })
+            .flatten()
+            .and_then(|h| gltf_nodes.get(h))
+            .and_then(|node| {
+                let lm = node.mesh.as_ref().and_then(|h| gltf_meshes.get(h))?;
+                Some((lm, node.transform))
+            });
         let bodies = gm.primitives.iter().map(|prim| (prim, None));
         let rotors = rotor
             .into_iter()
+            .chain(lamp)
             .flat_map(|(rm, t)| rm.primitives.iter().map(move |prim| (prim, Some(t))));
         for (prim, rotor) in bodies.chain(rotors) {
             let slot_name = prim
@@ -478,6 +492,8 @@ fn spawn_kit(
 /// A rotor part spawns as a child of its LOD's first body part, at its node transform, so it rides
 /// the hero's placement and rise (scale and visibility) and [`hex_render::kit_runtime::spin_rotors`] turns
 /// it in its parent's frame. Its phase comes from the cell and where its hub stands on the tile.
+/// A lighthouse's rotor-channel parts are its lamp: they take a [`LighthouseLamp`] instead, which
+/// `hex_render::lighthouse::spin_lamps` turns, and the first LOD0 one carries the beam.
 fn spawn_kit_parts(
     p: &mut ChildSpawnerCommands,
     kit: &HashMap<String, Vec<KitPart>>,
@@ -500,6 +516,8 @@ fn spawn_kit_parts_with(
     let parts = kit.get(piece)?;
     let mut out = vec![];
     let mut bodies: [Option<Entity>; 3] = [None; 3];
+    let lighthouse = is_lighthouse(piece);
+    let mut beam = lighthouse;
     for part in parts {
         if let Some(rest) = part.rotor {
             let Some(body) = bodies.get(part.lod).copied().flatten() else {
@@ -507,19 +525,27 @@ fn spawn_kit_parts_with(
             };
             let [x, z] = rise.map_or([0.0; 2], |(cell, _)| cell.to_world(HEX_RADIUS));
             let hub = Vec3::new(x, 0.0, z) + (t * rest).translation;
-            let e = p.commands_mut().spawn((
+            let mut e = p.commands_mut().spawn((
                 Mesh3d(mesh(part)),
                 MeshMaterial3d(part.material.clone()),
                 rest,
-                KitRotor {
-                    base: rest,
-                    phase: rotor_phase(hub),
-                },
                 lod_range(part.lod),
                 Lod(part.lod as u8),
                 SceneEntity,
                 ChildOf(body),
             ));
+            if lighthouse {
+                e.insert(LighthouseLamp {
+                    base: rest,
+                    phase: rotor_phase(hub),
+                    beam: part.lod == 0 && std::mem::take(&mut beam),
+                });
+            } else {
+                e.insert(KitRotor {
+                    base: rest,
+                    phase: rotor_phase(hub),
+                });
+            }
             out.push(e.id());
             continue;
         }
@@ -1667,6 +1693,79 @@ pub(crate) mod tests {
         }
         assert_ne!(found[0].2, found[1].2, "each LOD's rotor has its own body");
         assert_eq!(found[0].0.phase, found[1].0.phase, "one hub, one phase");
+    }
+
+    /// A lighthouse's lamp (its rotor-channel part) spawns under its LOD's body with a
+    /// [`LighthouseLamp`] and no [`KitRotor`], so `spin_lamps` alone turns it, and only the first
+    /// LOD0 lamp carries the beam.
+    #[test]
+    fn a_lighthouse_lamp_spawns_under_its_lod_body_with_one_beam() {
+        let rest = Transform::from_xyz(0.0, 14.0, 0.0);
+        let part = |lod: usize, lamp: Option<Transform>| KitPart {
+            lod,
+            mesh: Handle::default(),
+            material: Handle::default(),
+            slot: "lighthouse_lens".into(),
+            rotor: lamp,
+        };
+        let parts = vec![
+            part(0, None),
+            part(0, Some(rest)),
+            part(0, Some(rest)),
+            part(1, None),
+            part(1, Some(rest)),
+        ];
+        let kit = HashMap::from([
+            ("lighthouse".to_owned(), parts.clone()),
+            ("windmill".to_owned(), parts),
+        ]);
+        let cell = Axial::new(2, -1);
+        let role = RiseRole::Prop {
+            order: 0,
+            count: 1,
+            kind: PropKind::Building { floors: 2 },
+        };
+        let mut world = World::new();
+        let root = world.spawn_empty().id();
+        world.commands().entity(root).with_children(|p| {
+            let ids = spawn_kit_parts(
+                p,
+                &kit,
+                "lighthouse",
+                Transform::IDENTITY,
+                Some((cell, role)),
+            )
+            .unwrap();
+            assert_eq!(ids.len(), 5);
+        });
+        world.flush();
+        let mut lamps = world.query::<(
+            &LighthouseLamp,
+            &Lod,
+            &ChildOf,
+            Has<KitRotor>,
+            Has<RisePart>,
+        )>();
+        let found: Vec<_> = lamps
+            .iter(&world)
+            .map(|(l, lod, c, rotor, rises)| (*l, lod.0, c.parent(), rotor, rises))
+            .collect();
+        assert_eq!(found.len(), 3, "one lamp entity per lamp primitive");
+        for (l, _, parent, rotor, rises) in &found {
+            assert_eq!(l.base, rest);
+            assert!(!rotor && !rises);
+            assert!(world.entity(*parent).contains::<RisePart>());
+        }
+        let beams: Vec<_> = found.iter().filter(|f| f.0.beam).collect();
+        assert_eq!(beams.len(), 1, "one beam per lighthouse");
+        assert_eq!(beams[0].1, 0, "the beam hangs from LOD0");
+        // A non-lighthouse piece keeps the rotor path.
+        world.commands().entity(root).with_children(|p| {
+            spawn_kit_parts(p, &kit, "windmill", Transform::IDENTITY, None).unwrap();
+        });
+        world.flush();
+        assert_eq!(world.query::<&KitRotor>().iter(&world).count(), 3);
+        assert_eq!(world.query::<&LighthouseLamp>().iter(&world).count(), 3);
     }
 
     /// A slot with no LOD1 mesh (the windmill's iron straps) keeps its LOD0 part drawing through

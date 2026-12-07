@@ -190,6 +190,7 @@ pub struct KitPart<Mat: bevy::pbr::Material> {
     pub slot: String,
     /// A rotor part (PRD §7.2): the `<id>_rotor_lod<n>` node's rest transform in the piece frame. It
     /// draws there under its LOD's body and turns about its local X (the renderer rotor component).
+    /// A lighthouse's lamp (`<id>_lamp_lod<n>`) rides this channel too, and turns about its local Y.
     pub rotor: Option<Transform>,
 }
 

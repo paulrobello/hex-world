@@ -17,6 +17,7 @@ pub mod kit_runtime;
 pub mod kit_scene;
 #[cfg(feature = "gate-tools")]
 mod kit_test;
+pub mod lighthouse;
 pub mod lighting;
 pub mod photo_fx;
 pub mod post;
@@ -185,7 +186,11 @@ impl Plugin for HexRenderPlugin {
                     hooks: self.config.kit_hooks,
                 },
             ))
-            .add_plugins((photo_fx::PhotoFxPlugin, sky::SkyPlugin))
+            .add_plugins((
+                photo_fx::PhotoFxPlugin,
+                sky::SkyPlugin,
+                lighthouse::LighthousePlugin,
+            ))
             .init_resource::<AgentsPaused>()
             .add_systems(Startup, scene::setup)
             .add_systems(
