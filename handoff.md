@@ -101,7 +101,7 @@ Start here in a fresh session (Claude Code or Claude Desktop). Then read `CLAUDE
 
 ## Next asset work
 
-No Blender agents are running (2026-11-15). The P4 first round, single-tile hills and peaks, the massif and the rail-at-levels pieces are landed. P5-P8 asset work (the lighthouse) stays held. Recipes are deferred.
+No Blender agents are running (2026-11-15). The P4 first round, single-tile hills and peaks, the massif and the rail-at-levels pieces are landed. P5-P8 asset work (the lighthouse) was released 2026-12-06. Recipes are deferred.
 
 ## Standing rules from the owner (still in force)
 
@@ -113,7 +113,7 @@ No Blender agents are running (2026-11-15). The P4 first round, single-tile hill
 - Every asset brief carries the integration section (`.claude/skills/blender-asset/references/dispatch.md` part 11).
 - When asset work is active: at least 2 and at most 3 Blender agents at once, on Opus 5.5 at high effort (owner 2026-12-02), in `isolation: "worktree"`. Each new piece reuses approved helpers through module globals from a new family file (never edit an approved helper), and its runtime changes come back as a verified `integration.patch` for the orchestrator to land.
 - The P3 recipe system (recipe book, hints, discovery moment, creative mode, the 6 recipes) is deferred until Paul says to start it (2026-10-20). P3 content keeps landing ahead of it.
-- No work past P4: P4 elevation was lifted 2026-10-28; nothing from P5 onward (P5 atmosphere, P6 content breadth, P7 mobile, P8 first-person) starts until Paul says so (2026-10-20). Owner-requested items that fit P2-P4 still go ahead.
+- Phase holds: Paul lifted every phase hold on 2026-12-06 (chat: "keep recipe system held, remove hold from everything else"), so P5-P8 work may start. Only the P3 recipe system stays deferred until Paul says to start it. Waterfall pieces and cues are owner-approved (2026-12-03, reconfirmed 2026-12-06).
 - Book shared-host windows on the kanban scheduler before load-sensitive or GPU work (global rule, 2026-10-25): `kanban schedule book --resource macdaddy|minimac ...`, check in, heartbeat, cancel when done. Sub-agents may not run kanban, so the orchestrator books the window for each agent wave (GPU shots, thumbs, e2e, kit bakes) and for every MiniMac perf run before dispatching it. Every agent brief says which hosts are booked for it and that it must run nothing on a host without a hex-world booking (2026-10-26: a sub-agent ran a 40 s benchmark on MiniMac after the orchestrator had released it to another project).
 - Blender headless only. Never record an owner approval yourself (pending entries only). Tool bugs and flaky tests are high priority. Perf numbers need host load ≤ 15 before and after.
 
