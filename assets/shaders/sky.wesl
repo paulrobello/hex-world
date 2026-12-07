@@ -28,6 +28,8 @@ struct Sky {
 const SUN_COS: f32 = 0.99985; // ~1.0 degree
 const MOON_COS: f32 = 0.99970; // ~1.4 degrees
 const STAR_CELLS: f32 = 180.0;
+// Share of cells holding a star: about 2,500 over the upper hemisphere.
+const STAR_FILL: f32 = 0.03;
 
 struct Out {
     @builtin(position) clip: vec4<f32>,
@@ -75,15 +77,16 @@ fn stars(d: vec3<f32>, px: f32) -> vec3<f32> {
     let g = (uv * 0.5 + 0.5) * STAR_CELLS;
     let cell = floor(g);
     let h = hash3(vec3<u32>(vec2<u32>(cell + 4096.0), face));
-    if (h.x > 0.22) {
+    if (h.x > STAR_FILL) {
         return vec3(0.0);
     }
     let centre = cell + 0.15 + 0.7 * h.yz;
     let r = length(g - centre) / max(px, 1e-5);
-    let mag = pow(h.x / 0.22, 3.0);
-    let size = mix(0.7, 1.6, 1.0 - mag);
+    // Most stars are faint and small, a few bright.
+    let mag = pow(h.x / STAR_FILL, 3.0);
+    let size = mix(0.7, 1.6, mag);
     let core = exp(-r * r / (size * size));
-    let bright = mix(0.9, 0.05, mag);
+    let bright = mix(0.05, 0.9, mag);
     let warm = fract(h.y * 7.31);
     let tint = mix(vec3(0.72, 0.82, 1.0), vec3(1.0, 0.86, 0.7), warm * warm);
     return tint * core * bright;
