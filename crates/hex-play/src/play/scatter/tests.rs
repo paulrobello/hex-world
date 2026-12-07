@@ -3042,3 +3042,69 @@ fn the_core_waterfalls_and_the_water_layout_agree() {
         assert_eq!(layout_edges, core, "{name}");
     }
 }
+
+/// The per-row prefix-sum cover check answers as the per-cell disc scan it replaced, for the
+/// footprint radii the rules use, over grids with edges, runs and holes, at every cell.
+#[test]
+fn disc_cover_by_prefix_sums_matches_the_cell_scan() {
+    let radii: Vec<f32> = [0.0f32, 0.1, 0.35, 0.6, 1.2, 2.5, 4.0]
+        .iter()
+        .map(|fp| fp + RASTER * std::f32::consts::SQRT_2)
+        .collect();
+    let mut rng = Rng(0xD15C);
+    for (g, keep) in [1.0f32, 0.995, 0.97, 0.6].into_iter().enumerate() {
+        let good: Vec<bool> = (0..CELLS * CELLS)
+            .map(|k| {
+                let (x, y) = ((k % CELLS) as f32 - 66.0, (k / CELLS) as f32 - 66.0);
+                let hole = g == 3 && ((k % CELLS) / 9 + (k / CELLS) / 7).is_multiple_of(5);
+                x * x + y * y < 60.0 * 60.0 && rng.unit() < keep && !hole
+            })
+            .collect();
+        for &r in &radii {
+            let disc = footprint_disc(r);
+            let runs = DiscRuns::new(&disc, |k| good[k]);
+            for j in 0..CELLS {
+                for i in 0..CELLS {
+                    let scan = disc.iter().all(|&(di, dj)| {
+                        let (ii, jj) = (i as i32 + di, j as i32 + dj);
+                        (0..CELLS as i32).contains(&ii)
+                            && (0..CELLS as i32).contains(&jj)
+                            && good[jj as usize * CELLS + ii as usize]
+                    });
+                    assert_eq!(covered(&runs, i, j), scan, "r {r} grid {g} cell ({i}, {j})");
+                }
+            }
+        }
+    }
+}
+
+/// Wall time of `prepare` over every scattering tile definition. Run with
+/// `cargo test -p hex-play --release prepare_cost -- --ignored --nocapture`.
+#[test]
+#[ignore = "timing probe"]
+fn prepare_cost_over_every_definition() {
+    let c = catalog();
+    let mut total = std::time::Duration::ZERO;
+    let mut rows = vec![];
+    for def in c.tiles() {
+        if def.props.scatter.is_empty() {
+            continue;
+        }
+        let t = std::time::Instant::now();
+        let p = prepared(def);
+        let d = t.elapsed();
+        if p.is_some() {
+            total += d;
+            rows.push((d, def.id.clone()));
+        }
+    }
+    rows.sort();
+    for (d, id) in rows.iter().rev().take(8) {
+        println!("{:>8.1} ms  {id}", d.as_secs_f32() * 1000.0);
+    }
+    println!(
+        "prepare over {} definitions: {:.0} ms",
+        rows.len(),
+        total.as_secs_f32() * 1000.0
+    );
+}

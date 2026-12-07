@@ -312,11 +312,7 @@ fn mask(
     // The footprint, the half diagonal a dart may land from its cell centre, and the half diagonal
     // from a footprint point to the nearest sample. `stand` then checks the footprint exactly.
     let r = fp.ground + RASTER * std::f32::consts::SQRT_2;
-    let n = (r / RASTER).ceil() as i32;
-    let disc: Vec<(i32, i32)> = (-n..=n)
-        .flat_map(|j| (-n..=n).map(move |i| (i, j)))
-        .filter(|&(i, j)| ((i * i + j * j) as f32).sqrt() * RASTER <= r)
-        .collect();
+    let disc = footprint_disc(r);
     let border = border_reach(fp);
     // A fence hero is kept clear by its line after the darts (`layout`), not here: a mask change
     // would reshuffle every dart of the tile, the ones far from the fence too.
@@ -377,6 +373,7 @@ fn mask(
     );
     // A dart lands up to half a cell diagonal off its cell's centre.
     let slop = RASTER * std::f32::consts::FRAC_1_SQRT_2;
+    let runs = DiscRuns::new(&disc, |k| on_floor(k) && wet(k));
     let mut cells = vec![];
     for j in 0..CELLS {
         for i in 0..CELLS {
@@ -398,20 +395,67 @@ fn mask(
             {
                 continue;
             }
-            let covered = disc.iter().all(|&(di, dj)| {
-                let (ii, jj) = (i as i32 + di, j as i32 + dj);
-                (0..CELLS as i32).contains(&ii)
-                    && (0..CELLS as i32).contains(&jj)
-                    && on_floor(jj as usize * CELLS + ii as usize)
-                    && wet(jj as usize * CELLS + ii as usize)
-            });
-            if covered {
+            if covered(&runs, i, j) {
                 cells.push(k as u32);
             }
         }
     }
     let area = cells.len() as f32 * RASTER * RASTER;
     Mask { cells, area }
+}
+
+/// The raster offsets (di, dj) within `r` metres of a cell: a disc, listed row by row.
+pub(super) fn footprint_disc(r: f32) -> Vec<(i32, i32)> {
+    let n = (r / RASTER).ceil() as i32;
+    (-n..=n)
+        .flat_map(|j| (-n..=n).map(move |i| (i, j)))
+        .filter(|&(i, j)| ((i * i + j * j) as f32).sqrt() * RASTER <= r)
+        .collect()
+}
+
+/// Whether every raster cell of a footprint disc around (i, j) is good, answered per disc row from
+/// prefix counts of the good cells of each raster row (a disc row is the contiguous run
+/// `-half..=half`), so a cell costs one lookup per row instead of one per disc cell. A disc cell
+/// off the raster is not good.
+pub(super) struct DiscRuns {
+    /// `(dj, half)` per disc row.
+    rows: Vec<(i32, i32)>,
+    /// Per raster row, the count of good cells in columns before each column (`CELLS + 1` entries).
+    prefix: Vec<u32>,
+}
+
+impl DiscRuns {
+    pub(super) fn new(disc: &[(i32, i32)], good: impl Fn(usize) -> bool) -> Self {
+        let mut rows: Vec<(i32, i32)> = vec![];
+        for &(di, dj) in disc {
+            match rows.last_mut() {
+                Some((j, half)) if *j == dj => *half = (*half).max(di),
+                _ => rows.push((dj, di)),
+            }
+        }
+        let mut prefix = Vec::with_capacity(CELLS * (CELLS + 1));
+        for j in 0..CELLS {
+            let mut run = 0;
+            prefix.push(0);
+            for i in 0..CELLS {
+                run += u32::from(good(j * CELLS + i));
+                prefix.push(run);
+            }
+        }
+        Self { rows, prefix }
+    }
+}
+
+pub(super) fn covered(runs: &DiscRuns, i: usize, j: usize) -> bool {
+    runs.rows.iter().all(|&(dj, half)| {
+        let jj = j as i32 + dj;
+        let (lo, hi) = (i as i32 - half, i as i32 + half);
+        if !(0..CELLS as i32).contains(&jj) || lo < 0 || hi >= CELLS as i32 {
+            return false;
+        }
+        let row = jj as usize * (CELLS + 1);
+        runs.prefix[row + hi as usize + 1] - runs.prefix[row + lo as usize] == (2 * half + 1) as u32
+    })
 }
 
 /// Each of `def`'s rules' share of its planned count on ground whose masks are `masks`: the mask's

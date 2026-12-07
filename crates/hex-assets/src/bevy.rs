@@ -285,6 +285,13 @@ impl RetryingReader {
 impl AssetReader for RetryingReader {
     async fn read<'a>(&'a self, path: &'a Path) -> Result<Box<dyn Reader + 'a>, AssetReaderError> {
         let out = self.read_file(path).await;
+        // Fetches that finish together resume in one microtask batch, so their loaders' decodes
+        // (KTX2 zstd, 20-70 ms a file) ran back to back as one frozen page. A zero timer gives
+        // each file's decode a task of its own, and the page paints between them.
+        #[cfg(target_arch = "wasm32")]
+        if out.is_ok() {
+            sleep(Duration::ZERO).await;
+        }
         if let Err(e) = &out {
             let label = self.label(path);
             error!("assets: {label} failed to load, giving up: {e}");
