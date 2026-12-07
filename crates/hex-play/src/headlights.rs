@@ -4,8 +4,9 @@
 //! ahead. No scene lights: the rig is two or three tiny meshes per vehicle.
 //!
 //! The rig shows when the vehicle's `lamps` level (published by the sim: 1 inside a tunnel,
-//! ramping over `hex_sim::LAMP_RAMP` metres at each arch) is above zero, and its beam grows with
-//! the level. The day and night cycle (P5) will raise the same level at night.
+//! ramping over `hex_sim::LAMP_RAMP` metres at each arch) or by night is above zero, and its beam
+//! grows with the level. The level read here is `max(tunnel level, night factor)`: the sim keeps
+//! publishing the tunnel level only, so it stays independent of the render clock.
 
 use std::collections::HashMap;
 
@@ -15,6 +16,8 @@ use bevy::{
     mesh::{Indices, PrimitiveTopology},
     prelude::*,
 };
+
+use hex_render::hooks::{TimeOfDay, atmosphere};
 
 use crate::cars::{CarKind, CarsView, PlayCar};
 use crate::trains::{PlayStock, StockKind, TrainsView};
@@ -62,6 +65,12 @@ const ENGINE: Rig = Rig {
     beam: (2.2, 7.0, 24.0),
     near_alpha: 0.28,
 };
+
+/// A vehicle's lamps level: its published tunnel level, raised to the night factor at `hour`.
+/// At noon the night factor is exactly 0, so the tunnel level passes through unchanged.
+pub fn lamps_level(tunnel: f32, hour: f32) -> f32 {
+    tunnel.max(atmosphere(hour).night)
+}
 
 /// The rig of a car body.
 pub fn car_rig(kind: CarKind) -> &'static Rig {
@@ -226,6 +235,7 @@ fn attach(
 
 /// Shows each rig at its vehicle's lamps level and grows the beam with it.
 fn update(
+    tod: Option<Res<TimeOfDay>>,
     car_view: Res<CarsView>,
     train_view: Res<TrainsView>,
     cars: Query<&PlayCar>,
@@ -236,6 +246,7 @@ fn update(
     if rigs.is_empty() {
         return;
     }
+    let hour = tod.map_or_else(|| TimeOfDay::default().hour, |t| t.hour);
     let lamps: HashMap<(bool, u64), f32> = car_view
         .cars
         .iter()
@@ -252,6 +263,7 @@ fn update(
         }
         .copied()
         .unwrap_or(0.0);
+        let level = lamps_level(level, hour);
         let want = if level > SHOW_ABOVE {
             Visibility::Inherited
         } else {
@@ -309,6 +321,98 @@ mod tests {
             panic!("colours")
         };
         assert_eq!((c[0][3], c[2][3], c[4][3]), (0.0, 0.3, 0.0));
+    }
+
+    fn lamp_app(tunnel: f32, hour: f32) -> App {
+        let mut app = App::new();
+        app.init_resource::<Assets<Mesh>>()
+            .init_resource::<Assets<StandardMaterial>>()
+            .init_resource::<HeadlightAssets>()
+            .insert_resource(TimeOfDay { hour })
+            .insert_resource(CarsView {
+                cars: vec![CarPose {
+                    id: 7,
+                    kind: CarKind::Sedan,
+                    pos: [0.0, 0.0],
+                    yaw: 0.0,
+                    opacity: 1.0,
+                    lamps: tunnel,
+                }],
+            })
+            .insert_resource(TrainsView::default())
+            .add_systems(Update, (attach, update).chain());
+        app.world_mut().spawn(PlayCar(7));
+        app.update();
+        app.update();
+        app
+    }
+
+    fn rig_state(app: &mut App) -> (Visibility, f32) {
+        let vis = app
+            .world_mut()
+            .query_filtered::<&Visibility, With<HeadlightRig>>()
+            .single(app.world())
+            .copied()
+            .unwrap();
+        let scale = app
+            .world_mut()
+            .query_filtered::<&Transform, With<HeadlightBeam>>()
+            .single(app.world())
+            .unwrap()
+            .scale
+            .x;
+        (vis, scale)
+    }
+
+    #[test]
+    fn lamps_level_rises_with_night_outside_a_tunnel() {
+        assert_eq!(lamps_level(0.0, 0.0), 1.0);
+        let mut app = lamp_app(0.0, 0.0);
+        assert_eq!(rig_state(&mut app), (Visibility::Inherited, 1.0));
+        let evening: Vec<f32> = (0..=40)
+            .map(|i| lamps_level(0.0, 16.0 + i as f32 * 0.1))
+            .collect();
+        assert!(
+            evening.iter().any(|&l| l > 0.0 && l < 1.0),
+            "the level ramps through dusk: {evening:?}"
+        );
+        assert!(evening.windows(2).all(|w| w[1] >= w[0]), "and never falls");
+        assert!(
+            lamps_level(0.3, 0.0) == 1.0,
+            "night raises a lower tunnel level"
+        );
+    }
+
+    #[test]
+    fn lamps_level_is_one_inside_a_tunnel_at_noon() {
+        assert_eq!(lamps_level(1.0, hex_render::hooks::NOON), 1.0);
+        let mut app = lamp_app(1.0, hex_render::hooks::NOON);
+        assert_eq!(rig_state(&mut app), (Visibility::Inherited, 1.0));
+    }
+
+    /// At noon the night factor is 0, so every tunnel level passes through bit for bit.
+    #[test]
+    fn noon_leaves_the_tunnel_level_unchanged() {
+        for tunnel in [0.0_f32, 0.02, 0.37, 0.5, 1.0] {
+            assert_eq!(
+                lamps_level(tunnel, hex_render::hooks::NOON).to_bits(),
+                tunnel.to_bits()
+            );
+        }
+        let mut app = lamp_app(0.0, hex_render::hooks::NOON);
+        assert_eq!(rig_state(&mut app).0, Visibility::Hidden);
+    }
+
+    #[test]
+    fn headlight_meshes_cast_no_shadow() {
+        let mut app = lamp_app(0.0, 0.0);
+        let world = app.world_mut();
+        let meshes: Vec<bool> = world
+            .query_filtered::<Has<NotShadowCaster>, (With<Mesh3d>, With<ChildOf>)>()
+            .iter(world)
+            .collect();
+        assert_eq!(meshes.len(), 3, "two lenses and a beam");
+        assert!(meshes.iter().all(|&no_shadow| no_shadow));
     }
 
     /// A car with the lamps up shows its rig and its beam grows with the level; at zero the rig

@@ -227,7 +227,7 @@ impl Car {
 
     /// How lit the car's headlights are `d` meters along its trip: 1 inside a tunnel, ramping
     /// linearly from 0 over the [`LAMP_RAMP`] meters before an arch and back to 0 over those after
-    /// the far one, else 0. The day and night cycle (P5) raises the same level at night.
+    /// the far one, else 0. Night is applied by the renderer (`hex_play::headlights`), not here.
     pub fn lamps_at_distance(&self, d: f32) -> f32 {
         self.hidden
             .iter()
