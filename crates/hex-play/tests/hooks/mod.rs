@@ -842,6 +842,10 @@ const SHADER_EXEMPT: &[(&str, &str)] = &[
     ),
     ("assets/shaders/tilt_shift.wesl", "post pass: no surface"),
     (
+        "assets/shaders/sky.wesl",
+        "unlit sun, moon and star layer behind the world, fed the time of day by its own uniform",
+    ),
+    (
         "assets/shaders/photo_fx.wesl",
         "photo-mode post pass: no surface",
     ),

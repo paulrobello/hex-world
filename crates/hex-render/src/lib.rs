@@ -20,6 +20,7 @@ pub mod lighting;
 pub mod photo_fx;
 pub mod post;
 pub mod scene;
+pub mod sky;
 pub mod tilt_shift;
 pub mod water;
 #[cfg(feature = "gate-tools")]
@@ -183,7 +184,7 @@ impl Plugin for HexRenderPlugin {
                     hooks: self.config.kit_hooks,
                 },
             ))
-            .add_plugins(photo_fx::PhotoFxPlugin)
+            .add_plugins((photo_fx::PhotoFxPlugin, sky::SkyPlugin))
             .init_resource::<AgentsPaused>()
             .add_systems(Startup, scene::setup)
             .add_systems(

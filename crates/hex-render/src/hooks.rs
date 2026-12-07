@@ -114,7 +114,7 @@ pub struct Atmosphere {
     pub sun_dir: Vec3,
     pub sun_lux: f32,
     pub sun_color: Color,
-    /// IBL intensity (the sky).
+    /// IBL intensity (the sky), for the keyframe `sky::env_keyframe(hour)` binds.
     pub sky: f32,
     pub fog: Option<(Color, f32)>,
     /// Added to the camera's EV100.
@@ -158,7 +158,7 @@ impl Atmosphere {
     }
 }
 
-fn smoothstep(e0: f32, e1: f32, x: f32) -> f32 {
+pub(crate) fn smoothstep(e0: f32, e1: f32, x: f32) -> f32 {
     let t = ((x - e0) / (e1 - e0)).clamp(0.0, 1.0);
     t * t * (3.0 - 2.0 * t)
 }
@@ -209,7 +209,7 @@ pub fn atmosphere(hour: f32) -> Atmosphere {
         sun_dir,
         sun_lux: NOON_SUN_LUX * day,
         sun_color,
-        sky: IBL_INTENSITY * (0.08 + 0.92 * day),
+        sky: IBL_INTENSITY * (0.08 + 0.92 * day) * crate::sky::env_keyframe(hour).sky_gain(),
         fog: (warm > 0.0).then(|| {
             (
                 Color::linear_rgba(0.9, 0.55, 0.32, 1.0),
@@ -251,7 +251,7 @@ pub fn is_foliage(p: &PieceEntry, slot: &Slot) -> bool {
 }
 
 /// Scenarios lit by the look-dev sun, IBL and exposure (`scene::setup`); P0 scenarios keep theirs.
-fn lookdev(s: Scenario) -> bool {
+pub(crate) fn lookdev(s: Scenario) -> bool {
     matches!(
         s,
         Scenario::Kit | Scenario::Water | Scenario::WaterKit | Scenario::Play
@@ -446,7 +446,13 @@ impl Plugin for HooksPlugin {
         app.insert_resource(TimeOfDay::for_hooks(hooks))
             .add_systems(
                 Update,
-                (advance_time_of_day, apply_time_of_day, apply_night_emissive).chain(),
+                (
+                    advance_time_of_day,
+                    apply_time_of_day,
+                    crate::sky::swap_env_keyframe,
+                    apply_night_emissive,
+                )
+                    .chain(),
             )
             .add_systems(
                 Update,

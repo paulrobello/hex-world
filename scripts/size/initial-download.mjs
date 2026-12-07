@@ -33,7 +33,8 @@ const GZIP_EXT = new Set([".wasm", ".js", ".html", ".json", ".glb"]);
 export const FAMILIES = { bc7: "bc7.ktx2", astc: "astc.ktx2", png: "png" }; // hex-assets family_suffix
 const GATED = ["bc7", "astc"];
 const CORE = "core"; // hex-assets CORE_PACK
-// Not in the manifest: the IBL is hardcoded in crates/hex-render/src/lookdev.rs.
+// Not in the manifest: the noon IBL is hardcoded in crates/hex-render/src/lighting.rs. The dawn, dusk
+// and night keyframes load only once the time of day leaves noon (crates/hex-render/src/sky.rs).
 const IBL = ["p1/ibl/noon.diffuse.ktx2", "p1/ibl/noon.specular.ktx2"];
 // The Legend inventory sheet is open at first paint and shows every tile's thumbnail (make thumbs).
 const THUMBS = ["assets", "thumbs"];
