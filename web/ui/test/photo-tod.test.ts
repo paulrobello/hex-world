@@ -58,12 +58,27 @@ test("slider sends set_time_of_day with the hour", () => {
 
 test("auto toggle sends auto true and false, and nothing else", () => {
   const { c, sent } = control();
+  c.engine(clock(12, false, "min1"));
   c.toggleAuto(true);
   c.toggleAuto(false);
   assert.deepEqual(sent, [
     { cmd, auto: true },
     { cmd, auto: false },
   ]);
+});
+
+test("turning Auto on while the day length is Off also picks a running speed", () => {
+  const { c, sent } = control();
+  c.engine(clock(12, false, "off"));
+  c.toggleAuto(true);
+  assert.deepEqual(sent, [{ cmd, auto: true, speed: "min5" }]);
+});
+
+test("turning Auto on keeps a day length the player already chose", () => {
+  const { c, sent } = control();
+  c.engine(clock(12, false, "min20"));
+  c.toggleAuto(true);
+  assert.deepEqual(sent, [{ cmd, auto: true }]);
 });
 
 test("speed select sends the chosen speed", () => {

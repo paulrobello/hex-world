@@ -8,6 +8,9 @@ export const HOUR_STEP = 0.1;
 /** After a slide, engine states still carry the old hour for a frame or two; the slider ignores them this long. */
 export const HOLD_MS = 400;
 
+/** The day length Auto starts at when none is chosen: 5 minutes per day. */
+export const DEFAULT_SPEED: DaySpeed = "min5";
+
 export type TodCommand = { cmd: "set_time_of_day"; hour?: number; auto?: boolean; speed?: DaySpeed };
 
 /** The speed buttons, in panel order: real time one game day takes (`hex_core::DaySpeed::day_seconds`). */
@@ -66,8 +69,11 @@ export class TodControl {
     this.send({ cmd: "set_time_of_day", hour: sliderHour(v) });
   }
 
+  /** Auto on with the day length Off would move nothing, so it also picks the default speed. */
   toggleAuto(on: boolean): void {
-    this.send({ cmd: "set_time_of_day", auto: on });
+    const idle = on && (this.seen === null || this.seen.speed === "off");
+    this.send(idle ? { cmd: "set_time_of_day", auto: on, speed: DEFAULT_SPEED } : { cmd: "set_time_of_day", auto: on });
+    if (idle) this.seen = { auto: this.seen?.auto ?? on, speed: DEFAULT_SPEED };
   }
 
   pickSpeed(speed: DaySpeed): void {
