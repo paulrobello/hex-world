@@ -1,8 +1,9 @@
-"""lighthouse owner review sheet (SKILL.md "Owner checkpoints"): the approved references and the headless
-EEVEE stills with the masks bound (evidence only; still.py in this folder): the tile as
-data/tiles/lighthouse.ron lays it (beach_base, the lighthouse, house_cottage_b), the tower, the lantern and
-its lamp head, the yard through the gate, the back, and dusk with the night hook on. In-engine shots are
-taken by the orchestrator (macdaddy high-load hold). 3 columns.
+"""lighthouse owner review sheet (SKILL.md "Owner checkpoints"): the approved references, the approved
+windmill beside the lighthouse in one EEVEE scene (the owner's quality bar, same sun, same camera, real
+scale), and the headless EEVEE stills with the masks bound (evidence only; still.py in this folder): the
+tile as data/tiles/lighthouse.ron lays it (beach_base, the lighthouse, house_cottage_b), the tower, the
+lantern and its lamp head, the yard through the gate, the back, and dusk with the night hook on.
+In-engine shots are taken by the orchestrator (macdaddy high-load hold). 3 columns.
 Usage: python3 docs/checkpoints/lighthouse/sheet.py <stills dir> (from the repo root; needs Pillow). The
 PNG stills are converted to the eevee-*.jpg files here."""
 import json
@@ -15,16 +16,18 @@ ROOT = pathlib.Path(__file__).resolve().parents[3]
 DOCS = ROOT / "docs/checkpoints/lighthouse"
 REFS = ROOT / "assets-source/refs/lighthouse"
 W, H = 640, 400
-STILLS = ["tile", "tower", "lantern", "yard", "back", "tile-dusk", "lantern-dusk"]
+STILLS = ["compare", "compare-close", "tile", "tower", "lantern", "yard", "back", "tile-dusk", "lantern-dusk"]
 CELLS = [
     (REFS / "ref-1.jpg", "reference ref-1 (approved 2026-10-20): tile, tower, cottage, wall"),
     (REFS / "ref-2.jpg", "reference ref-2 (approved): gallery on brackets, lantern, lens, cap"),
     (REFS / "ref-3.jpg", "reference ref-3 (approved): dusk, lit lens and beam (beam: hex_render::lighthouse)"),
+    (DOCS / "eevee-compare.jpg", "EEVEE: approved windmill (right) vs lighthouse, same sun and camera"),
+    (DOCS / "eevee-compare-close.jpg", "EEVEE: windmill cap vs lighthouse gallery and lantern, same distance"),
     (DOCS / "eevee-tile.jpg", "EEVEE + masks: the tile (beach_base, lighthouse, house_cottage_b)"),
-    (DOCS / "eevee-tower.jpg", "EEVEE: tower, red band, watch-room windows"),
-    (DOCS / "eevee-lantern.jpg", "EEVEE: lantern bars round the lens (lamp head: lighthouse_lamp)"),
-    (DOCS / "eevee-yard.jpg", "EEVEE: gravel yard through the gate, cottage porch"),
-    (DOCS / "eevee-back.jpg", "EEVEE: land side, wall arc behind the tower"),
+    (DOCS / "eevee-tower.jpg", "EEVEE: smooth tower, red band, framed window with sill"),
+    (DOCS / "eevee-lantern.jpg", "EEVEE: stepped corbels, railing, ladder, lens (lamp head: lighthouse_lamp)"),
+    (DOCS / "eevee-yard.jpg", "EEVEE: gravel yard through the gate piers, cottage porch"),
+    (DOCS / "eevee-back.jpg", "EEVEE: land side, wall arc and plinth behind the tower"),
     (DOCS / "eevee-tile-dusk.jpg", "EEVEE dusk: masks B x night x 4 on the glass slots"),
     (DOCS / "eevee-lantern-dusk.jpg", "EEVEE dusk: lit lens (lighthouse_lens_glass)"),
 ]
@@ -47,9 +50,9 @@ comp = json.loads((ROOT / "assets-source/kit/lighthouse/compress-report.json").r
 b = comp["budgets"]
 exp = json.loads((ROOT / "assets-source/kit/lighthouse/export-report.json").read_text())
 tris = "/".join(str(exp["lodTris"][f"lighthouse_lod{i}"]) for i in range(3))
-title = (f"lighthouse (P6 coast tile): review sheet. LOD {tris} tris (body + lamp part), "
-         f"GLB {b['glbBytes'] / 1000:.0f} KB, masks 1024 KTX2 {b['ktxBytes']['bc7'] / 1e6:.2f} MB BC7 / "
-         f"{b['ktxBytes']['astc'] / 1e6:.2f} MB ASTC. Pending owner review.")
+title = (f"lighthouse (P6 coast tile), revision 2 after the owner's visual-standard rejection: review sheet. "
+         f"LOD {tris} tris (body + lamp part), GLB {b['glbBytes'] / 1000:.0f} KB, masks 1024 KTX2 "
+         f"{b['ktxBytes']['bc7'] / 1e6:.2f} MB BC7 / {b['ktxBytes']['astc'] / 1e6:.2f} MB ASTC. Pending owner review.")
 cells = [cell(p, label) for p, label in CELLS]
 cols = 3
 rows = (len(cells) + cols - 1) // cols

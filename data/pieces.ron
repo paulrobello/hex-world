@@ -638,8 +638,8 @@
             variant_weights: None,
             verge_variant_weights: None,
             hero_variants: [],
-            footprint: Some((ground: 5.35, crown: 0.0)),
-            ground_box: Some((min: (-3.11, -3.11), max: (4.35, 3.11))),
+            footprint: Some((ground: 5.37, crown: 0.0)),
+            ground_box: Some((min: (-3.11, -3.13), max: (4.35, 3.11))),
             fence: None,
             posts: [],
             declared_parts: Some([

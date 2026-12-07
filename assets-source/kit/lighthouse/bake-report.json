@@ -20,56 +20,62 @@
   },
   "marginPx": 4,
   "maskStats": {
-    "aoMean": 0.7628732323646545,
-    "aoP05": 0.1764705926179886,
+    "aoMean": 0.7779159545898438,
+    "aoP05": 0.1725490242242813,
     "centroids": {
       "lod0": {
         "minA": {
-          "door": 0.922,
-          "glass": 0.0,
+          "copper": 0.267,
+          "door": 0.906,
+          "glass": 0.875,
           "gravel": 0.0,
-          "iron": 0.016,
-          "red": 1.0,
+          "iron": 0.0,
+          "plinth": 0.0,
+          "red": 0.471,
           "stone": 0.0,
-          "white": 0.047
+          "white": 0.0
         },
         "unbakedTris": 0
       },
       "lod1": {
         "minA": {
-          "door": 0.922,
-          "glass": 0.0,
+          "copper": 0.424,
+          "door": 0.969,
+          "glass": 1.0,
           "gravel": 0.0,
-          "iron": 0.016,
+          "iron": 0.0,
+          "plinth": 0.11,
           "red": 1.0,
-          "stone": 0.204,
-          "white": 0.267
+          "stone": 0.329,
+          "white": 0.0
         },
         "unbakedTris": 0
       },
       "lod2": {
         "minA": {
-          "door": 0.0,
-          "glass": 0.0,
+          "copper": 0.561,
+          "door": 0.937,
+          "glass": 1.0,
           "gravel": 0.655,
-          "iron": 0.016,
+          "iron": 0.639,
+          "plinth": 0.282,
           "red": 1.0,
-          "stone": 0.298,
-          "white": 0.314
+          "stone": 0.953,
+          "white": 0.235
         },
         "unbakedTris": 0
       },
       "lod3": {
         "minA": {
           "iron": 0.969,
-          "lens_glass": 0.016
+          "lens_glass": 0.0
         },
         "unbakedTris": 0
       },
       "lod4": {
         "minA": {
           "iron": 0.984,
-          "lens_glass": 0.016
+          "lens_glass": 0.0
         },
         "unbakedTris": 0
       },
@@ -81,49 +87,49 @@
         "unbakedTris": 0
       }
     },
-    "coverage": 0.35650634765625,
-    "filledTexels": 15816,
-    "nightTexels": 7540
+    "coverage": 0.45839500427246094,
+    "filledTexels": 8808,
+    "nightTexels": 12259
   },
   "masksDensityPxPerM": {
     "lighthouse_lamp_lod0": {
-      "max": 13.502280669485183,
-      "median": 13.254193569799657,
-      "min": 11.145170513349901
+      "max": 17.40802581010528,
+      "median": 17.306315276317704,
+      "min": 14.231917860168645
     },
     "lighthouse_lamp_lod1": {
-      "max": 13.502280669485183,
-      "median": 11.415188585978704,
-      "min": 9.392408627584919
+      "max": 17.407944066255187,
+      "median": 14.717260215649265,
+      "min": 12.10936867038416
     },
     "lighthouse_lamp_lod2": {
-      "max": 13.502064249577314,
-      "median": 13.502057895544791,
-      "min": 13.502018271331353
+      "max": 17.407725770661155,
+      "median": 17.407714797421725,
+      "min": 17.40770115968378
     },
     "lighthouse_lod0": {
-      "max": 13.787270491398656,
-      "median": 13.30741365075968,
-      "min": 10.63238840411411
+      "max": 17.408088084887638,
+      "median": 16.78886861730748,
+      "min": 13.540705127110597
     },
     "lighthouse_lod1": {
-      "max": 13.66305281362675,
-      "median": 13.17475337821429,
-      "min": 10.642286222832075
+      "max": 17.408322402562067,
+      "median": 16.97648107746777,
+      "min": 14.075299085046579
     },
     "lighthouse_lod2": {
-      "max": 13.50239233034347,
-      "median": 12.99321235442893,
-      "min": 11.976602856179626
+      "max": 17.40788167152764,
+      "median": 16.60408059628565,
+      "min": 13.226985338650257
     }
   },
-  "receiverSignature": "f67b5e79e659488adb012285d505aea92c525a871580e0a6c316ec0d5a18f4e9",
+  "receiverSignature": "fbcac417b17ade352b3d9f6d75fbcce11a2cd720796d8d8e3d808fe5d23b1abb",
   "samples": 64,
   "skipped": false,
   "texelDensityPxPerM": {
-    "max": 13.787270491398656,
-    "median": 13.30741365075968,
-    "min": 10.63238840411411
+    "max": 17.408088084887638,
+    "median": 16.78886861730748,
+    "min": 13.540705127110597
   },
   "uvMargin": 0.008
 }

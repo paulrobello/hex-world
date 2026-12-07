@@ -13,7 +13,7 @@
     },
     {
       "path": "scripts/blender/kit/_lighthouse.py",
-      "sha256": "c21690226aa75377af34d7bfa23894ee00989217b9e499cb341a018b9486efc7"
+      "sha256": "3e0c8c128f0822dd4b8cc5b5427f92c2ee8af63a8bc005aef08c67de39c144ed"
     }
   ],
   "authoringAgent": {
@@ -49,56 +49,62 @@
     },
     "marginPx": 4,
     "maskStats": {
-      "aoMean": 0.7628732323646545,
-      "aoP05": 0.1764705926179886,
+      "aoMean": 0.7779159545898438,
+      "aoP05": 0.1725490242242813,
       "centroids": {
         "lod0": {
           "minA": {
-            "door": 0.922,
-            "glass": 0,
+            "copper": 0.267,
+            "door": 0.906,
+            "glass": 0.875,
             "gravel": 0,
-            "iron": 0.016,
-            "red": 1,
+            "iron": 0,
+            "plinth": 0,
+            "red": 0.471,
             "stone": 0,
-            "white": 0.047
+            "white": 0
           },
           "unbakedTris": 0
         },
         "lod1": {
           "minA": {
-            "door": 0.922,
-            "glass": 0,
+            "copper": 0.424,
+            "door": 0.969,
+            "glass": 1,
             "gravel": 0,
-            "iron": 0.016,
+            "iron": 0,
+            "plinth": 0.11,
             "red": 1,
-            "stone": 0.204,
-            "white": 0.267
+            "stone": 0.329,
+            "white": 0
           },
           "unbakedTris": 0
         },
         "lod2": {
           "minA": {
-            "door": 0,
-            "glass": 0,
+            "copper": 0.561,
+            "door": 0.937,
+            "glass": 1,
             "gravel": 0.655,
-            "iron": 0.016,
+            "iron": 0.639,
+            "plinth": 0.282,
             "red": 1,
-            "stone": 0.298,
-            "white": 0.314
+            "stone": 0.953,
+            "white": 0.235
           },
           "unbakedTris": 0
         },
         "lod3": {
           "minA": {
             "iron": 0.969,
-            "lens_glass": 0.016
+            "lens_glass": 0
           },
           "unbakedTris": 0
         },
         "lod4": {
           "minA": {
             "iron": 0.984,
-            "lens_glass": 0.016
+            "lens_glass": 0
           },
           "unbakedTris": 0
         },
@@ -110,67 +116,67 @@
           "unbakedTris": 0
         }
       },
-      "coverage": 0.35650634765625,
-      "filledTexels": 15816,
-      "nightTexels": 7540
+      "coverage": 0.45839500427246094,
+      "filledTexels": 8808,
+      "nightTexels": 12259
     },
     "masksDensityPxPerM": {
       "lighthouse_lamp_lod0": {
-        "max": 13.502280669485183,
-        "median": 13.254193569799657,
-        "min": 11.145170513349901
+        "max": 17.40802581010528,
+        "median": 17.306315276317704,
+        "min": 14.231917860168645
       },
       "lighthouse_lamp_lod1": {
-        "max": 13.502280669485183,
-        "median": 11.415188585978704,
-        "min": 9.392408627584919
+        "max": 17.407944066255187,
+        "median": 14.717260215649265,
+        "min": 12.10936867038416
       },
       "lighthouse_lamp_lod2": {
-        "max": 13.502064249577314,
-        "median": 13.502057895544791,
-        "min": 13.502018271331353
+        "max": 17.407725770661155,
+        "median": 17.407714797421725,
+        "min": 17.40770115968378
       },
       "lighthouse_lod0": {
-        "max": 13.787270491398656,
-        "median": 13.30741365075968,
-        "min": 10.63238840411411
+        "max": 17.408088084887638,
+        "median": 16.78886861730748,
+        "min": 13.540705127110597
       },
       "lighthouse_lod1": {
-        "max": 13.66305281362675,
-        "median": 13.17475337821429,
-        "min": 10.642286222832075
+        "max": 17.408322402562067,
+        "median": 16.97648107746777,
+        "min": 14.075299085046579
       },
       "lighthouse_lod2": {
-        "max": 13.50239233034347,
-        "median": 12.99321235442893,
-        "min": 11.976602856179626
+        "max": 17.40788167152764,
+        "median": 16.60408059628565,
+        "min": 13.226985338650257
       }
     },
-    "receiverSignature": "f67b5e79e659488adb012285d505aea92c525a871580e0a6c316ec0d5a18f4e9",
+    "receiverSignature": "fbcac417b17ade352b3d9f6d75fbcce11a2cd720796d8d8e3d808fe5d23b1abb",
     "samples": 64,
     "skipped": false,
     "texelDensityPxPerM": {
-      "max": 13.787270491398656,
-      "median": 13.30741365075968,
-      "min": 10.63238840411411
+      "max": 17.408088084887638,
+      "median": 16.78886861730748,
+      "min": 13.540705127110597
     },
     "uvMargin": 0.008
   },
   "lods": [
     {
       "lod": 0,
-      "tris": 1465,
+      "tris": 1487,
       "ratio": 1
     },
     {
       "lod": 1,
-      "tris": 661,
-      "ratio": 0.45119453924914676
+      "tris": 717,
+      "ratio": 0.4821788836583726
     },
     {
       "lod": 2,
-      "tris": 213,
-      "ratio": 0.1453924914675768
+      "tris": 219,
+      "ratio": 0.1472763954270343
     }
   ],
   "collider": {
@@ -179,9 +185,9 @@
   "sockets": [],
   "pivot": "hex_center",
   "texelDensityPxPerM": {
-    "max": 13.787270491398656,
-    "median": 13.30741365075968,
-    "min": 10.63238840411411
+    "max": 17.408088084887638,
+    "median": 16.78886861730748,
+    "min": 13.540705127110597
   },
   "compression": {
     "meshopt": "EXT_meshopt_compression QUANTIZE (FLOAT attributes)",
@@ -189,10 +195,10 @@
       "class": "piece",
       "ktxMax": 1500000,
       "ktxBytes": {
-        "bc7": 259848,
-        "astc": 247449
+        "bc7": 314778,
+        "astc": 303087
       },
-      "glbBytes": 161768
+      "glbBytes": 163760
     },
     "textureEncodes": [
       {
@@ -203,8 +209,8 @@
         "transfer": "linear",
         "vkFormat": 145,
         "levels": 11,
-        "bytes": 259848,
-        "sha256": "39e436cf765f3772e88b6655a3377749fecdd8ece494d4fa9336f21d212ded42"
+        "bytes": 314778,
+        "sha256": "f663692be5d3b24c593e89714d5efd5acd135d1cad5488f8c91df047d16fccdc"
       },
       {
         "channel": "masks",
@@ -214,8 +220,8 @@
         "transfer": "linear",
         "vkFormat": 157,
         "levels": 11,
-        "bytes": 247449,
-        "sha256": "12bf109b480e06746c3c777f577358a4cb9a9536882f5dc869e7213b6fd2258c"
+        "bytes": 303087,
+        "sha256": "d39919d080edd2f114283731aebfd99772510badb58a57be79b5361a4d2a7717"
       },
       {
         "channel": "masks",
@@ -223,31 +229,31 @@
         "path": "assets/kit/p1/lighthouse/lighthouse.masks.png",
         "format": "PNG",
         "transfer": "linear",
-        "bytes": 383664,
-        "sha256": "b2823cb9f9dd84ba3b5ab64e8f662b81f54de7564475c8b4db079d13bd253538"
+        "bytes": 447011,
+        "sha256": "d3d396e12db42234feda5c006307ecd103f446533ed99ae0334613457c63f79d"
       }
     ]
   },
   "derivedFiles": [
     {
       "path": "assets/kit/p1/lighthouse/lighthouse.glb",
-      "sha256": "37d64a64571059666a2832c7b4097ad91f45bc14395e743a6ba942d7ed9ffc82",
-      "bytes": 161768
+      "sha256": "b2ee2cd407442429d0a505604d2466d99ed764d6d4f96f2a6e97e6374608077b",
+      "bytes": 163760
     },
     {
       "path": "assets/kit/p1/lighthouse/lighthouse.masks.bc7.ktx2",
-      "sha256": "39e436cf765f3772e88b6655a3377749fecdd8ece494d4fa9336f21d212ded42",
-      "bytes": 259848
+      "sha256": "f663692be5d3b24c593e89714d5efd5acd135d1cad5488f8c91df047d16fccdc",
+      "bytes": 314778
     },
     {
       "path": "assets/kit/p1/lighthouse/lighthouse.masks.astc.ktx2",
-      "sha256": "12bf109b480e06746c3c777f577358a4cb9a9536882f5dc869e7213b6fd2258c",
-      "bytes": 247449
+      "sha256": "d39919d080edd2f114283731aebfd99772510badb58a57be79b5361a4d2a7717",
+      "bytes": 303087
     },
     {
       "path": "assets/kit/p1/lighthouse/lighthouse.masks.png",
-      "sha256": "b2823cb9f9dd84ba3b5ab64e8f662b81f54de7564475c8b4db079d13bd253538",
-      "bytes": 383664
+      "sha256": "d3d396e12db42234feda5c006307ecd103f446533ed99ae0334613457c63f79d",
+      "bytes": 447011
     }
   ],
   "references": [
@@ -282,7 +288,7 @@
   "license": "MIT (original work, Hex World repo)",
   "validation": {
     "pass": true,
-    "date": "2026-12-07T08:27:42.195Z",
+    "date": "2026-12-07T15:30:14.901Z",
     "checks": [
       "kit_gate geometry",
       "kit_gate textures",

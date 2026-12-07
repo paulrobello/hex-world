@@ -3,22 +3,26 @@ head as a part the runtime turns. Owner-approved references: assets-source/refs/
 (ref-1 tower look, ref-2 lantern and gallery, ref-3 the night beam). The beam questions BQ10-BQ14
 were never answered; this piece takes the recorded defaults (one wide red band over white, about 20 m
 to the finial, a black iron gallery on stone corbels, a lantern of slender glazing bars round a
-faceted lens, a black dome with a ball finial).
+faceted lens, a black dome with a copper ball finial).
 
 Frame: Blender (x, y, z) exports as runtime (x, z, -y). The pivot is the tower's centre at ground
 level; the tower door faces +x, and so does the yard, which runs from the tower to the keeper's
 cottage (`house_cottage_b`, placed by the tile 6.5 m out along +x, turned to face back, its front wall
 at x = COTTAGE_FRONT_X). The wall rounds the back of the tower and runs straight to the cottage's
-front corners, with a gate in its +y leg (runtime -z).
+front corners, with a gate between two piers in its +y leg (runtime -z).
 
 The lamp head: the part node `lighthouse_lamp_lod<n>` (`hex_render::lighthouse`, LAMP_PART) at the
 lens centre (LENS_Z on the tower axis), unrotated, so its local +Y (Blender +Z) is the vertical lens
 axis that `spin_lamps` turns it about, and its local +X is the beam axis the runtime's beam hangs
-along. The lens is slot `lighthouse_lens_glass` (masks B = 1: the night hook lights it) with two
-bullseye panels facing local +X and -X.
+along. The lens is slot `lighthouse_lens_glass` (masks B = 1: the night hook lights it): a drum of
+prism bands with a stepped bullseye panel facing local +X and -X.
 
 The lantern has no glass panes: kit materials are opaque, so a glazed lantern would hide the lens.
 Its slender iron glazing bars show the lens between them (owner question LH-Q1).
+
+Shading: every surface of revolution (shaft, deck, watch room, eave, dome, rails, ball) shares its
+ring vertices, so it shades as a smooth round surface; edges over SHARP_DEG (the deck lip, the plinth
+ledge) stay crisp. Frames, corbels, bars and the lens facets keep their own vertices.
 
 Look: colour-only slots plus a unique 1024² masks atlas (R snow, G porosity, B night on the lens and
 the tower windows, A baked AO), as on the windmill: a round tower and a dome take no world-space
@@ -35,12 +39,14 @@ P = "lighthouse"
 DROP = -0.35  # walls and shafts start below the beach cap so nothing floats over a dip
 SHARP_DEG = 50.0
 
-# Tower shaft (z from 0): a round stone tower tapering from RB to RT, white with one wide red band.
+# Tower shaft (z from 0): a round tower tapering from RB to RT, white with one wide red band, on a
+# dark stone plinth PLINTH_OUT proud of it.
 RB, RT, H = 2.2, 1.6, 14.0
-PLINTH_TOP = 0.55
+PLINTH_TOP, PLINTH_OUT = 0.45, 0.22
 RED = (6.2, 9.2)
 # Gallery deck on stone corbels, its railing, the watch room, the lantern and the dome.
 GAL_R, GAL_Z0, GAL_Z1 = 2.4, H, H + 0.28
+CORBEL_H = 0.8
 RAIL_R, RAIL_H = 2.32, 1.0
 WATCH_R, WATCH_Z1 = 1.25, H + 0.95
 LANT_R, LANT_Z1 = 1.12, H + 2.9
@@ -48,7 +54,8 @@ EAVE_R, EAVE_Z1 = 1.34, LANT_Z1 + 0.22
 DOME_H = 1.25
 BALL_R = 0.26
 FINIAL_TOP = 20.0
-# The lens: a faceted drum on a pedestal, centred on the tower axis at LENS_Z.
+# The lens: a faceted drum on a pedestal, centred on the tower axis at LENS_Z (15.925 m: the runtime
+# lamp pin in walk::tests).
 LENS_Z = (WATCH_Z1 + LANT_Z1) / 2
 LENS_R, LENS_HALF = 0.55, 0.62
 PEDESTAL_R = 0.3
@@ -60,37 +67,39 @@ COTTAGE_AT_X = 6.5  # where the tile places house_cottage_b (yaw turned to face 
 COTTAGE_FRONT_X = COTTAGE_AT_X - 2.2  # house_cottage_b's front wall (Blender x = 2.2 in its frame)
 COTTAGE_HALF_W = 3.2
 WALL_R, WALL_Y, WALL_T, WALL_H = 3.0, 3.0, 0.22, 0.9
+WALL_RIDGE = 0.05  # the coping's rounded crown over the wall top
 GATE = (1.5, 2.7)  # the gate's x range in the +y leg
+PIER = (0.3, 0.13, 1.15)  # gate pier: length along the wall, half width across, height
 
-# Tower door (+x) and windows: (azimuth deg, sill z, width, height).
-DOOR_W, DOOR_H = 0.9, 2.05
-WINDOWS = [(55.0, 3.6, 0.45, 0.6), (200.0, 4.4, 0.45, 0.6), (120.0, 10.4, 0.42, 0.55),
-           (300.0, 11.6, 0.42, 0.55), (10.0, 12.4, 0.42, 0.55)]
+# Tower door (+x, recessed through the plinth) and windows: (azimuth deg, sill z, width, height).
+DOOR_W, DOOR_H = 0.62, 2.0
+WINDOWS = [(60.0, 3.4, 0.5, 0.78), (198.0, 7.3, 0.48, 0.74), (126.0, 10.4, 0.44, 0.7),
+           (-36.0, 12.1, 0.42, 0.66)]
 
 # Linear colours; the manifest carries the same values (every slot but the gravel is colour-only).
 SLOTS = {
-    "white": ((0.80, 0.79, 0.75), 0.85, (1.0, 0.45, 0.0)),
+    "white": ((0.78, 0.77, 0.73), 0.85, (1.0, 0.45, 0.0)),
     "red": ((0.42, 0.035, 0.03), 0.75, (1.0, 0.4, 0.0)),
-    "stone": ((0.40, 0.39, 0.36), 0.9, (1.0, 0.5, 0.0)),
+    "stone": ((0.46, 0.44, 0.40), 0.9, (1.0, 0.5, 0.0)),
+    "plinth": ((0.09, 0.085, 0.08), 0.9, (1.0, 0.6, 0.0)),
     "iron": ((0.03, 0.03, 0.032), 0.5, (1.0, 0.15, 0.0)),
+    "copper": ((0.36, 0.14, 0.07), 0.45, (1.0, 0.2, 0.0)),
     "door": ((0.10, 0.17, 0.11), 0.7, (1.0, 0.5, 0.0)),
     "glass": ((0.20, 0.16, 0.10), 0.2, (0.0, 0.05, 1.0)),
-    "lens_glass": ((0.55, 0.47, 0.30), 0.1, (0.0, 0.05, 1.0)),
+    "lens_glass": ((0.62, 0.66, 0.60), 0.1, (0.0, 0.05, 1.0)),
     "gravel": ((0.72, 0.70, 0.66), 1.0, (1.0, 0.6, 0.0)),
 }
 NAMES = [f"{P}_{s}" for s in SLOTS]
 
-# seg: the shaft; top_seg: the gallery deck, watch room, lantern eave and dome. posts 0 draws the
-# railing as a double-sided band (LOD1, LOD2).
+# seg: the shaft and plinth; top_seg: the deck, watch room, eave and dome; rail_seg: the gallery
+# rails; posts 0 draws the railing as a double-sided band.
 LOD = [
-    {"seg": 20, "top_seg": 16, "corbels": 8, "posts": 12, "rail_seg": 12, "mid_rail": False, "bars": 10,
-     "bands": 1, "dome": 3, "ball": (6, 4), "frames": True, "yard_seg": 20, "wall_seg": 10, "lens_seg": 8,
-     "bulls": True},
-    {"seg": 12, "top_seg": 10, "corbels": 0, "posts": 0, "rail_seg": 10, "mid_rail": False, "bars": 6,
-     "bands": 0, "dome": 2, "ball": (6, 2), "frames": False, "yard_seg": 12, "wall_seg": 5, "lens_seg": 6,
-     "bulls": True},
-    {"seg": 8, "corbels": 0, "posts": 0, "rail_seg": 0, "mid_rail": False, "bars": 0, "bands": 0,
-     "dome": 1, "ball": None, "frames": False, "yard_seg": 8, "wall_seg": 2, "lens_seg": 4, "bulls": False},
+    {"seg": 18, "top_seg": 14, "corbels": 8, "posts": 12, "rail_seg": 12, "mid_rail": True, "bars": 10,
+     "bands": 1, "dome": 2, "ball": (8, 3), "frames": True, "yard_seg": 10, "wall_seg": 6, "lens_seg": 8,
+     "lens_bands": 5, "bulls": 2, "ladder": 4, "piers": True},
+    {"seg": 12, "top_seg": 10, "corbels": 6, "posts": 0, "rail_seg": 10, "mid_rail": False, "bars": 6,
+     "bands": 0, "dome": 2, "ball": (6, 2), "frames": False, "yard_seg": 8, "wall_seg": 4, "lens_seg": 6,
+     "lens_bands": 3, "bulls": 1, "ladder": 0, "piers": True},
 ]
 
 
@@ -99,14 +108,16 @@ def radius(z):
 
 
 class Mesh:
-    """bmesh accumulator with per-face slot indices (parts never share vertices)."""
+    """bmesh accumulator with per-face slot indices. face() takes points (new vertices: a crisp part)
+    or BMVerts (shared: a smooth surface)."""
 
     def __init__(self):
         self.bm = bmesh.new()
         self.idx = {s: i for i, s in enumerate(SLOTS)}
 
     def face(self, pts, slot, expect=None):
-        f = self.bm.faces.new([self.bm.verts.new(Vector(p)) for p in pts])
+        vs = [p if isinstance(p, bmesh.types.BMVert) else self.bm.verts.new(Vector(p)) for p in pts]
+        f = self.bm.faces.new(vs)
         f.material_index = self.idx[slot]
         if expect is not None:
             f.normal_update()
@@ -114,50 +125,51 @@ class Mesh:
                 f.normal_flip()
         return f
 
-    def ring(self, centre, r, seg, offset=0.5, axis="z"):
-        out = []
-        for k in range(seg):
-            a = 2 * math.pi * (k + offset) / seg
-            if axis == "z":
-                out.append(Vector(centre) + Vector((r * math.cos(a), r * math.sin(a), 0.0)))
-            else:
-                out.append(Vector(centre) + Vector((0.0, r * math.cos(a), r * math.sin(a))))
-        return out
+    def ring(self, centre, r, seg, offset=0.5):
+        return [Vector(centre) + Vector((r * math.cos(2 * math.pi * (k + offset) / seg),
+                                         r * math.sin(2 * math.pi * (k + offset) / seg), 0.0)) for k in range(seg)]
 
-    def lathe(self, profile, seg, slots, offset=0.5, axis="z", caps=(None, None)):
-        """Surface of revolution: profile [(radius, h)] bottom to top, band i in slots[i]; axis "z"
-        about Blender +Z, "x" about +X (h along x). caps: slot for a cap over the first/last ring."""
+    def lathe(self, profile, seg, slots, offset=0.5, caps=(None, None), smooth=True, skip=()):
+        """Surface of revolution about Blender +Z: profile [(radius, z)] bottom to top, band i in
+        slots[i], its outward side to the right of the profile's direction (so a profile running
+        outward along the underside faces down). smooth shares the ring vertices; skip lists facet
+        indices k (between ring vertices k and k+1) left open. caps: slot for a cap on the first/last
+        ring."""
         rings = []
-        for r, hh in profile:
-            c = (0.0, 0.0, hh) if axis == "z" else (hh, 0.0, 0.0)
-            rings.append(self.ring(c, r, seg, offset, axis))
-        up = Vector((0, 0, 1)) if axis == "z" else Vector((1, 0, 0))
+        for r, z in profile:
+            pts = self.ring((0, 0, z), r, seg, offset)
+            rings.append([self.bm.verts.new(p) for p in pts] if smooth else pts)
+        up = Vector((0, 0, 1))
         for i in range(len(rings) - 1):
-            # Outward normal of the profile step in the (radius, height) plane: (dh, -dr).
-            dr, dh = profile[i + 1][0] - profile[i][0], profile[i + 1][1] - profile[i][1]
+            dr, dz = profile[i + 1][0] - profile[i][0], profile[i + 1][1] - profile[i][1]
             for k in range(seg):
+                if k in skip:
+                    continue
                 j = (k + 1) % seg
                 q = [rings[i][k], rings[i][j], rings[i + 1][j], rings[i + 1][k]]
-                mid = sum(q, Vector()) / 4
-                radial = (mid - up * mid.dot(up)).normalized()
-                self.face(q, slots[i], radial * dh - up * dr)
-        if caps[0]:
-            self.face(rings[0], caps[0], -up)
-        if caps[1]:
-            self.face(rings[-1], caps[1], up)
+                mid = sum(((v.co if smooth else v) for v in q), Vector()) / 4
+                radial = Vector((mid.x, mid.y, 0.0)).normalized()
+                self.face(q, slots[i], radial * dz - up * dr)
+        for c, ring, sgn in ((caps[0], rings[0], -1), (caps[1], rings[-1], 1)):
+            if c:
+                self.face(ring if smooth else ring, c, up * sgn)
         return rings
 
-    def bar(self, a, b, half, up, slot, caps=(False, False)):
-        """Rectangular bar from a to b, half sizes (across, along `up`)."""
+    def bar(self, a, b, half, up, slot, caps=(False, False), sides=4):
+        """A bar from a to b: rectangular (sides 4, half sizes across and along `up`) or triangular
+        (sides 3, circumradius half[0])."""
         a, b = Vector(a), Vector(b)
         t = (b - a).normalized()
         n1 = (Vector(up) - t * Vector(up).dot(t)).normalized()
         n2 = t.cross(n1)
-        corners = [(1, 1), (-1, 1), (-1, -1), (1, -1)]
-        ra = [a + n2 * sw * half[0] + n1 * sh * half[1] for sw, sh in corners]
-        rb = [b + n2 * sw * half[0] + n1 * sh * half[1] for sw, sh in corners]
-        for i in range(4):
-            j = (i + 1) % 4
+        if sides == 4:
+            corners = [(half[0], half[1]), (-half[0], half[1]), (-half[0], -half[1]), (half[0], -half[1])]
+        else:
+            corners = [(half[0] * math.cos(2 * math.pi * k / 3), half[0] * math.sin(2 * math.pi * k / 3)) for k in range(3)]
+        ra = [a + n2 * u + n1 * v for u, v in corners]
+        rb = [b + n2 * u + n1 * v for u, v in corners]
+        for i in range(len(corners)):
+            j = (i + 1) % len(corners)
             mid = (ra[i] + ra[j] + rb[i] + rb[j]) / 4
             axis = a + t * (mid - a).dot(t)
             self.face([ra[i], ra[j], rb[j], rb[i]], slot, mid - axis)
@@ -166,15 +178,22 @@ class Mesh:
         if caps[1]:
             self.face(rb, slot, t)
 
-    def hoop(self, z, r, half, seg, slot):
-        """A square-section ring (a rail) of radius r at height z."""
-        pts = self.ring((0, 0, z), r, seg, 0.0)
-        for k in range(seg):
-            a, b = pts[k], pts[(k + 1) % seg]
-            ext = (b - a).normalized() * half[0]
-            self.bar(a - ext, b + ext, half, (0, 0, 1), slot)
+    def block(self, c, t, n, half_t, half_n, z0, z1, slot, top=False, bottom=True, back=False):
+        """An axis-up box centred at c (z ignored) along tangent t and normal n."""
+        c = Vector((c.x, c.y, 0.0))
+        pts = {(st, sn, z): c + t * st * half_t + n * sn * half_n + Vector((0, 0, z))
+               for st in (-1, 1) for sn in (-1, 1) for z in (z0, z1)}
+        self.face([pts[(-1, 1, z0)], pts[(1, 1, z0)], pts[(1, 1, z1)], pts[(-1, 1, z1)]], slot, n)
+        for st in (-1, 1):
+            self.face([pts[(st, -1, z0)], pts[(st, 1, z0)], pts[(st, 1, z1)], pts[(st, -1, z1)]], slot, t * st)
+        if back:
+            self.face([pts[(-1, -1, z0)], pts[(1, -1, z0)], pts[(1, -1, z1)], pts[(-1, -1, z1)]], slot, -n)
+        if bottom:
+            self.face([pts[(-1, -1, z0)], pts[(1, -1, z0)], pts[(1, 1, z0)], pts[(-1, 1, z0)]], slot, (0, 0, -1))
+        if top:
+            self.face([pts[(-1, -1, z1)], pts[(1, -1, z1)], pts[(1, 1, z1)], pts[(-1, 1, z1)]], slot, (0, 0, 1))
 
-    def obj(self, name, location=(0.0, 0.0, 0.0), rotation=(0.0, 0.0, 0.0)):
+    def obj(self, name, location=(0.0, 0.0, 0.0)):
         bmesh.ops.triangulate(self.bm, faces=self.bm.faces)
         for f in self.bm.faces:
             f.smooth = True
@@ -184,161 +203,224 @@ class Mesh:
         mesh.set_sharp_from_angle(angle=math.radians(SHARP_DEG))
         o = scene.link(bpy.data.objects.new(name, mesh))
         o.location = location
-        o.rotation_euler = rotation
         for s in SLOTS:
             o.data.materials.append(bpy.data.materials[f"{P}_{s}"])
         return o
 
 
-def facet(az_deg, z, seg, proud=0.0):
-    """Point on the shaft facet centred at az_deg, with its tangent t, up-slope u and normal n."""
+def facet(az_deg, z, seg, r_at=radius):
+    """Point on the shaft facet centred at az_deg (facets are centred on multiples of 360/seg, between
+    ring vertices at half steps), with its tangent t, up-slope u and outward normal n."""
     a = math.radians(az_deg)
     alpha = math.atan((RB - RT) / H)
-    r = radius(z) * math.cos(math.pi / seg)
     radial = Vector((math.cos(a), math.sin(a), 0.0))
     n = (radial * math.cos(alpha) + Vector((0, 0, 1)) * math.sin(alpha)).normalized()
     t = Vector((-math.sin(a), math.cos(a), 0.0))
     u = n.cross(t).normalized()
-    return radial * r + Vector((0, 0, z)) + n * proud, t, u, n
+    return radial * r_at(z) * math.cos(math.pi / seg) + Vector((0, 0, z)), t, u, n
+
+
+def snap(az, seg):
+    step = 360.0 / seg
+    return round(az / step) * step
 
 
 def window(m, az, z0, w, h, frames, seg):
-    """Glass on a shaft facet (facets are centred on (k + 0.5) * 360 / seg, so az snaps to one), with a
-    stone surround proud of it at LOD0."""
-    step = 360.0 / seg
-    az = (round(az / step - 0.5) + 0.5) * step
-    c, t, u, n = facet(az, z0 + h / 2, seg)
+    """Glass on a shaft facet inside a stone frame proud of it (front ring, outer sides, inner
+    reveal), a sill under it and a glazing bar, at LOD0; the glass alone otherwise."""
+    c, t, u, n = facet(snap(az, seg), z0 + h / 2, seg)
 
     def q(du, dv, out):
         return c + t * du + u * dv + n * out
 
     hw, hh = w / 2, h / 2
-    m.face([q(-hw, -hh, 0.012), q(hw, -hh, 0.012), q(hw, hh, 0.012), q(-hw, hh, 0.012)], "glass", n)
+    g = 0.012
+    m.face([q(-hw, -hh, g), q(hw, -hh, g), q(hw, hh, g), q(-hw, hh, g)], "glass", n)
     if not frames:
         return
-    f, p = 0.08, 0.06
-    outer = [(-hw - f, -hh - f), (hw + f, -hh - f), (hw + f, hh + f), (-hw - f, hh + f)]
+    f, p = 0.07, 0.07
+    outer = [(-hw - f, -hh), (hw + f, -hh), (hw + f, hh + f), (-hw - f, hh + f)]
     inner = [(-hw, -hh), (hw, -hh), (hw, hh), (-hw, hh)]
-    for i in range(4):
+    for i in (1, 2, 3):  # the sides and the head; the sill makes the bottom
         j = (i + 1) % 4
         (ou0, ov0), (ou1, ov1) = outer[i], outer[j]
         (iu0, iv0), (iu1, iv1) = inner[i], inner[j]
         m.face([q(ou0, ov0, p), q(ou1, ov1, p), q(iu1, iv1, p), q(iu0, iv0, p)], "stone", n)
         side = (t * ((ou0 + ou1) / 2) + u * ((ov0 + ov1) / 2)).normalized()
-        m.face([q(iu0, iv0, p), q(iu1, iv1, p), q(iu1, iv1, 0.012), q(iu0, iv0, 0.012)], "stone", -side)
+        m.face([q(ou0, ov0, -0.03), q(ou1, ov1, -0.03), q(ou1, ov1, p), q(ou0, ov0, p)], "stone", side)
+        m.face([q(iu0, iv0, p), q(iu1, iv1, p), q(iu1, iv1, g), q(iu0, iv0, g)], "stone", -side)
+    # The sill: a slab under the opening, deeper than the frame, with its own drip edge.
+    s0, s1 = -hh - 0.09, -hh
+    corners = [q(-hw - f - 0.04, s0, -0.03), q(hw + f + 0.04, s0, -0.03), q(hw + f + 0.04, s0, 0.13),
+               q(-hw - f - 0.04, s0, 0.13)]
+    top = [v + u * (s1 - s0) for v in corners]
+    m.face([corners[3], corners[2], top[2], top[3]], "stone", n)
+    m.face([top[0], top[1], top[2], top[3]], "stone", u)
+    m.face([corners[0], corners[1], corners[2], corners[3]], "stone", -u)
+    for a_, b_, s in ((0, 3, -1), (1, 2, 1)):
+        m.face([corners[a_], corners[b_], top[b_], top[a_]], "stone", t * s)
+    m.face([q(-hw, -hh, g), q(hw, -hh, g), q(hw, -hh, 0.04), q(-hw, -hh, 0.04)], "stone", u)
 
 
 def door(m, frames, seg):
-    """The plank door on the +x facet (the shaft's facets are centred on half steps, so the door sits
-    on the facet nearest +x), under a stone lintel and jambs."""
-    az = 0.5 * 360.0 / seg if seg % 2 else 0.0
-    c, t, u, n = facet(az, 0.0, seg)
+    """The plank door on the +x facet, set back into the plinth's thickness (the plinth leaves the
+    facet open below its top and lines the opening with reveals), with a stone surround on the shaft
+    above: jambs, a lintel and a hood."""
+    c, t, u, n = facet(0.0, 0.0, seg)
+    half = radius(0.0) * math.sin(math.pi / seg) * 0.94
+    hw = min(DOOR_W / 2, half - 0.03)
 
     def q(du, z, out):
         return c + t * du + u * (z / u.z) + n * out
 
-    hw = DOOR_W / 2
-    m.face([q(-hw, YARD_TOP, 0.03), q(hw, YARD_TOP, 0.03), q(hw, DOOR_H, 0.03), q(-hw, DOOR_H, 0.03)], "door", n)
+    m.face([q(-hw, YARD_TOP, 0.02), q(hw, YARD_TOP, 0.02), q(hw, DOOR_H, 0.02), q(-hw, DOOR_H, 0.02)], "door", n)
     if frames:
-        jamb = (0.09, 0.07)
         for s in (-1, 1):
-            m.bar(q(s * (hw + 0.09), YARD_TOP, 0.07), q(s * (hw + 0.09), DOOR_H, 0.07), jamb, n, "stone")
-        lintel = q(0.0, DOOR_H + 0.1, 0.07)
-        m.bar(lintel - t * (hw + 0.2), lintel + t * (hw + 0.2), (0.1, 0.07), n, "stone", caps=(True, True))
+            m.bar(q(s * (hw + 0.05), YARD_TOP, 0.04), q(s * (hw + 0.05), DOOR_H + 0.02, 0.04), (0.05, 0.08), n, "stone")
+    lintel = q(0.0, DOOR_H + 0.11, 0.06)
+    m.bar(lintel - t * (hw + 0.2), lintel + t * (hw + 0.2), (0.11, 0.1), n, "stone", caps=(True, True))
+    if frames:
+        hood = q(0.0, DOOR_H + 0.27, 0.1)
+        m.bar(hood - t * (hw + 0.28), hood + t * (hw + 0.28), (0.05, 0.15), n, "stone", caps=(True, True))
+
+
+def plinth_radius(z):
+    return radius(z) + PLINTH_OUT
+
+
+def plinth(m, seg, door_open):
+    """The dark stone plinth: a vertical face and a level ledge back to the shaft. With door_open, facet
+    0 (+x) is left open from the yard up and lined with two reveals and a threshold."""
+    skip = (seg - 1,) if door_open else ()  # facet between vertices seg-1 and 0 is centred on +x
+    m.lathe([(plinth_radius(DROP), DROP), (plinth_radius(PLINTH_TOP), PLINTH_TOP), (radius(PLINTH_TOP), PLINTH_TOP)],
+            seg, ["plinth", "plinth"], skip=skip)
+    if not door_open:
+        return
+    step = math.pi / seg
+    for s in (-1, 1):
+        d = Vector((math.cos(s * step), math.sin(s * step), 0.0))
+        a0, a1 = d * radius(YARD_TOP), d * plinth_radius(YARD_TOP)
+        b0, b1 = d * radius(PLINTH_TOP), d * plinth_radius(PLINTH_TOP)
+        z0, z1 = Vector((0, 0, YARD_TOP)), Vector((0, 0, PLINTH_TOP))
+        m.face([a0 + z0, a1 + z0, b1 + z1, b0 + z1], "plinth", Vector((0, -s, 0)))
+    # The threshold: a stone step filling the opening's floor.
+    z = Vector((0, 0, YARD_TOP + 0.02))
+    d0 = Vector((math.cos(-step), math.sin(-step), 0.0))
+    d1 = Vector((math.cos(step), math.sin(step), 0.0))
+    r0, r1 = radius(YARD_TOP), plinth_radius(YARD_TOP)
+    m.face([d0 * r0 + z, d1 * r0 + z, d1 * r1 + z, d0 * r1 + z], "plinth", (0, 0, 1))
 
 
 def shaft(m, lod):
     seg = lod["seg"]
-    prof = [(radius(DROP) + 0.12, DROP), (radius(PLINTH_TOP) + 0.12, PLINTH_TOP),
-            (radius(PLINTH_TOP), PLINTH_TOP), (radius(RED[0]), RED[0]), (radius(RED[1]), RED[1]),
-            (radius(H), H)]
-    m.lathe(prof, seg, ["stone", "stone", "white", "red", "white"], offset=0.5)
+    plinth(m, seg, True)
+    m.lathe([(radius(PLINTH_TOP), PLINTH_TOP), (radius(RED[0]), RED[0]), (radius(RED[1]), RED[1]),
+             (radius(H), H)], seg, ["white", "red", "white"])
+
+
+def corbel(m, a, lod0):
+    """A stepped stone bracket under the deck: a deep upper block over a shallower lower block (one
+    block at LOD1)."""
+    d = Vector((math.cos(a), math.sin(a), 0.0))
+    t = Vector((-d.y, d.x, 0.0))
+    r0 = radius(H - CORBEL_H) - 0.06
+    rout = GAL_R - 0.1
+    if lod0:
+        mid = r0 + (rout - r0) * 0.55
+        upper_z = GAL_Z0 - CORBEL_H * 0.4
+        m.block(d * ((r0 + rout) / 2), t, d, 0.13, (rout - r0) / 2, upper_z, GAL_Z0, "stone")
+        m.block(d * ((r0 + mid) / 2), t, d, 0.11, (mid - r0) / 2, GAL_Z0 - CORBEL_H, upper_z, "stone")
+    else:
+        m.block(d * ((r0 + rout) / 2), t, d, 0.13, (rout - r0) / 2, GAL_Z0 - CORBEL_H * 0.6, GAL_Z0, "stone")
 
 
 def gallery(m, lod):
     seg = lod["top_seg"]
-    # Deck: a thick iron disc under its own overhang, with a soffit.
+    # Deck: a thick iron disc: soffit out from the shaft, the deck edge, the deck top in to the watch
+    # room.
     m.lathe([(radius(H) - 0.05, GAL_Z0 - 0.02), (GAL_R, GAL_Z0), (GAL_R, GAL_Z1), (WATCH_R, GAL_Z1)], seg,
-            ["iron", "iron", "iron"], offset=0.5)
-    # Stone corbels under the deck (ref-2).
+            ["iron", "iron", "iron"])
     for k in range(lod["corbels"]):
-        a = 2 * math.pi * (k + 0.5) / lod["corbels"]
-        d = Vector((math.cos(a), math.sin(a), 0.0))
-        r0 = radius(H - 0.9) - 0.05
-        m.bar(d * r0 + Vector((0, 0, H - 0.45)), d * (GAL_R - 0.15) + Vector((0, 0, H - 0.45)),
-              (0.13, 0.42), (0, 0, 1), "stone", caps=(False, True))
-    # Railing: posts, a top rail and a mid rail.
+        corbel(m, 2 * math.pi * (k + 0.5) / lod["corbels"], lod["frames"])
+    top = GAL_Z1 + RAIL_H
+    rs = lod["rail_seg"]
     if lod["posts"]:
-        m.hoop(GAL_Z1 + RAIL_H, RAIL_R, (0.035, 0.035), lod["rail_seg"], "iron")
+        # Top rail: a smooth hoop of triangular section (an outer face and a sloped top facing in).
+        m.lathe([(RAIL_R + 0.03, top - 0.06), (RAIL_R + 0.03, top), (RAIL_R - 0.035, top - 0.03)], rs,
+                ["iron", "iron"], offset=0.0)
         if lod["mid_rail"]:
-            m.hoop(GAL_Z1 + RAIL_H * 0.5, RAIL_R, (0.02, 0.02), lod["rail_seg"], "iron")
+            z = GAL_Z1 + RAIL_H * 0.45
+            m.lathe([(RAIL_R + 0.015, z - 0.02), (RAIL_R + 0.015, z + 0.02)], rs, ["iron"], offset=0.0)
+            m.lathe([(RAIL_R - 0.015, z + 0.02), (RAIL_R - 0.015, z - 0.02)], rs, ["iron"], offset=0.0)
         for k in range(lod["posts"]):
             a = 2 * math.pi * k / lod["posts"]
             d = Vector((math.cos(a), math.sin(a), 0.0)) * RAIL_R
-            m.bar(d + Vector((0, 0, GAL_Z1)), d + Vector((0, 0, GAL_Z1 + RAIL_H)), (0.025, 0.025), (1, 0, 0), "iron")
+            m.bar(d + Vector((0, 0, GAL_Z1)), d + Vector((0, 0, top - 0.05)), (0.03, 0.03), (1, 0, 0), "iron", sides=3)
     else:
-        # The railing as one low iron band (double-sided).
-        seg = lod["rail_seg"]
-        ring_lo = m.ring((0, 0, GAL_Z1), RAIL_R, seg)
-        for k in range(seg):
-            j = (k + 1) % seg
-            a, b = ring_lo[k], ring_lo[j]
-            top = Vector((0, 0, RAIL_H * 0.8))
-            out = (a + b) / 2
-            out.z = 0
-            m.face([a, b, b + top, a + top], "iron", out)
-            m.face([a - out * 0.01, b - out * 0.01, b + top - out * 0.01, a + top - out * 0.01], "iron", -out)
+        # The railing as one iron band, both faces.
+        for r, rev in ((RAIL_R, False), (RAIL_R - 0.01, True)):
+            prof = [(r, GAL_Z1), (r, GAL_Z1 + RAIL_H * 0.85)]
+            m.lathe(prof[::-1] if rev else prof, rs, ["iron"], offset=0.0)
 
 
 def lantern(m, lod):
     seg = lod["top_seg"]
-    # Watch room drum (iron), its roof is the lantern floor; the lens pedestal stands on it.
-    m.lathe([(WATCH_R, GAL_Z1), (WATCH_R, WATCH_Z1), (0.0001, WATCH_Z1)], seg, ["iron", "iron"], offset=0.5)
-    m.lathe([(PEDESTAL_R, WATCH_Z1), (PEDESTAL_R * 0.7, LENS_Z - LENS_HALF)], max(seg // 2, 4), ["iron"], offset=0.5)
-    if lod["bars"]:
-        for k in range(lod["bars"]):
-            a = 2 * math.pi * (k + 0.5) / lod["bars"]
-            d = Vector((math.cos(a), math.sin(a), 0.0)) * LANT_R
-            m.bar(d + Vector((0, 0, WATCH_Z1)), d + Vector((0, 0, LANT_Z1)), (0.03, 0.03), d, "iron")
-        for b in range(lod["bands"]):
-            z = WATCH_Z1 + (LANT_Z1 - WATCH_Z1) * (b + 1) / (lod["bands"] + 1)
-            m.hoop(z, LANT_R, (0.022, 0.022), lod["bars"], "iron")
-    # Eave band and the lantern's ceiling (faces down, so the dome reads closed from the gallery).
-    m.lathe([(LANT_R, LANT_Z1), (EAVE_R, LANT_Z1), (EAVE_R, EAVE_Z1)], seg, ["iron", "iron"], offset=0.5)
+    # Watch room drum (iron) capped by the lantern floor; the lens pedestal stands on it (its top is
+    # under the lamp's lower collar).
+    m.lathe([(WATCH_R, GAL_Z1), (WATCH_R, WATCH_Z1)], seg, ["iron"], caps=(None, "iron"))
+    m.lathe([(PEDESTAL_R, WATCH_Z1), (PEDESTAL_R * 0.7, LENS_Z - LENS_HALF - 0.08)], 6, ["iron"])
+    for k in range(lod["bars"]):
+        a = 2 * math.pi * (k + 0.5) / lod["bars"]
+        d = Vector((math.cos(a), math.sin(a), 0.0)) * LANT_R
+        m.bar(d + Vector((0, 0, WATCH_Z1)), d + Vector((0, 0, LANT_Z1)), (0.035, 0.0), d, "iron", sides=3)
+    for b in range(lod["bands"]):
+        z = WATCH_Z1 + (LANT_Z1 - WATCH_Z1) * (b + 1) / (lod["bands"] + 1)
+        bs = lod["bars"]
+        m.lathe([(LANT_R + 0.02, z - 0.025), (LANT_R + 0.02, z + 0.025)], bs, ["iron"], offset=0.5, smooth=False)
+        m.lathe([(LANT_R - 0.02, z + 0.025), (LANT_R - 0.02, z - 0.025)], bs, ["iron"], offset=0.5, smooth=False)
+    # Lantern ceiling (faces down, so the dome reads closed from the gallery), the eave soffit and
+    # band, a ledge, then the dome in one smooth lathe up to the finial collar.
     m.face(m.ring((0, 0, LANT_Z1 - 0.005), LANT_R, seg), "iron", (0, 0, -1))
-    if lod["bars"] == 0:
-        # LOD2: the lens shows as a lit drum inside four corner posts.
-        for k in range(4):
-            a = 2 * math.pi * (k + 0.5) / 4
-            d = Vector((math.cos(a), math.sin(a), 0.0)) * LANT_R
-            m.bar(d + Vector((0, 0, WATCH_Z1)), d + Vector((0, 0, LANT_Z1)), (0.05, 0.05), d, "iron")
-
-
-def dome(m, lod):
-    seg = lod["top_seg"]
     n = lod["dome"]
-    prof = [(EAVE_R - 0.06, EAVE_Z1)]
+    prof = [(LANT_R, LANT_Z1), (EAVE_R, LANT_Z1), (EAVE_R, EAVE_Z1), (EAVE_R - 0.07, EAVE_Z1)]
     for i in range(1, n + 1):
         phi = math.pi / 2 * i / (n + 1)
-        prof.append(((EAVE_R - 0.06) * math.cos(phi), EAVE_Z1 + DOME_H * math.sin(phi)))
-    prof.append((0.12, EAVE_Z1 + DOME_H))
-    m.lathe(prof, seg, ["iron"] * (len(prof) - 1), offset=0.5, caps=(None, "iron"))
-    base = EAVE_Z1 + DOME_H
+        prof.append(((EAVE_R - 0.07) * math.cos(phi), EAVE_Z1 + DOME_H * math.sin(phi)))
+    prof.append((0.14, EAVE_Z1 + DOME_H))
+    prof.append((0.07, EAVE_Z1 + DOME_H + 0.1))
+    m.lathe([(r, z) for r, z in prof], seg, ["iron"] * (len(prof) - 1))  # the ball sits on the collar
+    base = EAVE_Z1 + DOME_H + 0.1
     if lod["ball"]:
         us, vs = lod["ball"]
-        c = Vector((0, 0, base + 0.12 + BALL_R))
-        prof = [(1e-4, -BALL_R)] + [(BALL_R * math.sin(math.pi * i / vs), -BALL_R * math.cos(math.pi * i / vs))
-                                    for i in range(1, vs)] + [(1e-4, BALL_R)]
-        rings = [m.ring(c + Vector((0, 0, hh)), r, us) for r, hh in prof]
-        for i in range(len(rings) - 1):
-            for k in range(us):
-                j = (k + 1) % us
+        c = Vector((0, 0, base + BALL_R - 0.02))
+        bm = m.bm
+        top = bm.verts.new(c + Vector((0, 0, BALL_R)))
+        bot = bm.verts.new(c - Vector((0, 0, BALL_R)))
+        rings = []
+        for i in range(1, vs):
+            ring_c = c + Vector((0, 0, -BALL_R * math.cos(math.pi * i / vs)))
+            rings.append([bm.verts.new(p) for p in m.ring(ring_c, BALL_R * math.sin(math.pi * i / vs), us, 0.0)])
+        for k in range(us):
+            j = (k + 1) % us
+            m.face([bot, rings[0][j], rings[0][k]], "copper", rings[0][k].co - c)
+            m.face([top, rings[-1][k], rings[-1][j]], "copper", rings[-1][k].co - c)
+            for i in range(len(rings) - 1):
                 q = [rings[i][k], rings[i][j], rings[i + 1][j], rings[i + 1][k]]
-                m.face(q, "iron", sum(q, Vector()) / 4 - c)
-        m.bar((0, 0, base), (0, 0, base + 0.14), (0.05, 0.05), (1, 0, 0), "iron")
-        m.bar((0, 0, base + 0.1 + 2 * BALL_R), (0, 0, FINIAL_TOP), (0.018, 0.018), (1, 0, 0), "iron", caps=(False, True))
-    else:
-        m.bar((0, 0, base), (0, 0, base + 0.12 + 2 * BALL_R), (0.16, 0.16), (1, 0, 0), "iron", caps=(False, True))
+                m.face(q, "copper", sum((v.co for v in q), Vector()) / 4 - c)
+        m.bar((0, 0, base + 2 * BALL_R - 0.05), (0, 0, FINIAL_TOP), (0.016, 0.016), (1, 0, 0), "iron", caps=(False, True))
+    if lod["ladder"]:
+        # The keeper's ladder from the gallery deck to the eave, on the lantern's land side.
+        a = math.radians(160.0)
+        d = Vector((math.cos(a), math.sin(a), 0.0))
+        t = Vector((-d.y, d.x, 0.0))
+        r = EAVE_R + 0.08
+        for s in (-1, 1):
+            p = d * r + t * s * 0.2
+            m.bar(p + Vector((0, 0, GAL_Z1)), p + Vector((0, 0, EAVE_Z1 + 0.35)), (0.025, 0.025), d, "iron", sides=3)
+        for i in range(lod["ladder"]):
+            z = GAL_Z1 + 0.45 + i * (EAVE_Z1 - GAL_Z1 - 0.4) / lod["ladder"]
+            m.bar(d * r + t * -0.2 + Vector((0, 0, z)), d * r + t * 0.2 + Vector((0, 0, z)), (0.018, 0.018), d,
+                  "iron", sides=3)
 
 
 def yard_outline(seg):
@@ -362,25 +444,24 @@ def yard(m, lod):
         m.face([a, b, Vector((b.x, b.y, DROP)), Vector((a.x, a.y, DROP))], "gravel", Vector((mid.x, mid.y, 0)))
 
 
-def wall_runs(lod):
+def wall_runs(seg):
     """Centre-line runs of the yard wall: the back arc (polyline) and the straight legs, the +y leg
     split by the gate. Returns lists of (x, y) points."""
-    seg = lod["wall_seg"]
     arc = [(WALL_R * math.cos(a), WALL_R * math.sin(a))
            for a in (math.pi / 2 + math.pi * k / seg for k in range(seg + 1))]
-    # The arc ends at (0, +-WALL_R) = the legs' start (WALL_Y = WALL_R).
     end = COTTAGE_FRONT_X + 0.05
     return [arc, [(0.0, -WALL_Y), (end, -WALL_Y)], [(0.0, WALL_Y), (GATE[0], WALL_Y)],
             [(GATE[1], WALL_Y), (end, WALL_Y)]]
 
 
-def wall(m, lod):
-    """A white wall of WALL_T thickness, WALL_H above the yard, from DROP: two sides and a top along
-    each run (mitred at polyline joints), with end caps only at the gate (the arc meets the legs, and
-    the legs end inside the cottage's front wall)."""
+def wall(m, lod, ridge=True):
+    """A white rendered wall of WALL_T thickness, WALL_H above the yard, from DROP, with a rounded
+    coping (its crown WALL_RIDGE up); each run's faces share vertices, so the back arc shades round.
+    End caps only at the gate (the arc meets the legs, and the legs end inside the cottage's front
+    wall); gate piers flank the opening."""
     top_z = YARD_TOP + WALL_H
-    capped = {(2, 1), (3, 0)}  # (run, end): the gate's two ends
-    for r_i, run in enumerate(wall_runs(lod)):
+    capped = {(2, 1), (3, 0)}
+    for r_i, run in enumerate(wall_runs(lod["wall_seg"])):
         pts = [Vector((x, y, 0)) for x, y in run]
         n = len(pts)
         offs = []
@@ -391,56 +472,89 @@ def wall(m, lod):
             nrm = Vector((-d.y, d.x, 0))
             cosh = nrm.dot(Vector((-(d1 or d0).y, (d1 or d0).x, 0)))
             offs.append(nrm * (WALL_T / 2) / max(cosh, 0.5))
+        bm = m.bm
+        lb = [bm.verts.new(p + o + Vector((0, 0, DROP))) for p, o in zip(pts, offs)]
+        lt = [bm.verts.new(p + o + Vector((0, 0, top_z))) for p, o in zip(pts, offs)]
+        rb = [bm.verts.new(p - o + Vector((0, 0, DROP))) for p, o in zip(pts, offs)]
+        rt = [bm.verts.new(p - o + Vector((0, 0, top_z))) for p, o in zip(pts, offs)]
+        crown = [bm.verts.new(p + Vector((0, 0, top_z + WALL_RIDGE))) for p in pts] if ridge else None
         for i in range(n - 1):
-            a, b = pts[i], pts[i + 1]
-            oa, ob = offs[i], offs[i + 1]
-            out = Vector((-(b - a).y, (b - a).x, 0))
-            z0, z1 = Vector((0, 0, DROP)), Vector((0, 0, top_z))
-            m.face([a + oa + z0, b + ob + z0, b + ob + z1, a + oa + z1], "white", out)
-            m.face([a - oa + z0, b - ob + z0, b - ob + z1, a - oa + z1], "white", -out)
-            m.face([a + oa + z1, b + ob + z1, b - ob + z1, a - oa + z1], "white", (0, 0, 1))
+            out = Vector((-(pts[i + 1] - pts[i]).y, (pts[i + 1] - pts[i]).x, 0))
+            m.face([lb[i], lb[i + 1], lt[i + 1], lt[i]], "white", out)
+            m.face([rb[i], rb[i + 1], rt[i + 1], rt[i]], "white", -out)
+            if ridge:
+                m.face([lt[i], lt[i + 1], crown[i + 1], crown[i]], "white", out + Vector((0, 0, 1)) * out.length * 2)
+                m.face([rt[i], rt[i + 1], crown[i + 1], crown[i]], "white", -out + Vector((0, 0, 1)) * out.length * 2)
+            else:
+                m.face([lt[i], lt[i + 1], rt[i + 1], rt[i]], "white", (0, 0, 1))
         for i, s in ((0, -1), (n - 1, 1)):
             if (r_i, 0 if i == 0 else 1) not in capped:
                 continue
             d = (pts[1] - pts[0]) if i == 0 else (pts[-1] - pts[-2])
-            p, o = pts[i], offs[i]
-            m.face([p + o + Vector((0, 0, DROP)), p - o + Vector((0, 0, DROP)), p - o + Vector((0, 0, top_z)),
-                    p + o + Vector((0, 0, top_z))], "white", d * s)
+            ring = [lb[i], rb[i], rt[i]] + ([crown[i]] if ridge else []) + [lt[i]]
+            m.face([v.co.copy() for v in ring], "white", d * s)
+    if lod.get("piers"):
+        t = Vector((1, 0, 0))
+        nrm = Vector((0, 1, 0))
+        for x, s in ((GATE[0] - PIER[0] / 2, -1), (GATE[1] + PIER[0] / 2, 1)):
+            c = Vector((x, WALL_Y, 0))
+            m.block(c, t, nrm, PIER[0] / 2, PIER[1], DROP, PIER[2], "white", top=False, bottom=False, back=True)
+            # A pyramid cap on the pier.
+            z1 = PIER[2]
+            corners = [c + t * a * PIER[0] / 2 + nrm * b * PIER[1] + Vector((0, 0, z1))
+                       for a, b in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
+            apex = c + Vector((0, 0, z1 + 0.12))
+            for i in range(4):
+                e = (corners[i] + corners[(i + 1) % 4]) / 2 - c
+                m.face([corners[i], corners[(i + 1) % 4], apex], "stone", Vector((e.x, e.y, 0.3)))
 
 
 def body_far():
     """LOD2 (from 400 m, where 0.31 m is about a pixel): a hexagonal shaft keeping the plinth, the red
-    band and the windows, the deck, a one-sided railing band, the watch room, the eave and dome as one
-    lathe, the finial as a post, the yard top and the wall as four runs without the gate."""
+    band and the windows, the corbel band in stone, the deck, a one-sided railing band, the watch room,
+    the eave and dome as one lathe, an octahedral copper ball and the finial as a post, the yard top and
+    the wall as four runs without the gate."""
     m = Mesh()
     seg = 6
-    m.lathe([(radius(DROP) + 0.12, DROP), (radius(PLINTH_TOP) + 0.12, PLINTH_TOP), (radius(RED[0]), RED[0]),
-             (radius(RED[1]), RED[1]), (radius(H), H)], seg, ["stone", "white", "red", "white"], offset=0.5)
-    door(m, False, seg)
+    m.lathe([(plinth_radius(DROP), DROP), (plinth_radius(PLINTH_TOP), PLINTH_TOP), (radius(PLINTH_TOP), PLINTH_TOP),
+             (radius(RED[0]), RED[0]), (radius(RED[1]), RED[1]), (radius(H - CORBEL_H), H - CORBEL_H),
+             (GAL_R - 0.1, GAL_Z0 - 0.02)], seg, ["plinth", "plinth", "white", "red", "white", "stone"], smooth=False)
+    c, t, u, n = facet(0.0, 0.0, seg, plinth_radius)
+    hw = DOOR_W / 2
+    m.face([c + t * -hw + n * 0.02 + Vector((0, 0, YARD_TOP)), c + t * hw + n * 0.02 + Vector((0, 0, YARD_TOP)),
+            c + t * hw + n * 0.02 + Vector((0, 0, DOOR_H)), c + t * -hw + n * 0.02 + Vector((0, 0, DOOR_H))], "door", n)
     for az, z0, w, h in WINDOWS:
         window(m, az, z0, w, h, False, seg)
-    m.lathe([(radius(H) - 0.05, GAL_Z0 - 0.02), (GAL_R, GAL_Z1), (WATCH_R, GAL_Z1)], seg, ["iron", "iron"], offset=0.5)
-    ring = m.ring((0, 0, GAL_Z1), RAIL_R, seg)
+    m.lathe([(GAL_R - 0.1, GAL_Z0 - 0.02), (GAL_R, GAL_Z1), (WATCH_R, GAL_Z1)], seg, ["iron", "iron"], smooth=False)
+    m.lathe([(RAIL_R, GAL_Z1), (RAIL_R, GAL_Z1 + RAIL_H * 0.8)], seg, ["iron"], smooth=False)
+    m.lathe([(WATCH_R, GAL_Z1), (WATCH_R, WATCH_Z1)], seg, ["iron"], smooth=False)
+    m.lathe([(EAVE_R, LANT_Z1), (EAVE_R, EAVE_Z1), ((EAVE_R - 0.06) * 0.6, EAVE_Z1 + DOME_H * 0.8)], seg,
+            ["iron", "iron"], caps=("iron", None), smooth=False)
+    # The dome's crown as a pyramid to the ball, and the copper ball as an octahedron.
+    crown = m.ring((0, 0, EAVE_Z1 + DOME_H * 0.8), (EAVE_R - 0.06) * 0.6, seg)
+    apex = Vector((0, 0, EAVE_Z1 + DOME_H))
     for k in range(seg):
-        a, b = ring[k], ring[(k + 1) % seg]
-        out = (a + b) / 2
-        m.face([a, b, b + Vector((0, 0, RAIL_H * 0.8)), a + Vector((0, 0, RAIL_H * 0.8))], "iron", out)
-    m.lathe([(WATCH_R, GAL_Z1), (WATCH_R, WATCH_Z1)], seg, ["iron"], offset=0.5, caps=(None, "iron"))
-    m.lathe([(EAVE_R, LANT_Z1), (EAVE_R, EAVE_Z1), ((EAVE_R - 0.06) * 0.6, EAVE_Z1 + DOME_H * 0.8),
-             (0.12, EAVE_Z1 + DOME_H)], seg, ["iron", "iron", "iron"], offset=0.5, caps=("iron", "iron"))
-    m.bar((0, 0, EAVE_Z1 + DOME_H), (0, 0, FINIAL_TOP), (0.12, 0.12), (1, 0, 0), "iron", caps=(False, True))
+        a, b = crown[k], crown[(k + 1) % seg]
+        m.face([a, b, apex], "iron", (a + b) / 2 - Vector((0, 0, EAVE_Z1)))
+    c = Vector((0, 0, EAVE_Z1 + DOME_H + BALL_R))
+    oct_ = [c + Vector(v) * BALL_R for v in ((1, 0, 0), (0, 1, 0), (-1, 0, 0), (0, -1, 0))]
+    for s in (-1, 1):
+        pole = c + Vector((0, 0, s * BALL_R))
+        for i in range(4):
+            a, b = oct_[i], oct_[(i + 1) % 4]
+            m.face([a, b, pole], "copper", (a + b) / 2 + pole - 2 * c)
+    m.bar((0, 0, EAVE_Z1 + DOME_H + 2 * BALL_R), (0, 0, FINIAL_TOP), (0.05, 0.05), (1, 0, 0), "iron", caps=(False, True))
     m.face([Vector((x, y, YARD_TOP)) for x, y in yard_outline(4)], "gravel", (0, 0, 1))
     top_z = YARD_TOP + WALL_H
-    runs = [[(0.0, WALL_Y), (-WALL_R, WALL_Y * 0.0 + WALL_R * 0.55), (-WALL_R, -WALL_R * 0.55), (0.0, -WALL_Y)],
+    runs = [[(0.0, WALL_Y), (-WALL_R, WALL_R * 0.55), (-WALL_R, -WALL_R * 0.55), (0.0, -WALL_Y)],
             [(0.0, -WALL_Y), (COTTAGE_FRONT_X + 0.05, -WALL_Y)], [(0.0, WALL_Y), (COTTAGE_FRONT_X + 0.05, WALL_Y)]]
     for run in runs:
         for a, b in zip(run, run[1:]):
             a, b = Vector((*a, 0.0)), Vector((*b, 0.0))
-            n = Vector((-(b - a).y, (b - a).x, 0)).normalized() * (WALL_T / 2)
+            nn = Vector((-(b - a).y, (b - a).x, 0)).normalized() * (WALL_T / 2)
             z0, z1 = Vector((0, 0, DROP)), Vector((0, 0, top_z))
-            m.face([a + n + z0, b + n + z0, b + n + z1, a + n + z1], "white", n)
-            m.face([a - n + z0, b - n + z0, b - n + z1, a - n + z1], "white", -n)
-            m.face([a + n + z1, b + n + z1, b - n + z1, a - n + z1], "white", (0, 0, 1))
+            m.face([a + nn + z0, b + nn + z0, b + nn + z1, a + nn + z1], "white", nn)
+            m.face([a - nn + z0, b - nn + z0, b - nn + z1, a - nn + z1], "white", -nn)
     return m.obj(f"{P}_lod2")
 
 
@@ -449,43 +563,76 @@ def body(i):
         return body_far()
     lod = LOD[i]
     m = Mesh()
+    tally, last = {}, 0
+
+    def mark(part):
+        nonlocal last
+        n = sum(len(f.verts) - 2 for f in m.bm.faces)
+        tally[part], last = n - last, n
+
     shaft(m, lod)
+    mark("shaft")
     door(m, lod["frames"], lod["seg"])
+    mark("door")
     for az, z0, w, h in WINDOWS:
         window(m, az, z0, w, h, lod["frames"], lod["seg"])
+    mark("windows")
     gallery(m, lod)
+    mark("gallery")
     lantern(m, lod)
-    dome(m, lod)
+    mark("lantern")
     yard(m, lod)
-    wall(m, lod)
+    wall(m, lod, ridge=lod["frames"])
+    mark("yard")
+    print(f"{P}_lod{i} parts {tally}")
     return m.obj(f"{P}_lod{i}")
+
+
+def bullseye(m, s, apothem, steps):
+    """A bullseye panel facing s * X: a flat outer ring and, at LOD0, a flat inner octagon stepped
+    proud of it (every face points straight along the beam axis)."""
+    x0 = s * (apothem + 0.03)
+    ns = 8 if steps == 1 else 6
+    ring_o = [Vector((x0, 0.28 * math.cos(2 * math.pi * k / ns), 0.28 * math.sin(2 * math.pi * k / ns))) for k in range(ns)]
+    if steps == 1:
+        m.face(ring_o, "lens_glass", (s, 0, 0))
+        return
+    x1 = s * (apothem + 0.06)
+    ring_i = [Vector((x0, 0.15 * math.cos(2 * math.pi * k / ns), 0.15 * math.sin(2 * math.pi * k / ns))) for k in range(ns)]
+    for k in range(ns):
+        j = (k + 1) % ns
+        m.face([ring_o[k], ring_o[j], ring_i[j], ring_i[k]], "lens_glass", (s, 0, 0))
+    inner = [Vector((x1, p.y, p.z)) for p in ring_i]
+    m.face(inner, "lens_glass", (s, 0, 0))
+    for k in range(ns):
+        j = (k + 1) % ns
+        mid = (ring_i[k] + ring_i[j]) / 2
+        m.face([ring_i[k], ring_i[j], inner[j], inner[k]], "lens_glass", Vector((0, mid.y, mid.z)))
 
 
 def lamp(i):
     """The lamp head in its part node's frame: origin at the lens centre, the lens axis along local +Z
-    (runtime +Y, the spin axis), a faceted drum of glass between iron collars, with a bullseye panel
-    on +X and on -X (the beam axis)."""
-    lod = LOD[i]
-    seg = lod["lens_seg"]
+    (runtime +Y, the spin axis), a faceted drum of glass prism bands between iron collars, with a
+    bullseye panel on +X and on -X (the beam axis)."""
     m = Mesh()
     r0, r1 = LENS_R * 0.78, LENS_R
     if i == 2:
-        m.lathe([(r1, -LENS_HALF), (r1, LENS_HALF)], seg, ["lens_glass"], offset=0.5, caps=("iron", "iron"))
+        m.lathe([(r1, -LENS_HALF), (r1, LENS_HALF)], 4, ["lens_glass"], caps=("iron", "iron"), smooth=False)
     else:
-        m.lathe([(r0, -LENS_HALF), (r1, -LENS_HALF * 0.35), (r1, LENS_HALF * 0.35), (r0, LENS_HALF)], seg,
-                ["lens_glass", "lens_glass", "lens_glass"], offset=0.5)
-        m.lathe([(r0 + 0.04, -LENS_HALF - 0.08), (r0 + 0.04, -LENS_HALF + 0.02)], seg, ["iron"], offset=0.5,
-                caps=("iron", None))
-        m.lathe([(r0 + 0.04, LENS_HALF - 0.02), (r0 + 0.04, LENS_HALF + 0.08)], seg, ["iron"], offset=0.5,
-                caps=(None, "iron"))
-        if lod["bulls"]:
-            # Each bullseye: an octagon a little proud of the drum's flat facet on +-X.
-            apothem = r1 * math.cos(math.pi / seg)
-            for s in (-1, 1):
-                c = Vector((s * (apothem + 0.03), 0.0, 0.0))
-                pts = [c + Vector((0.0, 0.28 * math.cos(2 * math.pi * k / 8), 0.28 * math.sin(2 * math.pi * k / 8)))
-                       for k in range(8)]
-                m.face(pts, "lens_glass", (s, 0, 0))
+        lod = LOD[i]
+        seg = lod["lens_seg"]
+        if lod["lens_bands"] == 5:
+            prof = [(r0, -LENS_HALF), (r1 * 0.94, -LENS_HALF * 0.62), (r1, -LENS_HALF * 0.3), (r1, LENS_HALF * 0.3),
+                    (r1 * 0.94, LENS_HALF * 0.62), (r0, LENS_HALF)]
+        else:
+            prof = [(r0, -LENS_HALF), (r1, -LENS_HALF * 0.35), (r1, LENS_HALF * 0.35), (r0, LENS_HALF)]
+        m.lathe(prof, seg, ["lens_glass"] * (len(prof) - 1), smooth=False)
+        cr = r0 + 0.05
+        m.lathe([(cr, -LENS_HALF - 0.08), (cr, -LENS_HALF + 0.02)], seg, ["iron"], caps=("iron", None))
+        m.lathe([(cr, LENS_HALF - 0.02), (cr, LENS_HALF + 0.08)], seg, ["iron"], caps=(None, "iron"))
+        apothem = r1 * math.cos(math.pi / seg)
+        for s in (-1, 1):
+            bullseye(m, s, apothem, lod["bulls"])
     o = m.obj(f"{P}_lamp_lod{i}", location=(0.0, 0.0, LENS_Z))
     o["kind"] = "lamp"
     return o
