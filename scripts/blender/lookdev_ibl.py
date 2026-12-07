@@ -20,7 +20,7 @@ for name, c in counts.items():
 meta = pathlib.Path("assets-source/lookdev/lookdev.json")
 doc = json.loads(meta.read_text()) if meta.exists() else {}
 doc["ibl"] = {"source": str(hdri), "sourceSha256": bake.sha256_file(hdri), "specularBase": 256, "samples": 128,
-              "files": {p.name: bake.sha256_file(p) for p in sorted(out.glob("*.ktx2"))},
+              "files": {p.name: bake.sha256_file(p) for p in sorted(out.glob("noon.*.ktx2"))},
               "float16": counts}
 meta.parent.mkdir(parents=True, exist_ok=True)
 meta.write_text(json.dumps(doc, indent=2, sort_keys=True) + "\n")

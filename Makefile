@@ -1,4 +1,4 @@
-.PHONY: clean ui-build ui-typecheck ui-lint ui-test ui-schema ui-check ui-e2e fetch-tools fetch-hdri assets-p0 build dev dev-start dev-stop dev-restart run shot run-shot run-diag shots web-shots fmt fmt-check doc lint typecheck test py-lint checkall checkall-ci ref-bevy build-web web-size web-smoke perf-gate perf-matrix shots-chunks shots-instanced blender-test blender-test-selfcheck refs kit-build kit-determinism kit-compress kit-material kit-compress-test kit-fixture kit-renders kit-check kit-provenance kit-material-provenance shots-kit web-shots-kit lookdev-ibl shots-lookdev shots-tilt web-shots-tilt shots-water perf-water perf-passes initial-download brand audio-master audio-check audio-check-selftest shots-water-play thumbs shots-rise shots-wet-band audio-e2e shots-boids shots-photo shots-photo-fx shots-scatter web-scatter perf-water-world shots-ghost shots-bulldoze-dust perf-grass perf-grass-drag shots-foliage-wind shots-rail-play shots-rail-routing web-shots-rail-routing shots-piece shots-test
+.PHONY: clean ui-build ui-typecheck ui-lint ui-test ui-schema ui-check ui-e2e fetch-tools fetch-hdri assets-p0 build dev dev-start dev-stop dev-restart run shot run-shot run-diag shots web-shots fmt fmt-check doc lint typecheck test py-lint checkall checkall-ci ref-bevy build-web web-size web-smoke perf-gate perf-matrix shots-chunks shots-instanced blender-test blender-test-selfcheck refs kit-build kit-determinism kit-compress kit-material kit-compress-test kit-fixture kit-renders kit-check kit-provenance kit-material-provenance shots-kit web-shots-kit lookdev-ibl lookdev-ibl-keyframes shots-lookdev shots-tilt web-shots-tilt shots-water perf-water perf-passes initial-download brand audio-master audio-check audio-check-selftest shots-water-play thumbs shots-rise shots-wet-band audio-e2e shots-boids shots-photo shots-photo-fx shots-scatter web-scatter perf-water-world shots-ghost shots-bulldoze-dust perf-grass perf-grass-drag shots-foliage-wind shots-rail-play shots-rail-routing web-shots-rail-routing shots-piece shots-test
 
 fmt:
 	cargo fmt --all
@@ -216,6 +216,15 @@ fetch-hdri:
 lookdev-ibl: fetch-hdri
 	$(BLENDER_RUN) -P scripts/blender/lookdev_ibl.py -- assets-source/hdri/kloofendal_48d_partly_cloudy_puresky_2k.hdr
 	. tools/ktx-env.sh && ktx validate assets/kit/p1/ibl/noon.specular.ktx2 && ktx validate assets/kit/p1/ibl/noon.diffuse.ktx2
+	$(MAKE) --no-print-directory lookdev-ibl-keyframes
+
+# The dawn, dusk and night environment keyframes (day/night, P5) from generated skies, normalised to the
+# committed noon diffuse map's mean luminance. Runs alone without re-baking noon.
+LOOKDEV_KEYFRAMES = dawn dusk night
+lookdev-ibl-keyframes:
+	$(BLENDER_RUN) -P scripts/blender/lookdev_ibl_keyframes.py
+	. tools/ktx-env.sh && for k in $(LOOKDEV_KEYFRAMES); do \
+	  ktx validate assets/kit/p1/ibl/$$k.specular.ktx2 && ktx validate assets/kit/p1/ibl/$$k.diffuse.ktx2 || exit 1; done
 
 # The kit gate alone. checkall already runs it through `test` (cargo test --workspace). The second run
 # prints the stale-generator warnings (edits since provenance warn, never fail: owner 2026-10-19).

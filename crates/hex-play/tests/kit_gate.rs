@@ -4925,13 +4925,29 @@ fn edge_section_must_be_symmetric_and_lod_invariant() {
     assert!(section_errors("e", &[vec![]])[0].contains("no vertices"));
 }
 
+/// The environment keyframes (day/night, P5) and the `lookdev.json` key that pins each pair's
+/// hashes: noon is the look-dev HDRI bake, the others the generated skies (`make lookdev-ibl`).
+const IBL_KEYFRAMES: &[(&str, &str)] = &[
+    ("noon", "ibl"),
+    ("dawn", "iblKeyframes"),
+    ("dusk", "iblKeyframes"),
+    ("night", "iblKeyframes"),
+];
+
 #[test]
 fn ibl_cubemaps_are_valid() {
     let meta: serde_json::Value = serde_json::from_str(
         &std::fs::read_to_string(repo().join("assets-source/lookdev/lookdev.json")).unwrap(),
     )
     .unwrap();
-    for (name, size) in [("noon.specular.ktx2", 256), ("noon.diffuse.ktx2", 32)] {
+    let pairs = IBL_KEYFRAMES.iter().flat_map(|&(stem, key)| {
+        [
+            (format!("{stem}.specular.ktx2"), 256, key),
+            (format!("{stem}.diffuse.ktx2"), 32, key),
+        ]
+    });
+    for (name, size, key) in pairs {
+        let name = name.as_str();
         let p = repo().join("assets/kit/p1/ibl").join(name);
         let b = std::fs::read(&p).unwrap_or_else(|e| panic!("{}: {e}", p.display()));
         let i = ktx2_info(&b).expect("KTX2");
@@ -4942,8 +4958,8 @@ fn ibl_cubemaps_are_valid() {
         );
         assert_eq!(
             sha(&p).as_deref(),
-            meta["ibl"]["files"][name].as_str(),
-            "{name}: SHA-256 differs from assets-source/lookdev/lookdev.json (re-run make lookdev-ibl)"
+            meta[key]["files"][name].as_str(),
+            "{name}: SHA-256 differs from assets-source/lookdev/lookdev.json {key} (re-run make lookdev-ibl)"
         );
         assert_eq!(
             i.levels,
@@ -5668,7 +5684,7 @@ fn citations_must_be_committed_files() {
 const NOT_PIECE_FOLDERS: &[(&str, &str)] = &[
     (
         "assets/kit/p1/ibl",
-        "the image-based light (crates/hex-render/src/lighting.rs)",
+        "the image-based light keyframes, noon, dawn, dusk and night (crates/hex-render/src/lighting.rs)",
     ),
     ("assets/kit/p1/materials", "the tileable material sets"),
     (
@@ -5753,6 +5769,7 @@ fn orphan_kit_artifacts_names_each_kind() {
         "assets/kit/p1/gone/gone.masks.png",
         "assets/kit/p1/kept/kept.glb",
         "assets/kit/p1/ibl/noon.diffuse.ktx2",
+        "assets/kit/p1/ibl/night.diffuse.ktx2",
     ]
     .map(String::from)
     .into();

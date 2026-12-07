@@ -54,6 +54,190 @@
     "specularBase": 256
   },
   "iblIntensity": 1500,
+  "iblKeyframes": {
+    "blender": "5.3.0",
+    "files": {
+      "dawn.diffuse.ktx2": "7d0253479b1d317450438d5c45066cf1de43ba1236a891e3728d2adab51da7a0",
+      "dawn.specular.ktx2": "778f1f293f3855bbad669f3ce804a98a1cc6ea5f4796f2930a2fc0109266a9dd",
+      "dusk.diffuse.ktx2": "d3c269cd310907dc0940b758b1a122250c5fda7f39aa8d85c76e5a2d9a2b77dd",
+      "dusk.specular.ktx2": "f49de76ebcc9c9273487769e5077d077eb327a52b023af6d067f04084d28d40b",
+      "night.diffuse.ktx2": "e44e486acac52046153d16f18384ca5b058e700efd04eddb8d4e247932aef6e7",
+      "night.specular.ktx2": "2a348a3d244d89d714f547be152fb39503d85a018def5afe0438ec7fcd066c4d"
+    },
+    "float16": {
+      "dawn.diffuse.ktx2": {
+        "clamped": 0,
+        "nonFinite": 0
+      },
+      "dawn.specular.ktx2": {
+        "clamped": 0,
+        "nonFinite": 0
+      },
+      "dusk.diffuse.ktx2": {
+        "clamped": 0,
+        "nonFinite": 0
+      },
+      "dusk.specular.ktx2": {
+        "clamped": 0,
+        "nonFinite": 0
+      },
+      "night.diffuse.ktx2": {
+        "clamped": 0,
+        "nonFinite": 0
+      },
+      "night.specular.ktx2": {
+        "clamped": 0,
+        "nonFinite": 0
+      }
+    },
+    "generator": "scripts/blender/lookdev_ibl_keyframes.py",
+    "generatorSha256": "6659295864087be6c4f1c75f99108bc99d81fa60bd5d0661963c90e94970ad6c",
+    "keyframes": {
+      "dawn": {
+        "aerosolDensity": 1.0,
+        "airDensity": 1.0,
+        "altitude": 100.0,
+        "diffuseFacesVsNoon": [
+          1.2761,
+          1.3793,
+          0.5997,
+          1.4343,
+          2.3616,
+          0.5032
+        ],
+        "diffuseMeanRgb": [
+          0.7971,
+          0.6717,
+          0.578
+        ],
+        "diffuseMeanVsNoon": 1.0,
+        "diffuseUpVsNoon": 0.5997,
+        "hour": 6.5,
+        "ozoneDensity": 1.0,
+        "scale": 0.278252,
+        "sky": "nishita",
+        "skyType": "MULTIPLE_SCATTERING",
+        "sunDirRuntime": [
+          0.9449,
+          0.1089,
+          -0.3088
+        ],
+        "sunElevationDeg": 6.252,
+        "sunIntensity": 0.2,
+        "sunRotationDeg": 71.904
+      },
+      "dusk": {
+        "aerosolDensity": 1.0,
+        "airDensity": 1.0,
+        "altitude": 100.0,
+        "diffuseFacesVsNoon": [
+          0.5714,
+          2.2491,
+          0.6008,
+          1.4319,
+          1.0497,
+          1.6072
+        ],
+        "diffuseMeanRgb": [
+          0.7943,
+          0.6722,
+          0.5818
+        ],
+        "diffuseMeanVsNoon": 1.0,
+        "diffuseUpVsNoon": 0.6008,
+        "hour": 17.5,
+        "ozoneDensity": 1.0,
+        "scale": 0.28091,
+        "sky": "nishita",
+        "skyType": "MULTIPLE_SCATTERING",
+        "sunDirRuntime": [
+          0.053,
+          0.1089,
+          0.9926
+        ],
+        "sunElevationDeg": 6.252,
+        "sunIntensity": 0.2,
+        "sunRotationDeg": 176.946
+      },
+      "night": {
+        "diffuseFacesVsNoon": [
+          0.6159,
+          2.6734,
+          0.9239,
+          0.922,
+          2.0015,
+          0.7494
+        ],
+        "diffuseMeanRgb": [
+          0.5105,
+          0.6817,
+          1.3238
+        ],
+        "diffuseMeanVsNoon": 1.0,
+        "diffuseUpVsNoon": 0.9239,
+        "interpolation": "EASE",
+        "scale": 3.083602,
+        "sky": "gradient",
+        "stops": [
+          [
+            0.0,
+            [
+              0.02,
+              0.022,
+              0.03
+            ]
+          ],
+          [
+            0.46,
+            [
+              0.035,
+              0.04,
+              0.052
+            ]
+          ],
+          [
+            0.5,
+            [
+              0.26,
+              0.3,
+              0.42
+            ]
+          ],
+          [
+            0.6,
+            [
+              0.28,
+              0.38,
+              0.72
+            ]
+          ],
+          [
+            1.0,
+            [
+              0.32,
+              0.45,
+              1.0
+            ]
+          ]
+        ]
+      }
+    },
+    "normalisedTo": {
+      "file": "noon.diffuse.ktx2",
+      "meanLuminance": 0.691633
+    },
+    "render": {
+      "device": "CPU",
+      "engine": "CYCLES",
+      "height": 1024,
+      "samples": 16,
+      "seed": 0,
+      "width": 2048
+    },
+    "samples": 128,
+    "source": "generated in headless Blender by scripts/blender/lookdev_ibl_keyframes.py: dawn and dusk are Cycles Nishita (multiple scattering) skies with the sun on the runtime arc at the keyframe hour, night a procedural moonlit gradient (no sun, no moon); each rendered as a Cycles equirect, then scaled so the diffuse map's mean Rec.709 luminance equals noon.diffuse.ktx2's",
+    "specularBase": 256
+  },
   "masksAlpha": "ao",
   "soilTileM": 4.0,
   "sunDirection": [

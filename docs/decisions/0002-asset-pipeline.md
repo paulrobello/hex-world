@@ -101,6 +101,7 @@ The water look-dev's river wall stays dark because its crop sits on the O4 profi
 
 - Source: Poly Haven `kloofendal_48d_partly_cloudy_puresky`, 2k equirect HDR, CC0 (https://polyhaven.com/license), 5,451,493 B, SHA-256 `5244534e…d198`. Gitignored. `make fetch-hdri` downloads it from the URL in `lookdev.json` and verifies the hash.
 - Baked by `make lookdev-ibl` (`scripts/blender/lookdev_ibl.py`) into `assets/kit/p1/ibl/noon.specular.ktx2` (GGX-prefiltered RGBA16F cubemap, 256², 9 mips, 4,194,680 B) and `noon.diffuse.ktx2` (SH9 irradiance, 32², 49,352 B), pinned by `kit_gate::ibl_cubemaps_are_valid`. The equirect mapping matches Cycles (`test_ibl`).
+- Day/night keyframes (P5): `make lookdev-ibl-keyframes` (`scripts/blender/lookdev_ibl_keyframes.py`) bakes `dawn`, `dusk` and `night` pairs at the same sizes and format from generated skies (Cycles Nishita for dawn and dusk, a procedural moonlit gradient for night), each scaled to the noon diffuse map's mean luminance and pinned by the same gate test under `iblKeyframes` in `lookdev.json`.
 - Intensity 1500 (`lookdev::IBL_INTENSITY`). The kit's directional sun is aimed at the HDRI sun, `sunDirection` in `lookdev.json`, 10.23° from the baked sun.
 - With IBL on, the kit forward pass samples exactly 16 textures and the prepass 7 (`web-smoke` pins both).
 
