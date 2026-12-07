@@ -16,7 +16,8 @@ ROOT = pathlib.Path(__file__).resolve().parents[3]
 DOCS = ROOT / "docs/checkpoints/lighthouse"
 REFS = ROOT / "assets-source/refs/lighthouse"
 W, H = 640, 400
-STILLS = ["compare", "compare-close", "tile", "tower", "lantern", "yard", "back", "tile-dusk", "lantern-dusk"]
+STILLS = ["compare", "compare-close", "tile", "tower", "lantern", "door", "yard", "back", "tile-dusk",
+          "lantern-dusk"]
 CELLS = [
     (REFS / "ref-1.jpg", "reference ref-1 (approved 2026-10-20): tile, tower, cottage, wall"),
     (REFS / "ref-2.jpg", "reference ref-2 (approved): gallery on brackets, lantern, lens, cap"),
@@ -26,6 +27,7 @@ CELLS = [
     (DOCS / "eevee-tile.jpg", "EEVEE + masks: the tile (beach_base, lighthouse, house_cottage_b)"),
     (DOCS / "eevee-tower.jpg", "EEVEE: smooth tower, red band, framed window with sill"),
     (DOCS / "eevee-lantern.jpg", "EEVEE: stepped corbels, railing, ladder, lens (lamp head: lighthouse_lamp)"),
+    (DOCS / "eevee-door.jpg", "EEVEE shade side: door set back through the plinth, jambs, lintel, hood"),
     (DOCS / "eevee-yard.jpg", "EEVEE: gravel yard through the gate piers, cottage porch"),
     (DOCS / "eevee-back.jpg", "EEVEE: land side, wall arc and plinth behind the tower"),
     (DOCS / "eevee-tile-dusk.jpg", "EEVEE dusk: masks B x night x 4 on the glass slots"),

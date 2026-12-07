@@ -33,6 +33,7 @@ VIEWS = {
     "tile": ((26.0, -30.0, 26.0), (-4.0, 3.0, 4.0)),
     "tower": ((2.0, -9.0, 9.0), (-8.0, 2.0, 7.0)),
     "lantern": ((-4.5, -2.5, 17.0), (-9.25, 1.0, 15.6)),
+    "door": ((-6.9, 5.2, 1.9), (-8.3, 2.7, 1.3)),
     "yard": ((-14.3, 6.3, 2.4), (-8.6, 2.6, 1.0)),
     "back": ((-24.0, 18.0, 14.0), (-7.0, 3.0, 5.0)),
     "compare": ((34.0, 5.0, 11.0), (-9.25, 9.0, 8.5)),
@@ -107,7 +108,7 @@ def main(out_dir):
     for pid, at, yaw in HEROES:
         objs.append(place_hero(pid, pieces, sets, at, yaw))
     objs.append(add_part(pieces, sets, "lighthouse", "lighthouse_lamp_lod0", HEROES[0][1], HEROES[0][2]))
-    for view in ("tile", "tower", "lantern", "yard", "back"):
+    for view in ("tile", "tower", "lantern", "door", "yard", "back"):
         shoot(scn, cam, out, view)
     wid, wat, wyaw = WINDMILL
     mill = [place_hero(wid, pieces, sets, wat, wyaw), add_part(pieces, sets, wid, "windmill_rotor_lod0", wat, wyaw)]

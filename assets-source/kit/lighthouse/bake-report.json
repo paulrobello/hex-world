@@ -20,18 +20,18 @@
   },
   "marginPx": 4,
   "maskStats": {
-    "aoMean": 0.7779159545898438,
+    "aoMean": 0.7775046229362488,
     "aoP05": 0.1725490242242813,
     "centroids": {
       "lod0": {
         "minA": {
-          "copper": 0.267,
-          "door": 0.906,
-          "glass": 0.875,
+          "copper": 0.282,
+          "door": 0.875,
+          "glass": 0.89,
           "gravel": 0.0,
           "iron": 0.0,
           "plinth": 0.0,
-          "red": 0.471,
+          "red": 0.361,
           "stone": 0.0,
           "white": 0.0
         },
@@ -40,13 +40,13 @@
       "lod1": {
         "minA": {
           "copper": 0.424,
-          "door": 0.969,
+          "door": 0.953,
           "glass": 1.0,
           "gravel": 0.0,
           "iron": 0.0,
-          "plinth": 0.11,
+          "plinth": 0.094,
           "red": 1.0,
-          "stone": 0.329,
+          "stone": 0.408,
           "white": 0.0
         },
         "unbakedTris": 0
@@ -54,20 +54,20 @@
       "lod2": {
         "minA": {
           "copper": 0.561,
-          "door": 0.937,
+          "door": 0.969,
           "glass": 1.0,
-          "gravel": 0.655,
-          "iron": 0.639,
-          "plinth": 0.282,
-          "red": 1.0,
+          "gravel": 0.624,
+          "iron": 0.624,
+          "plinth": 0.251,
+          "red": 0.984,
           "stone": 0.953,
-          "white": 0.235
+          "white": 0.298
         },
         "unbakedTris": 0
       },
       "lod3": {
         "minA": {
-          "iron": 0.969,
+          "iron": 0.984,
           "lens_glass": 0.0
         },
         "unbakedTris": 0
@@ -87,49 +87,49 @@
         "unbakedTris": 0
       }
     },
-    "coverage": 0.45839500427246094,
-    "filledTexels": 8808,
-    "nightTexels": 12259
+    "coverage": 0.4597759246826172,
+    "filledTexels": 9774,
+    "nightTexels": 13083
   },
   "masksDensityPxPerM": {
     "lighthouse_lamp_lod0": {
-      "max": 17.40802581010528,
-      "median": 17.306315276317704,
-      "min": 14.231917860168645
+      "max": 17.427477442109744,
+      "median": 15.1446631505843,
+      "min": 11.74519346886622
     },
     "lighthouse_lamp_lod1": {
-      "max": 17.407944066255187,
-      "median": 14.717260215649265,
-      "min": 12.10936867038416
+      "max": 17.42692082658697,
+      "median": 14.733332820696852,
+      "min": 12.122576523087536
     },
     "lighthouse_lamp_lod2": {
-      "max": 17.407725770661155,
-      "median": 17.407714797421725,
-      "min": 17.40770115968378
+      "max": 17.42674504995221,
+      "median": 17.42672043901666,
+      "min": 17.42667389050614
     },
     "lighthouse_lod0": {
-      "max": 17.408088084887638,
-      "median": 16.78886861730748,
-      "min": 13.540705127110597
+      "max": 17.426984901456372,
+      "median": 16.807221535124985,
+      "min": 13.555649503584261
     },
     "lighthouse_lod1": {
-      "max": 17.408322402562067,
-      "median": 16.97648107746777,
-      "min": 14.075299085046579
+      "max": 17.42704417924435,
+      "median": 16.99500494402587,
+      "min": 14.090618411988826
     },
     "lighthouse_lod2": {
-      "max": 17.40788167152764,
-      "median": 16.60408059628565,
-      "min": 13.226985338650257
+      "max": 17.426751951934836,
+      "median": 16.622168092157402,
+      "min": 13.241320724061284
     }
   },
-  "receiverSignature": "fbcac417b17ade352b3d9f6d75fbcce11a2cd720796d8d8e3d808fe5d23b1abb",
+  "receiverSignature": "b2c0e2d006082b7d5a8ee48dd2f77374b9a21c8ab65f2e9ba3709670cade6183",
   "samples": 64,
   "skipped": false,
   "texelDensityPxPerM": {
-    "max": 17.408088084887638,
-    "median": 16.78886861730748,
-    "min": 13.540705127110597
+    "max": 17.426984901456372,
+    "median": 16.807221535124985,
+    "min": 13.555649503584261
   },
   "uvMargin": 0.008
 }

@@ -95,8 +95,8 @@ NAMES = [f"{P}_{s}" for s in SLOTS]
 # rails; posts 0 draws the railing as a double-sided band.
 LOD = [
     {"seg": 18, "top_seg": 14, "corbels": 8, "posts": 12, "rail_seg": 12, "mid_rail": True, "bars": 10,
-     "bands": 1, "dome": 2, "ball": (8, 3), "frames": True, "yard_seg": 10, "wall_seg": 6, "lens_seg": 8,
-     "lens_bands": 5, "bulls": 2, "ladder": 4, "piers": True},
+     "bands": 1, "dome": 2, "ball": (8, 3), "frames": True, "yard_seg": 10, "wall_seg": 6, "lens_seg": 6,
+     "lens_bands": 8, "bulls": 2, "ladder": 4, "piers": True},
     {"seg": 12, "top_seg": 10, "corbels": 6, "posts": 0, "rail_seg": 10, "mid_rail": False, "bars": 6,
      "bands": 0, "dome": 2, "ball": (6, 2), "frames": False, "yard_seg": 8, "wall_seg": 4, "lens_seg": 6,
      "lens_bands": 3, "bulls": 1, "ladder": 0, "piers": True},
@@ -621,9 +621,11 @@ def lamp(i):
     else:
         lod = LOD[i]
         seg = lod["lens_seg"]
-        if lod["lens_bands"] == 5:
-            prof = [(r0, -LENS_HALF), (r1 * 0.94, -LENS_HALF * 0.62), (r1, -LENS_HALF * 0.3), (r1, LENS_HALF * 0.3),
-                    (r1 * 0.94, LENS_HALF * 0.62), (r0, LENS_HALF)]
+        if lod["lens_bands"] == 8:
+            # Prism rings: a sawtooth of steps above and below the straight bullseye belt.
+            h = LENS_HALF
+            prof = [(r0, -h), (r1 * 0.9, -h * 0.78), (r1 * 0.84, -h * 0.74), (r1, -h * 0.4), (r1, h * 0.4),
+                    (r1 * 0.84, h * 0.74), (r1 * 0.9, h * 0.78), (r0 * 0.96, h * 0.92), (r0, h)]
         else:
             prof = [(r0, -LENS_HALF), (r1, -LENS_HALF * 0.35), (r1, LENS_HALF * 0.35), (r0, LENS_HALF)]
         m.lathe(prof, seg, ["lens_glass"] * (len(prof) - 1), smooth=False)
