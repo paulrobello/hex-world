@@ -87,6 +87,7 @@ pub fn kit_layout() -> Vec<Placement> {
     block_boulders(&mut v);
     block_windmills(&mut v);
     block_beach_dressing(&mut v);
+    block_lighthouse(&mut v);
     block_rail_station_train(&mut v);
     block_level_crossing_and_junction(&mut v);
     block_forest_floor(&mut v);
@@ -360,6 +361,15 @@ fn block_beach_dressing(v: &mut Vec<Placement>) {
             ..hero(piece, 5, -1, at, yaw_deg)
         });
     }
+}
+
+fn block_lighthouse(v: &mut Vec<Placement>) {
+    // The lighthouse (P6, refs approved 2026-10-20) on its own straight beach at (6, -1), east of
+    // the beach dressing: the tower, its yard and wall, and the keeper's cottage (house_cottage_b)
+    // where data/tiles/lighthouse.ron puts them, its lamp head turning (`spin_lamps`).
+    v.push(place("beach_base", 6, -1, 0));
+    v.push(hero("lighthouse", 6, -1, [-9.25, -1.0], 300.0));
+    v.push(hero("house_cottage_b", 6, -1, [-6.0, -6.629], 120.0));
 }
 
 fn block_rail_station_train(v: &mut Vec<Placement>) {
@@ -1266,8 +1276,8 @@ mod tests {
     use super::*;
     use hex_assets::parse_manifest;
 
-    const PINNED_LEN: usize = 294;
-    const PINNED_HASH: u64 = 0xf4e9_06df_c9c6_ca16;
+    const PINNED_LEN: usize = 297;
+    const PINNED_HASH: u64 = 0x4566_9893_bb3a_760c;
 
     /// Every prop, tree and hero piece of the manifest is placed by [`kit_layout`] or has a
     /// `data/pieces.ron` `showcase: NotShowcased(reason)`, and no such piece is placed, so a new

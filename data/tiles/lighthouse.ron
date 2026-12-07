@@ -1,0 +1,33 @@
+// Lighthouse (P6, refs owner-approved 2026-10-20): the straight beach's bed (beach_base: ocean on
+// edges 0-1, beach on 2 and 5, grass on 3-4), so it joins ocean and beach tiles on its sea side and
+// meadows on its land side. The tower stands on the land corner at (-9.25, -1.0), its yard and wall
+// running out along its +x (yaw 300: toward the cottage) to the keeper's cottage, house_cottage_b at
+// the tower frame's x 6.5 turned to face it (scripts/blender/kit/_lighthouse.py COTTAGE_AT_X). The
+// yard's seaward rim (s -5.4) sits 0.15 m over the beach cap there; its gravel edge runs down to
+// -0.35 m, so it reads as a low terrace step. Granite boulders make the rocky headland on the slope;
+// the lamp head turns and carries the night beam (`hex_render::lighthouse`).
+(
+    id: "lighthouse",
+    biome: Beach,
+    base: "beach_base",
+    edges: (
+        (kind: Ocean),
+        (kind: Ocean),
+        (kind: Beach, land: Some(Right)),
+        (kind: Grass),
+        (kind: Grass),
+        (kind: Beach, land: Some(Left)),
+    ),
+    center: None,
+    props: (
+        scatter: [
+            (piece: "boulder_granite", density: 0.35),
+            (piece: "beach_pebbles", density: 0.752),
+            (piece: "beach_dunegrass", density: 0.9),
+        ],
+        hero: [
+            (piece: "lighthouse", at: (-9.25, -1.0), yaw_deg: 300.0),
+            (piece: "house_cottage_b", at: (-6.0, -6.629), yaw_deg: 120.0),
+        ],
+    ),
+)

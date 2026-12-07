@@ -1367,6 +1367,7 @@ fn beach_tiles_draw_zero_to_six_dressing_pieces() {
             "beach",
             "beach_inner",
             "beach_outer",
+            "lighthouse",
             "river_mouth",
             "river_mouth_l"
         ]

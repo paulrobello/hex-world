@@ -546,6 +546,7 @@ mod tests {
             ("beach", 6),
             ("beach_outer", 6),
             ("beach_inner", 6),
+            ("lighthouse", 6),
             ("river_mouth", 6),
             ("river_mouth_l", 6),
             ("ocean", 1),
@@ -553,7 +554,7 @@ mod tests {
         for (id, n) in want {
             assert_eq!(distinct(id), n, "{id}");
         }
-        assert_eq!(ThumbRun::new(&c).stages.len(), 52 + 249);
+        assert_eq!(ThumbRun::new(&c).stages.len(), 53 + 255);
     }
 
     #[test]

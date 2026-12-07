@@ -625,6 +625,39 @@
             floor_slots: [],
             grows_through: None,
         ),
+        // The lighthouse (P6): its collider is the yard's box (the gravel and wall from the back of the
+        // tower out to the keeper's cottage front, `_lighthouse.py`), so grass and scatter keep off the
+        // yard; the walker is stopped by the tower (its gallery's reach, to the finial) and the wall
+        // runs, and walks the gravel between them through the gate in the -z leg.
+        (
+            id: "lighthouse",
+            label: Some(Building),
+            rise: Building(floors: 3),
+            walk: Some(Obstacle),
+            variants: [],
+            variant_weights: None,
+            verge_variant_weights: None,
+            hero_variants: [],
+            footprint: Some((ground: 5.35, crown: 0.0)),
+            ground_box: Some((min: (-3.11, -3.11), max: (4.35, 3.11))),
+            fence: None,
+            posts: [],
+            declared_parts: Some([
+                (-2.45, 2.45, -2.45, 2.45, 20.0),
+                (-3.12, -2.3, -2.5, 2.5, 0.94),
+                (-2.6, 0.0, 2.3, 3.12, 0.94),
+                (-2.6, 0.0, -3.12, -2.3, 0.94),
+                (0.0, 4.36, 2.88, 3.12, 0.94),
+                (0.0, 1.5, -3.12, -2.88, 0.94),
+                (2.7, 4.36, -3.12, -2.88, 0.94),
+            ]),
+            showcase: Placed,
+            perches: false,
+            herd: None,
+            rock_base: None,
+            floor_slots: [],
+            grows_through: None,
+        ),
         // The farm tile's heroes: the barn (10 x 7 m, so its reach is its corner) and the static bales
         // and animals.
         (

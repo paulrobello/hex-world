@@ -191,6 +191,10 @@ pub const BUILTIN_TILES: &[(&str, &str)] = &[
         include_str!("../../../data/tiles/beach_inner.ron"),
     ),
     (
+        "lighthouse",
+        include_str!("../../../data/tiles/lighthouse.ron"),
+    ),
+    (
         "river_mouth",
         include_str!("../../../data/tiles/river_mouth.ron"),
     ),

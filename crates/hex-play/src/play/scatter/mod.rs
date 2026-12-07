@@ -27,10 +27,10 @@
 //!   with probability 1 - vary × (1 - [`vary_noise`]), so its density varies gently over the cap
 //!   while its count stays exact.
 //! - **Beaches.** A tile that scatters only beach dressing ([`beach_family`]: beach, beach_inner,
-//!   beach_outer and both river mouths) keeps a seeded 0 to [`BEACH_MAX`] of the pieces its rules
-//!   place ([`beach_count`], owner 2026-10-21), picked jointly across its rules from a stream of
-//!   its own, so a kept piece stands where it would among all of them and the dart stream is
-//!   untouched. Its `planned` counts what it keeps.
+//!   beach_outer, lighthouse and both river mouths) keeps a seeded 0 to [`BEACH_MAX`] of the
+//!   pieces its rules place ([`beach_count`], owner 2026-10-21), picked jointly across its rules
+//!   from a stream of its own, so a kept piece stands where it would among all of them and the
+//!   dart stream is untouched. Its `planned` counts what it keeps.
 //! - **Riverbanks.** Bank stone clusters and reed clumps ([`bank_band`]) stand in a band at a set
 //!   distance from the river centreline, on the river bases' bed and bank grass ([`BANK_FLOORS`]).
 //!   A tile that scatters only bank props ([`river_family`]: the river channel tiles) keeps a

@@ -332,6 +332,12 @@
         ]
       },
       {
+        "id": "lighthouse",
+        "tiles": [
+          "lighthouse"
+        ]
+      },
+      {
         "id": "river_mouths",
         "tiles": [
           "river_mouth",
@@ -4229,6 +4235,79 @@
           "beach_dunegrass",
           "beach_pebbles",
           "boulder_granite"
+        ],
+        "stopped": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false
+        ],
+        "top": 0,
+        "tunnel": null
+      },
+      {
+        "edges": [
+          "Ocean",
+          "Ocean",
+          "Beach",
+          "Grass",
+          "Grass",
+          "Beach"
+        ],
+        "footprint": false,
+        "heights": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ]
+        ],
+        "id": "lighthouse",
+        "land": [
+          null,
+          null,
+          "Right",
+          null,
+          null,
+          "Left"
+        ],
+        "lanes": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "outer": null,
+        "period": 6,
+        "rail": false,
+        "raisable": false,
+        "scatter": [
+          "boulder_granite",
+          "beach_pebbles",
+          "beach_dunegrass"
         ],
         "stopped": [
           false,

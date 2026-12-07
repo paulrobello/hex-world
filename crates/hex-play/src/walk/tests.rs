@@ -119,6 +119,7 @@ fn every_obstacle_reports_its_own_kind() {
         ("house_*", "building"),
         ("barn_*", "building"),
         ("windmill*", "building"),
+        ("lighthouse", "building"),
         ("bakery_shop*", "building"),
         ("rail_station_shelter", "building"),
         ("tree_*", "tree"),
@@ -197,7 +198,8 @@ fn every_collider_piece_has_a_label() {
 
 /// Only the paddock fence's collider has disjoint parts (one box per run) and only
 /// `barn_red_b` declares its own (`data/pieces.ron` `declared_parts`, seven), as do the wells (one roof
-/// footprint for `well_stone`, seven for `well_stone_b`); every other obstacle is one part, so
+/// footprint for `well_stone`, seven for `well_stone_b`) and the lighthouse (its tower and six wall
+/// runs); every other obstacle is one part, so
 /// it keeps the whole collider's hull and body exactly as before.
 #[test]
 fn only_the_fence_collider_splits_into_parts() {
@@ -206,6 +208,13 @@ fn only_the_fence_collider_splits_into_parts() {
         if piece.starts_with("well_") {
             let n = if piece == "well_stone" { 1 } else { 7 };
             assert_eq!(s.parts.len(), n, "{piece}");
+            for p in &s.parts {
+                assert_eq!(p.hull.len(), 4, "{:?}", p.hull);
+                let (foot, top) = p.body.unwrap();
+                assert!((foot + 0.35).abs() < 1e-3 && top >= 0.9, "{foot}..{top}");
+            }
+        } else if piece == "lighthouse" {
+            assert_eq!(s.parts.len(), 7, "the tower and six wall runs");
             for p in &s.parts {
                 assert_eq!(p.hull.len(), 4, "{:?}", p.hull);
                 let (foot, top) = p.body.unwrap();
@@ -638,6 +647,89 @@ fn well_parts_hold_the_well_above_its_apron() {
                 assert!(held, "{piece}: {slot} vertex {p:?} outside its parts");
             }
         }
+    }
+}
+
+/// The lighthouse's declared parts (the tower and the six wall runs) lie inside its yard collider
+/// and hold every LOD0 vertex above the gravel, so the walker crosses the yard between them; the
+/// tower part stands to the finial (20 m), over the collider's wall-top box.
+#[test]
+fn lighthouse_parts_hold_the_tower_and_wall() {
+    let collider = mesh_tris("lighthouse", "collider").unwrap();
+    let (lo, hi) = collider
+        .iter()
+        .flat_map(|(t, _)| t.iter())
+        .fold((Vec3::MAX, Vec3::MIN), |(lo, hi), p| {
+            (lo.min(Vec3::from(*p)), hi.max(Vec3::from(*p)))
+        });
+    let parts = declared_parts("lighthouse").unwrap();
+    for &[x0, x1, z0, z1, _] in parts {
+        assert!(
+            x0 >= lo.x - 0.02 && x1 <= hi.x + 0.02 && z0 >= lo.z - 0.02 && z1 <= hi.z + 0.02,
+            "{x0}..{x1} {z0}..{z1}"
+        );
+    }
+    let mut finial = f32::MIN;
+    for (t, slot) in mesh_tris("lighthouse", "lod0").unwrap() {
+        for p in t.iter().filter(|p| p[1] > 0.1) {
+            finial = finial.max(p[1]);
+            let held = parts.iter().any(|&[x0, x1, z0, z1, _]| {
+                (x0 - 0.02..=x1 + 0.02).contains(&p[0]) && (z0 - 0.02..=z1 + 0.02).contains(&p[2])
+            });
+            assert!(held, "{slot} vertex {p:?} outside its parts");
+        }
+    }
+    assert!(
+        (parts[0][4] - finial).abs() < 0.05,
+        "tower top {} finial {finial}",
+        parts[0][4]
+    );
+}
+
+/// The lighthouse's lamp meets `hex_render::lighthouse`: in every LOD a `lighthouse_lamp_lod<n>` node
+/// sits unrotated on the tower axis at the lens centre (15.925 m), its vertices centred on its local
+/// +Y (the axis `spin_lamps` turns it about), its lens on `lighthouse_lens_glass`, and at LOD0 its
+/// bullseye panels face local +X and -X, the axis the beam hangs along.
+#[test]
+fn the_lighthouse_lamp_turns_on_the_lens_axis_and_faces_its_beam() {
+    let (doc, _) = glb("lighthouse").unwrap();
+    for lod in 0..3 {
+        let name = format!("lighthouse_lamp_lod{lod}");
+        let node = doc
+            .nodes()
+            .find(|n| n.name() == Some(name.as_str()))
+            .unwrap_or_else(|| panic!("{name} missing"));
+        let (t, r, s) = node.transform().decomposed();
+        assert!(
+            t[0].abs() < 1e-4 && (t[1] - 15.925).abs() < 1e-3 && t[2].abs() < 1e-4,
+            "{name} at {t:?}"
+        );
+        assert!(
+            Quat::from_array(r).angle_between(Quat::IDENTITY) < 1e-4,
+            "{name} turned {r:?}"
+        );
+        assert_eq!(s, [1.0; 3], "{name}");
+        let tris = mesh_tris("lighthouse", &format!("lamp_lod{lod}")).unwrap();
+        let n = (tris.len() * 3) as f32;
+        let c = tris
+            .iter()
+            .flat_map(|(t, _)| t.iter())
+            .fold(Vec2::ZERO, |c, p| c + Vec2::new(p[0], p[2]) / n);
+        assert!(c.length() < 0.01, "{name}: centroid {c} off the spin axis");
+        assert!(
+            tris.iter().any(|(_, s)| s == "lighthouse_lens_glass"),
+            "{name}"
+        );
+    }
+    let lens = mesh_tris("lighthouse", "lamp_lod0").unwrap();
+    for side in [1.0f32, -1.0] {
+        let facing = lens.iter().filter(|(t, s)| {
+            let n = (Vec3::from(t[1]) - Vec3::from(t[0]))
+                .cross(Vec3::from(t[2]) - Vec3::from(t[0]))
+                .normalize_or_zero();
+            s == "lighthouse_lens_glass" && n.x * side > 0.99
+        });
+        assert!(facing.count() >= 6, "no bullseye facing {side} x");
     }
 }
 

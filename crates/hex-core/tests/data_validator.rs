@@ -48,7 +48,7 @@ fn manifest_piece_ids() -> BTreeSet<String> {
 /// farm, the wheat field, the bakery and the rail tiles ahead of P3 (PRD §5.4), the massif (A52) and the
 /// single-tile hill and peak (spec 2026-11-13):
 /// edges 0..5 for each inventory tile (the centre's, for a footprint tile).
-const F1: [(&str, [SocketKind; 6]); 52] = [
+const F1: [(&str, [SocketKind; 6]); 53] = [
     ("meadow", [Grass, Grass, Grass, Grass, Grass, Grass]),
     ("forest", [Forest, Forest, Forest, Forest, Forest, Forest]),
     ("oak", [Forest, Forest, Forest, Forest, Forest, Forest]),
@@ -146,6 +146,7 @@ const F1: [(&str, [SocketKind; 6]); 52] = [
     ("beach", [Ocean, Ocean, Beach, Grass, Grass, Beach]),
     ("beach_outer", [Ocean, Ocean, Beach, Grass, Beach, Ocean]),
     ("beach_inner", [Ocean, Beach, Grass, Grass, Grass, Beach]),
+    ("lighthouse", [Ocean, Ocean, Beach, Grass, Grass, Beach]),
     ("river_mouth", [Ocean, Ocean, Beach, River, Grass, Beach]),
     ("river_mouth_l", [Ocean, Ocean, Beach, Grass, River, Beach]),
     ("ocean", [Ocean, Ocean, Ocean, Ocean, Ocean, Ocean]),
@@ -238,8 +239,8 @@ fn every_beach_edge_names_the_side_its_land_is_on() {
         assert_eq!((beach.len(), rights), (2, 1), "{}: one coastline", t.id);
     }
     assert_eq!(
-        coasts, 5,
-        "beach, beach_outer, beach_inner, river_mouth and river_mouth_l"
+        coasts, 6,
+        "beach, beach_outer, beach_inner, lighthouse, river_mouth and river_mouth_l"
     );
 }
 
@@ -470,7 +471,7 @@ fn thumbnails_are_no_longer_pending() {
 /// Tiles built ahead whose thumbnails come from the orchestrator's `make thumbs` run
 /// (docs/checkpoints/hill_meadow/integration.md). Once that run lists them, this test fails until
 /// they leave this list.
-const AWAITING_THUMBNAILS: &[&str] = &[];
+const AWAITING_THUMBNAILS: &[&str] = &["lighthouse"];
 
 /// PRD §5.3: every rotation of every tile has a thumbnail. Rotations may share an image only when
 /// their world-edge sockets are equal, and must share one when they are.
