@@ -3,7 +3,9 @@
 // GPU Chromium page loads those bytes with hexWorld.load() and records, from the call until the world
 // is fully drawn: every rAF interval, every `longtask`, and state() samples (tiles, rises, waiting
 // packs, grass groups, engine frames). Reports worst frame, frames over 100 ms, time to fully loaded
-// and the longest main-thread block. Local only, inside the host-load guard.
+// and the longest main-thread block, plus the delay before a pointer-move handler runs while it
+// loads (a real mouse move every 40 ms: the HUD is DOM on the same main thread, so this is its hover
+// and click latency). Local only, inside the host-load guard.
 // usage: node e2e/load-probe.mjs <dist> <out.json>
 //   PROBE_RADIUS (default 9), PROBE_MODE=fresh|replace (default fresh: load right after ready;
 //   replace: build the world in the page first, then load the same bytes over it),
@@ -39,7 +41,9 @@ const round2 = (x) => Math.round(x * 100) / 100;
 // Installed before any page script: a rAF sampler that, while `on`, records each frame's timestamp and
 // a state() row, and a longtask observer.
 const INIT = () => {
-  const P = (window.__load = { on: false, raf: [], long: [], samples: [], cb: [], submit: [] });
+  const P = (window.__load = { on: false, raf: [], long: [], samples: [], cb: [], submit: [], input: [] });
+  // Input round trip: the browser's timestamp of a pointer event against the time its handler ran.
+  window.addEventListener("pointermove", (e) => { if (P.on) P.input.push(performance.now() - e.timeStamp); }, true);
   // Every real rAF callback (engine and probe) with its start and duration, and every GPU submit.
   const rawRaf = window.requestAnimationFrame.bind(window);
   window.requestAnimationFrame = (cb) => rawRaf((ts) => {
@@ -112,9 +116,18 @@ async function measure(bytes) {
       cdp = await page.context().newCDPSession(page);
       await cdp.send("Tracing.start", { traceConfig: { includedCategories: ["devtools.timeline", "v8.execute", "toplevel", "blink"], recordMode: "recordContinuously" }, transferMode: "ReturnAsStream" });
     }
+    let loading = true;
+    // A pointer move every 40 ms while the world loads: the HUD is DOM on the same main thread, so
+    // the delay before its handler runs is what a click or hover would feel.
+    const mover = (async () => {
+      for (let i = 0; loading; i++) {
+        await page.mouse.move(200 + (i % 40) * 5, 200 + (i % 7) * 5).catch(() => {});
+        await new Promise((ok) => setTimeout(ok, 40));
+      }
+    })();
     const res = await page.evaluate(async (arr) => {
       const P = window.__load;
-      P.raf = []; P.long = []; P.samples = []; P.cb = []; P.submit = []; P.on = true;
+      P.raf = []; P.long = []; P.samples = []; P.cb = []; P.submit = []; P.input = []; P.on = true;
       const t0 = performance.now();
       const r = window.hexWorld.load(new Uint8Array(arr));
       const tCall = performance.now() - t0;
@@ -132,10 +145,12 @@ async function measure(bytes) {
         last = g;
       }
       P.on = false;
-      return { r, tCall, done, raf: P.raf.map((x) => x - t0), long: P.long.map(([s, d]) => [s - t0, d]),
+      return { r, tCall, done, input: P.input, raf: P.raf.map((x) => x - t0), long: P.long.map(([s, d]) => [s - t0, d]),
         cb: P.cb.map(([a, d]) => [a - t0, d]), submit: P.submit.map(([a, d]) => [a - t0, d]),
         samples: P.samples.map((s) => [s[0] - t0, ...s.slice(1)]) };
     }, Array.from(bytes));
+    loading = false;
+    await mover;
     if (cdp && PROFILE) {
       const { profile } = await cdp.send("Profiler.stop");
       await writeFile(PROFILE, JSON.stringify(profile));
@@ -149,11 +164,14 @@ async function measure(bytes) {
     }
     const iv = res.raf.slice(1).map((x, i) => x - res.raf[i]);
     const s = [...iv].sort((a, b) => a - b);
+    const inp = [...res.input].sort((a, b) => a - b);
     const tilesAt = res.samples.find((x) => x[2] === res.r.tiles)?.[0] ?? null;
     return { ok: res.r.ok, tiles: res.r.tiles, load_call_ms: round2(res.tCall),
       loaded_ms: res.done === null ? null : round2(res.done), tiles_in_state_ms: tilesAt === null ? null : round2(tilesAt),
       rafs: iv.length, worst_frame_ms: round2(s.at(-1) ?? 0), p50: round2(s[Math.floor(s.length / 2)] ?? 0),
       p95: round2(s[Math.floor(s.length * 0.95)] ?? 0),
+      input_events: inp.length, input_delay_p95_ms: round2(inp[Math.floor(inp.length * 0.95)] ?? 0),
+      input_delay_max_ms: round2(inp.at(-1) ?? 0), input_over_100: inp.filter((x) => x > 100).length,
       over_100: iv.filter((x) => x > 100).length, over_500: iv.filter((x) => x > 500).length,
       time_in_frames_over_100_ms: round2(iv.filter((x) => x > 100).reduce((a, b) => a + b, 0)),
       longtasks: res.long.length, longest_task_ms: round2(Math.max(0, ...res.long.map((l) => l[1]))),
