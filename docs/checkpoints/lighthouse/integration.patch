@@ -1,0 +1,566 @@
+diff --git a/assets/kit/manifest.json b/assets/kit/manifest.json
+index 8c58a2d..150592a 100644
+--- a/assets/kit/manifest.json
++++ b/assets/kit/manifest.json
+@@ -387,6 +387,17 @@
+                  "windmill_b_door": { "color": [0.1, 0.17, 0.12], "roughness": 0.7, "masks": true },
+                  "windmill_b_glass": { "color": [0.2, 0.16, 0.1], "roughness": 0.2, "masks": true } },
+       "maps": { "masks": "p1/windmill_b/windmill_b.masks" } },
++    { "id": "lighthouse", "pack": "water", "kind": "prop", "glb": "p1/lighthouse/lighthouse.glb",
++      "provenance": "assets-source/kit/lighthouse/provenance.json",
++      "slots": { "lighthouse_white": { "color": [0.8, 0.79, 0.75], "roughness": 0.85, "masks": true },
++                 "lighthouse_red": { "color": [0.42, 0.035, 0.03], "roughness": 0.75, "masks": true },
++                 "lighthouse_stone": { "color": [0.4, 0.39, 0.36], "roughness": 0.9, "masks": true },
++                 "lighthouse_iron": { "color": [0.03, 0.03, 0.032], "roughness": 0.5, "masks": true },
++                 "lighthouse_door": { "color": [0.1, 0.17, 0.11], "roughness": 0.7, "masks": true },
++                 "lighthouse_glass": { "color": [0.2, 0.16, 0.1], "roughness": 0.2, "masks": true },
++                 "lighthouse_lens_glass": { "color": [0.55, 0.47, 0.3], "roughness": 0.1, "masks": true },
++                 "lighthouse_gravel": { "tileable": "gravel", "masks": true } },
++      "maps": { "masks": "p1/lighthouse/lighthouse.masks" } },
+     { "id": "barn_red", "pack": "village", "kind": "prop", "glb": "p1/barn_red/barn_red.glb",
+       "provenance": "assets-source/kit/barn_red/provenance.json",
+       "slots": { "barn_red_walls": { "tileable": "plaster", "color": [0.45, 0.07, 0.045], "masks": true },
+diff --git a/crates/hex-app/src/game.rs b/crates/hex-app/src/game.rs
+index 4cedb28..6ea091f 100644
+--- a/crates/hex-app/src/game.rs
++++ b/crates/hex-app/src/game.rs
+@@ -2626,7 +2626,8 @@ mod tests {
+         let n = picker.iter().position(|e| e.id == "beach_curve").unwrap();
+         g.apply(Action::SelectNth(n));
+         assert!(g.selected.starts_with("beach_"));
+-        assert_eq!(picker[n + 1].id, "river_mouths");
++        assert_eq!(picker[n + 1].id, "lighthouse");
++        assert_eq!(picker[n + 2].id, "river_mouths");
+         // Picking the group on a bay-only slot shows the bay, but the fallback is not a choice: the
+         // next slot where both fit shows the headland again.
+         let mut g = game();
+diff --git a/crates/hex-app/src/thumbs.rs b/crates/hex-app/src/thumbs.rs
+index 861d497..d1d13c3 100644
+--- a/crates/hex-app/src/thumbs.rs
++++ b/crates/hex-app/src/thumbs.rs
+@@ -546,6 +546,7 @@ mod tests {
+             ("beach", 6),
+             ("beach_outer", 6),
+             ("beach_inner", 6),
++            ("lighthouse", 6),
+             ("river_mouth", 6),
+             ("river_mouth_l", 6),
+             ("ocean", 1),
+@@ -553,7 +554,7 @@ mod tests {
+         for (id, n) in want {
+             assert_eq!(distinct(id), n, "{id}");
+         }
+-        assert_eq!(ThumbRun::new(&c).stages.len(), 52 + 249);
++        assert_eq!(ThumbRun::new(&c).stages.len(), 53 + 255);
+     }
+ 
+     #[test]
+diff --git a/crates/hex-core/src/catalog.rs b/crates/hex-core/src/catalog.rs
+index 441f4e4..85a45ab 100644
+--- a/crates/hex-core/src/catalog.rs
++++ b/crates/hex-core/src/catalog.rs
+@@ -190,6 +190,10 @@ pub const BUILTIN_TILES: &[(&str, &str)] = &[
+         "beach_inner",
+         include_str!("../../../data/tiles/beach_inner.ron"),
+     ),
++    (
++        "lighthouse",
++        include_str!("../../../data/tiles/lighthouse.ron"),
++    ),
+     (
+         "river_mouth",
+         include_str!("../../../data/tiles/river_mouth.ron"),
+diff --git a/crates/hex-core/tests/data_validator.rs b/crates/hex-core/tests/data_validator.rs
+index 0dc68f8..7059b63 100644
+--- a/crates/hex-core/tests/data_validator.rs
++++ b/crates/hex-core/tests/data_validator.rs
+@@ -48,7 +48,7 @@ fn manifest_piece_ids() -> BTreeSet<String> {
+ /// farm, the wheat field, the bakery and the rail tiles ahead of P3 (PRD §5.4), the massif (A52) and the
+ /// single-tile hill and peak (spec 2026-11-13):
+ /// edges 0..5 for each inventory tile (the centre's, for a footprint tile).
+-const F1: [(&str, [SocketKind; 6]); 52] = [
++const F1: [(&str, [SocketKind; 6]); 53] = [
+     ("meadow", [Grass, Grass, Grass, Grass, Grass, Grass]),
+     ("forest", [Forest, Forest, Forest, Forest, Forest, Forest]),
+     ("oak", [Forest, Forest, Forest, Forest, Forest, Forest]),
+@@ -146,6 +146,7 @@ const F1: [(&str, [SocketKind; 6]); 52] = [
+     ("beach", [Ocean, Ocean, Beach, Grass, Grass, Beach]),
+     ("beach_outer", [Ocean, Ocean, Beach, Grass, Beach, Ocean]),
+     ("beach_inner", [Ocean, Beach, Grass, Grass, Grass, Beach]),
++    ("lighthouse", [Ocean, Ocean, Beach, Grass, Grass, Beach]),
+     ("river_mouth", [Ocean, Ocean, Beach, River, Grass, Beach]),
+     ("river_mouth_l", [Ocean, Ocean, Beach, Grass, River, Beach]),
+     ("ocean", [Ocean, Ocean, Ocean, Ocean, Ocean, Ocean]),
+@@ -238,8 +239,8 @@ fn every_beach_edge_names_the_side_its_land_is_on() {
+         assert_eq!((beach.len(), rights), (2, 1), "{}: one coastline", t.id);
+     }
+     assert_eq!(
+-        coasts, 5,
+-        "beach, beach_outer, beach_inner, river_mouth and river_mouth_l"
++        coasts, 6,
++        "beach, beach_outer, beach_inner, lighthouse, river_mouth and river_mouth_l"
+     );
+ }
+ 
+@@ -470,7 +471,7 @@ fn thumbnails_are_no_longer_pending() {
+ /// Tiles built ahead whose thumbnails come from the orchestrator's `make thumbs` run
+ /// (docs/checkpoints/hill_meadow/integration.md). Once that run lists them, this test fails until
+ /// they leave this list.
+-const AWAITING_THUMBNAILS: &[&str] = &[];
++const AWAITING_THUMBNAILS: &[&str] = &["lighthouse"];
+ 
+ /// PRD §5.3: every rotation of every tile has a thumbnail. Rotations may share an image only when
+ /// their world-edge sockets are equal, and must share one when they are.
+diff --git a/crates/hex-play/src/play.rs b/crates/hex-play/src/play.rs
+index 6898288..2a88e77 100644
+--- a/crates/hex-play/src/play.rs
++++ b/crates/hex-play/src/play.rs
+@@ -2068,7 +2068,7 @@ pub(crate) mod tests {
+     #[test]
+     fn every_mvp_tile_resolves_and_biomes_index() {
+         let c = PlayCatalog::default();
+-        assert_eq!(c.0.tiles().len(), 52);
++        assert_eq!(c.0.tiles().len(), 53);
+         let biomes: std::collections::BTreeSet<_> =
+             c.0.tiles().iter().map(|t| biome_index(t.biome)).collect();
+         assert_eq!(biomes.len(), 4);
+diff --git a/crates/hex-play/src/play/scatter/mod.rs b/crates/hex-play/src/play/scatter/mod.rs
+index 054c3eb..681c477 100644
+--- a/crates/hex-play/src/play/scatter/mod.rs
++++ b/crates/hex-play/src/play/scatter/mod.rs
+@@ -27,10 +27,10 @@
+ //!   with probability 1 - vary × (1 - [`vary_noise`]), so its density varies gently over the cap
+ //!   while its count stays exact.
+ //! - **Beaches.** A tile that scatters only beach dressing ([`beach_family`]: beach, beach_inner,
+-//!   beach_outer and both river mouths) keeps a seeded 0 to [`BEACH_MAX`] of the pieces its rules
+-//!   place ([`beach_count`], owner 2026-10-21), picked jointly across its rules from a stream of
+-//!   its own, so a kept piece stands where it would among all of them and the dart stream is
+-//!   untouched. Its `planned` counts what it keeps.
++//!   beach_outer, lighthouse and both river mouths) keeps a seeded 0 to [`BEACH_MAX`] of the
++//!   pieces its rules place ([`beach_count`], owner 2026-10-21), picked jointly across its rules
++//!   from a stream of its own, so a kept piece stands where it would among all of them and the
++//!   dart stream is untouched. Its `planned` counts what it keeps.
+ //! - **Riverbanks.** Bank stone clusters and reed clumps ([`bank_band`]) stand in a band at a set
+ //!   distance from the river centreline, on the river bases' bed and bank grass ([`BANK_FLOORS`]).
+ //!   A tile that scatters only bank props ([`river_family`]: the river channel tiles) keeps a
+diff --git a/crates/hex-play/src/play/scatter/tests.rs b/crates/hex-play/src/play/scatter/tests.rs
+index 2592d22..33dc5f0 100644
+--- a/crates/hex-play/src/play/scatter/tests.rs
++++ b/crates/hex-play/src/play/scatter/tests.rs
+@@ -1367,6 +1367,7 @@ fn beach_tiles_draw_zero_to_six_dressing_pieces() {
+             "beach",
+             "beach_inner",
+             "beach_outer",
++            "lighthouse",
+             "river_mouth",
+             "river_mouth_l"
+         ]
+diff --git a/crates/hex-play/src/walk/tests.rs b/crates/hex-play/src/walk/tests.rs
+index 6ca9e56..4bbf8ec 100644
+--- a/crates/hex-play/src/walk/tests.rs
++++ b/crates/hex-play/src/walk/tests.rs
+@@ -119,6 +119,7 @@ fn every_obstacle_reports_its_own_kind() {
+         ("house_*", "building"),
+         ("barn_*", "building"),
+         ("windmill*", "building"),
++        ("lighthouse", "building"),
+         ("bakery_shop*", "building"),
+         ("rail_station_shelter", "building"),
+         ("tree_*", "tree"),
+@@ -197,7 +198,8 @@ fn every_collider_piece_has_a_label() {
+ 
+ /// Only the paddock fence's collider has disjoint parts (one box per run) and only
+ /// `barn_red_b` declares its own (`data/pieces.ron` `declared_parts`, seven), as do the wells (one roof
+-/// footprint for `well_stone`, seven for `well_stone_b`); every other obstacle is one part, so
++/// footprint for `well_stone`, seven for `well_stone_b`) and the lighthouse (its tower and six wall
++/// runs); every other obstacle is one part, so
+ /// it keeps the whole collider's hull and body exactly as before.
+ #[test]
+ fn only_the_fence_collider_splits_into_parts() {
+@@ -211,6 +213,13 @@ fn only_the_fence_collider_splits_into_parts() {
+                 let (foot, top) = p.body.unwrap();
+                 assert!((foot + 0.35).abs() < 1e-3 && top >= 0.9, "{foot}..{top}");
+             }
++        } else if piece == "lighthouse" {
++            assert_eq!(s.parts.len(), 7, "the tower and six wall runs");
++            for p in &s.parts {
++                assert_eq!(p.hull.len(), 4, "{:?}", p.hull);
++                let (foot, top) = p.body.unwrap();
++                assert!((foot + 0.35).abs() < 1e-3 && top >= 0.9, "{foot}..{top}");
++            }
+         } else if piece == "barn_red_b" {
+             assert_eq!(
+                 s.parts.len(),
+@@ -641,6 +650,89 @@ fn well_parts_hold_the_well_above_its_apron() {
+     }
+ }
+ 
++/// The lighthouse's declared parts (the tower and the six wall runs) lie inside its yard collider
++/// and hold every LOD0 vertex above the gravel, so the walker crosses the yard between them; the
++/// tower part stands to the finial (20 m), over the collider's wall-top box.
++#[test]
++fn lighthouse_parts_hold_the_tower_and_wall() {
++    let collider = mesh_tris("lighthouse", "collider").unwrap();
++    let (lo, hi) = collider
++        .iter()
++        .flat_map(|(t, _)| t.iter())
++        .fold((Vec3::MAX, Vec3::MIN), |(lo, hi), p| {
++            (lo.min(Vec3::from(*p)), hi.max(Vec3::from(*p)))
++        });
++    let parts = declared_parts("lighthouse").unwrap();
++    for &[x0, x1, z0, z1, _] in parts {
++        assert!(
++            x0 >= lo.x - 0.02 && x1 <= hi.x + 0.02 && z0 >= lo.z - 0.02 && z1 <= hi.z + 0.02,
++            "{x0}..{x1} {z0}..{z1}"
++        );
++    }
++    let mut finial = f32::MIN;
++    for (t, slot) in mesh_tris("lighthouse", "lod0").unwrap() {
++        for p in t.iter().filter(|p| p[1] > 0.1) {
++            finial = finial.max(p[1]);
++            let held = parts.iter().any(|&[x0, x1, z0, z1, _]| {
++                (x0 - 0.02..=x1 + 0.02).contains(&p[0]) && (z0 - 0.02..=z1 + 0.02).contains(&p[2])
++            });
++            assert!(held, "{slot} vertex {p:?} outside its parts");
++        }
++    }
++    assert!(
++        (parts[0][4] - finial).abs() < 0.05,
++        "tower top {} finial {finial}",
++        parts[0][4]
++    );
++}
++
++/// The lighthouse's lamp meets `hex_render::lighthouse`: in every LOD a `lighthouse_lamp_lod<n>` node
++/// sits unrotated on the tower axis at the lens centre (15.925 m), its vertices centred on its local
++/// +Y (the axis `spin_lamps` turns it about), its lens on `lighthouse_lens_glass`, and at LOD0 its
++/// bullseye panels face local +X and -X, the axis the beam hangs along.
++#[test]
++fn the_lighthouse_lamp_turns_on_the_lens_axis_and_faces_its_beam() {
++    let (doc, _) = glb("lighthouse").unwrap();
++    for lod in 0..3 {
++        let name = format!("lighthouse_lamp_lod{lod}");
++        let node = doc
++            .nodes()
++            .find(|n| n.name() == Some(name.as_str()))
++            .unwrap_or_else(|| panic!("{name} missing"));
++        let (t, r, s) = node.transform().decomposed();
++        assert!(
++            t[0].abs() < 1e-4 && (t[1] - 15.925).abs() < 1e-3 && t[2].abs() < 1e-4,
++            "{name} at {t:?}"
++        );
++        assert!(
++            Quat::from_array(r).angle_between(Quat::IDENTITY) < 1e-4,
++            "{name} turned {r:?}"
++        );
++        assert_eq!(s, [1.0; 3], "{name}");
++        let tris = mesh_tris("lighthouse", &format!("lamp_lod{lod}")).unwrap();
++        let n = (tris.len() * 3) as f32;
++        let c = tris
++            .iter()
++            .flat_map(|(t, _)| t.iter())
++            .fold(Vec2::ZERO, |c, p| c + Vec2::new(p[0], p[2]) / n);
++        assert!(c.length() < 0.01, "{name}: centroid {c} off the spin axis");
++        assert!(
++            tris.iter().any(|(_, s)| s == "lighthouse_lens_glass"),
++            "{name}"
++        );
++    }
++    let lens = mesh_tris("lighthouse", "lamp_lod0").unwrap();
++    for side in [1.0f32, -1.0] {
++        let facing = lens.iter().filter(|(t, s)| {
++            let n = (Vec3::from(t[1]) - Vec3::from(t[0]))
++                .cross(Vec3::from(t[2]) - Vec3::from(t[0]))
++                .normalize_or_zero();
++            s == "lighthouse_lens_glass" && n.x * side > 0.99
++        });
++        assert!(facing.count() >= 6, "no bullseye facing {side} x");
++    }
++}
++
+ /// A house cluster's well stops the walker at its parts and reports `well`: walking in from
+ /// 2.6 m behind it, the walker stops on the apron (inside its 1.385 m rim), a body radius short
+ /// of the eaves (`well_stone`, x -0.9) or the wall (`well_stone_b`, x -0.79).
+diff --git a/crates/hex-play/src/water/tiles.rs b/crates/hex-play/src/water/tiles.rs
+index f20161f..f994947 100644
+--- a/crates/hex-play/src/water/tiles.rs
++++ b/crates/hex-play/src/water/tiles.rs
+@@ -2622,7 +2622,7 @@ mod tests {
+                 }
+             }
+         }
+-        assert_eq!(edges, 5 * 6 * 6);
++        assert_eq!(edges, 6 * 6 * 6);
+     }
+ 
+     /// Owner O1 proof: for every pair of coast tiles and every pair of rotations the rules accept
+@@ -2673,12 +2673,13 @@ mod tests {
+                 }
+             }
+         }
+-        // 5 tiles (beach, headland, bay, both mouths) x 6 rotations x 2 beach edges, each facing
+-        // 10 (tile, rotation) beach edges, of which the 5 with the opposite land side are accepted.
+-        assert_eq!((accepted, refused), (300, 300));
++        // 6 tiles (beach, headland, bay, lighthouse, both mouths) x 6 rotations x 2 beach edges,
++        // each facing 12 (tile, rotation) beach edges, of which the 6 with the opposite land side
++        // are accepted.
++        assert_eq!((accepted, refused), (432, 432));
+         assert_eq!(
+             pairs.len(),
+-            25,
++            36,
+             "every coast tile meets every coast tile: {pairs:?}"
+         );
+     }
+diff --git a/crates/hex-render/src/kit_scene.rs b/crates/hex-render/src/kit_scene.rs
+index 20ccbac..f76e59e 100644
+--- a/crates/hex-render/src/kit_scene.rs
++++ b/crates/hex-render/src/kit_scene.rs
+@@ -87,6 +87,7 @@ pub fn kit_layout() -> Vec<Placement> {
+     block_boulders(&mut v);
+     block_windmills(&mut v);
+     block_beach_dressing(&mut v);
++    block_lighthouse(&mut v);
+     block_rail_station_train(&mut v);
+     block_level_crossing_and_junction(&mut v);
+     block_forest_floor(&mut v);
+@@ -362,6 +363,15 @@ fn block_beach_dressing(v: &mut Vec<Placement>) {
+     }
+ }
+ 
++fn block_lighthouse(v: &mut Vec<Placement>) {
++    // The lighthouse (P6, refs approved 2026-10-20) on its own straight beach at (6, -1), east of
++    // the beach dressing: the tower, its yard and wall, and the keeper's cottage (house_cottage_b)
++    // where data/tiles/lighthouse.ron puts them, its lamp head turning (`spin_lamps`).
++    v.push(place("beach_base", 6, -1, 0));
++    v.push(hero("lighthouse", 6, -1, [-9.25, -1.0], 300.0));
++    v.push(hero("house_cottage_b", 6, -1, [-6.0, -6.629], 120.0));
++}
++
+ fn block_rail_station_train(v: &mut Vec<Placement>) {
+     // Rail (P3, refs A17) on two meadows south of the oak: the straight on (0, 2) and the sharp
+     // bend on (1, 2) at rot 2 (lanes on world edges 2 and 3), so the bend's edge-3 lane meets the
+@@ -1266,8 +1276,8 @@ mod tests {
+     use super::*;
+     use hex_assets::parse_manifest;
+ 
+-    const PINNED_LEN: usize = 294;
+-    const PINNED_HASH: u64 = 0xf4e9_06df_c9c6_ca16;
++    const PINNED_LEN: usize = 297;
++    const PINNED_HASH: u64 = 0x4566_9893_bb3a_760c;
+ 
+     /// Every prop, tree and hero piece of the manifest is placed by [`kit_layout`] or has a
+     /// `data/pieces.ron` `showcase: NotShowcased(reason)`, and no such piece is placed, so a new
+diff --git a/data/pieces.ron b/data/pieces.ron
+index 9b18d23..b67084a 100644
+--- a/data/pieces.ron
++++ b/data/pieces.ron
+@@ -625,6 +625,39 @@
+             floor_slots: [],
+             grows_through: None,
+         ),
++        // The lighthouse (P6): its collider is the yard's box (the gravel and wall from the back of the
++        // tower out to the keeper's cottage front, `_lighthouse.py`), so grass and scatter keep off the
++        // yard; the walker is stopped by the tower (its gallery's reach, to the finial) and the wall
++        // runs, and walks the gravel between them through the gate in the -z leg.
++        (
++            id: "lighthouse",
++            label: Some(Building),
++            rise: Building(floors: 3),
++            walk: Some(Obstacle),
++            variants: [],
++            variant_weights: None,
++            verge_variant_weights: None,
++            hero_variants: [],
++            footprint: Some((ground: 5.35, crown: 0.0)),
++            ground_box: Some((min: (-3.11, -3.11), max: (4.35, 3.11))),
++            fence: None,
++            posts: [],
++            declared_parts: Some([
++                (-2.45, 2.45, -2.45, 2.45, 20.0),
++                (-3.12, -2.3, -2.5, 2.5, 0.94),
++                (-2.6, 0.0, 2.3, 3.12, 0.94),
++                (-2.6, 0.0, -3.12, -2.3, 0.94),
++                (0.0, 4.36, 2.88, 3.12, 0.94),
++                (0.0, 1.5, -3.12, -2.88, 0.94),
++                (2.7, 4.36, -3.12, -2.88, 0.94),
++            ]),
++            showcase: Placed,
++            perches: false,
++            herd: None,
++            rock_base: None,
++            floor_slots: [],
++            grows_through: None,
++        ),
+         // The farm tile's heroes: the barn (10 x 7 m, so its reach is its corner) and the static bales
+         // and animals.
+         (
+diff --git a/data/tiles/lighthouse.ron b/data/tiles/lighthouse.ron
+new file mode 100644
+index 0000000..4dfa4ce
+--- /dev/null
++++ b/data/tiles/lighthouse.ron
+@@ -0,0 +1,33 @@
++// Lighthouse (P6, refs owner-approved 2026-10-20): the straight beach's bed (beach_base: ocean on
++// edges 0-1, beach on 2 and 5, grass on 3-4), so it joins ocean and beach tiles on its sea side and
++// meadows on its land side. The tower stands on the land corner at (-9.25, -1.0), its yard and wall
++// running out along its +x (yaw 300: toward the cottage) to the keeper's cottage, house_cottage_b at
++// the tower frame's x 6.5 turned to face it (scripts/blender/kit/_lighthouse.py COTTAGE_AT_X). The
++// yard's seaward rim (s -5.4) sits 0.15 m over the beach cap there; its gravel edge runs down to
++// -0.35 m, so it reads as a low terrace step. Granite boulders make the rocky headland on the slope;
++// the lamp head turns and carries the night beam (`hex_render::lighthouse`).
++(
++    id: "lighthouse",
++    biome: Beach,
++    base: "beach_base",
++    edges: (
++        (kind: Ocean),
++        (kind: Ocean),
++        (kind: Beach, land: Some(Right)),
++        (kind: Grass),
++        (kind: Grass),
++        (kind: Beach, land: Some(Left)),
++    ),
++    center: None,
++    props: (
++        scatter: [
++            (piece: "boulder_granite", density: 0.35),
++            (piece: "beach_pebbles", density: 0.752),
++            (piece: "beach_dunegrass", density: 0.9),
++        ],
++        hero: [
++            (piece: "lighthouse", at: (-9.25, -1.0), yaw_deg: 300.0),
++            (piece: "house_cottage_b", at: (-6.0, -6.629), yaw_deg: 120.0),
++        ],
++    ),
++)
+diff --git a/web/ui/src/bridge-schema.json b/web/ui/src/bridge-schema.json
+index d9bd65e..44c35bf 100644
+--- a/web/ui/src/bridge-schema.json
++++ b/web/ui/src/bridge-schema.json
+@@ -331,6 +331,12 @@
+           "beach_inner"
+         ]
+       },
++      {
++        "id": "lighthouse",
++        "tiles": [
++          "lighthouse"
++        ]
++      },
+       {
+         "id": "river_mouths",
+         "tiles": [
+@@ -4241,6 +4247,79 @@
+         "top": 0,
+         "tunnel": null
+       },
++      {
++        "edges": [
++          "Ocean",
++          "Ocean",
++          "Beach",
++          "Grass",
++          "Grass",
++          "Beach"
++        ],
++        "footprint": false,
++        "heights": [
++          [
++            0,
++            0
++          ],
++          [
++            0,
++            0
++          ],
++          [
++            0,
++            0
++          ],
++          [
++            0,
++            0
++          ],
++          [
++            0,
++            0
++          ],
++          [
++            0,
++            0
++          ]
++        ],
++        "id": "lighthouse",
++        "land": [
++          null,
++          null,
++          "Right",
++          null,
++          null,
++          "Left"
++        ],
++        "lanes": [
++          null,
++          null,
++          null,
++          null,
++          null,
++          null
++        ],
++        "outer": null,
++        "period": 6,
++        "rail": false,
++        "raisable": false,
++        "scatter": [
++          "boulder_granite",
++          "beach_pebbles",
++          "beach_dunegrass"
++        ],
++        "stopped": [
++          false,
++          false,
++          false,
++          false,
++          false,
++          false
++        ],
++        "top": 0,
++        "tunnel": null
++      },
+       {
+         "edges": [
+           "Ocean",
+diff --git a/web/ui/src/words.ts b/web/ui/src/words.ts
+index 6a1f39a..2e02b66 100644
+--- a/web/ui/src/words.ts
++++ b/web/ui/src/words.ts
+@@ -57,6 +57,7 @@ export const TILE_NAMES: Record<string, string> = {
+   // One picker entry, the Beach Curve (owner, 2026-10-20): R turns it between the headland and the bay.
+   beach_outer: "Beach Curve",
+   beach_inner: "Beach Curve",
++  lighthouse: "Lighthouse",
+   // One picker entry for both handednesses (owner, 2026-10-20): R flips it where the mirror fits.
+   river_mouth: "River mouth",
+   river_mouth_l: "River mouth",
+diff --git a/web/ui/test/audio.test.ts b/web/ui/test/audio.test.ts
+index b04b3b1..dd14e06 100644
+--- a/web/ui/test/audio.test.ts
++++ b/web/ui/test/audio.test.ts
+@@ -1106,6 +1106,7 @@ test("placement stingers: every catalog tile has a family whose stinger is a mas
+     beach: "coast",
+     beach_outer: "coast",
+     beach_inner: "coast",
++    lighthouse: "coast",
+     ocean: "coast",
+   };
+   assert.deepEqual(
+@@ -1156,7 +1157,7 @@ test("placement: a water tile selects the slosh pool and a land tile does not",
+   const poolOf = (id: string) => placementPool(edges.get(id)!);
+   const water = ["river_straight", "river_bend", "river_spring", "river_road_bridge", "river_rail_bridge"];
+   water.push("river_fork", "beach", "beach_outer", "beach_inner", "river_mouth", "river_mouth_l", "ocean");
+-  water.push("river_bend_60");
++  water.push("river_bend_60", "lighthouse");
+   for (const id of water) assert.equal(poolOf(id), PLACE_SLOSH.pool, `${id} sloshes`);
+   const land = ["meadow", "forest", "oak", "farm", "windmill", "wheat_field", "house_cluster", "bakery"];
+   land.push("road_straight", "road_bend_120", "road_bend_60", "road_junction", "road_ramp", "road_tunnel_portal");

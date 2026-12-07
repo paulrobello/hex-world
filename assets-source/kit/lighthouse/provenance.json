@@ -1,0 +1,314 @@
+{
+  "pieceId": "lighthouse",
+  "version": 1,
+  "route": "scripted",
+  "generator": {
+    "path": "scripts/blender/kit/lighthouse.py",
+    "sha256": "5b9bde52925e40552b1ed90bdf0492997fd7994ae1445012db12b48db57f6060"
+  },
+  "generatorDeps": [
+    {
+      "path": "scripts/blender/kit/_house.py",
+      "sha256": "54f10f79da191519ad188938a4e948438924c8d0ae632a490b8c2f3922a3f789"
+    },
+    {
+      "path": "scripts/blender/kit/_lighthouse.py",
+      "sha256": "c21690226aa75377af34d7bfa23894ee00989217b9e499cb341a018b9486efc7"
+    }
+  ],
+  "authoringAgent": {
+    "harness": "claude-code",
+    "model": "claude-opus-5-5"
+  },
+  "blender": "5.2.2 LTS",
+  "toolVersions": {
+    "gltfTransform": "4.5.1",
+    "meshoptimizer": "0.25.0",
+    "ktxSoftware": "ktx version: v4.4.2",
+    "node": "v24.18.0"
+  },
+  "bake": {
+    "aoDistanceM": 0.8,
+    "blender": "5.2.2 LTS",
+    "channels": {
+      "masks": {
+        "colorspace": "linear",
+        "size": 1024
+      }
+    },
+    "device": "CPU",
+    "layout": {
+      "cottageAtX": 6.5,
+      "cottagePiece": "house_cottage_b",
+      "domeTopZ": 18.369999999999997,
+      "finialTop": 20,
+      "galleryZ": 14.28,
+      "towerRadiusAtGround": 2.3200000000000003,
+      "wallTop": 0.9400000000000001,
+      "yardTop": 0.04
+    },
+    "marginPx": 4,
+    "maskStats": {
+      "aoMean": 0.7628732323646545,
+      "aoP05": 0.1764705926179886,
+      "centroids": {
+        "lod0": {
+          "minA": {
+            "door": 0.922,
+            "glass": 0,
+            "gravel": 0,
+            "iron": 0.016,
+            "red": 1,
+            "stone": 0,
+            "white": 0.047
+          },
+          "unbakedTris": 0
+        },
+        "lod1": {
+          "minA": {
+            "door": 0.922,
+            "glass": 0,
+            "gravel": 0,
+            "iron": 0.016,
+            "red": 1,
+            "stone": 0.204,
+            "white": 0.267
+          },
+          "unbakedTris": 0
+        },
+        "lod2": {
+          "minA": {
+            "door": 0,
+            "glass": 0,
+            "gravel": 0.655,
+            "iron": 0.016,
+            "red": 1,
+            "stone": 0.298,
+            "white": 0.314
+          },
+          "unbakedTris": 0
+        },
+        "lod3": {
+          "minA": {
+            "iron": 0.969,
+            "lens_glass": 0.016
+          },
+          "unbakedTris": 0
+        },
+        "lod4": {
+          "minA": {
+            "iron": 0.984,
+            "lens_glass": 0.016
+          },
+          "unbakedTris": 0
+        },
+        "lod5": {
+          "minA": {
+            "iron": 1,
+            "lens_glass": 1
+          },
+          "unbakedTris": 0
+        }
+      },
+      "coverage": 0.35650634765625,
+      "filledTexels": 15816,
+      "nightTexels": 7540
+    },
+    "masksDensityPxPerM": {
+      "lighthouse_lamp_lod0": {
+        "max": 13.502280669485183,
+        "median": 13.254193569799657,
+        "min": 11.145170513349901
+      },
+      "lighthouse_lamp_lod1": {
+        "max": 13.502280669485183,
+        "median": 11.415188585978704,
+        "min": 9.392408627584919
+      },
+      "lighthouse_lamp_lod2": {
+        "max": 13.502064249577314,
+        "median": 13.502057895544791,
+        "min": 13.502018271331353
+      },
+      "lighthouse_lod0": {
+        "max": 13.787270491398656,
+        "median": 13.30741365075968,
+        "min": 10.63238840411411
+      },
+      "lighthouse_lod1": {
+        "max": 13.66305281362675,
+        "median": 13.17475337821429,
+        "min": 10.642286222832075
+      },
+      "lighthouse_lod2": {
+        "max": 13.50239233034347,
+        "median": 12.99321235442893,
+        "min": 11.976602856179626
+      }
+    },
+    "receiverSignature": "f67b5e79e659488adb012285d505aea92c525a871580e0a6c316ec0d5a18f4e9",
+    "samples": 64,
+    "skipped": false,
+    "texelDensityPxPerM": {
+      "max": 13.787270491398656,
+      "median": 13.30741365075968,
+      "min": 10.63238840411411
+    },
+    "uvMargin": 0.008
+  },
+  "lods": [
+    {
+      "lod": 0,
+      "tris": 1465,
+      "ratio": 1
+    },
+    {
+      "lod": 1,
+      "tris": 661,
+      "ratio": 0.45119453924914676
+    },
+    {
+      "lod": 2,
+      "tris": 213,
+      "ratio": 0.1453924914675768
+    }
+  ],
+  "collider": {
+    "node": "lighthouse_collider"
+  },
+  "sockets": [],
+  "pivot": "hex_center",
+  "texelDensityPxPerM": {
+    "max": 13.787270491398656,
+    "median": 13.30741365075968,
+    "min": 10.63238840411411
+  },
+  "compression": {
+    "meshopt": "EXT_meshopt_compression QUANTIZE (FLOAT attributes)",
+    "budgets": {
+      "class": "piece",
+      "ktxMax": 1500000,
+      "ktxBytes": {
+        "bc7": 259848,
+        "astc": 247449
+      },
+      "glbBytes": 161768
+    },
+    "textureEncodes": [
+      {
+        "channel": "masks",
+        "family": "bc7",
+        "path": "assets/kit/p1/lighthouse/lighthouse.masks.bc7.ktx2",
+        "format": "BC7_UNORM",
+        "transfer": "linear",
+        "vkFormat": 145,
+        "levels": 11,
+        "bytes": 259848,
+        "sha256": "39e436cf765f3772e88b6655a3377749fecdd8ece494d4fa9336f21d212ded42"
+      },
+      {
+        "channel": "masks",
+        "family": "astc",
+        "path": "assets/kit/p1/lighthouse/lighthouse.masks.astc.ktx2",
+        "format": "ASTC_UNORM",
+        "transfer": "linear",
+        "vkFormat": 157,
+        "levels": 11,
+        "bytes": 247449,
+        "sha256": "12bf109b480e06746c3c777f577358a4cb9a9536882f5dc869e7213b6fd2258c"
+      },
+      {
+        "channel": "masks",
+        "family": "png",
+        "path": "assets/kit/p1/lighthouse/lighthouse.masks.png",
+        "format": "PNG",
+        "transfer": "linear",
+        "bytes": 383664,
+        "sha256": "b2823cb9f9dd84ba3b5ab64e8f662b81f54de7564475c8b4db079d13bd253538"
+      }
+    ]
+  },
+  "derivedFiles": [
+    {
+      "path": "assets/kit/p1/lighthouse/lighthouse.glb",
+      "sha256": "37d64a64571059666a2832c7b4097ad91f45bc14395e743a6ba942d7ed9ffc82",
+      "bytes": 161768
+    },
+    {
+      "path": "assets/kit/p1/lighthouse/lighthouse.masks.bc7.ktx2",
+      "sha256": "39e436cf765f3772e88b6655a3377749fecdd8ece494d4fa9336f21d212ded42",
+      "bytes": 259848
+    },
+    {
+      "path": "assets/kit/p1/lighthouse/lighthouse.masks.astc.ktx2",
+      "sha256": "12bf109b480e06746c3c777f577358a4cb9a9536882f5dc869e7213b6fd2258c",
+      "bytes": 247449
+    },
+    {
+      "path": "assets/kit/p1/lighthouse/lighthouse.masks.png",
+      "sha256": "b2823cb9f9dd84ba3b5ab64e8f662b81f54de7564475c8b4db079d13bd253538",
+      "bytes": 383664
+    }
+  ],
+  "references": [
+    {
+      "path": "assets-source/refs/lighthouse/ref-1.jpg",
+      "sha256": "9e7d4d7581109bb814d79dde0328c4c4b6f557e24549f0fc5711ff5527b9554a",
+      "sourceSha256": "cd732f56d708dd8c80fb34e31e8e89e64927f68782b067dd9f0b941c53920d39",
+      "provider": "higgsfield",
+      "model": "nano_banana_pro",
+      "jobId": "f7ad2de2-38b5-4ba9-8691-c3c1c815de24",
+      "prompt": "Lighthouse coast tile: a single flat-sided hexagonal coast tile for a diorama, 32 m across. Ocean fills the side with two adjacent flat edges, clear water tinted pale turquoise in the shallows and deep teal-blue where deep, sun glints, soft caustics on the shallow bed, with a lacy white surf foam line breaking against a low rocky headland of weathered grey granite boulders and ledges that fills the rest of the tile, its top covered in lush meadow grass. On the highest rocks near the tile centre stands a round gently tapering stone lighthouse tower about 20 m tall painted in broad horizontal bands of white and bright red, a plain timber door at its foot, small plain square windows up the tower, a black iron gallery with a railing near the top, a round glazed lamp room above the gallery with a grid of slender black glazing bars around a large faceted glass lens, and a domed black cap with a small ball finial. Beside it stands a small whitewashed single-storey keeper's cottage with a grey slate roof, one chimney and a plain timber door, joined to the tower by a low white wall, and a gravel path runs from the cottage door to the tower door. Under the land, the hexagon side walls show a thin grass lip over dark root-filled topsoil that darkens softly downward into a near-black foot, one continuous dark earth. On the ocean side, the hexagon side wall shows the water column in cross-section like clear tinted resin, turquoise at the top fading to deep blue at the bottom, never an empty gap, with the granite stepping down under the water to a pale sandy floor, stylized-real diorama miniature, real PBR materials, slightly exaggerated proportions, soft noon sun, neutral grey studio background, 35 degree three-quarter view"
+    },
+    {
+      "path": "assets-source/refs/lighthouse/ref-2.jpg",
+      "sha256": "a7cd2b5414a12abd899dfe3bd52097b6727626cda806905d2f1f0c986a911488",
+      "sourceSha256": "b823799c5f6772e80be7932e0dbc4865225a9628c12afd07b14886149bc0a0d5",
+      "provider": "higgsfield",
+      "model": "nano_banana_pro",
+      "jobId": "14a31f49-4dd2-46e3-bc10-eed3782a5052",
+      "prompt": "Close-up of the top of a lighthouse on a diorama tile: the white and bright red banded tower top, the black iron gallery with a railing on stone brackets, the round glazed lamp room with a grid of slender black glazing bars, a large faceted glass lens inside around a warm lamp, and a domed black cap with a ball finial and a slim lightning rod, every surface plain and unmarked, stylized-real diorama miniature, real PBR materials, slightly exaggerated proportions, soft noon sun, neutral grey studio background, 35 degree three-quarter view"
+    },
+    {
+      "path": "assets-source/refs/lighthouse/ref-3.jpg",
+      "sha256": "4a47e721da6991ed98a2a0f11faa18f388e93ac1c55956c6b160e5150cdd50c1",
+      "sourceSha256": "ae1c29e3f7700be60335b5b9da7d7324cb8c9d2affda9bb00ae08229c64e208e",
+      "provider": "higgsfield",
+      "model": "nano_banana_pro",
+      "jobId": "f65bcc02-9388-4de6-9b24-da293d4dbd66",
+      "prompt": "Lighthouse coast tile at dusk: a single flat-sided hexagonal coast tile for a diorama, 32 m across. Ocean fills the side with two adjacent flat edges, clear water tinted pale turquoise in the shallows and deep teal-blue where deep, sun glints, soft caustics on the shallow bed, with a lacy white surf foam line against a low rocky headland of weathered grey granite topped with lush meadow grass, on which stands a round gently tapering stone lighthouse tower about 20 m tall painted in broad horizontal bands of white and bright red, a plain timber door at its foot, small plain square windows up the tower, a black iron gallery with a railing near the top, a round glazed lamp room above the gallery with a grid of slender black glazing bars around a large faceted glass lens, and a domed black cap with a small ball finial, beside a small whitewashed single-storey keeper's cottage with a grey slate roof, one chimney and a plain timber door, joined to the tower by a low white wall. The lamp is lit, and one soft warm-white beam of light shines out of the lamp room level across the sea toward one side, fading with distance, while the cottage windows glow warm yellow. Under the land, the hexagon side walls show a thin grass lip over dark root-filled topsoil that darkens softly downward into a near-black foot, one continuous dark earth. On the ocean side, the hexagon side wall shows the water column in cross-section like clear tinted resin, turquoise at the top fading to deep blue at the bottom, never an empty gap. Stylized-real diorama miniature, real PBR materials, slightly exaggerated proportions, deep blue dusk light with a last warm orange glow low on one side, dark blue-grey studio background, 35 degree three-quarter view"
+    }
+  ],
+  "license": "MIT (original work, Hex World repo)",
+  "validation": {
+    "pass": true,
+    "date": "2026-12-07T08:27:42.195Z",
+    "checks": [
+      "kit_gate geometry",
+      "kit_gate textures",
+      "kit_gate bevy reimport",
+      "blender reimport sockets",
+      "six-view render"
+    ]
+  },
+  "approvals": [
+    {
+      "who": "Paul Robello (owner)",
+      "when": "2026-10-20",
+      "gate": "reference",
+      "approved": [
+        "assets-source/refs/lighthouse/ref-1.jpg",
+        "assets-source/refs/lighthouse/ref-2.jpg",
+        "assets-source/refs/lighthouse/ref-3.jpg"
+      ],
+      "notes": "D4 (BA3): approved; the beam questions (D4-Q4, BQ10-BQ14) are still open. Answered in chat from docs/review/2026-10-20-walkthrough.html."
+    },
+    {
+      "gate": "piece",
+      "status": "pending",
+      "requested": "2026-12-07",
+      "revision": "first build",
+      "notes": "Pending owner review; not an approval. P6 lighthouse after assets-source/refs/lighthouse (ref-1 tower look, ref-2 lantern and gallery), with the beam questions BQ10-BQ14 taken at their recorded defaults: a round tapering stone tower 14 m to the gallery and 20 m to the finial, white with one wide red band, a black iron gallery deck on stone corbels with a railing, an iron watch room, a lantern of slender glazing bars (no glass panes: kit materials are opaque, so panes would hide the lens) round a faceted lens with two bullseye panels, a black dome with a ball finial and a lightning rod, a gravel yard and a low white wall with a gate running from the tower to the keeper's cottage front. The lamp head is the part lighthouse_lamp_lod<n> (hex_render::lighthouse) on the vertical lens axis at 15.925 m, its beam axis on local +X; its lens slot lighthouse_lens_glass carries the night hook. The keeper's cottage is house_cottage_b, placed by the tile. Review sheet: docs/checkpoints/lighthouse/sheet.jpg. The controller records the owner's decision."
+    }
+  ]
+}

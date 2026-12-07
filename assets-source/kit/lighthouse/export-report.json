@@ -1,0 +1,64 @@
+{
+  "blender": "5.2.2 LTS",
+  "generator": {
+    "path": "scripts/blender/kit/lighthouse.py",
+    "sha256": "5b9bde52925e40552b1ed90bdf0492997fd7994ae1445012db12b48db57f6060"
+  },
+  "generatorDeps": [
+    {
+      "path": "scripts/blender/kit/_house.py",
+      "sha256": "54f10f79da191519ad188938a4e948438924c8d0ae632a490b8c2f3922a3f789"
+    },
+    {
+      "path": "scripts/blender/kit/_lighthouse.py",
+      "sha256": "c21690226aa75377af34d7bfa23894ee00989217b9e499cb341a018b9486efc7"
+    }
+  ],
+  "lamp": {
+    "beamAxisLocal": [
+      1.0,
+      0.0,
+      0.0
+    ],
+    "lensCentreRuntime": [
+      0.0,
+      15.924999999999999,
+      0.0
+    ],
+    "nodes": [
+      "lighthouse_lamp_lod0",
+      "lighthouse_lamp_lod1",
+      "lighthouse_lamp_lod2"
+    ],
+    "spinAxisLocal": [
+      0.0,
+      1.0,
+      0.0
+    ]
+  },
+  "lodTris": {
+    "lighthouse_lod0": 1465,
+    "lighthouse_lod1": 661,
+    "lighthouse_lod2": 213
+  },
+  "nodes": [
+    "lighthouse",
+    "lighthouse_collider",
+    "lighthouse_lamp_lod0",
+    "lighthouse_lamp_lod1",
+    "lighthouse_lamp_lod2",
+    "lighthouse_lod0",
+    "lighthouse_lod1",
+    "lighthouse_lod2"
+  ],
+  "partTris": {
+    "lighthouse_lamp_lod0": 104,
+    "lighthouse_lamp_lod1": 80,
+    "lighthouse_lamp_lod2": 12,
+    "lighthouse_lod0": 1361,
+    "lighthouse_lod1": 581,
+    "lighthouse_lod2": 201
+  },
+  "pieceId": "lighthouse",
+  "sockets": []
+}
