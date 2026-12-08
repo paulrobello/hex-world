@@ -16,7 +16,7 @@ Agents and scripts can drive, screenshot and inspect the game natively and on th
 - **P2 prototypes already on main:** the hero-water look-dev scenario (`--scenario water`) and the tilt-shift post pass (`--tilt`), both owner-approved.
 - **P2 MVP vertical slice:** done (every `PRD.md` §15 P2 box checked, 2026-10-29), live at hex-world.pardev.net.
 - **P3 content ahead of recipes:** windmill, farm with wandering animals, wheat field, bakery, boats, and rail (track, bends, junction, crossing, station, river rail bridge, trains routing between stations) are in play. The recipe system is deferred by the owner.
-- **P4 elevation:** levels 0 to 3, hillsides, road ramps, road and rail tunnels, rail viaducts, single-tile hills and peaks, and the 7-cell granite massif are on main. Rivers and waterfalls at levels landed 2026-11-23 (the fall-face kit piece is still pending; `PRD.md` §15 P4).
+- **P4 elevation:** levels 0 to 3, hillsides, road ramps, road and rail tunnels, rail viaducts, single-tile hills and peaks, and the 7-cell granite massif are on main. Rivers and waterfalls at levels landed 2026-11-24, with the owner-approved fall-face pieces and waterfall sound (2026-12-03; `PRD.md` §15 P4).
 - **Current state for a new session:** [handoff.md](handoff.md).
 
 ## Change history

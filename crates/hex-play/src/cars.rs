@@ -1069,6 +1069,46 @@ mod tests {
         }
     }
 
+    /// Rivers at levels (P4, spec "Cars and trains on bridges at levels"): a car crossing a raised
+    /// road bridge rides its deck at the bridge's level, `level * LEVEL_STEP` above where it rides
+    /// the same bridge at level 0, with the same attitude, at every road segment and rotation.
+    #[test]
+    fn a_car_crosses_a_raised_road_bridge_at_its_level() {
+        let c = hex_core::TileCatalog::builtin().unwrap();
+        let def = c.get("river_road_bridge").unwrap();
+        let mut pts: Vec<(Vec2, Vec2)> = vec![];
+        for line in road_lines(def) {
+            for w in line.windows(2) {
+                pts.push((w[0].lerp(w[1], 0.5), (w[1] - w[0]).normalize()));
+            }
+        }
+        assert!(!pts.is_empty());
+        for rotation in [0u8, 1, 3] {
+            let at = |level: u8| {
+                crate::walk::tests::world_at(&c, &[(0, 0, "river_road_bridge", rotation, level)])
+            };
+            let ground = at(0);
+            for level in [1u8, 2] {
+                let raised = at(level);
+                let lift = f32::from(level) * hex_core::LEVEL_STEP;
+                for &(p, d) in &pts {
+                    let [x, _, z] = crate::play::scatter::turn(rotation, [p.x, 0.0, p.y]);
+                    let [dx, _, dz] = crate::play::scatter::turn(rotation, [d.x, 0.0, d.y]);
+                    let (p, d) = (Vec2::new(x, z), Vec2::new(dx, dz));
+                    for kind in CarKind::ALL {
+                        let low = placed(Some(&ground), &pose(kind, p, d));
+                        let high = placed(Some(&raised), &pose(kind, p, d));
+                        assert!(
+                            (high.translation.y - low.translation.y - lift).abs() < 1e-3
+                                && high.rotation.angle_between(low.rotation) < 1e-3,
+                            "r{rotation} level {level} {kind:?} at {p}: {low:?} vs {high:?}"
+                        );
+                    }
+                }
+            }
+        }
+    }
+
     /// Elevation (P4): a car nearing a tunnel's arch stays level on the portal's road while it
     /// fades. Its front wheels reach past edge 0 into the cover meadow one level up, which has no
     /// road: they ride the car's own level there, not the cover's top. So do wheels past a raised
