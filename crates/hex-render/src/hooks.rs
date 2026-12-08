@@ -131,7 +131,7 @@ const FOG_COOL: [f32; 3] = [0.025, 0.035, 0.07];
 pub const NIGHT_EV100_OFFSET: f32 = -1.5;
 /// The sky (IBL) intensity at full night as a share of noon's: the ambient floor that keeps tiles,
 /// sockets and outlines legible at the night exposure.
-pub const NIGHT_SKY_FLOOR: f32 = 0.16;
+pub const NIGHT_SKY_FLOOR: f32 = 0.22;
 
 /// `fog`'s range for a camera whose view meets the ground `anchor` m away: both ends move out by
 /// that distance, so a far orbit camera keeps the world it looks at clear.
