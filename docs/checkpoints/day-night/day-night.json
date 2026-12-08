@@ -77,5 +77,13 @@
   {"cmd": "wait", "frames": 240},
   {"cmd": "screenshot", "name": "tod-night"},
   {"cmd": "dump_state", "name": "tod-night-state"},
+  {"cmd": "set_time_of_day", "hour": 17.75, "auto": false},
+  {"cmd": "camera", "pos": [78, 1400, 1950], "look_at": [78, 0, 26]},
+  {"cmd": "wait", "frames": 240},
+  {"cmd": "screenshot", "name": "tod-dusk-far"},
+  {"cmd": "set_time_of_day", "hour": 0.0, "auto": false},
+  {"cmd": "camera", "pos": [78, 22, 110], "look_at": [78, 30, -60]},
+  {"cmd": "wait", "frames": 240},
+  {"cmd": "screenshot", "name": "tod-night-sky"},
   {"cmd": "exit"}
 ]

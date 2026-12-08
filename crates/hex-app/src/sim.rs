@@ -1005,6 +1005,24 @@ mod tests {
         }
     }
 
+    /// The `make shots-day-night` edit-mode script (`docs/checkpoints/day-night/day-night-edit.json`)
+    /// builds the same patch and leaves a legal ghost on a free slot in front of it, so the night
+    /// frames show the slot outlines and the ghost the owner reviewed in edit mode.
+    #[test]
+    fn the_day_night_edit_shots_world_hovers_a_free_slot() {
+        let json = include_str!("../../../docs/checkpoints/day-night/day-night-edit.json");
+        let mut g = GameState::new(1);
+        for c in parse_script(json).unwrap() {
+            if let Some(a) = c.action() {
+                g.apply(a);
+            }
+        }
+        assert_eq!(g.world.tiles().len(), 18);
+        let (cell, _, _, valid) = g.ghost().expect("a ghost on the hovered slot");
+        assert_eq!(cell, hex_core::Axial::new(2, 3));
+        assert!(valid, "the house cluster fits the hovered slot");
+    }
+
     /// The `make shots-lighthouse-night` script (`docs/checkpoints/lighthouse/lighthouse-night.json`)
     /// builds its coast without a refusal: the lighthouse tile with meadows on its land side and
     /// ocean on its sea side.
