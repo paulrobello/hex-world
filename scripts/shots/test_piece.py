@@ -70,6 +70,51 @@ class FrameCheck(unittest.TestCase):
         im.save(p)
         self.assertIsNone(piece.frame_problem(p)[0])
 
+    def scene(self, name: str, gain: float = 1.0, haze: float = 0.0, fog: tuple[int, int, int] = (120, 70, 40)) -> pathlib.Path:
+        """A textured island (checker of two greens and a roof red) on the void: each pixel scaled
+        by `gain` (exposure), then mixed `haze` of the way to `fog`, as distance fog does."""
+        im = Image.new("RGB", (256, 160), piece.VOID_RGB)
+        px = im.load()
+        cols = [(60, 110, 40), (30, 70, 25), (150, 60, 40)]
+        for y in range(32, 160):
+            for x in range(256):
+                c = cols[((x // 4) + (y // 4)) % 3]
+                c = tuple(min(255, round(v * gain)) for v in c)
+                px[x, y] = tuple(round(v + (f - v) * haze) for v, f in zip(c, fog))
+        p = self.d / name
+        im.save(p)
+        return p
+
+    def test_contrast_ignores_exposure(self) -> None:
+        noon = piece.frame_contrast(self.scene("noon.png"))
+        dim = piece.frame_contrast(self.scene("dim.png", gain=0.45))
+        self.assertGreater(noon, 0.2)
+        self.assertAlmostEqual(dim / noon, 1.0, delta=0.08)
+
+    def test_fogged_night_falls_below_the_floor_and_a_clear_night_passes(self) -> None:
+        # The check's floor (check.mjs CONTRAST_FLOOR): night contrast at least 0.6 of noon's.
+        noon = piece.frame_contrast(self.scene("noon.png"))
+        clear = piece.frame_contrast(self.scene("clear.png", gain=0.4))
+        fogged = piece.frame_contrast(self.scene("fogged.png", gain=0.4, haze=0.45))
+        self.assertGreaterEqual(clear / noon, 0.6)
+        self.assertLess(fogged / noon, 0.6)
+
+    def test_the_void_is_not_counted(self) -> None:
+        a = piece.frame_contrast(self.scene("a.png"))
+        im = Image.new("RGB", (256, 320), piece.VOID_RGB)
+        with Image.open(self.d / "a.png") as s:
+            im.paste(s, (0, 0))
+        im.save(self.d / "b.png")
+        self.assertAlmostEqual(piece.frame_contrast(self.d / "b.png"), a, places=4)
+        self.assertEqual(piece.frame_contrast(self.png("void.png", piece.VOID_RGB, (64, 64))), 0.0)
+
+    def test_measure_reports_existing_frames(self) -> None:
+        doc = piece.measure([str(self.scene("tod-night.png"))])
+        f = doc["attempts"][-1]["frames"]["tod-night"]
+        self.assertIsNone(f["problem"])
+        self.assertGreater(f["contrast"], 0.0)
+        self.assertEqual(set(f), {"mean", "luma", "contrast", "problem"})
+
     def test_missing_empty_and_corrupt_frames_are_rejected(self) -> None:
         self.assertEqual(piece.frame_problem(self.d / "none.png")[0], "missing")
         (self.d / "empty.png").write_bytes(b"")
