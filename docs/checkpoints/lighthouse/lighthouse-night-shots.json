@@ -1,0 +1,62 @@
+{
+  "command": [
+    "target/release/hex-world",
+    "--script",
+    "docs/checkpoints/lighthouse/lighthouse-night.json",
+    "--size",
+    "1280x800",
+    "--seed",
+    "1",
+    "--fps",
+    "off",
+    "--tilt",
+    "off",
+    "--scenario",
+    "play",
+    "--clock",
+    "fixed",
+    "--water_clock",
+    "fixed"
+  ],
+  "env": {},
+  "attempts": [
+    {
+      "load_before": [
+        10.79,
+        7.85,
+        6.34
+      ],
+      "exit": 0,
+      "timed_out": false,
+      "seconds": 26.3,
+      "load_after": [
+        7.87,
+        7.4,
+        6.22
+      ],
+      "frames": {
+        "lighthouse-tod19-a": {
+          "mean": 0.123,
+          "luma": 0.1275,
+          "problem": null
+        },
+        "lighthouse-tod19-b": {
+          "mean": 0.1201,
+          "luma": 0.1246,
+          "problem": null
+        },
+        "lighthouse-tod22-a": {
+          "mean": 0.1365,
+          "luma": 0.1399,
+          "problem": null
+        },
+        "lighthouse-tod22-b": {
+          "mean": 0.1366,
+          "luma": 0.1397,
+          "problem": null
+        }
+      },
+      "problems": []
+    }
+  ]
+}
