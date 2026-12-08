@@ -20,7 +20,7 @@
 .hud button { font: inherit; color: inherit; }
 .hud [hidden] { display: none !important; }
 .hud ::selection { background: var(--pick); color: white; }
-.hud > .bar, .hud > .sheet, .hud > .show-ui, .hud > .load, .hud > .menu { pointer-events: auto; }
+.hud > .bar, .hud > .sheet, .hud > .show-ui, .hud > .load, .hud > .menu, .hud > .clock-pop.is-open { pointer-events: auto; }
 .hud .sprite { position: absolute; width: 0; height: 0; overflow: hidden; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .ic { width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
@@ -58,6 +58,14 @@
 .tool.is-fired .ic { animation: nudge var(--t) var(--ease); }
 @keyframes fire { 0% { box-shadow: 0 0 0 0 rgb(238 243 246 / .5); } 100% { box-shadow: 0 0 0 6px rgb(238 243 246 / 0); } }
 @keyframes nudge { 40% { transform: rotate(-14deg) scale(1.08); } }
+
+/* ---------- Clock: the hour in the bar, its Time of day fields in a popover under it ---------- */
+.clock { gap: 6px; }
+.clock__icon { display: grid; }
+.clock__hour { min-width: 5ch; text-align: left; }
+.clock-pop { position: fixed; z-index: 12; display: none; width: 312px; padding: var(--s-1) var(--s-4) var(--s-2); background: var(--sheet); border-radius: var(--r); box-shadow: var(--shadow-2); }
+.clock-pop.is-open { display: block; animation: panel-in var(--t-fast) var(--ease); }
+.hud.is-hidden .clock-pop { display: none; }
 
 /* ---------- Tooltip: name and shortcut ---------- */
 .tip { position: fixed; z-index: 50; display: flex; align-items: center; gap: 8px; padding: 6px 8px 6px 10px; background: var(--ink); color: var(--ink-on-ink); border-radius: var(--r-control); font-weight: 700; font-size: var(--fs-2); box-shadow: var(--shadow-1); pointer-events: none; opacity: 0; transform: translateY(-4px); transition: opacity var(--t-fast) var(--ease), transform var(--t-fast) var(--ease); white-space: nowrap; }

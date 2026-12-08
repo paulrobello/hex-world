@@ -8,6 +8,7 @@ import { icon } from "./icons.ts";
 import { Rebuild } from "./loading.ts";
 import { type Note, type Persistence, stateWords } from "./persist.ts";
 import { type TileMap, cellKey, cutOff, tunnelCover, diffTiles, tileRise, tileMap } from "./rules.ts";
+import { Clock } from "./clock.ts";
 import { Photo } from "./photo.ts";
 import { DebugHud } from "./debug.ts";
 import { Settings } from "./settings.ts";
@@ -67,6 +68,7 @@ export class Hud {
   private readonly debugHud = new DebugHud();
   private readonly rebuild = new Rebuild();
   private readonly walk: Walk;
+  private readonly clock: Clock;
 
   private st: PlayState | null = null;
   private pending: GameEvent[] = [];
@@ -108,8 +110,10 @@ export class Hud {
     this.leader = s("svg", { class: "leader", "aria-hidden": "true" }, s("path"), s("circle", { r: 4 }));
     const showUi = h("button", { class: "show-ui", type: "button" }, icon("eye"), "Show UI ", h("kbd", {}, "H"));
     showUi.addEventListener("click", () => this.setHidden(false));
+    this.clock = new Clock(hw);
     this.root.append(
       this.bar(),
+      this.clock.el,
       this.inventory.sheet.el,
       this.tag,
       this.toast,
@@ -272,6 +276,8 @@ export class Hud {
     bar.append(rule());
     add("inventory", "inventory", "Tiles", "Tab", "Tiles|Tab", "Tiles, Tab");
     bar.append(rule());
+    this.clock.btn.addEventListener("click", () => this.toggleClock());
+    bar.append(this.clock.btn);
     add("walk", "walk", "", "", "Walk around|F|First person: WASD walks, Esc leaves", "Walk around, F");
     add("photo", "photo", "", "", "Photo mode|P", "Photo mode, P");
     add("settings", "settings", "", "", "Settings", "Settings");
@@ -294,7 +300,17 @@ export class Hud {
     else if (a === "settings") this.toggleSettings();
   }
 
+  /** The clock popover beside the bar; it closes when a sheet in the right margin opens. */
+  private toggleClock(open = !this.clock.open): void {
+    this.clock.open = open;
+    if (open) {
+      clearTimeout(this.tipTimer);
+      this.tip.classList.remove("is-shown");
+    }
+  }
+
   private togglePhoto(): void {
+    this.toggleClock(false);
     this.fire("photo");
     if (this.settings.open) this.toggleSettings();
     this.toggleWorlds(false);
@@ -303,6 +319,7 @@ export class Hud {
 
   /** Leaves the sheets to the walk hint and asks the engine for first person. */
   private enterWalk(): void {
+    this.toggleClock(false);
     this.fire("walk");
     if (this.settings.open) this.toggleSettings();
     this.toggleWorlds(false);
@@ -371,6 +388,8 @@ export class Hud {
     syncReducedMotion(st.reduced_motion);
     this.rebuild.render(state.tier);
     this.photo.render(st.photo_mode, state.photo, st.time_of_day);
+    this.clock.render(st.time_of_day);
+    if (st.photo_mode || st.walk_mode) this.toggleClock(false);
     this.walk.render(st.walk_mode);
     this.root.classList.toggle("is-walking", st.walk_mode);
     this.settings.render(state.tilt, state.tier, state.grade, state.grass, state.walk, state.debug, state.frame_cap);
@@ -647,6 +666,14 @@ export class Hud {
     // Game keys belong to the overlay: caught at the window before the canvas (and Bevy) sees
     // them, then sent as commands, so one press acts once. Camera keys (WASD, arrows) pass through.
     addEventListener("keydown", (e) => this.onKey(e), { capture: true });
+    // A press anywhere outside the clock button and its popover closes the popover.
+    addEventListener(
+      "pointerdown",
+      (e) => {
+        if (this.clock.open && !this.clock.holds(e.target)) this.toggleClock(false);
+      },
+      { capture: true },
+    );
     // Keep keyboard focus on the canvas when a HUD control is clicked, so WASD keeps panning.
     this.root.addEventListener("mousedown", (e) => {
       if ((e.target as Element).closest("button, [data-tip]")) e.preventDefault();
@@ -703,6 +730,7 @@ export class Hud {
   }
 
   showTip(el: HTMLElement): void {
+    if (this.clock.open && this.clock.holds(el)) return;
     const [name, key, note] = (el.dataset.tip ?? "").split("|");
     if (!name) return;
     this.tip.replaceChildren(name);
@@ -734,6 +762,20 @@ export class Hud {
     if (isTypingTarget(target)) return;
     // Inside Settings, Tab walks its controls and Enter, Space and arrows act on them; Esc still closes.
     if (settingsOwnsControlKey(this.settings, target, e.key)) return;
+    // The clock popover: Esc closes it, and its slider, switch and day length keep their own keys.
+    if (this.clock.open && e.key === "Escape" && !st.photo_mode && !st.walk_mode) {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      this.toggleClock(false);
+      this.clock.btn.focus({ preventScroll: true });
+      return;
+    }
+    if (
+      this.clock.open &&
+      this.clock.el.contains(target) &&
+      /^(Tab|Enter| |Arrow\w+|Home|End|PageUp|PageDown)$/.test(e.key)
+    )
+      return;
     // Inside the Worlds sheet and its row menu, Tab walks the confirm and import panel buttons.
     if (target?.closest?.(".sheet--worlds, .menu") && /^(Tab|Enter| )$/.test(e.key)) return;
     // An open select's list (the colour grade) takes every key: Esc closes it, letters type ahead.

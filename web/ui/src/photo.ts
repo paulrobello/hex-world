@@ -103,6 +103,79 @@ export function seg<T extends string>(
   return { el, set, subs };
 }
 
+/** The Time of day fields (hour slider, Auto switch, day length) over one `TodControl`: the photo
+ * sheet's World section and the play HUD's clock popover each build one. */
+export class TodPanel {
+  /** The three fields, in order, for the host to place. */
+  readonly fields: HTMLElement[];
+  readonly hour: Slider;
+  private readonly auto: HTMLButtonElement;
+  private readonly speed: ReturnType<typeof seg<DaySpeed>>;
+  private readonly speedField: HTMLElement;
+  private readonly tod: TodControl;
+
+  constructor(hw: Pick<HexWorld, "cmd">) {
+    this.tod = new TodControl((c) => hw.cmd(c));
+    this.hour = slider("Time of day", 0, HOUR_MAX, HOUR_STEP, (v) => hourLabel(sliderHour(v)));
+    this.hour.input.addEventListener("pointerdown", () => this.tod.grab());
+    // The release can land off the slider, so it is heard on the window.
+    for (const ev of ["pointerup", "pointercancel"] as const)
+      window.addEventListener(ev, () => this.tod.release(performance.now()));
+    this.hour.input.addEventListener("input", () => this.tod.slide(Number(this.hour.input.value), performance.now()));
+    this.auto = h("button", {
+      class: "switch",
+      type: "button",
+      role: "switch",
+      "aria-checked": "false",
+      "aria-label": "Auto time of day",
+    });
+    this.auto.addEventListener("click", () => {
+      const on = this.auto.getAttribute("aria-checked") !== "true";
+      this.syncAuto(on);
+      this.tod.toggleAuto(on);
+    });
+    this.speed = seg<DaySpeed>("Day length", [...SPEEDS], (v) => this.tod.pickSpeed(v));
+    this.speedField = h(
+      "div",
+      { class: "field field--force" },
+      h("span", { class: "field__label" }, "Day length"),
+      this.speed.el,
+      h("span", { class: "field__hint" }, "Real time for one day while Auto runs."),
+    );
+    this.syncAuto(false);
+    setSlider(this.hour, 12);
+    this.fields = [
+      this.hour.field,
+      h("div", { class: "field" }, h("span", { class: "field__label" }, "Auto"), this.auto),
+      this.speedField,
+    ];
+  }
+
+  /** Forget the engine values last seen, so the next `follow` applies the clock in full. */
+  reset(): void {
+    this.tod.reset();
+  }
+
+  /** The controls follow the engine: the hour unless the user holds the slider, Auto and the speed
+   * when the engine's value changes. `full` takes the engine's hour regardless (on opening). */
+  follow(st: TimeOfDayState, full: boolean): void {
+    const now = performance.now();
+    const next = full ? hourSlider(st.hour) : this.tod.follow(st, Number(this.hour.input.value), now);
+    if (next !== null) setSlider(this.hour, next);
+    // The slider snaps to 0.1 h; the label reads the engine's own minute.
+    if (!this.tod.held(now)) this.hour.out.textContent = hourLabel(st.hour);
+    const changed = this.tod.engine(st);
+    if (changed.auto !== undefined) this.syncAuto(changed.auto);
+    if (changed.speed !== undefined) this.speed.set(changed.speed);
+  }
+
+  private syncAuto(on: boolean): void {
+    this.auto.setAttribute("aria-checked", String(on));
+    this.speedField.classList.toggle("is-disabled", !on);
+    for (const b of this.speed.el.querySelectorAll("button")) b.disabled = !on;
+  }
+}
+
 export class Photo {
   readonly root: HTMLElement;
   private readonly hw: HexWorld;
@@ -120,11 +193,7 @@ export class Photo {
   private readonly fov: Slider;
   private readonly roll: Slider;
   private readonly pause: HTMLButtonElement;
-  private readonly hour: Slider;
-  private readonly auto: HTMLButtonElement;
-  private readonly speed: ReturnType<typeof seg<DaySpeed>>;
-  private readonly speedField: HTMLElement;
-  private readonly tod: TodControl;
+  private readonly clock: TodPanel;
   private readonly fx: PhotoFxSection;
   private readonly file: HTMLElement;
   private readonly size: HTMLElement;
@@ -234,35 +303,7 @@ export class Photo {
       this.pause.setAttribute("aria-checked", String(on));
       this.send({ pause_agents: on });
     });
-    this.tod = new TodControl((c) => this.hw.cmd(c));
-    this.hour = slider("Time of day", 0, HOUR_MAX, HOUR_STEP, (v) => hourLabel(sliderHour(v)));
-    this.hour.input.addEventListener("pointerdown", () => this.tod.grab());
-    // The release can land off the slider, so it is heard on the window.
-    for (const ev of ["pointerup", "pointercancel"] as const)
-      window.addEventListener(ev, () => this.tod.release(performance.now()));
-    this.hour.input.addEventListener("input", () => this.tod.slide(Number(this.hour.input.value), performance.now()));
-    this.auto = h("button", {
-      class: "switch",
-      type: "button",
-      role: "switch",
-      "aria-checked": "false",
-      "aria-label": "Auto time of day",
-    });
-    this.auto.addEventListener("click", () => {
-      const on = this.auto.getAttribute("aria-checked") !== "true";
-      this.syncAuto(on);
-      this.tod.toggleAuto(on);
-    });
-    this.speed = seg<DaySpeed>("Day length", [...SPEEDS], (v) => this.tod.pickSpeed(v));
-    this.speedField = h(
-      "div",
-      { class: "field field--force" },
-      h("span", { class: "field__label" }, "Day length"),
-      this.speed.el,
-      h("span", { class: "field__hint" }, "Real time for one day while Auto runs."),
-    );
-    this.syncAuto(false);
-    setSlider(this.hour, 12);
+    this.clock = new TodPanel(hw);
 
     // Export.
     this.scale = seg<`${Scale}`>(
@@ -344,9 +385,7 @@ export class Photo {
         this.fx.el,
         h("h2", { class: "section-h" }, "World"),
         h("div", { class: "field" }, h("span", { class: "field__label" }, "Pause cars and birds"), this.pause),
-        this.hour.field,
-        h("div", { class: "field" }, h("span", { class: "field__label" }, "Auto"), this.auto),
-        this.speedField,
+        ...this.clock.fields,
       ),
       this.exportBox,
     );
@@ -398,7 +437,7 @@ export class Photo {
       this.on = true;
       this.hidden = false;
       this.pull(photo);
-      this.tod.reset();
+      this.clock.reset();
       this.paintExport();
       this.picks = photo.focus_picks;
       this.row = photo.focus_row;
@@ -419,26 +458,7 @@ export class Photo {
       this.showBand();
       this.showMark();
     }
-    if (this.on && tod) this.followClock(tod, entering);
-  }
-
-  /** The clock controls follow the engine: the hour unless the user holds the slider, Auto and the
-   * speed when the engine's value changes. */
-  private followClock(st: TimeOfDayState, entering: boolean): void {
-    const now = performance.now();
-    const next = entering ? hourSlider(st.hour) : this.tod.follow(st, Number(this.hour.input.value), now);
-    if (next !== null) setSlider(this.hour, next);
-    // The slider snaps to 0.1 h; the label reads the engine's own minute.
-    if (!this.tod.held(now)) this.hour.out.textContent = hourLabel(st.hour);
-    const changed = this.tod.engine(st);
-    if (changed.auto !== undefined) this.syncAuto(changed.auto);
-    if (changed.speed !== undefined) this.speed.set(changed.speed);
-  }
-
-  private syncAuto(on: boolean): void {
-    this.auto.setAttribute("aria-checked", String(on));
-    this.speedField.classList.toggle("is-disabled", !on);
-    for (const b of this.speed.el.querySelectorAll("button")) b.disabled = !on;
+    if (this.on && tod) this.clock.follow(tod, entering);
   }
 
   get active(): boolean {
