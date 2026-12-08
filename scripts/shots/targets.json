@@ -230,8 +230,8 @@
   },
   {
     "name": "day-night",
-    "about": "Day/night review shots (P5): noon, dawn, dusk, a three-frame sun-to-moon swap strip and night over a meadow patch, and the kit showcase at four times",
-    "doc": "Day/night review shots (P5): runs `docs/checkpoints/day-night/day-night.json` natively at 1280x800 under `caffeinate -d -u` with `--tilt off --clock fixed --water_clock fixed`, in photo mode (DOF off, agents running, so no slot outline crosses the frame): a filled 3 by 6 patch (meadows, two house clusters facing across one road, oaks and a forest; `hex-app` test `the_day_night_shots_world_fills_its_patch` replays it) at `tod-noon` (12:00), `tod-dawn` (6:30), `tod-dusk` (17:30), the key light's sun-to-moon swap strip `tod-swap-1800`, `-1810` and `-1820` (18:00 still the dimmed sun, 18:10 the swap at the dimmest key, 18:20 the moon easing back up), `tod-handover` (19:00, the moon fully the key) and `tod-night` (0:00), each with a state dump; then `docs/checkpoints/day-night/day-night-kit.json` shoots the kit showcase from the `make shots-kit` overview camera at `kit-tod-noon`, `-dawn`, `-dusk` and `-night`. Each shot waits long enough for the lazily loaded keyframe maps and the first environment blend. `check.mjs` then asserts both night frames' mean luma is at least 0.6 of their dusk frame's (the night stays readable), read from the runs' `-shots.json`. Booked load-sensitive window only; the owner reviews the stills in-engine before the work merges",
+    "about": "Day/night review shots (P5): noon, dawn, dusk, a three-frame sun-to-moon swap strip and night over a meadow patch, a far orbit at dusk and a low night sky, the kit showcase at four times, and the patch in edit mode with its slot outlines and a ghost at noon, dusk, 21:30 and midnight",
+    "doc": "Day/night review shots (P5): runs `docs/checkpoints/day-night/day-night.json` natively at 1280x800 under `caffeinate -d -u` with `--tilt off --clock fixed --water_clock fixed`, in photo mode (DOF off, agents running, so no slot outline crosses the frame): a filled 3 by 6 patch (meadows, two house clusters facing across one road, oaks and a forest; `hex-app` test `the_day_night_shots_world_fills_its_patch` replays it) at `tod-noon` (12:00), `tod-dawn` (6:30), `tod-dusk` (17:30), the key light's sun-to-moon swap strip `tod-swap-1800`, `-1810` and `-1820` (18:00 still the dimmed sun, 18:10 the swap at the dimmest key, 18:20 the moon easing back up), `tod-handover` (19:00, the moon fully the key) and `tod-night` (0:00), each with a state dump, then `tod-dusk-far` (17:45 from about 2,400 m, the orbit's far end: the island stays clear of the horizon fog) and `tod-night-sky` (midnight from a low camera looking over the patch, so the stars and the moon are in frame); then `docs/checkpoints/day-night/day-night-kit.json` shoots the kit showcase from the `make shots-kit` overview camera at `kit-tod-noon`, `-dawn`, `-dusk` and `-night`; then `docs/checkpoints/day-night/day-night-edit.json` builds the same patch and stays in edit mode with the house cluster selected and hovered on a free slot in front of it (the dashed slot outlines and the ghost, the owner's view of the 2026-12-08 review) at `edit-tod-noon`, `-dusk` (17:45), `-2130` and `-night` (0:00); `hex-app` test `the_day_night_edit_shots_world_hovers_a_free_slot` replays it. Each shot waits long enough for the lazily loaded keyframe maps and the first environment blend. `check.mjs` then asserts, from the runs' `-shots.json`, that the play and kit night frames keep a mean luma of at least 0.6 of their dusk frame's (dim, never black) and that every night frame keeps a local contrast (`piece.py` `frame_contrast`) of at least 0.6 of its noon frame's (never hazed over: the rejected 2026-12-07 night measured 0.45 and 0.49). Booked load-sensitive window only; the owner reviews the stills in-engine before the work merges",
     "runs": [
       {
         "script": "docs/checkpoints/day-night/day-night.json",
@@ -243,6 +243,12 @@
         "script": "docs/checkpoints/day-night/day-night-kit.json",
         "out": "docs/checkpoints/day-night",
         "args": "--clock fixed --water_clock fixed",
+        "size": "1280x800"
+      },
+      {
+        "script": "docs/checkpoints/day-night/day-night-edit.json",
+        "out": "docs/checkpoints/day-night",
+        "args": "--scenario play --clock fixed --water_clock fixed",
         "size": "1280x800"
       }
     ],

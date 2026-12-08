@@ -22,37 +22,41 @@
   "attempts": [
     {
       "load_before": [
-        10.79,
-        7.85,
-        6.34
+        2.88,
+        3.75,
+        3.9
       ],
       "exit": 0,
       "timed_out": false,
-      "seconds": 26.3,
+      "seconds": 26.0,
       "load_after": [
-        7.87,
-        7.4,
-        6.22
+        2.93,
+        3.68,
+        3.87
       ],
       "frames": {
         "lighthouse-tod19-a": {
-          "mean": 0.123,
-          "luma": 0.1275,
+          "mean": 0.0989,
+          "luma": 0.102,
+          "contrast": 0.1196,
           "problem": null
         },
         "lighthouse-tod19-b": {
-          "mean": 0.1201,
-          "luma": 0.1246,
+          "mean": 0.0959,
+          "luma": 0.099,
+          "contrast": 0.116,
           "problem": null
         },
         "lighthouse-tod22-a": {
-          "mean": 0.1365,
-          "luma": 0.1399,
+          "mean": 0.112,
+          "luma": 0.1129,
+          "contrast": 0.0818,
           "problem": null
         },
         "lighthouse-tod22-b": {
-          "mean": 0.1366,
-          "luma": 0.1397,
+          "mean": 0.1113,
+          "luma": 0.112,
+          "contrast": 0.1006,
           "problem": null
         }
       },

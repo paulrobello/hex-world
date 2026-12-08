@@ -468,7 +468,7 @@ mod tests {
     }
 
     /// The diffuse light on each face direction at `hour` relative to noon, with the day curve the
-    /// whole map shares (`atmosphere`'s `0.08 + 0.92 * day`) left out: the blend's gain times the
+    /// whole map shares (`atmosphere`'s night-floor-to-1 day curve) left out: the blend's gain times the
     /// texel mix of the two keyframes, what the blended map gives at intensity `sky / curve`.
     fn blend_light(hour: f32, faces: &dyn Fn(Keyframe) -> [f32; 6]) -> [f32; 6] {
         let (a, b, _) = env_blend(hour);
@@ -544,7 +544,7 @@ mod tests {
     /// The fix for the swap's pop: on every face direction, the blended light changes by at most
     /// 5% of the larger value over 0.1 h of clock (0.25 s at the fastest day, 1 minute; a whole
     /// span between keyframes takes 14 to 16 s there). The swap at each midpoint stepped the worst
-    /// face by 75% in one frame. The day curve every face shares (`0.08 + 0.92 * day`) is not part
+    /// face by 75% in one frame. The day curve every face shares (`NIGHT_SKY_FLOOR` up to 1) is not part
     /// of the blend and is left out: on its own it steps about 25% per 0.1 h near the horizon
     /// crossings, which the test prints.
     #[test]
@@ -600,11 +600,19 @@ mod tests {
         for h in [3.0, 6.5, 9.25, 14.75, 17.5, 21.0] {
             let a = atmosphere(h);
             let curve = a.sky / env_gain(h) / IBL_INTENSITY;
-            assert!((0.08..=1.0).contains(&curve), "{h} {curve}");
+            assert!(
+                (crate::hooks::NIGHT_SKY_FLOOR..=1.0).contains(&curve),
+                "{h} {curve}"
+            );
         }
         let a = atmosphere(6.0);
         let b = atmosphere(10.0);
-        assert!(a.sky > b.sky * 0.08, "{} {}", a.sky, b.sky);
+        assert!(
+            a.sky > b.sky * crate::hooks::NIGHT_SKY_FLOOR,
+            "{} {}",
+            a.sky,
+            b.sky
+        );
         assert!((Keyframe::Dawn.sky_gain() * 0.5997 - 1.0).abs() < 1e-6);
         assert!((Keyframe::Dusk.sky_gain() * 0.6008 - 1.0).abs() < 1e-6);
     }

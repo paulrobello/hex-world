@@ -1,5 +1,5 @@
-// The photo panel's Time of day controls as data: the hour slider, the Auto switch and the day-length
-// speed. The engine owns the clock (`play.time_of_day`, hex_render::hooks::TimeOfDay); the panel sends
+// The Time of day controls as data: the hour slider, the Auto switch and the day-length speed, shown
+// in the photo panel and in the play HUD's clock popover (one `TodControl` each). The engine owns the clock (`play.time_of_day`, hex_render::hooks::TimeOfDay); the panel sends
 // `set_time_of_day` and follows the engine's hour, except while the user holds the slider.
 import type { DaySpeed, TimeOfDayState } from "./bridge.ts";
 
@@ -36,6 +36,13 @@ export const hourSlider = (h: number): number => Math.round(wrap(h) / HOUR_STEP)
 
 /** A slider position as the hour to send; the right end is midnight, sent as 0. */
 export const sliderHour = (v: number): number => Math.round(wrap(v) / HOUR_STEP) / 10;
+
+/** The HUD bar's clock icon: the sun between 06:00 and 18:00 (the sun's arc above the horizon,
+ * `hex_render::hooks::sun_arc`), the moon otherwise. */
+export const dayIcon = (h: number): "sun" | "moon" => {
+  const w = wrap(h);
+  return w >= 6 && w < 18 ? "sun" : "moon";
+};
 
 /** Hours apart around the clock, so 23.98 and 0.01 are close. */
 function apart(a: number, b: number): number {

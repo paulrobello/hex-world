@@ -10,10 +10,15 @@ script once. If the retry still fails it exits 1 and leaves `<out>` untouched.
 
 On success it writes `<out>/<name>.jpg` (JPEG quality 85) for every frame, copies the script's
 `dump_state` JSON files, and writes `<out>/<script stem>-shots.json`: the command, each attempt's
-1/5/15-minute host load before and after, its exit code and every frame's mean and mean luma.
+1/5/15-minute host load before and after, its exit code and every frame's mean, mean luma and
+local contrast (`frame_contrast`, the haze signal a row's check compares against its noon frame).
+
+`--measure <image>...` prints the same per-frame record for existing images as a one-attempt
+`-shots.json` document, so a check can be run on committed stills (they are JPEGs).
 
 Usage: python3 scripts/shots/piece.py --script <json> --out <dir> [--bin <path>] [--size WxH]
        [--timeout <s>] [-- <extra hex-world flags>]
+       python3 scripts/shots/piece.py --measure <image>...
 """
 
 from __future__ import annotations
@@ -30,6 +35,12 @@ import time
 from PIL import Image, ImageStat
 
 BLACK_MEAN = 0.02
+# Local contrast: luma blocks of CONTRAST_BLOCK px; a block within VOID_TOLERANCE of the clear colour
+# on every channel and flat (luma std at most VOID_FLAT of 255) is the void around the island.
+CONTRAST_BLOCK = 16
+VOID_RGB = (14, 15, 17)
+VOID_TOLERANCE = 4
+VOID_FLAT = 3.0
 SHOTS = pathlib.Path("target/shots")
 BASE_FLAGS = ["--seed", "1", "--fps", "off", "--tilt", "off"]
 
@@ -45,6 +56,43 @@ def frame_luma(path: pathlib.Path) -> float:
     """Mean luma (Pillow's ITU-R 601 `L` conversion) as a share of full scale."""
     with Image.open(path) as im:
         return ImageStat.Stat(im.convert("L")).mean[0] / 255
+
+
+def frame_contrast(path: pathlib.Path) -> float:
+    """Mean relative local contrast: each CONTRAST_BLOCK square's luma standard deviation over its
+    mean luma, averaged over the blocks that are not the void (`VOID_RGB`). Exposure scales a
+    block's deviation and mean alike, so a dimmer frame keeps its value, while haze (a colour mixed
+    over everything) lifts the mean and flattens the deviation. 0 for a frame that is all void."""
+    with Image.open(path) as im:
+        rgb = im.convert("RGB")
+    luma = rgb.convert("L")
+    w, h = rgb.size
+    b = CONTRAST_BLOCK
+    total, n = 0.0, 0
+    for y in range(0, h - b + 1, b):
+        for x in range(0, w - b + 1, b):
+            box = (x, y, x + b, y + b)
+            s = ImageStat.Stat(luma.crop(box))
+            mean, std = s.mean[0], s.stddev[0]
+            colour = ImageStat.Stat(rgb.crop(box)).mean
+            if std <= VOID_FLAT and all(abs(c - v) <= VOID_TOLERANCE for c, v in zip(colour, VOID_RGB)):
+                continue
+            total += std / max(mean, 1.0)
+            n += 1
+    return total / n if n else 0.0
+
+
+def frame_record(path: pathlib.Path) -> dict:
+    """A frame's entry in a -shots.json attempt: mean, luma, contrast and problem."""
+    problem, mean = frame_problem(path)
+    if mean is None:
+        return {"mean": None, "luma": None, "contrast": None, "problem": problem}
+    return {
+        "mean": round(mean, 4),
+        "luma": round(frame_luma(path), 4),
+        "contrast": round(frame_contrast(path), 4),
+        "problem": problem,
+    }
 
 
 def frame_problem(path: pathlib.Path) -> tuple[str | None, float | None]:
@@ -107,9 +155,7 @@ def attempt(
     rec["load_after"] = load()
     rec["frames"] = {}
     for n in frames:
-        problem, mean = frame_problem(shots / f"{n}.png")
-        luma = None if mean is None else round(frame_luma(shots / f"{n}.png"), 4)
-        rec["frames"][n] = {"mean": None if mean is None else round(mean, 4), "luma": luma, "problem": problem}
+        rec["frames"][n] = frame_record(shots / f"{n}.png")
     bad = [f"{n}: {f['problem']}" for n, f in rec["frames"].items() if f["problem"]]
     if not frames:
         bad.append("the script takes no screenshot")
@@ -143,7 +189,15 @@ def publish(frames: list[str], dumps: list[str], shots: pathlib.Path, out: pathl
             shutil.copyfile(src, out / f"{n}.json")
 
 
+def measure(paths: list[str]) -> dict:
+    """A one-attempt -shots.json document for existing images, keyed by file stem."""
+    return {"attempts": [{"frames": {pathlib.Path(p).stem: frame_record(pathlib.Path(p)) for p in paths}}]}
+
+
 def main(argv: list[str]) -> int:
+    if argv[:1] == ["--measure"]:
+        print(json.dumps(measure(argv[1:]), indent=2))
+        return 0
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--script", required=True, type=pathlib.Path)
     ap.add_argument("--out", required=True, type=pathlib.Path)

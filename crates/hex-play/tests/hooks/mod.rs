@@ -1748,6 +1748,10 @@ mod clock {
             a.sky
         );
         assert_eq!(a.night, 1.0);
+        assert!(
+            w.get::<DistanceFog>(r.cam).is_none(),
+            "no fog at full night (owner 2026-12-08)"
+        );
         assert_eq!(r.night_of(kit.id(), kit_night), 1.0);
         assert_eq!(r.night_of(car.id(), car_night), 1.0);
     }
@@ -1757,7 +1761,14 @@ mod clock {
         let mut r = rig(TimeOfDay::default(), Duration::from_millis(16));
         r.set(17.75, false);
         r.app.update();
-        assert!(r.app.world().get::<DistanceFog>(r.cam).is_some());
+        let fog = r.app.world().get::<DistanceFog>(r.cam).expect("sunset fog");
+        // Horizon fog only: linear, clear to at least 1,500 m (owner 2026-12-08).
+        match fog.falloff {
+            ::bevy::pbr::FogFalloff::Linear { start, end } => {
+                assert!(start >= 1500.0 && end > start, "{start} {end}")
+            }
+            ref f => panic!("expected linear fog, got {f:?}"),
+        }
         r.set(NOON, false);
         r.app.update();
         let (lux, color, t) = r.light();

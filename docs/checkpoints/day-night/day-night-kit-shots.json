@@ -20,37 +20,41 @@
   "attempts": [
     {
       "load_before": [
-        5.17,
-        6.74,
-        6.04
+        4.61,
+        4.15,
+        4.05
       ],
       "exit": 0,
       "timed_out": false,
-      "seconds": 38.3,
+      "seconds": 38.8,
       "load_after": [
-        3.76,
-        6.17,
-        5.86
+        3.58,
+        3.94,
+        3.97
       ],
       "frames": {
         "kit-tod-noon": {
-          "mean": 0.2998,
-          "luma": 0.3324,
+          "mean": 0.2996,
+          "luma": 0.3321,
+          "contrast": 0.1658,
           "problem": null
         },
         "kit-tod-dawn": {
-          "mean": 0.2143,
-          "luma": 0.2297,
+          "mean": 0.1273,
+          "luma": 0.1386,
+          "contrast": 0.1736,
           "problem": null
         },
         "kit-tod-dusk": {
-          "mean": 0.2372,
-          "luma": 0.2558,
+          "mean": 0.1516,
+          "luma": 0.1658,
+          "contrast": 0.1859,
           "problem": null
         },
         "kit-tod-night": {
-          "mean": 0.1802,
-          "luma": 0.1878,
+          "mean": 0.1033,
+          "luma": 0.1066,
+          "contrast": 0.1526,
           "problem": null
         }
       },
