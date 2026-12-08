@@ -333,7 +333,12 @@
 .working { display: none; }
 
 /* Narrow desktop (1400 px and under): key caps move into tooltips and the sheet narrows. */
+/* The clock's hour takes the room the key hints had: the bar clears the Tiles sheet at every width. */
+@media (max-width: 1679px) {
+  .bar kbd { display: none; }
+}
 @media (max-width: 1400px) {
+  .clock__icon { display: none; }
   .bar kbd { display: none; }
   .tool { padding: 0 9px; }
   /* Room for the Walk button (PRD P8) beside the Worlds sheet. */

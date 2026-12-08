@@ -19,7 +19,10 @@ const dir = process.argv[2] ?? "docs/checkpoints/day-night";
 const PAIRS = [
   ["day-night-shots.json", "tod-noon", "tod-dusk", "tod-night"],
   ["day-night-kit-shots.json", "kit-tod-noon", "kit-tod-dusk", "kit-tod-night"],
+  ["day-night-shots.json", "tod-noon", null, "tod-handover"],
   ["day-night-edit-shots.json", "edit-tod-noon", null, "edit-tod-night"],
+  // The hour the owner rejected (2026-12-08, `?tod=21.5`): edit mode stays clear and readable.
+  ["day-night-edit-shots.json", "edit-tod-noon", null, "edit-tod-2130"],
 ];
 const only = process.argv.slice(3);
 let ok = true;
