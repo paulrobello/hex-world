@@ -977,6 +977,34 @@ mod tests {
         );
     }
 
+    /// The `make shots-day-night` play script (`docs/checkpoints/day-night/day-night.json`) fills
+    /// its 3 by 6 patch without a refusal, so no empty slot shows in the review frames: the two
+    /// house clusters face each other across one road.
+    #[test]
+    fn the_day_night_shots_world_fills_its_patch() {
+        let json = include_str!("../../../docs/checkpoints/day-night/day-night.json");
+        let mut g = GameState::new(1);
+        for c in parse_script(json).unwrap() {
+            if let Some(a) = c.action() {
+                for e in g.apply(a) {
+                    assert!(
+                        !matches!(e, crate::game::GameEvent::PlacementRefused { .. }),
+                        "{c:?}: {e:?}"
+                    );
+                }
+            }
+        }
+        let tiles = g.world.tiles();
+        for q in 0..6 {
+            for r in 0..3 {
+                assert!(
+                    tiles.contains_key(&hex_core::Axial::new(q, r)),
+                    "({q}, {r}) is empty"
+                );
+            }
+        }
+    }
+
     /// The `make shots-lighthouse-night` script (`docs/checkpoints/lighthouse/lighthouse-night.json`)
     /// builds its coast without a refusal: the lighthouse tile with meadows on its land side and
     /// ocean on its sea side.
@@ -998,7 +1026,7 @@ mod tests {
         let lighthouse = tiles.get(&hex_core::Axial::new(1, 0)).unwrap();
         assert_eq!(lighthouse.def, "lighthouse");
         assert_eq!(lighthouse.rotation, 0, "the camera frames rotation 0");
-        assert_eq!(tiles.len(), 13);
+        assert_eq!(tiles.len(), 16);
     }
 
     /// The `make shots-waterfall-staircase` script
