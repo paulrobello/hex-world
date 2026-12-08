@@ -1,8 +1,16 @@
-# Hex World handoff (2026-12-02)
+# Hex World handoff (2026-12-07)
 
 Start here in a fresh session (Claude Code or Claude Desktop). Then read `CLAUDE.md`, `PRD.md` §15 and `.claude/skills/blender-asset/SKILL.md` before any asset work.
 
 ## State
+
+- 2026-12-07 (evening, 4:30 PM PST): **board reconcile, rivers closed, P5 day/night in its last task.**
+  - Rivers and waterfalls at levels card `01a20611` is **done**. All 5 criteria are checked with evidence. The owner approved the pieces, the sound and WF-Q5 to WF-Q10 on 2026-12-03. CI run 47929542402 on `6f77e56` is green on every checkall-ci leg. A car-on-raised-bridge test was added (`df0e5e6`) and the PRD P4 box is ticked.
+  - Follow-up `01a2530b26f5` covers the PRD §10 waterfall perf row, which is still TODO-MEASURE.
+  - P5 day/night: plan `docs/superpowers/plans/2026-12-06-day-night.md` Tasks 1-7 are on main (`92eb136` through `45806c6`). Task 8 is the evidence pass, card `01a2530b7f97`: guarded shot rows, MiniMac perf, thumbs parity, the PRD box. An isolated-worktree agent is running it in MiniMac booking `01a2530bed27717cbb5960f637bc67f5` (2026-12-08 00:45-04:30Z, 4:45-8:30 PM PST).
+  - The P5 umbrella card `01a131b7d76d` still holds weather and seasons.
+  - Lighthouse card `01a13e01` is in_progress with criterion 1 checked. The piece, tile, lamp and beam are on main. Revision 2's piece approval is pending owner review, and no in-engine dusk or night beam shot exists yet. The Task 8 agent adds that row.
+  - The macdaddy high-load hold is still in force.
 
 - 2026-12-02 (evening, 4:00 PM PST): **reconcile after the rivers merge.** Rivers-at-levels landed and was pushed in `c12f49b` (2026-11-24), together with ENH-001 (`10c03fb..cf5c25c`) and the heapless fix `53ecca5`; `git worktree list` shows main only. The Actions API again listed no run after 2026-11-15 for any of those pushes, so CI was dispatched by hand on `main` (run 46998950978; outcome recorded on the cards). The rivers card (`01a20611`) stays in_progress: its code criteria are in the tree, but the waterfall, waterfall-ghost and waterfall-staircase shot rows had no committed images, approvals.html still lists `waterfall_l1..l3` and the waterfall cue as pending, and WF-Q5 (texel floors) is unanswered. A captures agent runs those rows on MiniMac in booking `01a2393051387602943ac17cf54b88ca` (2026-12-03 00:40-03:10Z = 4:40-7:10 PM PST); macdaddy stays under the owner's high-load hold. Paul un-parked A51 (chat, "do all 4"): the far-cascade per-chunk shadow LOD card (`01a1781d`) is in_progress with an agent in an isolated worktree (Phase 1 design + implementation; Phase 2 MiniMac census/timing in a window still to book). New owner rule: visual and modeling sub-agents run on Opus 5.5 at high effort (replaces xhigh below).
 - 2026-11-23 (02:52-03:17 PST, ENH-006 night window): **criterion 3 checked, criterion 5 still open, and the card stays open (4 of 5).**
