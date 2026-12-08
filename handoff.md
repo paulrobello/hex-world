@@ -1,8 +1,21 @@
-# Hex World handoff (2026-12-07)
+# Hex World handoff (2026-12-08)
 
 Start here in a fresh session (Claude Code or Claude Desktop). Then read `CLAUDE.md`, `PRD.md` §15 and `.claude/skills/blender-asset/SKILL.md` before any asset work.
 
 ## State
+
+- 2026-12-08 (2:40 PM PST): **P5 day/night rework merged and pushed** (`7b71d23`, CI run 48175841289 green). The owner rejected the 12-07 night look ("covered in fog", no time-of-day control outside photo mode), and these fixes landed:
+  - fog only at the horizon, at dawn and dusk;
+  - -1.5 EV at night, with an ambient floor of 0.22;
+  - a HUD clock;
+  - a night-contrast check in the shots gate.
+  - Evidence: MiniMac shots, thumbs parity (249 of 249) and checkall-ci, all at `3a2625d`.
+  - Card `01a2530b7f97`: criteria 1-4 and 6 checked. Criterion 5 (owner review) is open.
+  - Stars show only in `tod-night-sky`, because default cameras look down. Birds still fly at night, unhandled.
+  - 8094 serves the CI pages artifact (version a6fa7081ae), because macdaddy `make build-web` is held.
+- 2026-12-08: **MiniMac hold.** The owner said to start no new work there, and the par-director card `01a25749f42a` says MiniMac is being replaced. Both criteria are checked, and the card stays open until par-director closes it.
+  - CI's macos test leg now runs on GitHub's hosted runner (`40abe5c`). Revert that when the card closes.
+  - Mac GPU work (thumbs, shots, perf) has no host until either hold lifts.
 
 - 2026-12-07 (6:00 PM PST): **P5 day/night Task 8 merged and pushed** (`45db838`, a merge commit because PRD and plan cite branch hashes; CI run 47966860037).
   - Card `01a2530b7f97`: criteria 1-4 checked; **blocked on owner review** of `docs/checkpoints/day-night/` and `docs/checkpoints/lighthouse/lighthouse-tod*.jpg`. Flag for the review: the night sky reads flat black (no visible stars at 1280x800), and birds still fly at midnight.
