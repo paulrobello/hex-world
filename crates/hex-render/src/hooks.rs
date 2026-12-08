@@ -251,6 +251,16 @@ pub fn is_foliage(p: &PieceEntry, slot: &Slot) -> bool {
 }
 
 /// Scenarios lit by the look-dev sun, IBL and exposure (`scene::setup`); P0 scenarios keep theirs.
+/// The exposure offset (stops, `ev100` added) that [`apply_time_of_day`] puts on the camera in
+/// scenario `s` at `tod`: 0 outside the look-dev scenarios it drives.
+pub fn tod_ev100_offset(s: Scenario, tod: &TimeOfDay) -> f32 {
+    if lookdev(s) {
+        atmosphere(tod.hour).ev100_offset
+    } else {
+        0.0
+    }
+}
+
 pub(crate) fn lookdev(s: Scenario) -> bool {
     matches!(
         s,

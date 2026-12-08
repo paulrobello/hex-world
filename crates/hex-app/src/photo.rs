@@ -165,6 +165,20 @@ pub struct CameraSnapshot {
     pub fov: f32,
     pub ev100: Option<f32>,
     pub lens: Option<Lens>,
+    /// The time-of-day exposure offset in `ev100` on entry, so the exposure keeps following the
+    /// clock while photo mode holds it and the orbit camera gets the current one back on exit.
+    pub tod_ev100: f32,
+}
+
+impl CameraSnapshot {
+    /// The snapshot with its `ev100` moved from the entry hour's exposure offset to `tod_ev100`.
+    fn at_tod(self, tod_ev100: f32) -> CameraSnapshot {
+        CameraSnapshot {
+            ev100: self.ev100.map(|e| e - self.tod_ev100 + tod_ev100),
+            tod_ev100,
+            ..self
+        }
+    }
 }
 
 /// The camera state photo mode wants this frame. `lens: None` means the camera carries no
@@ -257,10 +271,18 @@ pub fn sync(
     exports: Res<PhotoExports>,
     tilt: Option<Res<TiltOverride>>,
     mut paused: ResMut<AgentsPaused>,
+    clock: (
+        Option<Res<hex_render::hooks::TimeOfDay>>,
+        Option<Res<hex_render::ActiveScenario>>,
+    ),
     mut cams: Query<(Entity, PhotoCamera), hex_render::post::GameCamera>,
 ) {
     let Some((cam, (mut t, mut proj, mut exposure, mut dof))) = cams.iter_mut().next() else {
         return;
+    };
+    let tod_ev100 = match clock {
+        (Some(tod), Some(s)) => hex_render::hooks::tod_ev100_offset(s.0, &tod),
+        _ => 0.0,
     };
     let fov = match &*proj {
         Projection::Perspective(p) => p.fov,
@@ -273,12 +295,14 @@ pub fn sync(
                 fov,
                 ev100: exposure.as_ref().map(|e| e.ev100),
                 lens: dof.as_deref().map(Lens::of),
+                tod_ev100,
             };
             on_enter(&mut settings, &snap);
             session.saved = Some(snap);
             info!("photo mode: on");
         }
         (false, Some(snap)) => {
+            let snap = snap.at_tod(tod_ev100);
             *t = snap.transform;
             if let Projection::Perspective(p) = &mut *proj {
                 p.fov = snap.fov;
@@ -296,7 +320,8 @@ pub fn sync(
         (false, None) => return,
         (true, Some(_)) => {}
     }
-    let snap = session.saved.expect("set above");
+    let snap = session.saved.expect("set above").at_tod(tod_ev100);
+    session.saved = Some(snap);
     let l = look(&settings, &snap, *t.forward(), exports.scale());
     if t.rotation != l.rotation {
         t.rotation = l.rotation;
@@ -763,6 +788,7 @@ mod tests {
                 sensor_height: 0.01866,
                 max_coc_px: 64.0,
             }),
+            tod_ev100: 0.0,
         };
         let mut s = PhotoSettings {
             dof: Dof::Manual,
@@ -837,6 +863,46 @@ mod tests {
             app.world_mut().resource_mut::<GameState>().apply(a);
         }
         app.world_mut().run_system_once(sync).unwrap();
+    }
+
+    /// Photo mode holds the exposure it entered with plus the panel's stops, but the time of day
+    /// keeps moving it: entered at noon, a jump to midnight darkens the photo by the night offset
+    /// (`atmosphere(0).ev100_offset`), and leaving gives the orbit camera the night exposure, not noon's.
+    #[test]
+    fn photo_exposure_follows_the_time_of_day() {
+        use hex_render::hooks::{TimeOfDay, atmosphere};
+        let mut app = app();
+        app.insert_resource(TimeOfDay::default());
+        act(&mut app, Action::TogglePhoto);
+        app.world_mut()
+            .resource_mut::<PhotoSettings>()
+            .apply(&PhotoPatch {
+                exposure: Some(1.0),
+                ..default()
+            });
+        app.world_mut().run_system_once(sync).unwrap();
+        assert_eq!(
+            camera(&mut app).2,
+            12.0 - 1.0,
+            "noon: entry exposure less the panel's stop"
+        );
+        let night = atmosphere(0.0).ev100_offset;
+        assert!(night < -1.0, "the night offset darkens");
+        app.world_mut().resource_mut::<TimeOfDay>().set_hour(0.0);
+        app.world_mut().run_system_once(sync).unwrap();
+        assert_eq!(camera(&mut app).2, 12.0 + night - 1.0);
+        app.world_mut().run_system_once(sync).unwrap();
+        assert_eq!(
+            camera(&mut app).2,
+            12.0 + night - 1.0,
+            "steady while the hour holds"
+        );
+        act(&mut app, Action::ExitPhoto);
+        assert_eq!(
+            camera(&mut app).2,
+            12.0 + night,
+            "the orbit camera gets night's exposure back"
+        );
     }
 
     #[test]
