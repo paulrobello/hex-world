@@ -727,7 +727,16 @@ P4 decisions (owner, 2026-10-27, open questions A38–A42, recommended options):
 
 ### P5 — Atmosphere
 
-- [ ] Day/night cycle: sun and moon, sky model, emissive night lighting, vehicle headlights.
+- [x] Day/night cycle: sun and moon, sky model, emissive night lighting, vehicle headlights. (Landed 2026-12-07, plan `docs/superpowers/plans/2026-12-06-day-night.md`, owner review of the in-engine stills pending: the owner reviews `docs/checkpoints/day-night/` and `docs/checkpoints/lighthouse/lighthouse-tod*.jpg` before the work counts as approved. Evidence per criterion, all on MiniMac (Apple M4) inside a booked window:
+  - Sun and moon: one shadow-casting key light that swaps from sun to moon at its dimmest point around 18:05 (`hooks::Atmosphere::key`). Task 2's `key_light_direction_is_continuous_across_the_handover` holds the direction continuous through the swap, and the `make shots-day-night` strip (`tod-swap-1800`, `-1810`, `-1820`) shows it for owner review.
+  - Sky model: four baked environment keyframes cross-faded by a compute pass, plus a procedural sun, moon and star layer (`sky.rs`, `env_blend`).
+  - Night readable: `check.mjs` asserts each night frame keeps at least 0.6 of its dusk frame's mean luma. Measured 0.166 against a floor of 0.122 on the play patch, and 0.188 against 0.154 on the kit showcase. Every frame passed the black-frame check, at a 1-minute load of 10.8 or below before and after each run.
+  - Emissive night lighting and the lighthouse beam (card 01a13e01): windows and lamps follow `atmosphere().night`. `make shots-lighthouse-night` shows the beam lit and turned between two fixed-clock frames 2.5 s apart, at 19:00 and at 22:00.
+  - Vehicle headlights: they follow night outside tunnels (`45806c6`, `headlights.rs`).
+  - Photo mode at night: the exposure now follows the clock (`fix(app): photo mode exposure follows the time of day`, test `photo_exposure_follows_the_time_of_day`).
+  - Default unchanged: `make thumbs` at pre-P5 `fbfd6a5` and at this branch renders the 249 shared images byte-identical (raw PNG and WebP). The 6 lighthouse thumbnails postdate `fbfd6a5` and stay on `AWAITING_THUMBNAILS` for a macdaddy run.
+  - Cost on the 2,066-tile world at 2560x1440 High, offscreen (`docs/perf/day-night-2026-12/`): a parked night costs nothing measurable. A clock running at the fastest speed (measured over the moonlit night, after the swap) adds about 4.4 ms at the overview p95 (49.8 to 54.3 ms) and 0.6 ms of mean, with the shadow cascades re-culling as the key light turns.
+  - Gate: `make checkall-ci` green on MiniMac at `cff778c` (wasm 9.47 MB gzip, initial download 23.45 MiB); later commits change only docs, evidence and one test's comment and message strings.)
 - [ ] Weather: rain, snow, fog and storms with GPU particles, wetness and snow accumulation using the §9.4 masks.
 - [ ] Seasons: foliage tint, snow cover, frozen rivers. Adaptive music stems by mood and time of day.
 - [ ] Hawthorn verge bush blossom hidden in autumn and winter (owner, 2026-10-20). (The hook is in, inert today: `bush_verge_c`'s ORM A carries its blossom mask and the season index hides it outside summer, `docs/kit/hooks-contract.md`; P5 adds a spring index to `hooks.wesl` `blossom_shown` and drives the index.)
