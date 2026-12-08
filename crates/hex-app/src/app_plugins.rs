@@ -54,7 +54,12 @@ impl Plugin for PhotoPlugin {
             .init_resource::<photo::PhotoSession>()
             .init_resource::<photo::PhotoExports>()
             .init_resource::<photo::PhotoFocus>()
-            .add_systems(Update, photo::sync.in_set(AppSet::Photo))
+            .add_systems(
+                Update,
+                photo::sync
+                    .in_set(AppSet::Photo)
+                    .after(hex_render::hooks::apply_time_of_day),
+            )
             .add_systems(Update, photo::focus_pick.in_set(AppSet::Focus))
             .add_systems(Update, photo::run_exports.in_set(AppSet::Export));
     }

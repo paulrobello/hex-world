@@ -12,6 +12,9 @@
 // the 20-tile overview pose. WORLDS (comma list) runs only the named worlds; every world by default.
 // CCD_ARGS_BEFORE and CCD_ARGS_AFTER (space-separated) add flags to one arm, so one checkout can run as both
 // (e.g. CCD_ARGS_BEFORE="--shadow_proxy off").
+// CCD_TOD_BEFORE and CCD_TOD_AFTER (JSON set_time_of_day fields) set one arm's world clock again before every
+// camera window, so each window starts at the same hour: '{"hour":0}' parks it at midnight,
+// '{"hour":17,"auto":true,"speed":"min1"}' runs the sun through the sun-to-moon swap (docs/perf/day-night-2026-12/).
 // usage: node e2e/perf-close-camera-native.mjs <repo-before> <repo-after> <out.json>   ROUNDS (default 5), WORLDS, CCD_OFFSCREEN,
 // SAVE (the 2,066-tile save, default docs/perf/post-arc001-2026-10-16/local-world.hexworld)
 import { spawn } from "node:child_process";
@@ -32,6 +35,10 @@ const shotsOf = (build) => join(REPOS[build], "target/shots");
 // (docs/perf/low-camera/README.md), and a row whose window drew nothing fails.
 const ARM_ARGS = Object.fromEntries(["before", "after"].map((b) =>
   [b, (process.env[`CCD_ARGS_${b.toUpperCase()}`] ?? "").split(" ").filter(Boolean)]));
+const ARM_TOD = Object.fromEntries(["before", "after"].map((b) => {
+  const raw = process.env[`CCD_TOD_${b.toUpperCase()}`];
+  return [b, raw ? { cmd: "set_time_of_day", ...JSON.parse(raw) } : null];
+}));
 const ARGS = ["--scenario", "play", "--tier", "high", "--grass", "off", "--tilt", "off", "--seed", "1", "--fps", "off",
   "--present", "immediate", "--size", "2560x1440", "--diag", ...(process.env.CCD_OFFSCREEN === "1" ? ["--offscreen", "on"] : [])];
 
@@ -87,7 +94,8 @@ async function run(build, worldName) {
   const name = (c) => `ccd-${build}-${worldName}-${c}`;
   const script = [...world.setup];
   for (const [c, pose] of Object.entries(world.cameras))
-    script.push(cam(pose), { cmd: "wait", frames: WINDOW_FRAMES }, { cmd: "dump_state", name: name(c) });
+    script.push(...(ARM_TOD[build] ? [ARM_TOD[build]] : []), cam(pose), { cmd: "wait", frames: WINDOW_FRAMES },
+      { cmd: "dump_state", name: name(c) });
   script.push({ cmd: "exit" });
   const SHOTS = shotsOf(build);
   await mkdir(SHOTS, { recursive: true });
@@ -117,12 +125,13 @@ async function run(build, worldName) {
     cameras[c] = { p50: d.p50, p95: d.p95, p99: d.p99, mean: d.mean, max: d.max, dropped_over_25ms: d.dropped_over_25ms,
       samples: d.samples, draws: (d.passes ?? []).reduce((n, p) => n + count(p), 0),
       kit_draws: d.kit_draws ? { slots: d.kit_draws.slots, total: d.kit_draws.total } : null,
-      gpu_timing: d.gpu ?? null, camera_pos: st.camera?.pos };
+      gpu_timing: d.gpu ?? null, camera_pos: st.camera?.pos, time_of_day: st.play?.time_of_day ?? null };
   }
   return { build, world: worldName, args, cameras };
 }
 
 const result = { date: new Date().toISOString(), host: hostname(), cpu: cpus()[0]?.model, repos: REPOS, args: ARGS, arm_args: ARM_ARGS,
+  arm_tod: ARM_TOD,
   save: SAVE, window_frames: WINDOW_FRAMES, load_limit: LOAD_LIMIT, rounds: ROUNDS,
   pacing_note: "Play may impose 60 Hz despite immediate presentation; compare mean and p95, and the GPU timing when present.",
   rows: [] };

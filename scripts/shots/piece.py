@@ -10,7 +10,7 @@ script once. If the retry still fails it exits 1 and leaves `<out>` untouched.
 
 On success it writes `<out>/<name>.jpg` (JPEG quality 85) for every frame, copies the script's
 `dump_state` JSON files, and writes `<out>/<script stem>-shots.json`: the command, each attempt's
-1/5/15-minute host load before and after, its exit code and every frame's mean.
+1/5/15-minute host load before and after, its exit code and every frame's mean and mean luma.
 
 Usage: python3 scripts/shots/piece.py --script <json> --out <dir> [--bin <path>] [--size WxH]
        [--timeout <s>] [-- <extra hex-world flags>]
@@ -39,6 +39,12 @@ def frame_mean(path: pathlib.Path) -> float:
     with Image.open(path) as im:
         stat = ImageStat.Stat(im.convert("RGB"))
     return sum(stat.mean) / 3 / 255
+
+
+def frame_luma(path: pathlib.Path) -> float:
+    """Mean luma (Pillow's ITU-R 601 `L` conversion) as a share of full scale."""
+    with Image.open(path) as im:
+        return ImageStat.Stat(im.convert("L")).mean[0] / 255
 
 
 def frame_problem(path: pathlib.Path) -> tuple[str | None, float | None]:
@@ -102,7 +108,8 @@ def attempt(
     rec["frames"] = {}
     for n in frames:
         problem, mean = frame_problem(shots / f"{n}.png")
-        rec["frames"][n] = {"mean": None if mean is None else round(mean, 4), "problem": problem}
+        luma = None if mean is None else round(frame_luma(shots / f"{n}.png"), 4)
+        rec["frames"][n] = {"mean": None if mean is None else round(mean, 4), "luma": luma, "problem": problem}
     bad = [f"{n}: {f['problem']}" for n, f in rec["frames"].items() if f["problem"]]
     if not frames:
         bad.append("the script takes no screenshot")

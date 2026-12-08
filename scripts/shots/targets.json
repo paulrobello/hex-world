@@ -230,12 +230,32 @@
   },
   {
     "name": "day-night",
-    "about": "Day/night review shots (P5): noon, dawn, dusk, the sun-to-moon handover and night over a meadow patch",
-    "doc": "Day/night review shots (P5): runs `docs/checkpoints/day-night/day-night.json` natively at 1280x800 under `caffeinate -d -u` with `--tilt off --clock fixed --water_clock fixed`: a meadow patch at `tod-noon` (12:00), `tod-dawn` (6:30), `tod-dusk` (17:30), `tod-handover` (19:00) and `tod-night` (0:00), each with a state dump. Each shot waits long enough for the lazily loaded keyframe maps and the first environment blend. Booked load-sensitive window only; the owner reviews the stills in-engine before the work merges",
+    "about": "Day/night review shots (P5): noon, dawn, dusk, a three-frame sun-to-moon swap strip and night over a meadow patch, and the kit showcase at four times",
+    "doc": "Day/night review shots (P5): runs `docs/checkpoints/day-night/day-night.json` natively at 1280x800 under `caffeinate -d -u` with `--tilt off --clock fixed --water_clock fixed`, in photo mode (DOF off, agents running, so no slot outline crosses the frame): a filled 3 by 6 patch (meadows, two house clusters facing across one road, oaks and a forest; `hex-app` test `the_day_night_shots_world_fills_its_patch` replays it) at `tod-noon` (12:00), `tod-dawn` (6:30), `tod-dusk` (17:30), the key light's sun-to-moon swap strip `tod-swap-1800`, `-1810` and `-1820` (18:00 still the dimmed sun, 18:10 the swap at the dimmest key, 18:20 the moon easing back up), `tod-handover` (19:00, the moon fully the key) and `tod-night` (0:00), each with a state dump; then `docs/checkpoints/day-night/day-night-kit.json` shoots the kit showcase from the `make shots-kit` overview camera at `kit-tod-noon`, `-dawn`, `-dusk` and `-night`. Each shot waits long enough for the lazily loaded keyframe maps and the first environment blend. `check.mjs` then asserts both night frames' mean luma is at least 0.6 of their dusk frame's (the night stays readable), read from the runs' `-shots.json`. Booked load-sensitive window only; the owner reviews the stills in-engine before the work merges",
     "runs": [
       {
         "script": "docs/checkpoints/day-night/day-night.json",
         "out": "docs/checkpoints/day-night",
+        "args": "--scenario play --clock fixed --water_clock fixed",
+        "size": "1280x800"
+      },
+      {
+        "script": "docs/checkpoints/day-night/day-night-kit.json",
+        "out": "docs/checkpoints/day-night",
+        "args": "--clock fixed --water_clock fixed",
+        "size": "1280x800"
+      }
+    ],
+    "check": "docs/checkpoints/day-night/check.mjs"
+  },
+  {
+    "name": "lighthouse-night",
+    "about": "Lighthouse at dusk and night (P5): the turning lamp and its beam over the sea at 19:00 and 22:00, two frames each",
+    "doc": "Lighthouse at dusk and night (P5): runs `docs/checkpoints/lighthouse/lighthouse-night.json` natively at 1280x800 under `caffeinate -d -u` with `--tilt off --clock fixed --water_clock fixed`. The lighthouse tile stands on a short coast, meadows on its land side and ocean on its sea side, shot in photo mode (DOF off, agents running, so no slot outline crosses the frame) from inland toward the sea at 19:00 (`lighthouse-tod19-a`, then `-b` 150 frames later) and 22:00 (`lighthouse-tod22-a`, `-b`), each pair 2.5 s of the fixed clock apart, so the lamp has turned 90° of its 10 s turn between them and the beam points elsewhere. A state dump at each hour. `hex-app` test `the_lighthouse_night_shots_world_places_the_lighthouse` replays the script. Booked load-sensitive window only; the owner reviews the stills in-engine",
+    "runs": [
+      {
+        "script": "docs/checkpoints/lighthouse/lighthouse-night.json",
+        "out": "docs/checkpoints/lighthouse",
         "args": "--scenario play --clock fixed --water_clock fixed",
         "size": "1280x800"
       }

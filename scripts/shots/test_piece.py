@@ -57,6 +57,12 @@ class FrameCheck(unittest.TestCase):
         self.assertIsNone(problem)
         self.assertAlmostEqual(mean, (90 + 140 + 60) / 3 / 255, places=4)
 
+    def test_luma_weights_green_over_blue(self) -> None:
+        self.assertAlmostEqual(piece.frame_luma(self.png("white.png", (255, 255, 255))), 1.0, places=3)
+        green = piece.frame_luma(self.png("green.png", (0, 200, 0)))
+        blue = piece.frame_luma(self.png("blue.png", (0, 0, 200)))
+        self.assertGreater(green, 3 * blue)
+
     def test_dark_scene_with_a_bright_patch_passes(self) -> None:
         im = Image.new("RGBA", (200, 100), (0, 0, 0, 255))
         im.paste((200, 200, 200, 255), (0, 0, 40, 100))
