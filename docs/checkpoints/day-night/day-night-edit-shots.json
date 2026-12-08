@@ -1,0 +1,66 @@
+{
+  "command": [
+    "target/release/hex-world",
+    "--script",
+    "docs/checkpoints/day-night/day-night-edit.json",
+    "--size",
+    "1280x800",
+    "--seed",
+    "1",
+    "--fps",
+    "off",
+    "--tilt",
+    "off",
+    "--scenario",
+    "play",
+    "--clock",
+    "fixed",
+    "--water_clock",
+    "fixed"
+  ],
+  "env": {},
+  "attempts": [
+    {
+      "load_before": [
+        3.58,
+        3.94,
+        3.97
+      ],
+      "exit": 0,
+      "timed_out": false,
+      "seconds": 23.8,
+      "load_after": [
+        2.88,
+        3.75,
+        3.9
+      ],
+      "frames": {
+        "edit-tod-noon": {
+          "mean": 0.2256,
+          "luma": 0.2571,
+          "contrast": 0.1784,
+          "problem": null
+        },
+        "edit-tod-dusk": {
+          "mean": 0.119,
+          "luma": 0.1298,
+          "contrast": 0.2201,
+          "problem": null
+        },
+        "edit-tod-2130": {
+          "mean": 0.1065,
+          "luma": 0.1138,
+          "contrast": 0.1943,
+          "problem": null
+        },
+        "edit-tod-night": {
+          "mean": 0.1068,
+          "luma": 0.1136,
+          "contrast": 0.197,
+          "problem": null
+        }
+      },
+      "problems": []
+    }
+  ]
+}
