@@ -107,7 +107,51 @@ fn wrap_hour(h: f32) -> Option<f32> {
     Some(if w >= 24.0 { 0.0 } else { w })
 }
 
-/// What the time-of-day block drives. `fog` is `(colour, visibility in m)`.
+/// The horizon fog of the sunrise and sunset windows: linear, clear to `start` and full at `end`
+/// (m from the camera, before [`fog_range`] moves them out by the camera's distance to its view).
+/// `color`'s alpha is the window weight, which the linear falloff multiplies by its ramp.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct HorizonFog {
+    pub color: Color,
+    pub start: f32,
+    pub end: f32,
+}
+
+/// Owner 2026-12-08: no fog within editing range at any hour, only a horizon band at sunrise and
+/// sunset. Clear to 1,500 m, full by 4,000 m.
+pub const FOG_START: f32 = 1500.0;
+pub const FOG_END: f32 = 4000.0;
+/// The sunset horizon (linear, alpha 1). Fog is mixed in after exposure and is not scaled by it,
+/// so it is kept dim enough not to glow over the exposed land at dusk.
+const FOG_WARM: [f32; 3] = [0.42, 0.26, 0.16];
+/// The fog's last trace as the light goes: a cool dark blue, never orange.
+const FOG_COOL: [f32; 3] = [0.025, 0.035, 0.07];
+/// The exposure offset at full night (stops). Owner 2026-12-08: about -1.5, so the night stays
+/// readable in edit mode (was -2.5, which turned the fog into a brown haze).
+pub const NIGHT_EV100_OFFSET: f32 = -1.5;
+/// The sky (IBL) intensity at full night as a share of noon's: the ambient floor that keeps tiles,
+/// sockets and outlines legible at the night exposure.
+pub const NIGHT_SKY_FLOOR: f32 = 0.16;
+
+/// `fog`'s range for a camera whose view meets the ground `anchor` m away: both ends move out by
+/// that distance, so a far orbit camera keeps the world it looks at clear.
+pub fn fog_range(fog: &HorizonFog, anchor: f32) -> (f32, f32) {
+    let a = if anchor.is_finite() {
+        anchor.max(0.0)
+    } else {
+        0.0
+    };
+    (fog.start + a, fog.end + a)
+}
+
+/// Distance from a camera at `pos` looking along `forward` to the ground plane it views: along the
+/// view ray, or for a ray at or above the horizon the camera height over the shallowest orbit pitch.
+pub fn view_anchor(pos: Vec3, forward: Vec3) -> f32 {
+    const MIN_SIN: f32 = 0.14;
+    pos.y.max(0.0) / (-forward.y).max(MIN_SIN)
+}
+
+/// What the time-of-day block drives.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Atmosphere {
     /// Unit vector toward the sun.
@@ -116,7 +160,8 @@ pub struct Atmosphere {
     pub sun_color: Color,
     /// IBL intensity (the sky), for the keyframe blend `sky::env_blend(hour)` binds.
     pub sky: f32,
-    pub fog: Option<(Color, f32)>,
+    /// Only inside the sunrise and sunset windows: `None` by day and at full night.
+    pub fog: Option<HorizonFog>,
     /// Added to the camera's EV100.
     pub ev100_offset: f32,
     /// 0 by day, 1 at night: scales the emissive hook (masks.B).
@@ -130,7 +175,7 @@ pub struct Atmosphere {
 }
 
 /// Moon illuminance at its highest. Must stay low enough that at the night exposure
-/// (`ev100_offset` -2.5) it adds shadow definition without lifting the ambient-lit map.
+/// ([`NIGHT_EV100_OFFSET`]) it adds shadow definition without lifting the ambient-lit map.
 pub const MOON_LUX_PEAK: f32 = 420.0;
 /// Sun elevation (sine) at which the key light swaps between sun and moon.
 const KEY_SWAP_ELEV: f32 = -0.02;
@@ -205,18 +250,23 @@ pub fn atmosphere(hour: f32) -> Atmosphere {
     let day = smoothstep(-0.05, 0.35, s);
     let warm = 1.0 - smoothstep(0.05, 0.4, s);
     let sun_color = Color::linear_rgb(1.0, 1.0 - 0.45 * warm, 1.0 - 0.72 * warm);
+    // The fog window: in as the sun lowers toward the horizon, out by full night.
+    let window = warm * smoothstep(-0.15, -0.03, s);
+    let glow = smoothstep(-0.1, 0.05, s);
+    let mix = |i: usize| FOG_COOL[i] + (FOG_WARM[i] - FOG_COOL[i]) * glow;
     Atmosphere {
         sun_dir,
         sun_lux: NOON_SUN_LUX * day,
         sun_color,
-        sky: IBL_INTENSITY * (0.08 + 0.92 * day) * crate::sky::env_gain(hour),
-        fog: (warm > 0.0).then(|| {
-            (
-                Color::linear_rgba(0.9, 0.55, 0.32, 1.0),
-                6000.0 - 3500.0 * warm,
-            )
+        sky: IBL_INTENSITY
+            * (NIGHT_SKY_FLOOR + (1.0 - NIGHT_SKY_FLOOR) * day)
+            * crate::sky::env_gain(hour),
+        fog: (window > 0.0).then(|| HorizonFog {
+            color: Color::linear_rgba(mix(0), mix(1), mix(2), window),
+            start: FOG_START,
+            end: FOG_END,
         }),
-        ev100_offset: -2.5 * (1.0 - day),
+        ev100_offset: NIGHT_EV100_OFFSET * (1.0 - day),
         night: 1.0 - smoothstep(-0.05, 0.15, s),
         moon_dir,
         moon_lux,
@@ -304,7 +354,8 @@ pub fn apply_time_of_day(
             Entity,
             &mut Exposure,
             Option<&mut EnvironmentMapLight>,
-            Has<DistanceFog>,
+            Option<&mut DistanceFog>,
+            Option<&GlobalTransform>,
         ),
         With<Camera3d>,
     >,
@@ -333,7 +384,7 @@ pub fn apply_time_of_day(
             *t = want;
         }
     }
-    for (e, mut exposure, env, fogged) in &mut cams {
+    for (e, mut exposure, env, fog, at) in &mut cams {
         let ev100 = config.ev100.get() + a.ev100_offset;
         if exposure.ev100 != ev100 {
             exposure.ev100 = ev100;
@@ -343,19 +394,33 @@ pub fn apply_time_of_day(
         {
             env.intensity = a.sky;
         }
-        match a.fog {
-            Some((color, visibility)) if tod.is_changed() || config.is_changed() || !fogged => {
-                commands.entity(e).insert(DistanceFog {
-                    color,
-                    falloff: FogFalloff::from_visibility(visibility),
+        match (a.fog, fog) {
+            (Some(want), fog) => {
+                let anchor = at.map_or(0.0, |g| view_anchor(g.translation(), *g.forward()));
+                let (start, end) = fog_range(&want, anchor);
+                let next = DistanceFog {
+                    color: want.color,
+                    falloff: FogFalloff::Linear { start, end },
                     ..default()
-                });
+                };
+                match fog {
+                    Some(mut f) => {
+                        let same = f.color == next.color
+                            && matches!(f.falloff, FogFalloff::Linear { start: s, end: x }
+                                if s == start && x == end);
+                        if !same {
+                            *f = next;
+                        }
+                    }
+                    None => {
+                        commands.entity(e).insert(next);
+                    }
+                }
             }
-            Some(_) => {}
-            None if fogged => {
+            (None, Some(_)) => {
                 commands.entity(e).remove::<DistanceFog>();
             }
-            None => {}
+            (None, None) => {}
         }
     }
 }
@@ -523,6 +588,81 @@ mod tests {
         assert_eq!(surface_hooks(KitHooks::Dusk)[2], a.night);
         assert!(!TimeOfDay::for_hooks(KitHooks::Dusk).is_noon());
         assert_eq!(water_freeze(KitHooks::Freeze), 1.0);
+    }
+
+    /// Every hour of the day on a 0.01 h step.
+    fn day_hours() -> impl Iterator<Item = f32> {
+        (0..2400).map(|i| i as f32 * 0.01)
+    }
+
+    /// Owner 2026-12-08: fog only in the sunrise and sunset windows, gone by full night.
+    #[test]
+    fn fog_shows_only_around_sunrise_and_sunset() {
+        for h in day_hours() {
+            let fogged = atmosphere(h).fog.is_some();
+            let window = (5.0..8.0).contains(&h) || (16.0..19.0).contains(&h);
+            assert!(!fogged || window, "fog at {h}");
+        }
+        for h in [0.0, 2.0, 4.0, 4.9, 19.0, 21.5, 23.0, 9.0, 12.0, 15.0] {
+            assert_eq!(atmosphere(h).fog, None, "{h}");
+        }
+        assert!(atmosphere(18.0).fog.is_some() && atmosphere(6.0).fog.is_some());
+    }
+
+    /// Nothing within editing range hazes at any hour: the fog is clear to at least 1,500 m from
+    /// the camera before the view-distance anchor moves it further out.
+    #[test]
+    fn fog_starts_at_least_1500_m_out_at_every_hour() {
+        for h in day_hours() {
+            if let Some(f) = atmosphere(h).fog {
+                assert!(f.start >= 1500.0, "{h}: {}", f.start);
+                assert!(f.end >= f.start + 2000.0, "{h}: {} {}", f.start, f.end);
+                let (s, e) = fog_range(&f, 2500.0);
+                assert_eq!((s, e), (f.start + 2500.0, f.end + 2500.0));
+                assert_eq!(fog_range(&f, f32::NAN), (f.start, f.end));
+            }
+        }
+    }
+
+    /// The fog's last trace after sunset is a cool dark blue, never orange; at sunset it is warm.
+    #[test]
+    fn residual_night_fog_is_cool_dark_blue() {
+        for h in day_hours() {
+            let a = atmosphere(h);
+            let Some(f) = a.fog else { continue };
+            let c = f.color.to_linear();
+            if a.sun_dir.y < -0.09 {
+                assert!(c.blue > c.red && c.blue > c.green, "{h}: {c:?}");
+                assert!(c.blue < 0.1, "{h}: {c:?}");
+            }
+        }
+        let dusk = atmosphere(DUSK).fog.unwrap().color.to_linear();
+        assert!(dusk.red > dusk.blue, "{dusk:?}");
+    }
+
+    /// Owner 2026-12-08: the night exposure opens about 1.5 stops (was 2.5), and the ground keeps an
+    /// ambient floor.
+    #[test]
+    fn night_exposure_and_ambient_floor_keep_the_map_readable() {
+        for h in day_hours() {
+            let a = atmosphere(h);
+            assert!(a.ev100_offset >= -1.6, "{h}: {}", a.ev100_offset);
+            let floor = IBL_INTENSITY * NIGHT_SKY_FLOOR * crate::sky::env_gain(h);
+            assert!(a.sky >= floor * 0.999, "{h}: {} < {floor}", a.sky);
+        }
+        assert_eq!(atmosphere(0.0).ev100_offset, NIGHT_EV100_OFFSET);
+    }
+
+    /// The anchor is the distance along the view ray to the ground, clamped at the shallowest
+    /// orbit pitch for a ray at or above the horizon.
+    #[test]
+    fn view_anchor_follows_the_view_ray_to_the_ground() {
+        let down = Vec3::new(0.0, -1.0, -1.0).normalize();
+        let d = view_anchor(Vec3::new(0.0, 100.0, 0.0), down);
+        assert!((d - 100.0 * std::f32::consts::SQRT_2).abs() < 1e-3, "{d}");
+        let flat = view_anchor(Vec3::new(0.0, 14.0, 0.0), Vec3::NEG_Z);
+        assert!((flat - 100.0).abs() < 1e-3, "{flat}");
+        assert_eq!(view_anchor(Vec3::new(0.0, -5.0, 0.0), down), 0.0);
     }
 
     fn running(hour: f32, speed: DaySpeed) -> TimeOfDay {
