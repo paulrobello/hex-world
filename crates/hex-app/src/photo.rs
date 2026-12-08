@@ -866,8 +866,9 @@ mod tests {
     }
 
     /// Photo mode holds the exposure it entered with plus the panel's stops, but the time of day
-    /// keeps moving it: entered at noon, a jump to midnight darkens the photo by the night offset
-    /// (`atmosphere(0).ev100_offset`), and leaving gives the orbit camera the night exposure, not noon's.
+    /// keeps moving it: entered at noon, a jump to midnight lowers `ev100` by the night offset
+    /// (`atmosphere(0).ev100_offset`, opening the exposure for the dim night), and leaving gives the
+    /// orbit camera the night exposure, not noon's.
     #[test]
     fn photo_exposure_follows_the_time_of_day() {
         use hex_render::hooks::{TimeOfDay, atmosphere};
@@ -887,7 +888,7 @@ mod tests {
             "noon: entry exposure less the panel's stop"
         );
         let night = atmosphere(0.0).ev100_offset;
-        assert!(night < -1.0, "the night offset darkens");
+        assert!(night < -1.0, "the night offset opens the exposure");
         app.world_mut().resource_mut::<TimeOfDay>().set_hour(0.0);
         app.world_mut().run_system_once(sync).unwrap();
         assert_eq!(camera(&mut app).2, 12.0 + night - 1.0);
