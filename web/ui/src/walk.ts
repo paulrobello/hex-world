@@ -3,6 +3,7 @@
 import type { HexWorld } from "./bridge.ts";
 import { h } from "./dom.ts";
 import { icon } from "./icons.ts";
+import { walkKey } from "./key-model.ts";
 
 export class Walk {
   readonly root: HTMLElement;
@@ -13,6 +14,10 @@ export class Walk {
   private wanted = false;
   private engine = false;
   private locked = false;
+  /** Photo mode asked for or open from the walker's eye: the pointer is free and walking waits. */
+  private photo = false;
+  /** The engine has reported that photo mode, so its end hands the walker back. */
+  private photoSeen = false;
 
   constructor(hw: HexWorld, canvas: HTMLCanvasElement | null) {
     this.hw = hw;
@@ -36,7 +41,9 @@ export class Walk {
           h("kbd", {}, "Shift"),
           " sprint · ",
           h("kbd", {}, "Space"),
-          " hop",
+          " hop · ",
+          h("kbd", {}, "P"),
+          " photo",
         ),
       ),
       leave,
@@ -47,8 +54,9 @@ export class Walk {
       h("i", { class: "walk-reticle" }),
       hint,
     );
+    // In photo mode a click on the canvas focuses the lens, so it takes no lock.
     canvas?.addEventListener("click", () => {
-      if (this.wanted && !this.locked) this.lock();
+      if (this.wanted && !this.locked && !this.photo) this.lock();
     });
     document.addEventListener("pointerlockchange", () => {
       const locked = !!this.canvas && document.pointerLockElement === this.canvas;
@@ -56,8 +64,9 @@ export class Walk {
       this.locked = locked;
       this.hw.cmd({ cmd: "walk", on: null, pointer_lock: locked });
       this.look.textContent = locked ? "Mouse looks around" : "Click to look around";
-      // The browser takes Esc to release the lock and may not pass the key on: losing it leaves walk mode.
-      if (!locked && this.wanted) this.set(false);
+      // The browser takes Esc to release the lock and may not pass the key on: losing it leaves walk
+      // mode, unless photo mode released it.
+      if (!locked && this.wanted && !this.photo) this.set(false);
     });
   }
 
@@ -74,15 +83,29 @@ export class Walk {
     else if (this.locked) document.exitPointerLock();
   }
 
-  /** Owns walk exit and suppresses build keys, leaving movement to the engine. */
+  /** Owns walk exit and P (photo mode from here) and suppresses build keys, leaving movement to the engine. */
   key(e: KeyboardEvent): boolean {
-    if (e.ctrlKey || e.metaKey) return false;
-    const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
-    if (k === "f" || k === "Escape") {
-      if (!e.repeat) this.set(false);
-      return true;
+    switch (walkKey(e)) {
+      case "leave_walk":
+        if (!e.repeat) this.set(false);
+        return true;
+      case "photo":
+        if (!e.repeat) this.openPhoto();
+        return true;
+      case "swallow":
+        return true;
+      case "pass":
+        return false;
     }
-    return /^(r|b|p|h|Tab|F6|Enter|[0-9=-])$/.test(e.code === "Tab" ? "Tab" : k);
+  }
+
+  /** Opens photo mode at the walker's eye. The lock is released first, so losing it does not leave walk mode. */
+  private openPhoto(): void {
+    if (this.photo) return;
+    this.photo = true;
+    this.photoSeen = false;
+    if (this.locked) document.exitPointerLock();
+    this.hw.cmd({ cmd: "toggle", what: "photo" });
   }
 
   private lock(): void {
@@ -96,14 +119,29 @@ export class Walk {
     }
   }
 
-  /** Follows the engine's flag (a script, a load or the F key natively may change it). */
-  render(engineOn: boolean): void {
+  /**
+   * Follows the engine's flags (a script, a load or a native key may change them). Photo mode
+   * opened while walking hides the walk hint; when it ends, walking resumes and the next click on
+   * the canvas retakes the lock.
+   */
+  render(engineOn: boolean, photoOn = false): void {
     if (engineOn !== this.engine) {
       this.engine = engineOn;
       this.wanted = engineOn;
       if (!engineOn && this.locked) document.exitPointerLock();
     }
-    this.root.classList.toggle("is-off", !engineOn);
-    this.root.setAttribute("aria-hidden", String(!engineOn));
+    if (photoOn) {
+      this.photo = engineOn;
+      this.photoSeen = engineOn;
+    } else if (this.photoSeen || !engineOn) {
+      this.photo = false;
+      this.photoSeen = false;
+      // The engine refuses leaving walk mode while photo mode is open, so an F or Esc sent before
+      // it reported photo mode left `wanted` false with the walker still on.
+      this.wanted = engineOn;
+    }
+    const shown = engineOn && !photoOn;
+    this.root.classList.toggle("is-off", !shown);
+    this.root.setAttribute("aria-hidden", String(!shown));
   }
 }

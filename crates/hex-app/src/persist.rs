@@ -449,11 +449,7 @@ pub fn run(
         // A new world keeps the orbit camera's angle and zoom, not the free camera's.
         if let (true, Some(snap), Some(t)) = (
             matches!(cmd, Command::NewWorld),
-            photo
-                .saved
-                .map(|s| s.transform)
-                .filter(|_| in_photo)
-                .or(orbit),
+            orbit.or(photo.saved.map(|s| s.transform).filter(|_| in_photo)),
             cam.as_deref_mut(),
         ) {
             *t = snap;

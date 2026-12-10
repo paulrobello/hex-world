@@ -2,7 +2,7 @@
 // Escape chain in the order hud.ts has always offered it.
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { type KeyFlags, escapeStep, keyAction, normalKey } from "../src/key-model.ts";
+import { type KeyFlags, escapeStep, keyAction, normalKey, walkKey } from "../src/key-model.ts";
 
 const OPEN: KeyFlags = { worldsOpen: false, settingsOpen: false, hidden: false };
 const st = (o: object = {}) => ({ pinned: null, tool: "place" as const, ghost: null, ...o }) as never;
@@ -73,4 +73,23 @@ test("Escape goes to the first of: unpin, Worlds, Settings, leave bulldoze, show
     assert.equal(escapeStep(state, flags), step);
     assert.deepEqual(act("Escape", {}, flags, state), { kind: "escape", step });
   }
+});
+
+test("walking: F and Esc leave, P opens photo mode from the eye, build keys are swallowed, movement passes", () => {
+  const walk = (key: string, o: { code?: string; ctrlKey?: boolean; metaKey?: boolean } = {}) =>
+    walkKey({
+      key,
+      code: o.code ?? `Key${key.toUpperCase()}`,
+      ctrlKey: o.ctrlKey ?? false,
+      metaKey: o.metaKey ?? false,
+    });
+  assert.equal(walk("f"), "leave_walk");
+  assert.equal(walk("Escape", { code: "Escape" }), "leave_walk");
+  assert.equal(walk("p"), "photo", "P opens photo mode while walking (owner 2026-12-10)");
+  assert.equal(walk("P"), "photo", "whatever the case");
+  for (const k of ["r", "b", "h", "1", "0", "=", "-", "Enter", "F6"]) assert.equal(walk(k), "swallow", k);
+  assert.equal(walk("\t", { code: "Tab" }), "swallow", "Tab by its code");
+  for (const k of ["w", "a", "s", "d", "ArrowUp", " ", "Shift", "t"]) assert.equal(walk(k), "pass", k);
+  assert.equal(walk("p", { ctrlKey: true }), "pass", "a chord is not the photo key");
+  assert.equal(walk("f", { metaKey: true }), "pass");
 });

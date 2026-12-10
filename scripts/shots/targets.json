@@ -76,6 +76,19 @@
     ]
   },
   {
+    "name": "walk-sky",
+    "about": "Walk-mode sky (PRD P8): one sun or moon where the light comes from at 06:00, 10:00, 14:00, 18:00 and 22:00, no baked keyframe sun, and photo mode opened from the walker's eye",
+    "doc": "Walk-mode sky (PRD P8, owner report 2026-12-10): runs `docs/checkpoints/walk-sky/walk-sky.json` natively at 1280x800 under `caffeinate -d -u` with `--tilt off --clock fixed --water_clock fixed`: a meadow patch ringed with oaks and forest (`hex-app` test `the_walk_sky_shots_world_places_every_tile` replays it), the walker at its centre looking toward the runtime sun at `walk-0600-sun`, `walk-1000-sun`, `walk-1400-sun` and `walk-1800-sun` and toward the moon at `walk-2200-moon`, plus `walk-1400-dusk-baked`, `walk-1400-noon-baked` and `walk-2200-dusk-baked` aimed where the dusk and noon keyframes bake their suns (headings 177 and 124 degrees), which must show nothing there (the dusk spot sits near frame centre; in `walk-1400-noon-baked` the noon spot is about 200 px above centre and the disc right of it is the 14:00 runtime sun), `walk-photo-1400`, photo mode opened from the walker's eye at 14:00, and `walk-photo-1700-fx`, the same photo session with tilt focus picked at a point, a sepia filter and vignette and the hour moved to 17:00, followed by a 1x `photo_export` (`walk-photo-export-1x`), with the state dumps of entering photo mode, of the export, of leaving it back to the walker and of leaving walk mode to the orbit camera. A GPU capture: check the host load is at or below 15 first. See [Walk mode](#walk-mode)",
+    "runs": [
+      {
+        "script": "docs/checkpoints/walk-sky/walk-sky.json",
+        "out": "docs/checkpoints/walk-sky",
+        "args": "--scenario play --clock fixed --water_clock fixed",
+        "size": "1280x800"
+      }
+    ]
+  },
+  {
     "name": "grass",
     "about": "Grass checkpoint: meadow, verge and border close-ups, a gust, density levels and the place/bulldoze dumps",
     "doc": "Grass checkpoint: `docs/checkpoints/grass/grass.json` on the scatter checkpoint's world, natively at 1280x800, High, `--grade rich-3`, `--tilt off --clock fixed --water_clock fixed`: meadow, forest-margin, road-verge and river-bank close-ups, straight-down views across a meadow-meadow and a meadow-forest tile border, an eye-level view (1.7 m), a mid-zoom showing the fade, a gust rolling over the meadows in four frames 75 frames (1.25 s) apart, the eye-level view at 50% and 150%, Low (no grass), and the place, bulldoze and Start over state dumps; `grass-off.json` repeats the eye-level view with `--grass off`. Copies JPEG stills and the dumps to `docs/checkpoints/grass/`. A GPU capture: check the host load is at or below 15 first",

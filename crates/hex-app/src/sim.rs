@@ -1005,6 +1005,27 @@ mod tests {
         }
     }
 
+    /// The `make shots-walk-sky` script (`docs/checkpoints/walk-sky/walk-sky.json`) places its
+    /// meadows, oaks and forests with no refusal, so the walker's horizon has trees around it.
+    #[test]
+    fn the_walk_sky_shots_world_places_every_tile() {
+        let json = include_str!("../../../docs/checkpoints/walk-sky/walk-sky.json");
+        let mut g = GameState::new(1);
+        let mut placed = 0;
+        for c in parse_script(json).unwrap() {
+            if let Some(a) = c.action() {
+                for e in g.apply(a) {
+                    assert!(
+                        !matches!(e, crate::game::GameEvent::PlacementRefused { .. }),
+                        "{c:?}: {e:?}"
+                    );
+                    placed += usize::from(matches!(e, crate::game::GameEvent::TilePlaced { .. }));
+                }
+            }
+        }
+        assert_eq!(placed, 10);
+    }
+
     /// The `make shots-day-night` edit-mode script (`docs/checkpoints/day-night/day-night-edit.json`)
     /// builds the same patch and leaves a legal ghost on a free slot in front of it, so the night
     /// frames show the slot outlines and the ghost the owner reviewed in edit mode.

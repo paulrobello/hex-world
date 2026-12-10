@@ -1,0 +1,108 @@
+{
+  "command": [
+    "target/release/hex-world",
+    "--script",
+    "docs/checkpoints/walk-sky/walk-sky.json",
+    "--size",
+    "1280x800",
+    "--seed",
+    "1",
+    "--fps",
+    "off",
+    "--tilt",
+    "off",
+    "--scenario",
+    "play",
+    "--clock",
+    "fixed",
+    "--water_clock",
+    "fixed"
+  ],
+  "env": {},
+  "attempts": [
+    {
+      "load_before": [
+        13.06,
+        9.36,
+        7.78
+      ],
+      "exit": 0,
+      "timed_out": false,
+      "seconds": 57.0,
+      "load_after": [
+        7.25,
+        8.38,
+        7.52
+      ],
+      "frames": {
+        "walk-1400-sun": {
+          "mean": 0.3802,
+          "luma": 0.3803,
+          "contrast": 0.1132,
+          "problem": null
+        },
+        "walk-1400-dusk-baked": {
+          "mean": 0.3834,
+          "luma": 0.4013,
+          "contrast": 0.1217,
+          "problem": null
+        },
+        "walk-1400-noon-baked": {
+          "mean": 0.3438,
+          "luma": 0.3297,
+          "contrast": 0.0849,
+          "problem": null
+        },
+        "walk-0600-sun": {
+          "mean": 0.3119,
+          "luma": 0.3152,
+          "contrast": 0.1416,
+          "problem": null
+        },
+        "walk-1000-sun": {
+          "mean": 0.3772,
+          "luma": 0.3774,
+          "contrast": 0.13,
+          "problem": null
+        },
+        "walk-1800-sun": {
+          "mean": 0.308,
+          "luma": 0.3109,
+          "contrast": 0.132,
+          "problem": null
+        },
+        "walk-2200-moon": {
+          "mean": 0.2628,
+          "luma": 0.2463,
+          "contrast": 0.1285,
+          "problem": null
+        },
+        "walk-2200-dusk-baked": {
+          "mean": 0.2534,
+          "luma": 0.249,
+          "contrast": 0.1352,
+          "problem": null
+        },
+        "walk-photo-1400": {
+          "mean": 0.4393,
+          "luma": 0.446,
+          "contrast": 0.1189,
+          "problem": null
+        },
+        "walk-photo-1700-fx": {
+          "mean": 0.3557,
+          "luma": 0.3674,
+          "contrast": 0.1123,
+          "problem": null
+        },
+        "walk-photo-export-1x": {
+          "mean": 0.3563,
+          "luma": 0.368,
+          "contrast": 0.1132,
+          "problem": null
+        }
+      },
+      "problems": []
+    }
+  ]
+}

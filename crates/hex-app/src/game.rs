@@ -707,7 +707,9 @@ impl GameState {
         if on == self.walk_mode {
             return vec![];
         }
-        if on && self.photo_mode {
+        // Entering needs the orbit camera, and leaving while photo mode (opened from the walker's
+        // eye) holds the walker would run the two restores out of order.
+        if self.photo_mode {
             return self.refuse("walk", "leave photo mode first".into());
         }
         let mut events = if on { self.set_pin(None) } else { vec![] };

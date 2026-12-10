@@ -5,7 +5,9 @@
 //!
 //! Enter and exit follow `GameState::walk_mode`, so the F key, Esc, the HUD button and the `walk`
 //! command share one snapshot: entering takes the orbit camera's transform and FOV, leaving writes
-//! them back exactly. Saves never see the walker: they take the snapshot's orbit camera.
+//! them back exactly. Saves never see the walker: they take the snapshot's orbit camera. P opens
+//! photo mode from the walker's eye (owner 2026-12-10); leaving it returns to the walker, and walk
+//! mode cannot be left until it does.
 use std::collections::VecDeque;
 
 use bevy::{
@@ -165,8 +167,8 @@ impl WalkSession {
     }
 }
 
-/// Game actions refused while walking (placement, bulldoze, history and photo mode), by the name
-/// `last_result` and `actionRefused` report; `None` for the rest.
+/// Game actions refused while walking (placement, bulldoze and history), by the name `last_result`
+/// and `actionRefused` report; `None` for the rest. Photo mode opens from the walker's eye.
 pub fn refused_while_walking(a: &Action) -> Option<&'static str> {
     Some(match a {
         Action::Primary => "primary",
@@ -179,7 +181,6 @@ pub fn refused_while_walking(a: &Action) -> Option<&'static str> {
         Action::Undo => "undo",
         Action::Redo => "redo",
         Action::ToggleBulldoze | Action::SetTool(_) => "set_tool",
-        Action::TogglePhoto => "toggle_photo",
         _ => return None,
     })
 }
@@ -290,13 +291,15 @@ pub fn advance(s: &mut WalkSession, ground: &WalkGround, dt: f32) -> f32 {
     moved
 }
 
-/// The sky behind the walker: the cubemap that lights the scene (the IBL's specular map, whose
-/// sharpest mip is the HDRI) at the IBL's intensity and rotation, so its sun stands where the
-/// light comes from and it dims with the time of day. The orbit camera keeps the grade's dark
-/// backdrop (owner Q4); from eye height that backdrop filled everything above the horizon.
-pub fn walk_sky(env: &EnvironmentMapLight) -> Skybox {
+/// The sky behind the walker at the IBL's intensity and rotation, dimming with the time of day:
+/// the sun-stripped walker's sky (`hex_render::sky::WalkerSky`) once the clock has moved, over
+/// which the sky layer draws the one sun disc where the light comes from, else the cubemap that
+/// lights the scene (the untouched noon default, whose baked sun is where the light comes from).
+/// The orbit camera keeps the grade's dark backdrop (owner Q4); from eye height that backdrop
+/// filled everything above the horizon.
+pub fn walk_sky(env: &EnvironmentMapLight, stripped: Option<&Handle<Image>>) -> Skybox {
     Skybox {
-        image: Some(env.specular_map.clone()),
+        image: Some(stripped.unwrap_or(&env.specular_map).clone()),
         brightness: env.intensity,
         rotation: env.rotation,
     }
@@ -304,7 +307,8 @@ pub fn walk_sky(env: &EnvironmentMapLight) -> Skybox {
 
 /// Enters and leaves walk mode on `GameState::walk_mode` edges and walks while it is on (after
 /// `game::apply_actions` and `photo::sync`). Walking puts [`walk_sky`] on the camera; leaving
-/// takes it off.
+/// takes it off. Photo mode opened while walking takes the walker's eye as its snapshot and hands
+/// it back on exit; meanwhile the walker holds still and this leaves the camera alone.
 #[allow(clippy::too_many_arguments, clippy::type_complexity)]
 pub fn sync(
     mut commands: Commands,
@@ -313,6 +317,7 @@ pub fn sync(
     ground: Res<WalkGround>,
     time: Res<Time>,
     tilt: Option<Res<TiltOverride>>,
+    walker_sky: Option<Res<hex_render::sky::WalkerSky>>,
     mut cams: Query<
         (
             Entity,
@@ -327,6 +332,7 @@ pub fn sync(
     let Some((cam, mut t, mut proj, env, sky)) = cams.iter_mut().next() else {
         return;
     };
+    let stripped = walker_sky.as_ref().and_then(|w| w.0.as_ref());
     match (game.walk_mode, session.saved) {
         (true, None) => {
             let fov = match &*proj {
@@ -353,7 +359,7 @@ pub fn sync(
                 p.fov = WALK_FOV_DEG.to_radians();
             }
             if let Some(env) = env {
-                commands.entity(cam).insert(walk_sky(env));
+                commands.entity(cam).insert(walk_sky(env, stripped));
             }
             info!("walk mode: on at {start}");
         }
@@ -388,10 +394,15 @@ pub fn sync(
                 sky.brightness = env.intensity;
             }
             (Some(env), None) => {
-                commands.entity(cam).insert(walk_sky(env));
+                commands.entity(cam).insert(walk_sky(env, stripped));
             }
             _ => {}
         },
+    }
+    // Photo mode opened from the walker's eye owns the camera, the lens and the tilt override
+    // until it hands the eye back; the walker holds still and its scripted requests wait.
+    if game.photo_mode {
+        return;
     }
     let s = &mut *session;
     while let Some(r) = s.requests.pop_front() {
@@ -623,10 +634,143 @@ mod tests {
         );
     }
 
-    /// Walking puts the IBL's cubemap on the camera as the sky at the IBL's intensity, follows the
-    /// time of day's dimming, and leaving restores the orbit camera's backdrop (no sky).
+    /// Walk, then photo mode from the walker's eye (owner 2026-12-10), then back: the free camera
+    /// starts at the eye, photo mode owns the camera and tilt override while open, leaving it puts
+    /// the walker back at the same feet and facing with walking's tilt-off override, leaving walk
+    /// mode is refused until it does, and leaving walk mode afterwards restores the orbit camera.
     #[test]
-    fn walking_shows_the_ibl_sky_and_leaving_takes_it_off() {
+    fn photo_from_walk_starts_at_the_eye_returns_to_the_walker_and_orbit_restores_after() {
+        use bevy::camera::Exposure;
+        use bevy::ecs::system::RunSystemOnce;
+        use hex_render::{ActiveScenario, AgentsPaused, Scenario};
+
+        use crate::photo::{PhotoExports, PhotoSession, PhotoSettings};
+
+        let mut world = World::new();
+        world.insert_resource(GameState::new(1));
+        world.insert_resource(ActiveScenario(Scenario::Play));
+        world.init_resource::<WalkSession>();
+        world.init_resource::<WalkGround>();
+        world.init_resource::<Time>();
+        world.init_resource::<PhotoSession>();
+        world.init_resource::<PhotoSettings>();
+        world.init_resource::<PhotoExports>();
+        world.init_resource::<AgentsPaused>();
+        let orbit = Transform::from_xyz(0.0, 60.0, 80.0).looking_at(Vec3::ZERO, Vec3::Y);
+        let orbit_fov = PerspectiveProjection::default().fov;
+        let cam = world
+            .spawn((
+                Camera3d::default(),
+                orbit,
+                Projection::Perspective(PerspectiveProjection::default()),
+                Exposure { ev100: 12.0 },
+            ))
+            .id();
+        let act = |world: &mut World, a: Action| -> Vec<crate::game::GameEvent> {
+            world.resource_mut::<GameState>().apply(a)
+        };
+        // One frame in the app's order: photo mode, then the walker.
+        let frame = |world: &mut World| {
+            world.run_system_once(crate::photo::sync).unwrap();
+            world.run_system_once(sync).unwrap();
+        };
+        let camera = |world: &mut World| {
+            let t = *world.get::<Transform>(cam).unwrap();
+            let Projection::Perspective(p) = world.get::<Projection>(cam).unwrap() else {
+                unreachable!()
+            };
+            (t, p.fov)
+        };
+
+        act(&mut world, Action::SetWalk(true));
+        frame(&mut world);
+        world
+            .resource_mut::<WalkSession>()
+            .requests
+            .push_back(WalkRequest::Look {
+                heading: Some(200.0),
+                pitch: Some(12.0),
+            });
+        frame(&mut world);
+        let walker = world.resource::<WalkSession>().walker;
+        let (eye_t, eye_fov) = camera(&mut world);
+        assert_eq!(eye_t, eye(&walker));
+        assert!((eye_fov - WALK_FOV_DEG.to_radians()).abs() < 1e-6);
+
+        // P while walking opens photo mode from the eye, with no jump.
+        let events = act(&mut world, Action::TogglePhoto);
+        assert!(
+            events
+                .iter()
+                .any(|e| matches!(e, crate::game::GameEvent::PhotoModeToggled { on: true })),
+            "photo mode opens while walking: {events:?}"
+        );
+        frame(&mut world);
+        let snap = world.resource::<PhotoSession>().saved.expect("photo on");
+        assert_eq!(snap.transform, eye_t, "the snapshot is the walker's eye");
+        assert_eq!(snap.fov, eye_fov);
+        let (entered, fov) = camera(&mut world);
+        assert_eq!(entered.translation, eye_t.translation);
+        assert!(entered.rotation.angle_between(eye_t.rotation) < 1e-4);
+        assert!(
+            (fov - eye_fov).abs() < 1e-5,
+            "the panel's FOV starts at walking's"
+        );
+        assert!(
+            world.get_resource::<TiltOverride>().unwrap().strength > 0.0,
+            "photo mode's tilt preset, not walking's zero-strength override"
+        );
+
+        // Fly the free camera and leaving walk mode meanwhile is refused.
+        let flown = crate::camera::apply(entered, &Action::Fly(Vec3::new(3.0, 2.0, -9.0)));
+        *world.get_mut::<Transform>(cam).unwrap() = flown;
+        frame(&mut world);
+        assert_eq!(camera(&mut world).0.translation, flown.translation);
+        assert_eq!(
+            world.resource::<WalkSession>().walker,
+            walker,
+            "the walker holds still"
+        );
+        let refused = act(&mut world, Action::ExitWalk);
+        assert!(
+            matches!(
+                &refused[..],
+                [crate::game::GameEvent::ActionRefused { action: "walk", .. }]
+            ),
+            "{refused:?}"
+        );
+        assert!(world.resource::<GameState>().walk_mode);
+
+        // Leaving photo mode hands back the eye at the same feet and facing.
+        act(&mut world, Action::TogglePhoto);
+        frame(&mut world);
+        assert!(!world.resource::<GameState>().photo_mode);
+        assert!(world.resource::<GameState>().walk_mode);
+        let back = world.resource::<WalkSession>().walker;
+        assert_eq!(back.feet, walker.feet);
+        assert_eq!((back.yaw, back.pitch), (walker.yaw, walker.pitch));
+        let (t, fov) = camera(&mut world);
+        assert_eq!(t, eye(&back));
+        assert!((fov - WALK_FOV_DEG.to_radians()).abs() < 1e-6);
+        assert_eq!(
+            world.get_resource::<TiltOverride>().map(|o| o.strength),
+            Some(0.0),
+            "walking's tilt-off override is back"
+        );
+
+        // Leaving walk mode now restores the orbit camera exactly.
+        act(&mut world, Action::ExitWalk);
+        frame(&mut world);
+        assert_eq!(camera(&mut world), (orbit, orbit_fov));
+        assert!(world.resource::<WalkSession>().saved.is_none());
+    }
+
+    /// Walking puts a sky on the camera at the IBL's intensity: the IBL's own cubemap at the
+    /// untouched noon default, the sun-stripped walker's sky once it is written (entered again
+    /// after the clock moved). It follows the time of day's dimming, and leaving restores the
+    /// orbit camera's backdrop (no sky).
+    #[test]
+    fn walking_shows_the_sky_and_leaving_takes_it_off() {
         use bevy::ecs::system::RunSystemOnce;
         let mut world = World::new();
         world.insert_resource(GameState::new(1));
@@ -663,5 +807,15 @@ mod tests {
         assert_eq!(world.get::<Skybox>(cam).unwrap().brightness, 300.0);
         run(&mut world, false);
         assert!(world.get::<Skybox>(cam).is_none(), "orbit again: no sky");
+        // With the walker's sky written, entering shows it instead of the baked-sun map.
+        let stripped: Handle<Image> =
+            bevy::asset::uuid_handle!("7c5c1a8e-0d6b-4a43-9a51-2f7b6f0e3a11");
+        world.insert_resource(hex_render::sky::WalkerSky(Some(stripped.clone())));
+        run(&mut world, true);
+        let sky = world.get::<Skybox>(cam).expect("a sky while walking");
+        assert_eq!(sky.image.as_ref(), Some(&stripped));
+        assert_ne!(stripped, specular);
+        run(&mut world, false);
+        assert!(world.get::<Skybox>(cam).is_none());
     }
 }

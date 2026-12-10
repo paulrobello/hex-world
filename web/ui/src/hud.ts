@@ -390,7 +390,7 @@ export class Hud {
     this.photo.render(st.photo_mode, state.photo, st.time_of_day);
     this.clock.render(st.time_of_day);
     if (st.photo_mode || st.walk_mode) this.toggleClock(false);
-    this.walk.render(st.walk_mode);
+    this.walk.render(st.walk_mode, st.photo_mode);
     this.root.classList.toggle("is-walking", st.walk_mode);
     this.settings.render(state.tilt, state.tier, state.grade, state.grass, state.walk, state.debug, state.frame_cap);
     this.debugHud.render(this.hw, state, st);
@@ -790,7 +790,8 @@ export class Hud {
       if (this.photo.key(e)) take();
       return;
     }
-    // Walk mode owns F and Esc and swallows the game keys; WASD, the arrows, Shift and Space walk in the engine.
+    // Walk mode owns F, Esc and P (photo mode from the walker's eye) and swallows the game keys; WASD,
+    // the arrows, Shift and Space walk in the engine.
     if (st.walk_mode || this.walk.on) {
       if (this.walk.key(e)) take();
       return;

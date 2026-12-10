@@ -11,6 +11,15 @@
 //! The sky layer draws the sun disc, the moon disc and procedural stars behind the world
 //! (`assets/shaders/sky.wesl`, no sampled texture). It is spawned the first time it shows, so the
 //! untouched noon default draws exactly what it drew before.
+//!
+//! A walker sees the environment as a `Skybox`. The baked keyframes each hold their own sun as a
+//! few hard texels of mip 0 (dawn and dusk a 1-by-2 texel spike of 25,000 to 35,000 against a sky
+//! near 10, noon a 65,504 core in a halo), at their bake hour's position. Blended across the clock
+//! they put a second and third sun in the sky away from the light, and magnified at eye height a
+//! dawn or dusk spike draws as a small white square (the owner's 14:00 report, 2026-12-10, with
+//! dusk at 0.42 of the blend). So the walker's sky is its own map ([`sky_map`]): each keyframe's
+//! specular mip 0 with the sun taken out, blended like the lighting maps, and the sky layer draws
+//! the one sun disc where the light comes from. The lighting maps keep their suns.
 use bevy::{
     camera::visibility::NoFrustumCulling,
     light::{EnvironmentMapLight, NotShadowCaster, Skybox},
@@ -95,6 +104,161 @@ impl Keyframe {
     pub fn specular_path(self) -> String {
         format!("kit://p1/ibl/{}.specular.ktx2", self.stem())
     }
+
+    /// The angular radius (degrees) around the keyframe's brightest texel that [`sky_map`] clears
+    /// of its baked sun. Dawn and dusk are a 1-by-2 texel spike on a smooth horizon glow; noon's
+    /// sun sits in a bright cloud whose sun-lit halo runs past 12 degrees. Night has no sun.
+    pub fn sun_radius_deg(self) -> Option<f32> {
+        match self {
+            Keyframe::Night => None,
+            Keyframe::Dawn | Keyframe::Dusk => Some(1.5),
+            Keyframe::Noon => Some(20.0),
+        }
+    }
+}
+
+/// The unit direction a cubemap texel stands for, in the cube's own frame (+X, -X, +Y, -Y, +Z,
+/// -Z faces, texel centres). Bevy's skybox and IBL look up `(x, y, -z)` for world `(x, y, z)`.
+pub fn cube_dir(face: usize, x: usize, y: usize, size: usize) -> Vec3 {
+    let u = (x as f32 + 0.5) / size as f32 * 2.0 - 1.0;
+    let v = (y as f32 + 0.5) / size as f32 * 2.0 - 1.0;
+    match face {
+        0 => Vec3::new(1.0, -v, -u),
+        1 => Vec3::new(-1.0, -v, u),
+        2 => Vec3::new(u, 1.0, v),
+        3 => Vec3::new(u, -1.0, -v),
+        4 => Vec3::new(u, -v, 1.0),
+        _ => Vec3::new(-u, -v, -1.0),
+    }
+    .normalize()
+}
+
+/// Rec.709 luminance of an RGBA16F texel.
+fn luma(t: &[half::f16]) -> f32 {
+    0.2126 * t[0].to_f32() + 0.7152 * t[1].to_f32() + 0.0722 * t[2].to_f32()
+}
+
+/// Clears the baked sun out of RGBA16F cube texels (`faces` of `size` squared, face-major). The
+/// texels within `radius_deg` of the brightest texel that are brighter than the brightest
+/// luminance in the two degrees just outside the radius (the cap) are filled with the sky around
+/// them: each takes the mean colour of its 8 same-face neighbours that are not over the cap, the
+/// outermost first, until none is left. Capping alone left a dawn or dusk spike's texels at the
+/// cap, half again the sky beside them, which still drew as a faint rectangle. Returns the
+/// brightest texel's direction in the cube frame and the cap.
+pub fn strip_sun(texels: &mut [half::f16], size: usize, radius_deg: f32) -> (Vec3, f32) {
+    let texel = |i: usize| (i / (size * size), i % size, (i / size) % size);
+    let n = texels.len() / 4;
+    let Some(sun) = (0..n).max_by(|&a, &b| {
+        luma(&texels[a * 4..a * 4 + 4]).total_cmp(&luma(&texels[b * 4..b * 4 + 4]))
+    }) else {
+        return (Vec3::Y, 0.0);
+    };
+    let (f, x, y) = texel(sun);
+    let sun = cube_dir(f, x, y, size);
+    let (inner, outer) = (
+        radius_deg.to_radians().cos(),
+        (radius_deg + 2.0).to_radians().cos(),
+    );
+    let angle = |i: usize| {
+        let (f, x, y) = texel(i);
+        cube_dir(f, x, y, size).dot(sun)
+    };
+    let cap = (0..n)
+        .filter(|&i| (outer..inner).contains(&angle(i)))
+        .map(|i| luma(&texels[i * 4..i * 4 + 4]))
+        .fold(0.0f32, f32::max);
+    let mut hot: Vec<bool> = (0..n)
+        .map(|i| angle(i) >= inner && luma(&texels[i * 4..i * 4 + 4]) > cap)
+        .collect();
+    let mut left: Vec<usize> = (0..n).filter(|&i| hot[i]).collect();
+    while !left.is_empty() {
+        let mut filled = vec![];
+        for &i in &left {
+            let (f, x, y) = texel(i);
+            let (mut sum, mut k) = ([0.0f32; 3], 0.0f32);
+            for (dx, dy) in (-1i32..=1).flat_map(|dx| (-1i32..=1).map(move |dy| (dx, dy))) {
+                let (nx, ny) = (x as i32 + dx, y as i32 + dy);
+                if (dx, dy) == (0, 0)
+                    || !(0..size as i32).contains(&nx)
+                    || !(0..size as i32).contains(&ny)
+                {
+                    continue;
+                }
+                let j = f * size * size + ny as usize * size + nx as usize;
+                if !hot[j] {
+                    for (c, s) in sum.iter_mut().enumerate() {
+                        *s += texels[j * 4 + c].to_f32();
+                    }
+                    k += 1.0;
+                }
+            }
+            if k > 0.0 {
+                filled.push((i, sum.map(|s| s / k)));
+            }
+        }
+        // Isolated from any cooler neighbour on its face (none in the shipped keyframes): cap it.
+        if filled.is_empty() {
+            for &i in &left {
+                let t = &mut texels[i * 4..i * 4 + 4];
+                let l = luma(t);
+                for c in &mut t[..3] {
+                    *c = half::f16::from_f32(c.to_f32() * cap / l);
+                }
+            }
+            break;
+        }
+        for (i, rgb) in filled {
+            for (c, v) in rgb.into_iter().enumerate() {
+                texels[i * 4 + c] = half::f16::from_f32(v);
+            }
+            hot[i] = false;
+        }
+        left.retain(|&i| hot[i]);
+    }
+    (sun, cap)
+}
+
+/// The walker's sky for keyframe `k`: mip 0 of its specular map (the HDRI-sharp level the skybox
+/// samples) with [`strip_sun`] applied, a one-level RGBA16F cubemap with the source's sampler.
+/// `None` when the source is not a readable RGBA16F cubemap.
+pub fn sky_map(specular: &Image, k: Keyframe) -> Option<Image> {
+    let d = &specular.texture_descriptor;
+    let size = d.size.width as usize;
+    let len = 6 * size * size * 8;
+    let data = specular.data.as_ref()?;
+    if d.format != crate::env_blend::FORMAT
+        || d.size.depth_or_array_layers != 6
+        || d.size.height != d.size.width
+        || data.len() < len
+    {
+        return None;
+    }
+    let mut texels: Vec<half::f16> = data[..len]
+        .as_chunks::<2>()
+        .0
+        .iter()
+        .map(|&b| half::f16::from_le_bytes(b))
+        .collect();
+    if let Some(r) = k.sun_radius_deg() {
+        strip_sun(&mut texels, size, r);
+    }
+    let bytes: Vec<u8> = texels
+        .iter()
+        .flat_map(|t| t.to_bits().to_le_bytes())
+        .collect();
+    let mut img = Image::new(
+        d.size,
+        d.dimension,
+        bytes,
+        crate::env_blend::FORMAT,
+        bevy::asset::RenderAssetUsages::RENDER_WORLD,
+    );
+    img.texture_view_descriptor = Some(bevy::render::render_resource::TextureViewDescriptor {
+        dimension: Some(bevy::render::render_resource::TextureViewDimension::Cube),
+        ..default()
+    });
+    img.sampler = specular.sampler.clone();
+    Some(img)
 }
 
 /// The keyframes either side of `hour` in clock order and the weight of the later one, eased
@@ -147,13 +311,22 @@ pub fn unblended_intensity(sky: f32, hour: f32, bound: Keyframe) -> f32 {
     }
 }
 
+/// The walker's sky once the sun-stripped blend ([`sky_map`]) is written: what a walking camera's
+/// `Skybox` shows in place of the specular map. `None` until then (and at the untouched noon
+/// default, whose specular map's sun is where the light comes from).
+#[derive(Resource, Default, Clone)]
+pub struct WalkerSky(pub Option<Handle<Image>>);
+
 /// Points each look-dev camera at the blended keyframe maps ([`crate::env_blend`]) and keeps its
 /// intensity on `Atmosphere.sky`. Does nothing until the clock first leaves the untouched noon
 /// default; then it loads all four pairs (the dawn, dusk and night pairs are about 12 MiB, so they
 /// are not part of the initial download), creates the blend target and hands the GPU pass its job.
 /// A camera moves from its keyframe maps to the target only once the pass has written it; until
 /// then [`unblended_intensity`] holds its up-facing light. A camera whose maps are neither a
-/// keyframe pair nor the target is left alone. Runs after `apply_time_of_day`.
+/// keyframe pair nor the target is left alone. It also builds each keyframe's [`sky_map`] once its
+/// specular map loads, blends them into the walker's sky with the same weights, publishes it as
+/// [`WalkerSky`] once written, and points any camera's `Skybox` at it. Runs after
+/// `apply_time_of_day`.
 #[allow(clippy::type_complexity, clippy::too_many_arguments)]
 pub fn blend_env_keyframes(
     tod: Res<TimeOfDay>,
@@ -161,8 +334,10 @@ pub fn blend_env_keyframes(
     server: Option<Res<AssetServer>>,
     images: Option<ResMut<Assets<Image>>>,
     blend: Option<ResMut<crate::env_blend::EnvBlend>>,
+    walker_sky: Option<ResMut<WalkerSky>>,
     mut maps: Local<Vec<(Keyframe, Handle<Image>, Handle<Image>)>>,
-    mut target: Local<Option<(Handle<Image>, Handle<Image>)>>,
+    mut skies: Local<Vec<(Keyframe, Handle<Image>)>>,
+    mut target: Local<Option<[Handle<Image>; crate::env_blend::MAPS]>>,
     mut cams: Query<(&mut EnvironmentMapLight, Option<&mut Skybox>), With<Camera3d>>,
 ) {
     let Some(server) = server else {
@@ -184,30 +359,49 @@ pub fn blend_env_keyframes(
             .collect();
     }
     let pair = |k: Keyframe| maps.iter().find(|m| m.0 == k);
-    let loaded =
-        |k: Keyframe| pair(k).is_some_and(|(_, d, s)| server.is_loaded(d) && server.is_loaded(s));
-    if target.is_none()
-        && let Some(mut images) = images
-        && let Some(noon) = pair(Keyframe::Noon)
-        && let (Some(d), Some(s)) = (images.get(&noon.1), images.get(&noon.2))
-    {
-        let (d, s) = (
-            crate::env_blend::target_like(d),
-            crate::env_blend::target_like(s),
-        );
-        *target = Some((images.add(d), images.add(s)));
+    let sky_of = |skies: &[(Keyframe, Handle<Image>)], k: Keyframe| {
+        skies.iter().find(|m| m.0 == k).map(|m| m.1.clone())
+    };
+    if let Some(mut images) = images {
+        // Each keyframe's sun-stripped sky, built once its specular map is in.
+        for (k, _, s) in maps.iter() {
+            if sky_of(&skies, *k).is_none()
+                && server.is_loaded(s)
+                && let Some(sky) = images.get(s).and_then(|img| sky_map(img, *k))
+            {
+                skies.push((*k, images.add(sky)));
+            }
+        }
+        if target.is_none()
+            && let Some(noon) = pair(Keyframe::Noon)
+            && let Some(sky) = sky_of(&skies, Keyframe::Noon)
+            && let (Some(d), Some(s), Some(sky)) =
+                (images.get(&noon.1), images.get(&noon.2), images.get(&sky))
+        {
+            let shapes = [d, s, sky].map(crate::env_blend::target_like);
+            *target = Some(shapes.map(|t| images.add(t)));
+        }
     }
+    let loaded = |k: Keyframe| {
+        pair(k).is_some_and(|(_, d, s)| server.is_loaded(d) && server.is_loaded(s))
+            && sky_of(&skies, k).is_some()
+    };
     let (from, to, _) = env_blend(tod.hour);
     let mut written = false;
-    if let (Some(mut blend), Some((td, ts))) = (blend, target.as_ref()) {
+    if let (Some(mut blend), Some([td, ts, tsky])) = (blend, target.as_ref()) {
         if loaded(from)
             && loaded(to)
-            && let (Some(f), Some(t)) = (pair(from), pair(to))
+            && let (Some(f), Some(t), Some(fsky), Some(tsky_src)) = (
+                pair(from),
+                pair(to),
+                sky_of(&skies, from),
+                sky_of(&skies, to),
+            )
         {
             let job = crate::env_blend::EnvBlendJob {
-                from: [f.1.id(), f.2.id()],
-                to: [t.1.id(), t.2.id()],
-                target: [td.id(), ts.id()],
+                from: [f.1.id(), f.2.id(), fsky.id()],
+                to: [t.1.id(), t.2.id(), tsky_src.id()],
+                target: [td.id(), ts.id(), tsky.id()],
                 weights: env_weights(tod.hour),
             };
             if blend.job != Some(job) {
@@ -216,12 +410,17 @@ pub fn blend_env_keyframes(
         }
         written = blend.written();
     }
+    let stripped = target.as_ref().filter(|_| written).map(|t| t[2].clone());
+    if let Some(mut w) = walker_sky
+        && w.0 != stripped
+    {
+        w.0 = stripped.clone();
+    }
     let a = atmosphere(tod.hour);
     for (mut env, sky) in &mut cams {
-        let mut sky = sky;
         let on_target = target
             .as_ref()
-            .is_some_and(|(_, s)| s.id() == env.specular_map.id());
+            .is_some_and(|t| t[1].id() == env.specular_map.id());
         let i = if on_target {
             a.sky
         } else {
@@ -233,12 +432,9 @@ pub fn blend_env_keyframes(
                 continue;
             };
             match target.as_ref() {
-                Some((d, s)) if written => {
+                Some([d, s, _]) if written => {
                     env.diffuse_map = d.clone();
                     env.specular_map = s.clone();
-                    if let Some(sky) = sky.as_mut() {
-                        sky.image = Some(s.clone());
-                    }
                     a.sky
                 }
                 _ => unblended_intensity(a.sky, tod.hour, bound),
@@ -247,10 +443,15 @@ pub fn blend_env_keyframes(
         if env.intensity != i {
             env.intensity = i;
         }
-        if let Some(mut sky) = sky
-            && sky.brightness != i
-        {
-            sky.brightness = i;
+        if let Some(mut sky) = sky {
+            if let Some(s) = &stripped
+                && sky.image.as_ref() != Some(s)
+            {
+                sky.image = Some(s.clone());
+            }
+            if sky.brightness != i {
+                sky.brightness = i;
+            }
         }
     }
 }
@@ -275,9 +476,11 @@ pub struct SkyParams {
 /// while it rises, where its light (`moon_lux`) is still near 0.
 const MOON_FLOOR: f32 = 0.35;
 
-/// The layer's uniform for `a`. `walking`: the camera draws its environment specular map (the
-/// keyframe blend) as its skybox, which already holds the baked sun, so the disc is left out.
-pub fn sky_params(a: &Atmosphere, walking: bool) -> SkyParams {
+/// The layer's uniform for `a`. `baked_sun`: a walking camera's skybox is still a map that holds
+/// a baked sun (the noon specular map at the untouched default, where that sun is where the light
+/// comes from, or a keyframe map before the walker's sky is written), so the disc is left out.
+/// Over the sun-stripped [`WalkerSky`] the disc is the one sun.
+pub fn sky_params(a: &Atmosphere, baked_sun: bool) -> SkyParams {
     let up = |y: f32| smoothstep(-0.03, 0.02, y);
     let lin = |c: Color| {
         let l = c.to_linear();
@@ -286,7 +489,7 @@ pub fn sky_params(a: &Atmosphere, walking: bool) -> SkyParams {
     SkyParams {
         sun: a
             .sun_dir
-            .extend(if walking { 0.0 } else { up(a.sun_dir.y) }),
+            .extend(if baked_sun { 0.0 } else { up(a.sun_dir.y) }),
         sun_color: lin(a.sun_color),
         moon: a.moon_dir.extend(up(a.moon_dir.y)),
         moon_color: lin(a.moon_color)
@@ -370,7 +573,8 @@ pub fn sync_sky_layer(
     mut layer: Local<SkyLayer>,
     mut meshes: ResMut<Assets<Mesh>>,
     mut mats: ResMut<Assets<SkyMaterial>>,
-    walkers: Query<Has<Skybox>, With<Camera3d>>,
+    walkers: Query<&Skybox, With<Camera3d>>,
+    walker_sky: Option<Res<WalkerSky>>,
     mut vis: Query<&mut Visibility>,
 ) {
     layer.departed |= leaves_default(*tod);
@@ -383,7 +587,9 @@ pub fn sync_sky_layer(
     if !show && !live {
         return;
     }
-    let params = sky_params(&a, walkers.iter().any(|w| w));
+    let stripped = walker_sky.as_ref().and_then(|w| w.0.as_ref());
+    let baked_sun = walkers.iter().any(|s| s.image.as_ref() != stripped);
+    let params = sky_params(&a, baked_sun);
     if !live {
         let mat = mats.add(SkyMaterial { params });
         let e = commands
@@ -431,14 +637,15 @@ pub struct SkyPlugin;
 
 impl Plugin for SkyPlugin {
     fn build(&self, app: &mut App) {
-        app.add_plugins((
-            MaterialPlugin::<SkyMaterial>::default(),
-            crate::env_blend::EnvBlendPlugin,
-        ))
-        .add_systems(
-            Update,
-            sync_sky_layer.after(crate::hooks::apply_time_of_day),
-        );
+        app.init_resource::<WalkerSky>()
+            .add_plugins((
+                MaterialPlugin::<SkyMaterial>::default(),
+                crate::env_blend::EnvBlendPlugin,
+            ))
+            .add_systems(
+                Update,
+                sync_sky_layer.after(crate::hooks::apply_time_of_day),
+            );
     }
 }
 
@@ -697,6 +904,144 @@ mod tests {
         assert!(leaves_default(TimeOfDay::for_hooks(KitHooks::Dusk)));
     }
 
+    /// A keyframe's specular map as the asset loader reads it (main-world data kept).
+    fn specular(k: Keyframe) -> Image {
+        use bevy::image::{CompressedImageFormats, ImageSampler, ImageType};
+        let path = format!(
+            "{}/../../assets/kit/p1/ibl/{}.specular.ktx2",
+            env!("CARGO_MANIFEST_DIR"),
+            k.stem()
+        );
+        Image::from_buffer(
+            &std::fs::read(path).unwrap(),
+            ImageType::Extension("ktx2"),
+            CompressedImageFormats::NONE,
+            false,
+            ImageSampler::Default,
+            bevy::asset::RenderAssetUsages::default(),
+        )
+        .unwrap()
+    }
+
+    fn texels(img: &Image) -> Vec<half::f16> {
+        let size = img.texture_descriptor.size.width as usize;
+        img.data.as_ref().unwrap()[..6 * size * size * 8]
+            .as_chunks::<2>()
+            .0
+            .iter()
+            .map(|&b| half::f16::from_le_bytes(b))
+            .collect()
+    }
+
+    /// The brightest-luminance texel's world direction (Bevy looks up `(x, y, -z)`) and value.
+    fn brightest(t: &[half::f16], size: usize) -> (Vec3, f32) {
+        let i = (0..t.len() / 4)
+            .max_by(|&a, &b| luma(&t[a * 4..a * 4 + 4]).total_cmp(&luma(&t[b * 4..b * 4 + 4])))
+            .unwrap();
+        let d = cube_dir(i / (size * size), i % size, (i / size) % size, size);
+        (d * Vec3::new(1.0, 1.0, -1.0), luma(&t[i * 4..i * 4 + 4]))
+    }
+
+    /// The square sun the owner saw walking at 14:00 (2026-12-10): each baked keyframe holds its
+    /// sun at its bake hour's direction (the runtime arc's `sunDirRuntime`, noon `KIT_SUN_DIR`) as
+    /// a few texels thousands of times the sky's luminance, and at 14:00 the skybox blend is noon
+    /// and dusk with dusk at 0.42, so dusk's low sun showed beside noon's, neither at 14:00's sun.
+    #[test]
+    fn each_keyframe_bakes_its_sun_as_a_hot_spot_at_its_bake_direction() {
+        let doc: serde_json::Value = serde_json::from_str(
+            &std::fs::read_to_string(concat!(
+                env!("CARGO_MANIFEST_DIR"),
+                "/../../assets-source/lookdev/lookdev.json"
+            ))
+            .unwrap(),
+        )
+        .unwrap();
+        for k in [Keyframe::Dawn, Keyframe::Noon, Keyframe::Dusk] {
+            let img = specular(k);
+            assert_eq!(img.texture_descriptor.format, crate::env_blend::FORMAT);
+            let (dir, peak) = brightest(&texels(&img), 256);
+            let want = match k {
+                Keyframe::Noon => crate::lighting::KIT_SUN_DIR.normalize(),
+                _ => {
+                    let v = &doc["iblKeyframes"]["keyframes"][k.stem()]["sunDirRuntime"];
+                    Vec3::from_array(std::array::from_fn(|i| v[i].as_f64().unwrap() as f32))
+                        .normalize()
+                }
+            };
+            assert!(
+                dir.angle_between(want).to_degrees() < 1.0,
+                "{k:?}: {dir} vs {want}"
+            );
+            assert!(peak > 20_000.0, "{k:?} peak {peak}");
+        }
+        let (a, b, _) = env_blend(14.0);
+        assert_eq!((a, b), (Keyframe::Noon, Keyframe::Dusk));
+        let [_, w_dusk] = env_weights(14.0);
+        assert!(
+            (w_dusk - 0.42).abs() < 0.01,
+            "dusk weighs {w_dusk} at 14:00"
+        );
+    }
+
+    /// The walker's sky clears each baked sun to the sky around it and changes nothing else: the
+    /// brightest texel near the sun ends no brighter than the brightest just outside the radius,
+    /// a dawn or dusk spike's texels end within 10% of the sky texels beside them (capping alone
+    /// left them half again brighter, a faint rectangle at eye height), every texel outside the
+    /// radius is untouched, and night (no sun) is copied as it is.
+    #[test]
+    fn the_walker_sky_strips_each_baked_sun_and_nothing_else() {
+        for k in Keyframe::ALL {
+            let src = specular(k);
+            let sky = sky_map(&src, k).expect("an RGBA16F cube");
+            assert_eq!(sky.texture_descriptor.mip_level_count, 1);
+            assert_eq!(sky.texture_descriptor.size, src.texture_descriptor.size);
+            let (before, after) = (texels(&src), texels(&sky));
+            let Some(r) = k.sun_radius_deg() else {
+                assert_eq!(before, after, "night is unchanged");
+                continue;
+            };
+            let (sun, _) = brightest(&before, 256);
+            let sun_cube = sun * Vec3::new(1.0, 1.0, -1.0);
+            if r < 2.0 {
+                let i = (0..before.len() / 4)
+                    .max_by(|&a, &b| {
+                        luma(&before[a * 4..a * 4 + 4]).total_cmp(&luma(&before[b * 4..b * 4 + 4]))
+                    })
+                    .unwrap();
+                let (f, x, y) = (i / 65536, i % 256, (i / 256) % 256);
+                let at = |x: usize, y: usize| luma(&after[(f * 65536 + y * 256 + x) * 4..][..4]);
+                let side = (at(x - 3, y) + at(x + 3, y)) / 2.0;
+                for (dx, dy) in [(0, 0), (0, 1), (1, 0), (0, usize::MAX), (usize::MAX, 0)] {
+                    let v = at(x.wrapping_add(dx), y.wrapping_add(dy));
+                    assert!((v / side - 1.0).abs() < 0.1, "{k:?}: {v} beside sky {side}");
+                }
+            }
+            let (mut inside_max, mut ring_max, mut changed_outside) = (0.0f32, 0.0f32, 0);
+            for i in 0..before.len() / 4 {
+                let c = cube_dir(i / 65536, i % 256, (i / 256) % 256, 256).dot(sun_cube);
+                let deg = c.clamp(-1.0, 1.0).acos().to_degrees();
+                let (b, a) = (&before[i * 4..i * 4 + 4], &after[i * 4..i * 4 + 4]);
+                if deg < r {
+                    inside_max = inside_max.max(luma(a));
+                } else {
+                    if deg < r + 2.0 {
+                        ring_max = ring_max.max(luma(b));
+                    }
+                    changed_outside += usize::from(a != b);
+                }
+            }
+            assert_eq!(changed_outside, 0, "{k:?}");
+            assert!(
+                inside_max <= ring_max * 1.001,
+                "{k:?}: {inside_max} > {ring_max}"
+            );
+            assert!(
+                inside_max < 40.0,
+                "{k:?}: no hot texel is left ({inside_max})"
+            );
+        }
+    }
+
     #[test]
     fn sky_params_follow_the_atmosphere() {
         let night = sky_params(&atmosphere(0.0), false);
@@ -709,7 +1054,7 @@ mod tests {
         assert_eq!(day.moon_color.w, MOON_FLOOR);
         let a = atmosphere(10.0);
         assert_eq!(day.sun.truncate(), a.sun_dir);
-        // A walker's skybox is the bound keyframe's map, which already carries its sun.
+        // A walker's skybox that is still a baked map carries its own sun: no disc over it.
         assert_eq!(sky_params(&a, true).sun.w, 0.0);
         // Nothing is ever up that draws below the horizon.
         assert!(!sky_visible(

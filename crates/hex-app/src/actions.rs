@@ -212,9 +212,9 @@ pub fn map_photo_input(f: &InputFrame) -> Vec<Action> {
     out
 }
 
-/// Walk mode's bindings (PRD P8): F or Esc leaves, WASD or the arrows walk at the `speed` setting
-/// (Shift sprints at twice it), Space hops, and the mouse looks while a button is held or the page
-/// holds the pointer lock. Nothing places, rotates or opens a panel.
+/// Walk mode's bindings (PRD P8): F or Esc leaves, P opens photo mode from the walker's eye, WASD
+/// or the arrows walk at the `speed` setting (Shift sprints at twice it), Space hops, and the mouse
+/// looks while a button is held or the page holds the pointer lock. Nothing places or rotates.
 pub fn map_walk_input(
     f: &InputFrame,
     pointer_lock: bool,
@@ -226,6 +226,8 @@ pub fn map_walk_input(
         out.push(Action::ToggleWalk);
     } else if f.pressed(KeyCode::Escape) {
         out.push(Action::ExitWalk);
+    } else if f.pressed(KeyCode::KeyP) && !ctrl {
+        out.push(Action::TogglePhoto);
     }
     if f.pressed(KeyCode::Space) {
         out.push(Action::Hop);
@@ -540,12 +542,16 @@ mod tests {
             map_walk_input(&press(KeyCode::Escape), false),
             [Action::ExitWalk]
         );
+        assert_eq!(
+            map_walk_input(&press(KeyCode::KeyP), false),
+            [Action::TogglePhoto],
+            "P opens photo mode from the walker's eye"
+        );
         for k in [
             KeyCode::KeyR,
             KeyCode::KeyT,
             KeyCode::KeyB,
             KeyCode::Tab,
-            KeyCode::KeyP,
             KeyCode::Digit1,
         ] {
             assert!(

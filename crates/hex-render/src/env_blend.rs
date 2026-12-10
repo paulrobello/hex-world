@@ -1,6 +1,8 @@
 //! The environment keyframe blend (P5 day/night): a compute pass that mixes two baked keyframe
 //! cubemap pairs into one target pair, which the camera's `EnvironmentMapLight` binds in place of
-//! a single keyframe (`sky::blend_env_keyframes` decides the pair and the weights).
+//! a single keyframe (`sky::blend_env_keyframes` decides the pair and the weights). It mixes a
+//! third map the same way: the walker's sky, each keyframe's specular mip 0 with its baked sun
+//! taken out (`sky::sky_map`), which only a walking camera's `Skybox` binds.
 //!
 //! Bevy 0.20.1 blends reflection probes only where binding arrays exist
 //! (`MULTIPLE_LIGHT_PROBES_IN_ARRAY`, off on WebGPU), so the mix is done here. It adds no binding
@@ -40,13 +42,16 @@ use bevy::{
 pub const FORMAT: TextureFormat = TextureFormat::Rgba16Float;
 const WORKGROUP: u32 = 8;
 
-/// One blend: the `[diffuse, specular]` maps of the two keyframes and of the target, and the
+/// The maps a blend mixes: diffuse, specular and the walker's sun-stripped sky.
+pub const MAPS: usize = 3;
+
+/// One blend: the `[diffuse, specular, sky]` maps of the two keyframes and of the target, and the
 /// weights of `from` and `to`.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct EnvBlendJob {
-    pub from: [AssetId<Image>; 2],
-    pub to: [AssetId<Image>; 2],
-    pub target: [AssetId<Image>; 2],
+    pub from: [AssetId<Image>; MAPS],
+    pub to: [AssetId<Image>; MAPS],
+    pub target: [AssetId<Image>; MAPS],
     pub weights: [f32; 2],
 }
 
@@ -177,7 +182,7 @@ fn dispatch_env_blend(
         return;
     };
     let mut maps = vec![];
-    for i in 0..2 {
+    for i in 0..MAPS {
         let (Some(from), Some(to), Some(out)) = (
             images.get(job.from[i]),
             images.get(job.to[i]),

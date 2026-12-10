@@ -157,7 +157,8 @@ impl Lens {
     }
 }
 
-/// What photo mode changes on the orbit camera, taken on enter and written back on exit.
+/// What photo mode changes on the game camera (the orbit camera, or the walker's eye when photo
+/// mode is opened from walk mode), taken on enter and written back on exit.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct CameraSnapshot {
     pub transform: Transform,
@@ -166,7 +167,7 @@ pub struct CameraSnapshot {
     pub ev100: Option<f32>,
     pub lens: Option<Lens>,
     /// The time-of-day exposure offset in `ev100` on entry, so the exposure keeps following the
-    /// clock while photo mode holds it and the orbit camera gets the current one back on exit.
+    /// clock while photo mode holds it and the camera gets the current one back on exit.
     pub tod_ev100: f32,
 }
 
@@ -199,7 +200,7 @@ pub fn aperture_strength(f: f32) -> f32 {
     ((hi / f.clamp(lo, hi)).log2() / (hi / lo).log2()).clamp(0.0, 1.0)
 }
 
-/// Panel values on entering: focus on the orbit camera's focus point and keep its framing, so
+/// Panel values on entering: focus on the camera's focus point and keep its framing, so
 /// entering never jumps the view. DOF mode, aperture and the pause persist.
 pub fn on_enter(s: &mut PhotoSettings, snap: &CameraSnapshot) {
     let t = &snap.transform;
@@ -314,7 +315,7 @@ pub fn sync(
             commands.remove_resource::<TiltOverride>();
             paused.0 = false;
             session.saved = None;
-            info!("photo mode: off, orbit camera restored");
+            info!("photo mode: off, camera restored");
             return;
         }
         (false, None) => return,
