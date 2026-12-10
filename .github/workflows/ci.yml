@@ -137,9 +137,7 @@ jobs:
 
   test:
     needs: [scope]
-    # The macos leg runs on GitHub's hosted runner while minimac is being replaced (par-director card
-    # 01a25749f42a): restore the minimac branch, ["self-hosted", "macOS", "ARM64", "minimac"], once it closes.
-    runs-on: ${{ matrix.os == 'ubuntu-latest' && fromJSON('["self-hosted", "Linux", "X64", "lenny6"]') || matrix.os }}
+    runs-on: ${{ matrix.os == 'ubuntu-latest' && fromJSON('["self-hosted", "Linux", "X64", "lenny6"]') || matrix.os == 'macos-latest' && fromJSON('["self-hosted", "macOS", "ARM64", "minimac"]') || matrix.os }}
     timeout-minutes: 60
     strategy:
       fail-fast: false
