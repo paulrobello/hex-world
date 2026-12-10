@@ -20,22 +20,22 @@
   "attempts": [
     {
       "load_before": [
-        4.61,
-        4.15,
-        4.05
+        1.69,
+        4.23,
+        3.21
       ],
       "exit": 0,
       "timed_out": false,
-      "seconds": 38.8,
+      "seconds": 34.4,
       "load_after": [
-        3.58,
-        3.94,
-        3.97
+        2.54,
+        4.17,
+        3.23
       ],
       "frames": {
         "kit-tod-noon": {
-          "mean": 0.2996,
-          "luma": 0.3321,
+          "mean": 0.2995,
+          "luma": 0.332,
           "contrast": 0.1658,
           "problem": null
         },

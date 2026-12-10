@@ -22,17 +22,17 @@
   "attempts": [
     {
       "load_before": [
-        3.58,
-        3.94,
-        3.97
+        2.54,
+        4.17,
+        3.23
       ],
       "exit": 0,
       "timed_out": false,
-      "seconds": 23.8,
+      "seconds": 23.6,
       "load_after": [
-        2.88,
-        3.75,
-        3.9
+        2.57,
+        4.06,
+        3.22
       ],
       "frames": {
         "edit-tod-noon": {
@@ -42,21 +42,21 @@
           "problem": null
         },
         "edit-tod-dusk": {
-          "mean": 0.119,
+          "mean": 0.1192,
           "luma": 0.1298,
-          "contrast": 0.2201,
+          "contrast": 0.2169,
           "problem": null
         },
         "edit-tod-2130": {
-          "mean": 0.1065,
-          "luma": 0.1138,
-          "contrast": 0.1943,
+          "mean": 0.1063,
+          "luma": 0.1127,
+          "contrast": 0.2006,
           "problem": null
         },
         "edit-tod-night": {
-          "mean": 0.1068,
-          "luma": 0.1136,
-          "contrast": 0.197,
+          "mean": 0.1067,
+          "luma": 0.1135,
+          "contrast": 0.1966,
           "problem": null
         }
       },

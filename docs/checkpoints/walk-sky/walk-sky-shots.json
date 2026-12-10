@@ -22,83 +22,161 @@
   "attempts": [
     {
       "load_before": [
-        13.06,
-        9.36,
-        7.78
+        10.6,
+        7.04,
+        3.67
       ],
       "exit": 0,
       "timed_out": false,
-      "seconds": 57.0,
+      "seconds": 159.9,
       "load_after": [
-        7.25,
-        8.38,
-        7.52
+        2.69,
+        4.94,
+        3.36
       ],
       "frames": {
         "walk-1400-sun": {
-          "mean": 0.3802,
-          "luma": 0.3803,
-          "contrast": 0.1132,
+          "mean": 0.3001,
+          "luma": 0.2967,
+          "contrast": 0.1188,
           "problem": null
         },
         "walk-1400-dusk-baked": {
-          "mean": 0.3834,
-          "luma": 0.4013,
-          "contrast": 0.1217,
+          "mean": 0.2924,
+          "luma": 0.3068,
+          "contrast": 0.1295,
           "problem": null
         },
         "walk-1400-noon-baked": {
-          "mean": 0.3438,
-          "luma": 0.3297,
-          "contrast": 0.0849,
+          "mean": 0.3066,
+          "luma": 0.2914,
+          "contrast": 0.092,
           "problem": null
         },
         "walk-0600-sun": {
-          "mean": 0.3119,
-          "luma": 0.3152,
-          "contrast": 0.1416,
+          "mean": 0.3013,
+          "luma": 0.3021,
+          "contrast": 0.144,
           "problem": null
         },
         "walk-1000-sun": {
-          "mean": 0.3772,
-          "luma": 0.3774,
-          "contrast": 0.13,
+          "mean": 0.3111,
+          "luma": 0.3081,
+          "contrast": 0.1368,
           "problem": null
         },
         "walk-1800-sun": {
-          "mean": 0.308,
-          "luma": 0.3109,
-          "contrast": 0.132,
+          "mean": 0.2976,
+          "luma": 0.2983,
+          "contrast": 0.1343,
           "problem": null
         },
         "walk-2200-moon": {
-          "mean": 0.2628,
-          "luma": 0.2463,
-          "contrast": 0.1285,
+          "mean": 0.2708,
+          "luma": 0.252,
+          "contrast": 0.1251,
           "problem": null
         },
         "walk-2200-dusk-baked": {
-          "mean": 0.2534,
-          "luma": 0.249,
-          "contrast": 0.1352,
+          "mean": 0.2201,
+          "luma": 0.2104,
+          "contrast": 0.1323,
+          "problem": null
+        },
+        "walk-glow-0500": {
+          "mean": 0.2379,
+          "luma": 0.2252,
+          "contrast": 0.1097,
+          "problem": null
+        },
+        "walk-glow-0600": {
+          "mean": 0.3109,
+          "luma": 0.3109,
+          "contrast": 0.1331,
+          "problem": null
+        },
+        "walk-glow-0700": {
+          "mean": 0.3501,
+          "luma": 0.3552,
+          "contrast": 0.1719,
+          "problem": null
+        },
+        "walk-glow-0800": {
+          "mean": 0.2432,
+          "luma": 0.2467,
+          "contrast": 0.2294,
+          "problem": null
+        },
+        "walk-glow-1500": {
+          "mean": 0.3013,
+          "luma": 0.3131,
+          "contrast": 0.1594,
+          "problem": null
+        },
+        "walk-glow-1600": {
+          "mean": 0.2722,
+          "luma": 0.2792,
+          "contrast": 0.189,
+          "problem": null
+        },
+        "walk-glow-1630": {
+          "mean": 0.3199,
+          "luma": 0.3279,
+          "contrast": 0.1983,
+          "problem": null
+        },
+        "walk-glow-1700": {
+          "mean": 0.3699,
+          "luma": 0.3758,
+          "contrast": 0.1771,
+          "problem": null
+        },
+        "walk-glow-1730": {
+          "mean": 0.3777,
+          "luma": 0.3809,
+          "contrast": 0.1482,
+          "problem": null
+        },
+        "walk-glow-1800": {
+          "mean": 0.313,
+          "luma": 0.3141,
+          "contrast": 0.1463,
+          "problem": null
+        },
+        "walk-glow-1900": {
+          "mean": 0.229,
+          "luma": 0.2191,
+          "contrast": 0.1424,
+          "problem": null
+        },
+        "walk-glow-2000": {
+          "mean": 0.2273,
+          "luma": 0.217,
+          "contrast": 0.1382,
+          "problem": null
+        },
+        "walk-glow-2200": {
+          "mean": 0.2233,
+          "luma": 0.2125,
+          "contrast": 0.1244,
           "problem": null
         },
         "walk-photo-1400": {
-          "mean": 0.4393,
-          "luma": 0.446,
-          "contrast": 0.1189,
+          "mean": 0.3524,
+          "luma": 0.3546,
+          "contrast": 0.1272,
           "problem": null
         },
         "walk-photo-1700-fx": {
-          "mean": 0.3557,
-          "luma": 0.3674,
-          "contrast": 0.1123,
+          "mean": 0.3382,
+          "luma": 0.3493,
+          "contrast": 0.1155,
           "problem": null
         },
         "walk-photo-export-1x": {
-          "mean": 0.3563,
-          "luma": 0.368,
-          "contrast": 0.1132,
+          "mean": 0.338,
+          "luma": 0.349,
+          "contrast": 0.1157,
           "problem": null
         }
       },
