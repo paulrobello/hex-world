@@ -210,7 +210,7 @@ pub(crate) fn smoothstep(e0: f32, e1: f32, x: f32) -> f32 {
 
 /// The sun's arc at `hour`: the unit direction toward it and its elevation sine. 06:00 to 18:00
 /// runs through the noon direction, with the hour clamped a quarter arc past each horizon.
-fn sun_arc(hour: f32) -> (Vec3, f32) {
+pub(crate) fn sun_arc(hour: f32) -> (Vec3, f32) {
     let noon = KIT_SUN_DIR.normalize();
     let t = ((hour - 6.0) / 12.0).clamp(-0.25, 1.25);
     let elev = noon.y.asin() * (std::f32::consts::PI * t).sin();
