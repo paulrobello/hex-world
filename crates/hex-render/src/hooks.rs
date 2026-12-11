@@ -250,8 +250,9 @@ pub fn atmosphere(hour: f32) -> Atmosphere {
     let day = smoothstep(-0.05, 0.35, s);
     let warm = 1.0 - smoothstep(0.05, 0.4, s);
     let sun_color = Color::linear_rgb(1.0, 1.0 - 0.45 * warm, 1.0 - 0.72 * warm);
-    // The fog window: in as the sun lowers toward the horizon, out by full night.
-    let window = warm * smoothstep(-0.15, -0.03, s);
+    // The fog window: in as the sun's centre reaches the horizon (owner 2026-12-10: no sunset glow
+    // before the sun is half set), out by full night.
+    let window = (1.0 - smoothstep(-0.03, 0.03, s)) * smoothstep(-0.15, -0.03, s);
     let glow = smoothstep(-0.1, 0.05, s);
     let mix = |i: usize| FOG_COOL[i] + (FOG_WARM[i] - FOG_COOL[i]) * glow;
     Atmosphere {
@@ -583,7 +584,8 @@ mod tests {
         let a = atmosphere(DUSK);
         assert!(a.sun_dir.y > 0.0 && a.sun_dir.y < 0.1, "{:?}", a.sun_dir);
         assert!(a.sun_lux < NOON_SUN_LUX / 3.0);
-        assert!(a.fog.is_some() && a.ev100_offset < 0.0);
+        // The sun is still up at DUSK, so no horizon fog yet (it starts with the sun half set).
+        assert!(a.fog.is_none() && a.ev100_offset < 0.0);
         assert!(a.night > 0.2 && a.night < 0.8, "{}", a.night);
         assert_eq!(surface_hooks(KitHooks::Dusk)[2], a.night);
         assert!(!TimeOfDay::for_hooks(KitHooks::Dusk).is_noon());
@@ -625,6 +627,17 @@ mod tests {
     }
 
     /// The fog's last trace after sunset is a cool dark blue, never orange; at sunset it is warm.
+    /// Owner 2026-12-10: none while the sun's centre is above the horizon.
+    #[test]
+    fn no_horizon_fog_before_the_sun_is_half_set() {
+        for h in day_hours() {
+            if sun_arc(h).1 > 0.03 {
+                assert_eq!(atmosphere(h).fog, None, "{h}");
+            }
+        }
+    }
+
+    /// The fog's last trace after sunset is a cool dark blue, never orange; at sunset it is warm.
     #[test]
     fn residual_night_fog_is_cool_dark_blue() {
         for h in day_hours() {
@@ -636,7 +649,7 @@ mod tests {
                 assert!(c.blue < 0.1, "{h}: {c:?}");
             }
         }
-        let dusk = atmosphere(DUSK).fog.unwrap().color.to_linear();
+        let dusk = atmosphere(18.0).fog.unwrap().color.to_linear();
         assert!(dusk.red > dusk.blue, "{dusk:?}");
     }
 
