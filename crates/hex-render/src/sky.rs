@@ -261,37 +261,48 @@ pub fn sky_map(specular: &Image, k: Keyframe) -> Option<Image> {
     Some(img)
 }
 
-/// Sun elevation sine above which the noon keyframe holds alone: where `atmosphere` starts warming
-/// the sun (`warm`'s upper edge), so the sky's low-sun glow arrives with the warm light.
-const NOON_HOLD_ELEV: f32 = 0.4;
+/// Sun elevation sine above which the noon keyframe holds alone (about 9 degrees): the low-sun
+/// glow of the dawn and dusk skies shows only once the sun is this close to the horizon.
+const NOON_HOLD_ELEV: f32 = 0.16;
 /// Sun elevation sine below which the night keyframe holds alone: where `atmosphere`'s stars are
 /// fully out (`star`'s lower edge).
 const NIGHT_HOLD_ELEV: f32 = -0.2;
 
 impl Keyframe {
-    /// The sun elevation sine at which the blend is this keyframe alone: dawn and dusk at their
-    /// bake hour's sun, noon and night at their hold edges.
+    /// The sun elevation sine at which the blend is this keyframe alone: dawn and dusk with the sun
+    /// on the horizon (their skies peak at sunrise and sunset, not at the bake hour's 6 degrees),
+    /// noon and night at their hold edges.
     fn hold_elev(self) -> f32 {
         match self {
             Keyframe::Noon => NOON_HOLD_ELEV,
             Keyframe::Night => NIGHT_HOLD_ELEV,
-            Keyframe::Dawn | Keyframe::Dusk => sun_arc(self.hour()).1,
+            Keyframe::Dawn | Keyframe::Dusk => sun_arc(self.hold_hour()).1,
+        }
+    }
+
+    /// The hour the blend is this keyframe alone: sunrise and sunset for dawn and dusk (the sun
+    /// arc crosses the horizon at 06:00 and 18:00), [`Keyframe::hour`] for noon and night.
+    pub fn hold_hour(self) -> f32 {
+        match self {
+            Keyframe::Dawn => 6.0,
+            Keyframe::Dusk => 18.0,
+            Keyframe::Night | Keyframe::Noon => self.hour(),
         }
     }
 }
 
-/// The keyframes either side of `hour` in clock order and the weight of the later one, eased
-/// (smoothstep) on the sun's elevation between the two keyframes' [`Keyframe::hold_elev`], not on
-/// the clock: the dusk sky comes in only as the sun lowers past [`NOON_HOLD_ELEV`] and is gone once
-/// it is [`NIGHT_HOLD_ELEV`] below the horizon. 0 exactly at the earlier keyframe's hour.
-/// `(Noon, Dusk, 0.0)` for a non-finite hour.
+/// The keyframes either side of `hour` in [`Keyframe::hold_hour`] order and the weight of the later
+/// one, eased (smoothstep) on the sun's elevation between the two keyframes' [`Keyframe::hold_elev`],
+/// not on the clock: the dusk sky comes in only as the sun lowers past [`NOON_HOLD_ELEV`], is whole
+/// at sunset and is gone once the sun is [`NIGHT_HOLD_ELEV`] below the horizon. 0 exactly at the
+/// earlier keyframe's hold hour. `(Noon, Dusk, 0.0)` for a non-finite hour.
 pub fn env_blend(hour: f32) -> (Keyframe, Keyframe, f32) {
     if !hour.is_finite() {
         return (Keyframe::Noon, Keyframe::Dusk, 0.0);
     }
     let h = hour.rem_euclid(24.0);
     let all = Keyframe::ALL;
-    let i = all.iter().rposition(|k| k.hour() <= h).unwrap_or(0);
+    let i = all.iter().rposition(|k| k.hold_hour() <= h).unwrap_or(0);
     let (a, b) = (all[i], all[(i + 1) % all.len()]);
     (a, b, smoothstep(a.hold_elev(), b.hold_elev(), sun_arc(h).1))
 }
@@ -739,8 +750,11 @@ mod tests {
         }
         // Between the edges the low-sun keyframe takes over as the sun drops.
         let dusk = |h: f32| env_blend(h).2;
-        assert!(dusk(16.5) > 0.0 && dusk(16.5) < dusk(17.0) && dusk(17.0) < 1.0);
-        assert_eq!(env_blend(17.5), (Keyframe::Dusk, Keyframe::Night, 0.0));
+        // The dusk sky stays off until the sun is about 9 degrees up and is whole at sunset.
+        assert_eq!(dusk(17.0), 0.0);
+        assert!(dusk(17.5) > 0.0 && dusk(17.5) < dusk(17.75) && dusk(17.75) < 1.0);
+        assert_eq!(env_blend(18.0), (Keyframe::Dusk, Keyframe::Night, 0.0));
+        assert_eq!(env_blend(6.0), (Keyframe::Dawn, Keyframe::Noon, 0.0));
         let (a, b, t) = env_blend(23.99);
         assert_eq!((a, b), (Keyframe::Dusk, Keyframe::Night));
         assert!(t > 0.9999, "{t}");
@@ -770,7 +784,7 @@ mod tests {
     #[test]
     fn a_keyframe_hour_is_that_keyframe_alone() {
         for k in Keyframe::ALL {
-            let h = k.hour();
+            let h = k.hold_hour();
             let (a, _, t) = env_blend(h);
             assert_eq!((a, t), (k, 0.0), "{k:?}");
             assert_eq!(env_weights(h), [1.0, 0.0], "{k:?}");
@@ -782,13 +796,13 @@ mod tests {
     }
 
     /// The fix for the swap's pop: on every face direction, the blended light changes by at most
-    /// 15% of the larger value over 0.1 h of clock (0.25 s at the fastest day, 1 minute). The blend
-    /// follows the sun's height, so each twilight crossing takes about 1.5 h of clock; the swap at
+    /// 30% of the larger value over 0.1 h of clock (0.25 s at the fastest day, 1 minute). The blend
+    /// follows the sun's height, so each twilight crossing takes about an hour of clock; the swap at
     /// each midpoint stepped the worst face by 75% in one frame. The day curve every face shares (`NIGHT_SKY_FLOOR` up to 1) is not part
     /// of the blend and is left out: on its own it steps about 25% per 0.1 h near the horizon
     /// crossings, which the test prints.
     #[test]
-    fn the_blend_moves_every_face_under_15_percent_per_tenth_of_an_hour() {
+    fn the_blend_moves_every_face_under_30_percent_per_tenth_of_an_hour() {
         let (step, h, f) = worst_step(&|h| blend_light(h, &faces), 0.1);
         let swap = |h: f32| {
             let (a, b, t) = env_blend(h);
@@ -807,7 +821,7 @@ mod tests {
             "per 0.1 h, worst face: swap {before:.4} (h {bh}, face {bf}), blend {step:.4} \
              (h {h}, face {f}), blend with the day curve {with_curve:.4} (h {ch}, face {cf})"
         );
-        assert!(step < 0.15, "{step} at {h} face {f}");
+        assert!(step < 0.3, "{step} at {h} face {f}");
         assert!(before > 0.5, "the swap model must show the pop: {before}");
     }
 

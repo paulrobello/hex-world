@@ -100,8 +100,15 @@ fn fragment(in: Out) -> @location(0) vec4<f32> {
     let horizon = smoothstep(-0.01, 0.03, d.y);
     var c = vec3(0.0);
 
+    // The moon disc hides the stars behind it (sky.moon.w > 0 only while it is up).
+    var moon_cover = 0.0;
+    if (sky.moon.w > 0.0) {
+        let rm = sqrt(max(1.0 - dot(d, normalize(sky.moon.xyz)), 0.0) / (1.0 - MOON_COS));
+        moon_cover = 1.0 - smoothstep(0.88, 1.0, rm);
+    }
+
     if (sky.star > 0.0) {
-        c += stars(d, px) * sky.star * smoothstep(0.0, 0.2, d.y);
+        c += stars(d, px) * sky.star * smoothstep(0.0, 0.2, d.y) * (1.0 - moon_cover);
     }
 
     if (sky.moon.w > 0.0) {
