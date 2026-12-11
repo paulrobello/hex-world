@@ -471,7 +471,7 @@ fn thumbnails_are_no_longer_pending() {
 /// Tiles built ahead whose thumbnails come from the orchestrator's `make thumbs` run
 /// (docs/checkpoints/hill_meadow/integration.md). Once that run lists them, this test fails until
 /// they leave this list.
-const AWAITING_THUMBNAILS: &[&str] = &["lighthouse"];
+const AWAITING_THUMBNAILS: &[&str] = &[];
 
 /// PRD §5.3: every rotation of every tile has a thumbnail. Rotations may share an image only when
 /// their world-edge sockets are equal, and must share one when they are.
