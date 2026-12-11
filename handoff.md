@@ -21,7 +21,7 @@ Start here in a fresh session (Claude Code or Claude Desktop). Then read `CLAUDE
   - Card `01a2530b7f97`: **done** (owner approved day/night 2026-12-10).
   - Lighthouse card `01a13e01`: **done** (owner approved in play 2026-12-10).
   - Fix found during Task 8: photo mode froze the entry hour's exposure (`b0e2a74`, test `photo_exposure_follows_the_time_of_day`).
-  - **Pending:** `make build-web` after this merge was deferred because of the macdaddy high-load hold (host load 63-110). Run it once the hold lifts (done since: CI pages artifacts deploy to 8094). The 6 lighthouse thumbnails also still need a macdaddy `make thumbs` run before `lighthouse` comes off `AWAITING_THUMBNAILS`.
+  - **Pending:** `make build-web` after this merge was deferred because of the macdaddy high-load hold (host load 63-110). Run it once the hold lifts (done since: CI pages artifacts deploy to 8094). The lighthouse thumbnails were rendered on MiniMac 2026-12-10 and `lighthouse` is off `AWAITING_THUMBNAILS` (`AWAITING_THUMBNAILS` is now empty).
   - MiniMac booking `01a2530bed27` cancelled; the scratch clone is removed.
 - 2026-12-07 (evening, 4:30 PM PST): **board reconcile, rivers closed, P5 day/night in its last task.**
   - Rivers and waterfalls at levels card `01a20611` is **done**. All 5 criteria are checked with evidence. The owner approved the pieces, the sound and WF-Q5 to WF-Q10 on 2026-12-03. CI run 47929542402 on `6f77e56` is green on every checkall-ci leg. A car-on-raised-bridge test was added (`df0e5e6`) and the PRD P4 box is ticked.
