@@ -22,17 +22,17 @@
   "attempts": [
     {
       "load_before": [
-        2.95,
-        4.96,
+        2.55,
+        4.85,
         3.38
       ],
       "exit": 0,
       "timed_out": false,
-      "seconds": 58.2,
+      "seconds": 57.4,
       "load_after": [
-        1.69,
-        4.23,
-        3.21
+        2.52,
+        4.45,
+        3.32
       ],
       "frames": {
         "tod-noon": {
@@ -42,33 +42,33 @@
           "problem": null
         },
         "tod-dawn": {
-          "mean": 0.0914,
-          "luma": 0.1014,
-          "contrast": 0.1369,
+          "mean": 0.0957,
+          "luma": 0.1079,
+          "contrast": 0.1326,
           "problem": null
         },
         "tod-dusk": {
-          "mean": 0.1085,
-          "luma": 0.1212,
-          "contrast": 0.1642,
+          "mean": 0.1099,
+          "luma": 0.1243,
+          "contrast": 0.144,
           "problem": null
         },
         "tod-swap-1800": {
-          "mean": 0.0769,
-          "luma": 0.0834,
-          "contrast": 0.1191,
+          "mean": 0.0767,
+          "luma": 0.0841,
+          "contrast": 0.1339,
           "problem": null
         },
         "tod-swap-1810": {
-          "mean": 0.0746,
-          "luma": 0.0808,
-          "contrast": 0.1087,
+          "mean": 0.0745,
+          "luma": 0.0813,
+          "contrast": 0.1288,
           "problem": null
         },
         "tod-swap-1820": {
-          "mean": 0.0737,
-          "luma": 0.0796,
-          "contrast": 0.1038,
+          "mean": 0.0738,
+          "luma": 0.0802,
+          "contrast": 0.1243,
           "problem": null
         },
         "tod-handover": {
@@ -85,8 +85,8 @@
         },
         "tod-dusk-far": {
           "mean": 0.0576,
-          "luma": 0.0571,
-          "contrast": 0.4124,
+          "luma": 0.057,
+          "contrast": 0.4055,
           "problem": null
         },
         "tod-night-sky": {
