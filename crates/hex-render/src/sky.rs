@@ -261,17 +261,18 @@ pub fn sky_map(specular: &Image, k: Keyframe) -> Option<Image> {
     Some(img)
 }
 
-/// Sun elevation sine above which the noon keyframe holds alone (about 9 degrees): the low-sun
-/// glow of the dawn and dusk skies shows only once the sun is this close to the horizon.
-const NOON_HOLD_ELEV: f32 = 0.16;
+/// Sun elevation sine above which the noon keyframe holds alone: the sun's centre on the horizon.
+/// Owner 2026-12-10: the sunset glow starts only once the sun is half below the horizon (and the
+/// sunrise glow is gone once it is half up).
+const NOON_HOLD_ELEV: f32 = 0.0;
 /// Sun elevation sine below which the night keyframe holds alone: where `atmosphere`'s stars are
 /// fully out (`star`'s lower edge).
-const NIGHT_HOLD_ELEV: f32 = -0.2;
+const NIGHT_HOLD_ELEV: f32 = -0.36;
 
 impl Keyframe {
-    /// The sun elevation sine at which the blend is this keyframe alone: dawn and dusk with the sun
-    /// on the horizon (their skies peak at sunrise and sunset, not at the bake hour's 6 degrees),
-    /// noon and night at their hold edges.
+    /// The sun elevation sine at which the blend is this keyframe alone: dawn and dusk at their
+    /// hold hours with the sun about 6 degrees below the horizon (their skies peak in the
+    /// twilight, not at the bake hour's 6 degrees up), noon and night at their hold edges.
     fn hold_elev(self) -> f32 {
         match self {
             Keyframe::Noon => NOON_HOLD_ELEV,
@@ -280,12 +281,13 @@ impl Keyframe {
         }
     }
 
-    /// The hour the blend is this keyframe alone: sunrise and sunset for dawn and dusk (the sun
-    /// arc crosses the horizon at 06:00 and 18:00), [`Keyframe::hour`] for noon and night.
+    /// The hour the blend is this keyframe alone: half an hour before sunrise and after sunset for
+    /// dawn and dusk (the sun arc crosses the horizon at 06:00 and 18:00), midway between the
+    /// sun's centre on the horizon and the night edge; [`Keyframe::hour`] for noon and night.
     pub fn hold_hour(self) -> f32 {
         match self {
-            Keyframe::Dawn => 6.0,
-            Keyframe::Dusk => 18.0,
+            Keyframe::Dawn => 5.25,
+            Keyframe::Dusk => 18.75,
             Keyframe::Night | Keyframe::Noon => self.hour(),
         }
     }
@@ -294,7 +296,7 @@ impl Keyframe {
 /// The keyframes either side of `hour` in [`Keyframe::hold_hour`] order and the weight of the later
 /// one, eased (smoothstep) on the sun's elevation between the two keyframes' [`Keyframe::hold_elev`],
 /// not on the clock: the dusk sky comes in only as the sun lowers past [`NOON_HOLD_ELEV`], is whole
-/// at sunset and is gone once the sun is [`NIGHT_HOLD_ELEV`] below the horizon. 0 exactly at the
+/// at 18:45 and is gone once the sun is [`NIGHT_HOLD_ELEV`] below the horizon. 0 exactly at the
 /// earlier keyframe's hold hour. `(Noon, Dusk, 0.0)` for a non-finite hour.
 pub fn env_blend(hour: f32) -> (Keyframe, Keyframe, f32) {
     if !hour.is_finite() {
@@ -742,7 +744,7 @@ mod tests {
             assert!(w_low < 1e-6, "{h}: {a:?}->{b:?} {t}");
         }
         // Past the night edge: night alone (the clock blend still held dusk at 21:00).
-        for h in [19.5, 21.0, 22.0, 2.0, 4.5] {
+        for h in [20.0, 21.0, 22.0, 2.0, 4.0] {
             let [wa, wb] = env_weights(h);
             let (a, b, _) = env_blend(h);
             let night = if a == Keyframe::Night { wa } else { wb };
@@ -750,11 +752,17 @@ mod tests {
         }
         // Between the edges the low-sun keyframe takes over as the sun drops.
         let dusk = |h: f32| env_blend(h).2;
-        // The dusk sky stays off until the sun is about 9 degrees up and is whole at sunset.
-        assert_eq!(dusk(17.0), 0.0);
-        assert!(dusk(17.5) > 0.0 && dusk(17.5) < dusk(17.75) && dusk(17.75) < 1.0);
-        assert_eq!(env_blend(18.0), (Keyframe::Dusk, Keyframe::Night, 0.0));
-        assert_eq!(env_blend(6.0), (Keyframe::Dawn, Keyframe::Noon, 0.0));
+        // The dusk sky stays off until the sun's centre is on the horizon and is whole at 18:45.
+        for h in [17.0, 17.5, 17.9, 18.0] {
+            assert!(dusk(h) < 1e-6, "{h}: {}", dusk(h));
+        }
+        assert!(dusk(18.1) > 0.0 && dusk(18.1) < dusk(18.3) && dusk(18.3) < 1.0);
+        assert_eq!(env_blend(18.75), (Keyframe::Dusk, Keyframe::Night, 0.0));
+        assert_eq!(env_blend(5.25), (Keyframe::Dawn, Keyframe::Noon, 0.0));
+        // Dawn mirrors it: the dawn sky is gone once the sun's centre is up.
+        let (a, b, t) = env_blend(6.0);
+        assert_eq!((a, b), (Keyframe::Dawn, Keyframe::Noon));
+        assert!((t - 1.0).abs() < 1e-6, "{t}");
         let (a, b, t) = env_blend(23.99);
         assert_eq!((a, b), (Keyframe::Dusk, Keyframe::Night));
         assert!(t > 0.9999, "{t}");
