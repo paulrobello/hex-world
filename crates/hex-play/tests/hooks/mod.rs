@@ -1759,7 +1759,7 @@ mod clock {
     #[test]
     fn scrubbing_back_to_noon_restores_the_lookdev_rig() {
         let mut r = rig(TimeOfDay::default(), Duration::from_millis(16));
-        r.set(17.75, false);
+        r.set(18.0, false);
         r.app.update();
         let fog = r.app.world().get::<DistanceFog>(r.cam).expect("sunset fog");
         // Horizon fog only: linear, clear to at least 1,500 m (owner 2026-12-08).

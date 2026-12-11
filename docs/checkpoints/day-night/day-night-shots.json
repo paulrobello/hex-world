@@ -22,17 +22,17 @@
   "attempts": [
     {
       "load_before": [
-        2.55,
-        4.85,
-        3.38
+        2.69,
+        4.73,
+        4.04
       ],
       "exit": 0,
       "timed_out": false,
-      "seconds": 57.4,
+      "seconds": 56.8,
       "load_after": [
-        2.52,
-        4.45,
-        3.32
+        2.4,
+        4.25,
+        3.91
       ],
       "frames": {
         "tod-noon": {
@@ -42,51 +42,51 @@
           "problem": null
         },
         "tod-dawn": {
-          "mean": 0.0957,
-          "luma": 0.1079,
-          "contrast": 0.1326,
+          "mean": 0.097,
+          "luma": 0.1099,
+          "contrast": 0.1328,
           "problem": null
         },
         "tod-dusk": {
-          "mean": 0.1099,
-          "luma": 0.1243,
-          "contrast": 0.144,
+          "mean": 0.1102,
+          "luma": 0.125,
+          "contrast": 0.1392,
           "problem": null
         },
         "tod-swap-1800": {
-          "mean": 0.0767,
-          "luma": 0.0841,
-          "contrast": 0.1339,
+          "mean": 0.0769,
+          "luma": 0.0858,
+          "contrast": 0.1115,
           "problem": null
         },
         "tod-swap-1810": {
           "mean": 0.0745,
-          "luma": 0.0813,
-          "contrast": 0.1288,
+          "luma": 0.0829,
+          "contrast": 0.1123,
           "problem": null
         },
         "tod-swap-1820": {
           "mean": 0.0738,
-          "luma": 0.0802,
-          "contrast": 0.1243,
+          "luma": 0.0819,
+          "contrast": 0.1078,
           "problem": null
         },
         "tod-handover": {
-          "mean": 0.074,
-          "luma": 0.0787,
-          "contrast": 0.0964,
+          "mean": 0.0745,
+          "luma": 0.0811,
+          "contrast": 0.1198,
           "problem": null
         },
         "tod-night": {
           "mean": 0.0778,
           "luma": 0.0833,
-          "contrast": 0.1004,
+          "contrast": 0.1003,
           "problem": null
         },
         "tod-dusk-far": {
           "mean": 0.0576,
-          "luma": 0.057,
-          "contrast": 0.4055,
+          "luma": 0.0571,
+          "contrast": 0.375,
           "problem": null
         },
         "tod-night-sky": {
