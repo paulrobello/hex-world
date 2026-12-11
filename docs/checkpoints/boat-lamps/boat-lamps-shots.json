@@ -1,0 +1,79 @@
+{
+  "command": [
+    "target/release/hex-world",
+    "--script",
+    "docs/checkpoints/boat-lamps/boat-lamps.json",
+    "--size",
+    "1280x800",
+    "--seed",
+    "1",
+    "--fps",
+    "off",
+    "--tilt",
+    "off",
+    "--scenario",
+    "play",
+    "--clock",
+    "fixed",
+    "--water_clock",
+    "fixed",
+    "--diag"
+  ],
+  "env": {},
+  "attempts": [
+    {
+      "load_before": [
+        7.76,
+        8.21,
+        7.92
+      ],
+      "exit": 0,
+      "timed_out": false,
+      "seconds": 32.9,
+      "load_after": [
+        5.71,
+        7.67,
+        7.73
+      ],
+      "frames": {
+        "boat-lamps-tod21-overview": {
+          "mean": 0.0817,
+          "luma": 0.0799,
+          "contrast": 0.0992,
+          "problem": null
+        },
+        "boat-lamps-tod21-rowing-close": {
+          "mean": 0.1044,
+          "luma": 0.1058,
+          "contrast": 0.1411,
+          "problem": null
+        },
+        "boat-lamps-tod21-sailing-close": {
+          "mean": 0.124,
+          "luma": 0.1181,
+          "contrast": 0.1027,
+          "problem": null
+        },
+        "boat-lamps-tod12-overview": {
+          "mean": 0.1643,
+          "luma": 0.1727,
+          "contrast": 0.1415,
+          "problem": null
+        },
+        "boat-lamps-tod12-rowing-close": {
+          "mean": 0.3161,
+          "luma": 0.3486,
+          "contrast": 0.114,
+          "problem": null
+        },
+        "boat-lamps-tod12-sailing-close": {
+          "mean": 0.3002,
+          "luma": 0.3121,
+          "contrast": 0.0988,
+          "problem": null
+        }
+      },
+      "problems": []
+    }
+  ]
+}

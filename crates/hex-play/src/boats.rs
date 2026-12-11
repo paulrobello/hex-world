@@ -18,6 +18,7 @@
 //!   heading (main up to 70°, jib 45°), and the sailing boat heels a little to leeward.
 //! - **Walker.** Each drawn boat blocks as `boat` by its collider footprint, the landing stage's
 //!   deck is ground ([`WalkGround::pose_boats`]) and its bollards block as `stage`.
+//! - **Lamps.** At night each boat shows a lamp rig parented to its hull ([`lamps`]).
 use std::collections::{BTreeMap, HashMap, HashSet};
 
 use bevy::{
@@ -27,6 +28,7 @@ use bevy::{
 use hex_assets::part_of;
 use hex_core::Axial;
 
+pub mod lamps;
 pub mod plan;
 
 use plan::{BoatCue, BoatKind, BoatPlan, Motion, TICK_SECONDS};
@@ -176,10 +178,11 @@ impl Plugin for BoatsPlugin {
             .init_resource::<BoatCues>()
             .init_resource::<BoatParts>()
             .init_resource::<SailSwing>()
+            .init_resource::<lamps::BoatLampAssets>()
             .add_systems(FixedUpdate, tick)
             .add_systems(
                 Update,
-                (sync, build_parts, draw)
+                (sync, build_parts, draw, lamps::attach, lamps::update)
                     .chain()
                     .after(PlaySystems)
                     .after(crate::walk::sync),
@@ -597,41 +600,43 @@ fn draw(
             if angles.is_some() && part_meshes.is_empty() {
                 continue;
             }
-            commands
-                .spawn((
-                    BoatEntity(*id),
-                    *tr,
-                    if *shown {
-                        Visibility::Inherited
-                    } else {
-                        Visibility::Hidden
-                    },
-                    SceneEntity,
-                ))
-                .with_children(|c| {
-                    for part in body {
-                        c.spawn((
-                            Mesh3d(part.mesh.clone()),
-                            MeshMaterial3d(part.material.clone()),
-                            Transform::default(),
-                            lod_range(part.lod),
-                            Lod(part.lod as u8),
-                        ));
-                    }
-                    for pm in &part_meshes {
-                        c.spawn((
-                            BoatPart {
-                                kind: pm.kind,
-                                base: pm.base,
-                            },
-                            Mesh3d(pm.mesh.clone()),
-                            MeshMaterial3d(pm.material.clone()),
-                            pm.base,
-                            lod_range(pm.lod),
-                            Lod(pm.lod as u8),
-                        ));
-                    }
-                });
+            let mut e = commands.spawn((
+                BoatEntity(*id),
+                *tr,
+                if *shown {
+                    Visibility::Inherited
+                } else {
+                    Visibility::Hidden
+                },
+                SceneEntity,
+            ));
+            if angles.is_some() {
+                e.insert(lamps::BoatHull(*kind));
+            }
+            e.with_children(|c| {
+                for part in body {
+                    c.spawn((
+                        Mesh3d(part.mesh.clone()),
+                        MeshMaterial3d(part.material.clone()),
+                        Transform::default(),
+                        lod_range(part.lod),
+                        Lod(part.lod as u8),
+                    ));
+                }
+                for pm in &part_meshes {
+                    c.spawn((
+                        BoatPart {
+                            kind: pm.kind,
+                            base: pm.base,
+                        },
+                        Mesh3d(pm.mesh.clone()),
+                        MeshMaterial3d(pm.material.clone()),
+                        pm.base,
+                        lod_range(pm.lod),
+                        Lod(pm.lod as u8),
+                    ));
+                }
+            });
         }
     }
     // The water's hull clip.

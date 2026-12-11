@@ -279,5 +279,18 @@
         "size": "1280x800"
       }
     ]
+  },
+  {
+    "name": "boat-lamps",
+    "about": "Boat lamps at night: the rowing boat's stern lantern, the sailing boat's masthead and sidelights and their glow on the water at 21:00 and noon",
+    "doc": "Boat lamps (owner 2026-12-10, `hex_play::boats::lamps`): runs `docs/checkpoints/boat-lamps/boat-lamps.json` natively at 1280x800 under `caffeinate -d -u` with `--tilt off --clock fixed --water_clock fixed --diag`. Loads the boats checkpoint world (`docs/checkpoints/boats-play/boats.hexworld`: three rowing and three sailing boats, one moored at a landing stage and one anchored), enters photo mode (DOF off, agents running) and at 21:00 and at 12:00 shoots an overview over the river and sea (`boat-lamps-tod21-overview`, `-tod12-overview`, each with a state dump before the capture and a `-census` dump 60 frames after it, whose `diag` visible entity and mesh-material counts compare the hours) and close frames of the moored rowing boat and the anchored sailing boat (`-rowing-close`, `-sailing-close`). Booked load-sensitive window only; the owner reviews the stills in-engine",
+    "runs": [
+      {
+        "script": "docs/checkpoints/boat-lamps/boat-lamps.json",
+        "out": "docs/checkpoints/boat-lamps",
+        "args": "--scenario play --clock fixed --water_clock fixed --diag",
+        "size": "1280x800"
+      }
+    ]
   }
 ]
