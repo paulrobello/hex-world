@@ -18,10 +18,10 @@ Start here in a fresh session (Claude Code or Claude Desktop). Then read `CLAUDE
 - 2026-12-10: **Horizon glow timed to the sun; moon hides stars** (`baa9c4b`, `e5b3e08`, `a641455`, `48ca49a`, evidence `cff3855`). Owner round 3: no glow until the sun is half set. Noon holds while the sun centre is up (until 18:00), dusk whole at 18:45, night below sin -0.36 (~19:45), dawn mirrored; horizon fog opens with the sun half set. Card `01a262324ff2` waits on the owner's 8094 check. The glow switches on sharply between 18:00 and 18:15.
 
 - 2026-12-07 (6:00 PM PST): **P5 day/night Task 8 merged and pushed** (`45db838`, a merge commit because PRD and plan cite branch hashes; CI run 47966860037).
-  - Card `01a2530b7f97`: criteria 1-4 checked; **blocked on owner review** of `docs/checkpoints/day-night/` and `docs/checkpoints/lighthouse/lighthouse-tod*.jpg`. Flag for the review: the night sky reads flat black (no visible stars at 1280x800), and birds still fly at midnight.
-  - Lighthouse card `01a13e01`: criterion 2 checked (in-engine beam lit and turning at 19:00 and 22:00); blocked on owner approval in play.
+  - Card `01a2530b7f97`: **done** (owner approved day/night 2026-12-10).
+  - Lighthouse card `01a13e01`: **done** (owner approved in play 2026-12-10).
   - Fix found during Task 8: photo mode froze the entry hour's exposure (`b0e2a74`, test `photo_exposure_follows_the_time_of_day`).
-  - **Pending:** `make build-web` after this merge was deferred because of the macdaddy high-load hold (host load 63-110). Run it once the hold lifts. The 6 lighthouse thumbnails also still need a macdaddy `make thumbs` run before `lighthouse` comes off `AWAITING_THUMBNAILS`.
+  - **Pending:** `make build-web` after this merge was deferred because of the macdaddy high-load hold (host load 63-110). Run it once the hold lifts (done since: CI pages artifacts deploy to 8094). The 6 lighthouse thumbnails also still need a macdaddy `make thumbs` run before `lighthouse` comes off `AWAITING_THUMBNAILS`.
   - MiniMac booking `01a2530bed27` cancelled; the scratch clone is removed.
 - 2026-12-07 (evening, 4:30 PM PST): **board reconcile, rivers closed, P5 day/night in its last task.**
   - Rivers and waterfalls at levels card `01a20611` is **done**. All 5 criteria are checked with evidence. The owner approved the pieces, the sound and WF-Q5 to WF-Q10 on 2026-12-03. CI run 47929542402 on `6f77e56` is green on every checkall-ci leg. A car-on-raised-bridge test was added (`df0e5e6`) and the PRD P4 box is ticked.
