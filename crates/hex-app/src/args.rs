@@ -68,6 +68,7 @@ pub struct Flags {
     /// `tod=<hour>` (natively `--tod 21.5`): the world clock's hour at start, wrapped into 0..24.
     /// A loaded save does not move it (`persist::run` re-pins it and holds Auto off).
     pub time_of_day: Option<f32>,
+    pub cloud_cover: f32,
     /// `gpu_timing=on`: per-pass GPU timestamps in the diag output (`hex_play::gpu_timing`).
     pub gpu_timing: bool,
     /// `photo-export=1|2|4`: once ready, export a photo-mode PNG at that scale, named
@@ -379,6 +380,12 @@ const FLAG_HANDLERS: &[(&str, FlagHandler)] = &[
         state.f.tier_explicit |= t.is_some();
         set_or_warn(&mut state.f.render.tier, t, k, v, &mut state.warnings);
     }),
+    ("clouds", |state, _k, v| match v.parse::<f32>() {
+        Ok(cover) if (0.0..=1.0).contains(&cover) => state.f.cloud_cover = cover,
+        _ => state
+            .warnings
+            .push(format!("bad clouds '{v}', expected 0 to 1")),
+    }),
     ("tod", |state, _k, v| match v.parse::<f32>() {
         Ok(h) if h.is_finite() => state.f.time_of_day = Some(h),
         _ => state
@@ -593,6 +600,7 @@ pub fn web_pairs() -> Vec<(String, String)> {
         "tier",
         "tier_warm",
         "tod",
+        "clouds",
         "gpu_timing",
         "kit_ablate",
         "shadow_proxy",
@@ -700,6 +708,21 @@ mod tests {
         assert_eq!(f.render.tier, hex_render::post::QualityTier::High);
         assert!(!f.render.water_fixed);
         assert_eq!(w.len(), 2);
+    }
+
+    #[test]
+    fn clouds_key_accepts_a_fraction_and_defaults_to_clear() {
+        assert_eq!(flags_from_pairs(&[]).0.cloud_cover, 0.0);
+        for value in ["0", "0.65", "1"] {
+            let (f, warnings) = flags_from_pairs(&p(&[("clouds", value)]));
+            assert!(warnings.is_empty());
+            assert_eq!(f.cloud_cover, value.parse::<f32>().unwrap());
+        }
+        for bad in ["NaN", "inf", "-1", "1.1", ""] {
+            let (f, warnings) = flags_from_pairs(&p(&[("clouds", bad)]));
+            assert_eq!(f.cloud_cover, 0.0);
+            assert_eq!(warnings.len(), 1);
+        }
     }
 
     #[test]

@@ -116,6 +116,8 @@ export type Command =
   | { cmd: "set_frame_cap"; fps: FrameCapFps | null }
   /** The world clock, each field optional: `hour` wraps into 0..24 (a non-number is skipped), `auto` runs it at `speed`. Saved with the world. */
   | { cmd: "set_time_of_day"; hour?: number | null; auto?: boolean | null; speed?: DaySpeed | null }
+  /** Test hook (e2e, scripts): the cloud field's `cover` (0 clear to 1 solid), `offset` (world xz, m) and `wind` (m/s), each optional. The HUD never sends it. */
+  | { cmd: "set_weather"; cover?: number | null; offset?: [number, number] | null; wind?: [number, number] | null }
   | { cmd: "exit" }
   | { cmd: "select_tile"; id: string }
   | { cmd: "hover"; q: number; r: number }
@@ -842,6 +844,7 @@ export const COMMAND_FIELDS: { [K in Command["cmd"]]: string[] } = {
   set_car_cap: keys<CommandOf<"set_car_cap">>({ cap: true }),
   set_frame_cap: keys<CommandOf<"set_frame_cap">>({ fps: true }),
   set_time_of_day: keys<CommandOf<"set_time_of_day">>({ hour: true, auto: true, speed: true }),
+  set_weather: keys<CommandOf<"set_weather">>({ cover: true, offset: true, wind: true }),
   exit: keys<CommandOf<"exit">>({}),
   select_tile: keys<CommandOf<"select_tile">>({ id: true }),
   hover: keys<CommandOf<"hover">>({ q: true, r: true }),

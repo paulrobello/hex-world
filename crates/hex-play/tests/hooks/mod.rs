@@ -873,6 +873,10 @@ const SHADER_EXEMPT: &[(&str, &str)] = &[
         "crates/hex-render/src/wind.wesl",
         "library: the shared wind field, no surface",
     ),
+    (
+        "crates/hex-render/src/weather.wesl",
+        "library: the shared cloud density and projection, no surface; receivers import it",
+    ),
 ];
 
 /// Source without `//` comments, so a hook named only in a comment does not count.

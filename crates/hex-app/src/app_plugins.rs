@@ -3,6 +3,7 @@
 //! are updated. A few systems (`capture::hold_time`, `exit_guard::arm_on_request`) order with
 //! `.after(...)` instead, and `hex-play` and `hex-render` order their own sets.
 use bevy::app::OnAppExitSystems;
+use bevy::ecs::{schedule::ScheduleConfigs, system::ScheduleSystem};
 use bevy::prelude::*;
 
 #[cfg(not(target_arch = "wasm32"))]
@@ -31,6 +32,21 @@ pub(crate) enum AppSet {
     State,
     Diagnostics,
     Exit,
+}
+
+/// Places a system that runs scripted commands in [`AppSet::Commands`], after the frame's cloud and
+/// clock advance and before the key light, sky and receivers read them. A command that sets the
+/// weather or the hour is therefore observed in the frame it runs, and it is not then moved by the
+/// same frame's advance: a `set_weather` offset is exactly the one asked for. This pins
+/// `hex_render::hooks`' `advance_time_of_day` (which `advance_weather` precedes) before the
+/// commands and `apply_time_of_day` after them.
+pub(crate) fn in_commands_slot<M>(
+    systems: impl IntoScheduleConfigs<ScheduleSystem, M>,
+) -> ScheduleConfigs<ScheduleSystem> {
+    systems
+        .in_set(AppSet::Commands)
+        .after(hex_render::hooks::advance_time_of_day)
+        .before(hex_render::hooks::apply_time_of_day)
 }
 
 pub(crate) struct ActionsPlugin;
@@ -91,7 +107,7 @@ pub(crate) struct ControlPlugin;
 impl Plugin for ControlPlugin {
     fn build(&self, app: &mut App) {
         app.init_resource::<control::ExitRequest>()
-            .add_systems(Update, control::run_commands.in_set(AppSet::Commands))
+            .add_systems(Update, in_commands_slot(control::run_commands))
             .add_systems(Update, capture::hold_time.after(control::run_commands))
             .add_systems(Update, control::publish_state.in_set(AppSet::State))
             .add_systems(Update, control::exit_when_idle.in_set(AppSet::Exit))
@@ -107,5 +123,165 @@ impl Plugin for ControlPlugin {
             .add_systems(Last, exit_guard::exit_after_writes.after(OnAppExitSystems));
             exit_guard::add_render_delay(app);
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::control::cmd_set_weather;
+    use bevy::time::{TimePlugin, TimeUpdateStrategy, Virtual};
+    use hex_render::{
+        ActiveScenario, RenderConfig, Scenario,
+        config::KitHooks,
+        hooks::{self, HooksPlugin},
+        kit_material::KitMaterial,
+        receivers::{ReceiverWeather, ReceiverWeatherPlugin},
+        water::{TerrainMaterial, WaterMaterial},
+        weather::WeatherFrame,
+    };
+
+    /// What the stand-in for `control::run_commands` applies on its next run.
+    #[derive(Resource, Default)]
+    struct Pending(Option<Patch>);
+
+    type Patch = (Option<f32>, Option<[f32; 2]>, Option<[f32; 2]>);
+
+    /// `run_commands` itself drains the process-wide `INBOX` and reads `READY`, which other tests
+    /// share, so the test runs this stand-in in the slot `in_commands_slot` gives it.
+    fn scripted(mut pending: ResMut<Pending>, mut weather: ResMut<WeatherFrame>) {
+        if let Some((cover, offset, wind)) = pending.0.take() {
+            cmd_set_weather(&mut weather, cover, offset, wind);
+        }
+    }
+
+    fn rig(start: WeatherFrame) -> (App, Entity) {
+        let mut app = App::new();
+        app.add_plugins(TimePlugin)
+            .insert_resource(TimeUpdateStrategy::ManualDuration(
+                std::time::Duration::from_millis(16),
+            ))
+            .insert_resource(ActiveScenario(Scenario::Kit))
+            .insert_resource(RenderConfig::default())
+            .add_plugins((
+                HooksPlugin {
+                    hooks: KitHooks::None,
+                },
+                ReceiverWeatherPlugin,
+            ))
+            .init_resource::<Assets<KitMaterial>>()
+            .init_resource::<Assets<WaterMaterial>>()
+            .init_resource::<Assets<TerrainMaterial>>()
+            .init_resource::<Pending>()
+            .insert_resource(start)
+            .add_systems(Update, in_commands_slot(scripted));
+        let sun = app
+            .world_mut()
+            .spawn((DirectionalLight::default(), Transform::default()))
+            .id();
+        app.update();
+        app.update();
+        (app, sun)
+    }
+
+    fn cloudy_start() -> WeatherFrame {
+        WeatherFrame {
+            cloud_cover: 0.4,
+            cloud_offset_xz: Vec2::new(10.0, 10.0),
+            wind_xz_mps: hooks::DEFAULT_CLOUD_WIND,
+        }
+    }
+
+    fn lux(app: &App, sun: Entity) -> f32 {
+        app.world()
+            .get::<DirectionalLight>(sun)
+            .unwrap()
+            .illuminance
+    }
+
+    /// A command that sets the weather is observed by the key light and the receivers in the same
+    /// `update()` it ran in, and the offset is exactly the one asked for: the frame's cloud advance
+    /// ran before the command, so wind did not move it afterwards. Starts with clouds up and the
+    /// default wind, so an unordered command would pick up wind x dt (or be read a frame late).
+    #[test]
+    fn a_scripted_weather_is_observed_in_the_frame_it_runs() {
+        let (mut app, sun) = rig(cloudy_start());
+        let before = lux(&app, sun);
+        let want = Vec2::new(250.0, -130.0);
+        app.world_mut().resource_mut::<Pending>().0 =
+            Some((Some(1.0), Some(want.to_array()), None));
+        app.update();
+
+        let frame = *app.world().resource::<WeatherFrame>();
+        assert_eq!(frame.cloud_offset_xz, want, "no wind carried it this frame");
+        assert_eq!(frame.cloud_cover, 1.0);
+        let published = app.world().resource::<ReceiverWeather>().0;
+        assert_eq!(published.xy(), want, "receivers read the new offset");
+        assert_eq!(published.z, 1.0, "receivers read the new cover");
+        let (key_dir, clear, _) = hooks::atmosphere(12.0).key();
+        let scale = hooks::key_cloud_scale(key_dir, &frame);
+        assert!(scale < 0.7, "full cover dims the key: {scale}");
+        assert!(
+            (lux(&app, sun) - clear * scale).abs() <= 0.011 * clear,
+            "the key light carries this frame's cover: {} vs {}",
+            lux(&app, sun),
+            clear * scale
+        );
+        assert!(lux(&app, sun) < before, "{} vs {before}", lux(&app, sun));
+    }
+
+    /// A held capture pauses `Time<Virtual>`, and while it does neither the sky's cloud field nor
+    /// the receivers' uniform nor the key light move, wind or not. Clearing the cover then writes
+    /// exact clear values in the frame it runs.
+    #[test]
+    fn a_held_weather_stays_put_and_clearing_it_is_exact() {
+        let (mut app, sun) = rig(cloudy_start());
+        app.world_mut().resource_mut::<Pending>().0 = Some((Some(0.8), Some([40.0, 25.0]), None));
+        app.update();
+        app.world_mut().resource_mut::<Time<Virtual>>().pause();
+        app.update();
+        let held = (
+            *app.world().resource::<WeatherFrame>(),
+            app.world().resource::<ReceiverWeather>().0,
+            lux(&app, sun),
+        );
+        assert_eq!(held.0.cloud_offset_xz, Vec2::new(40.0, 25.0));
+        for _ in 0..90 {
+            app.update();
+        }
+        assert_eq!(*app.world().resource::<WeatherFrame>(), held.0);
+        assert_eq!(app.world().resource::<ReceiverWeather>().0, held.1);
+        assert_eq!(lux(&app, sun), held.2);
+
+        app.world_mut().resource_mut::<Time<Virtual>>().unpause();
+        app.update();
+        assert_ne!(
+            app.world().resource::<WeatherFrame>().cloud_offset_xz,
+            held.0.cloud_offset_xz,
+            "positive control: unheld wind carries the clouds"
+        );
+
+        app.world_mut().resource_mut::<Pending>().0 = Some((Some(0.0), None, None));
+        app.update();
+        assert_eq!(app.world().resource::<ReceiverWeather>().0, Vec4::ZERO);
+        let (_, clear, _) = hooks::atmosphere(12.0).key();
+        assert_eq!(lux(&app, sun), clear, "the exact clear lux is written back");
+    }
+
+    /// Still air pins the offset on unheld frames too: zero wind is what makes a scripted offset
+    /// fixed for a capture that waits frames before its shot.
+    #[test]
+    fn a_calm_scripted_weather_is_fixed_across_unheld_frames() {
+        let (mut app, _) = rig(cloudy_start());
+        app.world_mut().resource_mut::<Pending>().0 =
+            Some((Some(0.6), Some([77.0, -33.0]), Some([0.0, 0.0])));
+        app.update();
+        let at = app.world().resource::<WeatherFrame>().cloud_offset_xz;
+        assert_eq!(at, Vec2::new(77.0, -33.0));
+        for _ in 0..120 {
+            app.update();
+            assert_eq!(app.world().resource::<WeatherFrame>().cloud_offset_xz, at);
+        }
+        assert_eq!(app.world().resource::<ReceiverWeather>().0.xy(), at);
     }
 }

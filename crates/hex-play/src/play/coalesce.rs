@@ -382,6 +382,22 @@ mod tests {
         );
     }
 
+    #[test]
+    fn kit_slots_share_the_same_weather_binding() {
+        let mut k = Kit::new();
+        let a = k.materials.add(mat([0.8, 0.1, 0.1], 0.6));
+        let b = k.materials.add(mat([0.1, 0.2, 0.9], 0.6));
+        assert_eq!(
+            k.materials.get(&a).unwrap().extension.weather,
+            k.materials.get(&b).unwrap().extension.weather
+        );
+        let parts = vec![k.part(0, tri(0.0), &a), k.part(0, tri(5.0), &b)];
+        let (groups, excluded) = coalesce_piece(&parts, &mut k.meshes, &mut k.materials);
+        assert!(excluded.is_empty(), "{excluded:?}");
+        assert_eq!(groups.len(), 1, "one merged draw, not two");
+        assert_eq!(groups[0].members, [a.id(), b.id()]);
+    }
+
     /// Equal roughness stays in the material: alpha is 1 and no vertex roughness flag is set.
     #[test]
     fn equal_roughness_stays_in_the_material() {

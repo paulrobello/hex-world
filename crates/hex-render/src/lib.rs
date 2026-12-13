@@ -21,10 +21,12 @@ pub mod lighthouse;
 pub mod lighting;
 pub mod photo_fx;
 pub mod post;
+pub mod receivers;
 pub mod scene;
 pub mod sky;
 pub mod tilt_shift;
 pub mod water;
+pub mod weather;
 #[cfg(feature = "gate-tools")]
 pub mod workload;
 pub use config::{
@@ -166,6 +168,7 @@ impl Plugin for HexRenderPlugin {
         bevy::shader::load_shader_library!(app, "water_common.wesl");
         bevy::shader::load_shader_library!(app, "hooks.wesl");
         bevy::shader::load_shader_library!(app, "wind.wesl");
+        bevy::shader::load_shader_library!(app, "weather.wesl");
         bevy::shader::load_shader_library!(app, "grass_common.wesl");
         bevy::shader::load_shader_library!(app, "foliage_wind.wesl");
         bevy::shader::load_shader_library!(app, "animal_motion.wesl");
@@ -189,6 +192,7 @@ impl Plugin for HexRenderPlugin {
             .add_plugins((
                 photo_fx::PhotoFxPlugin,
                 sky::SkyPlugin,
+                receivers::ReceiverWeatherPlugin,
                 lighthouse::LighthousePlugin,
             ))
             .init_resource::<AgentsPaused>()

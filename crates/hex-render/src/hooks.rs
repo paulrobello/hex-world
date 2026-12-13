@@ -30,6 +30,7 @@ use crate::{
     config::{KitHooks, RenderConfig},
     lighting::{IBL_INTENSITY, KIT_SUN_DIR},
     water::WaterMaterial,
+    weather::{WeatherFrame, receiver_shadow},
 };
 
 /// The MVP's fixed hour.
@@ -319,6 +320,60 @@ pub(crate) fn lookdev(s: Scenario) -> bool {
     )
 }
 
+/// The most of the key light the global (whole-map) cloud dimming takes away, at full density over
+/// [`GLOBAL_SAMPLE_POINT`]. It is modest on purpose: the sun leaks through a cloud, the ambient
+/// carries the rest, and the ground receivers add the local, spatial shade on top (see
+/// [`receiver_residual_scale`]).
+pub const KEY_GLOBAL_DIM: f32 = 0.35;
+/// The world point the global dimming samples: the world origin, so no camera (a warmup frame, a
+/// stale transform, a high orbit pan) can change the light of the whole map.
+pub const GLOBAL_SAMPLE_POINT: Vec3 = Vec3::ZERO;
+/// While clouds drift, the key's lux is rewritten only once it has moved this fraction of its
+/// unclouded value: every write re-extracts the light, as for the direction below.
+pub const KEY_LUX_STEP: f32 = 0.01;
+/// The cloud drift of a fresh [`WeatherFrame`] (m/s, world xz), so clouds move with the hour
+/// parked. Cover stays 0 (clear) until something sets it.
+pub const DEFAULT_CLOUD_WIND: Vec2 = Vec2::new(6.0, 2.5);
+
+/// The fraction of the key light the global dimming takes away along `key_dir` (toward the key): 0
+/// under clear weather, exactly, and at most [`KEY_GLOBAL_DIM`]. It samples the one cloud field the
+/// sky and the receivers read at [`GLOBAL_SAMPLE_POINT`].
+pub fn global_key_dim(key_dir: Vec3, weather: &WeatherFrame) -> f32 {
+    KEY_GLOBAL_DIM * receiver_shadow(GLOBAL_SAMPLE_POINT, key_dir, weather)
+}
+
+/// The share of the clear key lux the directional light carries: `1 - global_key_dim`. 1 under clear
+/// weather, exactly.
+pub fn key_cloud_scale(key_dir: Vec3, weather: &WeatherFrame) -> f32 {
+    1.0 - global_key_dim(key_dir, weather)
+}
+
+/// The factor a ground receiver multiplies its direct light by, on top of a light already dimmed by
+/// `global_dim` ([`global_key_dim`]), so that the surface ends up with the stronger of the global
+/// and its own local dimming `local_dim` (a fraction of the clear key light, 0..1) and never the
+/// product of the two:
+///
+/// `(1 - max(local_dim, global_dim)) / (1 - global_dim)`, which is 1 where the local dimming does
+/// not exceed the global one. The denominator is the light's own scale (`key_cloud_scale`), so
+/// `light * receiver_residual_scale` is `clear * (1 - max(local, global))`. A `global_dim` of 1 or
+/// more returns 1 (nothing is left to dim).
+pub fn receiver_residual_scale(local_dim: f32, global_dim: f32) -> f32 {
+    let g = global_dim.clamp(0.0, 1.0);
+    if g >= 1.0 {
+        return 1.0;
+    }
+    (1.0 - local_dim.clamp(0.0, 1.0).max(g)) / (1.0 - g)
+}
+
+/// Carries the clouds downwind by the frame's game time. It reads `Time` (virtual time), which a
+/// held capture pauses, so a held frame holds the clouds, and never the time-of-day slider or wall
+/// time. Touches the resource only while clouds are up and moving.
+pub fn advance_weather(time: Res<Time>, mut weather: ResMut<WeatherFrame>) {
+    if weather.cloud_cover > 0.0 && weather.wind_xz_mps != Vec2::ZERO && time.delta_secs() > 0.0 {
+        weather.advance(time.delta_secs());
+    }
+}
+
 /// The key direction moves in steps of at least this angle while the clock runs: every write
 /// re-extracts the light and moves the shadow cascades the kit's per-view cull reads. 0.5 degrees.
 pub const KEY_RECOMPUTE_RAD: f32 = 0.5 * std::f32::consts::PI / 180.0;
@@ -343,8 +398,15 @@ pub fn advance_time_of_day(time: Res<Time<Real>>, mut tod: ResMut<TimeOfDay>) {
 ///
 /// While `auto` runs, the key's direction is rewritten only once it has moved more than
 /// [`KEY_RECOMPUTE_RAD`] (the sun-to-moon swap always passes); a held hour writes it exactly.
+///
+/// Clouds (`WeatherFrame::cloud_cover` above 0) also lift the untouched-noon guard and scale the
+/// key's lux by [`key_cloud_scale`], sampled at [`GLOBAL_SAMPLE_POINT`] and never at a camera. The
+/// key's direction, colour, the ambient and the exposure are the hour's, as without clouds. Clearing
+/// the clouds writes the exact clear lux back.
+#[allow(clippy::too_many_arguments)]
 pub fn apply_time_of_day(
     tod: Res<TimeOfDay>,
+    weather: Res<WeatherFrame>,
     scenario: Res<ActiveScenario>,
     config: Res<RenderConfig>,
     mut driven: Local<bool>,
@@ -361,14 +423,20 @@ pub fn apply_time_of_day(
         With<Camera3d>,
     >,
 ) {
-    if !lookdev(scenario.0) || (tod.is_noon() && !tod.auto && !*driven) {
+    if !lookdev(scenario.0) || (!crate::sky::leaves_default(*tod, &weather) && !*driven) {
         return;
     }
     *driven = true;
     let a = atmosphere(tod.hour);
-    let (key_dir, key_lux, key_color) = a.key();
+    let (key_dir, clear_lux, key_color) = a.key();
+    let key_lux = clear_lux * key_cloud_scale(key_dir, &weather);
+    let lux_step = if weather.cloud_cover > 0.0 {
+        KEY_LUX_STEP * clear_lux
+    } else {
+        0.0
+    };
     for (mut light, mut t) in &mut suns {
-        if light.illuminance != key_lux {
+        if (light.illuminance - key_lux).abs() > lux_step {
             light.illuminance = key_lux;
         }
         if light.color != key_color {
@@ -520,9 +588,14 @@ impl Plugin for HooksPlugin {
     fn build(&self, app: &mut App) {
         let hooks = self.hooks;
         app.insert_resource(TimeOfDay::for_hooks(hooks))
+            .insert_resource(WeatherFrame {
+                wind_xz_mps: DEFAULT_CLOUD_WIND,
+                ..default()
+            })
             .add_systems(
                 Update,
                 (
+                    advance_weather,
                     advance_time_of_day,
                     apply_time_of_day,
                     crate::sky::blend_env_keyframes,
@@ -813,6 +886,221 @@ mod tests {
         for &m in &minima {
             assert!(key[m].1 < 0.001 * NOON_SUN_LUX, "{}", key[m].1);
         }
+    }
+
+    /// A rig that runs `apply_time_of_day` for real under `weather`, with a camera at a known
+    /// world position holding sentinel exposure and sky values.
+    fn weather_rig(hour: f32, weather: crate::weather::WeatherFrame) -> (App, Entity, Entity) {
+        use bevy::time::{TimePlugin, TimeUpdateStrategy};
+        let mut app = App::new();
+        app.add_plugins(TimePlugin)
+            .insert_resource(TimeUpdateStrategy::ManualDuration(
+                std::time::Duration::from_millis(16),
+            ))
+            .insert_resource(ActiveScenario(Scenario::Kit))
+            .insert_resource(RenderConfig::default())
+            .add_plugins(HooksPlugin {
+                hooks: KitHooks::None,
+            })
+            .insert_resource(TimeOfDay {
+                hour,
+                ..TimeOfDay::default()
+            })
+            .insert_resource(weather);
+        let sun = app
+            .world_mut()
+            .spawn((
+                DirectionalLight {
+                    illuminance: 1234.0,
+                    ..default()
+                },
+                Transform::default(),
+            ))
+            .id();
+        let cam = app
+            .world_mut()
+            .spawn((
+                Camera3d::default(),
+                Exposure { ev100: 3.0 },
+                EnvironmentMapLight {
+                    intensity: 7.0,
+                    ..default()
+                },
+                GlobalTransform::from_translation(Vec3::new(40.0, 2.0, -25.0)),
+            ))
+            .id();
+        app.update();
+        app.update();
+        (app, sun, cam)
+    }
+
+    /// What a frame of `apply_time_of_day` left on the rig.
+    fn lit(app: &App, sun: Entity, cam: Entity) -> (f32, Color, Transform, f32, f32) {
+        let w = app.world();
+        let l = w.get::<DirectionalLight>(sun).unwrap();
+        (
+            l.illuminance,
+            l.color,
+            *w.get::<Transform>(sun).unwrap(),
+            w.get::<Exposure>(cam).unwrap().ev100,
+            w.get::<EnvironmentMapLight>(cam).unwrap().intensity,
+        )
+    }
+
+    #[test]
+    fn cloud_occlusion_only_scales_key_lux() {
+        use crate::weather::WeatherFrame;
+        let overcast = WeatherFrame {
+            cloud_cover: 1.0,
+            ..default()
+        };
+        for hour in [10.0, NOON] {
+            let (clear_app, sun, cam) = weather_rig(hour, WeatherFrame::default());
+            let (clear_lux, clear_color, clear_t, clear_ev, clear_sky) = lit(&clear_app, sun, cam);
+            let (app, sun, cam) = weather_rig(hour, overcast);
+            let (lux, color, t, ev, sky) = lit(&app, sun, cam);
+            let a = atmosphere(hour);
+            assert!(
+                lux < a.key().1 && lux >= a.key().1 * (1.0 - KEY_GLOBAL_DIM) * 0.999,
+                "hour {hour}: overcast lux {lux} against clear {clear_lux}"
+            );
+            assert!(lux >= 0.0 && lux.is_finite());
+            assert_eq!(color, a.key().2, "hour {hour}: colour is the key's");
+            assert!((-t.forward().as_vec3()).angle_between(a.key().0) < 1e-4);
+            assert_eq!(ev, RenderConfig::default().ev100.get() + a.ev100_offset);
+            assert_eq!(sky, a.sky, "ambient is not occluded");
+            assert!(lux > 0.0, "some direct light leaks through: {lux}");
+            if hour == NOON {
+                // Clear noon is the untouched default: the rig keeps its values.
+                assert_eq!((clear_lux, clear_ev, clear_sky), (1234.0, 3.0, 7.0));
+                continue;
+            }
+            assert_eq!((clear_color, clear_ev, clear_sky), (color, ev, sky));
+            assert_eq!(clear_t.rotation, t.rotation, "direction is unchanged");
+            assert_eq!(
+                clear_lux,
+                a.key().1,
+                "the clear path is the key's exact lux"
+            );
+        }
+    }
+
+    /// The global dimming samples a fixed world point, never a camera: the lux is the same wherever
+    /// the camera is (or is not, during warmup), and clearing the clouds restores the exact lux.
+    #[test]
+    fn global_key_dimming_ignores_the_camera_and_clear_restores_exact_lux() {
+        use crate::weather::WeatherFrame;
+        let frame = WeatherFrame {
+            cloud_cover: 0.5,
+            cloud_offset_xz: Vec2::new(31.0, -17.0),
+            ..default()
+        };
+        let lux_with_camera_at = |at: Vec3| {
+            let (mut app, sun, cam) = weather_rig(10.0, frame);
+            app.world_mut()
+                .entity_mut(cam)
+                .insert(GlobalTransform::from_translation(at));
+            app.update();
+            lit(&app, sun, cam).0
+        };
+        let reference = lux_with_camera_at(Vec3::new(40.0, 2.0, -25.0));
+        for at in [
+            Vec3::new(-900.0, 2.0, 700.0),
+            Vec3::new(300.0, 1800.0, -200.0),
+            Vec3::new(5000.0, 90.0, 5000.0),
+            Vec3::ZERO,
+        ] {
+            assert_eq!(lux_with_camera_at(at), reference, "camera at {at}");
+        }
+        let clear_lux = atmosphere(10.0).key().1;
+        assert!(reference < clear_lux, "clouds dim: {reference}");
+        assert!(
+            reference > 0.6 * clear_lux,
+            "global dimming is modest: {reference}"
+        );
+        let (mut app, sun, cam) = weather_rig(10.0, frame);
+        app.world_mut().resource_mut::<WeatherFrame>().cloud_cover = 0.0;
+        app.update();
+        assert_eq!(
+            lit(&app, sun, cam).0,
+            clear_lux,
+            "clearing restores the exact clear lux"
+        );
+        let (mut app, sun, cam) = weather_rig(NOON, frame);
+        app.world_mut().resource_mut::<WeatherFrame>().cloud_cover = 0.0;
+        app.update();
+        assert_eq!(
+            lit(&app, sun, cam).0,
+            NOON_SUN_LUX,
+            "also at the untouched noon"
+        );
+    }
+
+    /// A receiver on a light already dimmed globally ends at the stronger of the two dimmings.
+    #[test]
+    fn receivers_take_the_stronger_of_global_and_local_dimming() {
+        for global in [0.0, 0.1, KEY_GLOBAL_DIM] {
+            for local in [0.0, 0.05, 0.2, 0.5, 1.0] {
+                let got = (1.0 - global) * receiver_residual_scale(local, global);
+                let want = 1.0 - f32::max(local, global);
+                assert!(
+                    (got - want).abs() < 1e-6,
+                    "global {global} local {local}: {got}"
+                );
+            }
+        }
+        assert_eq!(
+            receiver_residual_scale(0.3, 0.0),
+            0.7,
+            "clear light: just the local shade"
+        );
+        assert_eq!(
+            receiver_residual_scale(0.1, 0.3),
+            1.0,
+            "local under global adds nothing"
+        );
+        assert_eq!(receiver_residual_scale(0.5, 1.0), 1.0);
+    }
+
+    #[test]
+    fn clouds_drift_with_game_time_and_hold_when_it_pauses() {
+        use crate::weather::WeatherFrame;
+        use bevy::time::Virtual;
+        let (mut app, _, _) = weather_rig(
+            10.0,
+            WeatherFrame {
+                cloud_cover: 0.5,
+                wind_xz_mps: Vec2::new(8.0, -4.0),
+                ..default()
+            },
+        );
+        let at = |app: &App| app.world().resource::<WeatherFrame>().cloud_offset_xz;
+        let start = at(&app);
+        app.update();
+        let moved = at(&app);
+        assert!(moved != start, "game time carries the clouds: {moved}");
+        app.world_mut().resource_mut::<Time<Virtual>>().pause();
+        app.update();
+        let held = at(&app);
+        for _ in 0..5 {
+            app.update();
+        }
+        assert_eq!(at(&app), held, "a paused clock holds the clouds");
+        // Moving the hour never moves the clouds.
+        app.world_mut().resource_mut::<Time<Virtual>>().unpause();
+        app.world_mut().resource_mut::<TimeOfDay>().set_hour(15.0);
+        let calm = WeatherFrame {
+            wind_xz_mps: Vec2::ZERO,
+            ..*app.world().resource::<WeatherFrame>()
+        };
+        *app.world_mut().resource_mut::<WeatherFrame>() = calm;
+        let before = at(&app);
+        for _ in 0..3 {
+            app.update();
+        }
+        assert_eq!(at(&app), before);
+        let clear = WeatherFrame::default();
+        assert_eq!(key_cloud_scale(Vec3::Y, &clear), 1.0);
     }
 
     #[test]

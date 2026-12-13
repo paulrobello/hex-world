@@ -15,6 +15,7 @@ import bevy_pbr::render::{
     mesh_types::MESH_FLAGS_SHADOW_RECEIVER_BIT,
 };
 import hex_render::{grass_common as gc, hooks};
+import hex_render::weather::receiver_direct_scale;
 
 @if(SCREEN_SPACE_AMBIENT_OCCLUSION)
 import bevy_pbr::ssao::utils::ssao_multibounce;
@@ -96,6 +97,13 @@ fn fragment(in: GrassOut) -> FragmentOutput {
     let roughness = lighting::perceptualRoughnessToRoughness(ROUGHNESS);
     pbr.specular_occlusion = saturate(pow(n_dot_v + ssao, exp2(-16.0 * roughness - 1.0)) - 1.0 + ssao);
 }
+
+    // Cloud shadow (hex_render::weather): the key light's direct term only; 1 under clear weather.
+    pbr.directional_shadow_factor *= receiver_direct_scale(
+        in.world_position.xyz,
+        vb::lights.directional_lights[0].direction_to_light,
+        gc::grass.weather,
+    );
 
     var out: FragmentOutput;
     out.color = pbr_functions::apply_pbr_lighting(pbr);

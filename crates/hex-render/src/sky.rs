@@ -36,6 +36,7 @@ use bevy::{
 use crate::{
     ActiveScenario,
     hooks::{Atmosphere, TimeOfDay, atmosphere, lookdev, smoothstep, sun_arc},
+    weather::WeatherFrame,
 };
 
 pub const SKY_SHADER: &str = "shaders/sky.wesl";
@@ -359,7 +360,8 @@ pub struct WalkerSky(pub Option<Handle<Image>>);
 /// keyframe pair nor the target is left alone. It also builds each keyframe's [`sky_map`] once its
 /// specular map loads, blends them into the walker's sky with the same weights, publishes it as
 /// [`WalkerSky`] once written, and points any camera's `Skybox` at it. Runs after
-/// `apply_time_of_day`.
+/// `apply_time_of_day`. Clouds count as leaving the default ([`leaves_default`]): a walker under
+/// them at the untouched noon needs the sun-stripped sky as much as at any other hour.
 #[allow(clippy::type_complexity, clippy::too_many_arguments)]
 pub fn blend_env_keyframes(
     tod: Res<TimeOfDay>,
@@ -368,6 +370,7 @@ pub fn blend_env_keyframes(
     images: Option<ResMut<Assets<Image>>>,
     blend: Option<ResMut<crate::env_blend::EnvBlend>>,
     walker_sky: Option<ResMut<WalkerSky>>,
+    weather: Option<Res<WeatherFrame>>,
     mut maps: Local<Vec<(Keyframe, Handle<Image>, Handle<Image>)>>,
     mut skies: Local<Vec<(Keyframe, Handle<Image>)>>,
     mut target: Local<Option<[Handle<Image>; crate::env_blend::MAPS]>>,
@@ -376,7 +379,8 @@ pub fn blend_env_keyframes(
     let Some(server) = server else {
         return;
     };
-    if !lookdev(scenario.0) || (maps.is_empty() && !leaves_default(*tod)) {
+    let weather = weather.as_deref().copied().unwrap_or_default();
+    if !lookdev(scenario.0) || (maps.is_empty() && !leaves_default(*tod, &weather)) {
         return;
     }
     if maps.is_empty() {
@@ -490,8 +494,15 @@ pub fn blend_env_keyframes(
 }
 
 /// The clock has left the untouched noon default (Auto off), the state every capture is made in.
-pub fn leaves_default(t: TimeOfDay) -> bool {
+pub fn clock_left_default(t: TimeOfDay) -> bool {
     !(t.is_noon() && !t.auto)
+}
+
+/// The look has left the untouched default: the clock has moved, or clouds are up. The procedural
+/// sky, the sun-stripped walker sky and the clock's light rewrites all start from here, so clear
+/// noon draws what it always drew and cloudy noon gets the one sun, the one sky.
+pub fn leaves_default(t: TimeOfDay, weather: &WeatherFrame) -> bool {
+    clock_left_default(t) || weather.cloud_cover > 0.0
 }
 
 /// The sky layer's uniform (`sky.wesl` `Sky`). `w` of `sun` and `moon` is the body's visibility
@@ -502,6 +513,15 @@ pub struct SkyParams {
     pub sun_color: Vec4,
     pub moon: Vec4,
     pub moon_color: Vec4,
+    /// xy the cloud field's offset (m), z its cover (0 draws no cloud), w the share of the visible
+    /// skybox the cloud-free background replaces (0 keeps the skybox; see [`background_share`]).
+    pub cloud: Vec4,
+    /// rgb the cloud's linear radiance before the view's exposure, a unused.
+    pub cloud_color: Vec4,
+    /// rgb the cloud-free background's linear radiance at the horizon and at the zenith, before
+    /// the view's exposure (`sky.wesl` `sky_background`). Zero unless `cloud.w` is up.
+    pub bg_horizon: Vec4,
+    pub bg_zenith: Vec4,
     pub star: f32,
 }
 
@@ -512,8 +532,9 @@ const MOON_FLOOR: f32 = 0.35;
 /// The layer's uniform for `a`. `baked_sun`: a walking camera's skybox is still a map that holds
 /// a baked sun (the noon specular map at the untouched default, where that sun is where the light
 /// comes from, or a keyframe map before the walker's sky is written), so the disc is left out.
-/// Over the sun-stripped [`WalkerSky`] the disc is the one sun.
-pub fn sky_params(a: &Atmosphere, baked_sun: bool) -> SkyParams {
+/// Over the sun-stripped [`WalkerSky`] the disc is the one sun. The cloud entries carry `weather`
+/// (`sky.wesl` composites the same field the key light and the receivers sample).
+pub fn sky_params(a: &Atmosphere, baked_sun: bool, weather: &WeatherFrame) -> SkyParams {
     let up = |y: f32| smoothstep(-0.03, 0.02, y);
     let lin = |c: Color| {
         let l = c.to_linear();
@@ -527,8 +548,72 @@ pub fn sky_params(a: &Atmosphere, baked_sun: bool) -> SkyParams {
         moon: a.moon_dir.extend(up(a.moon_dir.y)),
         moon_color: lin(a.moon_color)
             .with_w(MOON_FLOOR + (1.0 - MOON_FLOOR) * a.moon_lux / crate::hooks::MOON_LUX_PEAK),
+        cloud: weather
+            .cloud_offset_xz
+            .extend(weather.cloud_cover.clamp(0.0, 1.0))
+            .extend(0.0),
+        cloud_color: cloud_radiance(a).extend(0.0),
+        bg_horizon: Vec4::ZERO,
+        bg_zenith: Vec4::ZERO,
         star: a.star,
     }
+}
+
+/// The noon sky's cloud-free colours (linear, in the baked map's own units: the skybox's brightness
+/// multiplies them like it does a texel). Read off the noon specular map by elevation band: the
+/// horizon haze at sine 0 to .05 averages (.42, .46, .55), and the clear mid and upper sky at .5 to
+/// .7 averages (.23, .31, .56). Prototype values: confirm by eye against the walker's sky.
+const NOON_BG_HORIZON: Vec3 = Vec3::new(0.42, 0.46, 0.55);
+const NOON_BG_ZENITH: Vec3 = Vec3::new(0.17, 0.26, 0.52);
+
+/// The noon map's texel weight below which the background is not drawn. The premultiplied blend
+/// can only scale the skybox down, never remove one keyframe's part of it, so a share also dims the
+/// dusk or dawn sky blended in. Held to the weights where noon dominates, that dimming is under 15%
+/// of a minor part, and the dusk and dawn skies are otherwise untouched.
+const BACKGROUND_SHARE_FROM: f32 = 0.85;
+
+/// The share of the walker's visible skybox that the cloud-free background replaces: the noon map's
+/// texel weight (`env_weights`), the only one of the four keyframes it stands in for, eased from
+/// [`BACKGROUND_SHARE_FROM`] to 1. 1 at the noon hold, 0 from there through the dusk, night and
+/// dawn skies.
+pub fn background_share(hour: f32) -> f32 {
+    let (a, b, _) = env_blend(hour);
+    let [wa, wb] = env_weights(hour);
+    let noon = |k: Keyframe, w: f32| if k == Keyframe::Noon { w } else { 0.0 };
+    smoothstep(
+        BACKGROUND_SHARE_FROM,
+        1.0,
+        (noon(a, wa) + noon(b, wb)).clamp(0.0, 1.0),
+    )
+}
+
+/// `params` with the cloud-free background that replaces `share` of the visible skybox: the noon
+/// gradient at the atmosphere's sky intensity (the skybox's brightness, so it follows the hour
+/// exactly as the map it stands in for). Does nothing for clear cover (the clear path is the
+/// unclouded value exactly) or a zero share.
+pub fn with_background(mut params: SkyParams, a: &Atmosphere, share: f32) -> SkyParams {
+    let drawn = params.cloud.z > 0.0 && share > 0.0;
+    if !drawn {
+        return params;
+    }
+    params.cloud.w = share.min(1.0);
+    params.bg_horizon = (NOON_BG_HORIZON * a.sky).extend(0.0);
+    params.bg_zenith = (NOON_BG_ZENITH * a.sky).extend(0.0);
+    params
+}
+
+/// The share of the sky's brightness a lit cloud shows.
+const CLOUD_ALBEDO: f32 = 0.9;
+/// How far a cloud takes the key's colour (sunset orange, moonlight blue) from neutral grey.
+const CLOUD_TINT: f32 = 0.5;
+
+/// A cloud's linear radiance before exposure: the ambient sky (cd/m2, the unit the walker's
+/// skybox brightness is in) tinted toward the key light, so it follows the hour's brightness and
+/// colour. Exposure is applied in the shader, as Bevy's skybox does.
+fn cloud_radiance(a: &Atmosphere) -> Vec3 {
+    let k = a.key().2.to_linear();
+    let tint = Vec3::ONE.lerp(Vec3::new(k.red, k.green, k.blue), CLOUD_TINT);
+    tint * (a.sky * CLOUD_ALBEDO)
 }
 
 /// The layer shows once the clock has left the default (`departed`, latched by the caller so
@@ -537,7 +622,9 @@ pub fn sky_visible(departed: bool, a: &Atmosphere) -> bool {
     departed && (a.sun_dir.y > -0.03 || a.moon_dir.y > -0.03 || a.star > 0.0)
 }
 
-/// The sun disc, moon disc and stars (`sky.wesl`): unlit, added onto the background only.
+/// The sun disc, moon disc and stars (`sky.wesl`): unlit, drawn over the background only, with the
+/// cloud slab composited over them when cover is up (and, for a walker, the cloud-free background
+/// over the baked skybox: [`with_background`]).
 #[derive(Asset, AsBindGroup, Reflect, Debug, Clone, Default)]
 pub struct SkyMaterial {
     #[uniform(100)]
@@ -553,7 +640,8 @@ impl Material for SkyMaterial {
         SKY_SHADER.into()
     }
 
-    /// Premultiplied blending with the shader's alpha 0: an additive layer.
+    /// Premultiplied blending: alpha 0 adds the discs and stars, a cloud's opacity in alpha covers
+    /// them.
     fn alpha_mode(&self) -> AlphaMode {
         AlphaMode::Add
     }
@@ -608,9 +696,14 @@ pub fn sync_sky_layer(
     mut mats: ResMut<Assets<SkyMaterial>>,
     walkers: Query<&Skybox, With<Camera3d>>,
     walker_sky: Option<Res<WalkerSky>>,
+    weather: Option<Res<WeatherFrame>>,
     mut vis: Query<&mut Visibility>,
 ) {
-    layer.departed |= leaves_default(*tod);
+    let weather = weather.as_deref().copied().unwrap_or_default();
+    // A clock departure or clouds going up latch the layer. The walker's sky stays sun-stripped
+    // once `blend_env_keyframes` has started, so clouds that clear at the untouched noon keep the
+    // procedural sun over it, as scrubbing back to noon does.
+    layer.departed |= clock_left_default(*tod) || weather.cloud_cover > 0.0;
     let a = atmosphere(tod.hour);
     let show = lookdev(scenario.0) && sky_visible(layer.departed, &a);
     let live = layer
@@ -622,7 +715,19 @@ pub fn sync_sky_layer(
     }
     let stripped = walker_sky.as_ref().and_then(|w| w.0.as_ref());
     let baked_sun = walkers.iter().any(|s| s.image.as_ref() != stripped);
-    let params = sky_params(&a, baked_sun);
+    // The prototype background stands in for a walker's visible skybox only: an orbit camera has
+    // none, so its backdrop and the clouds over it are untouched. A full share also covers the baked
+    // sun, so the procedural disc is the one sun.
+    let share = if weather.cloud_cover > 0.0 && walkers.iter().next().is_some() {
+        background_share(tod.hour)
+    } else {
+        0.0
+    };
+    let params = with_background(
+        sky_params(&a, baked_sun && share < 1.0, &weather),
+        &a,
+        share,
+    );
     if !live {
         let mat = mats.add(SkyMaterial { params });
         let e = commands
@@ -851,8 +956,14 @@ mod tests {
     fn star_intensity_is_zero_at_noon_and_one_at_midnight() {
         assert_eq!(atmosphere(NOON).star, 0.0);
         assert_eq!(atmosphere(0.0).star, 1.0);
-        assert_eq!(sky_params(&atmosphere(0.0), false).star, 1.0);
-        assert_eq!(sky_params(&atmosphere(NOON), false).star, 0.0);
+        assert_eq!(
+            sky_params(&atmosphere(0.0), false, &WeatherFrame::default()).star,
+            1.0
+        );
+        assert_eq!(
+            sky_params(&atmosphere(NOON), false, &WeatherFrame::default()).star,
+            0.0
+        );
     }
 
     /// The sky intensity is the Task 1 curve times the blend's gain, and dawn and dusk lift their
@@ -935,11 +1046,12 @@ mod tests {
     #[test]
     fn sky_layer_is_hidden_at_the_untouched_noon_default() {
         let t = TimeOfDay::default();
-        assert!(!leaves_default(t));
-        assert!(!sky_visible(leaves_default(t), &atmosphere(t.hour)));
+        let clear = WeatherFrame::default();
+        assert!(!leaves_default(t, &clear));
+        assert!(!sky_visible(leaves_default(t, &clear), &atmosphere(t.hour)));
         let night_hooks = TimeOfDay::for_hooks(KitHooks::Night);
         assert!(
-            !leaves_default(night_hooks),
+            !leaves_default(night_hooks, &clear),
             "kit_hooks=night stays at noon"
         );
         assert!(!sky_visible(false, &atmosphere(NOON)));
@@ -947,16 +1059,17 @@ mod tests {
 
     #[test]
     fn sky_layer_shows_once_the_clock_has_left_the_default() {
+        let clear = WeatherFrame::default();
         for h in [0.0, 5.0, 6.5, 10.0, 17.75, 22.0] {
-            assert!(leaves_default(tod(h, false)), "{h}");
+            assert!(leaves_default(tod(h, false), &clear), "{h}");
             assert!(sky_visible(true, &atmosphere(h)), "{h}");
         }
-        assert!(leaves_default(tod(NOON, true)));
+        assert!(leaves_default(tod(NOON, true), &clear));
         assert!(
             sky_visible(true, &atmosphere(NOON)),
             "scrubbed back to noon"
         );
-        assert!(leaves_default(TimeOfDay::for_hooks(KitHooks::Dusk)));
+        assert!(leaves_default(TimeOfDay::for_hooks(KitHooks::Dusk), &clear));
     }
 
     /// A keyframe's specular map as the asset loader reads it (main-world data kept).
@@ -1096,20 +1209,476 @@ mod tests {
         }
     }
 
+    /// The sky layer's uniform as `sync_sky_layer` left it, and whether the layer is visible.
+    fn layer_state(app: &mut App) -> Option<(SkyParams, bool)> {
+        let mut q = app
+            .world_mut()
+            .query::<(&MeshMaterial3d<SkyMaterial>, &Visibility)>();
+        let (m, v) = q.iter(app.world()).next()?;
+        let params = app
+            .world()
+            .resource::<Assets<SkyMaterial>>()
+            .get(&m.0)?
+            .params;
+        Some((params, *v == Visibility::Visible))
+    }
+
+    #[test]
+    fn clouds_enable_sky_at_noon_without_baked_sun() {
+        use crate::weather::WeatherFrame;
+        let mut app = App::new();
+        app.insert_resource(TimeOfDay::default())
+            .insert_resource(ActiveScenario(crate::Scenario::Kit))
+            .init_resource::<WalkerSky>()
+            .init_resource::<Assets<Mesh>>()
+            .init_resource::<Assets<SkyMaterial>>()
+            .add_systems(Update, sync_sky_layer);
+        let baked: Handle<Image> =
+            bevy::asset::uuid_handle!("7c5c1a8e-0d6b-4a43-9a51-2f7b6f0e3a12");
+        let stripped: Handle<Image> =
+            bevy::asset::uuid_handle!("7c5c1a8e-0d6b-4a43-9a51-2f7b6f0e3a13");
+        let cam = app
+            .world_mut()
+            .spawn((
+                Camera3d::default(),
+                Skybox {
+                    image: Some(baked.clone()),
+                    brightness: 1500.0,
+                    rotation: Quat::IDENTITY,
+                },
+            ))
+            .id();
+        // Clear and untouched: the layer is never spawned, with or without a weather resource.
+        app.update();
+        assert!(
+            layer_state(&mut app).is_none(),
+            "no layer at the clear noon"
+        );
+        app.insert_resource(WeatherFrame::default());
+        app.update();
+        assert!(
+            layer_state(&mut app).is_none(),
+            "no layer at the clear noon"
+        );
+
+        // Clouds at the untouched noon show the layer, but no disc over the baked sun.
+        app.insert_resource(WeatherFrame {
+            cloud_cover: 0.6,
+            cloud_offset_xz: Vec2::new(12.0, -7.0),
+            ..default()
+        });
+        app.update();
+        let (params, visible) = layer_state(&mut app).expect("the layer spawns under clouds");
+        assert!(visible);
+        assert_eq!(
+            params.cloud.truncate(),
+            Vec3::new(12.0, -7.0, 0.6),
+            "the cloud entries"
+        );
+        // The walker's skybox is a map here: at noon the cloud-free background replaces all of it,
+        // the baked sun with it, so the procedural disc is the one sun.
+        assert_eq!(params.cloud.w, 1.0, "the noon skybox is replaced");
+        assert!(params.sun.w > 0.0, "{params:?}");
+        assert!(params.bg_horizon.x > 0.0 && params.bg_zenith.z > 0.0);
+
+        // An orbit camera has no skybox: nothing to replace, so it keeps the baked-sun rule.
+        app.world_mut().entity_mut(cam).remove::<Skybox>();
+        app.update();
+        let (params, _) = layer_state(&mut app).unwrap();
+        assert_eq!(params.cloud.w, 0.0, "no skybox, no background");
+        assert_eq!(params.bg_horizon, Vec4::ZERO);
+        app.world_mut().entity_mut(cam).insert(Skybox {
+            image: Some(baked.clone()),
+            brightness: 1500.0,
+            rotation: Quat::IDENTITY,
+        });
+        app.update();
+        // Past the noon hold the baked dusk sky stays, and its own sun with it.
+        app.insert_resource(TimeOfDay {
+            hour: 19.0,
+            ..default()
+        });
+        app.update();
+        let (params, _) = layer_state(&mut app).unwrap();
+        assert_eq!(params.cloud.w, 0.0, "the dusk skybox is kept");
+        assert_eq!(params.sun.w, 0.0, "the sun is below the horizon at 19:00");
+        app.insert_resource(TimeOfDay::default());
+        app.update();
+
+        // Over the sun-stripped sky the layer's disc is the one sun.
+        app.insert_resource(WalkerSky(Some(stripped.clone())));
+        app.world_mut().get_mut::<Skybox>(cam).unwrap().image = Some(stripped);
+        app.update();
+        let (params, visible) = layer_state(&mut app).unwrap();
+        assert!(visible && params.sun.w > 0.0, "{params:?}");
+    }
+
+    /// Clouds that go up and clear again at the untouched noon leave the walker's sky sun-stripped
+    /// (`blend_env_keyframes` keeps writing it once started), so the layer must keep drawing the
+    /// one sun over it: the activation latches like a clock departure.
+    #[test]
+    fn clouds_clearing_at_noon_keep_the_sun_over_the_stripped_walker_sky() {
+        use crate::weather::WeatherFrame;
+        let mut app = App::new();
+        app.insert_resource(TimeOfDay::default())
+            .insert_resource(ActiveScenario(crate::Scenario::Kit))
+            .init_resource::<WalkerSky>()
+            .init_resource::<Assets<Mesh>>()
+            .init_resource::<Assets<SkyMaterial>>()
+            .insert_resource(WeatherFrame::default())
+            .add_systems(Update, sync_sky_layer);
+        let stripped: Handle<Image> =
+            bevy::asset::uuid_handle!("7c5c1a8e-0d6b-4a43-9a51-2f7b6f0e3a14");
+        app.world_mut().spawn((
+            Camera3d::default(),
+            Skybox {
+                image: Some(stripped.clone()),
+                brightness: 1500.0,
+                rotation: Quat::IDENTITY,
+            },
+        ));
+        app.insert_resource(WalkerSky(Some(stripped)));
+        app.update();
+        assert!(
+            layer_state(&mut app).is_none(),
+            "clear and untouched: no layer"
+        );
+        let cover = |app: &mut App, c: f32| {
+            app.world_mut().resource_mut::<WeatherFrame>().cloud_cover = c;
+            app.update();
+        };
+        cover(&mut app, 0.7);
+        let (params, visible) = layer_state(&mut app).expect("layer under clouds");
+        assert!(visible && params.sun.w > 0.0 && params.cloud.z > 0.0);
+        cover(&mut app, 0.0);
+        let (params, visible) = layer_state(&mut app).expect("layer stays");
+        assert!(visible, "the stripped walker sky still needs its sun disc");
+        assert!(params.sun.w > 0.0, "{params:?}");
+        assert_eq!(params.cloud, Vec4::ZERO, "no cloud is drawn when clear");
+    }
+
+    /// Every sky-only helper in `sky.wesl` (the approved warped lobes, `sky_cloud_view`,
+    /// `sky_background`, `sky_cloud_light`) compiles against the real `weather.wesl` text and imports
+    /// only the shared field from it, the view draws the lobes alone (no slab, no switch), and the
+    /// fragment keeps its composite and clear-path lines. The full shader (view bindings, the
+    /// premultiplied composite) compiles on the GPU only.
+    #[test]
+    fn the_sky_cloud_helper_validates_against_the_weather_library() {
+        use wgpu::naga;
+        let sky = include_str!("../../../assets/shaders/sky.wesl");
+        let weather = include_str!("weather.wesl");
+        assert!(
+            sky.contains(
+                "import hex_render::weather::{\n    CLOUD_PLANE_Y, MIN_RAY_Y, cloud_density, cloud_plane_xz, \
+                 weather_hash, weather_lattice,\n};"
+            ),
+            "sky.wesl imports the shared field by name"
+        );
+        let helper = |name: &str| -> &str {
+            let start = sky.find(name).unwrap_or_else(|| panic!("{name} present"));
+            &sky[start..start + sky[start..].find("\n}\n").expect("helper end") + 2]
+        };
+        let helpers = [
+            "fn weather_lattice3(",
+            "fn weather_noise3(",
+            "fn sky_cloud_shape(",
+            "fn sky_cloud_fade(",
+            "fn hash3(",
+            "fn bank_noise(",
+            "fn sky_lobe_tau(",
+            "fn sky_lobe(",
+            "fn sky_lobe_axis(",
+            "fn sky_cloud_lobes(",
+            "fn sky_cloud_view(",
+            "fn sky_background(",
+            "fn sky_cloud_light(",
+        ]
+        .map(helper)
+        .join("\n");
+        let consts = sky
+            .lines()
+            .filter(|l| l.starts_with("const SKY_") || l.starts_with("const CLOUD_EYE_FADE"))
+            .collect::<Vec<_>>()
+            .join("\n");
+        for gone in [
+            "SKY_CLOUD_LOBES",
+            "SKY_CLOUD_FLAT_SHADE",
+            "sky_cloud_slab",
+            "SKY_SLAB_MIN_Y",
+        ] {
+            assert!(!sky.contains(gone), "rejected path {gone} left in sky.wesl");
+        }
+        // The helpers read the Sky uniform's sun, moon and background fields.
+        let uniform = "struct SkyHelpers { sun: vec4<f32>, moon: vec4<f32>, bg_horizon: vec4<f32>, \
+            bg_zenith: vec4<f32> }\n@group(0) @binding(0) var<uniform> sky: SkyHelpers;";
+        let src = format!("{weather}\n{uniform}\n{consts}\n{helpers}");
+        let module = naga::front::wgsl::parse_str(&src).unwrap();
+        naga::valid::Validator::new(
+            naga::valid::ValidationFlags::all(),
+            naga::valid::Capabilities::empty(),
+        )
+        .validate(&module)
+        .unwrap();
+        let view = helper("fn sky_cloud_view(");
+        for guard in ["!(cover > 0.0)", "!(eye.y < CLOUD_PLANE_Y)"] {
+            assert!(view.contains(guard), "missing guard {guard}");
+        }
+        assert!(
+            view.contains("let s = sky_cloud_lobes(eye, d, offset_xz, cover, light);"),
+            "the sky draws the approved lobes, never a slab or a flat plane"
+        );
+        // The fragment: shade scales radiance, never the opacity that occludes the discs, and the
+        // replaced background goes in only behind the cloud and only on a nonzero share.
+        for part in [
+            "let lit = sky.cloud_color.rgb * vb::view.exposure * view.y;",
+            "var rgb = (c * (1.0 - cloud) + lit * cloud) * horizon;",
+            "if sky.cloud.w > 0.0 {",
+            "rgb += (1.0 - k) * ba * sky_background(d) * vb::view.exposure;",
+        ] {
+            assert!(sky.contains(part), "composite lost {part}");
+        }
+        assert!(
+            sky.contains("if !(sky.cloud.z > 0.0) {\n        return vec4(c * horizon, 0.0);"),
+            "clear cover returns the unclouded value"
+        );
+    }
+
+    /// A `const NAME: f32 = v;` (or `u32 = vu;`) of `sky.wesl`.
+    fn sky_const(name: &str) -> f32 {
+        let sky = include_str!("../../../assets/shaders/sky.wesl");
+        let v = sky
+            .lines()
+            .find_map(|l| {
+                l.strip_prefix(&format!("const {name}: f32 = "))
+                    .or_else(|| l.strip_prefix(&format!("const {name}: u32 = ")))
+            })
+            .unwrap_or_else(|| panic!("const {name} missing from sky.wesl"));
+        v.trim_end_matches(';')
+            .trim_end_matches('u')
+            .parse()
+            .unwrap()
+    }
+
+    /// CPU twin of `sky.wesl` `sky_lobe` (the approved geometry): (centre, radii) of lobe `k` of
+    /// the clump in `cell`, in the cloud field's frame.
+    fn lobe(cell: IVec2, k: u32) -> (Vec3, Vec3) {
+        use crate::weather::lattice;
+        let seed = 0x51e3u32;
+        let cell_m = sky_const("SKY_LOBE_CELL_M");
+        let jitter = sky_const("SKY_LOBE_JITTER");
+        let at = |s: u32| lattice(cell.x, cell.y, seed ^ s);
+        let mix = |a: f32, b: f32, t: f32| a + (b - a) * t;
+        let angle = std::f32::consts::TAU * at(17);
+        let axis = Vec2::new(angle.cos(), angle.sin());
+        let cross = Vec2::new(-axis.y, axis.x);
+        let scale = mix(0.68, 1.11, at(2));
+        let ry = mix(20.0, 41.0, at(3));
+        let origin = (cell.as_vec2()
+            + Vec2::splat(0.5)
+            + jitter * (2.0 * Vec2::new(at(0), at(1)) - Vec2::ONE))
+            * cell_m;
+        let sx = scale * mix(83.0, 135.0, axis.x.abs());
+        let sz = scale * mix(83.0, 135.0, axis.y.abs());
+        if k == 0 {
+            return (
+                Vec3::new(origin.x, ry + 7.0, origin.y),
+                Vec3::new(sx, ry, sz),
+            );
+        }
+        let n = 8 * k + 48;
+        let along = if k == 1 || k == 4 { 1.0 } else { -1.0 } * mix(25.0, 125.0, k as f32 / 4.0);
+        let across = mix(-52.0, 52.0, at(n));
+        let p = origin + scale * (along * axis + across * cross);
+        let size = mix(0.48, 0.82, at(n + 3)) * if k == 4 { 0.75 } else { 1.0 };
+        let h = ry * mix(0.42, 0.76, at(n + 1));
+        let y = mix(h + 4.0, (86.0 - h).min(ry + 32.0), at(n + 2));
+        (Vec3::new(p.x, y, p.y), Vec3::new(sx * size, h, sz * size))
+    }
+
+    /// `sky.wesl` `sky_lobe_axis`: (first cell, count) along one axis.
+    fn lobe_axis(lo: f32, hi: f32) -> (i32, i32) {
+        let (cell_m, jitter, reach) = (
+            sky_const("SKY_LOBE_CELL_M"),
+            sky_const("SKY_LOBE_JITTER"),
+            sky_const("SKY_LOBE_REACH"),
+        );
+        let first = ((lo - reach) / cell_m - 0.5 - jitter).ceil() as i32;
+        let last = ((hi + reach) / cell_m - 0.5 + jitter).floor() as i32;
+        (first, (last - first + 1).max(1))
+    }
+
+    /// The approved lobes' search stays bounded and loses no lobe: every lobe's cull box (1.2 radii,
+    /// where the warped support ends) lies within SKY_LOBE_REACH of its clump's cell span, every
+    /// lobe stands inside the SKY_SLAB_H layer, and the longest visible ray (just above the fade's
+    /// MIN_RAY_Y floor) needs at most SKY_LOBE_MAX_AXIS cells per axis, so the cap never truncates.
+    #[test]
+    fn the_approved_lobes_stay_inside_their_search_bounds() {
+        let (cell_m, jitter, reach, slab_h, max_axis) = (
+            sky_const("SKY_LOBE_CELL_M"),
+            sky_const("SKY_LOBE_JITTER"),
+            sky_const("SKY_LOBE_REACH"),
+            sky_const("SKY_SLAB_H"),
+            sky_const("SKY_LOBE_MAX_AXIS") as i32,
+        );
+        assert_eq!(
+            sky_const("SKY_LOBE_SATELLITES"),
+            4.0,
+            "the twin draws 4 satellites"
+        );
+        let (mut worst_reach, mut worst_top) = (0.0f32, 0.0f32);
+        for cx in -40..40 {
+            for cz in -40..40 {
+                let cell = IVec2::new(cx, cz);
+                // The span sky_lobe_axis assumes a clump's main centre can occupy.
+                let lo = (cell.as_vec2() + Vec2::splat(0.5 - jitter)) * cell_m;
+                let hi = (cell.as_vec2() + Vec2::splat(0.5 + jitter)) * cell_m;
+                let main = lobe(cell, 0).0.xz();
+                assert!(main.cmpge(lo - 1e-3).all() && main.cmple(hi + 1e-3).all());
+                for k in 0..=4 {
+                    let (c, r) = lobe(cell, k);
+                    assert!(r.cmpgt(Vec3::ZERO).all(), "{cell} {k}: {r}");
+                    let b = r * 1.2;
+                    let lo_edge = (lo - (c.xz() - b.xz())).max_element();
+                    let hi_edge = ((c.xz() + b.xz()) - hi).max_element();
+                    worst_reach = worst_reach.max(lo_edge).max(hi_edge);
+                    assert!(c.y - r.y >= 0.0, "{cell} {k}: base {}", c.y - r.y);
+                    worst_top = worst_top.max(c.y + r.y);
+                }
+            }
+        }
+        assert!(
+            worst_reach <= reach,
+            "a lobe reaches {worst_reach} m past its span"
+        );
+        assert!(worst_top <= slab_h, "a lobe tops out at {worst_top} m");
+        // Longest horizontal run a drawn ray integrates: t_len = SKY_SLAB_H / d.y with d.y just
+        // above MIN_RAY_Y (sky_cloud_fade is 0 at and below it).
+        let dy = 0.0501;
+        assert!(crate::weather::sky_cloud_fade(dy) > 0.0);
+        let run = slab_h / dy * (1.0 - dy * dy).sqrt();
+        for k in 0..2000 {
+            let a = k as f32 / 2000.0 * std::f32::consts::TAU;
+            for start in [-5000.0f32, -123.4, 0.0, 77.7, 4321.0] {
+                let s = Vec2::new(start, -start * 0.37);
+                let e = s + Vec2::new(a.cos(), a.sin()) * run;
+                let (_, nx) = lobe_axis(s.x.min(e.x), s.x.max(e.x));
+                let (_, nz) = lobe_axis(s.y.min(e.y), s.y.max(e.y));
+                assert!(nx <= max_axis && nz <= max_axis, "{a} {start}: {nx} x {nz}");
+            }
+        }
+    }
+
+    /// The share of the visible skybox the cloud-free background stands in for follows the noon
+    /// map's texel weight: whole at the noon hold, gone once another keyframe holds 15% of the map,
+    /// smooth between, and none through dusk, night and dawn.
+    #[test]
+    fn the_background_share_is_the_noon_maps_share() {
+        assert_eq!(background_share(NOON), 1.0);
+        for h in [0.0, 3.0, 5.25, 18.75, 20.0, 23.0] {
+            assert_eq!(background_share(h), 0.0, "{h}");
+        }
+        let mut last = 1.0f32;
+        for k in 0..=48 {
+            let h = NOON + k as f32 * 0.125;
+            let s = background_share(h);
+            assert!((0.0..=1.0).contains(&s), "{h}: {s}");
+            if h < 18.75 {
+                assert!(s <= last + 1e-6, "falls to dusk: {h}: {s} after {last}");
+                last = s;
+            }
+        }
+        assert_eq!(
+            background_share(f32::NAN),
+            1.0,
+            "a non-finite hour is the noon default"
+        );
+        for k in 0..=96 {
+            let h = k as f32 * 0.25;
+            let (a, b, _) = env_blend(h);
+            let [wa, wb] = env_weights(h);
+            let noon = if a == Keyframe::Noon {
+                wa
+            } else if b == Keyframe::Noon {
+                wb
+            } else {
+                0.0
+            };
+            if noon < BACKGROUND_SHARE_FROM {
+                assert_eq!(background_share(h), 0.0, "{h}: noon weight {noon}");
+            }
+            if noon > 0.999 {
+                assert_eq!(background_share(h), 1.0, "{h}: noon weight {noon}");
+            }
+        }
+    }
+
+    /// The clear path is the previous output exactly: a clear frame carries no background whatever
+    /// the share, and with cover the colours scale with the hour's sky and only on a share.
+    #[test]
+    fn the_background_is_off_for_clear_cover_and_zero_share() {
+        let a = atmosphere(NOON);
+        let clear = sky_params(&a, false, &WeatherFrame::default());
+        assert_eq!(with_background(clear, &a, 1.0), clear);
+        let cloudy = sky_params(
+            &a,
+            false,
+            &WeatherFrame {
+                cloud_cover: 0.65,
+                ..default()
+            },
+        );
+        for share in [0.0, -1.0, f32::NAN] {
+            assert_eq!(with_background(cloudy, &a, share), cloudy, "{share}");
+        }
+        let on = with_background(cloudy, &a, 5.0);
+        assert_eq!(on.cloud.w, 1.0, "the share is clamped to 1");
+        assert_eq!(on.cloud.truncate(), cloudy.cloud.truncate());
+        assert_eq!(on.bg_horizon.truncate(), NOON_BG_HORIZON * a.sky);
+        assert_eq!(on.bg_zenith.truncate(), NOON_BG_ZENITH * a.sky);
+        assert_eq!(
+            on.sun, cloudy.sun,
+            "the background touches no disc, star or cloud entry"
+        );
+        assert_eq!(on.cloud_color, cloudy.cloud_color);
+        assert_eq!(on.star, cloudy.star);
+    }
+
+    #[test]
+    fn cloud_uniform_is_zero_for_clear_and_carries_the_frame() {
+        let a = atmosphere(10.0);
+        let clear = sky_params(&a, false, &WeatherFrame::default());
+        assert_eq!(clear.cloud, Vec4::ZERO);
+        let frame = WeatherFrame {
+            cloud_cover: 2.0,
+            cloud_offset_xz: Vec2::new(3.0, -4.0),
+            ..default()
+        };
+        let p = sky_params(&a, false, &frame);
+        assert_eq!(
+            p.cloud,
+            Vec4::new(3.0, -4.0, 1.0, 0.0),
+            "cover is clamped to 1"
+        );
+        let day = sky_params(&atmosphere(10.0), false, &frame).cloud_color;
+        let night = sky_params(&atmosphere(0.0), false, &frame).cloud_color;
+        assert!(day.x > 3.0 * night.x, "{day} vs {night}");
+        assert!(night.z > night.x, "moonlit cloud is blue: {night}");
+    }
+
     #[test]
     fn sky_params_follow_the_atmosphere() {
-        let night = sky_params(&atmosphere(0.0), false);
+        let night = sky_params(&atmosphere(0.0), false, &WeatherFrame::default());
         assert_eq!(night.sun.w, 0.0, "the sun is below the horizon");
         assert!(night.moon.w > 0.9);
         assert_eq!(night.moon_color.w, 1.0, "full moonlight");
-        let day = sky_params(&atmosphere(10.0), false);
+        let day = sky_params(&atmosphere(10.0), false, &WeatherFrame::default());
         assert_eq!(day.sun.w, 1.0);
         assert_eq!(day.moon.w, 0.0, "the moon is below the horizon");
         assert_eq!(day.moon_color.w, MOON_FLOOR);
         let a = atmosphere(10.0);
         assert_eq!(day.sun.truncate(), a.sun_dir);
         // A walker's skybox that is still a baked map carries its own sun: no disc over it.
-        assert_eq!(sky_params(&a, true).sun.w, 0.0);
+        assert_eq!(sky_params(&a, true, &WeatherFrame::default()).sun.w, 0.0);
         // Nothing is ever up that draws below the horizon.
         assert!(!sky_visible(
             true,

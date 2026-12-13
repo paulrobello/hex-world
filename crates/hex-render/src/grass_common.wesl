@@ -23,6 +23,9 @@ struct GrassParams {
     thin_end: f32,
     thin_keep: f32,
     wind_scale: f32,
+    // The ground receivers' cloud shadow (hex_render::weather `receiver_direct_scale`): cloud offset
+    // xz (m), cover, the key light's global dimming. 0 under clear weather.
+    weather: vec4<f32>,
 }
 
 // One tile's group: its transform now and one frame ago, and its season tag (0 is summer).

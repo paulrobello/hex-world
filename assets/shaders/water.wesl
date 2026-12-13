@@ -16,6 +16,7 @@ import bevy_pbr::render::{
 };
 import bevy_pbr::prepass::utils as prepass_utils;
 import hex_render::water_common as wc;
+import hex_render::weather::receiver_direct_scale;
 
 struct WaterParams {
     water_time: f32,
@@ -37,6 +38,9 @@ struct WaterParams {
     _pad3: u32,
     _pad4: u32,
     _pad5: u32,
+    // The ground receivers' cloud shadow (hex_render::weather `receiver_direct_scale`): cloud offset
+    // xz (m), cover, the key light's global dimming. 0 under clear weather.
+    weather: vec4<f32>,
 }
 
 @group(constants::MATERIAL_BIND_GROUP) @binding(100) var<uniform> water: WaterParams;
@@ -454,6 +458,14 @@ fn fragment(in: WaterVarying) -> @location(0) vec4<f32> {
     pbr.specular_occlusion = 1.0 - hit;
 }
 
+    // Cloud shadow (hex_render::weather): the key light's direct term only (the sun's glints and
+    // the body's diffuse), so the composited reflection and the refracted scene behind the water,
+    // which are already shaded, are not darkened again. 1 under clear weather.
+    pbr.directional_shadow_factor *= receiver_direct_scale(
+        in.world_position.xyz,
+        vb::lights.directional_lights[0].direction_to_light,
+        water.weather,
+    );
     var color = pbr_functions::apply_pbr_lighting(pbr).rgb;
     if (skirt) {
         // Light fades with depth below the (animated) surface; just under it, the underside of the

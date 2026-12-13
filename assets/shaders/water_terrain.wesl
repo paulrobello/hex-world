@@ -11,6 +11,7 @@ import bevy_pbr::render::{
     pbr_lighting as lighting,
 };
 import hex_render::water_common as wc;
+import hex_render::weather::receiver_direct_scale;
 
 @if(SCREEN_SPACE_AMBIENT_OCCLUSION)
 import bevy_pbr::ssao::utils::ssao_multibounce;
@@ -20,6 +21,9 @@ struct TerrainParams {
     wash_amp: f32,
     sea_level: f32,
     _pad: f32,
+    // The ground receivers' cloud shadow (hex_render::weather `receiver_direct_scale`): cloud offset
+    // xz (m), cover, the key light's global dimming. 0 under clear weather.
+    weather: vec4<f32>,
 }
 
 @group(constants::MATERIAL_BIND_GROUP) @binding(100) var<uniform> terrain: TerrainParams;
@@ -129,6 +133,13 @@ fn fragment(in: VertexOutput, @builtin(front_facing) is_front: bool) -> Fragment
     let roughness = lighting::perceptualRoughnessToRoughness(rough);
     pbr.specular_occlusion = saturate(pow(n_dot_v + ssao, exp2(-16.0 * roughness - 1.0)) - 1.0 + ssao);
 }
+
+    // Cloud shadow (hex_render::weather): the key light's direct term only; 1 under clear weather.
+    pbr.directional_shadow_factor *= receiver_direct_scale(
+        in.world_position.xyz,
+        vb::lights.directional_lights[0].direction_to_light,
+        terrain.weather,
+    );
 
     var out: FragmentOutput;
     out.color = pbr_functions::apply_pbr_lighting(pbr);

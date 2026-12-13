@@ -1,4 +1,4 @@
-// Kit pieces (crates/hex-render/src/kit_material.rs). StandardMaterial + KitExt (bindings 100-102).
+// Kit pieces (crates/hex-render/src/kit_material.rs). StandardMaterial + KitExt (bindings 100-103).
 // A tileable set is bound in StandardMaterial's base_color / normal_map / metallic_roughness slots
 // and sampled at world-space UVs (crates/hex-render/src/kit_common.wesl), so the extension adds only one sampled texture
 // (masks). kit_prepass.wesl writes the same tiled normal into the normal prepass.
@@ -15,6 +15,7 @@ import bevy_pbr::render::{mesh_types, pbr_functions};
 @if(KIT_INSTANCED)
 import hex_render::kit_instances;
 import hex_render::{kit_common, hooks, water_common};
+import hex_render::weather::receiver_direct_scale;
 @if(VISIBILITY_RANGE_DITHER)
 import bevy_pbr::render::pbr_functions::visibility_range_dither;
 
@@ -26,6 +27,7 @@ import bevy_pbr::{
 @else
 import bevy_pbr::render::{
     forward_io::{VertexOutput, FragmentOutput},
+    mesh_view_bindings as vb,
     pbr_functions::{apply_pbr_lighting, main_pass_post_lighting_processing},
 };
 
@@ -36,6 +38,8 @@ const DRY_SAND_OVER_SEABED: vec3<f32> = vec3(1.8285, 1.8762, 1.953);
 
 @group(constants::MATERIAL_BIND_GROUP) @binding(101) var masks_texture: texture_2d<f32>;
 @group(constants::MATERIAL_BIND_GROUP) @binding(102) var masks_sampler: sampler;
+
+@group(constants::MATERIAL_BIND_GROUP) @binding(103) var<storage, read> kit_weather: vec4<f32>;
 
 @fragment
 fn fragment(in: VertexOutput, @builtin(front_facing) is_front: bool) -> FragmentOutput {
@@ -252,6 +256,14 @@ fn fragment(in: VertexOutput, @builtin(front_facing) is_front: bool) -> Fragment
 @if(PREPASS_PIPELINE) {
     out = deferred_output(in, pbr_input);
 } @else {
+    // Cloud shadow on this receiver (hex_render::weather): scales only the key light's direct term,
+    // so the ambient, the emissives written above and the prepasses are untouched. 1 under clear
+    // weather. Entity and instanced draws both run this branch.
+    pbr_input.directional_shadow_factor *= receiver_direct_scale(
+        in.world_position.xyz,
+        vb::lights.directional_lights[0].direction_to_light,
+        kit_weather,
+    );
     out.color = apply_pbr_lighting(pbr_input);
     out.color = main_pass_post_lighting_processing(pbr_input, out.color);
 }

@@ -260,6 +260,13 @@ fn main() {
         app.add_plugins(thumbs::ThumbsPlugin);
     }
 
+    let flags = &app.world().resource::<RunFlags>().0;
+    if !flags.thumbs && flags.cloud_cover > 0.0 {
+        let cover = flags.cloud_cover;
+        app.world_mut()
+            .resource_mut::<hex_render::weather::WeatherFrame>()
+            .cloud_cover = cover;
+    }
     if let Some(hour) = app.world().resource::<RunFlags>().0.time_of_day {
         app.world_mut()
             .resource_mut::<hex_render::hooks::TimeOfDay>()

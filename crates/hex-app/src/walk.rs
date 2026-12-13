@@ -516,6 +516,13 @@ impl Plugin for WalkPlugin {
     fn build(&self, app: &mut App) {
         app.init_resource::<WalkSession>()
             .init_resource::<WalkGround>()
+            // The sky layer reads the walker's skybox to decide whether the camera still holds a
+            // baked sun, so it runs after walk mode (and photo mode, set before it) has put the
+            // skybox on the camera: no frame draws the disc over a baked sun.
+            .configure_sets(
+                Update,
+                crate::app_plugins::AppSet::Walk.before(hex_render::sky::sync_sky_layer),
+            )
             .add_systems(Update, hex_play::walk::sync.after(PlaySystems))
             .add_systems(Update, publish_walker.after(sync));
     }

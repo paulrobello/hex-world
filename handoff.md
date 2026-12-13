@@ -4,6 +4,8 @@ Start here in a fresh session (Claude Code or Claude Desktop). Then read `CLAUDE
 
 ## State
 
+- P5 cloud review: `?scenario=play&tier=high&tod=12&clouds=0.65` starts the approved moving banks. Clear is the default. `set_weather` controls repeatable phases. Kit receivers share one fixed-size buffer so drift does not rebuild material bind groups. The large-world frame budget remains open even without clouds. Check the integrated build before closing the cloud card.
+
 - 2026-12-08 (2:40 PM PST): **P5 day/night rework merged and pushed** (`7b71d23`, CI run 48175841289 green). The owner rejected the 12-07 night look ("covered in fog", no time-of-day control outside photo mode), and these fixes landed:
   - fog only at the horizon, at dawn and dusk;
   - -1.5 EV at night, with an ambient floor of 0.22;
@@ -14,8 +16,8 @@ Start here in a fresh session (Claude Code or Claude Desktop). Then read `CLAUDE
   - Stars show only in `tod-night-sky`, because default cameras look down. Birds still fly at night, unhandled.
   - 8094 serves the CI pages artifact (version a6fa7081ae), because macdaddy `make build-web` is held.
 - 2026-12-10: **MiniMac hold lifted** (owner). Par-director card `01a25749f42a` is done. CI's macos test leg is back on the minimac runner (`ba514da` reverts `40abe5c`). Mac GPU work (thumbs, shots, perf) runs on MiniMac again.
-- 2026-12-10: **Photo mode from walk mode + one sun in the walker's sky** merged (`5eafa9d`). Cards `01a2613c91a0` and `01a2613c9385` blocked on owner trying it in 8094. Root cause: the walk skybox showed each blended keyframe's baked sun; it now reads a sun-stripped sky map. `make thumbs` parity not run (non-walk render unchanged by construction). Pointer-lock flow untested in a real browser.
-- 2026-12-10: **Horizon glow timed to the sun; moon hides stars** (`baa9c4b`, `e5b3e08`, `a641455`, `48ca49a`, evidence `cff3855`). Owner round 3: no glow until the sun is half set. Noon holds while the sun centre is up (until 18:00), dusk whole at 18:45, night below sin -0.36 (~19:45), dawn mirrored; horizon fog opens with the sun half set. Card `01a262324ff2` waits on the owner's 8094 check. The glow switches on sharply between 18:00 and 18:15.
+- 2026-12-10: **Photo mode from walk mode + one sun in the walker's sky** merged (`5eafa9d`). Cards `01a2613c91a0` and `01a2613c9385` are done after owner review in 8094. Root cause: the walk skybox showed each blended keyframe's baked sun; it now reads a sun-stripped sky map. `make thumbs` parity not run (non-walk render unchanged by construction). Pointer-lock flow untested in a real browser.
+- 2026-12-10: **Horizon glow timed to the sun; moon hides stars** (`baa9c4b`, `e5b3e08`, `a641455`, `48ca49a`, evidence `cff3855`). Owner round 3: no glow until the sun is half set. Noon holds while the sun centre is up (until 18:00), dusk whole at 18:45, night below sin -0.36 (~19:45), dawn mirrored; horizon fog opens with the sun half set. Card `01a262324ff2` is done after owner review in 8094. The glow switches on sharply between 18:00 and 18:15.
 
 - 2026-12-07 (6:00 PM PST): **P5 day/night Task 8 merged and pushed** (`45db838`, a merge commit because PRD and plan cite branch hashes; CI run 47966860037).
   - Card `01a2530b7f97`: **done** (owner approved day/night 2026-12-10).

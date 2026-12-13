@@ -840,6 +840,9 @@ pub struct GrassParams {
     pub thin_end: f32,
     pub thin_keep: f32,
     pub wind_scale: f32,
+    /// The ground receivers' cloud shadow (`hex_render::receivers::ReceiverWeather`, built by `receiver_uniform`):
+    /// cloud offset xz (m), cover, global key dimming. All 0 under clear weather.
+    pub weather: Vec4,
 }
 
 impl GrassParams {
@@ -853,6 +856,7 @@ impl GrassParams {
             thin_end: d.thin_end,
             thin_keep: THIN_KEEP,
             wind_scale: WIND_SCALE,
+            weather: Vec4::ZERO,
         }
     }
 }

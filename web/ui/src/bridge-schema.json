@@ -4667,6 +4667,11 @@
     "set_walk_speed": [
       "speed"
     ],
+    "set_weather": [
+      "cover",
+      "offset",
+      "wind"
+    ],
     "shape": [
       "dir"
     ],

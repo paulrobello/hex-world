@@ -15,6 +15,7 @@ use hex_render::{
     hooks::{DaySpeed, TimeOfDay},
     setup_scene,
     tilt_shift::{TiltPinned, TiltShiftSettings},
+    weather::WeatherFrame,
 };
 use serde::Deserialize;
 
@@ -165,6 +166,17 @@ pub enum Command {
         hour: Option<f32>,
         auto: Option<bool>,
         speed: Option<DaySpeed>,
+    },
+    /// Test hook for repeatable captures (scripts and e2e; the HUD never sends it): the cloud
+    /// field's `cover` (0 clear, 1 solid; clamped into 0..1), the `offset` it is carried by (world
+    /// xz, m) and the `wind` that carries it (m/s). Every field is optional and a non-finite value
+    /// is skipped with a warning. It is not saved. The weather state is updated after the cloud
+    /// and clock advance and before the lighting systems read it (`app_plugins::in_commands_slot`).
+    /// Small changes to key lux and receiver uniforms are subject to their update thresholds.
+    SetWeather {
+        cover: Option<f32>,
+        offset: Option<[f32; 2]>,
+        wind: Option<[f32; 2]>,
     },
     Exit,
     // Play-scenario commands: each enqueues the same `Action` its key or mouse binding does.
@@ -459,6 +471,7 @@ pub struct CommandSettings<'w> {
     car_cap: Option<ResMut<'w, crate::sim::CarCapOverride>>,
     frame_cap: ResMut<'w, crate::frame_cap::FrameCap>,
     tod: ResMut<'w, TimeOfDay>,
+    weather: ResMut<'w, WeatherFrame>,
 }
 
 #[derive(bevy::ecs::system::SystemParam)]
@@ -499,6 +512,7 @@ pub fn run_commands(
         mut car_cap,
         mut frame_cap,
         mut tod,
+        mut weather,
     } = settings;
     queue.items.extend(locked(&INBOX).drain(..));
     if !*locked(&bridge::READY) {
@@ -525,6 +539,11 @@ pub fn run_commands(
         Command::SetTimeOfDay { hour, auto, speed } => {
             cmd_set_time_of_day(&mut tod, hour, auto, speed)
         }
+        Command::SetWeather {
+            cover,
+            offset,
+            wind,
+        } => cmd_set_weather(&mut weather, cover, offset, wind),
         Command::Photo {
             dof,
             focus,
@@ -745,6 +764,49 @@ fn cmd_set_time_of_day(
     if let Some(s) = speed {
         tod.speed = s;
     }
+}
+
+/// `frame` with the finite fields of a `set_weather` command applied: `cover` clamped into 0..1,
+/// `offset` and `wind` taken as given. A field that is not finite is logged and left as it was.
+pub fn weather_patched(
+    mut frame: WeatherFrame,
+    cover: Option<f32>,
+    offset: Option<[f32; 2]>,
+    wind: Option<[f32; 2]>,
+) -> WeatherFrame {
+    if let Some(c) = cover {
+        if c.is_finite() {
+            frame.cloud_cover = c.clamp(0.0, 1.0);
+        } else {
+            warn!("set_weather command: cover {c} is not a number, skipped");
+        }
+    }
+    for (name, field, value) in [
+        ("offset", &mut frame.cloud_offset_xz, offset),
+        ("wind", &mut frame.wind_xz_mps, wind),
+    ] {
+        if let Some(v) = value {
+            let v = Vec2::from_array(v);
+            if v.is_finite() {
+                *field = v;
+            } else {
+                warn!("set_weather command: {name} {v} is not a pair of numbers, skipped");
+            }
+        }
+    }
+    frame
+}
+
+/// Writes the patched frame only when it differs, so an unchanged command does not mark the
+/// resource changed for the receivers' and sky's change-driven scans.
+pub fn cmd_set_weather(
+    weather: &mut ResMut<WeatherFrame>,
+    cover: Option<f32>,
+    offset: Option<[f32; 2]>,
+    wind: Option<[f32; 2]>,
+) {
+    let next = weather_patched(**weather, cover, offset, wind);
+    weather.set_if_neq(next);
 }
 
 fn cmd_walk(
@@ -1284,6 +1346,96 @@ mod tests {
         assert_eq!(
             (tod.hour, tod.auto, tod.speed),
             (23.0, false, DaySpeed::Off)
+        );
+    }
+
+    #[test]
+    fn parses_set_weather_with_any_field_omitted() {
+        let c = parse_script(
+            r#"[{"cmd":"set_weather","cover":0.5,"offset":[120,-75],"wind":[0,0]},
+                {"cmd":"set_weather","cover":0},{"cmd":"set_weather"}]"#,
+        )
+        .unwrap();
+        assert_eq!(
+            c[0],
+            Command::SetWeather {
+                cover: Some(0.5),
+                offset: Some([120.0, -75.0]),
+                wind: Some([0.0, 0.0]),
+            }
+        );
+        assert_eq!(
+            c[1],
+            Command::SetWeather {
+                cover: Some(0.0),
+                offset: None,
+                wind: None
+            }
+        );
+        assert_eq!(c[2].action(), None);
+        assert!(parse_script(r#"[{"cmd":"set_weather","offset":[1]}]"#).is_err());
+    }
+
+    #[test]
+    fn set_weather_clamps_cover_and_refuses_non_finite_fields() {
+        let base = WeatherFrame {
+            cloud_cover: 0.3,
+            cloud_offset_xz: Vec2::new(5.0, 6.0),
+            wind_xz_mps: Vec2::new(1.0, 2.0),
+        };
+        let all = |c, o, w| weather_patched(base, c, o, w);
+        assert_eq!(all(None, None, None), base, "no field changes nothing");
+        assert_eq!(all(Some(7.0), None, None).cloud_cover, 1.0);
+        assert_eq!(all(Some(-2.0), None, None).cloud_cover, 0.0);
+        let set = all(Some(0.5), Some([9.0, -9.0]), Some([0.0, 0.0]));
+        assert_eq!(
+            set,
+            WeatherFrame {
+                cloud_cover: 0.5,
+                cloud_offset_xz: Vec2::new(9.0, -9.0),
+                wind_xz_mps: Vec2::ZERO,
+            }
+        );
+        for bad in [f32::NAN, f32::INFINITY, f32::NEG_INFINITY] {
+            assert_eq!(all(Some(bad), None, None), base, "cover {bad}");
+            assert_eq!(all(None, Some([bad, 1.0]), None), base, "offset {bad}");
+            assert_eq!(all(None, Some([1.0, bad]), None), base, "offset {bad}");
+            assert_eq!(all(None, None, Some([1.0, bad])), base, "wind {bad}");
+        }
+        let mixed = all(Some(f32::NAN), Some([3.0, 4.0]), None);
+        assert_eq!(mixed.cloud_offset_xz, Vec2::new(3.0, 4.0));
+        assert_eq!(mixed.cloud_cover, 0.3, "a bad field skips only itself");
+    }
+
+    #[test]
+    fn an_unchanged_set_weather_does_not_mark_the_frame_changed() {
+        #[derive(Resource, Default)]
+        struct Next(Option<f32>);
+        #[derive(Resource, Default)]
+        struct Seen(Vec<bool>);
+        let mut app = App::new();
+        app.insert_resource(WeatherFrame::default())
+            .init_resource::<Next>()
+            .init_resource::<Seen>()
+            .add_systems(
+                Update,
+                (
+                    |mut next: ResMut<Next>, mut w: ResMut<WeatherFrame>| {
+                        cmd_set_weather(&mut w, next.0.take(), None, None);
+                    },
+                    |w: Res<WeatherFrame>, mut seen: ResMut<Seen>| seen.0.push(w.is_changed()),
+                )
+                    .chain(),
+            );
+        app.update();
+        for cover in [Some(0.4), Some(0.4), None, Some(0.5)] {
+            app.world_mut().resource_mut::<Next>().0 = cover;
+            app.update();
+        }
+        assert_eq!(
+            app.world().resource::<Seen>().0[1..],
+            [true, false, false, true],
+            "only a command that changes a value marks the frame changed"
         );
     }
 

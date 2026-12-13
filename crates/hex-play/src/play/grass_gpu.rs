@@ -57,6 +57,8 @@ use bevy::{
     shape::ViewFrustum,
 };
 
+use hex_render::receivers::ReceiverWeather;
+
 use super::grass::{self, GpuBlade, GrassClock, GrassGroup, GrassInstances, GrassParams};
 
 /// Instance buffers created since start: one per group, never on a density change.
@@ -129,6 +131,7 @@ struct ExtractedGrass {
 fn extract_grass(
     mut out: ResMut<ExtractedGrass>,
     clock: Extract<Res<GrassClock>>,
+    receivers: Extract<Option<Res<ReceiverWeather>>>,
     groups: Extract<
         Query<(
             Entity,
@@ -140,7 +143,7 @@ fn extract_grass(
         )>,
     >,
 ) {
-    out.params = clock.0;
+    out.params = with_weather(clock.0, receivers.as_deref());
     out.groups.clear();
     out.groups
         .extend(groups.iter().map(|(e, re, g, t, v, tag)| ExtractedGroup {
@@ -154,6 +157,15 @@ fn extract_grass(
         }));
 }
 
+/// `params` carrying the receivers' cloud uniform (all zero, the clear value, when the render crate's
+/// plugin is not installed).
+fn with_weather(params: GrassParams, receivers: Option<&ReceiverWeather>) -> GrassParams {
+    GrassParams {
+        weather: receivers.map_or(Vec4::ZERO, |r| r.0),
+        ..params
+    }
+}
+
 const SHADER: &str = "shaders/grass.wesl";
 const PREPASS_SHADER: &str = "shaders/grass_prepass.wesl";
 
@@ -161,7 +173,7 @@ fn grass_layout() -> BindGroupLayoutDescriptor {
     BindGroupLayoutDescriptor::new(
         "grass",
         &BindGroupLayoutEntries::sequential(
-            ShaderStages::VERTEX,
+            ShaderStages::VERTEX_FRAGMENT,
             (
                 uniform_buffer::<GrassParams>(false),
                 uniform_buffer::<GrassTile>(true),
@@ -621,5 +633,40 @@ impl<P: PhaseItem> RenderCommand<P> for DrawGrass {
         pass.set_index_buffer(pipelines.indices.slice(..), IndexFormat::Uint16);
         pass.draw_indexed(0..grass::BLADE_INDICES.len() as u32, 0, 0..drawn);
         RenderCommandResult::Success
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// The cloud shadow is evaluated in the fragment stage, so the shared uniform must be visible
+    /// there (the vertex stage keeps the wind clock).
+    #[test]
+    fn grass_params_are_visible_to_the_fragment_stage() {
+        let layout = grass_layout();
+        assert_eq!(layout.entries.len(), 2);
+        for e in &layout.entries {
+            assert!(
+                e.visibility
+                    .contains(ShaderStages::VERTEX | ShaderStages::FRAGMENT),
+                "binding {}: {:?}",
+                e.binding,
+                e.visibility
+            );
+        }
+    }
+
+    #[test]
+    fn extraction_carries_the_published_cloud_uniform_and_clear_without_it() {
+        let clock = GrassParams {
+            time: 3.0,
+            ..default()
+        };
+        let none = with_weather(clock, None);
+        assert_eq!((none.time, none.weather), (3.0, Vec4::ZERO));
+        let w = ReceiverWeather(Vec4::new(1.0, 2.0, 0.5, 0.2));
+        let got = with_weather(clock, Some(&w));
+        assert_eq!((got.time, got.weather), (3.0, w.0));
     }
 }

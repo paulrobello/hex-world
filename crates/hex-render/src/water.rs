@@ -685,6 +685,9 @@ pub struct WaterParams {
     pub _pad3: u32,
     pub _pad4: u32,
     pub _pad5: u32,
+    /// The ground receivers' cloud shadow (`crate::receivers::ReceiverWeather`, built by `receiver_uniform`): cloud
+    /// offset xz (m), cover, and the key light's global dimming. All 0 under clear weather.
+    pub weather: Vec4,
 }
 
 /// Boats the water clips ([`WaterParams::hulls`]): two vec4 each, mirrored by `water.wesl`.
@@ -796,6 +799,8 @@ pub struct TerrainParams {
     pub wash_amp: f32,
     pub sea_level: f32,
     pub _pad: f32,
+    /// As [`WaterParams::weather`].
+    pub weather: Vec4,
 }
 
 #[derive(Asset, AsBindGroup, Reflect, Debug, Clone)]
@@ -1045,6 +1050,7 @@ pub fn materials(
             wash_amp: WASH_AMP,
             sea_level: level,
             _pad: 0.0,
+            weather: Vec4::ZERO,
         },
         noise,
     });
@@ -1560,11 +1566,12 @@ mod tests {
 
     #[test]
     fn params_match_their_wgsl_structs() {
-        // 8 scalars, the 12 hull vec4s, the boat count and 3 pads (water.wesl `WaterParams`).
+        // 8 scalars (32), the 12 hull vec4s, the boat count and 3 pads (16) and the weather vec4
+        // (16) (water.wesl `WaterParams`).
         assert_eq!(
             WaterParams::min_size().get(),
-            32 + 16 * HULL_SLOTS as u64 + 16
+            32 + 16 * HULL_SLOTS as u64 + 16 + 16
         );
-        assert_eq!(TerrainParams::min_size().get(), 16);
+        assert_eq!(TerrainParams::min_size().get(), 32);
     }
 }

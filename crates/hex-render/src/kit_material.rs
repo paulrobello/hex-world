@@ -89,13 +89,25 @@ pub struct KitParams {
     pub animal_head: Vec4,
 }
 
-#[derive(Asset, AsBindGroup, Reflect, Debug, Clone, Default)]
+#[derive(Asset, AsBindGroup, Reflect, Debug, Clone)]
 pub struct KitExt {
     #[uniform(100)]
     pub params: KitParams,
     #[texture(101)]
     #[sampler(102)]
     pub masks: Option<Handle<Image>>,
+    #[storage(103, read_only, visibility(fragment))]
+    pub weather: Handle<bevy::render::storage::ShaderBuffer>,
+}
+
+impl Default for KitExt {
+    fn default() -> Self {
+        Self {
+            params: default(),
+            masks: None,
+            weather: crate::receivers::KIT_WEATHER,
+        }
+    }
 }
 
 impl MaterialExtension for KitExt {
@@ -376,6 +388,7 @@ pub fn build_material(
         extension: KitExt {
             params: params_for(r, hooks),
             masks: r.masks.as_ref().map(|m| load_map(server, m)),
+            weather: crate::receivers::KIT_WEATHER,
         },
     }
 }
@@ -705,8 +718,8 @@ mod tests {
         }
     }
 
-    /// The WGSL struct is nine scalars, then the blossom vec4 (16-byte aligned at offset 48) and
-    /// the two animal rig vec4s: the Rust side must stay 96 bytes.
+    /// The WGSL struct is nine scalars (36 bytes, padded to 48), then the blossom, the two animal
+    /// rig vec4s (16-byte aligned from offset 48): the Rust side must stay 96 bytes.
     #[test]
     fn params_are_96_bytes() {
         assert_eq!(KitParams::min_size().get(), 96);
