@@ -1,0 +1,62 @@
+{
+  "command": [
+    "target/release/hex-world",
+    "--script",
+    "docs/checkpoints/lighthouse/pier-check.json",
+    "--size",
+    "1600x1000",
+    "--seed",
+    "1",
+    "--fps",
+    "off",
+    "--tilt",
+    "off",
+    "--scenario",
+    "play",
+    "--tilt",
+    "off",
+    "--clock",
+    "fixed",
+    "--size",
+    "1280x800"
+  ],
+  "env": {},
+  "attempts": [
+    {
+      "load_before": [
+        5.06,
+        4.02,
+        2.62
+      ],
+      "exit": 0,
+      "timed_out": false,
+      "seconds": 19.4,
+      "load_after": [
+        4.24,
+        3.89,
+        2.6
+      ],
+      "frames": {
+        "pier-left": {
+          "mean": 0.1159,
+          "luma": 0.1157,
+          "contrast": 0.1163,
+          "problem": null
+        },
+        "pier-right": {
+          "mean": 0.1426,
+          "luma": 0.1463,
+          "contrast": 0.1698,
+          "problem": null
+        },
+        "pier-gate": {
+          "mean": 0.1456,
+          "luma": 0.1468,
+          "contrast": 0.1307,
+          "problem": null
+        }
+      },
+      "problems": []
+    }
+  ]
+}

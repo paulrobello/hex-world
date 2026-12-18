@@ -230,12 +230,16 @@ fn sky_cloud_lobes(eye: vec3<f32>, dir: vec3<f32>, offset_xz: vec2<f32>, cover: 
     for (var iz = 0; iz < nz; iz++) {
         for (var ix = 0; ix < nx; ix++) {
             let cell = vec2(ax.x + ix, az.x + iz);
-            let main = sky_lobe(cell, 0u);
-            let amp = sky_cloud_shape(main[0].xz + offset_xz, offset_xz, c);
             let formation = weather_lattice(cell, SKY_LOBE_SEED ^ 127u);
-            if amp <= 0.0 || formation > mix(0.77, 1.0, smoothstep(0.65, 0.9, c)) {
-                continue;
-            }
+            if formation > mix(0.77, 1.0, smoothstep(0.65, 0.9, c)) { continue; }
+            let main = sky_lobe(cell, 0u);
+            let centre_xz = main[0].xz;
+            let delta = end - start;
+            let nearest = start + delta * clamp(dot(centre_xz - start, delta) / max(dot(delta,delta), 1.0e-8), 0.0, 1.0);
+            let gap = centre_xz - nearest;
+            if dot(gap,gap) > SKY_LOBE_REACH * SKY_LOBE_REACH { continue; }
+            let amp = sky_cloud_shape(centre_xz + offset_xz, offset_xz, c);
+            if amp <= 0.0 { continue; }
             for (var k = 0u; k <= SKY_LOBE_SATELLITES; k++) {
                 let lobe_k = sky_lobe(cell, k);
                 let centre = lobe_k[0];

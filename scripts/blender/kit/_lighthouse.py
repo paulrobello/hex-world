@@ -70,6 +70,7 @@ WALL_R, WALL_Y, WALL_T, WALL_H = 3.0, 3.0, 0.22, 0.9
 WALL_RIDGE = 0.05  # the coping's rounded crown over the wall top
 GATE = (1.5, 2.7)  # the gate's x range in the +y leg
 PIER = (0.3, 0.13, 1.15)  # gate pier: length along the wall, half width across, height
+assert PIER[1] > WALL_T / 2 and PIER[2] > YARD_TOP + WALL_H + WALL_RIDGE, "a gate pier covers the wall end at the gate"
 
 # Tower door (+x, recessed through the plinth) and windows: (azimuth deg, sill z, width, height).
 DOOR_W, DOOR_H = 0.62, 2.0
@@ -457,10 +458,9 @@ def wall_runs(seg):
 def wall(m, lod, ridge=True):
     """A white rendered wall of WALL_T thickness, WALL_H above the yard, from DROP, with a rounded
     coping (its crown WALL_RIDGE up); each run's faces share vertices, so the back arc shades round.
-    End caps only at the gate (the arc meets the legs, and the legs end inside the cottage's front
-    wall); gate piers flank the opening."""
+    The piers close the gate ends. A wall cap there would overlap the pier face."""
     top_z = YARD_TOP + WALL_H
-    capped = {(2, 1), (3, 0)}
+    capped = set() if lod.get("piers") else {(2, 1), (3, 0)}
     for r_i, run in enumerate(wall_runs(lod["wall_seg"])):
         pts = [Vector((x, y, 0)) for x, y in run]
         n = len(pts)

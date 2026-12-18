@@ -1395,6 +1395,9 @@ mod tests {
         ]
         .map(helper)
         .join("\n");
+        let banks = helper("fn sky_cloud_lobes(");
+        let reject = banks.find("dot(gap,gap)").expect("bank distance rejection");
+        assert!(reject < banks.find("sky_cloud_shape(").unwrap());
         let consts = sky
             .lines()
             .filter(|l| l.starts_with("const SKY_") || l.starts_with("const CLOUD_EYE_FADE"))
@@ -1538,6 +1541,8 @@ mod tests {
                     let (c, r) = lobe(cell, k);
                     assert!(r.cmpgt(Vec3::ZERO).all(), "{cell} {k}: {r}");
                     let b = r * 1.2;
+                    // The ray test uses a circle around the actual bank centre, not its cell span.
+                    assert!(main.distance(c.xz()) + b.xz().max_element() <= reach);
                     let lo_edge = (lo - (c.xz() - b.xz())).max_element();
                     let hi_edge = ((c.xz() + b.xz()) - hi).max_element();
                     worst_reach = worst_reach.max(lo_edge).max(hi_edge);

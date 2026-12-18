@@ -444,11 +444,22 @@ pub(super) fn settle(
     hierarchy: Query<(&Transform, Option<&ChildOf>)>,
     children: Query<&Children>,
     rotors: Query<(), Or<(With<KitRotor>, With<LighthouseLamp>)>>,
+    (groups, scatter, mut late): (
+        Query<(), Added<super::scatter::ScatterGroup>>,
+        Option<Res<super::scatter::PlayScatter>>,
+        Local<bool>,
+    ),
     herd: Query<(), With<crate::farm::HerdAnimal>>,
 ) {
     let Some(spawned) = spawned else { return };
     if config.kit_hooks == hex_render::KitHooks::Autumn {
         return;
+    }
+    // Budgeted web scatter can arrive after the tile settled. Collect once at the end of the wave.
+    *late |= !groups.is_empty();
+    if *late && !scatter.is_some_and(|s| s.pending) {
+        chunks.pending = true;
+        *late = false;
     }
     if spawned.is_changed() || rises.is_changed() {
         chunks.pending = true;
@@ -1002,6 +1013,49 @@ mod tests {
             .resource_mut::<PlayRises>()
             .rest(Axial::ORIGIN);
         (app, root, first)
+    }
+
+    #[test]
+    fn scatter_arriving_after_settlement_is_instanced() {
+        let (mut app, root, first) = app();
+        let mesh = app.world().get::<Mesh3d>(first).unwrap().clone();
+        app.add_systems(Update, settle);
+        app.update();
+        app.init_resource::<super::super::scatter::PlayScatter>();
+        app.world_mut()
+            .resource_mut::<super::super::scatter::PlayScatter>()
+            .pending = true;
+        let group = app
+            .world_mut()
+            .spawn((
+                super::super::scatter::ScatterGroup,
+                Transform::IDENTITY,
+                ChildOf(root),
+            ))
+            .id();
+        let late = app
+            .world_mut()
+            .spawn((
+                mesh,
+                MeshMaterial3d::<KitMaterial>::default(),
+                Transform::IDENTITY,
+                Lod(0),
+                ChildOf(group),
+            ))
+            .id();
+        app.update();
+        assert!(app.world().entities().contains(late));
+        app.world_mut()
+            .resource_mut::<super::super::scatter::PlayScatter>()
+            .pending = false;
+        app.update();
+        assert!(!app.world().entities().contains(late));
+        assert_eq!(
+            app.world().resource::<PlayChunks>().tiles[&root]
+                .parts
+                .len(),
+            51
+        );
     }
 
     #[test]

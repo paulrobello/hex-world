@@ -113,7 +113,7 @@ pub struct PlayScatter {
     /// Grounds being prepared a few steps a frame, by tile id.
     jobs: HashMap<String, PrepareJob>,
     /// The last sync left work for the next frame.
-    pending: bool,
+    pub(in crate::play) pending: bool,
     /// Syncs run, and the one that last published a new [`ScatterLayouts::revision`].
     runs: u64,
     bumped_at: u64,

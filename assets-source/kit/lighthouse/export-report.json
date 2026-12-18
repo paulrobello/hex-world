@@ -11,7 +11,7 @@
     },
     {
       "path": "scripts/blender/kit/_lighthouse.py",
-      "sha256": "92b78357447103c1d56d2989f2d3eb4a5d3aad88578b4b40ce2f6cd57e9c7fec"
+      "sha256": "e694592d61c1ac5ce334f8a088f2a2d84d9d09e916482698de69f37dd200b914"
     }
   ],
   "lamp": {
@@ -37,8 +37,8 @@
     ]
   },
   "lodTris": {
-    "lighthouse_lod0": 1491,
-    "lighthouse_lod1": 717,
+    "lighthouse_lod0": 1485,
+    "lighthouse_lod1": 713,
     "lighthouse_lod2": 219
   },
   "nodes": [
@@ -55,8 +55,8 @@
     "lighthouse_lamp_lod0": 184,
     "lighthouse_lamp_lod1": 80,
     "lighthouse_lamp_lod2": 12,
-    "lighthouse_lod0": 1307,
-    "lighthouse_lod1": 637,
+    "lighthouse_lod0": 1301,
+    "lighthouse_lod1": 633,
     "lighthouse_lod2": 207
   },
   "pieceId": "lighthouse",
