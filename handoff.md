@@ -4,6 +4,18 @@ Start here in a fresh session (Claude Code or Claude Desktop). Then read `CLAUDE
 
 ## State
 
+- 2026-12-20 (noon PST): **Board pass (/dbl). Every open P5 card now waits on Paul** through `docs/review/2026-12-20-owner-queue.md` (PQ1-PQ3).
+  - **Waterfall perf row:** card `01a2530b26f5` is done. The PRD §10/§15 rows were measured on the M6 MiniMac (`fd0e1b4`). `e2e/perf-close-camera.mjs` now fails a hung run at `RUN_DEADLINE_MS` (`e39154e`).
+  - **Cloud shadows,** card `01a262fd3f48`: blocked. C1 and C2 are verified in the tree. C3 waits on the PQ1 budget decision (card `01a27662d957`, also blocked) and C4 on the PQ2 owner check on 8094.
+  - **Season and weather wind,** card `01a13d755d`: all three criteria are checked, and the card is blocked on PQ2 and PQ3.
+    - The branch is `worktree-agent-aa8fee5b3504efa0c`: `219f4f8`, `57275e1`, and `16fafc0` with the evidence shots. It is NOT merged, and its worktree is kept.
+    - MiniMac checks: native and web smoke are clean; thumbs are byte-identical; perf equals main, including a mid-run `set_season`.
+    - Open risk: culling uses rest-pose bounds, so swaying crowns can poke out up to about 1.6 m at the winter peak. That already exists on main, and the branch scales it by at most 1.5×.
+    - On approval: rebase, squash-merge, `make build-web`, and remove the worktree.
+  - **Contact sheet:** the stale lighthouse row (missed by `bb465e1`) was rebuilt from the committed WebPs (`ee5ce13`).
+  - **Push status:** the local commits `dec17f8..ee5ce13` are all docs or e2e. They ride along with the next significant push.
+  - The P5 umbrella card `01a131b7d76d` is back in backlog.
+
 - 2026-12-20 (8:15 AM PST): **Dependency sweep merged and pushed** (`ae2b699`, card `01a2941e80b1`). Cargo.lock transitive-only refresh (bevy stays `=0.20.1`; toolchain 1.100.1 is current stable). npm: biome 2.6.11 (two web/ui union types reformatted for its new formatter rules), typescript 7.1.2, @types/node 24.19.5 (kept on the node-24 line), playwright 1.66.1 (1.66 breaking changes verified unused, smoke green), meshoptimizer 1.3.0 (encode API unchanged). Python ruff 0.17.8; pillow/numpy already latest. CI: upload-pages-artifact v5.0.1, trunk v0.22.2 (sha256 verified against the release tarball; README synced). The kit-compress UASTC byte-hash test was re-pinned for macOS 27.2 libktx drift — the old hash fails on HEAD too (verified by A/B), and older-OS arm64 hosts (minimac) may still hash the old way; reconcile if that test goes red there. `make checkall`, `make checkall-ci` and e2e smoke all green; CI watched after push.
 
 - P5 cloud review: `?scenario=play&tier=high&tod=12&clouds=0.65` starts the approved moving banks. Clear is the default. `set_weather` controls repeatable phases. Kit receivers share one fixed-size buffer so drift does not rebuild material bind groups. The large-world frame budget remains open even without clouds. Check the integrated build before closing the cloud card.
