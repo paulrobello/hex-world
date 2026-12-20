@@ -4,6 +4,7 @@ Start here in a fresh session (Claude Code or Claude Desktop). Then read `CLAUDE
 
 ## State
 
+- 2026-12-20 (12:20 PM PST): **Paul answered PQ1-PQ3.** PQ1 O1: the M4 Max frame result is accepted (PRD §10, `6570eb4`) and card `01a27662d957` is done. PQ2: the clouds are approved and card `01a262fd3f48` is done. PQ3 O1: the wind tuning is accepted as a starting point. The wind branch was rebased, passed checkall-ci and was squash-merged as `e4f8c27`, and card `01a13d755d` is done. Its worktree is removed. The notes below record the state before these answers.
 - 2026-12-20 (noon PST): **Board pass (/dbl). Every open P5 card now waits on Paul** through `docs/review/2026-12-20-owner-queue.md` (PQ1-PQ3).
   - **Waterfall perf row:** card `01a2530b26f5` is done. The PRD §10/§15 rows were measured on the M6 MiniMac (`fd0e1b4`). `e2e/perf-close-camera.mjs` now fails a hung run at `RUN_DEADLINE_MS` (`e39154e`).
   - **Cloud shadows,** card `01a262fd3f48`: blocked. C1 and C2 are verified in the tree. C3 waits on the PQ1 budget decision (card `01a27662d957`, also blocked) and C4 on the PQ2 owner check on 8094.
