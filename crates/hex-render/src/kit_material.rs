@@ -98,6 +98,9 @@ pub struct KitExt {
     pub masks: Option<Handle<Image>>,
     #[storage(103, read_only, visibility(fragment))]
     pub weather: Handle<bevy::render::storage::ShaderBuffer>,
+    /// The season's and weather's wind (`crate::wind::KIT_WIND`), shared by every kit material.
+    #[storage(104, read_only, visibility(vertex))]
+    pub wind: Handle<bevy::render::storage::ShaderBuffer>,
 }
 
 impl Default for KitExt {
@@ -106,6 +109,7 @@ impl Default for KitExt {
             params: default(),
             masks: None,
             weather: crate::receivers::KIT_WEATHER,
+            wind: crate::wind::KIT_WIND,
         }
     }
 }
@@ -389,6 +393,7 @@ pub fn build_material(
             params: params_for(r, hooks),
             masks: r.masks.as_ref().map(|m| load_map(server, m)),
             weather: crate::receivers::KIT_WEATHER,
+            wind: crate::wind::KIT_WIND,
         },
     }
 }

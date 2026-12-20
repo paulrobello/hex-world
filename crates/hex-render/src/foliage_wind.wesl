@@ -4,6 +4,9 @@
 // nothing. The push comes from hex_render::wind, the field the grass bends in, so grass, reeds,
 // flowers and trees move with the same gusts.
 //
+// The season's and weather's wind parameters (`wind::WindParams`) come from the caller: the kit
+// vertex stages read hex_render::kit_common's `kit_wind` (binding 104), the compute pass its own.
+//
 // Inputs per vertex: its rest world position, the instance origin (the piece pivot: a tree's trunk
 // base) and TEXCOORD_1 `wind` (U sway weight in [0, 1], V phase in [0, 1]; project.md "Tree wind
 // data"); per slot, `amp`, metres of displacement per unit of wind push (`Slot::wind`).
@@ -56,12 +59,12 @@ struct Field {
     ip: f32,
 }
 
-fn field(world: vec3<f32>, origin: vec3<f32>, tree: bool, t: f32) -> Field {
+fn field(world: vec3<f32>, origin: vec3<f32>, tree: bool, t: f32, w: wind::WindParams) -> Field {
     var p = world.xz;
     if (tree) {
         p = origin.xz;
     }
-    return Field(wind::sample(p, t), instance_phase(origin));
+    return Field(wind::sample(p, t, w), instance_phase(origin));
 }
 
 // A field packed in a vec4 (push, gust, phase): a tree's field, sampled at its trunk base, is the
@@ -95,6 +98,6 @@ fn offset_at(f: Field, world: vec3<f32>, origin: vec3<f32>, sway: vec2<f32>, amp
 }
 
 // World-space offset at time `t` of a vertex at rest position `world` (see the header).
-fn offset(world: vec3<f32>, origin: vec3<f32>, sway: vec2<f32>, amp: f32, tree: bool, t: f32) -> vec3<f32> {
-    return offset_at(field(world, origin, tree, t), world, origin, sway, amp, tree, t);
+fn offset(world: vec3<f32>, origin: vec3<f32>, sway: vec2<f32>, amp: f32, tree: bool, t: f32, w: wind::WindParams) -> vec3<f32> {
+    return offset_at(field(world, origin, tree, t, w), world, origin, sway, amp, tree, t);
 }

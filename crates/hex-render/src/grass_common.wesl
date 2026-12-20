@@ -26,6 +26,9 @@ struct GrassParams {
     // The ground receivers' cloud shadow (hex_render::weather `receiver_direct_scale`): cloud offset
     // xz (m), cover, the key light's global dimming. 0 under clear weather.
     weather: vec4<f32>,
+    // The season's and weather's wind (hex_render::wind `WindUniform`, `wind::WindParams`).
+    wind_a: vec4<f32>,
+    wind_b: vec4<f32>,
 }
 
 // One tile's group: its transform now and one frame ago, and its season tag (0 is summer).
@@ -77,7 +80,7 @@ fn pose(world_from_local: mat4x4<f32>, root: vec3<f32>, blade: vec2<f32>, shape:
     let h = abs(shape.y) * tall * s;
     let wide = 1.0 + 1.5 * (1.0 - keep);
 
-    let w = wind::sample(root_w.xz, t);
+    let w = wind::sample(root_w.xz, t, wind::WindParams(grass.wind_a, grass.wind_b));
     let stiff = 0.7 + 0.6 * fract(rank * 37.0);
     // A random lean along the facing and a slighter tilt along the right axis, then the wind.
     let lean = face * (fract(rank * 113.0) - 0.5) * 0.5 + right.xz * (fract(rank * 71.0) - 0.5) * 0.3;

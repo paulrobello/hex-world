@@ -225,7 +225,7 @@ fn shade_kit_prepass_vertex(
         let t = prepass_globals.time;
         var f = foliage_wind::unpack(field_in);
         if (!(tree && has_field)) {
-            f = foliage_wind::field(rest, wind_origin, tree, t);
+            f = foliage_wind::field(rest, wind_origin, tree, t, kit_common::kit_wind);
         }
         offset = foliage_wind::offset_at(f, rest, wind_origin, vertex.uv_b, amp, tree, t);
 @if(MOTION_VECTOR_PREPASS)

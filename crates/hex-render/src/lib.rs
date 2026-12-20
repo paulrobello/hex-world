@@ -27,6 +27,7 @@ pub mod sky;
 pub mod tilt_shift;
 pub mod water;
 pub mod weather;
+pub mod wind;
 #[cfg(feature = "gate-tools")]
 pub mod workload;
 pub use config::{
@@ -193,6 +194,7 @@ impl Plugin for HexRenderPlugin {
                 photo_fx::PhotoFxPlugin,
                 sky::SkyPlugin,
                 receivers::ReceiverWeatherPlugin,
+                wind::WindPlugin,
                 lighthouse::LighthousePlugin,
             ))
             .init_resource::<AgentsPaused>()

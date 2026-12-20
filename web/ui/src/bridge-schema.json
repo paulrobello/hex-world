@@ -4653,6 +4653,9 @@
     "set_reduced_motion": [
       "on"
     ],
+    "set_season": [
+      "season"
+    ],
     "set_tier": [
       "tier"
     ],
@@ -4827,6 +4830,12 @@
       "slope_ocean",
       "slope_rail",
       "own_slope"
+    ],
+    "season": [
+      "autumn",
+      "spring",
+      "summer",
+      "winter"
     ],
     "shape_step": [
       "next",

@@ -5,6 +5,7 @@
 // (`shaders.wesl`, `shaders/kit_common/<item>.wesl`), which 404s on the web; a package import is
 // resolved from registered shaders only.
 import bevy_pbr::render::pbr_bindings;
+import hex_render::wind;
 
 struct KitParams {
     tile_inv_m: f32,
@@ -57,6 +58,9 @@ fn slot_colors() -> bool {
 }
 
 @group(constants::MATERIAL_BIND_GROUP) @binding(100) var<uniform> kit: KitParams;
+// The season's and weather's wind (hex_render::wind `KIT_WIND`, one buffer every kit material
+// shares), read by the foliage sway in the vertex stage of every pass.
+@group(constants::MATERIAL_BIND_GROUP) @binding(104) var<storage, read> kit_wind: wind::WindParams;
 
 fn tileable() -> bool {
     return (kit.flags & FLAG_TILEABLE) != 0u;

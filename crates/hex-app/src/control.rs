@@ -16,6 +16,7 @@ use hex_render::{
     setup_scene,
     tilt_shift::{TiltPinned, TiltShiftSettings},
     weather::WeatherFrame,
+    wind::Season,
 };
 use serde::Deserialize;
 
@@ -177,6 +178,13 @@ pub enum Command {
         cover: Option<f32>,
         offset: Option<[f32; 2]>,
         wind: Option<[f32; 2]>,
+    },
+    /// The season the wind follows (`hex_render::wind::Season`: `spring`, `summer`, `autumn` or
+    /// `winter`; a name outside these fails the script at parse time). The wind's strength, gust
+    /// frequency and direction ease to the season's and the cloud cover's over a few seconds of game
+    /// time. Session state like the weather: not saved, and the HUD does not send it yet.
+    SetSeason {
+        season: Season,
     },
     Exit,
     // Play-scenario commands: each enqueues the same `Action` its key or mouse binding does.
@@ -472,6 +480,7 @@ pub struct CommandSettings<'w> {
     frame_cap: ResMut<'w, crate::frame_cap::FrameCap>,
     tod: ResMut<'w, TimeOfDay>,
     weather: ResMut<'w, WeatherFrame>,
+    season: ResMut<'w, Season>,
 }
 
 #[derive(bevy::ecs::system::SystemParam)]
@@ -513,6 +522,7 @@ pub fn run_commands(
         mut frame_cap,
         mut tod,
         mut weather,
+        mut season,
     } = settings;
     queue.items.extend(locked(&INBOX).drain(..));
     if !*locked(&bridge::READY) {
@@ -544,6 +554,9 @@ pub fn run_commands(
             offset,
             wind,
         } => cmd_set_weather(&mut weather, cover, offset, wind),
+        Command::SetSeason { season: s } => {
+            season.set_if_neq(s);
+        }
         Command::Photo {
             dof,
             focus,

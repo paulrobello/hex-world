@@ -57,7 +57,7 @@ use bevy::{
     shape::ViewFrustum,
 };
 
-use hex_render::receivers::ReceiverWeather;
+use hex_render::{receivers::ReceiverWeather, wind::WindUniform};
 
 use super::grass::{self, GpuBlade, GrassClock, GrassGroup, GrassInstances, GrassParams};
 
@@ -132,6 +132,7 @@ fn extract_grass(
     mut out: ResMut<ExtractedGrass>,
     clock: Extract<Res<GrassClock>>,
     receivers: Extract<Option<Res<ReceiverWeather>>>,
+    wind: Extract<Option<Res<WindUniform>>>,
     groups: Extract<
         Query<(
             Entity,
@@ -143,7 +144,7 @@ fn extract_grass(
         )>,
     >,
 ) {
-    out.params = with_weather(clock.0, receivers.as_deref());
+    out.params = with_wind(with_weather(clock.0, receivers.as_deref()), wind.as_deref());
     out.groups.clear();
     out.groups
         .extend(groups.iter().map(|(e, re, g, t, v, tag)| ExtractedGroup {
@@ -162,6 +163,17 @@ fn extract_grass(
 fn with_weather(params: GrassParams, receivers: Option<&ReceiverWeather>) -> GrassParams {
     GrassParams {
         weather: receivers.map_or(Vec4::ZERO, |r| r.0),
+        ..params
+    }
+}
+
+/// `params` carrying the season's and weather's wind (the calm field, summer under a clear sky, when
+/// the render crate's plugin is not installed).
+fn with_wind(params: GrassParams, wind: Option<&WindUniform>) -> GrassParams {
+    let w = wind.copied().unwrap_or_default();
+    GrassParams {
+        wind_a: w.a,
+        wind_b: w.b,
         ..params
     }
 }
@@ -668,5 +680,22 @@ mod tests {
         let w = ReceiverWeather(Vec4::new(1.0, 2.0, 0.5, 0.2));
         let got = with_weather(clock, Some(&w));
         assert_eq!((got.time, got.weather), (3.0, w.0));
+    }
+
+    #[test]
+    fn extraction_carries_the_published_wind_and_the_calm_field_without_it() {
+        let clock = GrassParams {
+            time: 3.0,
+            ..default()
+        };
+        let calm = WindUniform::default();
+        let none = with_wind(clock, None);
+        assert_eq!((none.time, none.wind_a, none.wind_b), (3.0, calm.a, calm.b));
+        let w = WindUniform::of(
+            hex_render::wind::wind_target(hex_render::wind::Season::Winter, 0.8),
+            Vec2::new(4.0, -2.0),
+        );
+        let got = with_wind(clock, Some(&w));
+        assert_eq!((got.time, got.wind_a, got.wind_b), (3.0, w.a, w.b));
     }
 }

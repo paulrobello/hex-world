@@ -139,11 +139,22 @@ mod tests {
         receivers::{ReceiverWeather, ReceiverWeatherPlugin},
         water::{TerrainMaterial, WaterMaterial},
         weather::WeatherFrame,
+        wind::{Season, WindPlugin, WindUniform, wind_target},
     };
 
     /// What the stand-in for `control::run_commands` applies on its next run.
     #[derive(Resource, Default)]
     struct Pending(Option<Patch>);
+
+    /// The season the stand-in sets on its next run.
+    #[derive(Resource, Default)]
+    struct PendingSeason(Option<Season>);
+
+    fn scripted_season(mut pending: ResMut<PendingSeason>, mut season: ResMut<Season>) {
+        if let Some(s) = pending.0.take() {
+            season.set_if_neq(s);
+        }
+    }
 
     type Patch = (Option<f32>, Option<[f32; 2]>, Option<[f32; 2]>);
 
@@ -168,13 +179,15 @@ mod tests {
                     hooks: KitHooks::None,
                 },
                 ReceiverWeatherPlugin,
+                WindPlugin,
             ))
             .init_resource::<Assets<KitMaterial>>()
             .init_resource::<Assets<WaterMaterial>>()
             .init_resource::<Assets<TerrainMaterial>>()
             .init_resource::<Pending>()
+            .init_resource::<PendingSeason>()
             .insert_resource(start)
-            .add_systems(Update, in_commands_slot(scripted));
+            .add_systems(Update, in_commands_slot((scripted, scripted_season)));
         let sun = app
             .world_mut()
             .spawn((DirectionalLight::default(), Transform::default()))
@@ -228,6 +241,54 @@ mod tests {
             clear * scale
         );
         assert!(lux(&app, sun) < before, "{} vs {before}", lux(&app, sun));
+    }
+
+    /// A command that sets the season or the cover moves the published wind in the frame it runs (the
+    /// wind is driven after the command slot), and the wind then eases toward the new target on
+    /// game time: a held capture holds it mid-blend.
+    #[test]
+    fn a_scripted_season_moves_the_wind_in_the_frame_it_runs() {
+        let (mut app, _) = rig(WeatherFrame::default());
+        let calm = *app.world().resource::<WindUniform>();
+        assert_eq!(
+            calm,
+            WindUniform::default(),
+            "summer, clear: the fixed field"
+        );
+        app.world_mut().resource_mut::<PendingSeason>().0 = Some(Season::Winter);
+        app.update();
+        let first = *app.world().resource::<WindUniform>();
+        assert_ne!(first, calm, "observed in the frame it ran");
+        let target = wind_target(Season::Winter, 0.0);
+        assert!(
+            first.b.z > 1.0 && first.b.z < target.strength,
+            "easing: {first:?}"
+        );
+
+        app.world_mut().resource_mut::<Time<Virtual>>().pause();
+        app.update();
+        let held = *app.world().resource::<WindUniform>();
+        for _ in 0..30 {
+            app.update();
+        }
+        assert_eq!(
+            *app.world().resource::<WindUniform>(),
+            held,
+            "a held clock holds the blend"
+        );
+        app.world_mut().resource_mut::<Time<Virtual>>().unpause();
+
+        // Cover drives the wind too, also in the frame it is set.
+        app.update();
+        let before = *app.world().resource::<WindUniform>();
+        app.world_mut().resource_mut::<Pending>().0 = Some((Some(1.0), None, None));
+        app.update();
+        let after = *app.world().resource::<WindUniform>();
+        let step = |u: WindUniform| u.b.xy().length();
+        assert!(
+            step(after) - step(before) > 0.5 * (step(before) - step(first)).abs(),
+            "the cover pushes the pace up at once: {before:?} -> {after:?}"
+        );
     }
 
     /// A held capture pauses `Time<Virtual>`, and while it does neither the sky's cloud field nor

@@ -69,6 +69,9 @@ pub struct Flags {
     /// A loaded save does not move it (`persist::run` re-pins it and holds Auto off).
     pub time_of_day: Option<f32>,
     pub cloud_cover: f32,
+    /// `season=<spring|summer|autumn|winter>`: the season the wind starts in (`hex_render::wind`).
+    /// Summer, the default, is the pre-P5 wind. Session state, not saved.
+    pub season: hex_render::wind::Season,
     /// `gpu_timing=on`: per-pass GPU timestamps in the diag output (`hex_play::gpu_timing`).
     pub gpu_timing: bool,
     /// `photo-export=1|2|4`: once ready, export a photo-mode PNG at that scale, named
@@ -386,6 +389,15 @@ const FLAG_HANDLERS: &[(&str, FlagHandler)] = &[
             .warnings
             .push(format!("bad clouds '{v}', expected 0 to 1")),
     }),
+    ("season", |state, k, v| {
+        set_or_warn(
+            &mut state.f.season,
+            hex_render::wind::Season::parse(v),
+            k,
+            v,
+            &mut state.warnings,
+        )
+    }),
     ("tod", |state, _k, v| match v.parse::<f32>() {
         Ok(h) if h.is_finite() => state.f.time_of_day = Some(h),
         _ => state
@@ -601,6 +613,7 @@ pub fn web_pairs() -> Vec<(String, String)> {
         "tier_warm",
         "tod",
         "clouds",
+        "season",
         "gpu_timing",
         "kit_ablate",
         "shadow_proxy",
@@ -721,6 +734,27 @@ mod tests {
         for bad in ["NaN", "inf", "-1", "1.1", ""] {
             let (f, warnings) = flags_from_pairs(&p(&[("clouds", bad)]));
             assert_eq!(f.cloud_cover, 0.0);
+            assert_eq!(warnings.len(), 1);
+        }
+    }
+
+    #[test]
+    fn season_key_picks_a_season_and_defaults_to_summer() {
+        use hex_render::wind::Season;
+        assert_eq!(flags_from_pairs(&[]).0.season, Season::Summer);
+        for (value, want) in [
+            ("spring", Season::Spring),
+            ("summer", Season::Summer),
+            ("autumn", Season::Autumn),
+            ("winter", Season::Winter),
+        ] {
+            let (f, warnings) = flags_from_pairs(&p(&[("season", value)]));
+            assert!(warnings.is_empty());
+            assert_eq!(f.season, want);
+        }
+        for bad in ["fall", "Winter", ""] {
+            let (f, warnings) = flags_from_pairs(&p(&[("season", bad)]));
+            assert_eq!(f.season, Season::Summer);
             assert_eq!(warnings.len(), 1);
         }
     }

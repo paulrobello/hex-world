@@ -15,9 +15,15 @@
 // - Flutter: 0.9 m noise scrolled at 4.5 m/s, a small fast push across the wind.
 // Callers pass the wind clock: `Time` advances by exactly 1/60 s per frame under `--clock fixed`,
 // so captures are reproducible.
+//
+// The season and the weather set the field through `WindParams` (crates/hex-render/src/wind.rs,
+// `WindUniform`, blended on the game clock): the prevailing direction, the drift every layer
+// scrolls by, and strength and gust multipliers. The drift is anchored, `base + velocity * t`, so a
+// change of pace or direction never moves the bands already on the ground; wind.rs re-anchors
+// `base` in the frame `velocity` changes. Summer under clear sky is (0.8, 0.6), base 0, velocity
+// (0.8, 0.6), strength and gust 1: exactly the fixed field this library drew before P5.
 
-// Prevailing direction (unit, world xz) and the layers' scales (m), speeds (m/s) and amplitudes.
-const PREVAILING: vec2<f32> = vec2(0.8, 0.6);
+// The layers' scales (m), speeds (m/s, multiples of the drift velocity) and amplitudes.
 const DIR_SCALE: f32 = 90.0;
 const DIR_DETAIL_SCALE: f32 = 20.0;
 const DIR_SPEED: f32 = 1.2;
@@ -37,6 +43,13 @@ const BASE: f32 = 0.12;
 struct Wind {
     push: vec2<f32>,
     gust: f32,
+}
+
+// `a` is (prevailing direction xy, unit; drift base xy, m), `b` is (drift velocity xy, m/s;
+// strength multiplier; gust multiplier). wind.rs `WindUniform` packs it.
+struct WindParams {
+    a: vec4<f32>,
+    b: vec4<f32>,
 }
 
 fn hash(x: u32) -> u32 {
@@ -63,21 +76,22 @@ fn value_noise(p: vec2<f32>, seed: u32) -> f32 {
     return mix(mix(a, b, u.x), mix(d, e, u.x), u.y);
 }
 
-fn sample(p: vec2<f32>, t: f32) -> Wind {
-    let drift = PREVAILING * t;
+fn sample(p: vec2<f32>, t: f32, w: WindParams) -> Wind {
+    let prevailing = w.a.xy;
+    let drift = w.a.zw + w.b.xy * t;
     let d0 = value_noise((p - drift * DIR_SPEED) / DIR_SCALE, 0x1729u);
     let d1 = value_noise((p - drift * (DIR_SPEED * 2.0)) / DIR_DETAIL_SCALE, 0x2843u);
     let swing = ((d0 - 0.5) + DIR_DETAIL * (d1 - 0.5)) * 2.0 * DIR_SWING;
     let c = cos(swing);
     let s = sin(swing);
-    let dir = vec2(PREVAILING.x * c - PREVAILING.y * s, PREVAILING.x * s + PREVAILING.y * c);
+    let dir = vec2(prevailing.x * c - prevailing.y * s, prevailing.x * s + prevailing.y * c);
 
     let q = p - drift * GUST_SPEED;
     let g = (value_noise(q / GUST_SCALE, 0x3b1du) + 0.5 * value_noise(q / (0.5 * GUST_SCALE), 0x51c3u)) / 1.5;
     let gust = smoothstep(0.36, 0.66, g);
     let patches = value_noise((p - drift * PATCH_SPEED) / PATCH_SCALE, 0x6e2fu);
-    let strength = max(BASE + GUST_AMP * gust + PATCH_AMP * (patches - 0.5) * 2.0, 0.0);
+    let strength = max(BASE + GUST_AMP * w.b.w * gust + PATCH_AMP * (patches - 0.5) * 2.0, 0.0) * w.b.z;
     let f = value_noise((p - drift * FLUTTER_SPEED) / FLUTTER_SCALE, 0x7a95u);
-    let flutter = (f - 0.5) * 2.0 * FLUTTER_AMP * (0.6 + gust);
+    let flutter = (f - 0.5) * 2.0 * FLUTTER_AMP * (0.6 + gust) * w.b.z;
     return Wind(dir * strength + vec2(-dir.y, dir.x) * flutter, gust);
 }

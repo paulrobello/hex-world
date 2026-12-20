@@ -67,6 +67,7 @@ use bevy::{
         },
         renderer::{RenderContext, RenderDevice, RenderGraph, RenderQueue},
         settings::WgpuFeatures,
+        storage::GpuShaderBuffer,
         sync_world::MainEntity,
         view::ExtractedView,
     },
@@ -1642,10 +1643,11 @@ struct KitWindPipeline {
     id: CachedComputePipelineId,
 }
 
-/// The wind pass's bind group, the (records, fields, globals) buffers it binds, and its records.
+/// The wind pass's bind group, the (records, fields, globals, wind parameters) buffers it binds,
+/// and its records.
 #[derive(Resource)]
 struct KitWindBindGroup {
-    key: (BufferId, BufferId, BufferId),
+    key: (BufferId, BufferId, BufferId, BufferId),
     group: BindGroup,
     count: u32,
 }
@@ -1663,6 +1665,7 @@ fn init_wind_pipeline(
                 storage_buffer_read_only_sized(false, None),
                 storage_buffer_sized(false, None),
                 uniform_buffer::<GlobalsUniform>(false),
+                storage_buffer_read_only_sized(false, None),
             ),
         ),
     );
@@ -1676,26 +1679,31 @@ fn init_wind_pipeline(
     commands.insert_resource(KitWindPipeline { layout, id });
 }
 
-/// Binds the record and field buffers and the globals (the clock the vertex stages read) for the
-/// wind pass; kept until one of them is recreated.
+/// Binds the record and field buffers, the globals (the clock the vertex stages read) and the
+/// season's and weather's wind parameters (`crate::wind::KIT_WIND`, the buffer the vertex stages
+/// read) for the wind pass; kept until one of them is recreated.
+#[allow(clippy::too_many_arguments)]
 fn prepare_wind_bind_group(
     mut commands: Commands,
     gpu: Res<KitGpu>,
     pipeline: Option<Res<KitWindPipeline>>,
     globals: Res<GlobalsBuffer>,
+    buffers: Res<RenderAssets<GpuShaderBuffer>>,
     current: Option<Res<KitWindBindGroup>>,
     pipeline_cache: Res<PipelineCache>,
     device: Res<RenderDevice>,
 ) {
-    let (Some(pipeline), Some(pieces), Some(fields), Some(globals)) = (
+    let (Some(pipeline), Some(pieces), Some(fields), Some(globals), Some(wind)) = (
         pipeline,
         gpu.pieces.as_ref(),
         gpu.fields.as_ref(),
         globals.buffer.buffer(),
+        buffers.get(crate::wind::KIT_WIND.id()),
     ) else {
         return;
     };
-    let key = (pieces.id(), fields.id(), globals.id());
+    let wind = &wind.buffer;
+    let key = (pieces.id(), fields.id(), globals.id(), wind.id());
     if current.is_some_and(|c| c.key == key) {
         return;
     }
@@ -1706,6 +1714,7 @@ fn prepare_wind_bind_group(
             pieces.as_entire_binding(),
             fields.as_entire_binding(),
             globals.as_entire_binding(),
+            wind.as_entire_binding(),
         )),
     );
     let count = (fields.size() / FIELD_SIZE) as u32;

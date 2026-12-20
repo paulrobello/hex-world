@@ -1,4 +1,4 @@
-// Kit pieces (crates/hex-render/src/kit_material.rs). StandardMaterial + KitExt (bindings 100-103).
+// Kit pieces (crates/hex-render/src/kit_material.rs). StandardMaterial + KitExt (bindings 100-104).
 // A tileable set is bound in StandardMaterial's base_color / normal_map / metallic_roughness slots
 // and sampled at world-space UVs (crates/hex-render/src/kit_common.wesl), so the extension adds only one sampled texture
 // (masks). kit_prepass.wesl writes the same tiled normal into the normal prepass.

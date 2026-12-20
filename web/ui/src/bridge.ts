@@ -39,6 +39,8 @@ export const GRASS_DISTANCE = ["near", "medium", "far", "very-far"] as const;
 export type GrassDistanceName = (typeof GRASS_DISTANCE)[number];
 /** World-clock speeds: `off` holds the clock, the others are the real minutes one game day takes (`hex_core::DaySpeed`). */
 export type DaySpeed = "off" | "min1" | "min5" | "min20";
+/** The season the wind follows (`hex_render::wind::Season`); summer is the default. */
+export type Season = "spring" | "summer" | "autumn" | "winter";
 /** Where the tier in force came from (`docs/agent-operability.md`, "Quality tier"). */
 export type TierSource = "default" | "explicit" | "detected" | "probe" | "runtime";
 
@@ -118,6 +120,8 @@ export type Command =
   | { cmd: "set_time_of_day"; hour?: number | null; auto?: boolean | null; speed?: DaySpeed | null }
   /** Test hook (e2e, scripts): the cloud field's `cover` (0 clear to 1 solid), `offset` (world xz, m) and `wind` (m/s), each optional. The HUD never sends it. */
   | { cmd: "set_weather"; cover?: number | null; offset?: [number, number] | null; wind?: [number, number] | null }
+  /** The season the wind follows: strength, gust frequency and direction ease to it on game time. Not saved; the HUD does not send it yet. */
+  | { cmd: "set_season"; season: Season }
   | { cmd: "exit" }
   | { cmd: "select_tile"; id: string }
   | { cmd: "hover"; q: number; r: number }
@@ -845,6 +849,7 @@ export const COMMAND_FIELDS: { [K in Command["cmd"]]: string[] } = {
   set_frame_cap: keys<CommandOf<"set_frame_cap">>({ fps: true }),
   set_time_of_day: keys<CommandOf<"set_time_of_day">>({ hour: true, auto: true, speed: true }),
   set_weather: keys<CommandOf<"set_weather">>({ cover: true, offset: true, wind: true }),
+  set_season: keys<CommandOf<"set_season">>({ season: true }),
   exit: keys<CommandOf<"exit">>({}),
   select_tile: keys<CommandOf<"select_tile">>({ id: true }),
   hover: keys<CommandOf<"hover">>({ q: true, r: true }),
@@ -959,6 +964,7 @@ export const ENUMS = {
   grass: [...GRASS],
   grass_distance: [...GRASS_DISTANCE],
   day_speed: keys<Record<DaySpeed, true>>({ off: true, min1: true, min5: true, min20: true }),
+  season: keys<Record<Season, true>>({ spring: true, summer: true, autumn: true, winter: true }),
 };
 
 export const STATE_FIELDS = {
