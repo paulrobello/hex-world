@@ -1051,10 +1051,7 @@ export type TitlePhase = "off" | "armed" | "early" | "placed";
  * (`playing` false while the title has not started), the title becoming the music playing, its end.
  */
 export type TitleInput =
-  | { kind: "world"; fresh: boolean }
-  | { kind: "placed"; playing?: boolean }
-  | { kind: "started" }
-  | { kind: "ended" };
+  { kind: "world"; fresh: boolean } | { kind: "placed"; playing?: boolean } | { kind: "started" } | { kind: "ended" };
 
 export function titleStep(phase: TitlePhase, input: TitleInput): TitlePhase {
   switch (input.kind) {

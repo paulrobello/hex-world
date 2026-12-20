@@ -3,6 +3,6 @@
 # never a pip install.
 pillow==13.0.0
 numpy==2.5.5
-ruff==0.17.6
+ruff==0.17.8
 # scripts/thumbs/build.py carries its own PEP 723 header (it runs via `uv run`) — bump pillow
 # there too when bumping here.

@@ -28,7 +28,7 @@ There is no separate release changelog. Use `git log --oneline` for merged chang
 For running and checking the game:
 
 - Rust **stable**, with `rustfmt`, `clippy` and the `wasm32-unknown-unknown` target.
-- [Trunk](https://trunkrs.dev/) **0.21.14** (the version used by CI).
+- [Trunk](https://trunkrs.dev/) **0.22.2** (the version used by CI).
 - Node.js **22.18+** (native TypeScript stripping) and npm. CI uses **Node 24**.
 - Python 3 with Pillow (CI pins **13.0.0**): the shot runner's black-frame check (`scripts/shots/`), tested by `make checkall`.
 - `make`, Git and a WebGPU-capable browser. On Linux, the native build also needs the system libraries installed in `.github/workflows/ci.yml`: `libasound2-dev`, `libudev-dev`, `libwayland-dev`, `libxkbcommon-dev`.
@@ -53,7 +53,7 @@ cd hex-world
 git lfs install
 rustup toolchain install stable --component rustfmt --component clippy
 rustup target add wasm32-unknown-unknown
-cargo install trunk --version 0.21.14 --locked
+cargo install trunk --version 0.22.2 --locked
 trunk serve
 ```
 

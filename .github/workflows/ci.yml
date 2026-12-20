@@ -26,7 +26,7 @@ concurrency:
 
 env:
   CARGO_TERM_COLOR: always
-  TRUNK_VERSION: v0.21.14
+  TRUNK_VERSION: v0.22.2
 
 jobs:
   scope:
@@ -176,7 +176,7 @@ jobs:
       - name: Install trunk
         run: |
           curl -fsSL "https://github.com/trunk-rs/trunk/releases/download/${TRUNK_VERSION}/trunk-x86_64-unknown-linux-gnu.tar.gz" -o "$RUNNER_TEMP/trunk.tar.gz"
-          echo "f2b4680cd239693a646a2795e4633c625328d7b2a044fbe749fa3a2fe9e7036b  $RUNNER_TEMP/trunk.tar.gz" | sha256sum --check --strict
+          echo "26fca8a9952e46cd7d8b8b9a2e2c1786c090fc14b8e10b6678ab4d0f9f1a385f  $RUNNER_TEMP/trunk.tar.gz" | sha256sum --check --strict
           sudo tar -xzf "$RUNNER_TEMP/trunk.tar.gz" -C /usr/local/bin
           trunk --version
       # Trunk's pre_build hook runs `make ui-build`; install the overlay's tools first (the stamp
@@ -188,7 +188,7 @@ jobs:
       - run: make initial-download
       # Test fixtures and unplayed cues stay in a local dist/ (web-smoke serves them) but not on Pages.
       - run: node scripts/web/prune-deploy.mjs dist
-      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         if: github.ref == 'refs/heads/main' && github.event_name == 'push'
         with:
           path: dist

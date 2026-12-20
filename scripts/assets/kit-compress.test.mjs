@@ -100,15 +100,16 @@ test("the UASTC encode is single-threaded and byte-identical for identical input
 
 // Pins the ASLR-off spawn: libktx's RDO pass hashes struct padding, so with ASLR on this masks PNG
 // encoded to one of two files (mip 3 differs) in about 3 of 10 runs even at idle (2026-10-26). Ten
-// encodes give a ~3% chance of passing with the bug present. The hash is the same on every host seen.
-// The fixture is the retired river_fork_center piece's masks PNG, byte for byte.
+// encodes give a ~3% chance of passing with the bug present. The hash pins this ktx build's bytes,
+// which follow the host OS beyond the pinned version (re-pinned for Darwin 27.2 on 2026-12-20; the
+// 4.4.2 binary itself is unchanged). The fixture is the retired river_fork_center piece's masks PNG, byte for byte.
 test("the UASTC encode of a known trigger PNG is byte-identical over ten runs", async () => {
   const dir = await mkdtemp(join(tmpdir(), "kitc-"));
   const png = join(dirname(fileURLToPath(import.meta.url)), "test-fixtures/river_fork_center.masks.png");
   const outs = await Promise.all(Array.from({ length: 10 }, async (_, i) =>
     readFile(await encodeUastc(png, "masks", join(dir, `r${i}.ktx2`)))));
   const shas = outs.map((b) => createHash("sha256").update(b).digest("hex"));
-  assert.deepEqual([...new Set(shas)], ["2fe3e8e7f754698ea80fdd266c65c9b8a6fe7254c057867ff19a5407fd7f18e1"],
+  assert.deepEqual([...new Set(shas)], ["556d255cc33b24c73d2487880549a4adf6e05c7ab9d1e886d95067c19eca7cb4"],
     `ten encodes of one PNG gave ${new Set(shas).size} distinct files`);
 });
 
