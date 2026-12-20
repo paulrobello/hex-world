@@ -1,0 +1,7 @@
+
+running 1 test
+SWEEP {"frontier":203,"slots":203,"tile_rows":{"forest":{"cold":{"max_us":5436.583,"p50_us":526.5419999999999,"p95_us":4421.042},"warm":{"max_us":299.541,"p50_us":214.5,"p95_us":262.708}},"meadow":{"cold":{"max_us":5404.334,"p50_us":514.833,"p95_us":4400.0419999999995},"warm":{"max_us":284.875,"p50_us":215.125,"p95_us":262.166}},"river_bend":{"cold":{"max_us":5406.959,"p50_us":517.375,"p95_us":4461.041},"warm":{"max_us":282.79200000000003,"p50_us":212.083,"p95_us":258.708}},"river_straight":{"cold":{"max_us":5382.584,"p50_us":525.208,"p95_us":4436.209},"warm":{"max_us":289.70899999999995,"p50_us":214.75,"p95_us":261.833}}},"tiles":2066}
+test game::tests::hover_sweep_times_the_selection_publish ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 210 filtered out; finished in 1.00s
+

@@ -1,6 +1,6 @@
 # MiniMac perf runs
 
-MiniMac is a Mac mini (Mac16,10): Apple M4, 10-core CPU (4 performance, 6 efficiency), 10-core GPU, 32 GB. It is a second, lower-end baseline. The budgets in docs/perf were set on the M4 Max development machine, so compare MiniMac only with itself or as a relative check.
+MiniMac is a Mac mini (Mac16,10): Apple M4, 10-core CPU (4 performance, 6 efficiency), 10-core GPU, 32 GB. It is a second, lower-end baseline. The budgets in docs/perf were set on the M4 Max development machine, so compare MiniMac only with itself or as a relative check. (Host upgraded 2026-12-10: MiniMac is now Mac18,5, Apple M6, 12-core GPU, 32 GB — entries below 2026-12-10 describe the M4, later ones the M6, so per-entry hardware comparisons need that split.)
 
 Runs copy `dist/`, `e2e/` and `web/ui/src/` to `~/perf/hex-world` on MiniMac, run `npm ci` in `e2e/`, then run the same scripts under the same host-load guard (MiniMac's own load average).
 

@@ -1,0 +1,383 @@
+{
+  "date": "2026-12-20T17:45:02.078Z",
+  "host": "MiniMac",
+  "cpu": "Apple M6",
+  "repos": {
+    "before": ".",
+    "after": "."
+  },
+  "args": [
+    "--scenario",
+    "play",
+    "--tier",
+    "high",
+    "--grass",
+    "off",
+    "--tilt",
+    "off",
+    "--seed",
+    "1",
+    "--fps",
+    "off",
+    "--present",
+    "immediate",
+    "--size",
+    "2560x1440",
+    "--diag",
+    "--offscreen",
+    "on"
+  ],
+  "arm_args": {
+    "before": [],
+    "after": []
+  },
+  "arm_tod": {
+    "before": null,
+    "after": null
+  },
+  "save": "docs/perf/post-arc001-2026-10-16/local-world.hexworld",
+  "window_frames": 700,
+  "load_limit": 15,
+  "rounds": 1,
+  "pacing_note": "Play may impose 60 Hz despite immediate presentation; compare mean and p95, and the GPU timing when present.",
+  "rows": [
+    {
+      "round": 0,
+      "build": "before",
+      "world": "staircase",
+      "args": [
+        "--scenario",
+        "play",
+        "--tier",
+        "high",
+        "--grass",
+        "off",
+        "--tilt",
+        "off",
+        "--seed",
+        "1",
+        "--fps",
+        "off",
+        "--present",
+        "immediate",
+        "--size",
+        "2560x1440",
+        "--diag",
+        "--offscreen",
+        "on",
+        "--script",
+        "target/shots/ccd-before-staircase-script.json"
+      ],
+      "cameras": {
+        "overview": {
+          "p50": 10.75,
+          "p95": 11.04,
+          "p99": 11.88,
+          "mean": 10.77,
+          "max": 12.07,
+          "dropped_over_25ms": 0,
+          "samples": 600,
+          "draws": 449,
+          "kit_draws": {
+            "slots": 136,
+            "total": 385
+          },
+          "gpu_timing": {
+            "enabled": false,
+            "frames": 0,
+            "passes": null,
+            "reason": "off (gpu_timing=on enables it)",
+            "rejected_no_target": 0,
+            "supported": null,
+            "tail_over_25ms": [],
+            "total": null
+          },
+          "camera_pos": [
+            60,
+            200,
+            175
+          ],
+          "time_of_day": {
+            "auto": false,
+            "hour": 12,
+            "speed": "off"
+          }
+        },
+        "full": {
+          "p50": 10.25,
+          "p95": 10.59,
+          "p99": 11.41,
+          "mean": 10.29,
+          "max": 14.05,
+          "dropped_over_25ms": 0,
+          "samples": 600,
+          "draws": 463,
+          "kit_draws": {
+            "slots": 136,
+            "total": 429
+          },
+          "gpu_timing": {
+            "enabled": false,
+            "frames": 0,
+            "passes": null,
+            "reason": "off (gpu_timing=on enables it)",
+            "rejected_no_target": 0,
+            "supported": null,
+            "tail_over_25ms": [],
+            "total": null
+          },
+          "camera_pos": [
+            164.6999969482422,
+            44,
+            -36
+          ],
+          "time_of_day": {
+            "auto": false,
+            "hour": 12,
+            "speed": "off"
+          }
+        },
+        "fall3to2": {
+          "p50": 11.68,
+          "p95": 11.98,
+          "p99": 12.8,
+          "mean": 11.72,
+          "max": 14.35,
+          "dropped_over_25ms": 0,
+          "samples": 600,
+          "draws": 519,
+          "kit_draws": {
+            "slots": 136,
+            "total": 482
+          },
+          "gpu_timing": {
+            "enabled": false,
+            "frames": 0,
+            "passes": null,
+            "reason": "off (gpu_timing=on enables it)",
+            "rejected_no_target": 0,
+            "supported": null,
+            "tail_over_25ms": [],
+            "total": null
+          },
+          "camera_pos": [
+            121,
+            15.600000381469727,
+            -84
+          ],
+          "time_of_day": {
+            "auto": false,
+            "hour": 12,
+            "speed": "off"
+          }
+        },
+        "fall1to0": {
+          "p50": 12.12,
+          "p95": 12.41,
+          "p99": 13.2,
+          "mean": 12.16,
+          "max": 13.51,
+          "dropped_over_25ms": 0,
+          "samples": 600,
+          "draws": 515,
+          "kit_draws": {
+            "slots": 136,
+            "total": 482
+          },
+          "gpu_timing": {
+            "enabled": false,
+            "frames": 0,
+            "passes": null,
+            "reason": "off (gpu_timing=on enables it)",
+            "rejected_no_target": 0,
+            "supported": null,
+            "tail_over_25ms": [],
+            "total": null
+          },
+          "camera_pos": [
+            176.39999389648438,
+            7.599999904632568,
+            -84
+          ],
+          "time_of_day": {
+            "auto": false,
+            "hour": 12,
+            "speed": "off"
+          }
+        }
+      },
+      "load_before": 2.27294921875,
+      "load_after": 2.80126953125,
+      "load_discarded": 0
+    },
+    {
+      "round": 0,
+      "build": "after",
+      "world": "staircase",
+      "args": [
+        "--scenario",
+        "play",
+        "--tier",
+        "high",
+        "--grass",
+        "off",
+        "--tilt",
+        "off",
+        "--seed",
+        "1",
+        "--fps",
+        "off",
+        "--present",
+        "immediate",
+        "--size",
+        "2560x1440",
+        "--diag",
+        "--offscreen",
+        "on",
+        "--script",
+        "target/shots/ccd-after-staircase-script.json"
+      ],
+      "cameras": {
+        "overview": {
+          "p50": 10.74,
+          "p95": 11.06,
+          "p99": 11.92,
+          "mean": 10.78,
+          "max": 12.22,
+          "dropped_over_25ms": 0,
+          "samples": 600,
+          "draws": 449,
+          "kit_draws": {
+            "slots": 136,
+            "total": 385
+          },
+          "gpu_timing": {
+            "enabled": false,
+            "frames": 0,
+            "passes": null,
+            "reason": "off (gpu_timing=on enables it)",
+            "rejected_no_target": 0,
+            "supported": null,
+            "tail_over_25ms": [],
+            "total": null
+          },
+          "camera_pos": [
+            60,
+            200,
+            175
+          ],
+          "time_of_day": {
+            "auto": false,
+            "hour": 12,
+            "speed": "off"
+          }
+        },
+        "full": {
+          "p50": 10.25,
+          "p95": 10.62,
+          "p99": 11.45,
+          "mean": 10.29,
+          "max": 11.67,
+          "dropped_over_25ms": 0,
+          "samples": 600,
+          "draws": 463,
+          "kit_draws": {
+            "slots": 136,
+            "total": 429
+          },
+          "gpu_timing": {
+            "enabled": false,
+            "frames": 0,
+            "passes": null,
+            "reason": "off (gpu_timing=on enables it)",
+            "rejected_no_target": 0,
+            "supported": null,
+            "tail_over_25ms": [],
+            "total": null
+          },
+          "camera_pos": [
+            164.6999969482422,
+            44,
+            -36
+          ],
+          "time_of_day": {
+            "auto": false,
+            "hour": 12,
+            "speed": "off"
+          }
+        },
+        "fall3to2": {
+          "p50": 11.66,
+          "p95": 11.94,
+          "p99": 12.79,
+          "mean": 11.7,
+          "max": 13.04,
+          "dropped_over_25ms": 0,
+          "samples": 600,
+          "draws": 519,
+          "kit_draws": {
+            "slots": 136,
+            "total": 482
+          },
+          "gpu_timing": {
+            "enabled": false,
+            "frames": 0,
+            "passes": null,
+            "reason": "off (gpu_timing=on enables it)",
+            "rejected_no_target": 0,
+            "supported": null,
+            "tail_over_25ms": [],
+            "total": null
+          },
+          "camera_pos": [
+            121,
+            15.600000381469727,
+            -84
+          ],
+          "time_of_day": {
+            "auto": false,
+            "hour": 12,
+            "speed": "off"
+          }
+        },
+        "fall1to0": {
+          "p50": 12.1,
+          "p95": 12.37,
+          "p99": 13.33,
+          "mean": 12.14,
+          "max": 13.44,
+          "dropped_over_25ms": 0,
+          "samples": 600,
+          "draws": 515,
+          "kit_draws": {
+            "slots": 136,
+            "total": 482
+          },
+          "gpu_timing": {
+            "enabled": false,
+            "frames": 0,
+            "passes": null,
+            "reason": "off (gpu_timing=on enables it)",
+            "rejected_no_target": 0,
+            "supported": null,
+            "tail_over_25ms": [],
+            "total": null
+          },
+          "camera_pos": [
+            176.39999389648438,
+            7.599999904632568,
+            -84
+          ],
+          "time_of_day": {
+            "auto": false,
+            "hour": 12,
+            "speed": "off"
+          }
+        }
+      },
+      "load_before": 2.80126953125,
+      "load_after": 3.71875,
+      "load_discarded": 0
+    }
+  ]
+}
