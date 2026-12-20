@@ -1,8 +1,10 @@
-# Hex World handoff (2026-12-08)
+# Hex World handoff (2026-12-20)
 
 Start here in a fresh session (Claude Code or Claude Desktop). Then read `CLAUDE.md`, `PRD.md` §15 and `.claude/skills/blender-asset/SKILL.md` before any asset work.
 
 ## State
+
+- 2026-12-20 (8:15 AM PST): **Dependency sweep merged and pushed** (`ae2b699`, card `01a2941e80b1`). Cargo.lock transitive-only refresh (bevy stays `=0.20.1`; toolchain 1.100.1 is current stable). npm: biome 2.6.11 (two web/ui union types reformatted for its new formatter rules), typescript 7.1.2, @types/node 24.19.5 (kept on the node-24 line), playwright 1.66.1 (1.66 breaking changes verified unused, smoke green), meshoptimizer 1.3.0 (encode API unchanged). Python ruff 0.17.8; pillow/numpy already latest. CI: upload-pages-artifact v5.0.1, trunk v0.22.2 (sha256 verified against the release tarball; README synced). The kit-compress UASTC byte-hash test was re-pinned for macOS 27.2 libktx drift — the old hash fails on HEAD too (verified by A/B), and older-OS arm64 hosts (minimac) may still hash the old way; reconcile if that test goes red there. `make checkall`, `make checkall-ci` and e2e smoke all green; CI watched after push.
 
 - P5 cloud review: `?scenario=play&tier=high&tod=12&clouds=0.65` starts the approved moving banks. Clear is the default. `set_weather` controls repeatable phases. Kit receivers share one fixed-size buffer so drift does not rebuild material bind groups. The large-world frame budget remains open even without clouds. Check the integrated build before closing the cloud card.
 
