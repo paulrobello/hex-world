@@ -51,6 +51,26 @@ const ARGS = gpuArgs({ swiftshader: false,
 // HOLD_MS: after each camera's window, log `hold <arm> <world> <camera>` and keep the camera for that long,
 // so scripts/perf/large-world-trace.sh can record a Metal System Trace inside it.
 const HOLD_MS = Number(process.env.HOLD_MS ?? 0);
+// RUN_DEADLINE_MS: a hung run fails its row instead of stalling the phase. Three 2026-12-20 MiniMac
+// web sessions hung with the browser at 0% CPU while node waited on a bare page.evaluate (which has
+// no timeout, unlike every waitForFunction here). Closing the run's browser at the deadline rejects
+// those pending calls, the run's promise rejects, and the race below turns that into an error row.
+const RUN_DEADLINE_MS = Number(process.env.RUN_DEADLINE_MS ?? 600_000);
+let runBrowser = null;
+// Races one run against the deadline. The timer is cleared when the run settles: left armed, it fired
+// minutes later and closed whichever later run's browser was current.
+const withDeadline = (attempt, label) => {
+  let timer;
+  const deadline = new Promise((_, reject) => {
+    timer = setTimeout(() => {
+      runBrowser?.close().catch(() => {});
+      runBrowser = null;
+      reject(new Error(`${label}: exceeded ${Math.round(RUN_DEADLINE_MS / 1000)}s (RUN_DEADLINE_MS)`));
+    }, RUN_DEADLINE_MS);
+  });
+  attempt.catch(() => {}); // a deadline-killed run rejects after the race has settled
+  return Promise.race([attempt, deadline]).finally(() => clearTimeout(timer));
+};
 
 const place = (list) => list.flatMap(([id, cells]) => [{ cmd: "select_tile", id }, ...cells.map(([q, r]) => ({ cmd: "place", q, r }))]);
 const world20 = place([["forest", [[1, 0]]], ["oak", [[2, 0]]], ["forest", [[1, -1], [2, -1]]], ["oak", [[3, -1]]],
@@ -171,6 +191,7 @@ const saveBytes = [...(await readFile(SAVE))];
 async function run(build, worldName) {
   const world = WORLDS[worldName];
   const browser = await launch({ args: ARGS });
+  runBrowser = browser;
   const errors = [];
   try {
     const page = await browser.newPage({ viewport: { width: W, height: H }, deviceScaleFactor: 1 });
@@ -249,6 +270,7 @@ async function run(build, worldName) {
     }
     return { build, keys: extraKeys[build], world: worldName, ...gpu, cameras, console_errors: errors };
   } finally {
+    runBrowser = null;
     await browser.close();
   }
 }
@@ -260,7 +282,10 @@ const result = { date: new Date().toISOString(), host: hostname(), cpu: cpus()[0
 const names = ARMS.map(([n]) => n);
 try {
   if (WARMUP) {
-    const g = await guarded(() => run(names[0], RUN_WORLDS[0]).catch((e) => ({ error: String(e.message ?? e) })), "warm-up");
+    const g = await guarded(() => {
+      return withDeadline(run(names[0], RUN_WORLDS[0]), "warm-up")
+        .catch((e) => ({ error: String(e.message ?? e) }));
+    }, "warm-up");
     result.warmup = { build: names[0], world: RUN_WORLDS[0], error: g.result.error ?? null, load_before: g.load_before, load_after: g.load_after };
     console.log(`warm-up ${names[0]} ${RUN_WORLDS[0]} discarded (load ${g.load_before.toFixed(2)} -> ${g.load_after.toFixed(2)})`);
   }
@@ -268,7 +293,10 @@ try {
     for (const worldName of RUN_WORLDS)
       for (const build of names.map((_, i) => names[(i + r) % names.length])) {
         const label = `${build} ${worldName} round ${r}`;
-        const g = await guarded(() => run(build, worldName).catch((e) => ({ build, world: worldName, error: String(e.message ?? e) })), label);
+        const g = await guarded(() => {
+          return withDeadline(run(build, worldName), label)
+            .catch((e) => ({ build, world: worldName, error: String(e.message ?? e) }));
+        }, label);
         result.rows.push({ round: r, ...g.result, load_before: g.load_before, load_after: g.load_after, load_discarded: g.load_discarded });
         const x = result.rows.at(-1);
         console.log(`${label}: ${x.error ?? Object.entries(x.cameras).map(([n, c]) => `${n} p50 ${c.p50} p95 ${c.p95} mean ${c.mean} cpu ${c.cpu?.mean}/${c.cpu?.p95} draws ${c.draws} kit ${c.kit_draws?.total}`).join(" | ")}` +
