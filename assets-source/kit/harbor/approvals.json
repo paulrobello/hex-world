@@ -1,0 +1,16 @@
+[
+  {
+    "gate": "piece",
+    "status": "pending",
+    "requested": "2026-12-21",
+    "revision": "revision 1",
+    "notes": "Pending owner review; not an approval. The harbour works after refs assets-source/refs/harbor (PQ13 O1): a granite quay at s 5 with steps and mooring rings, a curved breakwater with an outer parapet and a round head, a sett slipway between dressed side walls, a timber jetty on tarred piles and iron bollards, on a flagged apron and turf bank over beach_base; the store is the approved house_cottage_b placed by the tile. Stone is the approved portal granite through the rail viaduct's shared bake (258 px/m median). LOD 6,586/1,202/525 tris as kind hero. Review sheet: docs/checkpoints/harbor/. The controller records the owner's decision."
+  },
+  {
+    "who": "Paul Robello (owner)",
+    "when": "2026-12-21",
+    "gate": "piece",
+    "revision": "revision 1",
+    "notes": "Approved from the review sheet docs/checkpoints/harbor/sheet.jpg (owner queue HR1 O1, 2026-12-21). HQ2 O1: the approved house_cottage_b stays as the store. Runtime follow-ups approved with the merge (HQ4 O1): boats kept out of the works and moored at anchor-prop-0/1, calmer basin water (HQ3 O1), gull perches on the bollards and the store ridge (HQ1 O1+O2)."
+  }
+]

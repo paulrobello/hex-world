@@ -1,0 +1,736 @@
+{
+  "pieceId": "harbor",
+  "version": 1,
+  "route": "scripted",
+  "generator": {
+    "path": "scripts/blender/kit/harbor.py",
+    "sha256": "4bebf8ab4d2b173f096625c7e3a42c668221dbd261cfd2bfe3a6330aea39adbd"
+  },
+  "generatorDeps": [
+    {
+      "path": "scripts/blender/kit/_beach.py",
+      "sha256": "c3cc395f637725e43d24e5fba99761b68cc47df5ba591c5a283a2b81d8dddafb"
+    },
+    {
+      "path": "scripts/blender/kit/_ferns.py",
+      "sha256": "1faaea4dd0eb1b3301444b4ad55100872d4516d6c1a27958989a5d6404a1a30c"
+    },
+    {
+      "path": "scripts/blender/kit/_harbor.py",
+      "sha256": "c9b82dd4b910009eea271f680e5ce9a9c9a0facbc70cefb5a7c11195cc435dac"
+    },
+    {
+      "path": "scripts/blender/kit/_props.py",
+      "sha256": "7ebdd3e64994f47c75e0c95040d3d167d623242582d58153b793642ded122d17"
+    },
+    {
+      "path": "scripts/blender/kit/_rail.py",
+      "sha256": "91f6d2f909039bc83e5c7e3bc2c0266c97f8ebe8caa976bbef2959f34baaa6d1"
+    },
+    {
+      "path": "scripts/blender/kit/_rail_viaduct.py",
+      "sha256": "6eb1607f8bf3cf7352035f6329e9a5514ee0b153a8a52d5dbbc17227f2912a20"
+    },
+    {
+      "path": "scripts/blender/kit/_rock.py",
+      "sha256": "dc59c395fc033ceb0c4cb15e7b2f789024287da231e9a370ce32a868a88d8481"
+    },
+    {
+      "path": "scripts/blender/kit/_tunnel_portal.py",
+      "sha256": "bf17880cffebb3a8dce893323580a9d06245b51ce94c22417dc671cd3a5ce18e"
+    }
+  ],
+  "authoringAgent": {
+    "harness": "claude-code",
+    "model": "claude-opus-5-5"
+  },
+  "blender": "5.2.2 LTS",
+  "toolVersions": {
+    "gltfTransform": "4.5.1",
+    "meshoptimizer": "1.3.0",
+    "ktxSoftware": "ktx version: v4.4.2",
+    "node": "v26.15.0"
+  },
+  "bake": {
+    "aoDistanceM": 0.12,
+    "bakeStats": {
+      "albedoLuma": 0.5382519960403442,
+      "ao": {
+        "mean": 0.8974159955978394,
+        "p05": 0.32549020648002625
+      },
+      "normalMissFraction": 0,
+      "seam": {
+        "band_foot.albedo": {
+          "u": 0.0038017432671040297
+        },
+        "band_foot.ao": {
+          "u": 0.00806722603738308
+        },
+        "band_foot.normal": {
+          "u": 0.00045907250023446977
+        },
+        "band_top.albedo": {
+          "u": 0.0018534079426899552
+        },
+        "band_top.ao": {
+          "u": 0.009257703088223934
+        },
+        "band_top.normal": {
+          "u": 0.0004824151692446321
+        },
+        "panel.albedo": {
+          "u": 0.005820624530315399,
+          "v": 0.010192337445914745
+        },
+        "panel.ao": {
+          "u": 0.026170240715146065,
+          "v": 0.0451301634311676
+        },
+        "panel.normal": {
+          "u": 0.00933914352208376,
+          "v": 0.015041881240904331
+        }
+      },
+      "shared": false
+    },
+    "blender": "5.2.2 LTS",
+    "cageExtrusionM": 0.05,
+    "channels": {
+      "albedo": {
+        "colorspace": "srgb",
+        "size": 1024
+      },
+      "masks": {
+        "colorspace": "linear",
+        "size": 512
+      },
+      "normal": {
+        "colorspace": "linear",
+        "size": 512
+      },
+      "orm": {
+        "colorspace": "linear",
+        "size": 512
+      }
+    },
+    "device": "CPU",
+    "harbor": {
+      "breakwater": {
+        "centreSA": [
+          5,
+          -1
+        ],
+        "endDeg": 130,
+        "halfWidthM": 1.2,
+        "parapetTopM": 1.05,
+        "radiusM": 6.2
+      },
+      "jetty": {
+        "deckM": 0.02,
+        "endS": 8.5,
+        "halfWidthM": 0.9
+      },
+      "quayS": 5,
+      "quayTopM": 0.3,
+      "sharedBake": "the rail viaduct's bake (same islands, same receiver signature)",
+      "slipway": {
+        "a": [
+          -12.6,
+          -9.4
+        ],
+        "endM": -2.5,
+        "s": [
+          -1,
+          7.5
+        ]
+      },
+      "waterDepthByS": {
+        "10.0": 2.6,
+        "11.2": 2.6,
+        "5.0": 1.148,
+        "6.0": 1.812,
+        "7.5": 2.537,
+        "8.5": 2.6
+      }
+    },
+    "islands": {
+      "back": [
+        972,
+        845,
+        32,
+        32
+      ],
+      "band_foot": [
+        0,
+        376,
+        620,
+        120
+      ],
+      "band_top": [
+        0,
+        512,
+        620,
+        120
+      ],
+      "barrel": [
+        0,
+        648,
+        194,
+        120
+      ],
+      "cop_cfront": [
+        210,
+        781,
+        258,
+        42
+      ],
+      "cop_ctop": [
+        636,
+        324,
+        258,
+        111
+      ],
+      "cop_cunder": [
+        484,
+        828,
+        258,
+        19
+      ],
+      "cop_end": [
+        922,
+        845,
+        34,
+        73
+      ],
+      "cop_lfront": [
+        484,
+        781,
+        258,
+        31
+      ],
+      "cop_lunder": [
+        228,
+        863,
+        258,
+        16
+      ],
+      "fern0": [
+        742,
+        914,
+        16,
+        8
+      ],
+      "fern1": [
+        774,
+        914,
+        16,
+        8
+      ],
+      "jamb_band": [
+        989,
+        0,
+        11,
+        181
+      ],
+      "jamb_front": [
+        846,
+        648,
+        117,
+        181
+      ],
+      "jamb_inner": [
+        846,
+        451,
+        127,
+        181
+      ],
+      "jamb_top": [
+        210,
+        895,
+        117,
+        11
+      ],
+      "key_band": [
+        0,
+        839,
+        212,
+        26
+      ],
+      "key_front": [
+        636,
+        160,
+        212,
+        148
+      ],
+      "key_side0": [
+        758,
+        845,
+        148,
+        26
+      ],
+      "key_side1": [
+        502,
+        863,
+        148,
+        26
+      ],
+      "lining": [
+        972,
+        893,
+        32,
+        32
+      ],
+      "panel": [
+        0,
+        0,
+        620,
+        360
+      ],
+      "park_glass": [
+        876,
+        887,
+        16,
+        16
+      ],
+      "park_iron": [
+        133,
+        908,
+        16,
+        16
+      ],
+      "park_turf": [
+        165,
+        908,
+        16,
+        16
+      ],
+      "track": [
+        636,
+        0,
+        335,
+        144
+      ],
+      "tuft0": [
+        806,
+        914,
+        8,
+        8
+      ],
+      "tuft1": [
+        830,
+        914,
+        8,
+        8
+      ],
+      "v0_band": [
+        0,
+        881,
+        194,
+        11
+      ],
+      "v0_front": [
+        210,
+        648,
+        194,
+        117
+      ],
+      "v0_side0": [
+        343,
+        895,
+        117,
+        11
+      ],
+      "v0_side1": [
+        476,
+        905,
+        117,
+        11
+      ],
+      "v0_soffit": [
+        636,
+        451,
+        194,
+        127
+      ],
+      "v1_band": [
+        666,
+        887,
+        194,
+        11
+      ],
+      "v1_front": [
+        420,
+        648,
+        194,
+        117
+      ],
+      "v1_side0": [
+        0,
+        908,
+        117,
+        11
+      ],
+      "v1_side1": [
+        609,
+        914,
+        117,
+        11
+      ],
+      "v1_soffit": [
+        636,
+        594,
+        194,
+        127
+      ],
+      "vfern0": [
+        0,
+        941,
+        160,
+        55
+      ],
+      "vfern1": [
+        176,
+        941,
+        160,
+        55
+      ]
+    },
+    "lod2Drops": {
+      "harbor_rust": "mooring rings 0.3 m across: under a pixel at 400 m (0.31 m)"
+    },
+    "lodTris": [
+      6586,
+      1202,
+      525
+    ],
+    "marginPx": 8,
+    "maxRayDistanceM": 0.12,
+    "receiverSignature": "d3443581b5bbf7a5806956c1d5b0e54df661f97917674168bb84a3f23edc8a42",
+    "samples": 32,
+    "skipped": false,
+    "texelDensityPxPerM": {
+      "stone": {
+        "faces": 5214,
+        "max": 502.8813519708443,
+        "median": 258.00064923243724,
+        "min": 199.84585904401382
+      }
+    }
+  },
+  "lods": [
+    {
+      "lod": 0,
+      "tris": 6586,
+      "ratio": 1
+    },
+    {
+      "lod": 1,
+      "tris": 1202,
+      "ratio": 0.1825083510476769
+    },
+    {
+      "lod": 2,
+      "tris": 525,
+      "ratio": 0.07971454600668083
+    }
+  ],
+  "collider": {
+    "node": "harbor_collider"
+  },
+  "sockets": [
+    {
+      "extras": {
+        "kind": "mooring"
+      },
+      "name": "anchor-prop-0",
+      "position": [
+        7.880831241607666,
+        -1.399999976158142,
+        4.550000190734863
+      ],
+      "yaw": -30.000000834826057
+    },
+    {
+      "extras": {
+        "kind": "mooring"
+      },
+      "name": "anchor-prop-1",
+      "position": [
+        2.315767765045166,
+        -1.399999976158142,
+        9.188972473144531
+      ],
+      "yaw": 60.000001669652114
+    }
+  ],
+  "pivot": "hex_center",
+  "texelDensityPxPerM": {
+    "stone": {
+      "faces": 5214,
+      "max": 502.8813519708443,
+      "median": 258.00064923243724,
+      "min": 199.84585904401382
+    }
+  },
+  "compression": {
+    "meshopt": "EXT_meshopt_compression QUANTIZE (FLOAT attributes)",
+    "budgets": {
+      "class": "piece",
+      "ktxMax": 1500000,
+      "ktxBytes": {
+        "bc7": 1015604,
+        "astc": 1013801
+      },
+      "glbBytes": 235496
+    },
+    "textureEncodes": [
+      {
+        "channel": "albedo",
+        "family": "bc7",
+        "path": "assets/kit/p1/harbor/harbor.albedo.bc7.ktx2",
+        "format": "BC7_SRGB",
+        "transfer": "srgb",
+        "vkFormat": 146,
+        "levels": 11,
+        "bytes": 824897,
+        "sha256": "1698df0f8639beae8db742ee32bceb5f66f53d1c8bda881bec068aec8354b4d6"
+      },
+      {
+        "channel": "albedo",
+        "family": "astc",
+        "path": "assets/kit/p1/harbor/harbor.albedo.astc.ktx2",
+        "format": "ASTC_SRGB",
+        "transfer": "srgb",
+        "vkFormat": 158,
+        "levels": 11,
+        "bytes": 827927,
+        "sha256": "9741ba1c119c961846eb6cb22ed65b8e1ee2ad3fd68f2f312dfa02167632d7a1"
+      },
+      {
+        "channel": "albedo",
+        "family": "png",
+        "path": "assets/kit/p1/harbor/harbor.albedo.png",
+        "format": "PNG",
+        "transfer": "srgb",
+        "bytes": 486002,
+        "sha256": "5d56cebc96303e310b15948a87d560569b7e23ded59678713ddbb7ddcf70925f",
+        "size": 512
+      },
+      {
+        "channel": "masks",
+        "family": "bc7",
+        "path": "assets/kit/p1/harbor/harbor.masks.bc7.ktx2",
+        "format": "BC7_UNORM",
+        "transfer": "linear",
+        "vkFormat": 145,
+        "levels": 10,
+        "bytes": 4851,
+        "sha256": "2d7f47c5462e400b49ef12daf1ce4c3d5f7a8a5452e380a0468ce9e6122f375c"
+      },
+      {
+        "channel": "masks",
+        "family": "astc",
+        "path": "assets/kit/p1/harbor/harbor.masks.astc.ktx2",
+        "format": "ASTC_UNORM",
+        "transfer": "linear",
+        "vkFormat": 157,
+        "levels": 10,
+        "bytes": 4750,
+        "sha256": "a4d4648a50275a96d41b164e00dbf8319d94e116747ce0ed933e4b5e0541143c"
+      },
+      {
+        "channel": "masks",
+        "family": "png",
+        "path": "assets/kit/p1/harbor/harbor.masks.png",
+        "format": "PNG",
+        "transfer": "linear",
+        "bytes": 6936,
+        "sha256": "43337c6341c73de242ba098423cf64bc57331214e0c4426d9c410b66bc176d2c"
+      },
+      {
+        "channel": "normal",
+        "family": "bc7",
+        "path": "assets/kit/p1/harbor/harbor.normal.bc7.ktx2",
+        "format": "BC7_UNORM",
+        "transfer": "linear",
+        "vkFormat": 145,
+        "levels": 10,
+        "bytes": 115114,
+        "sha256": "1a16ba1919a6e4e687ebc799b3d57fdc5b629689ebc5e8d835b92a40041bdcd2"
+      },
+      {
+        "channel": "normal",
+        "family": "astc",
+        "path": "assets/kit/p1/harbor/harbor.normal.astc.ktx2",
+        "format": "ASTC_UNORM",
+        "transfer": "linear",
+        "vkFormat": 157,
+        "levels": 10,
+        "bytes": 112434,
+        "sha256": "dfbcbe38510a0b5a7e90947b7f4c410be4a937d46fa3755edd487a0e813b8a54"
+      },
+      {
+        "channel": "normal",
+        "family": "png",
+        "path": "assets/kit/p1/harbor/harbor.normal.png",
+        "format": "PNG",
+        "transfer": "linear",
+        "bytes": 248525,
+        "sha256": "1718ee4d3022edccc5319a54330341e37ba0f6e54650b8e875cb551cdca7502c"
+      },
+      {
+        "channel": "orm",
+        "family": "bc7",
+        "path": "assets/kit/p1/harbor/harbor.orm.bc7.ktx2",
+        "format": "BC7_UNORM",
+        "transfer": "linear",
+        "vkFormat": 145,
+        "levels": 10,
+        "bytes": 70742,
+        "sha256": "cb0903a3b5e3e909456848eb31e7df8158e568ce3150efdca69695f410f2a7ac"
+      },
+      {
+        "channel": "orm",
+        "family": "astc",
+        "path": "assets/kit/p1/harbor/harbor.orm.astc.ktx2",
+        "format": "ASTC_UNORM",
+        "transfer": "linear",
+        "vkFormat": 157,
+        "levels": 10,
+        "bytes": 68690,
+        "sha256": "d92db8a54588704be598ddc2f7bcdab6a373d7a1600c55c8e6d62a1c1c907c59"
+      },
+      {
+        "channel": "orm",
+        "family": "png",
+        "path": "assets/kit/p1/harbor/harbor.orm.png",
+        "format": "PNG",
+        "transfer": "linear",
+        "bytes": 90398,
+        "sha256": "d1b9b31cdfa27a94dea29b0a2b0685bd81940fe249e5150efbf1f0d1b8e58947"
+      }
+    ]
+  },
+  "derivedFiles": [
+    {
+      "path": "assets/kit/p1/harbor/harbor.glb",
+      "sha256": "3b78972edf80e4ef89405b0776c4a8113da027ab3230e646e4ae360741a73b66",
+      "bytes": 235496
+    },
+    {
+      "path": "assets/kit/p1/harbor/harbor.albedo.bc7.ktx2",
+      "sha256": "1698df0f8639beae8db742ee32bceb5f66f53d1c8bda881bec068aec8354b4d6",
+      "bytes": 824897
+    },
+    {
+      "path": "assets/kit/p1/harbor/harbor.albedo.astc.ktx2",
+      "sha256": "9741ba1c119c961846eb6cb22ed65b8e1ee2ad3fd68f2f312dfa02167632d7a1",
+      "bytes": 827927
+    },
+    {
+      "path": "assets/kit/p1/harbor/harbor.albedo.png",
+      "sha256": "5d56cebc96303e310b15948a87d560569b7e23ded59678713ddbb7ddcf70925f",
+      "bytes": 486002
+    },
+    {
+      "path": "assets/kit/p1/harbor/harbor.masks.bc7.ktx2",
+      "sha256": "2d7f47c5462e400b49ef12daf1ce4c3d5f7a8a5452e380a0468ce9e6122f375c",
+      "bytes": 4851
+    },
+    {
+      "path": "assets/kit/p1/harbor/harbor.masks.astc.ktx2",
+      "sha256": "a4d4648a50275a96d41b164e00dbf8319d94e116747ce0ed933e4b5e0541143c",
+      "bytes": 4750
+    },
+    {
+      "path": "assets/kit/p1/harbor/harbor.masks.png",
+      "sha256": "43337c6341c73de242ba098423cf64bc57331214e0c4426d9c410b66bc176d2c",
+      "bytes": 6936
+    },
+    {
+      "path": "assets/kit/p1/harbor/harbor.normal.bc7.ktx2",
+      "sha256": "1a16ba1919a6e4e687ebc799b3d57fdc5b629689ebc5e8d835b92a40041bdcd2",
+      "bytes": 115114
+    },
+    {
+      "path": "assets/kit/p1/harbor/harbor.normal.astc.ktx2",
+      "sha256": "dfbcbe38510a0b5a7e90947b7f4c410be4a937d46fa3755edd487a0e813b8a54",
+      "bytes": 112434
+    },
+    {
+      "path": "assets/kit/p1/harbor/harbor.normal.png",
+      "sha256": "1718ee4d3022edccc5319a54330341e37ba0f6e54650b8e875cb551cdca7502c",
+      "bytes": 248525
+    },
+    {
+      "path": "assets/kit/p1/harbor/harbor.orm.bc7.ktx2",
+      "sha256": "cb0903a3b5e3e909456848eb31e7df8158e568ce3150efdca69695f410f2a7ac",
+      "bytes": 70742
+    },
+    {
+      "path": "assets/kit/p1/harbor/harbor.orm.astc.ktx2",
+      "sha256": "d92db8a54588704be598ddc2f7bcdab6a373d7a1600c55c8e6d62a1c1c907c59",
+      "bytes": 68690
+    },
+    {
+      "path": "assets/kit/p1/harbor/harbor.orm.png",
+      "sha256": "d1b9b31cdfa27a94dea29b0a2b0685bd81940fe249e5150efbf1f0d1b8e58947",
+      "bytes": 90398
+    }
+  ],
+  "references": [
+    {
+      "path": "assets-source/refs/harbor/ref-1.jpg",
+      "sha256": "e1ee6a79e31ba5440fbc153be9282bc230ea47be6a0752d73e7b2ec32e26ecd4",
+      "sourceSha256": "1af5649ca6c550c8e5b4d58502c0f3d53420938ec597631ed06768c971a7d9ec",
+      "provider": "higgsfield",
+      "model": "nano_banana_pro",
+      "jobId": "9eaac6bc-ec5e-4b46-b266-85cbe753979d",
+      "prompt": "Harbour coast tile: a single flat-sided hexagonal coast tile for a diorama, 32 m across. Ocean fills the side with two adjacent flat edges, clear water tinted pale turquoise in the shallows and deep teal-blue where deep, sun glints, soft caustics on the shallow bed. Lush meadow grass fills the two flat edges opposite them and slopes gently down to a small fishing harbour: a quay of large squared pale grey granite blocks laid in level courses, its top a flat walk of worn granite flagstones with a row of short black iron bollards along the edge and a few rusty iron mooring rings set in the face, weed-green and darker where the tide reaches running along the shore, and a curving harbour breakwater of the same squared granite with a rounded end, sheltering a small calm basin of water reaching out from one end of the quay into the sea, the open sea beyond it rougher with a lacy white surf foam line along the outside of the wall. A short timber jetty of planks on posts stands into the basin from the quay, and a stone slipway runs down from the quay into the water. Behind the quay stands one small whitewashed fishermen's store with a grey slate roof and a plain timber door, and a gravel lane leads from it inland across the grass. The basin, jetty and quay are empty, with no boats, crates, barrels or nets. Under the land, the hexagon side walls show a thin grass lip over dark root-filled topsoil that darkens softly downward into a near-black foot, one continuous dark earth. On the ocean side, the hexagon side wall shows the water column in cross-section like clear tinted resin, turquoise at the top fading to deep blue at the bottom, never an empty gap, with the granite walls standing on a pale sandy floor, stylized-real diorama miniature, real PBR materials, slightly exaggerated proportions, soft noon sun, neutral grey studio background, 35 degree three-quarter view"
+    },
+    {
+      "path": "assets-source/refs/harbor/ref-2.jpg",
+      "sha256": "c2900e62ea2d68e186632ebbacd668ea227374db966d13d14e77f186f56cabe6",
+      "sourceSha256": "318be961a896319bfd07a51637c85643f32e764400edbfca4a94d35f290e2f31",
+      "provider": "higgsfield",
+      "model": "nano_banana_pro",
+      "jobId": "2cad163a-8dc5-4d02-a238-76496c70f4ae",
+      "prompt": "Close-up of a small fishing harbour on a diorama tile: a quay of large squared pale grey granite blocks laid in level courses, its top a flat walk of worn granite flagstones with a row of short black iron bollards along the edge and a few rusty iron mooring rings set in the face, weed-green and darker where the tide reaches, a short timber jetty of weathered planks on dark tarred posts, and a stone slipway of granite setts running down into clear water tinted pale turquoise in the shallows and deep teal-blue where deep, sun glints, soft caustics on the shallow bed, the calm water in the basin clear enough to show the sandy floor and the foot of the wall. The quay and jetty are empty, with no boats, crates, barrels or nets, every surface plain and unmarked, stylized-real diorama miniature, real PBR materials, slightly exaggerated proportions, soft noon sun, neutral grey studio background, 35 degree three-quarter view"
+    },
+    {
+      "path": "assets-source/refs/harbor/ref-3.jpg",
+      "sha256": "bfe75d8657cc5d40f041475eabd9f4c5f1796b3a7a274871d94aeb46a9f7b922",
+      "sourceSha256": "0da96edf7850b15c2f19444b89fdaec4d9d6681fd8a7ab8be31b3a212142acc5",
+      "provider": "higgsfield",
+      "model": "nano_banana_pro",
+      "jobId": "1ef63af6-e275-400e-8f80-6a9011b2fcc8",
+      "prompt": "Harbour coast tile: a single flat-sided hexagonal coast tile for a diorama, 32 m across, seen from a high camera looking down at about 65 degrees elevation so all six hexagon edges read clearly. Ocean fills the side with two adjacent flat edges, clear water tinted pale turquoise in the shallows and deep teal-blue where deep, sun glints, soft caustics on the shallow bed. Lush meadow grass fills the two flat edges opposite them down to a quay of large squared pale grey granite blocks laid in level courses, its top a flat walk of worn granite flagstones with a row of short black iron bollards along the edge and a few rusty iron mooring rings set in the face, weed-green and darker where the tide reaches, with a curving harbour breakwater of the same squared granite with a rounded end, sheltering a small calm basin of water enclosing a small calm basin, a short timber jetty and a stone slipway, and one small whitewashed fishermen's store with a grey slate roof behind the quay. The basin is empty, with no boats. Under the land, the hexagon side walls show a thin grass lip over dark root-filled topsoil that darkens softly downward into a near-black foot, one continuous dark earth. Stylized-real diorama miniature, real PBR materials, slightly exaggerated proportions, soft noon sun, neutral grey studio background"
+    }
+  ],
+  "license": "MIT (original work, Hex World repo)",
+  "validation": {
+    "pass": true,
+    "date": "2026-12-21T08:27:30.181Z",
+    "checks": [
+      "kit_gate geometry",
+      "kit_gate textures",
+      "kit_gate bevy reimport",
+      "blender reimport sockets",
+      "six-view render"
+    ]
+  },
+  "approvals": [
+    {
+      "who": "Paul Robello (owner)",
+      "when": "2026-12-20",
+      "gate": "reference",
+      "approved": [
+        "assets-source/refs/harbor/ref-1.jpg",
+        "assets-source/refs/harbor/ref-2.jpg",
+        "assets-source/refs/harbor/ref-3.jpg"
+      ],
+      "notes": "PQ13 O1: all three approved in chat. The tile follows ref-1 (curved granite breakwater round a basin, jetty, slipway, whitewashed store); ref-2 for the stonework and timber detail. Boats stay runtime agents; crates, pots and barrels stay runtime scatter."
+    }
+  ]
+}

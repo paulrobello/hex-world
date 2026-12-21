@@ -2683,7 +2683,7 @@ mod tests {
                 }
             }
         }
-        assert_eq!(edges, 6 * 6 * 6);
+        assert_eq!(edges, 7 * 6 * 6);
     }
 
     /// Owner O1 proof: for every pair of coast tiles and every pair of rotations the rules accept
@@ -2734,13 +2734,13 @@ mod tests {
                 }
             }
         }
-        // 6 tiles (beach, headland, bay, lighthouse, both mouths) x 6 rotations x 2 beach edges,
-        // each facing 12 (tile, rotation) beach edges, of which the 6 with the opposite land side
-        // are accepted.
-        assert_eq!((accepted, refused), (432, 432));
+        // 7 tiles (beach, headland, bay, lighthouse, harbour, both mouths) x 6 rotations x 2 beach
+        // edges, each facing 14 (tile, rotation) beach edges, of which the 7 with the opposite land
+        // side are accepted.
+        assert_eq!((accepted, refused), (588, 588));
         assert_eq!(
             pairs.len(),
-            36,
+            49,
             "every coast tile meets every coast tile: {pairs:?}"
         );
     }

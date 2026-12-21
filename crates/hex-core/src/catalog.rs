@@ -194,6 +194,7 @@ pub const BUILTIN_TILES: &[(&str, &str)] = &[
         "lighthouse",
         include_str!("../../../data/tiles/lighthouse.ron"),
     ),
+    ("harbor", include_str!("../../../data/tiles/harbor.ron")),
     (
         "river_mouth",
         include_str!("../../../data/tiles/river_mouth.ron"),

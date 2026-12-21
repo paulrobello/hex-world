@@ -1487,6 +1487,7 @@ mod tests {
                 "beach_grass",
                 "forest_base_edge",
                 "forest_base_rim",
+                "harbor_turf",
                 "hill_meadow_cap",
                 "massif_granite_cap",
                 "meadow_base_cap",

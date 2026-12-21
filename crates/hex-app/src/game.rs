@@ -2629,7 +2629,8 @@ mod tests {
         g.apply(Action::SelectNth(n));
         assert!(g.selected.starts_with("beach_"));
         assert_eq!(picker[n + 1].id, "lighthouse");
-        assert_eq!(picker[n + 2].id, "river_mouths");
+        assert_eq!(picker[n + 2].id, "harbor");
+        assert_eq!(picker[n + 3].id, "river_mouths");
         // Picking the group on a bay-only slot shows the bay, but the fallback is not a choice: the
         // next slot where both fit shows the headland again.
         let mut g = game();

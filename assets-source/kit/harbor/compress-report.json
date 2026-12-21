@@ -1,0 +1,187 @@
+{
+  "name": "harbor",
+  "date": "2026-12-21T08:19:51.146Z",
+  "toolVersions": {
+    "gltfTransform": "4.5.1",
+    "meshoptimizer": "1.3.0",
+    "ktxSoftware": "ktx version: v4.4.2",
+    "node": "v26.15.0"
+  },
+  "settings": {
+    "meshopt": "EXT_meshopt_compression QUANTIZE (FLOAT attributes)",
+    "uastcQuality": 4,
+    "uastcThreads": 1,
+    "uastcAslrOff": true,
+    "zstd": 18,
+    "rdo": {
+      "albedo": {
+        "srgb": true,
+        "rdo": 0.5,
+        "normalize": false
+      },
+      "emissive": {
+        "srgb": true,
+        "rdo": 0.5,
+        "normalize": false
+      },
+      "normal": {
+        "srgb": false,
+        "rdo": 0.25,
+        "normalize": true
+      },
+      "orm": {
+        "srgb": false,
+        "rdo": 0.5,
+        "normalize": false
+      },
+      "masks": {
+        "srgb": false,
+        "rdo": 0.5,
+        "normalize": false
+      }
+    },
+    "pngFallbackSize": {
+      "albedo": 512
+    }
+  },
+  "textureEncodes": [
+    {
+      "channel": "albedo",
+      "family": "bc7",
+      "path": "assets/kit/p1/harbor/harbor.albedo.bc7.ktx2",
+      "format": "BC7_SRGB",
+      "transfer": "srgb",
+      "vkFormat": 146,
+      "levels": 11,
+      "bytes": 824897,
+      "sha256": "1698df0f8639beae8db742ee32bceb5f66f53d1c8bda881bec068aec8354b4d6"
+    },
+    {
+      "channel": "albedo",
+      "family": "astc",
+      "path": "assets/kit/p1/harbor/harbor.albedo.astc.ktx2",
+      "format": "ASTC_SRGB",
+      "transfer": "srgb",
+      "vkFormat": 158,
+      "levels": 11,
+      "bytes": 827927,
+      "sha256": "9741ba1c119c961846eb6cb22ed65b8e1ee2ad3fd68f2f312dfa02167632d7a1"
+    },
+    {
+      "channel": "albedo",
+      "family": "png",
+      "path": "assets/kit/p1/harbor/harbor.albedo.png",
+      "format": "PNG",
+      "transfer": "srgb",
+      "bytes": 486002,
+      "sha256": "5d56cebc96303e310b15948a87d560569b7e23ded59678713ddbb7ddcf70925f",
+      "size": 512
+    },
+    {
+      "channel": "masks",
+      "family": "bc7",
+      "path": "assets/kit/p1/harbor/harbor.masks.bc7.ktx2",
+      "format": "BC7_UNORM",
+      "transfer": "linear",
+      "vkFormat": 145,
+      "levels": 10,
+      "bytes": 4851,
+      "sha256": "2d7f47c5462e400b49ef12daf1ce4c3d5f7a8a5452e380a0468ce9e6122f375c"
+    },
+    {
+      "channel": "masks",
+      "family": "astc",
+      "path": "assets/kit/p1/harbor/harbor.masks.astc.ktx2",
+      "format": "ASTC_UNORM",
+      "transfer": "linear",
+      "vkFormat": 157,
+      "levels": 10,
+      "bytes": 4750,
+      "sha256": "a4d4648a50275a96d41b164e00dbf8319d94e116747ce0ed933e4b5e0541143c"
+    },
+    {
+      "channel": "masks",
+      "family": "png",
+      "path": "assets/kit/p1/harbor/harbor.masks.png",
+      "format": "PNG",
+      "transfer": "linear",
+      "bytes": 6936,
+      "sha256": "43337c6341c73de242ba098423cf64bc57331214e0c4426d9c410b66bc176d2c"
+    },
+    {
+      "channel": "normal",
+      "family": "bc7",
+      "path": "assets/kit/p1/harbor/harbor.normal.bc7.ktx2",
+      "format": "BC7_UNORM",
+      "transfer": "linear",
+      "vkFormat": 145,
+      "levels": 10,
+      "bytes": 115114,
+      "sha256": "1a16ba1919a6e4e687ebc799b3d57fdc5b629689ebc5e8d835b92a40041bdcd2"
+    },
+    {
+      "channel": "normal",
+      "family": "astc",
+      "path": "assets/kit/p1/harbor/harbor.normal.astc.ktx2",
+      "format": "ASTC_UNORM",
+      "transfer": "linear",
+      "vkFormat": 157,
+      "levels": 10,
+      "bytes": 112434,
+      "sha256": "dfbcbe38510a0b5a7e90947b7f4c410be4a937d46fa3755edd487a0e813b8a54"
+    },
+    {
+      "channel": "normal",
+      "family": "png",
+      "path": "assets/kit/p1/harbor/harbor.normal.png",
+      "format": "PNG",
+      "transfer": "linear",
+      "bytes": 248525,
+      "sha256": "1718ee4d3022edccc5319a54330341e37ba0f6e54650b8e875cb551cdca7502c"
+    },
+    {
+      "channel": "orm",
+      "family": "bc7",
+      "path": "assets/kit/p1/harbor/harbor.orm.bc7.ktx2",
+      "format": "BC7_UNORM",
+      "transfer": "linear",
+      "vkFormat": 145,
+      "levels": 10,
+      "bytes": 70742,
+      "sha256": "cb0903a3b5e3e909456848eb31e7df8158e568ce3150efdca69695f410f2a7ac"
+    },
+    {
+      "channel": "orm",
+      "family": "astc",
+      "path": "assets/kit/p1/harbor/harbor.orm.astc.ktx2",
+      "format": "ASTC_UNORM",
+      "transfer": "linear",
+      "vkFormat": 157,
+      "levels": 10,
+      "bytes": 68690,
+      "sha256": "d92db8a54588704be598ddc2f7bcdab6a373d7a1600c55c8e6d62a1c1c907c59"
+    },
+    {
+      "channel": "orm",
+      "family": "png",
+      "path": "assets/kit/p1/harbor/harbor.orm.png",
+      "format": "PNG",
+      "transfer": "linear",
+      "bytes": 90398,
+      "sha256": "d1b9b31cdfa27a94dea29b0a2b0685bd81940fe249e5150efbf1f0d1b8e58947"
+    }
+  ],
+  "budgets": {
+    "class": "piece",
+    "ktxMax": 1500000,
+    "ktxBytes": {
+      "bc7": 1015604,
+      "astc": 1013801
+    },
+    "glbBytes": 235496
+  },
+  "glb": {
+    "bytes": 235496,
+    "sha256": "3b78972edf80e4ef89405b0776c4a8113da027ab3230e646e4ae360741a73b66"
+  }
+}

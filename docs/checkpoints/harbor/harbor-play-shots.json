@@ -1,0 +1,106 @@
+{
+  "command": [
+    "target/release/hex-world",
+    "--script",
+    "docs/checkpoints/harbor/harbor-play.json",
+    "--size",
+    "1600x1000",
+    "--seed",
+    "1",
+    "--fps",
+    "off",
+    "--tilt",
+    "off",
+    "--scenario",
+    "play",
+    "--seed",
+    "1",
+    "--tilt",
+    "off",
+    "--clock",
+    "fixed",
+    "--water_clock",
+    "fixed"
+  ],
+  "env": {},
+  "attempts": [
+    {
+      "load_before": [
+        11.98,
+        7.47,
+        5.68
+      ],
+      "exit": 0,
+      "timed_out": false,
+      "seconds": 33.4,
+      "load_after": [
+        8.36,
+        7.01,
+        5.58
+      ],
+      "frames": {
+        "harbor-play": {
+          "mean": 0.3328,
+          "luma": 0.3597,
+          "contrast": 0.112,
+          "problem": null
+        },
+        "harbor-seam-ocean": {
+          "mean": 0.4138,
+          "luma": 0.4369,
+          "contrast": 0.1021,
+          "problem": null
+        },
+        "harbor-seam-beach": {
+          "mean": 0.4537,
+          "luma": 0.4766,
+          "contrast": 0.1146,
+          "problem": null
+        },
+        "harbor-seam-meadow": {
+          "mean": 0.2774,
+          "luma": 0.3103,
+          "contrast": 0.1704,
+          "problem": null
+        },
+        "harbor-close-sun": {
+          "mean": 0.4567,
+          "luma": 0.4715,
+          "contrast": 0.1103,
+          "problem": null
+        },
+        "harbor-close-shade": {
+          "mean": 0.1294,
+          "luma": 0.1305,
+          "contrast": 0.2578,
+          "problem": null
+        },
+        "harbor-close-slipway": {
+          "mean": 0.4597,
+          "luma": 0.4707,
+          "contrast": 0.0826,
+          "problem": null
+        },
+        "harbor-scale-lighthouse": {
+          "mean": 0.3367,
+          "luma": 0.355,
+          "contrast": 0.1205,
+          "problem": null
+        },
+        "harbor-walk-eye": {
+          "mean": 0.3255,
+          "luma": 0.323,
+          "contrast": 0.0772,
+          "problem": null
+        },
+        "harbor-walk-breakwater": {
+          "mean": 0.3212,
+          "luma": 0.3249,
+          "contrast": 0.0941,
+          "problem": null
+        }
+      },
+      "problems": []
+    }
+  ]
+}

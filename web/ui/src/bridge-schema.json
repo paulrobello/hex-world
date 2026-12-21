@@ -338,6 +338,12 @@
         ]
       },
       {
+        "id": "harbor",
+        "tiles": [
+          "harbor"
+        ]
+      },
+      {
         "id": "river_mouths",
         "tiles": [
           "river_mouth",
@@ -4309,6 +4315,75 @@
           "beach_pebbles",
           "beach_dunegrass"
         ],
+        "stopped": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false
+        ],
+        "top": 0,
+        "tunnel": null
+      },
+      {
+        "edges": [
+          "Ocean",
+          "Ocean",
+          "Beach",
+          "Grass",
+          "Grass",
+          "Beach"
+        ],
+        "footprint": false,
+        "heights": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ]
+        ],
+        "id": "harbor",
+        "land": [
+          null,
+          null,
+          "Right",
+          null,
+          null,
+          "Left"
+        ],
+        "lanes": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "outer": null,
+        "period": 6,
+        "rail": false,
+        "raisable": false,
+        "scatter": [],
         "stopped": [
           false,
           false,

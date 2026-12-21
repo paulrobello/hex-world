@@ -1,0 +1,30 @@
+// Harbour (P6, refs owner-approved 2026-12-20, PQ13 O1): the straight beach's bed (beach_base: ocean on
+// edges 0-1, beach on 2 and 5, grass on 3-4), so it joins ocean and beach tiles on its sea side and
+// meadows on its land side, as the lighthouse does. The harbour works are one ground hero in the tile
+// frame (scripts/blender/kit/_harbor.py): a flagged apron and turf bank over the beach slope, a granite
+// quay at s 5 (1.15 m of water at its foot), a curved breakwater round the basin with its mouth toward
+// edge 2, a timber jetty, steps and a slipway. The store is the approved slate cottage on the apron by
+// edge 5 (its box and porch at s -2.9..2.7, a 5.35..12.65), standing on the flags (y 0.3, the apron's
+// top) with its door to the sea (yaw 30: +x seaward). No beach dressing: the made ground covers the
+// beach the dressing stands on; crates, pots and nets would be runtime scatter once pieces exist.
+(
+    id: "harbor",
+    biome: Beach,
+    base: "beach_base",
+    edges: (
+        (kind: Ocean),
+        (kind: Ocean),
+        (kind: Beach, land: Some(Right)),
+        (kind: Grass),
+        (kind: Grass),
+        (kind: Beach, land: Some(Left)),
+    ),
+    center: None,
+    props: (
+        scatter: [],
+        hero: [
+            (piece: "harbor", at: (0.0, 0.0), yaw_deg: 0.0),
+            (piece: "house_cottage_b", at: (4.054, -7.821), yaw_deg: 30.0, y: 0.3),
+        ],
+    ),
+)

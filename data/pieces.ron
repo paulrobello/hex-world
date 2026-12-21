@@ -625,6 +625,32 @@
             floor_slots: [],
             grows_through: None,
         ),
+        // The harbour works (P6, `_harbor.py`): a ground hero standing at the tile origin, so the
+        // apron, the quay, the breakwater walk, the steps, the slipway and the jetty deck are ground for
+        // the walker and the turf bank grows play grass; its collider is LOD2's bounding box (unused by
+        // the walker for a ground piece). Not in the kit scene: it needs the beach bed and the sea round
+        // it, so it is reviewed in play (docs/checkpoints/harbor/).
+        (
+            id: "harbor",
+            label: None,
+            rise: Building(floors: 1),
+            walk: Some(Ground),
+            variants: [],
+            variant_weights: None,
+            verge_variant_weights: None,
+            hero_variants: [],
+            footprint: None,
+            ground_box: None,
+            fence: None,
+            posts: [],
+            declared_parts: None,
+            showcase: NotShowcased("a ground hero over the beach bed that needs the sea round it: reviewed in play (docs/checkpoints/harbor/)"),
+            perches: false,
+            herd: None,
+            rock_base: None,
+            floor_slots: [],
+            grows_through: None,
+        ),
         // The lighthouse (P6): its collider is the yard's box (the gravel and wall from the back of the
         // tower out to the keeper's cottage front, `_lighthouse.py`), so grass and scatter keep off the
         // yard; the walker is stopped by the tower (its gallery's reach, to the finial) and the wall
