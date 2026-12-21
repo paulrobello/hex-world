@@ -174,3 +174,14 @@ Branch `worktree-agent-a13dd076dcc9f9dd4` (tip `0cc3e2b`): checkall and kit-chec
 - **HRR1.** Approve the harbour runtime (berthed boats, calm basin, harbour-only perches) for merge? O1 approve / O2 another pass.
 - **HRQ1.** The sailing boat berths at the basin mouth, its stern near the breakwater head. O1 keep / O2 move it deeper into the basin.
 - **HRQ2.** No gull piece exists, so goldfinches and starlings perch on the bollards and ridge. O1 commission gull references next (recommended) / O2 keep the current birds.
+
+## P6 crater: in-engine review (2026-12-21)
+
+Branch `worktree-agent-ad38e5d325b092b3f` (tip `77bcf7f`): checkall-ci and kit-check green on MiniMac. Shots and questions in `docs/checkpoints/crater/README.md` on that branch; review page on par-artifacts (`01a29a284411`).
+
+- **CRR1.** Approve the dry crater (piece and tile) for merge? O1 approve / O2 another pass.
+- **CR1.** Depth 3.5 m (the -4 m skirt limits it). a accept / b deepen the skirt for this piece.
+- **CR2.** Rim crest 19.6 m across (brief about 22 m). a accept / b widen to 22 m.
+- **CR3.** Few loose boulders land on the floor. a keep / b add a runtime bowl-floor boulder band.
+- **CR4.** Eight granite ledges. a accept / b fewer, larger blocks as ref-1's far wall.
+- **CR5.** Pool (ref-2). O1 a new engine pool water kind, its own card (recommended) / O2 a baked water mesh / O3 defer.
