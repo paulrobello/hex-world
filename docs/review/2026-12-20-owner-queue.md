@@ -13,3 +13,49 @@ Two items for Paul. Each names a recommended option.
   - **ANSWER (owner, 2026-12-20): O1 accepted.** The table ships as a starting point, to be tuned by eye later.
 
 Filed by the hex-world /dbl session (claude-4086@macdaddy).
+
+## P5 precipitation (card 01a2962f7557)
+
+Design draft: `docs/superpowers/specs/2026-12-20-p5-precipitation-design.md`. Plan: `docs/superpowers/plans/2026-12-20-p5-precipitation.md`. Nothing is implemented. Clear stays the default and leaves every thumbnail unchanged whatever you pick. Each item names a recommended option.
+
+- **PQ4. Approve the precipitation design and its scope.**
+  - Rain and snow are GPU particles drawn around the camera.
+  - Wetness and snow build up and dry or melt over game time. One snow level is shared with the seasons card, and winter cover never melts away.
+  - Rain rings show on the water.
+  - Grass gets buried by snow and darkens when wet.
+  - Weather fog and storms are included, controlled by script and URL only.
+
+  Rain is kept out of tunnels. Bridges, viaducts and the station shelter would still have rain falling under them, because sheltering those needs per-piece ceiling data. Options:
+  - **O1 (recommended):** approve as drafted and file the bridge, viaduct and shelter undersides as a follow-up card.
+  - **O2:** approve, and include the undersides in this milestone. This adds a `data/pieces.ron` field and a gate.
+  - **O3:** revise first. Name what to change.
+- **PQ5. Weather fog distance.** Today fog exists only at the horizon at dawn and dusk, starting 1,500 m past where you look. You rejected fog that covered the island on 2026-12-08. Options:
+  - **O1 (recommended):** weather fog keeps the horizon model and never starts nearer than 1,500 m past the view point. Fog and rain thicken and grey the horizon at any hour, and the island stays clear.
+  - **O2:** allow a light haze inside editing range in heavy fog only, starting at 400 m past the view point and capped at 30% opacity.
+  - **O3:** no weather fog in this milestone. Rain and snow only.
+- **PQ6. Lightning in storms.** Lightning is drawn as one soft sky and ambient pulse (about 60 ms rise, 300 ms fade) at least 8 s apart, which keeps it far under the WCAG limit of three flashes per second. It never strobes and never double-flickers. Options:
+  - **O1 (recommended):** opt-in, off by default, even in storms. Turned on by `set_weather` `lightning` (and a Settings switch later if you want one, PQ9). It is always off under reduced motion.
+  - **O2:** on by default in storms, still at most one pulse per 8 s and off under reduced motion.
+  - **O3:** no lightning. Storms are dark sky, heavy rain and strong wind only.
+- **PQ7. Rain and thunder audio.** Land ambience uses occasional one-shots because generated loop beds sounded like fan noise to you. Options:
+  - **O1 (recommended):** generate one-shot rain patter variants whose rate and gain follow rain intensity, plus 3 or 4 distant thunder one-shots that follow each lightning pulse after a delay. Nothing ships until you approve each by ear.
+  - **O2:** a quiet rain bed loop, auditioned against the fan-noise concern, plus the thunder one-shots.
+  - **O3:** no weather audio in this milestone.
+- **PQ8. Falling particles under reduced motion.** Options:
+  - **O1 (recommended):** keep a reduced field (a quarter of the particles, fall speed halved) so the weather still reads. Lightning is off.
+  - **O2:** no particles under reduced motion. Wet, snowy surfaces and fog still show. This matches the waterfall mist, which is hidden under reduced motion.
+- **PQ9. Player controls for weather.** Today only scripts and URL keys (`?clouds=`, `?season=`, and the new `?rain=`, `?snow=`, `?fog=`, `?storm=`) set weather. Options:
+  - **O1 (recommended):** no player UI in this milestone. Weather stays an evidence and review control, and UI is designed once seasons and weather are both approved.
+  - **O2:** add a Weather group to the photo panel (cover, rain, snow, fog, storm), next to its Time of day fields.
+  - **O3:** add a weather button to the HUD bar like the clock.
+- **PQ10. Saving weather with the world.** Season and clouds are session state today and are not saved. Options:
+  - **O1 (recommended):** keep weather session state. No save-format change. A loaded world starts clear and dry.
+  - **O2:** save the intensities and the accumulated wetness and snow. This needs a new `.hexworld` format version, a fixture and a migration.
+- **PQ11. Frame cost while it rains.** The accepted reference reads 16.9 / 17.1 / 12.7 ms p95 (sky, close, overview) against the 16.6 ms target. The design estimate for heavy High rain is +0.3 to 0.6 ms on the reference. This is an estimate and will be measured. Clear must measure equal to main in every case. Options:
+  - **O1 (recommended):** active weather may add up to 0.75 ms p95 at High on the reference, measured paired against clear. Above that, the per-tier particle counts drop until it fits.
+  - **O2:** active weather must fit the 16.6 ms target outright. Expect fewer particles at High than drafted.
+  - **O3:** no fixed rule. Decide from the measured numbers at review.
+- **PQ12. Default look of the review start.** This is the starting point for the first in-engine review, tuned by eye afterwards. Options:
+  - **O1 (recommended):** review URLs `?rain=0.6` (steady rain) and `?snow=0.5` (steady snowfall). Wetness reaches about 90% after one minute of steady rain, and snow covers up-facing faces in about three minutes. Snow is a soft, slightly blue white (the existing hook colour).
+  - **O2:** heavier defaults (rain 0.9, snow 0.8) to judge the worst case first.
+  - **O3:** give target values now.
