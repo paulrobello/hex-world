@@ -147,6 +147,7 @@ Sheet: `docs/checkpoints/refs-p6-crater-mountain/refs-sheet.jpg`. Sources: `asse
   - **O1 (recommended):** approve ref-1 and ref-2 and reject ref-3. One crater piece with an optional pool variant, following ref-1 for the bowl and ref-2 for the pool.
   - **O2:** approve ref-1 only (dry crater, no pool).
   - **O3:** re-roll.
+  - ANSWER (owner, 2026-12-21): "crater refs approved", after viewing all three. Built per O1: ref-1 for the bowl, ref-2 for the pool variant, ref-3 for bowl depth only.
 - **PQ17. Mountain references (7-hex mega tile, about 60 m).** ref-1 is bare granite with three ridges and spruce on the lower slopes. ref-2 and ref-3 add a permanent old-snow cap on the upper third. ref-3 asked for a low camera and came back at about 35 degrees. Options:
   - **O1 (recommended):** approve all three. The piece follows ref-2, with a snow cap baked into its masks so it reads in every season, and ref-1 for the rock and ridges.
   - **O2:** approve ref-1 only (no permanent snow; snow comes only from the winter season).
