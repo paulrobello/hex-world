@@ -152,3 +152,15 @@ Sheet: `docs/checkpoints/refs-p6-crater-mountain/refs-sheet.jpg`. Sources: `asse
   - **O1 (recommended):** approve all three. The piece follows ref-2, with a snow cap baked into its masks so it reads in every season, and ref-1 for the rock and ridges.
   - **O2:** approve ref-1 only (no permanent snow; snow comes only from the winter season).
   - **O3:** re-roll.
+
+## P6 factory: in-engine review (2026-12-21)
+
+Branch `worktree-agent-afc3ae22692a25652` (tip `1c08340`): checkall-ci, kit-check and provenance green on MiniMac. Shots in `docs/checkpoints/factory/` on that branch; review page on par-artifacts (`01a299cb135d`).
+
+- **FR1.** Approve the factory_works and factory_yard pieces for merge? O1 approve / O2 another pass.
+- **FQ1.** The yard setts use the gravel set tinted grey, not ref-1's cobbles. O1 accept / O2 build a cobble set first.
+- **FQ2.** The walker stands about 8 cm below the setts' top in the yard. O1 fix before merge (recommended) / O2 accept.
+- **FQ3.** The yard sits beside the works (ref-3 layout), not in front (ref-1), because the road takes the front. O1 accept / O2 rework.
+- **FQ4.** The window glass was darkened to ref-2's glazing. O1 approve / O2 lighter.
+- **FQ5.** Placement stinger and sound. O1 town stinger plus a soft occasional works one-shot pool (recommended) / O2 road stinger, no one-shot.
+- **FQ6.** The factory follows the road tiles in the picker (keeps Road straight on a number key). O1 accept / O2 move it with the town tiles.
