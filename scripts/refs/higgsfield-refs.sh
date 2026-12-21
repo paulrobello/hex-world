@@ -16,7 +16,7 @@
 #   P4 rail at levels (deferred; candidates 2026-11-13): rail_tunnel_portal rail_viaduct
 #   P4 single-tile hills and peaks (owner A40 O1, 2026-10-27): hill_meadow peak_granite
 #   P4 rivers at levels, waterfall fall faces (owner 2026-11-22): waterfall
-#   P6 content breadth (2026-12-20): harbor factory
+#   P6 content breadth (2026-12-20): harbor factory; PQ15 O1 (2026-12-21): crater mountain
 set -euo pipefail
 id="$1"; out="assets-source/refs/$id"; mkdir -p "$out"
 style="stylized-real diorama miniature, real PBR materials, slightly exaggerated proportions, soft noon sun, neutral grey studio background, 35 degree three-quarter view"
@@ -418,6 +418,30 @@ case "$id" in
     "A single flat-sided hexagonal diorama tile, 32 m across, lush meadow grass cap and $skirt, with $works standing on a yard of worn grey granite setts. The yard meets one flat edge of the tile square-on, where it joins a short stub of $road. A low red-brick boundary wall with stone coping and a pair of iron gates runs along the front of the yard. The yard is clear, with no crates, barrels or carts, and the chimney top is clean with no smoke, $style"
     "Close-up of the front of $works: the tall arched iron-framed windows, the pale stone sills and lintels, the arched timber cart doors, the foot of the round tapering brick chimney and the sawtooth slate roof with its glazed slopes, on a yard of worn grey granite setts, every surface plain and unmarked with no signs or lettering, $style"
     "A single flat-sided hexagonal diorama tile, 32 m across, seen from a high camera looking down at about 65 degrees elevation so all six hexagon edges read clearly, lush meadow grass cap and $skirt, with $works on a yard of worn grey granite setts that meets one flat edge square-on at a short stub of $road, a low red-brick boundary wall with iron gates along the front of the yard. The yard is clear and the chimney top is clean with no smoke. Stylized-real diorama miniature, real PBR materials, slightly exaggerated proportions, soft noon sun, neutral grey studio background") ;;
+  # PQ15 O1 (owner 2026-12-21): craters and a mountain, on the approved granite and meadow looks. A crater
+  # bowl sits below the tile surface (PRD §5: below-surface geometry belongs to the centre piece and rises
+  # with the column). The mountain is a 7-hex mega tile like massif_granite but much higher, so it reuses
+  # that arm's outline and meadow wording.
+  crater) granite="weathered pale grey granite speckled with darker grey and black flecks, softly rounded by weather with a few sharp fractured faces and shallow cracks, patches of pale green-grey and mustard-yellow lichen, the stone reading as a matte surface"
+    hex="one single solid regular hexagonal diorama tile with exactly six straight flat sides each 16 m long, 32 m across from corner to corner, not a circle, the whole tile centred in frame with plain grey margin all round, and $skirt, the same shallow depth all the way round"
+    meadow="The meadow outside the rim is one continuous lush dense long clumpy fresh green grass with a few small wildflowers, flat and level with the tile edge all the way round, with no stripes, rings or borders of different grass"
+    bowl="In the middle of the tile lies one round old impact crater about 22 m across, sunk about 4 m below the meadow, its low raised rim a gentle grassy ridge about 1 m high, its inner slopes grassy and steeper, broken by a few ledges and blocks of $granite where the rim is torn, a scatter of rounded granite boulders on the inner slopes, the crater floor flat and grassy, the whole crater a little off-round, the rim and the crater staying well inside the six edges"
+    pool="its flat floor holding a small still pool of $water ringed by reeds"
+    prompts=(
+    "Crater tile: $hex, with no rock in the side walls. $bowl. $meadow. The whole tile is a clean photoreal 3D computer graphics render, $look, 35 degree three-quarter view"
+    "Crater tile: $hex, with no rock in the side walls. $bowl, $pool. $meadow. The whole tile is a clean photoreal 3D computer graphics render, $look, 35 degree three-quarter view"
+    "Crater tile: $hex, the front side walls cut through the crater so its sunken bowl shows in cross-section as dark earth under the grassy floor. $bowl. $meadow. The whole tile is a clean photoreal 3D computer graphics render, $look, high camera looking down at about 65 degrees elevation so all six hexagon edges read clearly") ;;
+  mountain) granite="weathered pale grey granite speckled with darker grey and black flecks, softly rounded by weather with a few sharp fractured faces and shallow cracks, patches of pale green-grey and mustard-yellow lichen and a little dark moss in the crevices on the shaded side, the stone reading as a matte surface"
+    flower="Mountain tile: one single solid diorama tile shaped like seven regular hexagons fused together into a honeycomb cluster, seven hexagons, a centre and six around it, the outer border an 18-sided zig-zag outline of eighteen straight flat sides each 16 m long, with twelve outward-pointing corners and six inward notches, not a plain hexagon and not a circle, about 84 m across, the whole tile centred in frame with plain grey margin all round. The top is one continuous landscape with no grid lines, grooves, gaps or seams between the seven hexagons, so the hexagons show only in the zig-zag outline, and $skirt, the same shallow depth all the way round, with no rock in the side walls."
+    peak="Over the central hexagon rises one tall granite mountain about 60 m high, much taller than it is wide at the top, with a sharp pointed summit and three long ridges running down from it, steep exposed faces and buttresses of $granite split by vertical joints, long grey scree fans in the gullies between the ridges, its lower slopes grassy and spreading out across the six surrounding hexagons, with groups of dark spruce and Scots pines on the lower slopes thinning out higher up"
+    snow="a permanent cap of old white snow lying in the gullies and on the ledges of the upper third of the mountain, the bare rock showing through it on the steep faces and ridges"
+    meadow="The whole top round the mountain is one continuous lush dense long clumpy meadow of fresh green grass with a few small wildflowers, one single even colour and texture from the rim right up to the rock, with no stripes, rings, borders, frames or lines of different grass anywhere and no raised lip along the rim. Toward the rim the slopes ease out into flat ground, so all the way round the rim the meadow lies flat and level with it, and the rock, scree and trees stay well inside the rim."
+    high="a clean photoreal 3D computer graphics render, $look, high camera looking down at about 65 degrees elevation so the whole zig-zag outline of the seven hexagons reads clearly, the dark earth side walls visible along the front"
+    low="a clean photoreal 3D computer graphics render, $look, seen from a very low camera close to the ground just beyond the front rim, looking almost level across the tile at only about 15 degrees above the horizon, so the flat meadow at the front foreshortens into a narrow strip, the front rim and its dark earth side walls run across the bottom of the frame, and the mountain's full silhouette rises against the plain grey backdrop"
+    prompts=(
+    "$flower $peak. $meadow The whole tile is $high"
+    "$flower $peak, $snow. $meadow The whole tile is $high"
+    "$flower $peak, $snow. $meadow The whole tile is $low") ;;
   *) echo "unknown piece $id" >&2; exit 2 ;;
 esac
 entries=()

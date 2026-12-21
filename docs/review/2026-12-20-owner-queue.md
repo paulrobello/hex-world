@@ -138,3 +138,16 @@ Factory: the agent stopped on an API safeguard flag after its bakes. Gates passe
 - **HQ3:** O1, the basin water is calmer than the open sea.
 - **HQ4:** O1, merge the piece; a runtime follow-up keeps boats out of the works and moors them at the jetty and basin sockets.
 - **FQ1:** O1, a fresh agent finishes the factory from its branch tip.
+
+## P6 references: craters and mountain (2026-12-21, PQ15 O1)
+
+Sheet: `docs/checkpoints/refs-p6-crater-mountain/refs-sheet.jpg`. Sources: `assets-source/refs/crater/`, `assets-source/refs/mountain/`. Prompts are the new `crater` and `mountain` arms in `scripts/refs/higgsfield-refs.sh`. Both reuse the approved granite and meadow wording.
+
+- **PQ16. Crater references.** ref-1 is a dry grassy bowl about 22 m across and 4 m deep, with granite ledges and boulders on the inner slopes. ref-2 is the same with a small reed-ringed pool on the floor. ref-3 came back with a square tile, not a hexagon, and its cross-section cut runs through a corner, so it is only usable for the bowl depth. Options:
+  - **O1 (recommended):** approve ref-1 and ref-2 and reject ref-3. One crater piece with an optional pool variant, following ref-1 for the bowl and ref-2 for the pool.
+  - **O2:** approve ref-1 only (dry crater, no pool).
+  - **O3:** re-roll.
+- **PQ17. Mountain references (7-hex mega tile, about 60 m).** ref-1 is bare granite with three ridges and spruce on the lower slopes. ref-2 and ref-3 add a permanent old-snow cap on the upper third. ref-3 asked for a low camera and came back at about 35 degrees. Options:
+  - **O1 (recommended):** approve all three. The piece follows ref-2, with a snow cap baked into its masks so it reads in every season, and ref-1 for the rock and ridges.
+  - **O2:** approve ref-1 only (no permanent snow; snow comes only from the winter season).
+  - **O3:** re-roll.
