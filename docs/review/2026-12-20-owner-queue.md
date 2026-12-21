@@ -80,3 +80,13 @@ Higgsfield references for the first two P6 families. Nothing is modelled. Modell
   - **O1 (recommended):** next references are the craters and a mountain tile, which reuse the approved granite and massif looks. Then a short design note for the three biomes before any of their references.
   - **O2:** the volcano design and references next.
   - **O3:** name the order.
+
+## P5 seasons questions (answered 2026-12-20)
+
+- **SQ1 warm-up on every session:** depends on its cost. It stays on until MiniMac measures it on a cold shader cache.
+- **SQ2 saving the season:** not until a HUD season control exists.
+- **SQ3 ocean freezes:** no.
+- **SQ4 waterfalls freeze:** no.
+- **SQ5 winter conifers:** snow-dusted (not dulled green).
+- **SQ6 snow strength and grass press-down:** give the owner live adjustments to dial them in (URL key, native flag, script command; not saved). Defaults 0.85 and 0.8.
+- **SQ7 spring tint on the hawthorn blossom:** accepted.
