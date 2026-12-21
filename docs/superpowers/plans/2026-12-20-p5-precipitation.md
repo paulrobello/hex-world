@@ -21,8 +21,9 @@
 - Intensities and accumulation advance on `Time` (virtual, capture-aware). The water rings advance on `WaterClock`. Neither reads wall time nor the time-of-day slider. A held capture holds everything, and `--clock fixed` replays it.
 - One snow owner: `SurfaceWeather`. Seasons writes only `season_snow`, and precipitation writes only `snow_accum`.
 - `hooks::apply_time_of_day` stays the only `DistanceFog` writer. The existing fog tests pass unchanged at zero weather.
-- No wind cap is raised (`wind::PEAK_MAX`). Lightning is off by default and under reduced motion, and comes as one pulse at least 8 s apart.
-- New audio cues are one-shots and wait for owner approval by ear. No save-format change and no player UI unless PQ9 or PQ10 says otherwise.
+- No wind cap is raised (`wind::PEAK_MAX`). Lightning is on by default in storms (owner PQ6 O2, 2026-12-21), off under reduced motion, and comes as one pulse at least 8 s apart.
+- New audio cues are one-shots and wait for owner approval by ear. No save-format change (PQ10 O1). Player UI is in scope (PQ9 O2+O3, 2026-12-21): a Weather group in the photo panel and a weather button on the HUD bar, designed through the impeccable skill and `DESIGN.md`.
+- Owner answers 2026-12-21 (`docs/review/2026-12-20-owner-queue.md`): PQ4 O1, PQ5 O1, PQ6 O2, PQ7 O1, PQ8 O1, PQ9 O2+O3, PQ10 O1, PQ11 O1, PQ12 O1. Seasons landed on main (`ff3132b`) with `SurfaceWeather` and `KitWeather { cloud, surface }`, so Task 1 extends those and Tasks 2-4 no longer wait on seasons.
 - Perf evidence uses the 2,066-tile save at 2560×1440 High. Host 1-minute load must be ≤15 before and after every sample. MiniMac M6 is the perf host. The M4 Max reference needs an authorized window (macdaddy high-load hold).
 - Sub-agents run no `kanban` command and push nothing. Every task's gate is `make checkall`, and the final integration's gate is `make checkall-ci`.
 
@@ -192,7 +193,7 @@ Kit `.rs` files: the seasons card may edit `kit_material.rs` (season index drivi
 - `storm` also applies `storm_cover` to `WeatherFrame::cloud_cover` in the same write.
 - Flags `--rain`, `--snow`, `--fog`, `--storm`, `--wetness` and `--snow_cover`, with web `?rain=` and friends, beside `--clouds`. The last two start the surface already wet or covered, for perf arms and captures. Every one of them applies `storm_cover` to the start cover.
 - A `play.weather` state field reporting the intensities and the accumulated surface.
-- No HUD control (PQ9).
+- HUD controls per PQ9 O2+O3: a Weather group in the photo panel and a weather button on the HUD bar (UI work through the impeccable skill).
 
 - [ ] Add these tests:
   - `parses_set_weather_with_precipitation_fields` and `a_set_weather_surface_value_is_observed_the_same_frame`, in the `in_commands_slot` rig.
