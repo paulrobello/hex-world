@@ -241,6 +241,8 @@ export const ONE_SHOTS: readonly OneShotRow[] = [
     level: 0.25,
   },
   { name: "town-murmur", pool: "town-murmur", tile: isTownTile, delay: [30, 80], rangeSteps: 3, level: 0.25 },
+  { name: "harbor-gulls", pool: "harbor-gulls", tile: isTileId("harbor"), delay: [25, 70], rangeSteps: 3, level: 0.25 },
+  { name: "harbor-rope", pool: "harbor-rope", tile: isTileId("harbor"), delay: [30, 80], rangeSteps: 3, level: 0.2 },
 ];
 
 /** The catalog defs a row may play at. */

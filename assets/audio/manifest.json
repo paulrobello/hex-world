@@ -1805,6 +1805,114 @@
         }
       },
       "provenance": "assets-source/audio/music/discovery-stinger/provenance.json"
+    },
+    {
+      "id": "harbor-gulls-1",
+      "kind": "ambience",
+      "class": "sfx",
+      "status": "mastered",
+      "pool": "harbor-gulls",
+      "events": [],
+      "playback": "decode",
+      "channels": 1,
+      "loop": null,
+      "durationSeconds": 4.0,
+      "decodedBytes": 768000,
+      "targetLufs": -16.0,
+      "files": {
+        "webm": {
+          "path": "ambience/harbor-gulls-1.webm",
+          "sha256": "a80c1ad961157c68622acfcfda0257934c26f01c7b1045f6e822ca007d22e2e7",
+          "bytes": 35723
+        },
+        "m4a": {
+          "path": "ambience/harbor-gulls-1.m4a",
+          "sha256": "4bf5e415f470f70cca630aead620c728a0eea2685acb1e708c6ad6086034d179",
+          "bytes": 81473
+        }
+      },
+      "provenance": "assets-source/audio/ambience/harbor-gulls-1/provenance.json"
+    },
+    {
+      "id": "harbor-gulls-2",
+      "kind": "ambience",
+      "class": "sfx",
+      "status": "mastered",
+      "pool": "harbor-gulls",
+      "events": [],
+      "playback": "decode",
+      "channels": 1,
+      "loop": null,
+      "durationSeconds": 3.48,
+      "decodedBytes": 668160,
+      "targetLufs": -16.0,
+      "files": {
+        "webm": {
+          "path": "ambience/harbor-gulls-2.webm",
+          "sha256": "e086fdea5c036584b4db9cebb53ef58ac542c9124663b928c3afe1cc72f27f96",
+          "bytes": 27272
+        },
+        "m4a": {
+          "path": "ambience/harbor-gulls-2.m4a",
+          "sha256": "203ca80d8d64ea8a5ecfc95d6079cbc0de926c8f984b7f9752fe1e3ebf55abe1",
+          "bytes": 71485
+        }
+      },
+      "provenance": "assets-source/audio/ambience/harbor-gulls-2/provenance.json"
+    },
+    {
+      "id": "harbor-rope-1",
+      "kind": "ambience",
+      "class": "sfx",
+      "status": "mastered",
+      "pool": "harbor-rope",
+      "events": [],
+      "playback": "decode",
+      "channels": 1,
+      "loop": null,
+      "durationSeconds": 3.4,
+      "decodedBytes": 652800,
+      "targetLufs": -16.0,
+      "files": {
+        "webm": {
+          "path": "ambience/harbor-rope-1.webm",
+          "sha256": "5de1a68549358a2a26aa8a80e73a30f16f2ca82e5d2743b572486be7c2b39a64",
+          "bytes": 34557
+        },
+        "m4a": {
+          "path": "ambience/harbor-rope-1.m4a",
+          "sha256": "1378358bbd2fa7ef84fc8466e818cfb7be90f87ea78ba47b697a1ff38a650861",
+          "bytes": 67331
+        }
+      },
+      "provenance": "assets-source/audio/ambience/harbor-rope-1/provenance.json"
+    },
+    {
+      "id": "harbor-rope-2",
+      "kind": "ambience",
+      "class": "sfx",
+      "status": "mastered",
+      "pool": "harbor-rope",
+      "events": [],
+      "playback": "decode",
+      "channels": 1,
+      "loop": null,
+      "durationSeconds": 3.477083,
+      "decodedBytes": 667600,
+      "targetLufs": -16.0,
+      "files": {
+        "webm": {
+          "path": "ambience/harbor-rope-2.webm",
+          "sha256": "04e55e2ee0f26ef7c737e7899d025b44b79dc26fd864300c5608d614c24dd1b1",
+          "bytes": 28285
+        },
+        "m4a": {
+          "path": "ambience/harbor-rope-2.m4a",
+          "sha256": "f13d30f8f6decdb2ee6739626ef80122796c5b76594f4ee54722a3ce70ef4008",
+          "bytes": 69484
+        }
+      },
+      "provenance": "assets-source/audio/ambience/harbor-rope-2/provenance.json"
     }
   ],
   "candidates": []

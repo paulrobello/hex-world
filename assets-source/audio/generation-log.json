@@ -1314,6 +1314,76 @@
       "creditsCharged": 120,
       "subscriptionDelta": 0,
       "file": "assets-source/audio/ambience/waterfall/waterfall.mp3"
+    },
+    {
+      "n": 95,
+      "cueId": "harbor-gulls-1",
+      "requestedAt": "2026-12-21T16:25:43+00:00",
+      "reason": "first take",
+      "creditsBefore": 285,
+      "status": "ok",
+      "httpStatus": 200,
+      "generationId": "731acf96179996ddcd8bebf0e79dcc04",
+      "creditsAfter": 285,
+      "creditsCharged": 40,
+      "subscriptionDelta": 0,
+      "file": "assets-source/audio/ambience/harbor-gulls-1/harbor-gulls-1.mp3"
+    },
+    {
+      "n": 96,
+      "cueId": "harbor-gulls-2",
+      "requestedAt": "2026-12-21T16:25:47+00:00",
+      "reason": "first take",
+      "creditsBefore": 285,
+      "status": "ok",
+      "httpStatus": 200,
+      "generationId": "579e422a959516cefc580352b5f7cf57",
+      "creditsAfter": 285,
+      "creditsCharged": 35,
+      "subscriptionDelta": 0,
+      "file": "assets-source/audio/ambience/harbor-gulls-2/harbor-gulls-2.mp3"
+    },
+    {
+      "n": 97,
+      "cueId": "harbor-rope-1",
+      "requestedAt": "2026-12-21T16:25:51+00:00",
+      "reason": "first take",
+      "creditsBefore": 285,
+      "status": "ok",
+      "httpStatus": 200,
+      "generationId": "6351e61a1d8b907deb9bbc5658ed8bc7",
+      "creditsAfter": 285,
+      "creditsCharged": 40,
+      "subscriptionDelta": 0,
+      "file": "assets-source/audio/ambience/harbor-rope-1/harbor-rope-1.mp3"
+    },
+    {
+      "n": 98,
+      "cueId": "harbor-rope-2",
+      "requestedAt": "2026-12-21T16:25:54+00:00",
+      "reason": "first take",
+      "creditsBefore": 285,
+      "status": "ok",
+      "httpStatus": 200,
+      "generationId": "5466ed0c3e851038e8a58b0296325ba2",
+      "creditsAfter": 285,
+      "creditsCharged": 35,
+      "subscriptionDelta": 0,
+      "file": "assets-source/audio/ambience/harbor-rope-2/harbor-rope-2.mp3"
+    },
+    {
+      "n": 99,
+      "cueId": "harbor-rope-1",
+      "requestedAt": "2026-12-21T16:26:11+00:00",
+      "reason": "attempt 97 was a faint creak 22.4 dB over its floor (needs 40); retaken with a louder, shorter creak",
+      "creditsBefore": 435,
+      "status": "ok",
+      "httpStatus": 200,
+      "generationId": "17d5045a54caa6eacd3d717affd43e3a",
+      "creditsAfter": 435,
+      "creditsCharged": 40,
+      "subscriptionDelta": 0,
+      "file": "assets-source/audio/ambience/harbor-rope-1/harbor-rope-1.mp3"
     }
   ]
 }

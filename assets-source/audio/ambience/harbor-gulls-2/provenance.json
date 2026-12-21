@@ -1,0 +1,215 @@
+{
+  "cueId": "harbor-gulls-2",
+  "kind": "ambience",
+  "class": "sfx",
+  "version": 1,
+  "use": "One gull call of the harbor-gulls pool: positional at a harbor tile within 3 hex steps of the camera focus, every 25-70 s at random, on the ambience bus, or on demand (hexWorld.audio.play).",
+  "events": [],
+  "loop": null,
+  "playback": "decode",
+  "channels": 1,
+  "provider": {
+    "name": "ElevenLabs",
+    "endpoint": "POST /v1/sound-generation",
+    "model": "eleven_text_to_sound_v2",
+    "subscription": "ElevenLabs Starter (paid, owner account; tier from GET /v1/user/subscription)",
+    "outputFormat": "mp3_44100_128"
+  },
+  "prompt": "Close, isolated recording of a single distant seagull giving one long, plaintive, falling cry from above, about one and a half seconds, then complete silence. Studio-quiet background, no waves or wind, with silence before and after the cry.",
+  "promptFile": null,
+  "parameters": {
+    "text": "Close, isolated recording of a single distant seagull giving one long, plaintive, falling cry from above, about one and a half seconds, then complete silence. Studio-quiet background, no waves or wind, with silence before and after the cry.",
+    "model_id": "eleven_text_to_sound_v2",
+    "duration_seconds": 3.5,
+    "prompt_influence": 0.6
+  },
+  "generation": {
+    "id": "579e422a959516cefc580352b5f7cf57",
+    "generatedAt": "2026-12-21T16:25:47+00:00",
+    "attempt": 96,
+    "creditsCharged": 35,
+    "record": {
+      "path": "assets-source/audio/ambience/harbor-gulls-2/generation.json",
+      "sha256": "e4fc7c1b6cf251e68341eb2db49c04ccddf2f982044b1d13de321f7a55dd7d6f",
+      "bytes": 2004
+    }
+  },
+  "source": {
+    "path": "assets-source/audio/ambience/harbor-gulls-2/harbor-gulls-2.mp3",
+    "sha256": "f9709dc854a20a9a718df987f5a0afe16cf5d8c0282ecb52c58fd0c583343071",
+    "bytes": 56885,
+    "codec": "mp3",
+    "sampleRate": 44100,
+    "channels": 2,
+    "durationSeconds": 3.48
+  },
+  "loudness": {
+    "targetLufs": -16.0,
+    "toleranceLu": 1.0,
+    "truePeakCeilingDb": -1.0,
+    "masterTruePeakDb": -2.0,
+    "before": {
+      "integrated": -47.4,
+      "lra": 0.0,
+      "truePeak": -34.1
+    },
+    "master": {
+      "integrated": -16.0,
+      "lra": 0.0,
+      "truePeak": -2.0
+    },
+    "after": {
+      "webm": {
+        "integrated": -16.0,
+        "lra": 0.0,
+        "truePeak": -1.9
+      },
+      "m4a": {
+        "integrated": -16.0,
+        "lra": 0.0,
+        "truePeak": -2.0
+      }
+    }
+  },
+  "processing": [
+    {
+      "step": "decode",
+      "to": "48000 Hz float, 1 ch",
+      "fold": "pan=mono|c0=0.5*c0+0.5*c1"
+    },
+    {
+      "step": "filter",
+      "spec": {
+        "highpassHz": 250,
+        "lowpassHz": 12000
+      },
+      "chain": "highpass=f=250:poles=2,lowpass=f=12000:poles=2",
+      "circularPadFrames": 0
+    },
+    {
+      "step": "trim",
+      "leadFramesRemoved": 0,
+      "tailFramesRemoved": 0,
+      "leadThresholdDb": -45.0,
+      "tailThresholdDb": -60.0,
+      "preRollSeconds": 0.003,
+      "fadeInSeconds": 0.001,
+      "fadeOutSeconds": 0.015,
+      "minSeconds": 0.5
+    },
+    {
+      "step": "loudness",
+      "pass1": {
+        "integrated": -47.4,
+        "lra": 0.0,
+        "truePeak": -34.1
+      },
+      "targetLufs": -16.0,
+      "gainDb": 31.4,
+      "requiredPeakReductionDb": 0.0,
+      "mode": "linear"
+    },
+    {
+      "step": "settle",
+      "trimDb": 0.7
+    },
+    {
+      "step": "encode-webm",
+      "bitrate": "64k"
+    },
+    {
+      "step": "encode-m4a",
+      "bitrate": "160k"
+    }
+  ],
+  "master": {
+    "path": "target/audio-master/ambience/harbor-gulls-2.wav",
+    "sha256": "91c4f346b6c3d153b331a77194787b553916a8db965d42a3d4e04b0c93f8efbf",
+    "frames": 167040,
+    "sampleRate": 48000,
+    "format": "WAV float32 (target/, not committed; rebuilt by make audio-master)"
+  },
+  "runtime": [
+    {
+      "path": "assets/audio/ambience/harbor-gulls-2.webm",
+      "sha256": "e086fdea5c036584b4db9cebb53ef58ac542c9124663b928c3afe1cc72f27f96",
+      "bytes": 27272,
+      "codec": "opus",
+      "bitrate": "64k",
+      "channels": 1,
+      "sampleRate": 48000,
+      "durationSeconds": 3.488,
+      "decodedFrames": 167040,
+      "loudness": {
+        "integrated": -16.0,
+        "lra": 0.0,
+        "truePeak": -1.9
+      },
+      "floor": {
+        "peakWindowDb": -9.3,
+        "floorDb": -55.8,
+        "floorBelowPeakDb": 46.5,
+        "floorBandPct": {
+          "below1500": 69.5,
+          "1500to9k": 28.0,
+          "above9k": 2.5
+        },
+        "interiorWindows": 69,
+        "problems": []
+      },
+      "command": "ffmpeg -nostdin -y -v error -i target/audio-master/ambience/harbor-gulls-2.wav -map_metadata -1 -fflags +bitexact -flags:a +bitexact -ac 1 -ar 48000 -c:a libopus -b:a 64k -vbr on -compression_level 10 -application audio -frame_duration 20 assets/audio/ambience/harbor-gulls-2.webm"
+    },
+    {
+      "path": "assets/audio/ambience/harbor-gulls-2.m4a",
+      "sha256": "203ca80d8d64ea8a5ecfc95d6079cbc0de926c8f984b7f9752fe1e3ebf55abe1",
+      "bytes": 71485,
+      "codec": "aac",
+      "bitrate": "160k",
+      "channels": 1,
+      "sampleRate": 48000,
+      "durationSeconds": 3.48,
+      "decodedFrames": 167040,
+      "loudness": {
+        "integrated": -16.0,
+        "lra": 0.0,
+        "truePeak": -2.0
+      },
+      "floor": {
+        "peakWindowDb": -9.3,
+        "floorDb": -55.8,
+        "floorBelowPeakDb": 46.5,
+        "floorBandPct": {
+          "below1500": 68.4,
+          "1500to9k": 29.0,
+          "above9k": 2.6
+        },
+        "interiorWindows": 69,
+        "problems": []
+      },
+      "command": "ffmpeg -nostdin -y -v error -i target/audio-master/ambience/harbor-gulls-2.wav -map_metadata -1 -fflags +bitexact -flags:a +bitexact -ac 1 -ar 48000 -c:a aac -b:a 160k -movflags +faststart assets/audio/ambience/harbor-gulls-2.m4a"
+    }
+  ],
+  "decodedBytes": 668160,
+  "toolVersions": {
+    "ffmpeg": "9.1",
+    "libavcodec": "63.24.100",
+    "libavformat": "63.16.100",
+    "libavfilter": "12.8.100",
+    "libopus": "1.6.1",
+    "aacEncoder": "ffmpeg native aac",
+    "python": "3.14.11",
+    "scripts": {
+      "scripts/audio/audio_lib.py": "634b6392f1bf646433dfc88ad7af196ad046a88543db85fece4d1b2b83849d75",
+      "scripts/audio/master.py": "6584166c626b52ca849d0c1d19e4530348bad05b8a8adbe7e8d771815778e5b3",
+      "scripts/audio/review.py": "d6434b8d11347ac4c5c87ddb08ad4bb16140e16cd97d4a0a24f39e79299f2a6b"
+    }
+  },
+  "license": "Generated with the owner's paid ElevenLabs Starter subscription. Per PRD D21 the owner holds the rights to this audio, so it is committed to the public Hex World repository and served from hex-world.pardev.net. Rights basis: the owner's D21 attestation; the provider's current terms were not re-verified by the mastering script.",
+  "deviation": null,
+  "approvals": {
+    "technical": "make audio-check",
+    "creative": "owner audition 2026-12-21 (par-artifacts harbour sounds audition)",
+    "rights": "owner attestation, PRD D21",
+    "owner": "approved (Paul Robello, 2026-12-21: \"sounds approved\")"
+  }
+}

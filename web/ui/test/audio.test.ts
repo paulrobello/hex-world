@@ -570,6 +570,8 @@ test("one-shot rows: bees at flower tiles, forest birds and leaves at forest til
       ["wheat-rustle", "wheat-rustle", [20, 60], 3, 0.3],
       ["well-windlass", "well-windlass", [40, 110], 3, 0.25],
       ["town-murmur", "town-murmur", [30, 80], 3, 0.25],
+      ["harbor-gulls", "harbor-gulls", [25, 70], 3, 0.25],
+      ["harbor-rope", "harbor-rope", [30, 80], 3, 0.2],
     ],
   );
   assert.ok(oneShotDefs(BEES, schema.catalog.tiles).has("meadow"));
@@ -969,6 +971,8 @@ const P3_ROWS: [string, string][] = [
   ["windmill-creak", "windmill"],
   ["wheat-rustle", "wheat_field"],
   ["well-windlass", "house_cluster"],
+  ["harbor-gulls", "harbor"],
+  ["harbor-rope", "harbor"],
 ];
 
 test("P3 rows play only at their own tile def, not at meadows that share the biome and scatter", () => {
