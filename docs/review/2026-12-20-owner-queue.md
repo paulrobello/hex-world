@@ -185,3 +185,14 @@ Branch `worktree-agent-ad38e5d325b092b3f` (tip `77bcf7f`): checkall-ci and kit-c
 - **CR3.** Few loose boulders land on the floor. a keep / b add a runtime bowl-floor boulder band.
 - **CR4.** Eight granite ledges. a accept / b fewer, larger blocks as ref-1's far wall.
 - **CR5.** Pool (ref-2). O1 a new engine pool water kind, its own card (recommended) / O2 a baked water mesh / O3 defer.
+
+## P5 precipitation: in-engine review (2026-12-21)
+
+Branch `worktree-agent-a529fd8ac016845c0` (tip `70ee152`): checkall green on MiniMac. Precip pass +0.41 ms (rain) and +0.40 ms (snow) GPU p95 at High, under the 0.75 ms budget (PQ11). Shots and notes in `docs/checkpoints/p5-precip/` on that branch; review page on par-artifacts (`01a29a6f9639`).
+
+- **PR1.** Approve P5 precipitation for merge (audio stays out until PQ-D)? O1 approve / O2 another pass.
+- **PQ-A.** Cars take live snow in winter. O1 keep / O2 cars stay clean.
+- **PQ-C.** Particle look (rain alpha 0.32, 0.45 m streaks; snow alpha 0.85, 3.5 cm flakes). O1 keep / O2 change.
+- **PQ-D.** Thunder at the start of each lightning pulse. O1 at the flash / O2 delayed like distant thunder.
+- **PQ-E.** Weather fog starts 1,500 m out (PQ5), past every world the game builds, so it never shows. O1 bring the start in (recommended) / O2 keep.
+- **PQ-F.** Sea rain rings too small to read. O1 bigger, stronger sea rings (recommended) / O2 keep.
