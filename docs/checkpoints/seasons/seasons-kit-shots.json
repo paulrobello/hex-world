@@ -1,0 +1,112 @@
+{
+  "command": [
+    "target/release/hex-world",
+    "--script",
+    "docs/checkpoints/seasons/seasons-kit.json",
+    "--size",
+    "1280x800",
+    "--seed",
+    "1",
+    "--fps",
+    "off",
+    "--tilt",
+    "off",
+    "--clock",
+    "fixed",
+    "--water_clock",
+    "fixed"
+  ],
+  "env": {},
+  "attempts": [
+    {
+      "load_before": [
+        5.27,
+        4.16,
+        3.85
+      ],
+      "exit": 0,
+      "timed_out": false,
+      "seconds": 73.1,
+      "load_after": [
+        3.4,
+        3.85,
+        3.76
+      ],
+      "frames": {
+        "kit-season-summer-noon": {
+          "mean": 0.2997,
+          "luma": 0.3323,
+          "contrast": 0.1658,
+          "problem": null
+        },
+        "kit-season-summer-verge": {
+          "mean": 0.3183,
+          "luma": 0.3627,
+          "contrast": 0.1535,
+          "problem": null
+        },
+        "kit-season-summer-dusk": {
+          "mean": 0.1516,
+          "luma": 0.1677,
+          "contrast": 0.1764,
+          "problem": null
+        },
+        "kit-season-spring-noon": {
+          "mean": 0.299,
+          "luma": 0.3317,
+          "contrast": 0.1638,
+          "problem": null
+        },
+        "kit-season-spring-verge": {
+          "mean": 0.319,
+          "luma": 0.3637,
+          "contrast": 0.1522,
+          "problem": null
+        },
+        "kit-season-spring-dusk": {
+          "mean": 0.1518,
+          "luma": 0.1681,
+          "contrast": 0.1772,
+          "problem": null
+        },
+        "kit-season-autumn-noon": {
+          "mean": 0.2983,
+          "luma": 0.3305,
+          "contrast": 0.1657,
+          "problem": null
+        },
+        "kit-season-autumn-verge": {
+          "mean": 0.3137,
+          "luma": 0.3579,
+          "contrast": 0.1477,
+          "problem": null
+        },
+        "kit-season-autumn-dusk": {
+          "mean": 0.1517,
+          "luma": 0.1673,
+          "contrast": 0.1744,
+          "problem": null
+        },
+        "kit-season-winter-noon": {
+          "mean": 0.5586,
+          "luma": 0.5616,
+          "contrast": 0.1137,
+          "problem": null
+        },
+        "kit-season-winter-verge": {
+          "mean": 0.6413,
+          "luma": 0.6426,
+          "contrast": 0.0884,
+          "problem": null
+        },
+        "kit-season-winter-dusk": {
+          "mean": 0.335,
+          "luma": 0.3373,
+          "contrast": 0.1282,
+          "problem": null
+        }
+      },
+      "problems": []
+    }
+  ]
+}

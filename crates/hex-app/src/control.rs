@@ -186,6 +186,16 @@ pub enum Command {
     SetSeason {
         season: Season,
     },
+    /// The season's review dials (`hex_render::season::SeasonLook`; owner Q6): `snow_cover`, the
+    /// snow winter lays (0..1, default 0.85), `grass_press`, the share of a blade full snow buries
+    /// (0..1, default 0.8), and `tint`, the season tint's strength (0..2, default 1). Every field is
+    /// optional; a value is clamped into its range and a non-finite one is skipped. Uniforms only,
+    /// so no pipeline compiles. Separate from the season and not saved; the HUD does not send it.
+    SetSeasonLook {
+        snow_cover: Option<f32>,
+        grass_press: Option<f32>,
+        tint: Option<f32>,
+    },
     Exit,
     // Play-scenario commands: each enqueues the same `Action` its key or mouse binding does.
     SelectTile {
@@ -481,6 +491,7 @@ pub struct CommandSettings<'w> {
     tod: ResMut<'w, TimeOfDay>,
     weather: ResMut<'w, WeatherFrame>,
     season: ResMut<'w, Season>,
+    look: ResMut<'w, hex_render::season::SeasonLook>,
 }
 
 #[derive(bevy::ecs::system::SystemParam)]
@@ -523,6 +534,7 @@ pub fn run_commands(
         mut tod,
         mut weather,
         mut season,
+        mut look,
     } = settings;
     queue.items.extend(locked(&INBOX).drain(..));
     if !*locked(&bridge::READY) {
@@ -556,6 +568,23 @@ pub fn run_commands(
         } => cmd_set_weather(&mut weather, cover, offset, wind),
         Command::SetSeason { season: s } => {
             season.set_if_neq(s);
+        }
+        Command::SetSeasonLook {
+            snow_cover,
+            grass_press,
+            tint,
+        } => {
+            for (k, v) in [
+                ("snow_cover", snow_cover),
+                ("grass_press", grass_press),
+                ("tint", tint),
+            ] {
+                if v.is_some_and(|v| !v.is_finite()) {
+                    warn!("set_season_look: {k} is not a finite number, skipped");
+                }
+            }
+            let next = look.with(snow_cover, grass_press, tint);
+            look.set_if_neq(next);
         }
         Command::Photo {
             dof,
@@ -944,6 +973,29 @@ pub fn extend_play_view(play: &mut serde_json::Value, camera: Option<&Transform>
 
 /// Adds `time_of_day` to the `play` state: the world clock as `{hour, auto, speed}`, `speed` one of
 /// `off`, `min1`, `min5` and `min20`.
+/// `state().season`: the season, the snow lying on the world (`SurfaceWeather::snow`, and the
+/// season's share of it) and the season warm-up (`hex_play::tier::warm::season_warm`).
+pub fn season_json(
+    season: Option<&Season>,
+    surface: Option<&hex_render::surface_weather::SurfaceWeather>,
+    warm: Option<&hex_play::tier::SeasonWarmReport>,
+    look: Option<&hex_render::season::SeasonLook>,
+) -> serde_json::Value {
+    let surface = surface.copied().unwrap_or_default();
+    let look = look.copied().unwrap_or_default();
+    serde_json::json!({
+        "name": season.copied().unwrap_or_default().name(),
+        "snow": surface.snow(),
+        "season_snow": surface.season_snow,
+        "look": {
+            "snow_cover": look.snow_cover,
+            "grass_press": look.grass_press,
+            "tint": look.tint,
+        },
+        "warm": warm.map(hex_play::tier::SeasonWarmReport::json),
+    })
+}
+
 pub fn extend_play_time_of_day(play: &mut serde_json::Value, tod: &TimeOfDay) {
     let serde_json::Value::Object(map) = play else {
         return;
@@ -1024,7 +1076,16 @@ pub struct PresentationSnapshot<'w> {
     farm: Option<Res<'w, hex_play::farm::FarmHerds>>,
     boats: Option<Res<'w, hex_play::boats::Boats>>,
     tod: Res<'w, TimeOfDay>,
+    season: SeasonSnapshot<'w>,
 }
+
+/// `state().season`'s sources ([`season_json`]).
+type SeasonSnapshot<'w> = (
+    Option<Res<'w, Season>>,
+    Option<Res<'w, hex_render::surface_weather::SurfaceWeather>>,
+    Option<Res<'w, hex_play::tier::SeasonWarmReport>>,
+    Option<Res<'w, hex_render::season::SeasonLook>>,
+);
 
 #[derive(bevy::ecs::system::SystemParam)]
 pub struct CaptureSnapshot<'w> {
@@ -1100,6 +1161,7 @@ pub fn publish_state(
         farm,
         boats,
         tod,
+        season,
     } = presentation;
     let CaptureSnapshot {
         photo,
@@ -1181,6 +1243,12 @@ pub fn publish_state(
         "gpu": gpu,
         "tilt": { "enabled": tilt.enabled, "strength": tilt.strength, "taps": tilt.taps, "chosen": tilt_chosen.0 },
         "tier": tier.json(),
+        "season": season_json(
+            season.0.as_deref(),
+            season.1.as_deref(),
+            season.2.as_deref(),
+            season.3.as_deref(),
+        ),
         "grade": grade,
         "photo": photo_state,
         "walk": crate::walk::state_json(&walk, &walk_ground),

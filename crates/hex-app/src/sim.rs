@@ -1005,6 +1005,51 @@ mod tests {
         }
     }
 
+    /// The `make shots-seasons` scripts (`docs/checkpoints/seasons/`) place every tile with no
+    /// refusal, the play patch fills the day-night patch, the water world holds a frozen-river
+    /// view (a river, a mouth and the sea), and each script names the seasons it shoots.
+    #[test]
+    fn the_seasons_shots_worlds_place_every_tile_and_cycle_the_seasons() {
+        use hex_render::wind::Season;
+        for (json, seasons, tiles_needed) in [
+            (
+                include_str!("../../../docs/checkpoints/seasons/seasons-play.json"),
+                &Season::ALL[..],
+                &["meadow", "house_cluster", "oak", "forest"][..],
+            ),
+            (
+                include_str!("../../../docs/checkpoints/seasons/seasons-water.json"),
+                &[Season::Summer, Season::Winter][..],
+                &["river_bend", "river_mouth", "ocean", "beach"][..],
+            ),
+        ] {
+            let mut g = GameState::new(1);
+            let mut set = vec![];
+            for c in parse_script(json).unwrap() {
+                if let Command::SetSeason { season } = &c {
+                    set.push(*season);
+                }
+                if let Some(a) = c.action() {
+                    for e in g.apply(a) {
+                        assert!(
+                            !matches!(e, crate::game::GameEvent::PlacementRefused { .. }),
+                            "{c:?}: {e:?}"
+                        );
+                    }
+                }
+            }
+            for s in seasons {
+                assert!(set.contains(s), "{s:?} is shot");
+            }
+            for id in tiles_needed {
+                assert!(
+                    g.world.tiles().values().any(|t| t.def.as_str() == *id),
+                    "{id} is placed"
+                );
+            }
+        }
+    }
+
     /// The `make shots-walk-sky` script (`docs/checkpoints/walk-sky/walk-sky.json`) places its
     /// meadows, oaks and forests with no refusal, so the walker's horizon has trees around it.
     #[test]

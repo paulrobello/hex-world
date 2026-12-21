@@ -761,6 +761,11 @@ enum Need {
     TimeOfDay,
     /// `water.freeze` in both stages.
     Freeze,
+    /// The snow lying on the world (`hex_render::surface_weather::SurfaceWeather::snow`, through
+    /// the shared weather buffer) on up-facing kit faces.
+    SurfaceSnow,
+    /// The lying snow on the grass blades (`GrassParams::snow`).
+    GrassSnow,
     /// The hook library itself.
     Library,
 }
@@ -774,6 +779,7 @@ const HOOKED: &[(&str, &[Need])] = &[
             Need::MasksDefault,
             Need::Foliage,
             Need::Blossom,
+            Need::SurfaceSnow,
             Need::TimeOfDay,
         ],
     ),
@@ -785,7 +791,10 @@ const HOOKED: &[(&str, &[Need])] = &[
         "assets/shaders/water.wesl",
         &[Need::Freeze, Need::TimeOfDay],
     ),
-    ("assets/shaders/grass.wesl", &[Need::TimeOfDay]),
+    (
+        "assets/shaders/grass.wesl",
+        &[Need::GrassSnow, Need::TimeOfDay],
+    ),
     ("assets/shaders/fall_mist.wesl", &[Need::TimeOfDay]),
     ("crates/hex-render/src/hooks.wesl", &[Need::Library]),
 ];
@@ -937,6 +946,15 @@ fn need_errors(path: &str, src: &str, need: Need) -> Vec<String> {
                 "the leaf colour over the blossom only inside the season branch, before the tint",
             );
         }
+        Need::SurfaceSnow => want(
+            code.split_once("kit_weather.surface.x")
+                .is_some_and(|(_, after)| after.contains("smoothstep(0.55, 0.85, pbr_input.N.y)")),
+            "the world's lying snow (kit_weather.surface.x) on up-facing faces",
+        ),
+        Need::GrassSnow => want(
+            has("gc::grass.snow *"),
+            "the world's lying snow (grass.snow) whitening the blades",
+        ),
         Need::TimeOfDay => want(
             has("apply_pbr_lighting(") && has("main_pass_post_lighting_processing("),
             "Bevy's view lighting (sun, IBL, exposure) and post-lighting fog",
@@ -944,7 +962,7 @@ fn need_errors(path: &str, src: &str, need: Need) -> Vec<String> {
         Need::Freeze => {
             let (vs, fs) = code.split_once("@fragment").unwrap_or((code.as_str(), ""));
             want(
-                vs.contains("p = mix(p, rest, water.freeze);"),
+                vs.contains("p = mix(p, rest, water.freeze * "),
                 "water.freeze in the vertex stage (ice holds the surface at rest)",
             );
             want(
@@ -976,8 +994,8 @@ fn need_errors(path: &str, src: &str, need: Need) -> Vec<String> {
                 ),
                 ("fn season_tint(index: u32)", "the season tint table"),
                 (
-                    "fn blossom_shown(index: u32) -> bool {\n    return index == 0u;",
-                    "blossom shown in summer (season 0), hidden in autumn and winter",
+                    "fn blossom_shown(index: u32) -> bool {\n    return index == 0u || index == 3u;",
+                    "blossom shown in summer (0) and spring (3), hidden in autumn and winter",
                 ),
             ] {
                 want(has(needle), what);
@@ -1362,7 +1380,19 @@ fn gate_catches_shaders_without_their_hooks() {
             }
         }
     };
-    let cases: [(&str, &str, &str, &str); 9] = [
+    let cases: [(&str, &str, &str, &str); 11] = [
+        (
+            "assets/shaders/kit_material.wesl",
+            "let lying = kit_weather.surface.x;",
+            "let lying = 0.0;",
+            "SurfaceSnow",
+        ),
+        (
+            "assets/shaders/grass.wesl",
+            "gc::grass.snow * ",
+            "",
+            "GrassSnow",
+        ),
         (
             "assets/shaders/kit_material.wesl",
             "if (!hooks::blossom_shown(season)) {",
@@ -1377,7 +1407,7 @@ fn gate_catches_shaders_without_their_hooks() {
         ),
         (
             "crates/hex-render/src/hooks.wesl",
-            "return index == 0u;",
+            "return index == 0u || index == 3u;",
             "return true;",
             "Library",
         ),
@@ -1401,7 +1431,7 @@ fn gate_catches_shaders_without_their_hooks() {
         ),
         (
             "assets/shaders/water.wesl",
-            "p = mix(p, rest, water.freeze);",
+            "p = mix(p, rest, water.freeze * mix(water.freeze_sea, 1.0, river));",
             "",
             "Freeze",
         ),
@@ -1430,11 +1460,14 @@ fn gate_catches_shaders_without_their_hooks() {
     let commented = |f: &str| {
         let s = read_repo(f);
         if f == "assets/shaders/water.wesl" {
-            s.replace("p = mix(p, rest, water.freeze);", "// water.freeze")
-                .replace(
-                    "if (water.freeze > 0.0) {\n        p",
-                    "if (true) {\n        p",
-                )
+            s.replace(
+                "p = mix(p, rest, water.freeze * mix(water.freeze_sea, 1.0, river));",
+                "// water.freeze",
+            )
+            .replace(
+                "if (water.freeze > 0.0) {\n        p",
+                "if (true) {\n        p",
+            )
         } else {
             s
         }

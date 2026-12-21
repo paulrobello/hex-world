@@ -215,6 +215,10 @@ pub struct RenderConfig {
     /// (`hex_play::tier::warm`). Off by default (owner A33 O2, 2026-10-27): on, a quality change no
     /// longer waits on the browser compiling them, but the warm-ups hold the page after READY.
     pub tier_warm: bool,
+    /// `season_warm=on|off`: keep the water's other freeze variant compiled while play is idle
+    /// (`hex_play::tier::warm::season_warm`), so a season change creates no pipeline. On by
+    /// default; off skips its hidden draw and compile after READY.
+    pub season_warm: bool,
 }
 
 impl Default for RenderConfig {
@@ -237,6 +241,7 @@ impl Default for RenderConfig {
             grass: hex_play_state::Density::NORMAL,
             grass_distance: hex_play_state::GrassDistance::NEAR,
             tier_warm: false,
+            season_warm: true,
         }
     }
 }

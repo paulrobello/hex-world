@@ -122,6 +122,7 @@ export type Command =
   | { cmd: "set_weather"; cover?: number | null; offset?: [number, number] | null; wind?: [number, number] | null }
   /** The season the wind follows: strength, gust frequency and direction ease to it on game time. Not saved; the HUD does not send it yet. */
   | { cmd: "set_season"; season: Season }
+  | { cmd: "set_season_look"; snow_cover?: number | null; grass_press?: number | null; tint?: number | null }
   | { cmd: "exit" }
   | { cmd: "select_tile"; id: string }
   | { cmd: "hover"; q: number; r: number }
@@ -750,6 +751,7 @@ export interface State {
   walk?: WalkState;
   tilt?: TiltState;
   tier?: TierState;
+  season?: SeasonState;
   grade?: GradeState;
   grass?: GrassState;
   frame_cap?: FrameCapState;
@@ -761,6 +763,28 @@ export interface State {
   packs?: Record<string, "idle" | "loading" | "ready"> | null;
   debug?: DebugState;
   diag?: { gpu?: DiagGpu } | null;
+}
+
+/** `state().season`: the season (`set_season`), the snow lying on the world (0..1, the season's
+ * share plus fallen snow) and the season warm-up that keeps a change from compiling a pipeline. */
+export interface SeasonState {
+  name: Season;
+  snow: number;
+  season_snow: number;
+  /** The review dials (`set_season_look`, `snow_cover=`, `grass_press=`, `season_tint=`). */
+  look: { snow_cover: number; grass_press: number; tint: number };
+  /** The warm-up runs only in play; `current` stays false in a world with no water. `switch_added`
+   * is the pipelines the latest change created (null while its 60-frame window is open or before
+   * the first change). */
+  warm: {
+    active: boolean;
+    runs: number;
+    current: boolean;
+    switches: number;
+    switch_added: number | null;
+    last_start: number | null;
+    last_frames: number;
+  } | null;
 }
 
 export type Rect = [left: number, top: number, right: number, bottom: number];
@@ -850,6 +874,7 @@ export const COMMAND_FIELDS: { [K in Command["cmd"]]: string[] } = {
   set_time_of_day: keys<CommandOf<"set_time_of_day">>({ hour: true, auto: true, speed: true }),
   set_weather: keys<CommandOf<"set_weather">>({ cover: true, offset: true, wind: true }),
   set_season: keys<CommandOf<"set_season">>({ season: true }),
+  set_season_look: keys<CommandOf<"set_season_look">>({ snow_cover: true, grass_press: true, tint: true }),
   exit: keys<CommandOf<"exit">>({}),
   select_tile: keys<CommandOf<"select_tile">>({ id: true }),
   hover: keys<CommandOf<"hover">>({ q: true, r: true }),

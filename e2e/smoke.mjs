@@ -728,6 +728,68 @@ for (const query of ["?scenario=water_kit&kit_src=fixture_tiled&post=full", "?sc
   });
 }
 
+// 8c. Winter in play (PRD §15 P5 Seasons, crates/hex-render/src/season.rs): with the device clamped to
+// WebGPU's default 16, `season=winter` at High (refracting water) and Low specializes the water's
+// WATER_FREEZE variant (the probe's `freeze`), the kit forward with the lying-snow branch and the
+// grass (High only) with its snow uniform, with no validation error and no sampled texture over the clamp. Then
+// summer and winter again: the season state follows, and the change compiles no water pipeline
+// beyond the two freeze variants (the season warm-up keeps the other one compiled).
+for (const tier of ["high", "low"]) {
+  const clamp = WEBGPU_DEFAULT_SAMPLED;
+  const query = `?scenario=play&post=full&tier_warm=off&season=winter&tier=${tier}`;
+  await withPage(gpuArgs(), async (page) => {
+    await page.addInitScript(clampSampledTextures, clamp);
+    await page.addInitScript(countSampledTextures);
+    await page.goto(base + query);
+    const tag = `winter play ${query} (clamped ${clamp})`;
+    if (!(await page.waitForFunction(() => window.hexWorld?.ready() === true, null, { timeout: 90_000 }).then(() => true, () => false))) {
+      fail(`${tag}: never ready`);
+      return;
+    }
+    await page.evaluate(() => {
+      const h = window.hexWorld;
+      h.selectTile("river_straight"); h.placeTile(-1, 0);
+      h.selectTile("river_bend"); h.placeTile(-1, 1);
+      h.selectTile("beach"); h.placeTile(1, 0);
+      h.selectTile("ocean"); h.placeTile(2, 0);
+    });
+    const deadline = Date.now() + 90_000;
+    while (Date.now() < deadline && !(await page.evaluate(() => {
+      const s = window.__sampledTextures ?? {};
+      return window.hexWorld.state().tiles === 5 && (s.kit ?? []).some((k) => k.pass === "forward" && k.ibl) &&
+        (s.water ?? []).some((k) => k.pass === "water" && k.ibl && k.freeze);
+    }))) await page.waitForTimeout(200);
+    await page.evaluate(() => window.hexWorld.cmd({ cmd: "camera", pos: [6, 6, 16], look_at: [0, 0, 0] }));
+    // Low draws no grass (grass status `tier`).
+    const grassBy = Date.now() + (tier === "low" ? 0 : 30_000);
+    while (Date.now() < grassBy && !(await page.evaluate(() => (window.__sampledTextures?.grass ?? []).some((g) => g.pass === "forward"))))
+      await page.waitForTimeout(200);
+    await frames(page, 60);
+    const before = await page.evaluate(() => ({ state: window.hexWorld.state(), sampled: window.__sampledTextures, limit: window.__deviceSampledLimit }));
+    const waterBefore = (before.sampled?.water ?? []).filter((k) => k.pass === "water").length;
+    await page.evaluate(() => window.hexWorld.cmd({ cmd: "set_season", season: "summer" }));
+    await frames(page, 90);
+    const summer = await page.evaluate(() => window.hexWorld.state().season);
+    await page.evaluate(() => window.hexWorld.cmd({ cmd: "set_season", season: "winter" }));
+    await frames(page, 90);
+    const after = await page.evaluate(() => ({ state: window.hexWorld.state(), sampled: window.__sampledTextures }));
+    const water = (after.sampled?.water ?? []).filter((k) => k.pass === "water");
+    const kinds = [...new Set(water.map((k) => `${k.ibl ? "ibl" : "noibl"}/${k.freeze ? "freeze" : "open"}`))];
+    console.log(`${tag}: season ${JSON.stringify(before.state.season)} -> ${summer?.name} -> ${after.state.season?.name}; ` +
+      `water pipelines ${waterBefore} -> ${water.length} (${kinds}); grass ${JSON.stringify(after.sampled?.grass)}; ` +
+      `sampled textures per stage max ${after.sampled?.max}`);
+    if (before.state.season?.name !== "winter" || !(before.state.season?.snow > 0)) fail(`${tag}: season ${JSON.stringify(before.state.season)}`);
+    if (summer?.name !== "summer" || summer?.snow !== 0) fail(`${tag}: summer season ${JSON.stringify(summer)}`);
+    if (after.state.season?.name !== "winter") fail(`${tag}: back to winter ${JSON.stringify(after.state.season)}`);
+    if (!water.some((k) => k.ibl && k.freeze)) fail(`${tag}: no WATER_FREEZE water pipeline was created`);
+    if (!(after.sampled?.kit ?? []).some((k) => k.pass === "forward" && k.ibl)) fail(`${tag}: no kit forward pipeline`);
+    if (tier !== "low" && !(after.sampled?.grass ?? []).some((g) => g.pass === "forward")) fail(`${tag}: no grass forward pipeline`);
+    if (before.limit !== clamp) fail(`${tag}: device limit ${before.limit}, expected ${clamp}`);
+    if (!(after.sampled?.max <= clamp)) fail(`${tag}: a pipeline layout uses ${after.sampled?.max} sampled textures`);
+    await page.locator("canvas#hex-world").screenshot({ path: `e2e/test-results/smoke-winter-${tier}.png` });
+  });
+}
+
 // 9. Kit streaming by pack (PRD §10, crates/hex-play/src/play/packs.rs). Before the first
 // interaction the play scenario may fetch only core files (the network log, mapped to packs through
 // dist's kit manifest), and every core file must be in by READY. Selecting the oak tile requests

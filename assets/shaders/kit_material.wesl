@@ -35,11 +35,23 @@ import bevy_pbr::render::{
 // (gravel set times the beach_seabed tint), per channel; kit_material.rs holds it to the PNGs and
 // the manifest.
 const DRY_SAND_OVER_SEABED: vec3<f32> = vec3(1.8285, 1.8762, 1.953);
+// The most of a conifer needle the lying snow covers. The needle cards face broadly upward, so the
+// cover spreads over most of the crown: past about 0.3 the crown reads white, not green under snow
+// (MiniMac review, 2026-12-20).
+const NEEDLE_SNOW: f32 = 0.2;
 
 @group(constants::MATERIAL_BIND_GROUP) @binding(101) var masks_texture: texture_2d<f32>;
 @group(constants::MATERIAL_BIND_GROUP) @binding(102) var masks_sampler: sampler;
 
-@group(constants::MATERIAL_BIND_GROUP) @binding(103) var<storage, read> kit_weather: vec4<f32>;
+// The shared weather buffer (hex_render::receivers `kit_weather_buffer`, `KIT_WEATHER`): the
+// receivers' cloud uniform, and the surface word (x: hex_render::surface_weather `snow()`, the one
+// owner of the snow lying on the world; y: wetness; z: the season tint's strength, hex_render::season
+// `SeasonLook::tint`, read only by a season-tinted instance). x and y are 0 in summer under a clear sky.
+struct KitWeather {
+    cloud: vec4<f32>,
+    surface: vec4<f32>,
+}
+@group(constants::MATERIAL_BIND_GROUP) @binding(103) var<storage, read> kit_weather: KitWeather;
 
 @fragment
 fn fragment(in: VertexOutput, @builtin(front_facing) is_front: bool) -> FragmentOutput {
@@ -201,7 +213,10 @@ fn fragment(in: VertexOutput, @builtin(front_facing) is_front: bool) -> Fragment
             if (!hooks::blossom_shown(season)) {
                 c = vec4(max(c.rgb + blossom * kit_common::kit.blossom.rgb, vec3(0.0)), c.a);
             }
-            pbr_input.material.base_color = vec4(c.rgb * hooks::season_tint(season), c.a);
+            // The tint's strength is a review dial (`season_tint=`, kit_weather.surface.z): 1 the
+            // authored tint, 0 summer's colours. Past 1 a strong channel cut would go negative.
+            let tint = max(mix(vec3(1.0), hooks::season_tint(season), kit_weather.surface.z), vec3(0.0));
+            pbr_input.material.base_color = vec4(c.rgb * tint, c.a);
         }
     }
     }
@@ -224,6 +239,27 @@ fn fragment(in: VertexOutput, @builtin(front_facing) is_front: bool) -> Fragment
     }
     if ((kit_common::kit.flags & kit_common::FLAG_MASKS) == 0u && hooks::any_on(kit_common::kit.snow, kit_common::kit.wetness, kit_common::kit.night)) {
         pbr_input = hooks::surface(pbr_input, hooks::NO_MASKS, kit_common::kit.snow, kit_common::kit.wetness * (1.0 - shore_wet), kit_common::kit.night);
+    }
+    // The season's and the weather's snow on the world (kit_weather.surface.x): the same up-facing
+    // cover as the snow hook above, on top of it, through the masks' R where a slot has them. 0
+    // outside winter, so every other season runs none of it.
+    let lying = kit_weather.surface.x;
+    if (lying > 0.0) {
+        var snow_r = 1.0;
+        @if(VERTEX_UVS_A) {
+        if ((kit_common::kit.flags & kit_common::FLAG_MASKS) != 0u) {
+            snow_r = textureSample(masks_texture, masks_sampler, in.uv).r;
+        }
+        }
+        var cover = snow_r * lying * smoothstep(0.55, 0.85, pbr_input.N.y);
+        // Conifer needles (FLAG_FOLIAGE with FLAG_EVERGREEN) take a dusting capped so their green
+        // still reads underneath (owner Q5), without the masks' R.
+        let needles = kit_common::FLAG_FOLIAGE | kit_common::FLAG_EVERGREEN;
+        if ((kit_common::kit.flags & needles) == needles) {
+            cover = lying * NEEDLE_SNOW * smoothstep(0.3, 0.8, pbr_input.N.y);
+        }
+        pbr_input.material.base_color = vec4(mix(pbr_input.material.base_color.rgb, vec3(0.90, 0.92, 0.95), cover), pbr_input.material.base_color.a);
+        pbr_input.material.perceptual_roughness = mix(pbr_input.material.perceptual_roughness, 0.55, cover);
     }
 
     // Canopy gaps (tree_hero_oak bakes roughness 1.0 on the dark dome between its baked leaves): the
@@ -262,7 +298,7 @@ fn fragment(in: VertexOutput, @builtin(front_facing) is_front: bool) -> Fragment
     pbr_input.directional_shadow_factor *= receiver_direct_scale(
         in.world_position.xyz,
         vb::lights.directional_lights[0].direction_to_light,
-        kit_weather,
+        kit_weather.cloud,
     );
     out.color = apply_pbr_lighting(pbr_input);
     out.color = main_pass_post_lighting_processing(pbr_input, out.color);

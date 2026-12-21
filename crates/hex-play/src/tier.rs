@@ -9,7 +9,7 @@
 use std::sync::atomic::{AtomicU32, AtomicU64, AtomicUsize, Ordering};
 
 pub mod warm;
-pub use warm::WarmReport;
+pub use warm::{NoSeasonWarm, SeasonWarmReport, WarmReport};
 
 use bevy::{
     diagnostic::FrameCount,
@@ -660,9 +660,17 @@ pub struct TierPlugin {
 impl Plugin for TierPlugin {
     fn build(&self, app: &mut App) {
         app.insert_resource(TierChoice::new(self.tier, self.explicit))
+            .init_resource::<warm::SeasonWarmReport>()
             .add_systems(
                 Update,
-                (detect_tier, retier_water, track_rebuild, warm::warm).chain(),
+                (
+                    detect_tier,
+                    retier_water,
+                    track_rebuild,
+                    warm::warm,
+                    warm::season_warm,
+                )
+                    .chain(),
             );
         if let Some(render_app) = app.get_sub_app_mut(RenderApp) {
             render_app.add_systems(Render, mark_drawn.in_set(RenderSystems::Cleanup));

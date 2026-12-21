@@ -255,6 +255,7 @@ impl Plugin for ThumbsPlugin {
             .insert_resource(hex_play::play::NoBoundaries)
             .insert_resource(hex_play::play::NoFalls)
             .insert_resource(hex_play::boats::NoBoats)
+            .insert_resource(hex_play::tier::NoSeasonWarm)
             .insert_resource(ThumbRun::new(&catalog))
             .insert_resource(PackRequests {
                 all: true,

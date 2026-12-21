@@ -261,7 +261,7 @@ fn main() {
     }
 
     let flags = &app.world().resource::<RunFlags>().0;
-    let (thumbs, season) = (flags.thumbs, flags.season);
+    let (thumbs, season, look) = (flags.thumbs, flags.season, flags.season_look);
     if !flags.thumbs && flags.cloud_cover > 0.0 {
         let cover = flags.cloud_cover;
         app.world_mut()
@@ -269,7 +269,7 @@ fn main() {
             .cloud_cover = cover;
     }
     if !thumbs {
-        app.insert_resource(season);
+        app.insert_resource(season).insert_resource(look);
     }
     if let Some(hour) = app.world().resource::<RunFlags>().0.time_of_day {
         app.world_mut()

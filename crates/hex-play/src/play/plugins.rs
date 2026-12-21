@@ -65,6 +65,14 @@ impl Plugin for TilesPlugin {
                     .after(PlaySet::Rise)
                     .in_set(PlaySystems),
             )
+            .add_systems(
+                Update,
+                // Before settle: a rebuild in the same frame already carries the new season, and
+                // its set, inserted after this one, is the one that stays.
+                super::chunks::retag_season
+                    .before(super::chunks::settle)
+                    .in_set(PlaySystems),
+            )
             .init_resource::<PlayView>()
             .init_resource::<PlayCatalog>()
             .add_systems(

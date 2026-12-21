@@ -60,6 +60,10 @@ pub const FLAG_SLOT_COLORS: u32 = 1024;
 /// With [`FLAG_SLOT_COLORS`] on opaque slots of differing roughness: COLOR_0 A is each vertex's
 /// slot roughness (the material's is 1).
 pub const FLAG_VERTEX_ROUGHNESS: u32 = 2048;
+/// An evergreen [`FLAG_FOLIAGE`] slot (`hooks::is_evergreen`): the season tagging keeps it green
+/// through spring and autumn (`crate::season::foliage_index`), and in winter `kit_material.wesl`
+/// dusts its needles with the lying snow over their green (owner Q5, 2026-12-20).
+pub const FLAG_EVERGREEN: u32 = 4096;
 
 pub type KitMaterial = ExtendedMaterial<StandardMaterial, KitExt>;
 
@@ -151,6 +155,8 @@ pub struct SlotRequests {
     pub unique: Vec<(Channel, MapRequest)>,
     /// Takes the per-instance seasonal tint (`hooks::is_foliage`).
     pub foliage: bool,
+    /// Evergreen foliage (`hooks::is_evergreen`).
+    pub evergreen: bool,
     /// Takes the live wet band (`Slot::wet_band`).
     pub wet_band: bool,
     /// The band's seabed side (`Slot::wet_band_seabed`).
@@ -186,6 +192,7 @@ pub fn slot_requests(
 ) -> Result<SlotRequests, String> {
     let mut out = SlotRequests {
         foliage: crate::hooks::is_foliage(p, slot),
+        evergreen: crate::hooks::is_foliage(p, slot) && crate::hooks::is_evergreen(p),
         wet_band: slot.wet_band,
         wet_seabed: slot.wet_band && slot.wet_band_seabed,
         wind: slot.wind.map(|a| (a, p.kind == PieceKind::Tree)),
@@ -263,6 +270,9 @@ pub fn params_for(r: &SlotRequests, hooks: KitHooks) -> KitParams {
     }
     if r.foliage {
         flags |= FLAG_FOLIAGE;
+    }
+    if r.evergreen {
+        flags |= FLAG_EVERGREEN;
     }
     if r.wet_band {
         flags |= FLAG_WET_BAND;
@@ -573,6 +583,7 @@ mod tests {
         let common = include_str!("kit_common.wesl");
         assert!(common.contains(&format!("const FLAG_WET_BAND: u32 = {FLAG_WET_BAND}u;")));
         assert!(common.contains(&format!("const FLAG_WET_SEABED: u32 = {FLAG_WET_SEABED}u;")));
+        assert!(common.contains(&format!("const FLAG_EVERGREEN: u32 = {FLAG_EVERGREEN}u;")));
 
         // The seabed side takes the band and the seabed flag; `wetBandSeabed` alone does nothing.
         let flags = |slot: &str| {

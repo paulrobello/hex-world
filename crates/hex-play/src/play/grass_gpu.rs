@@ -57,7 +57,12 @@ use bevy::{
     shape::ViewFrustum,
 };
 
-use hex_render::{receivers::ReceiverWeather, wind::WindUniform};
+use hex_render::{
+    receivers::ReceiverWeather,
+    season::{SeasonLook, grass_index},
+    surface_weather::SurfaceWeather,
+    wind::{Season, WindUniform},
+};
 
 use super::grass::{self, GpuBlade, GrassClock, GrassGroup, GrassInstances, GrassParams};
 
@@ -133,6 +138,11 @@ fn extract_grass(
     clock: Extract<Res<GrassClock>>,
     receivers: Extract<Option<Res<ReceiverWeather>>>,
     wind: Extract<Option<Res<WindUniform>>>,
+    (season, surface, look): (
+        Extract<Option<Res<Season>>>,
+        Extract<Option<Res<SurfaceWeather>>>,
+        Extract<Option<Res<SeasonLook>>>,
+    ),
     groups: Extract<
         Query<(
             Entity,
@@ -144,7 +154,12 @@ fn extract_grass(
         )>,
     >,
 ) {
-    out.params = with_wind(with_weather(clock.0, receivers.as_deref()), wind.as_deref());
+    out.params = with_season(
+        with_wind(with_weather(clock.0, receivers.as_deref()), wind.as_deref()),
+        season.as_deref(),
+        surface.as_deref(),
+        look.as_deref(),
+    );
     out.groups.clear();
     out.groups
         .extend(groups.iter().map(|(e, re, g, t, v, tag)| ExtractedGroup {
@@ -174,6 +189,25 @@ fn with_wind(params: GrassParams, wind: Option<&WindUniform>) -> GrassParams {
     GrassParams {
         wind_a: w.a,
         wind_b: w.b,
+        ..params
+    }
+}
+
+/// `params` carrying the season's grass index, the snow lying on the world and the season's review
+/// dials (summer, bare and the defaults, the MVP values, when the render crate's plugin is not
+/// installed).
+fn with_season(
+    params: GrassParams,
+    season: Option<&Season>,
+    surface: Option<&SurfaceWeather>,
+    look: Option<&SeasonLook>,
+) -> GrassParams {
+    let look = look.copied().unwrap_or_default();
+    GrassParams {
+        season: season.map_or(0, |s| grass_index(*s)),
+        snow: surface.map_or(0.0, SurfaceWeather::snow),
+        press: look.grass_press,
+        tint: look.tint,
         ..params
     }
 }
@@ -697,5 +731,46 @@ mod tests {
         );
         let got = with_wind(clock, Some(&w));
         assert_eq!((got.time, got.wind_a, got.wind_b), (3.0, w.a, w.b));
+    }
+
+    #[test]
+    fn extraction_carries_the_season_and_the_lying_snow_and_summer_without_them() {
+        use hex_render::{season::grass_index, surface_weather::SurfaceWeather, wind::Season};
+        let clock = GrassParams {
+            time: 3.0,
+            ..default()
+        };
+        let none = with_season(clock, None, None, None);
+        assert_eq!((none.time, none.season, none.snow), (3.0, 0, 0.0));
+        let summer = with_season(
+            clock,
+            Some(&Season::Summer),
+            Some(&SurfaceWeather::default()),
+            None,
+        );
+        assert_eq!((summer.season, summer.snow), (0, 0.0));
+        let lying = SurfaceWeather {
+            season_snow: 0.5,
+            snow_accum: 0.25,
+            ..default()
+        };
+        let winter = with_season(clock, Some(&Season::Winter), Some(&lying), None);
+        assert_eq!(
+            (winter.time, winter.season, winter.snow),
+            (3.0, grass_index(Season::Winter), 0.75)
+        );
+        let autumn = with_season(clock, Some(&Season::Autumn), None, None);
+        assert_eq!(
+            (none.press, none.tint),
+            (hex_render::season::GRASS_PRESS, 1.0),
+            "the review dials' defaults without the resource"
+        );
+        let look = SeasonLook::default().with(None, Some(0.3), Some(0.5));
+        let dialed = with_season(clock, Some(&Season::Winter), Some(&lying), Some(&look));
+        assert_eq!((dialed.press, dialed.tint, dialed.snow), (0.3, 0.5, 0.75));
+        assert_eq!(
+            (autumn.season, autumn.snow),
+            (grass_index(Season::Autumn), 0.0)
+        );
     }
 }

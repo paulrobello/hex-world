@@ -29,7 +29,9 @@ struct WaterParams {
     // Review-only churn foam offset (`--water_look churn=`, water.rs `WaterLook`): the churn term
     // is scaled by 1 + this, 0 in every shipped build.
     churn_delta: f32,
-    _pad1: f32,
+    // How much of `freeze` the open sea takes (water.rs `WaterParams::freeze_sea`): 1 freezes the
+    // sea with the rivers (`kit_hooks=freeze`), 0 freezes the rivers alone (the winter season).
+    freeze_sea: f32,
     _pad2: f32,
     // Boat hulls (water.rs `WaterParams::hulls`, hex_play::boats): two per boat, (centre xz,
     // heading xz) then (half length, half beam, top y, centre offset along the heading).
@@ -142,7 +144,7 @@ fn vertex(v: Vertex) -> WaterVarying {
     // Freeze: ice holds the surface at rest (no waves, no swash). Compiled only into the frozen
     // variant (WATER_FREEZE), so open water runs the approved shader unchanged.
     @if(WATER_FREEZE) {
-        p = mix(p, rest, water.freeze);
+        p = mix(p, rest, water.freeze * mix(water.freeze_sea, 1.0, river));
     }
     var out: WaterVarying;
     out.skirt = select(0.0, 1.0, skirt);
@@ -417,8 +419,9 @@ fn fragment(in: WaterVarying) -> @location(0) vec4<f32> {
         pbr.material.reflectance = vec3(0.0);
     }
     // Freeze: a flat, pale, rough sheet with a trace of the ripple detail (WATER_FREEZE only).
+    // Waterfall sheets stay liquid: the ice's upward normal would light a vertical fall as a floor.
     @if(WATER_FREEZE) {
-        let ice = water.freeze * (1.0 - in.skirt);
+        let ice = water.freeze * mix(water.freeze_sea, 1.0, river) * (1.0 - in.skirt) * (1.0 - in.sheet.x);
         pbr.N = normalize(mix(n, normalize(vec3(detail.x * 0.15, 1.0, detail.y * 0.15)), ice));
         pbr.material.base_color = vec4(mix(pbr.material.base_color.rgb, ICE_ALBEDO, ice), 1.0);
         pbr.material.perceptual_roughness = mix(pbr.material.perceptual_roughness, ICE_ROUGHNESS, ice);
@@ -493,7 +496,7 @@ fn fragment(in: WaterVarying) -> @location(0) vec4<f32> {
     let hq = false;
     under *= 1.0 + 2.4 * wc::caustics(bed.xz * 0.55, t, hq) * fade;
     @if(WATER_FREEZE) {
-        under *= 1.0 - ICE_COVER * water.freeze * (1.0 - in.skirt);
+        under *= 1.0 - ICE_COVER * water.freeze * mix(water.freeze_sea, 1.0, river) * (1.0 - in.skirt) * (1.0 - in.sheet.x);
     }
     color += under * trans * (1.0 - fresnel) * (1.0 - foam);
     return pbr_functions::main_pass_post_lighting_processing(pbr, vec4(color, 1.0));
@@ -501,7 +504,7 @@ fn fragment(in: WaterVarying) -> @location(0) vec4<f32> {
 @else {
     // Low tier: no transmission texture; blend over the opaque scene with the same transmittance.
     @if(WATER_FREEZE)
-    let tr = dot(trans, vec3(0.3333)) * (1.0 - fresnel) * (1.0 - foam) * (1.0 - ICE_COVER * water.freeze * (1.0 - in.skirt));
+    let tr = dot(trans, vec3(0.3333)) * (1.0 - fresnel) * (1.0 - foam) * (1.0 - ICE_COVER * water.freeze * mix(water.freeze_sea, 1.0, river) * (1.0 - in.skirt) * (1.0 - in.sheet.x));
     @else
     let tr = dot(trans, vec3(0.3333)) * (1.0 - fresnel) * (1.0 - foam);
     let alpha = clamp(1.0 - tr, 0.02, 1.0);

@@ -60,7 +60,7 @@ fn vertex(v: Vertex) -> GrassOut {
     out.world_normal = p.normal;
     out.color = v.color.rgb;
     out.along_gust = vec2(b.blade.y, p.gust);
-    out.season = gc::tile.tag;
+    out.season = select(gc::grass.season, gc::tile.tag, gc::tile.tag != 0u);
     return out;
 }
 
@@ -72,9 +72,15 @@ fn fragment(in: GrassOut) -> FragmentOutput {
     let tip = mix(in.color, vec3(dot(in.color, vec3(0.2126, 0.7152, 0.0722))), TIP_DESAT) * TIP_LIFT;
     var c = in.color * mix(ROOT_SHADE, 1.0, smoothstep(0.0, 0.6, a));
     c = mix(c, tip, TIP_MIX * a) * (1.0 + GUST_LIFT * in.along_gust.y * (0.35 + 0.65 * a));
-    // §9.4 foliage seasonal tint by the group's MeshTag; 0 (every MVP tile) skips it.
+    // §9.4 seasonal tint by the group's MeshTag, else the season's grass index; 0 (summer) skips it.
     if (in.season != 0u) {
-        c *= hooks::season_tint(in.season);
+        c *= max(mix(vec3(1.0), hooks::season_tint(in.season), gc::grass.tint), vec3(0.0));
+    }
+    // Snow on the stubble (`grass.press` shortens the blades): the whole stub that clears
+    // it carries it, its tip a little less, so the bed reads as the snow it stands in rather than
+    // green through it. The root half is what shows above the snow line, so it is not spared.
+    if (gc::grass.snow > 0.0) {
+        c = mix(c, vec3(0.86, 0.88, 0.92), gc::grass.snow * (1.0 - 0.15 * a));
     }
 
     var pbr = pbr_types::pbr_input_new();

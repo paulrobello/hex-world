@@ -55,7 +55,9 @@ export function countSampledTextures() {
     // (no \b: the composer prefixes imported names with their module path).
     else if (/\bwave_count\b|\bterrain_time\b/.test(code))
       waterModules.set(mod, { pass: /\bwave_count\b/.test(code) ? "water" : "terrain", ibl: /diffuse_environment_map/.test(code),
-        transmission: /view_transmission_texture/.test(code) });
+        transmission: /view_transmission_texture/.test(code),
+        // The WATER_FREEZE variant (water.rs `WaterKey::freeze`) is the only one that reads the field.
+        freeze: /\.freeze_sea\b/.test(code) });
     if (/\bfocus_uv_y\b/.test(code)) tiltModules.add(mod);
     // Grass blades (crates/hex-play/src/play/grass.rs, play/grass_gpu.rs): both stages import grass_common's uniforms.
     if (/thin_keep/.test(code))
@@ -92,7 +94,7 @@ export function countSampledTextures() {
     const w = desc?.fragment?.module && waterModules.get(desc.fragment.module);
     if (w) {
       const sampled = perLayout.get(desc.layout) ?? null;
-      if (!stats.water.some((k) => k.pass === w.pass && k.sampled === sampled && k.ibl === w.ibl && k.transmission === w.transmission))
+      if (!stats.water.some((k) => k.pass === w.pass && k.sampled === sampled && k.ibl === w.ibl && k.transmission === w.transmission && k.freeze === w.freeze))
         stats.water.push({ ...w, sampled });
     }
     // The grass prepass pairs its own vertex stage with its own fragment (Bevy's default prepass outputs).

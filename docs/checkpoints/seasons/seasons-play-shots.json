@@ -1,0 +1,138 @@
+{
+  "command": [
+    "target/release/hex-world",
+    "--script",
+    "docs/checkpoints/seasons/seasons-play.json",
+    "--size",
+    "1280x800",
+    "--seed",
+    "1",
+    "--fps",
+    "off",
+    "--tilt",
+    "off",
+    "--scenario",
+    "play",
+    "--clock",
+    "fixed",
+    "--water_clock",
+    "fixed"
+  ],
+  "env": {},
+  "attempts": [
+    {
+      "load_before": [
+        8.82,
+        4.23,
+        3.85
+      ],
+      "exit": 0,
+      "timed_out": false,
+      "seconds": 77.5,
+      "load_after": [
+        5.27,
+        4.16,
+        3.85
+      ],
+      "frames": {
+        "season-summer-noon": {
+          "mean": 0.1996,
+          "luma": 0.2305,
+          "contrast": 0.1433,
+          "problem": null
+        },
+        "season-summer-dusk": {
+          "mean": 0.1103,
+          "luma": 0.1251,
+          "contrast": 0.1395,
+          "problem": null
+        },
+        "season-summer-close": {
+          "mean": 0.2641,
+          "luma": 0.303,
+          "contrast": 0.175,
+          "problem": null
+        },
+        "season-summer-conifer": {
+          "mean": 0.2078,
+          "luma": 0.2355,
+          "contrast": 0.2839,
+          "problem": null
+        },
+        "season-spring-noon": {
+          "mean": 0.2,
+          "luma": 0.2311,
+          "contrast": 0.1442,
+          "problem": null
+        },
+        "season-spring-dusk": {
+          "mean": 0.1105,
+          "luma": 0.1255,
+          "contrast": 0.141,
+          "problem": null
+        },
+        "season-spring-close": {
+          "mean": 0.2645,
+          "luma": 0.3043,
+          "contrast": 0.1778,
+          "problem": null
+        },
+        "season-spring-conifer": {
+          "mean": 0.2093,
+          "luma": 0.2379,
+          "contrast": 0.2894,
+          "problem": null
+        },
+        "season-autumn-noon": {
+          "mean": 0.1988,
+          "luma": 0.2295,
+          "contrast": 0.1446,
+          "problem": null
+        },
+        "season-autumn-dusk": {
+          "mean": 0.1098,
+          "luma": 0.1245,
+          "contrast": 0.1364,
+          "problem": null
+        },
+        "season-autumn-close": {
+          "mean": 0.2598,
+          "luma": 0.2991,
+          "contrast": 0.1712,
+          "problem": null
+        },
+        "season-autumn-conifer": {
+          "mean": 0.2076,
+          "luma": 0.2357,
+          "contrast": 0.2862,
+          "problem": null
+        },
+        "season-winter-noon": {
+          "mean": 0.4338,
+          "luma": 0.4342,
+          "contrast": 0.0947,
+          "problem": null
+        },
+        "season-winter-dusk": {
+          "mean": 0.2733,
+          "luma": 0.2738,
+          "contrast": 0.1242,
+          "problem": null
+        },
+        "season-winter-close": {
+          "mean": 0.6034,
+          "luma": 0.6039,
+          "contrast": 0.1026,
+          "problem": null
+        },
+        "season-winter-conifer": {
+          "mean": 0.4671,
+          "luma": 0.4697,
+          "contrast": 0.2125,
+          "problem": null
+        }
+      },
+      "problems": []
+    }
+  ]
+}

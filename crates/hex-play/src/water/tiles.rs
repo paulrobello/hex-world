@@ -1856,6 +1856,67 @@ mod tests {
         })
     }
 
+    /// Every water mesh play spawns (hex surfaces, ribbons, a spring, a mouth, skirts and a
+    /// surface with its falls' sheets merged in) has one vertex layout, so one copy on a water
+    /// variant specializes every water pipeline of that variant: the season warm-up
+    /// (`tier::warm::season_warm`) and the tier warm-up each draw a single copy.
+    #[test]
+    fn every_play_water_mesh_shares_one_vertex_layout() {
+        let attrs = |m: &Mesh| {
+            let mut v: Vec<_> = m
+                .attributes()
+                .map(|(a, _)| (format!("{:?}", a.id), format!("{:?}", a.format)))
+                .collect();
+            v.sort();
+            v
+        };
+        let mut layouts: Vec<(String, Vec<(String, String)>)> = vec![];
+        let mut add = |name: String, cw: &CellWater| {
+            for (i, (m, _)) in water_meshes(cw).iter().enumerate() {
+                layouts.push((format!("{name} #{i}"), attrs(m)));
+            }
+        };
+        let worlds: Vec<(&str, BTreeMap<Axial, CellWater>)> = vec![
+            (
+                "straight",
+                layout(&[river("river_straight", (0, 0), 0, 0)], &cat(), |_| true),
+            ),
+            (
+                "bend",
+                layout(&[river("river_bend", (0, 0), 0, 0)], &cat(), |_| true),
+            ),
+            (
+                "fork",
+                layout(&[river("river_fork", (0, 0), 0, 0)], &cat(), |_| true),
+            ),
+            (
+                "spring",
+                layout(&[river("river_spring", (0, 0), 0, 0)], &cat(), |_| true),
+            ),
+            (
+                "mouth",
+                layout(&[river("river_mouth", (0, 0), 0, 0)], &cat(), |_| true),
+            ),
+            (
+                "ocean",
+                layout(&[river("ocean", (0, 0), 0, 0)], &cat(), |_| true),
+            ),
+            ("fall", fall_pair(2, "river_straight")),
+        ];
+        let mut sheets = 0;
+        for (name, lay) in &worlds {
+            for (c, cw) in lay {
+                sheets += cw.falls.iter().filter(|f| !f.upper).count();
+                add(format!("{name} {c:?}"), cw);
+            }
+        }
+        assert!(sheets > 0, "a surface with a merged sheet is covered");
+        let first = layouts[0].1.clone();
+        for (name, l) in &layouts {
+            assert_eq!(l, &first, "{name} differs from {}", layouts[0].0);
+        }
+    }
+
     #[test]
     fn sheet_vertices_are_tagged_and_drop_from_lip_to_pool() {
         for drop in 1..=3u8 {

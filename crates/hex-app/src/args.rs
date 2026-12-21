@@ -72,6 +72,10 @@ pub struct Flags {
     /// `season=<spring|summer|autumn|winter>`: the season the wind starts in (`hex_render::wind`).
     /// Summer, the default, is the pre-P5 wind. Session state, not saved.
     pub season: hex_render::wind::Season,
+    /// `snow_cover=`, `grass_press=` and `season_tint=`: the season's review dials
+    /// (`hex_render::season::SeasonLook`; 0..1, 0..1 and 0..2). The defaults when none is given.
+    /// Session state, not saved; `set_season_look` moves them live.
+    pub season_look: hex_render::season::SeasonLook,
     /// `gpu_timing=on`: per-pass GPU timestamps in the diag output (`hex_play::gpu_timing`).
     pub gpu_timing: bool,
     /// `photo-export=1|2|4`: once ready, export a photo-mode PNG at that scale, named
@@ -199,6 +203,23 @@ struct FlagParser {
 }
 
 type FlagHandler = fn(&mut FlagParser, &String, &String);
+
+/// One season-look dial (`snow_cover`, `grass_press`, `season_tint`): a number in `0..=hi`, else a
+/// warning and the dial keeps its value.
+fn look_dial(
+    state: &mut FlagParser,
+    k: &str,
+    v: &str,
+    hi: f32,
+    set: fn(hex_render::season::SeasonLook, f32) -> hex_render::season::SeasonLook,
+) {
+    match v.parse::<f32>() {
+        Ok(x) if (0.0..=hi).contains(&x) => state.f.season_look = set(state.f.season_look, x),
+        _ => state
+            .warnings
+            .push(format!("bad {k} '{v}', expected 0 to {hi}")),
+    }
+}
 
 const FLAG_HANDLERS: &[(&str, FlagHandler)] = &[
     ("shot", |state, k, v| {
@@ -398,6 +419,15 @@ const FLAG_HANDLERS: &[(&str, FlagHandler)] = &[
             &mut state.warnings,
         )
     }),
+    ("snow_cover", |state, k, v| {
+        look_dial(state, k, v, 1.0, |l, x| l.with(Some(x), None, None))
+    }),
+    ("grass_press", |state, k, v| {
+        look_dial(state, k, v, 1.0, |l, x| l.with(None, Some(x), None))
+    }),
+    ("season_tint", |state, k, v| {
+        look_dial(state, k, v, 2.0, |l, x| l.with(None, None, Some(x)))
+    }),
     ("tod", |state, _k, v| match v.parse::<f32>() {
         Ok(h) if h.is_finite() => state.f.time_of_day = Some(h),
         _ => state
@@ -407,6 +437,15 @@ const FLAG_HANDLERS: &[(&str, FlagHandler)] = &[
     ("tier_warm", |state, k, v| {
         set_or_warn(
             &mut state.f.render.tier_warm,
+            hex_render::parse_shadows(v),
+            k,
+            v,
+            &mut state.warnings,
+        )
+    }),
+    ("season_warm", |state, k, v| {
+        set_or_warn(
+            &mut state.f.render.season_warm,
             hex_render::parse_shadows(v),
             k,
             v,
@@ -611,9 +650,13 @@ pub fn web_pairs() -> Vec<(String, String)> {
         "tilt_strength",
         "tier",
         "tier_warm",
+        "season_warm",
         "tod",
         "clouds",
         "season",
+        "snow_cover",
+        "grass_press",
+        "season_tint",
         "gpu_timing",
         "kit_ablate",
         "shadow_proxy",
@@ -735,6 +778,35 @@ mod tests {
             let (f, warnings) = flags_from_pairs(&p(&[("clouds", bad)]));
             assert_eq!(f.cloud_cover, 0.0);
             assert_eq!(warnings.len(), 1);
+        }
+    }
+
+    #[test]
+    fn season_look_keys_set_the_review_dials_and_refuse_out_of_range() {
+        use hex_render::season::SeasonLook;
+        assert_eq!(flags_from_pairs(&[]).0.season_look, SeasonLook::default());
+        let (f, w) = flags_from_pairs(&p(&[
+            ("snow_cover", "0.5"),
+            ("grass_press", "0.25"),
+            ("season_tint", "1.5"),
+        ]));
+        assert!(w.is_empty(), "{w:?}");
+        assert_eq!(
+            (
+                f.season_look.snow_cover,
+                f.season_look.grass_press,
+                f.season_look.tint
+            ),
+            (0.5, 0.25, 1.5)
+        );
+        for (k, bad) in [
+            ("snow_cover", "1.5"),
+            ("grass_press", "x"),
+            ("season_tint", "-1"),
+        ] {
+            let (f, w) = flags_from_pairs(&p(&[(k, bad)]));
+            assert_eq!(f.season_look, SeasonLook::default(), "{k}={bad}");
+            assert_eq!(w.len(), 1, "{k}={bad}");
         }
     }
 
@@ -866,6 +938,16 @@ mod tests {
         let (f, _) = flags_from_pairs(&p(&[("tier_warm", "off")]));
         assert!(!f.render.tier_warm);
         let (_, w) = flags_from_pairs(&p(&[("tier_warm", "maybe")]));
+        assert_eq!(w.len(), 1);
+    }
+
+    #[test]
+    fn season_warm_flag() {
+        let (f, w) = flags_from_pairs(&[]);
+        assert!(f.render.season_warm && w.is_empty(), "on by default");
+        let (f, w) = flags_from_pairs(&p(&[("season_warm", "off")]));
+        assert!(!f.render.season_warm && w.is_empty());
+        let (_, w) = flags_from_pairs(&p(&[("season_warm", "maybe")]));
         assert_eq!(w.len(), 1);
     }
 

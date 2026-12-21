@@ -29,8 +29,12 @@ fn surface(input: pbr_types::PbrInput, m: vec4<f32>, snow: f32, wetness: f32, ni
     return pbr_input;
 }
 
-// Foliage seasonal tint by the instance's index (its MeshTag): 0 is summer, the MVP look, and
-// multiplies by exactly 1. 1 and 2 are early and late autumn (crates/hex-render/src/hooks.rs).
+// Foliage and grass seasonal tint by the instance's index (its MeshTag, or the grass group's tag):
+// 0 is summer, the MVP look, and multiplies by exactly 1. The indices are hex_render::hooks
+// `SEASON_*` and `GRASS_*`, picked by hex_render::season: 1 and 2 early and late autumn, 3 spring
+// (mild: it also multiplies the blossom it shows), 4 winter on deciduous foliage, 5 winter on
+// conifers (a slight cold cast: their winter look is kit_material.wesl's snow on the needles), 6 and
+// 7 autumn and winter grass.
 fn season_tint(index: u32) -> vec3<f32> {
     switch index {
         case 1u: {
@@ -39,6 +43,21 @@ fn season_tint(index: u32) -> vec3<f32> {
         case 2u: {
             return vec3(1.15, 0.48, 0.20);
         }
+        case 3u: {
+            return vec3(1.04, 1.10, 0.92);
+        }
+        case 4u: {
+            return vec3(1.30, 0.52, 0.72);
+        }
+        case 5u: {
+            return vec3(0.94, 0.94, 1.0);
+        }
+        case 6u: {
+            return vec3(1.40, 0.88, 0.50);
+        }
+        case 7u: {
+            return vec3(1.25, 0.70, 0.80);
+        }
         default: {
             return vec3(1.0);
         }
@@ -46,9 +65,9 @@ fn season_tint(index: u32) -> vec3<f32> {
 }
 
 // Seasonal blossom on a blossom slot (FLAG_BLOSSOM) by the same season index: shown in summer (0,
-// the MVP look) and hidden in every other season the index names (autumn 1 and 2 today; winter
-// when P5 adds it). P5's spring index joins summer here (owner, 2026-10-20: the hawthorn verge
-// bush does not blossom in autumn and winter).
+// the MVP look) and spring (3), hidden in autumn (1, 2) and winter (4) (owner, 2026-10-20: the
+// hawthorn verge bush does not blossom in autumn and winter). hex_render::season `blossom_shown`
+// is the CPU twin.
 fn blossom_shown(index: u32) -> bool {
-    return index == 0u;
+    return index == 0u || index == 3u;
 }

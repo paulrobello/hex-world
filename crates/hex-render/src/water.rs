@@ -674,7 +674,10 @@ pub struct WaterParams {
     /// Review-only churn foam offset ([`WaterLook`]): `water.wesl` scales the churn term by
     /// 1 + this. 0 (the shipped look) unless `--water_look churn=` is given.
     pub churn_delta: f32,
-    pub _pad1: f32,
+    /// How much of [`Self::freeze`] the open sea takes, weighted against each vertex's river
+    /// weight: 1 freezes the sea with the rivers (`kit_hooks=freeze`), 0 the rivers alone (the
+    /// winter season, `crate::season`). Read only by the `WATER_FREEZE` variant.
+    pub freeze_sea: f32,
     pub _pad2: f32,
     /// The boats' hulls (`hex_play::boats`), two per boat: (centre x, centre z, heading x,
     /// heading z) and (half length, half beam, top y, centre offset along the heading). The water

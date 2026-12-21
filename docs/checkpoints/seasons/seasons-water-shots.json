@@ -1,0 +1,54 @@
+{
+  "command": [
+    "target/release/hex-world",
+    "--script",
+    "docs/checkpoints/seasons/seasons-water.json",
+    "--size",
+    "1280x800",
+    "--seed",
+    "1",
+    "--fps",
+    "off",
+    "--tilt",
+    "off",
+    "--scenario",
+    "play",
+    "--clock",
+    "fixed",
+    "--water_clock",
+    "fixed"
+  ],
+  "env": {},
+  "attempts": [
+    {
+      "load_before": [
+        3.4,
+        3.85,
+        3.76
+      ],
+      "exit": 0,
+      "timed_out": false,
+      "seconds": 20.8,
+      "load_after": [
+        3.54,
+        3.86,
+        3.77
+      ],
+      "frames": {
+        "season-water-summer": {
+          "mean": 0.1498,
+          "luma": 0.1583,
+          "contrast": 0.3654,
+          "problem": null
+        },
+        "season-water-winter": {
+          "mean": 0.2121,
+          "luma": 0.2131,
+          "contrast": 0.285,
+          "problem": null
+        }
+      },
+      "problems": []
+    }
+  ]
+}

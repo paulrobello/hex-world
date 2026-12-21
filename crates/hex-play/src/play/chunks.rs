@@ -22,6 +22,8 @@ use hex_render::{
     kit_runtime::KitRotor,
     lighthouse::LighthouseLamp,
     scene::{Lod, LodCover, lod_cover_range, lod_range},
+    season::kit_index,
+    wind::Season,
 };
 
 use super::{
@@ -449,7 +451,10 @@ pub(super) fn settle(
         Option<Res<super::scatter::PlayScatter>>,
         Local<bool>,
     ),
-    herd: Query<(), With<crate::farm::HerdAnimal>>,
+    (herd, season): (
+        Query<(), With<crate::farm::HerdAnimal>>,
+        Option<Res<Season>>,
+    ),
 ) {
     let Some(spawned) = spawned else { return };
     if config.kit_hooks == hex_render::KitHooks::Autumn {
@@ -551,7 +556,7 @@ pub(super) fn settle(
             &mut meshes,
             &materials,
             families,
-            proxies,
+            (proxies, season.map_or(Season::Summer, |s| *s)),
         );
     }
     update_report(&chunks, &mut report);
@@ -565,7 +570,7 @@ fn rebuild(
     meshes: &mut Assets<Mesh>,
     materials: &Assets<KitMaterial>,
     families: &KitFamilies,
-    proxies_on: bool,
+    (proxies_on, season): (bool, Season),
 ) {
     chunks.dirty.clear();
     for e in chunks
@@ -662,7 +667,7 @@ fn rebuild(
                     // World space: kit_instances.wesl builds world_from_local from the record
                     // alone, with no chunk origin to add back.
                     translation: part.world.translation.to_array(),
-                    tag: 0,
+                    tag: season_tag(materials, &material, season, part.world.translation),
                     scale: part.world.scale.to_array(),
                     _pad: 0,
                 });
@@ -837,6 +842,72 @@ fn rebuild(
     };
     set.index_slots();
     commands.insert_resource(KitInstanceSet(Arc::new(set)));
+}
+
+/// A settled record's season tag (`kit_material.wesl` reads it as the instance's season index):
+/// the slot material's foliage index at the part's world position, 0 for every other slot.
+fn season_tag(
+    materials: &Assets<KitMaterial>,
+    material: &Handle<KitMaterial>,
+    season: Season,
+    at: Vec3,
+) -> u32 {
+    materials
+        .get(material)
+        .map_or(0, |m| kit_index(m.extension.params.flags, season, at.xz()))
+}
+
+/// The instance set with every record's season tag for `season`, sharing everything else with
+/// `set`; `None` when no tag changes. A season change rewrites the records, never the slots, so the
+/// draws, meshes and shadow proxies stay as they are.
+pub(super) fn retag(
+    set: &KitInstanceSetData,
+    materials: &Assets<KitMaterial>,
+    season: Season,
+) -> Option<KitInstanceSetData> {
+    let flags: Vec<u32> = set
+        .slots
+        .iter()
+        .map(|s| {
+            materials
+                .get(s.material)
+                .map_or(0, |m| m.extension.params.flags)
+        })
+        .collect();
+    let mut pieces = set.pieces.clone();
+    let mut changed = false;
+    for (si, list) in set.by_slot.iter().enumerate() {
+        for (_, range) in list {
+            for r in &mut pieces[range.start as usize..range.end as usize] {
+                let t = Vec3::from_array(r.translation);
+                let tag = kit_index(flags[si], season, t.xz());
+                if r.tag != tag {
+                    r.tag = tag;
+                    changed = true;
+                }
+            }
+        }
+    }
+    changed.then(|| KitInstanceSetData {
+        pieces,
+        ..set.clone()
+    })
+}
+
+/// Rewrites the settled records' season tags when the season changes.
+pub(super) fn retag_season(
+    mut commands: Commands,
+    season: Res<Season>,
+    set: Option<Res<KitInstanceSet>>,
+    materials: Res<Assets<KitMaterial>>,
+) {
+    if !season.is_changed() {
+        return;
+    }
+    let Some(set) = set else { return };
+    if let Some(next) = retag(&set.0, &materials, *season) {
+        commands.insert_resource(KitInstanceSet(Arc::new(next)));
+    }
 }
 
 /// The exact bits of a part's local transform, identifying its placement under the parent.
@@ -1080,6 +1151,103 @@ mod tests {
         let pair = app.world().resource::<PlaySpawned>().pair_entities[&Axial::ORIGIN][0];
         assert_ne!(pair, old_pair);
         assert!(app.world().entities().contains(root));
+    }
+
+    /// Settled records carry the season's foliage index and summer leaves every one 0; a season
+    /// change rewrites the tags in a new set that shares the slots and proxies, and never touches
+    /// a slot that is not foliage or is an animal's.
+    #[test]
+    fn settled_records_carry_the_season_and_a_change_retags_them_in_place() {
+        use hex_render::kit_material::{FLAG_ANIMAL, FLAG_FOLIAGE};
+        let (mut app, _, _) = app();
+        let opaque = with_materials(&mut app);
+        let mut materials = app.world_mut().resource_mut::<Assets<KitMaterial>>();
+        let leaf = materials.add(KitMaterial {
+            extension: hex_render::kit_material::KitExt {
+                params: hex_render::kit_material::KitParams {
+                    flags: FLAG_FOLIAGE,
+                    ..default()
+                },
+                ..default()
+            },
+            ..default()
+        });
+        let animal = materials.add(KitMaterial {
+            extension: hex_render::kit_material::KitExt {
+                params: hex_render::kit_material::KitParams {
+                    flags: FLAG_FOLIAGE | FLAG_ANIMAL,
+                    ..default()
+                },
+                ..default()
+            },
+            ..default()
+        });
+        let parts: Vec<(Entity, Transform)> = app
+            .world_mut()
+            .query::<(Entity, &Transform, &Mesh3d)>()
+            .iter(app.world())
+            .map(|(e, t, _)| (e, *t))
+            .collect();
+        for (e, t) in parts {
+            let m = match (t.translation.x as i32).rem_euclid(3) {
+                0 => leaf.clone(),
+                1 => animal.clone(),
+                _ => opaque.clone(),
+            };
+            app.world_mut().entity_mut(e).insert(MeshMaterial3d(m));
+        }
+        app.insert_resource(Season::Summer);
+        app.add_systems(Update, (retag_season, settle).chain());
+        app.update();
+        let summer = app.world().resource::<KitInstanceSet>().0.clone();
+        assert!(
+            summer.pieces.iter().all(|r| r.tag == 0),
+            "summer tags nothing"
+        );
+
+        *app.world_mut().resource_mut::<Season>() = Season::Winter;
+        app.update();
+        let winter = app.world().resource::<KitInstanceSet>().0.clone();
+        assert!(!Arc::ptr_eq(&summer, &winter));
+        assert_eq!(winter.slots.len(), summer.slots.len());
+        assert_eq!(winter.chunks.len(), summer.chunks.len());
+        let mut leaves = 0;
+        for (si, slot) in winter.slots.iter().enumerate() {
+            for (_, r) in &winter.by_slot[si] {
+                for rec in &winter.pieces[r.start as usize..r.end as usize] {
+                    if slot.material == leaf.id() {
+                        assert_eq!(rec.tag, hex_render::hooks::SEASON_WINTER);
+                        leaves += 1;
+                    } else {
+                        assert_eq!(rec.tag, 0, "not foliage, or an animal: untouched");
+                    }
+                }
+            }
+        }
+        assert!(leaves > 0);
+        let records: Vec<_> = summer
+            .pieces
+            .iter()
+            .zip(&winter.pieces)
+            .map(|(a, b)| {
+                (a.translation, a.rotation, a.scale) == (b.translation, b.rotation, b.scale)
+            })
+            .collect();
+        assert!(records.iter().all(|&same| same), "only the tags move");
+
+        *app.world_mut().resource_mut::<Season>() = Season::Summer;
+        app.update();
+        let back = app.world().resource::<KitInstanceSet>().0.clone();
+        assert!(back.pieces.iter().all(|r| r.tag == 0));
+        assert_eq!(
+            retag(
+                &back,
+                app.world().resource::<Assets<KitMaterial>>(),
+                Season::Summer
+            )
+            .map(|_| ()),
+            None
+        );
     }
 
     /// The test tile's 50 cuboid parts with a full LOD chain, even parts on an opaque still

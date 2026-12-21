@@ -43,6 +43,27 @@ pub const NOON_SUN_LUX: f32 = 30_000.0;
 pub const SEASON_SUMMER: u32 = 0;
 /// The autumn indices `season_tint` knows (`kit_hooks=autumn` tags foliage with these).
 pub const SEASON_AUTUMN: [u32; 2] = [1, 2];
+/// Spring foliage and grass: a fresher green, blossom shown (`hooks.wesl` `blossom_shown`).
+pub const SEASON_SPRING: u32 = 3;
+/// Winter on deciduous foliage: dull grey-brown, blossom hidden.
+pub const SEASON_WINTER: u32 = 4;
+/// Winter on evergreen foliage (conifer needles and cores): their green with a slight cold cast,
+/// under the snow `kit_material.wesl` dusts on the needles (owner Q5, 2026-12-20).
+pub const SEASON_WINTER_EVERGREEN: u32 = 5;
+/// Autumn grass: straw-green.
+pub const GRASS_AUTUMN: u32 = 6;
+/// Winter grass: dull straw-grey.
+pub const GRASS_WINTER: u32 = 7;
+/// Every index `hooks.wesl` `season_tint` has an arm for (0 is its default arm).
+pub const SEASON_INDICES: [u32; 7] = [
+    SEASON_AUTUMN[0],
+    SEASON_AUTUMN[1],
+    SEASON_SPRING,
+    SEASON_WINTER,
+    SEASON_WINTER_EVERGREEN,
+    GRASS_AUTUMN,
+    GRASS_WINTER,
+];
 /// The tileable set of tree bark: the one tree slot that is not foliage.
 pub const BARK_SET: &str = "bark";
 
@@ -302,6 +323,17 @@ pub fn is_foliage(p: &PieceEntry, slot: &Slot) -> bool {
         || (p.kind == PieceKind::Tree && slot.tileable.as_deref() != Some(BARK_SET))
 }
 
+/// Conifers: the forest pines and spruce saplings, whose needles stay on through the winter.
+pub const EVERGREEN_PIECES: [&str; 2] = ["tree_forest", "sapling_spruce"];
+
+/// A piece whose foliage is evergreen: a conifer of [`EVERGREEN_PIECES`] or one of its variants
+/// (`tree_forest_b`, `sapling_spruce_c`).
+pub fn is_evergreen(p: &PieceEntry) -> bool {
+    EVERGREEN_PIECES
+        .iter()
+        .any(|c| p.id == *c || p.id.strip_prefix(c).is_some_and(|v| v.starts_with('_')))
+}
+
 /// Scenarios lit by the look-dev sun, IBL and exposure (`scene::setup`); P0 scenarios keep theirs.
 /// The exposure offset (stops, `ev100` added) that [`apply_time_of_day`] puts on the camera in
 /// scenario `s` at `tod`: 0 outside the look-dev scenarios it drives.
@@ -542,17 +574,19 @@ pub fn set_freeze(m: &mut WaterMaterial, f: f32) {
     m.key.freeze = f > 0.0;
 }
 
-/// `kit_hooks=freeze`: freezes every water material. Runs only for that verification variant.
+/// `kit_hooks=freeze`: freezes every water material, the sea with the rivers. Runs only for that
+/// verification variant.
 fn apply_freeze(config: Res<RenderConfig>, mut water: ResMut<Assets<WaterMaterial>>) {
     let f = water_freeze(config.kit_hooks);
     let ids: Vec<_> = water
         .iter()
-        .filter(|(_, m)| m.params.freeze != f)
+        .filter(|(_, m)| m.params.freeze != f || m.params.freeze_sea != 1.0)
         .map(|(id, _)| id)
         .collect();
     for id in ids {
         if let Some(mut m) = water.get_mut(id) {
             set_freeze(&mut m, f);
+            m.params.freeze_sea = 1.0;
         }
     }
 }
@@ -610,7 +644,8 @@ impl Plugin for HooksPlugin {
             .add_systems(
                 Update,
                 apply_autumn.run_if(move || hooks == KitHooks::Autumn),
-            );
+            )
+            .add_plugins(crate::season::SeasonPlugin { hooks });
     }
 }
 

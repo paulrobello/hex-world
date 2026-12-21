@@ -29,9 +29,18 @@ struct GrassParams {
     // The season's and weather's wind (hex_render::wind `WindUniform`, `wind::WindParams`).
     wind_a: vec4<f32>,
     wind_b: vec4<f32>,
+    // The season's grass index (hex_render::season `grass_index`, hooks `season_tint`; 0 is summer),
+    // which a group's own tag overrides, and the snow lying on the world (hex_render::surface_weather
+    // `snow()`), which buries the blades. Both 0 in summer. `press` is the share of a blade full snow
+    // buries and `tint` the season tint's strength (hex_render::season `SeasonLook`, review dials).
+    season: u32,
+    snow: f32,
+    press: f32,
+    tint: f32,
 }
 
-// One tile's group: its transform now and one frame ago, and its season tag (0 is summer).
+// One tile's group: its transform now and one frame ago, and its season tag (0 defers to the
+// shared `grass.season`).
 struct GrassTile {
     world_from_local: mat4x4<f32>,
     previous_world_from_local: mat4x4<f32>,
@@ -77,7 +86,10 @@ fn pose(world_from_local: mat4x4<f32>, root: vec3<f32>, blade: vec2<f32>, shape:
     // Clumps: a low-frequency field (about 0.35 per m, world space so it runs across tile borders)
     // stands lush patches taller and thin ones stubbier.
     let tall = 0.75 + 0.7 * wind::value_noise(root_w.xz * 0.35, 0x91e1u);
-    let h = abs(shape.y) * tall * s;
+    var h = abs(shape.y) * tall * s;
+    if (grass.snow > 0.0) {
+        h *= 1.0 - grass.press * grass.snow;
+    }
     let wide = 1.0 + 1.5 * (1.0 - keep);
 
     let w = wind::sample(root_w.xz, t, wind::WindParams(grass.wind_a, grass.wind_b));

@@ -1,0 +1,24 @@
+{
+  "question": "Q1: the season warm-up's cost (owner 2026-12-20: depends on cost; keep it on for now)",
+  "host": "MiniMac (Apple M6), 2026-12-20 PST, 1-minute load 2.4-3.4 before and after every session (limit 15)",
+  "native": {
+    "commit": "1a45efb",
+    "setup": "--scenario play --tier high --season summer, offscreen, 3 runs per arm, load 6.6-8.2",
+    "on": {"warm_frames": 35, "warm_start_frame": 130, "pipelines": 101, "frames_over_25ms_in_warm": 0, "max_ms": [10.69, 127.83, 10.89], "p95_ms": [9.21, 9.37, 9.45], "note": "the 127.83 ms frame is frame 424, outside the warm run, 0 pipelines waiting"},
+    "off": {"pipelines": 100, "max_ms": [12.44, 11.96, 10.38], "p95_ms": [9.41, 9.31, 9.34]}
+  },
+  "web": {
+    "commit": "5a3aab3 (probe 6a60a85: both arms record 300 frames after the tiles settle)",
+    "setup": "e2e/season-stall.mjs, GPU Chromium, play at High with river, beach and sea; fresh browser profile per session. The per-bundle macOS Metal shader cache is shared by every Chrome for Testing on the account (another project's gate was running), so it was not emptied: no cold-Metal-cache web figure was taken",
+    "on": [
+      {"session": "on-1, first after make build-web", "warm_frames": 30, "warm_longest_ms": 44.5, "settle_window_longest_ms": 2212, "note": "the 2.2 s frame falls outside the warm-up episode; likely the new build's cold shader compiles, not the freeze variant"},
+      {"session": "on-2", "warm_frames": 34, "warm_longest_ms": 239.4, "settle_window_longest_ms": 64.8}
+    ],
+    "off": [
+      {"session": "off-1", "settle_window_longest_ms": 117.2, "switch_to_winter_longest_ms": 35.9, "switch_added": 1},
+      {"session": "off-2", "settle_window_longest_ms": 100.1, "switch_to_winter_longest_ms": 32.4, "switch_added": 1}
+    ],
+    "switches_with_warm_up_on": "every change: longest frame 17.4-17.8 ms, switch_added 0",
+    "earlier_probe": "the pre-6a60a85 probe (off arm idled 60 s) gave on 1545.6 / 227.6 / 43.7 ms warm-up longest frames, the first right after a build; 5 of 6 off sessions hung with the browser killed (no crash dump) during the idle wait"
+  }
+}

@@ -292,5 +292,31 @@
         "size": "1280x800"
       }
     ]
+  },
+  {
+    "name": "seasons",
+    "about": "Seasons review shots (P5): the day-night patch, the kit showcase and a river-to-sea chain in summer, spring, autumn and winter, at noon and dusk",
+    "doc": "Seasons review shots (P5): runs `docs/checkpoints/seasons/seasons-play.json` natively at 1280x800 under `caffeinate -d -u` with `--tilt off --clock fixed --water_clock fixed`, in photo mode (DOF off, agents running): the day-night patch (meadows, two house clusters across their road, oaks and a forest), then, after 600 frames for the rise and the season warm-up (dumped as `season-warm-before.json`), `set_season` to `summer`, `spring`, `autumn` and `winter` in turn, each shot at noon and 17:30 (`season-<season>-noon`, `-dusk`) and from a low camera over the road at noon (`season-<season>-close`: the grass and the snow) and from beside the forest tile (`season-<season>-conifer`: the conifers, snow-dusted in winter), with a state dump per season (`season-<season>-state.json`: `season.snow` and `season.warm.switch_added`, the pipelines the change created, 0 when the warm-up held). Then `docs/checkpoints/seasons/seasons-kit.json` shoots the kit showcase from the day-night kit camera in each season at noon and dusk (`kit-season-<season>-noon`, `-dusk`) and the flowering hawthorn on the showcase road verge at noon (`kit-season-<season>-verge`, the camera of `docs/checkpoints/bush_verge_c/vergec-kit.json`: blossom in spring and summer, none in autumn and winter), and `docs/checkpoints/seasons/seasons-water.json` builds the river-mouth world's eastern chain (spring, river, mouth, sea and beach) and shoots it in summer and winter (`season-water-summer`, `-winter`: the frozen river fading into open sea at the mouth), dumping `season-water-warm-before.json` after the same 600-frame wait. `check.mjs` then asserts from the dumps that the warm-up held before the water world's first change (`season.warm.current`), that every change created no pipeline (`switch_added` 0) and that only winter lays snow. `season-summer-*` must match the pre-P5 look. Booked load-sensitive window only; the owner reviews the stills in-engine before the work merges",
+    "runs": [
+      {
+        "script": "docs/checkpoints/seasons/seasons-play.json",
+        "out": "docs/checkpoints/seasons",
+        "args": "--scenario play --clock fixed --water_clock fixed",
+        "size": "1280x800"
+      },
+      {
+        "script": "docs/checkpoints/seasons/seasons-kit.json",
+        "out": "docs/checkpoints/seasons",
+        "args": "--clock fixed --water_clock fixed",
+        "size": "1280x800"
+      },
+      {
+        "script": "docs/checkpoints/seasons/seasons-water.json",
+        "out": "docs/checkpoints/seasons",
+        "args": "--scenario play --clock fixed --water_clock fixed",
+        "size": "1280x800"
+      }
+    ],
+    "check": "docs/checkpoints/seasons/check.mjs"
   }
 ]

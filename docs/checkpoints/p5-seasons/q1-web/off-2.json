@@ -1,0 +1,39 @@
+{
+  "query": "&season_warm=off",
+  "load_before": 2.67,
+  "ready_ms": 2592,
+  "warm_finished": false,
+  "warm": {
+    "active": false,
+    "current": false,
+    "last_frames": 0,
+    "last_start": null,
+    "runs": 0,
+    "switch_added": null,
+    "switches": 0
+  },
+  "warm_episode": null,
+  "after_settle": {
+    "frames": 304,
+    "longest_frame_ms": 100.1,
+    "slow_ms": 100.1
+  },
+  "switches": [
+    {
+      "season": "winter",
+      "frames": 119,
+      "longest_frame_ms": 32.4,
+      "slow_ms": 32.4,
+      "switch_added": 1
+    },
+    {
+      "season": "summer",
+      "frames": 119,
+      "longest_frame_ms": 17.3,
+      "slow_ms": 0,
+      "switch_added": 0
+    }
+  ],
+  "errors": [],
+  "load_after": 2.38
+}

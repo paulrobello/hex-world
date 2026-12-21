@@ -4656,6 +4656,11 @@
     "set_season": [
       "season"
     ],
+    "set_season_look": [
+      "grass_press",
+      "snow_cover",
+      "tint"
+    ],
     "set_tier": [
       "tier"
     ],

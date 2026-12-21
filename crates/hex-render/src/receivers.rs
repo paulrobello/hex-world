@@ -20,6 +20,8 @@ pub(crate) const KIT_WEATHER: Handle<ShaderBuffer> =
 use crate::{
     ActiveScenario,
     hooks::{self, TimeOfDay},
+    season::SeasonLook,
+    surface_weather::SurfaceWeather,
     water::{TerrainMaterial, WaterMaterial},
     weather::{RECEIVER_MAX_DIM, WeatherFrame, receiver_shadow},
 };
@@ -112,21 +114,37 @@ fn write_all<A: Asset>(
     }
 }
 
-/// Writes the published uniform into every receiver material, including ones spawned since. Scans
-/// only when the uniform or a material set changed.
+/// The kit's shared weather buffer (binding 103, `kit_material.wesl` `KitWeather`): the receivers'
+/// cloud uniform, then the surface word (x: [`SurfaceWeather::snow`], y: wetness, z: the season
+/// tint's strength [`SeasonLook::tint`], read only by a season-tinted instance; w: 0).
+pub fn kit_weather_buffer(cloud: Vec4, surface: &SurfaceWeather, tint: f32) -> ShaderBuffer {
+    let word = [surface.snow(), surface.wetness.clamp(0.0, 1.0), tint, 0.0];
+    ShaderBuffer::new(vec![cloud.to_array(), word], default())
+}
+
+/// Writes the published uniform into every receiver material, including ones spawned since, and the
+/// cloud and surface weather into the kit's shared buffer. Scans only when the uniform or a
+/// material set changed.
 pub fn apply_receiver_weather(
     weather: Res<ReceiverWeather>,
+    surface: Option<Res<SurfaceWeather>>,
+    look: Option<Res<SeasonLook>>,
     mut buffers: ResMut<Assets<ShaderBuffer>>,
     water: Option<ResMut<Assets<WaterMaterial>>>,
     terrain: Option<ResMut<Assets<TerrainMaterial>>>,
 ) {
     let uniform = weather.0;
     let moved = weather.is_changed();
-    if moved {
+    if moved
+        || surface.as_ref().is_some_and(|s| s.is_changed())
+        || look.as_ref().is_some_and(|l| l.is_changed())
+    {
+        let surface = surface.as_deref().copied().unwrap_or_default();
+        let tint = look.as_deref().copied().unwrap_or_default().tint;
         buffers
             .insert(
                 KIT_WEATHER.id(),
-                ShaderBuffer::new(vec![uniform.to_array()], default()),
+                kit_weather_buffer(uniform, &surface, tint),
             )
             .expect("fixed UUID");
     }
@@ -158,6 +176,7 @@ impl Plugin for ReceiverWeatherPlugin {
     fn build(&self, app: &mut App) {
         app.init_resource::<Assets<ShaderBuffer>>()
             .init_resource::<ReceiverWeather>()
+            .init_resource::<SurfaceWeather>()
             .add_systems(
                 Update,
                 (publish_receiver_weather, apply_receiver_weather)

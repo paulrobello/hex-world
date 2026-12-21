@@ -847,6 +847,16 @@ pub struct GrassParams {
     /// merged in at extraction.
     pub wind_a: Vec4,
     pub wind_b: Vec4,
+    /// The season's grass index (`hex_render::season::grass_index`, `hooks.wesl` `season_tint`): 0
+    /// is summer, the MVP look. A group's own `MeshTag` wins over it.
+    pub season: u32,
+    /// The snow lying on the world (`hex_render::surface_weather::SurfaceWeather::snow`): blades
+    /// shorten under it and their tips whiten. 0 outside winter.
+    pub snow: f32,
+    /// The share of a blade full snow buries, and the season tint's strength
+    /// (`hex_render::season::SeasonLook`, review dials).
+    pub press: f32,
+    pub tint: f32,
 }
 
 impl GrassParams {
@@ -863,6 +873,10 @@ impl GrassParams {
             weather: Vec4::ZERO,
             wind_a: Vec4::ZERO,
             wind_b: Vec4::ZERO,
+            season: 0,
+            snow: 0.0,
+            press: hex_render::season::GRASS_PRESS,
+            tint: 1.0,
         }
     }
 }

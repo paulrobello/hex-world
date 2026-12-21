@@ -51,6 +51,10 @@ const FLAG_WET_TRAIL: u32 = 512u;
 const FLAG_SLOT_COLORS: u32 = 1024u;
 // With FLAG_SLOT_COLORS on opaque slots: COLOR_0 A is the vertex's slot roughness.
 const FLAG_VERTEX_ROUGHNESS: u32 = 2048u;
+// An evergreen foliage slot (conifer needles, hex_render::hooks::is_evergreen): green through spring
+// and autumn, and in winter it carries a light snow dusting over its green (kit_material.wesl,
+// with FLAG_FOLIAGE).
+const FLAG_EVERGREEN: u32 = 4096u;
 
 // Whether COLOR_0 is a coalesced group's slot colour rather than the mouth fan's detail weight.
 fn slot_colors() -> bool {
