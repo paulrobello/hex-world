@@ -16,6 +16,7 @@
 #   P4 rail at levels (deferred; candidates 2026-11-13): rail_tunnel_portal rail_viaduct
 #   P4 single-tile hills and peaks (owner A40 O1, 2026-10-27): hill_meadow peak_granite
 #   P4 rivers at levels, waterfall fall faces (owner 2026-11-22): waterfall
+#   P6 content breadth (2026-12-20): harbor factory
 set -euo pipefail
 id="$1"; out="assets-source/refs/$id"; mkdir -p "$out"
 style="stylized-real diorama miniature, real PBR materials, slightly exaggerated proportions, soft noon sun, neutral grey studio background, 35 degree three-quarter view"
@@ -400,6 +401,23 @@ case "$id" in
     "Close-up of a 12 m waterfall where a river drops off a raised hexagonal diorama tile onto a lower one: $lip3. Behind the sheets and on both sides of them the wall is $wfgranite, the lip one straight level course of squared granite blocks, each ledge a broad level shelf of rounded blocks with moss along its edge, rough weathered blocks between, rich specific surface detail, the edge of the raised tile's meadow and the dark earth wall beyond the rock visible at the sides. The whole scene is $close"
     "Waterfall tiles: $pair. The raised tile stands three levels higher: its meadow top is 12 m above the lower tile's, about the height of a three-storey house, on a very tall block. $river. $lip3. $face. The whole pair is $low"
     "$eye") ;;
+  # P6 content breadth (phase holds lifted 2026-12-06). The harbour is a coast tile laid like boat_rowing
+  # ref-3 and river_mouth (ocean on two adjacent edges); boats are runtime agents and crates, pots and
+  # barrels are runtime scatter, so the basin and quay are drawn empty. Never say "band" for a ground
+  # transition (it paints a stripe).
+  harbor) quay="a quay of large squared pale grey granite blocks laid in level courses, its top a flat walk of worn granite flagstones with a row of short black iron bollards along the edge and a few rusty iron mooring rings set in the face, weed-green and darker where the tide reaches"
+    pier="a curving harbour breakwater of the same squared granite with a rounded end, sheltering a small calm basin of water"
+    prompts=(
+    "Harbour coast tile: a single flat-sided hexagonal coast tile for a diorama, 32 m across. Ocean fills the side with two adjacent flat edges, $water. Lush meadow grass fills the two flat edges opposite them and slopes gently down to a small fishing harbour: $quay running along the shore, and $pier reaching out from one end of the quay into the sea, the open sea beyond it rougher with a lacy white surf foam line along the outside of the wall. A short timber jetty of planks on posts stands into the basin from the quay, and a stone slipway runs down from the quay into the water. Behind the quay stands one small whitewashed fishermen's store with a grey slate roof and a plain timber door, and a gravel lane leads from it inland across the grass. The basin, jetty and quay are empty, with no boats, crates, barrels or nets. Under the land, $skirt. On the ocean side, $cut, with the granite walls standing on a pale sandy floor, $style"
+    "Close-up of a small fishing harbour on a diorama tile: $quay, a short timber jetty of weathered planks on dark tarred posts, and a stone slipway of granite setts running down into $water, the calm water in the basin clear enough to show the sandy floor and the foot of the wall. The quay and jetty are empty, with no boats, crates, barrels or nets, every surface plain and unmarked, $style"
+    "Harbour coast tile: a single flat-sided hexagonal coast tile for a diorama, 32 m across, seen from a high camera looking down at about 65 degrees elevation so all six hexagon edges read clearly. Ocean fills the side with two adjacent flat edges, $water. Lush meadow grass fills the two flat edges opposite them down to $quay, with $pier enclosing a small calm basin, a short timber jetty and a stone slipway, and one small whitewashed fishermen's store with a grey slate roof behind the quay. The basin is empty, with no boats. Under the land, $skirt. Stylized-real diorama miniature, real PBR materials, slightly exaggerated proportions, soft noon sun, neutral grey studio background") ;;
+  # A Victorian brick works in the cottage and steam-branch-line period of the kit. Smoke is a runtime
+  # effect, so the chimney top is drawn clean; the road stub meets one flat edge square-on like the bakery.
+  factory) works="a Victorian red-brick works: one long two-storey building of warm red brick laid in neat courses with pale stone sills and lintels, rows of tall arched windows of small iron-framed panes, a north-light sawtooth roof of grey slate with glazed slopes, a pair of tall arched timber cart doors, and one tall round tapering red-brick chimney about 25 m high with a dark iron band near its top and a plain corbelled cap"
+    prompts=(
+    "A single flat-sided hexagonal diorama tile, 32 m across, lush meadow grass cap and $skirt, with $works standing on a yard of worn grey granite setts. The yard meets one flat edge of the tile square-on, where it joins a short stub of $road. A low red-brick boundary wall with stone coping and a pair of iron gates runs along the front of the yard. The yard is clear, with no crates, barrels or carts, and the chimney top is clean with no smoke, $style"
+    "Close-up of the front of $works: the tall arched iron-framed windows, the pale stone sills and lintels, the arched timber cart doors, the foot of the round tapering brick chimney and the sawtooth slate roof with its glazed slopes, on a yard of worn grey granite setts, every surface plain and unmarked with no signs or lettering, $style"
+    "A single flat-sided hexagonal diorama tile, 32 m across, seen from a high camera looking down at about 65 degrees elevation so all six hexagon edges read clearly, lush meadow grass cap and $skirt, with $works on a yard of worn grey granite setts that meets one flat edge square-on at a short stub of $road, a low red-brick boundary wall with iron gates along the front of the yard. The yard is clear and the chimney top is clean with no smoke. Stylized-real diorama miniature, real PBR materials, slightly exaggerated proportions, soft noon sun, neutral grey studio background") ;;
   *) echo "unknown piece $id" >&2; exit 2 ;;
 esac
 entries=()
