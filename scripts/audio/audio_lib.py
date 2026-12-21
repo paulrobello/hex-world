@@ -135,6 +135,41 @@ def decode(path: Path, channels: int | None = None) -> tuple[array.array, int]:
     return samples, want
 
 
+OPUS_PRESKIP = 312  # libopus's encoder delay at 48 kHz, written by ffmpeg as the OpusHead pre-skip.
+# A WebM stores the pre-skip as a negative first timestamp in whole milliseconds (6.5 ms -> -7 ms).
+# Chrome 156+ trims to that timestamp, 24 samples more than the pre-skip, where ffmpeg and earlier
+# Chrome trim the pre-skip, so a loop must carry a pre-skip that is a whole number of milliseconds.
+OPUS_PRESKIP_WHOLE_MS = 336
+
+
+def preskip(path: Path) -> int:
+    """The OpusHead pre-skip of an Opus/WebM file, in 48 kHz samples."""
+    b = path.read_bytes()
+    i = b.index(b"OpusHead")
+    return int.from_bytes(b[i + 10:i + 12], "little")
+
+
+def set_opus_preskip(path: Path, samples: int) -> None:
+    """Rewrite an ffmpeg Opus/WebM's pre-skip (OpusHead and the Matroska CodecDelay) in place.
+
+    Raises unless the file has exactly one OpusHead with ffmpeg's OPUS_PRESKIP and exactly one
+    CodecDelay element (ID 0x56AA, 3-byte value) holding the same delay in nanoseconds.
+    """
+    b = bytearray(path.read_bytes())
+    if b.count(b"OpusHead") != 1:
+        raise RuntimeError(f"{path}: expected one OpusHead")
+    i = b.index(b"OpusHead")
+    if int.from_bytes(b[i + 10:i + 12], "little") != OPUS_PRESKIP:
+        raise RuntimeError(f"{path}: pre-skip is not {OPUS_PRESKIP}")
+    old = bytes([0x56, 0xAA, 0x83]) + (OPUS_PRESKIP * 1_000_000_000 // RATE).to_bytes(3, "big")
+    if b.count(old) != 1:
+        raise RuntimeError(f"{path}: expected one CodecDelay of {OPUS_PRESKIP} samples")
+    j = b.index(old)
+    b[i + 10:i + 12] = samples.to_bytes(2, "little")
+    b[j + 3:j + 6] = (samples * 1_000_000_000 // RATE).to_bytes(3, "big")
+    path.write_bytes(bytes(b))
+
+
 def downmix(have: int, want: int) -> str:
     """Amplitude (not power-preserving) fold of stereo to mono, or mono duplicated to stereo.
 

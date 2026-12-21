@@ -133,6 +133,12 @@ def check_cue(layout: A.Layout, reg: dict, cue: dict, manifest: dict, rows: list
             start, end = loop["startSample"], loop["endSample"]
             if ext == "webm" and frames != end:
                 fail(f"webm decodes to {frames} frames, the loop end is {end}: not sample-accurate")
+            # Chrome 156+ trims a WebM's first timestamp (whole ms), not its pre-skip, so the two must
+            # agree for a decoded loop (a streamed loop plays through a media element, never sample-accurate).
+            decoded_loop = (cue.get("playback") or cls["playback"]) == "decode"
+            if ext == "webm" and decoded_loop and (skip := A.preskip(path)) * 1000 % A.RATE:
+                fail(f"webm pre-skip {skip} samples is not a whole millisecond: Chrome trims "
+                     f"{-(-skip * 1000 // A.RATE) * A.RATE // 1000} and drops the loop's first samples")
             if frames < end:
                 fail(f"{ext}: decodes to {frames} frames, short of the loop end {end}")
             else:

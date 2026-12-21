@@ -516,13 +516,13 @@
       "files": {
         "webm": {
           "path": "ambience/river-babble.webm",
-          "sha256": "7f1eece7364ca55301fd1ed7f2c47cce7d9f516befbb23d6cc68fb012ed4ea65",
-          "bytes": 260259
+          "sha256": "6c5a2e03889fb40e8746b43188d29b67a08b9b75aac88318b767c582bb961b69",
+          "bytes": 260345
         },
         "m4a": {
           "path": "ambience/river-babble.m4a",
-          "sha256": "2b31bf8b004e0f9733725d51b126dd9447b48ea7c39b3cd1ba324475e3035b88",
-          "bytes": 371150
+          "sha256": "b47910eb13e513c4f231a3eb6dcf6628b911582ce05b105e6f3270b0c47276ce",
+          "bytes": 366833
         }
       },
       "provenance": "assets-source/audio/ambience/river-babble/provenance.json"
@@ -548,13 +548,13 @@
       "files": {
         "webm": {
           "path": "ambience/surf.webm",
-          "sha256": "b82595d59d17c9120bfa60a416cc2b823456975f6325492a909015121c076a5d",
-          "bytes": 220936
+          "sha256": "3351f81c8bb00ce5f92298c6d1ddf8b20890277c1118c56ef14b74bb2dc5b2ec",
+          "bytes": 220926
         },
         "m4a": {
           "path": "ambience/surf.m4a",
-          "sha256": "c2cfb86faf6b07db9c7e71365a26a82579f537a4ec1693a7c32f83478a2167b8",
-          "bytes": 368198
+          "sha256": "aaa879c6d52b366f801a26711caefbd1074cdfc110a19ee1c5e6e1ccb6670d75",
+          "bytes": 366895
         }
       },
       "provenance": "assets-source/audio/ambience/surf/provenance.json"
@@ -580,13 +580,13 @@
       "files": {
         "webm": {
           "path": "ambience/waterfall.webm",
-          "sha256": "2e3bb7cfa042d988eb1f472cfa69470b8566b2f3f9c812c86444fc56b20c5142",
-          "bytes": 91368
+          "sha256": "330622c2e388e74fe9d898371e5702d820d9575e1c512250f9fe56dfc229c906",
+          "bytes": 91210
         },
         "m4a": {
           "path": "ambience/waterfall.m4a",
-          "sha256": "04e0e5a62f34973cffd833d6118ddc21a0ca25604c626e2b00eca0dfc1290ee7",
-          "bytes": 147986
+          "sha256": "31647fc3fe9ac63b776e97c2bef1f3106888b3e37352c0972cf955791fc70679",
+          "bytes": 147480
         }
       },
       "provenance": "assets-source/audio/ambience/waterfall/provenance.json"

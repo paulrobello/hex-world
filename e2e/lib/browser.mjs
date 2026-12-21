@@ -1,6 +1,7 @@
 // Shared Playwright helpers for the e2e and perf scripts (QA-002): the GPU launch arguments, one
 // launch path, the condition wait and the hardware-adapter check that the scripts used to paste.
 // Playwright is imported inside `launch`, so this module loads without e2e/node_modules and its unit test (browser.test.mjs) runs under make ui-test.
+import { execFile } from "node:child_process";
 import { loadavg } from "node:os";
 
 /**
@@ -22,11 +23,85 @@ export const DEVELOPER_FEATURES_ARG = "--enable-webgpu-developer-features";
 
 let loadLogged = false;
 
+/** How long `browser.close()` may take before the run fails instead of hanging. */
+export const CLOSE_DEADLINE_MS = 20_000;
+
+/**
+ * The pids among `chrome_crashpad_handler` processes whose stderr is one of this process's own unix
+ * sockets. `own` is `lsof -nP -a -U -p <our pid>` output, `handlers` is `lsof -nP -a -U -d 2 -p
+ * <handler pids>` output: a handler matches when its fd-2 peer (`->0x…`) is a socket address in `own`.
+ */
+export function crashHandlersOnOurStderr(own, handlers) {
+  // Columns COMMAND PID USER FD TYPE DEVICE SIZE/OFF NAME; COMMAND may hold a space, so the
+  // columns after PID are read from the end.
+  const rows = (text) => text.split("\n").slice(1).map((l) => l.trim().split(/\s+/)).filter((c) => c.length >= 8);
+  const ours = new Set(rows(own).map((c) => c.at(-3)).filter((d) => d.startsWith("0x")));
+  const pids = new Set();
+  for (const c of rows(handlers)) {
+    const name = c.at(-1);
+    if (/^2[urw]?$/.test(c.at(-5)) && name.startsWith("->") && ours.has(name.slice(2))) pids.add(Number(c[1]));
+  }
+  return [...pids];
+}
+
+const run = (cmd, args) =>
+  new Promise((done) => execFile(cmd, args, (_e, stdout) => done(String(stdout ?? ""))));
+
+/**
+ * SIGTERMs the crash handlers holding this process's sockets as their stderr; returns how many.
+ * Chromium's `chrome_crashpad_handler` double-forks out of the browser's process tree and inherits
+ * the stderr pipe Playwright reads, so when it outlives the browser `browser.close()` never settles
+ * (vault Debugging/freeing-chromes-orphaned-crashpad-handler). Handlers of other runs on the host
+ * have other peers and are left alone.
+ */
+async function releaseCrashHandlers() {
+  const pids = (await run("pgrep", ["-f", "chrome_crashpad_handler"])).split("\n").filter(Boolean);
+  if (!pids.length) return 0;
+  const [own, handlers] = await Promise.all([
+    run("lsof", ["-nP", "-a", "-U", "-p", String(process.pid)]),
+    run("lsof", ["-nP", "-a", "-U", "-d", "2", "-p", pids.join(",")]),
+  ]);
+  let n = 0;
+  for (const pid of crashHandlersOnOurStderr(own, handlers)) {
+    try {
+      process.kill(pid, "SIGTERM");
+      n++;
+    } catch (e) {
+      if (e.code !== "ESRCH") throw e;
+    }
+  }
+  return n;
+}
+
+/**
+ * Makes `browser.close()` bounded: while it is pending, every 250 ms the crash handlers on our
+ * stderr are released (Chromium respawns one while it still runs, so one sweep is not enough), and
+ * after CLOSE_DEADLINE_MS it rejects rather than holding the script open.
+ */
+function boundClose(browser) {
+  const close = browser.close.bind(browser);
+  browser.close = async (opts) => {
+    let settled = false;
+    const done = close(opts).finally(() => { settled = true; });
+    const deadline = Date.now() + CLOSE_DEADLINE_MS;
+    let released = 0;
+    while (!settled) {
+      if (Date.now() > deadline) throw new Error(`browser.close() did not finish in ${CLOSE_DEADLINE_MS / 1000} s`);
+      await Promise.race([done.catch(() => {}), new Promise((r) => setTimeout(r, 250))]);
+      if (!settled) released += await releaseCrashHandlers();
+    }
+    if (released) console.log(`browser close: released ${released} crash handler(s) holding stderr`);
+    return done;
+  };
+  return browser;
+}
+
 /**
  * Launches Chromium (`channel: "chromium"`, headless unless told otherwise) and logs the host's
  * 1-minute load average once per process, so a flaky run records the load it ran under.
  * `assertBackend: true` opens a scratch page and fails the launch when the WebGL renderer is not
- * the requested one: SwiftShader when `swiftshader`, anything else otherwise.
+ * the requested one: SwiftShader when `swiftshader`, anything else otherwise. The browser's
+ * `close()` is bounded (`boundClose`).
  */
 export async function launch({ args = gpuArgs(), headless = true, assertBackend = false,
   swiftshader = process.env.PW_GPU === "swiftshader" } = {}) {
@@ -35,7 +110,7 @@ export async function launch({ args = gpuArgs(), headless = true, assertBackend 
     loadLogged = true;
     console.log(`host load (1 min): ${loadavg()[0].toFixed(2)}`);
   }
-  const browser = await chromium.launch({ channel: "chromium", headless, args });
+  const browser = boundClose(await chromium.launch({ channel: "chromium", headless, args }));
   if (assertBackend) {
     const page = await browser.newPage();
     try {

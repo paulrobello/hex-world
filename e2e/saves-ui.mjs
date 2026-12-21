@@ -10,7 +10,10 @@ import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { BAD_TEXT } from "./console-errors.mjs";
 import { serveDist } from "./lib/harness.mjs";
 import { launch, waiter } from "./lib/browser.mjs";
+import schema from "../web/ui/src/bridge-schema.json" with { type: "json" };
 
+/** The format this build writes and the newest it reads (hex-core `SAVE_FORMAT_VERSION`). */
+const FORMAT = schema.catalog.save_format;
 const dist = process.argv[2] ?? "dist";
 const out = process.env.SAVES_OUT ?? "e2e/test-results/saves-ui";
 const work = "e2e/test-results/saves-ui-work";
@@ -101,7 +104,7 @@ try {
   check((await play()).tiles.length === riverside.tiles.length, "the preview loads nothing");
   check((await text(".import h2")) === "Riverside 2", `the preview names the new world (${await text(".import h2")})`);
   const fileLine = await text(".import .import__file");
-  check(/^Riverside\.hexworld · \d+ (B|KB) · format v3$/.test(fileLine), `file line: name, size, format version (${fileLine})`);
+  check(new RegExp(`^Riverside\\.hexworld · \\d+ (B|KB) · format v${FORMAT}$`).test(fileLine),`file line: name, size, format version (${fileLine})`);
   const rows = (await text(".import .legend-rows")).replace(/\s+/g, " ");
   check(rows.includes("Grass") && rows.includes("Forest") && rows.includes("Road"), `legend rows key the file's kinds (${rows})`);
   check(rows.includes(`Tiles ${riverside.tiles.length}`), `legend counts the file's tiles (${rows})`);
@@ -196,9 +199,9 @@ try {
     check((await text(".import .checks")).includes("Checksum: doesn't match the contents"), "the corrupted file fails its checksum");
   });
   const newer = Buffer.from(good);
-  newer.writeUInt16LE(4, 8);
+  newer.writeUInt16LE(FORMAT + 1, 8);
   await refused("harbour-town.hexworld", newer, "Made by a newer Hex World", "ok ok bad skip skip", "s10-8-import-newer-version", async () => {
-    check((await text(".import .checks")).includes("Format v4. This version reads up to v3."), "the newer file names both versions");
+    check((await text(".import .checks")).includes(`Format v${FORMAT + 1}. This version reads up to v${FORMAT}.`),"the newer file names both versions");
     check((await text(".import .import__todo")).startsWith("Reload the page to get the newest Hex World"), "the newer file says to reload");
   });
   const [chooser] = await Promise.all([page.waitForEvent("filechooser"), page.locator(".import [data-act=import-again]").click()]);

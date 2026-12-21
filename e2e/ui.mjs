@@ -591,8 +591,9 @@ try {
   check((await play()).tiles.length === bakeryBefore, "the bakery undo restores the tile count");
 
   // Beach Curve (owner 2026-10-20): one Tiles sheet row for the headland and the bay. At a coast slot
-  // both fit, R walks the headland's orientations then the bay's and the ghost switches tile with
-  // it, and a click places the variant the ghost shows; undone so the world below is unchanged.
+  // both fit; R walks only the ghost member's own turns on its level and T switches between the
+  // headland and the bay (owner 2026-11-24), and a click places the variant the ghost shows; undone so
+  // the world below is unchanged.
   // Committed owner captures refresh only on request (BEACH_CURVE_OUT=docs/checkpoints/beach-curve).
   const curveOut = process.env.BEACH_CURVE_OUT ?? "e2e/test-results/beach-curve";
   mkdirSync(curveOut, { recursive: true });
@@ -612,7 +613,7 @@ try {
   const curveVp = page.viewportSize();
   const curveWorld = await play();
   let coast = null;
-  let count = 0;
+  let steps = [];
   for (const c of curveWorld.frontier) {
     const b = await page.evaluate(([q, r]) => window.hexWorld.cellRect(q, r), [c.q, c.r]);
     if (!b || b[0] < 40 || b[1] < 80 || b[2] > curveVp.width - 460 || b[3] > curveVp.height - 40) continue;
@@ -622,9 +623,11 @@ try {
       return f && f.slot.q === c.q && f.slot.r === c.r;
     }, `play.fits answers for ${c.q},${c.r}`);
     const entry = (await play()).fits.entries.find((e) => e.id === "beach_curve");
-    if (new Set(entry.orientations.map(([id]) => id)).size === 2) {
+    // Both members on one level: T steps between members on the ghost's level.
+    const levels = new Set(entry.orientations.map(([, , l]) => l));
+    if ([...levels].some((l) => new Set(entry.orientations.filter(([, , m]) => m === l).map(([id]) => id)).size === 2)) {
       coast = c;
-      count = entry.orientations.length;
+      steps = entry.orientations;
       break;
     }
   }
@@ -633,31 +636,50 @@ try {
     await page.focus("canvas#hex-world");
     await pointAt(coast.q, coast.r);
     await waitFor(async () => (await text(".ghost-tag")).includes("Beach Curve"), "the ghost tag names Beach Curve");
-    // The tag counts the headland and bay turns together, as the overlay's rules and hex-core do.
-    await waitFor(async () => (await text(".ghost-tag")).includes(`Rotation 1 of ${count}`), `the tag reads Rotation 1 of ${count}`);
-    const seen = [];
     const at = async () => { const g = (await play()).ghost; return g && `${g.tile}@${g.rotation}`; };
-    seen.push(await at());
-    for (let i = 0; i < count; i++) {
-      const prev = seen.at(-1);
-      await key("r");
-      await waitFor(async () => (await at()) !== prev, `R press ${i + 1} turns the Beach Curve ghost`);
-      const g = (await play()).ghost;
-      check(g.valid, `R press ${i + 1} lands on a legal orientation (${g.tile} ${g.rotation})`);
-      seen.push(await at());
-    }
-    check(seen.at(-1) === seen[0], `the ${count}th press wraps to the first turn (${seen.join(", ")})`);
-    check(new Set(seen.slice(0, -1)).size === count, "each press shows a different turn");
-    check(seen.some((s) => s.startsWith("beach_outer@")) && seen.some((s) => s.startsWith("beach_inner@")), "R switches the ghost between the headland and the bay");
+    /** The ghost member's own legal turns on its level, in ranking order: what R walks and what the tag counts. */
+    const ownTurns = (g) => steps.filter(([id, , l]) => id === g.tile && l === g.level);
+    // R walks one member's turns: the tag counts them alone, each press shows a different one of the
+    // member's and the last wraps, and the member never changes.
+    const walkR = async () => {
+      const g0 = (await play()).ghost;
+      const own = ownTurns(g0);
+      const n = own.length;
+      // The ghost may arrive on any of them (a member's rotation is remembered, and T keeps a legal one).
+      const index = Math.max(0, own.findIndex(([, k]) => k === g0.rotation));
+      const tag = n === 1 ? "Fits" : `Rotation ${index + 1} of ${n}`;
+      await waitFor(async () => (await text(".ghost-tag")).includes(tag), `the ${g0.tile} tag reads ${tag}`);
+      const seen = [await at()];
+      for (let i = 0; i < n; i++) {
+        const prev = seen.at(-1);
+        await key("r");
+        if (n > 1) await waitFor(async () => (await at()) !== prev, `R press ${i + 1} turns the ${g0.tile} ghost`);
+        else await engineFrames(page, 6);
+        const g = (await play()).ghost;
+        check(g.valid && g.tile === g0.tile, `R press ${i + 1} keeps ${g0.tile} on a legal orientation (${g.tile} ${g.rotation})`);
+        seen.push(await at());
+      }
+      check(seen.at(-1) === seen[0], `R press ${n} of ${n} on ${g0.tile} wraps to its first turn (${seen.join(", ")})`);
+      check(new Set(seen.slice(0, -1)).size === n, `each R press shows a different ${g0.tile} turn`);
+      return g0.tile;
+    };
+    const first = await walkR();
+    check(await page.locator(".ghost-tag kbd", { hasText: /^T$/ }).count() === 1, "the tag offers T while the other member fits");
+    const shape = async (to) => {
+      const prev = await at();
+      await key("t");
+      await waitFor(async () => (await play()).ghost?.tile === to, `T switches the ghost from ${prev} to ${to}`);
+    };
+    const other = first === "beach_outer" ? "beach_inner" : "beach_outer";
+    await shape(other);
+    check((await play()).selected === other, `T makes ${other} the group's chosen member`);
+    await walkR();
+    await shape(first);
     const [cx, cy] = await centre(coast.q, coast.r);
     const [gx, gy] = [Math.max(0, cx - 260), Math.max(0, cy - 200)];
     const ghostClip = { x: gx, y: gy, width: Math.min(520, curveVp.width - gx), height: Math.min(400, curveVp.height - gy) };
     for (const tile of ["beach_outer", "beach_inner"]) {
-      for (let i = 0; i < count && !(await at()).startsWith(`${tile}@`); i++) {
-        const prev = await at();
-        await key("r");
-        await waitFor(async () => (await at()) !== prev, `R turns toward ${tile}`);
-      }
+      if ((await play()).ghost?.tile !== tile) await shape(tile);
       await waitFor(async () => (await page.evaluate(() => window.hexWorld.state().ghost_meshes)) === true, `${tile} ghost draws its kit meshes`);
       await worldSettled();
       await curveShot(`ghost-${tile === "beach_outer" ? "headland" : "bay"}`, ghostClip);

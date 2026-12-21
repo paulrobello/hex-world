@@ -295,6 +295,28 @@ try {
   const worlds = await page.locator(".sheet--worlds").boundingBox();
   check(bar.x + bar.width < worlds.x, `bar (right ${Math.round(bar.x + bar.width)}) clears the Worlds sheet (left ${Math.round(worlds.x)}) at 1280 px`);
   await shot("worlds-narrow-1280x720");
+  // Across the desktop widths, around each breakpoint, the bar clears every sheet's open position
+  // (a closed sheet is translated off screen, so its left edge is read from its right inset and width),
+  // with the world's own name and with a 40-character one.
+  for (const name of ["Riverside", "A very long world name that keeps on going"]) {
+    await page.evaluate((n) => { const b = document.querySelector(".bar__world b"); if (b) b.textContent = n; }, name);
+    for (const w of [1280, 1327, 1366, 1400, 1401, 1411, 1439, 1440, 1442, 1600, 1679, 1680, 1920]) {
+      await page.setViewportSize({ width: w, height: 720 });
+      await until(async () => (await page.evaluate(() => innerWidth)) === w, `the viewport is ${w} wide`);
+      const clash = await page.evaluate(() => {
+        const right = document.querySelector(".bar[data-region=bar]").getBoundingClientRect().right;
+        return [...document.querySelectorAll(".sheet")].map((s) => {
+          const left = innerWidth - parseFloat(getComputedStyle(s).right) - s.offsetWidth;
+          return { sheet: [...s.classList].find((c) => c.startsWith("sheet--")), right: Math.round(right), left: Math.round(left) };
+        }).filter((s) => s.right >= s.left);
+      });
+      check(clash.length === 0, `at ${w} px the bar clears every sheet with a ${name.length}-character name ${JSON.stringify(clash)}`);
+    }
+  }
+  await page.evaluate(() => { const b = document.querySelector(".bar__world b"); if (b) b.textContent = "Riverside"; });
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await until(async () => (await page.evaluate(() => innerWidth)) === 1280, "the viewport is 1280 wide again");
+  await animationsSettled(page);
   // A long name stays one line and never pushes the bar into the sheet.
   await page.evaluate(() => {
     const b = document.querySelector(".bar__world b");

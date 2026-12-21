@@ -336,6 +336,12 @@
 /* The clock's hour takes the room the key hints had: the bar clears the Tiles sheet at every width. */
 @media (max-width: 1679px) {
   .bar kbd { display: none; }
+  .bar__world b { max-width: 128px; }
+}
+/* Under 1440 px Undo and Bulldoze keep only their icon, as Redo does, so the bar clears the 420 px
+   Worlds, Settings and Photo sheets too, down to 1280 px; their names stay in the tooltip and aria-label. */
+@media (max-width: 1439px) {
+  .tool[data-action=undo] > span, .tool[data-action=bulldoze] > span { display: none; }
 }
 @media (max-width: 1400px) {
   .clock__icon { display: none; }

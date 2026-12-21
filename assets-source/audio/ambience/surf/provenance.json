@@ -68,13 +68,13 @@
     "after": {
       "webm": {
         "integrated": -16.0,
-        "lra": 7.1,
-        "truePeak": -1.6
+        "lra": 7.0,
+        "truePeak": -1.3
       },
       "m4a": {
-        "integrated": -16.3,
+        "integrated": -16.1,
         "lra": 7.0,
-        "truePeak": -1.7
+        "truePeak": -2.1
       }
     }
   },
@@ -137,8 +137,8 @@
   "runtime": [
     {
       "path": "assets/audio/ambience/surf.webm",
-      "sha256": "b82595d59d17c9120bfa60a416cc2b823456975f6325492a909015121c076a5d",
-      "bytes": 220936,
+      "sha256": "3351f81c8bb00ce5f92298c6d1ddf8b20890277c1118c56ef14b74bb2dc5b2ec",
+      "bytes": 220926,
       "codec": "opus",
       "bitrate": "64k",
       "channels": 1,
@@ -147,15 +147,15 @@
       "decodedFrames": 1440000,
       "loudness": {
         "integrated": -16.0,
-        "lra": 7.1,
-        "truePeak": -1.6
+        "lra": 7.0,
+        "truePeak": -1.3
       },
-      "command": "ffmpeg -nostdin -y -v error -i target/audio-master/ambience/surf.wav -map_metadata -1 -fflags +bitexact -flags:a +bitexact -ac 1 -ar 48000 -c:a libopus -b:a 64k -vbr on -compression_level 10 -application audio -frame_duration 20 assets/audio/ambience/surf.webm"
+      "command": "ffmpeg -nostdin -y -v error -i target/audio-master/ambience/surf.lead-in.wav -map_metadata -1 -fflags +bitexact -flags:a +bitexact -ac 1 -ar 48000 -c:a libopus -b:a 64k -vbr on -compression_level 10 -application audio -frame_duration 20 assets/audio/ambience/surf.webm '&& pre-skip 336 (loop lead-in 24 samples)'"
     },
     {
       "path": "assets/audio/ambience/surf.m4a",
-      "sha256": "c2cfb86faf6b07db9c7e71365a26a82579f537a4ec1693a7c32f83478a2167b8",
-      "bytes": 368198,
+      "sha256": "aaa879c6d52b366f801a26711caefbd1074cdfc110a19ee1c5e6e1ccb6670d75",
+      "bytes": 366895,
       "codec": "aac",
       "bitrate": "96k",
       "channels": 1,
@@ -163,34 +163,34 @@
       "durationSeconds": 30.0,
       "decodedFrames": 1440000,
       "loudness": {
-        "integrated": -16.3,
+        "integrated": -16.1,
         "lra": 7.0,
-        "truePeak": -1.7
+        "truePeak": -2.1
       },
       "command": "ffmpeg -nostdin -y -v error -i target/audio-master/ambience/surf.wav -map_metadata -1 -fflags +bitexact -flags:a +bitexact -ac 1 -ar 48000 -c:a aac -b:a 96k -movflags +faststart assets/audio/ambience/surf.m4a"
     }
   ],
   "decodedBytes": 5760000,
   "toolVersions": {
-    "ffmpeg": "9.0.2",
-    "libavcodec": "63.1.102",
-    "libavformat": "63.1.102",
-    "libavfilter": "12.1.102",
+    "ffmpeg": "9.1",
+    "libavcodec": "63.24.100",
+    "libavformat": "63.16.100",
+    "libavfilter": "12.8.100",
     "libopus": "1.6.1",
     "aacEncoder": "ffmpeg native aac",
-    "python": "3.14.8",
+    "python": "3.15.3",
     "scripts": {
-      "scripts/audio/audio_lib.py": "634b6392f1bf646433dfc88ad7af196ad046a88543db85fece4d1b2b83849d75",
-      "scripts/audio/master.py": "6584166c626b52ca849d0c1d19e4530348bad05b8a8adbe7e8d771815778e5b3",
-      "scripts/audio/review.py": "7d4660219b1ff716c81c00920b6e7c2f6b9a6573fca9ab7d29a34ac7a1d97b53"
+      "scripts/audio/audio_lib.py": "1b2e937c201c0e7f363d058a534fc68cd7d30b1997b34adda7f6156fed9bcd6d",
+      "scripts/audio/master.py": "b5c64d3952a5769133a7033062ce63444b9c989150d9dda7f864e085616660d0",
+      "scripts/audio/review.py": "d6434b8d11347ac4c5c87ddb08ad4bb16140e16cd97d4a0a24f39e79299f2a6b"
     }
   },
   "license": "Generated with the owner's paid ElevenLabs Starter subscription. Per PRD D21 the owner holds the rights to this audio, so it is committed to the public Hex World repository and served from hex-world.pardev.net. Rights basis: the owner's D21 attestation; the provider's current terms were not re-verified by the mastering script.",
   "deviation": null,
   "approvals": {
     "technical": "make audio-check",
-    "creative": "owner audition 2026-10-20 (docs/review/approvals.html)",
+    "creative": "pending owner audition (review.html)",
     "rights": "owner attestation, PRD D21",
-    "owner": "approved (Paul Robello, 2026-10-20: \"all audio approved except train-whistle-1\")"
+    "owner": "pending"
   }
 }

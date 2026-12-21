@@ -309,17 +309,29 @@ def settle(layout: A.Layout, name: str, samples: array.array, channels: int, tar
     return scale(samples, trim), {"step": "settle", "trimDb": round(trim, 2)}
 
 
-def encode(master: Path, out: Path, ext: str, channels: int, bitrate: str) -> list[str]:
+def encode(master: Path, out: Path, ext: str, channels: int, bitrate: str, loop: bool = False) -> list[str]:
+    """Encode the master. A loop's Opus/WebM is encoded from a copy led in by the loop's own last
+    samples, which the raised pre-skip (audio_lib.OPUS_PRESKIP_WHOLE_MS) then trims, so every decoder
+    starts the loop on its first sample (audio_lib.set_opus_preskip)."""
     out.parent.mkdir(parents=True, exist_ok=True)
     codec = ["-c:a", "libopus", "-b:a", bitrate, "-vbr", "on", "-compression_level", "10",
              "-application", "audio", "-frame_duration", "20"] if ext == "webm" else \
             ["-c:a", "aac", "-b:a", bitrate, "-movflags", "+faststart"]
-    args = ["ffmpeg", "-nostdin", "-y", "-v", "error", "-i", str(master), "-map_metadata", "-1",
+    lead = A.OPUS_PRESKIP_WHOLE_MS - A.OPUS_PRESKIP if loop and ext == "webm" else 0
+    src = master
+    if lead:
+        samples, ch = A.decode(master)
+        src = master.with_name(master.stem + ".lead-in.wav")
+        A.write_wav(src, samples[-lead * ch:] + samples, ch)
+    args = ["ffmpeg", "-nostdin", "-y", "-v", "error", "-i", str(src), "-map_metadata", "-1",
             "-fflags", "+bitexact", "-flags:a", "+bitexact", "-ac", str(channels), "-ar", str(A.RATE),
             *codec, str(out)]
     res = subprocess.run(args, capture_output=True)
     if res.returncode != 0 or res.stderr.strip():
         raise RuntimeError(f"{out}: encode failed: {res.stderr.decode().strip()}")
+    if lead:
+        A.set_opus_preskip(out, A.OPUS_PRESKIP_WHOLE_MS)
+        args = [*args, f"&& pre-skip {A.OPUS_PRESKIP_WHOLE_MS} (loop lead-in {lead} samples)"]
     return args
 
 
@@ -459,7 +471,8 @@ def master_cue(layout: A.Layout, reg: dict, cue: dict, tools: dict, script_hashe
             out = layout.runtime_file(cue, ext)
             bitrate = (cue.get("bitrates", {}).get(ext) or cls.get("bitrates", {}).get(ext, {}).get(str(channels))
                        or reg["bitrates"][ext][str(channels)])
-            args = encode(master, out, ext, channels, bitrate)
+            decoded_loop = bool(cue["loop"]) and (cue.get("playback") or cls["playback"]) == "decode"
+            args = encode(master, out, ext, channels, bitrate, loop=decoded_loop)
             info = A.probe(out)
             decoded, _ = A.decode(out, channels)
             runtime.append({**A.file_record(layout, out), "codec": info["codec"], "bitrate": bitrate,

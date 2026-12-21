@@ -192,6 +192,10 @@ def main() -> int:
     tail = int(0.005 * A.RATE)
     broken = array.array("f", loop[:-tail]) + array.array("f", (s + 0.3 for s in loop[-tail:]))
     cases.append((seam, "assets/audio/ambience/synth-bed.webm", broken, 1, "64k", ["loop: wrap step"]))
+    # The untouched loop master encoded without the lead-in keeps libopus's 6.5 ms pre-skip, which
+    # Chrome 156+ trims as 7 ms (audio_lib.OPUS_PRESKIP_WHOLE_MS).
+    preskip = ROOT.with_name("audio-selftest-preskip")
+    cases.append((preskip, "assets/audio/ambience/synth-bed.webm", loop, 1, "64k", ["pre-skip 312 samples is not a whole millisecond"]))
     phase = ROOT.with_name("audio-selftest-phase")
     stereo, _ = A.decode(ROOT / "target/audio-master/music/synth-music.wav", 2)
     inverted = array.array("f", (-s if i % 2 else s for i, s in enumerate(stereo)))

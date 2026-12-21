@@ -270,9 +270,9 @@ export class Hud {
     };
     add("place", "place", "Place", "", "Place|Click");
     add("rotate", "rotate", "Rotate", "R", "Rotate|R|Shift+R turns back, T changes the shape, E and Q raise and lower");
-    add("undo", "undo", "Undo", `${MOD}Z`, `Undo|${MOD}Z`);
+    add("undo", "undo", "Undo", `${MOD}Z`, `Undo|${MOD}Z`, "Undo");
     add("redo", "redo", "", "", `Redo|${isMac() ? "⇧⌘Z" : "Ctrl+Shift+Z"}`, "Redo");
-    add("bulldoze", "bulldoze", "Bulldoze", "B", "Bulldoze|B");
+    add("bulldoze", "bulldoze", "Bulldoze", "B", "Bulldoze|B", "Bulldoze");
     bar.append(rule());
     add("inventory", "inventory", "Tiles", "Tab", "Tiles|Tab", "Tiles, Tab");
     bar.append(rule());
