@@ -164,3 +164,4 @@ Branch `worktree-agent-afc3ae22692a25652` (tip `1c08340`): checkall-ci, kit-chec
 - **FQ4.** The window glass was darkened to ref-2's glazing. O1 approve / O2 lighter.
 - **FQ5.** Placement stinger and sound. O1 town stinger plus a soft occasional works one-shot pool (recommended) / O2 road stinger, no one-shot.
 - **FQ6.** The factory follows the road tiles in the picker (keeps Road straight on a number key). O1 accept / O2 move it with the town tiles.
+- ANSWER (owner, 2026-12-21, on FR1): defect — "the horizontal stone cuts through the door" (the string course crosses the cart doors' arched surround). Sent back to the factory agent to stop the band at each arch surround; FR1 stays open until the re-capture.
