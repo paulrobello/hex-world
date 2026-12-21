@@ -1,0 +1,11 @@
+{
+  "who": "Paul Robello (owner)",
+  "when": "2026-12-20",
+  "gate": "reference",
+  "approved": [
+    "assets-source/refs/harbor/ref-1.jpg",
+    "assets-source/refs/harbor/ref-2.jpg",
+    "assets-source/refs/harbor/ref-3.jpg"
+  ],
+  "notes": "PQ13 O1: all three approved in chat. The tile follows ref-1 (curved granite breakwater round a basin, jetty, slipway, whitewashed store); ref-2 for the stonework and timber detail. Boats stay runtime agents; crates, pots and barrels stay runtime scatter."
+}

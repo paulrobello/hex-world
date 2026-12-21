@@ -68,11 +68,11 @@ Higgsfield references for the first two P6 families. Nothing is modelled. Modell
 - Sources: `assets-source/refs/harbor/`, `assets-source/refs/factory/` (each with `refs.json`, its prompts and hashes). Prompts are the new arms in `scripts/refs/higgsfield-refs.sh`.
 - Boats stay runtime agents, and crates, pots and barrels stay runtime scatter, so the references draw the basin, quay and yard empty. Chimney smoke would be a runtime effect.
 
-- **PQ13. Harbour references.** ref-1 is the coast tile (a curved granite breakwater round a basin, a jetty, a slipway, a whitewashed store). ref-2 is the quay, jetty and slipway close-up. ref-3 is the same tile from the high camera. Options:
+- **PQ13. Harbour references.** **Answered 2026-12-20: O1, all approved.** ref-1 is the coast tile (a curved granite breakwater round a basin, a jetty, a slipway, a whitewashed store). ref-2 is the quay, jetty and slipway close-up. ref-3 is the same tile from the high camera. Options:
   - **O1 (recommended):** approve all three. The tile follows ref-1, with ref-2 for the stonework and timber detail.
   - **O2:** approve with changes (say what).
   - **O3:** re-roll.
-- **PQ14. Factory references.** A Victorian red-brick works with a sawtooth slate roof, arched iron windows, cart doors and a 25 m chimney, on a sett yard behind a brick wall, with a road stub on one edge. ref-1 is the tile, ref-2 the front close-up, and ref-3 the high camera. Options:
+- **PQ14. Factory references.** **Answered 2026-12-20: O1, all approved.** A Victorian red-brick works with a sawtooth slate roof, arched iron windows, cart doors and a 25 m chimney, on a sett yard behind a brick wall, with a road stub on one edge. ref-1 is the tile, ref-2 the front close-up, and ref-3 the high camera. Options:
   - **O1 (recommended):** approve all three. The tile follows ref-1, with ref-2 for the brick, window and chimney detail.
   - **O2:** approve with changes (say what).
   - **O3:** re-roll.

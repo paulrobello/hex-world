@@ -1,0 +1,11 @@
+{
+  "who": "Paul Robello (owner)",
+  "when": "2026-12-20",
+  "gate": "reference",
+  "approved": [
+    "assets-source/refs/factory/ref-1.jpg",
+    "assets-source/refs/factory/ref-2.jpg",
+    "assets-source/refs/factory/ref-3.jpg"
+  ],
+  "notes": "PQ14 O1: all three approved in chat. The tile follows ref-1 (Victorian red-brick works, sawtooth slate roof, 25 m chimney, sett yard behind a brick wall, road stub on one edge); ref-2 for the brick, window and chimney detail. Chimney smoke is a runtime effect."
+}
