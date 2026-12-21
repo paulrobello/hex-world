@@ -166,3 +166,11 @@ Branch `worktree-agent-afc3ae22692a25652` (tip `1c08340`): checkall-ci, kit-chec
 - **FQ6.** The factory follows the road tiles in the picker (keeps Road straight on a number key). O1 accept / O2 move it with the town tiles.
 - ANSWER (owner, 2026-12-21, on FR1): defect — "the horizontal stone cuts through the door" (the string course crosses the cart doors' arched surround). Sent back to the factory agent to stop the band at each arch surround; FR1 stays open until the re-capture.
 - ANSWER (owner, 2026-12-21, on FR1): defect — "The placement of the chimney doesn't make sense. It's just going to the ground. The chimney should be coming out of the factory." Sent back: the stack must rise out of the works (through the roof or an engaged gable, or out of a boiler house joined to it), not stand free in the yard.
+
+## P6 harbour runtime: in-engine review (2026-12-21)
+
+Branch `worktree-agent-a13dd076dcc9f9dd4` (tip `0cc3e2b`): checkall and kit-check green on MiniMac. Shots in `docs/checkpoints/harbor-runtime/` on that branch; review page on par-artifacts (`01a299ced9ea`).
+
+- **HRR1.** Approve the harbour runtime (berthed boats, calm basin, harbour-only perches) for merge? O1 approve / O2 another pass.
+- **HRQ1.** The sailing boat berths at the basin mouth, its stern near the breakwater head. O1 keep / O2 move it deeper into the basin.
+- **HRQ2.** No gull piece exists, so goldfinches and starlings perch on the bollards and ridge. O1 commission gull references next (recommended) / O2 keep the current birds.
