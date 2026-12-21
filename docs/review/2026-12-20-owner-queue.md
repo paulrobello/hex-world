@@ -59,3 +59,24 @@ Design draft: `docs/superpowers/specs/2026-12-20-p5-precipitation-design.md`. Pl
   - **O1 (recommended):** review URLs `?rain=0.6` (steady rain) and `?snow=0.5` (steady snowfall). Wetness reaches about 90% after one minute of steady rain, and snow covers up-facing faces in about three minutes. Snow is a soft, slightly blue white (the existing hook colour).
   - **O2:** heavier defaults (rain 0.9, snow 0.8) to judge the worst case first.
   - **O3:** give target values now.
+
+## P6 references: harbour and factory (2026-12-20)
+
+Higgsfield references for the first two P6 families. Nothing is modelled. Modelling starts only after you approve the references, and the controller writes each `assets-source/refs/<id>/approval.json`.
+
+- Sheet (all six images): `docs/checkpoints/refs-p6-harbor-factory/refs-sheet.jpg`.
+- Sources: `assets-source/refs/harbor/`, `assets-source/refs/factory/` (each with `refs.json`, its prompts and hashes). Prompts are the new arms in `scripts/refs/higgsfield-refs.sh`.
+- Boats stay runtime agents, and crates, pots and barrels stay runtime scatter, so the references draw the basin, quay and yard empty. Chimney smoke would be a runtime effect.
+
+- **PQ13. Harbour references.** ref-1 is the coast tile (a curved granite breakwater round a basin, a jetty, a slipway, a whitewashed store). ref-2 is the quay, jetty and slipway close-up. ref-3 is the same tile from the high camera. Options:
+  - **O1 (recommended):** approve all three. The tile follows ref-1, with ref-2 for the stonework and timber detail.
+  - **O2:** approve with changes (say what).
+  - **O3:** re-roll.
+- **PQ14. Factory references.** A Victorian red-brick works with a sawtooth slate roof, arched iron windows, cart doors and a 25 m chimney, on a sett yard behind a brick wall, with a road stub on one edge. ref-1 is the tile, ref-2 the front close-up, and ref-3 the high camera. Options:
+  - **O1 (recommended):** approve all three. The tile follows ref-1, with ref-2 for the brick, window and chimney detail.
+  - **O2:** approve with changes (say what).
+  - **O3:** re-roll.
+- **PQ15. Which P6 families come next for references.** Desert, tundra and swamp each need a new ground biome and socket decisions first. The volcano needs its eruption moment designed. Towns with pedestrians need rigged characters. Options:
+  - **O1 (recommended):** next references are the craters and a mountain tile, which reuse the approved granite and massif looks. Then a short design note for the three biomes before any of their references.
+  - **O2:** the volcano design and references next.
+  - **O3:** name the order.
