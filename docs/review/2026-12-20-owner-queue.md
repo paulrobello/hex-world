@@ -90,3 +90,26 @@ Higgsfield references for the first two P6 families. Nothing is modelled. Modell
 - **SQ5 winter conifers:** snow-dusted (not dulled green).
 - **SQ6 snow strength and grass press-down:** give the owner live adjustments to dial them in (URL key, native flag, script command; not saved). Defaults 0.85 and 0.8.
 - **SQ7 spring tint on the hawthorn blossom:** accepted.
+
+## P5 seasons review and P6 harbour review (2026-12-21)
+
+Seasons branch `worktree-agent-ab7bb5a9d177667fe` (`88c3fa0`): `make checkall` and `make kit-check` exit 0 on MiniMac (orchestrator run). Sheet `docs/checkpoints/p5-seasons/p5-seasons-sheet.jpg`; dial and needle spot shots in `docs/checkpoints/p5-seasons/spot/`. Dials: `snow_cover` (0..1, 0.85), `grass_press` (0..1, 0.8), `season_tint` (0..2, 1), by URL key, native flag or `set_season_look`.
+
+- **SR1. Approve the seasons look for merge?** O1 approve, O2 changes (say what; dial values become new defaults).
+- **SR2. Warm-up (SQ1) with its measured cost.** Web, warm Metal cache: warm-up on costs 30-34 frames at settle with a longest frame of 44-240 ms; off costs a 33-36 ms hitch on the first switch to winter (one new pipeline). Native: no frame over 25 ms with it on. A true cold-cache web figure was not taken. O1 keep on, O2 off, O3 measure cold first with a separate test browser.
+- **SQ8.** Wildflower clumps keep their colours in winter. O1 accept, O2 dull or hide them under snow.
+- **SQ9.** Snow covers roads completely in winter. O1 accept, O2 keep roads cleared.
+- **SQ10.** Beach sand stays bare in winter. O1 accept, O2 dust it.
+- **SQ11.** The kit oak only goes yellow-olive in autumn. O1 accept, O2 retune the authored autumn tints toward orange and red.
+
+Harbour branch `worktree-agent-ab4dff40e5b257b14` (`93d3889`): sheet `docs/checkpoints/harbor/sheet.jpg`. 6,586/1,202/525 tris, all kit gates green on MiniMac.
+
+- **HR1. Approve the harbour piece?** O1 approve, O2 changes.
+- **HQ1.** Gulls perch on O1 the bollards, O2 the store ridge, O3 neither.
+- **HQ2.** Store: O1 the approved `house_cottage_b` as now, O2 a dedicated whitewashed store piece as in ref-1.
+- **HQ3.** Basin water: O1 calmer than the open sea, O2 same as the sea.
+- **HQ4.** Boats sail through the breakwater today (coast sailing starts 3.6 m out; the works reach about 11 m). O1 (recommended) a runtime follow-up keeps sailing out of the works' footprint and moors boats at the jetty and basin sockets, landing with or right after the piece. O2 hold the merge until that runtime work is done.
+
+Factory: the agent stopped on an API safeguard flag after its bakes. Gates passed on MiniMac except provenance, which failed only because the scratch tree had no `.git` (`git ls-files`). Its tile registration is uncommitted in its worktree, and no review sheet exists yet.
+
+- **FQ1.** O1 (recommended) a fresh agent resumes from the factory branch tip and finishes the registration, provenance and review sheet. O2 drop and restart.
