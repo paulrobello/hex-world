@@ -215,3 +215,14 @@ Sheet: `assets-source/refs/gull/sheet.jpg`. Sources: `assets-source/refs/gull/` 
   - **O1 (recommended):** approve all three. ref-1 (glide) and ref-3 (perch pose, wings folded along the flanks over the tail) are the modeling references, as birds ref-1 and ref-3 were. ref-2 is for the planform and the wingtip pattern only. The feather tips and wingtip spots live in the albedo, at the boid triangle budget. Scale is a real herring gull (about 0.6 m long, 1.4 m wingspan), well above the starling.
   - **O2:** approve some (say which), for example ref-1 and ref-2 only, with the perch pose taken from birds ref-3.
   - **O3:** re-roll (say which slot and what to change).
+
+## P6 mountain: in-engine review (2026-12-21)
+
+Branch `worktree-agent-a3470ef12a5bb53c4` (rebased tip `58628b3`): checkall-ci and kit-check green on MiniMac (load 3.6 -> 11.9). A 61.5 m snow-capped granite mountain, the second 7-cell footprint tile (LOD0 10,361 of 12,000 hero tris). Shots in `docs/checkpoints/mountain/` on that branch; review page on par-artifacts (`01a29c24110e`).
+
+- **MR1.** Approve the mountain (piece and tile) for merge? O1 approve / O2 another pass.
+- **MQ1.** Rock texture density 17.8 px/m. O1 a mountain-only 15 px/m floor (recommended) / O2 more atlas space / O3 scree on the gravel material.
+- **MQ2.** Lichen on the lower faces below 22 m (ref-1 reads barer). O1 keep / O2 fade it from lower down.
+- **MQ3.** No Scots pine in the kit; spruce only. O1 spruce only for now (recommended) / O2 commission a Scots pine.
+- **MQ4.** Picker position after the crater. O1 keep (recommended) / O2 next to the massif.
+- **MQ5.** Snow covers about 8% of the rock in three narrow couloir streaks; ref-2 shows broader snow fields. O1 keep / O2 widen toward ref-2 (recommended; parameter change and rebake).
