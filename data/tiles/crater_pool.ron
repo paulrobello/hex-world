@@ -1,0 +1,32 @@
+// The crater's pool variant (P6, owner CR5 O1 2026-12-21; refs approved PQ16:
+// assets-source/refs/crater/ref-2.jpg; pending owner review): the crater bowl with a still pool on
+// its floor, whose water the engine draws (`WaterKind::Pool`, water contract §3c). The bed is the
+// `crater_pool` base piece (`scripts/blender/kit/_crater_pool.py`, whose POOL these numbers mirror:
+// runtime (x, z) is Blender (X, -Y)); the kit gate holds its basin to this profile. Everything else
+// is the crater's: six Grass edges at its own level, Meadow's five scatter rules (a single-tile
+// landform, `scatter::LANDFORMS`), `look_period: Some(6)`, raisable.
+(
+    id: "crater_pool",
+    biome: Grass,
+    base: "crater_pool",
+    edges: (
+        (kind: Grass),
+        (kind: Grass),
+        (kind: Grass),
+        (kind: Grass),
+        (kind: Grass),
+        (kind: Grass),
+    ),
+    props: (
+        scatter: [
+            (piece: "outcrop_granite", density: 0.03),
+            (piece: "boulder_granite", density: 0.06),
+            (piece: "wildflower_clump", density: 4.0, drift: true),
+            (piece: "rock_small", density: 0.3),
+            (piece: "wildflower_single", density: 6.0, vary: 0.8),
+        ],
+    ),
+    look_period: Some(6),
+    raisable: true,
+    pool: Some((at: (0.0, -0.3), radius: 3.8, waterline: -3.0, depth: 0.5)),
+)

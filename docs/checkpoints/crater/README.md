@@ -34,31 +34,15 @@ pool, ref-3 bowl depth only).
   `crater-raised-low`, plus `crater-world-state.json`.
 - Six-view kit renders: `assets-source/kit/crater/renders/`.
 
-## Pool variant (ref-2): not built, options for the owner
+## Pool variant (ref-2)
 
-The pool is a separate tile and piece, `crater_pool`, not a hero variant: `hero_variants` swap hero
-prop slots, not the base, and a tile's water comes from its definition (`water_kind`), so a
-variant cannot carry water. The bowl form exists (`_crater.FORMS["crater_pool"]`: the floor 0.47 m
-higher, a basin 8 m across cut into it, its bed on the scree slot, so no runtime grass under the
-water); a skip-bake spike built it (LOD0/1/2 3637/1713/470, floor -3.47 m, waterline -3.03 m,
-written to its bake report as `poolWaterlineM`). Its generator is not committed, because the
-orphan gate refuses a generator without a manifest entry; it is `crater.py` with the id
-`"crater_pool"` in the `_crater.build` call. What is missing is engine water, which no current
-water kind can give:
-
-- `water_kind` returns water only for River networks and Ocean edges. A River node makes a spring,
-  whose surface is fixed at `water_y(level)` = level − 1.4 m and whose stream must run to a River
-  edge; a crater pool is 3 m under the meadow with no outflow.
-- Every water consumer reads the surface as `water_y(level)`: the walker's wading, grass's water
-  margin, boats, fish and boids, the rise's water fill and the ghost.
-
-| Option | What it is | Cost | Risk |
-|---|---|---|---|
-| O1 | A new `WaterKind::Pool` with its own surface height (the waterline as an offset under `water_y`, carried in UV_1.x as `water_lift` already is), an analytic bowl bed matched to the kit within 0.03 m, still water (flow 0, river weight 1 as the spring pool), and each consumer taught the per-kind level | A focused Rust slice in `water/tiles.rs`, walk, grass, boids and rise, about half a day with gates and a water-contract section | Touches the shared water layer; every consumer that assumes `water_y(level)` must be found |
-| O2 | The pool as a baked still-water mesh on the piece (a flat glossy slot), no engine water | Small: one more slot and material | Breaks the water contract (§5: the engine draws all water): no waves, reflections or wading, and a second water look |
-| O3 | Defer the pool; ship the dry crater only | None now | ref-2 stays unbuilt |
-
-Recommendation: O1, as its own card after the dry crater is approved.
+Owner CR5 O1 (2026-12-21) chose the engine pool. It is built as its own tile and piece,
+`crater_pool`, sharing the picker's Crater entry with this dry crater (`hero_variants` swap prop
+slots, not the base, and a tile's water comes from its definition). The engine draws its water
+as `WaterKind::Pool` (water contract §3c); the kit base holds the engine's analytic basin. Build
+notes, shots and owner questions: [`docs/checkpoints/crater-pool/`](../crater-pool/README.md).
+The sketch `_crater.FORMS["crater_pool"]` (floor 0.47 m higher, a flooded hollow) was not used:
+its shore wandered ±0.10 m round the waterline (`assets-source/kit/crater_pool/friction.md` 1).
 
 ## Owner questions
 
@@ -74,4 +58,4 @@ Recommendation: O1, as its own card after the dry crater is approved.
 - **CR4. Ledges.** Eight flat-topped granite ledges, the long ones jointed in two, round the upper
   inner slope. Accept the count and placement (a), or fewer and larger blocks as ref-1's far wall
   (b)?
-- **CR5. Pool.** Choose the pool table's O1, O2 or O3.
+- **CR5. Pool.** Answered O1 (2026-12-21): the engine pool, built as `crater_pool`.

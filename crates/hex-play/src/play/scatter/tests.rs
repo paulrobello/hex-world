@@ -775,6 +775,7 @@ fn no_instance_on_an_excluded_slot_for_every_mvp_tile_and_rotation() {
         "hill_meadow",
         "peak_granite",
         "crater",
+        "crater_pool",
         "road_straight",
         "house_cluster",
         "beach",

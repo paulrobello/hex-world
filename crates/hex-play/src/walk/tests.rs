@@ -2543,18 +2543,22 @@ fn every_single_tile_landform_is_listed() {
 /// peak's rock more than 1 m up (its spine tips come down to the grass 10 m out, 1.1 m up). The
 /// crater (P6) is a bowl: a walk climbs its rim and goes down the inner slope to a ledge, whose foot
 /// stands on the slope above the floor (3.5 m under the meadow); where a bearing passes between
-/// the ledges it walks on across the floor, which it must reach without a refused step.
+/// the ledges it walks on across the floor, which it must reach without a refused step. The
+/// crater pool's floor is 2.7 m under the meadow and its pool 0.5 m deep at most (wadeable), so a
+/// walk there reaches the floor or wades into the pool, below -2.5 m either way.
 #[test]
 fn walker_climbs_the_landforms_to_their_rock() {
     let c = bare_landform_catalog();
     let apothem = HEX_RADIUS * 3f32.sqrt() / 2.0;
     for id in crate::play::scatter::LANDFORMS {
-        let crater = id == "crater";
+        let crater = id.starts_with("crater");
         let lowest_foot = match id {
             "hill_meadow" => 4.0,
             "crater" => -3.4,
+            "crater_pool" => -3.0,
             _ => 1.0,
         };
+        let floor_below = if id == "crater_pool" { -2.5 } else { -3.0 };
         let def = c.get(id).unwrap();
         let tris =
             crate::play::slope_ground::tile_ground_tris(def, &c, &mut |p| mesh_tris(p, "lod0"))
@@ -2655,7 +2659,7 @@ fn walker_climbs_the_landforms_to_their_rock() {
                 ),
                 None if crater => {
                     assert!(
-                        pos.y - LEVEL_STEP < -3.0,
+                        pos.y - LEVEL_STEP < floor_below,
                         "{id} {dir}: stopped at {pos}, not on the floor"
                     );
                     floor_reached += 1;

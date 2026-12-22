@@ -643,6 +643,9 @@ fn block_landforms(v: &mut Vec<Placement>) {
     // its ring stays two clear cells from the massif's and from the rest of the layout, out of the
     // massif's shadow (which falls to -x/-z).
     v.push(place("mountain", -7, 2, 0));
+    // The crater's pool variant (owner CR5 O1) on (-3, -5), two cells west of it and of the
+    // massif's ring.
+    v.push(place("crater_pool", -3, -5, 0));
 }
 
 fn block_tunnel_bore(v: &mut Vec<Placement>) {
@@ -1282,8 +1285,8 @@ mod tests {
     use super::*;
     use hex_assets::parse_manifest;
 
-    const PINNED_LEN: usize = 299;
-    const PINNED_HASH: u64 = 0x4011_2eff_5481_eb84;
+    const PINNED_LEN: usize = 300;
+    const PINNED_HASH: u64 = 0x3146_6129_0c93_7802;
 
     /// Every prop, tree and hero piece of the manifest is placed by [`kit_layout`] or has a
     /// `data/pieces.ron` `showcase: NotShowcased(reason)`, and no such piece is placed, so a new

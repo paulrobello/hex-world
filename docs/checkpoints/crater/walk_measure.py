@@ -6,7 +6,8 @@ point, for `LANDFORM_TOPS` and the walker test.
 
 Run (from the repo root, after make kit-build PIECE=<piece>):
   "$BLENDER" -b --factory-startup --python-exit-code 1 -P docs/checkpoints/crater/walk_measure.py -- \
-      <stage dir>/<piece>.glb <piece> <out json>
+      <stage dir>/<piece>.glb <piece> <out json> [split]
+`split` (crater_pool) cuts an island whose hull would bridge two ledges (`split` below).
 """
 import json
 import pathlib
@@ -101,11 +102,7 @@ def hull(points):
     return lower[:-1] + upper[:-1]
 
 
-out = []
-for cells in islands:
-    m2 = len(cells) * CELL * CELL
-    if m2 < 0.3:
-        continue
+def corners_of(cells):
     corners = []
     for p, q in cells:
         x0, y0 = p * CELL - HALF, q * CELL - HALF
@@ -113,8 +110,37 @@ for cells in islands:
             for dy in (0.0, CELL):
                 # runtime (x, z) = (blender x, -blender y)
                 corners.append((round(x0 + dx, 3), round(-(y0 + dy), 3)))
-    h = hull(corners)
-    out.append({"m2": round(m2, 2), "hull": h})
+    return corners
+
+
+def hull_area(h):
+    return 0.5 * abs(sum(h[i][0] * h[(i + 1) % len(h)][1] - h[(i + 1) % len(h)][0] * h[i][1] for i in range(len(h))))
+
+
+def split(cells):
+    """With `split` as the fourth argument (crater_pool, whose pool sits between two ledges a hull
+    would join): an island whose hull covers over SPLIT times its cells is cut in two across its
+    long axis, recursively, so a hull never spans the gap between two blocks."""
+    if len(sys.argv[sys.argv.index("--") + 1:]) < 4 or len(cells) < 60:
+        return [cells]
+    if hull_area(hull(corners_of(cells))) <= SPLIT * len(cells) * CELL * CELL:
+        return [cells]
+    pts = np.array(cells, float)
+    c = pts - pts.mean(axis=0)
+    axis = np.linalg.eigh(c.T @ c)[1][:, -1]
+    t = c @ axis
+    cut = np.median(t)
+    return [part for side in (t <= cut, t > cut) for part in split([cells[i] for i in np.nonzero(side)[0]])]
+
+
+SPLIT = 1.3
+out = []
+for whole in islands:
+    for cells in split(whole):
+        m2 = len(cells) * CELL * CELL
+        if m2 < 0.3:
+            continue
+        out.append({"m2": round(m2, 2), "hull": hull(corners_of(cells))})
 out.sort(key=lambda i: -i["m2"])
 cap = top == names.index(f"{PIECE}_cap")
 res = {

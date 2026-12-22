@@ -1,0 +1,672 @@
+{
+  "pieceId": "crater_pool",
+  "version": 1,
+  "route": "scripted",
+  "generator": {
+    "path": "scripts/blender/kit/crater_pool.py",
+    "sha256": "dac97340ab9dee02cacd1598d1f195c949ece3f8759ff6470bfaad5362bda901"
+  },
+  "generatorDeps": [
+    {
+      "path": "scripts/blender/kit/_boulder.py",
+      "sha256": "5680b8a899bc98640c174d850712fd43a90e6a218243db7c56b41f0359f47956"
+    },
+    {
+      "path": "scripts/blender/kit/_crater.py",
+      "sha256": "b6637a4f52339751125933d9bfe9de669a5980ee6c1966068b72146ab8e0e110"
+    },
+    {
+      "path": "scripts/blender/kit/_crater_pool.py",
+      "sha256": "42ada495095f7417036e1dd2c3fedbbe162926260fcc99c2e9cec13ad2a0e74b"
+    },
+    {
+      "path": "scripts/blender/kit/_hills.py",
+      "sha256": "35f0d1e764e7927577b729a4a89a0b1ebbc68d3bf3077f8953a60efb53c76383"
+    },
+    {
+      "path": "scripts/blender/kit/_massif.py",
+      "sha256": "6e065adea76940bd9ccdad5ee5b0e332d4d9fcce695c7671f8a51e81ac25ce1c"
+    },
+    {
+      "path": "scripts/blender/kit/_rock.py",
+      "sha256": "dc59c395fc033ceb0c4cb15e7b2f789024287da231e9a370ce32a868a88d8481"
+    },
+    {
+      "path": "scripts/blender/kit/_terrain.py",
+      "sha256": "59a6fcc557ff5cb832206542af54288784ddf5e6e95aeadbc2ab4929d543841f"
+    }
+  ],
+  "authoringAgent": {
+    "harness": "claude-code",
+    "model": "claude-opus-5-5"
+  },
+  "blender": "5.3.1",
+  "toolVersions": {
+    "gltfTransform": "4.5.1",
+    "meshoptimizer": "1.3.0",
+    "ktxSoftware": "ktx version: v4.4.2",
+    "node": "v26.15.0"
+  },
+  "bake": {
+    "aoDistanceM": 0.6,
+    "bakeStats": {
+      "groundAO": {
+        "mean": 0.95,
+        "min": 0.0314,
+        "p01": 0.1569,
+        "p05": 0.5294,
+        "texels": 32039
+      },
+      "normalMissFraction": 0.00022,
+      "rockAO": {
+        "mean": 0.8475,
+        "min": 0,
+        "p01": 0.1882,
+        "p05": 0.3451,
+        "texels": 419864
+      },
+      "rockAlbedoLuma": {
+        "mean": 0.561,
+        "min": 0,
+        "p01": 0.183,
+        "p05": 0.1908,
+        "texels": 419864
+      },
+      "rockFaceAO": {
+        "areaMean": 0.8689,
+        "areaUnder0.1": 0.0012
+      },
+      "rockRoughness": {
+        "mean": 0.8376,
+        "min": 0,
+        "p01": 0.8392,
+        "p05": 0.8392,
+        "texels": 419864
+      }
+    },
+    "blender": "5.3.1",
+    "cageExtrusionM": 0.2,
+    "channels": {
+      "albedo": {
+        "colorspace": "srgb",
+        "size": 1024
+      },
+      "masks": {
+        "colorspace": "linear",
+        "size": 512
+      },
+      "normal": {
+        "colorspace": "linear",
+        "size": 512
+      },
+      "orm": {
+        "colorspace": "linear",
+        "size": 512
+      }
+    },
+    "device": "CPU",
+    "groundStats": {
+      "lod0": {
+        "capTris": 2830,
+        "capTrisUnderRock": 312,
+        "groundMaxErrorAt": [
+          5.8,
+          -9.7,
+          0.13
+        ],
+        "groundMaxHeightErrorM": 0.133,
+        "trisPerSlot": {
+          "cap": 2391,
+          "scree": 439
+        }
+      },
+      "lod1": {
+        "capTris": 1210,
+        "capTrisUnderRock": 88,
+        "groundMaxErrorAt": [
+          8.71,
+          -7.4,
+          0.25
+        ],
+        "groundMaxHeightErrorM": 0.269,
+        "trisPerSlot": {
+          "cap": 1024,
+          "scree": 186
+        }
+      },
+      "lod2": {
+        "capTris": 216,
+        "capTrisUnderRock": 0,
+        "groundMaxErrorAt": [
+          8.89,
+          -7.21,
+          0.6
+        ],
+        "groundMaxHeightErrorM": 0.614,
+        "trisPerSlot": {
+          "cap": 189,
+          "scree": 27
+        }
+      }
+    },
+    "lod2Drops": {},
+    "marginPx": 6,
+    "masksDensityPxPerM": {
+      "lod0_cap": {
+        "areaM2": 608.5,
+        "faces": 2391,
+        "max": 3.82,
+        "median": 3.59,
+        "min": 2.97
+      }
+    },
+    "maxRayDistanceM": 0.4,
+    "pool": {
+      "centreRuntimeXZ": [
+        0,
+        -0.3
+      ],
+      "depthM": 0.5,
+      "floorD": 2.7,
+      "lipM": 0.2,
+      "radiusM": 3.8,
+      "shoreExactM": 0.3
+    },
+    "poolWaterlineM": -3,
+    "receiverSignature": "bc2c6494c72c4861974328a2a49e21f2a30adaf50843d2edb263b7736bd50a88",
+    "rockReachM": 10.051,
+    "rockStats": {
+      "lod0": {
+        "highToLodM": [
+          0.462,
+          0.182
+        ],
+        "rockTris": 593,
+        "toHighM": [
+          0.15,
+          0.125
+        ]
+      },
+      "lod1": {
+        "highToLodM": [
+          0.424,
+          0.327
+        ],
+        "rockTris": 323,
+        "toHighM": [
+          0.256,
+          0.18
+        ]
+      },
+      "lod2": {
+        "highToLodM": [
+          0.943,
+          0.823
+        ],
+        "rockTris": 69,
+        "toHighM": [
+          0.544,
+          0.478
+        ]
+      }
+    },
+    "samples": 32,
+    "screeRoute": "unique",
+    "skipped": false,
+    "texelDensityPxPerM": {
+      "lod0_rock": {
+        "areaM2": 231.6,
+        "faces": 593,
+        "max": 57.21,
+        "median": 42.63,
+        "min": 24.73
+      },
+      "lod0_scree": {
+        "areaM2": 67.5,
+        "faces": 439,
+        "max": 42.86,
+        "median": 42.63,
+        "min": 42.33
+      },
+      "lod1_rock": {
+        "areaM2": 223,
+        "faces": 323,
+        "max": 68.66,
+        "median": 42.25,
+        "min": 21.25
+      },
+      "lod1_scree": {
+        "areaM2": 68.1,
+        "faces": 186,
+        "max": 24.32,
+        "median": 24.11,
+        "min": 23.79
+      },
+      "lod2_rock": {
+        "areaM2": 239.5,
+        "faces": 69,
+        "max": 12.94,
+        "median": 11.32,
+        "min": 10.1
+      },
+      "lod2_scree": {
+        "areaM2": 84.7,
+        "faces": 27,
+        "max": 11.45,
+        "median": 11.34,
+        "min": 11.18
+      }
+    },
+    "topM": 2.167
+  },
+  "lods": [
+    {
+      "lod": 0,
+      "tris": 3615,
+      "ratio": 1
+    },
+    {
+      "lod": 1,
+      "tris": 1725,
+      "ratio": 0.47717842323651455
+    },
+    {
+      "lod": 2,
+      "tris": 477,
+      "ratio": 0.13195020746887967
+    }
+  ],
+  "collider": {
+    "node": "crater_pool_collider"
+  },
+  "sockets": [
+    {
+      "extras": {
+        "kind": "prop",
+        "radius": 2
+      },
+      "name": "anchor-prop-0",
+      "position": [
+        11.258330345153809,
+        0,
+        -6.5
+      ],
+      "yaw": 0
+    },
+    {
+      "extras": {
+        "kind": "prop",
+        "radius": 2
+      },
+      "name": "anchor-prop-1",
+      "position": [
+        7.960204409454693e-16,
+        0,
+        -13
+      ],
+      "yaw": 0
+    },
+    {
+      "extras": {
+        "kind": "prop",
+        "radius": 2
+      },
+      "name": "anchor-prop-2",
+      "position": [
+        -11.258330345153809,
+        0,
+        -6.5
+      ],
+      "yaw": 0
+    },
+    {
+      "extras": {
+        "kind": "prop",
+        "radius": 2
+      },
+      "name": "anchor-prop-3",
+      "position": [
+        -11.258330345153809,
+        0,
+        6.5
+      ],
+      "yaw": 0
+    },
+    {
+      "extras": {
+        "kind": "prop",
+        "radius": 2
+      },
+      "name": "anchor-prop-4",
+      "position": [
+        -2.250752676344835e-15,
+        0,
+        13
+      ],
+      "yaw": 0
+    },
+    {
+      "extras": {
+        "kind": "prop",
+        "radius": 2
+      },
+      "name": "anchor-prop-5",
+      "position": [
+        11.258330345153809,
+        -0.005370521452277899,
+        6.5
+      ],
+      "yaw": 0
+    }
+  ],
+  "pivot": "hex_center",
+  "texelDensityPxPerM": {
+    "lod0_rock": {
+      "areaM2": 231.6,
+      "faces": 593,
+      "max": 57.21,
+      "median": 42.63,
+      "min": 24.73
+    },
+    "lod0_scree": {
+      "areaM2": 67.5,
+      "faces": 439,
+      "max": 42.86,
+      "median": 42.63,
+      "min": 42.33
+    },
+    "lod1_rock": {
+      "areaM2": 223,
+      "faces": 323,
+      "max": 68.66,
+      "median": 42.25,
+      "min": 21.25
+    },
+    "lod1_scree": {
+      "areaM2": 68.1,
+      "faces": 186,
+      "max": 24.32,
+      "median": 24.11,
+      "min": 23.79
+    },
+    "lod2_rock": {
+      "areaM2": 239.5,
+      "faces": 69,
+      "max": 12.94,
+      "median": 11.32,
+      "min": 10.1
+    },
+    "lod2_scree": {
+      "areaM2": 84.7,
+      "faces": 27,
+      "max": 11.45,
+      "median": 11.34,
+      "min": 11.18
+    }
+  },
+  "compression": {
+    "meshopt": "EXT_meshopt_compression QUANTIZE (FLOAT attributes)",
+    "budgets": {
+      "class": "piece",
+      "ktxMax": 1500000,
+      "ktxBytes": {
+        "bc7": 1121458,
+        "astc": 1135168
+      },
+      "glbBytes": 181800
+    },
+    "textureEncodes": [
+      {
+        "channel": "albedo",
+        "family": "bc7",
+        "path": "assets/kit/p1/crater_pool/crater_pool.albedo.bc7.ktx2",
+        "format": "BC7_SRGB",
+        "transfer": "srgb",
+        "vkFormat": 146,
+        "levels": 11,
+        "bytes": 772098,
+        "sha256": "0e79810350ebd3433387a916587e1e0d4fc43287af0bc177a33bcbc6746ea65e"
+      },
+      {
+        "channel": "albedo",
+        "family": "astc",
+        "path": "assets/kit/p1/crater_pool/crater_pool.albedo.astc.ktx2",
+        "format": "ASTC_SRGB",
+        "transfer": "srgb",
+        "vkFormat": 158,
+        "levels": 11,
+        "bytes": 777488,
+        "sha256": "eb6432870b451e4e84cecf6d129f0314cd782c099397f78835620bb6784e7f2e"
+      },
+      {
+        "channel": "albedo",
+        "family": "png",
+        "path": "assets/kit/p1/crater_pool/crater_pool.albedo.png",
+        "format": "PNG",
+        "transfer": "srgb",
+        "bytes": 1273579,
+        "sha256": "4d385283ced6e57d65f1994d03e324094ad848c48abedb3f5cbfe6bfbf848013"
+      },
+      {
+        "channel": "masks",
+        "family": "bc7",
+        "path": "assets/kit/p1/crater_pool/crater_pool.masks.bc7.ktx2",
+        "format": "BC7_UNORM",
+        "transfer": "linear",
+        "vkFormat": 145,
+        "levels": 10,
+        "bytes": 25216,
+        "sha256": "f79d25a7b44c65a466a206cc6740a592509cd559956faaaa73ed1a156e017a25"
+      },
+      {
+        "channel": "masks",
+        "family": "astc",
+        "path": "assets/kit/p1/crater_pool/crater_pool.masks.astc.ktx2",
+        "format": "ASTC_UNORM",
+        "transfer": "linear",
+        "vkFormat": 157,
+        "levels": 10,
+        "bytes": 24754,
+        "sha256": "be9a9f357b201aabdcd827701bc9d2b1cc3bdfaaa53f1a43e8d4105942cfd413"
+      },
+      {
+        "channel": "masks",
+        "family": "png",
+        "path": "assets/kit/p1/crater_pool/crater_pool.masks.png",
+        "format": "PNG",
+        "transfer": "linear",
+        "bytes": 28936,
+        "sha256": "69b86ca647976f5a5e95ae92a6472aac8d3441e61a7987a8076defa99b95b5b2"
+      },
+      {
+        "channel": "normal",
+        "family": "bc7",
+        "path": "assets/kit/p1/crater_pool/crater_pool.normal.bc7.ktx2",
+        "format": "BC7_UNORM",
+        "transfer": "linear",
+        "vkFormat": 145,
+        "levels": 10,
+        "bytes": 190694,
+        "sha256": "a8e780293cbcf3a4881626598fb5ae9048737a4094e9fc5a243c374befc8a67e"
+      },
+      {
+        "channel": "normal",
+        "family": "astc",
+        "path": "assets/kit/p1/crater_pool/crater_pool.normal.astc.ktx2",
+        "format": "ASTC_UNORM",
+        "transfer": "linear",
+        "vkFormat": 157,
+        "levels": 10,
+        "bytes": 191571,
+        "sha256": "efff1c6d772d51f00aeb6f98a645a96cbd0ce3e108f9a72570192885ca4385a6"
+      },
+      {
+        "channel": "normal",
+        "family": "png",
+        "path": "assets/kit/p1/crater_pool/crater_pool.normal.png",
+        "format": "PNG",
+        "transfer": "linear",
+        "bytes": 323297,
+        "sha256": "ff88670d1a98c920eb798d2e03eaca55641a73e26b33af8b1f11fccf899a2914"
+      },
+      {
+        "channel": "orm",
+        "family": "bc7",
+        "path": "assets/kit/p1/crater_pool/crater_pool.orm.bc7.ktx2",
+        "format": "BC7_UNORM",
+        "transfer": "linear",
+        "vkFormat": 145,
+        "levels": 10,
+        "bytes": 133450,
+        "sha256": "06d25a0550ed07c441deb32900957f07a51f436ed522c189836b68e09624c91f"
+      },
+      {
+        "channel": "orm",
+        "family": "astc",
+        "path": "assets/kit/p1/crater_pool/crater_pool.orm.astc.ktx2",
+        "format": "ASTC_UNORM",
+        "transfer": "linear",
+        "vkFormat": 157,
+        "levels": 10,
+        "bytes": 141355,
+        "sha256": "22fb84d9d00f3bd59c378b7201b360f611e9dbe3f193fb541391d34e787db4ad"
+      },
+      {
+        "channel": "orm",
+        "family": "png",
+        "path": "assets/kit/p1/crater_pool/crater_pool.orm.png",
+        "format": "PNG",
+        "transfer": "linear",
+        "bytes": 203290,
+        "sha256": "c9444f00f1b8e238bc2e12f45339064dc9b702599317668aae66f0ca7bee9965"
+      }
+    ]
+  },
+  "derivedFiles": [
+    {
+      "path": "assets/kit/p1/crater_pool/crater_pool.glb",
+      "sha256": "ccf453124bf4050f36d771d577b615a8ee1ef2d523d29d3c61a127071526c5ee",
+      "bytes": 181800
+    },
+    {
+      "path": "assets/kit/p1/crater_pool/crater_pool.albedo.bc7.ktx2",
+      "sha256": "0e79810350ebd3433387a916587e1e0d4fc43287af0bc177a33bcbc6746ea65e",
+      "bytes": 772098
+    },
+    {
+      "path": "assets/kit/p1/crater_pool/crater_pool.albedo.astc.ktx2",
+      "sha256": "eb6432870b451e4e84cecf6d129f0314cd782c099397f78835620bb6784e7f2e",
+      "bytes": 777488
+    },
+    {
+      "path": "assets/kit/p1/crater_pool/crater_pool.albedo.png",
+      "sha256": "4d385283ced6e57d65f1994d03e324094ad848c48abedb3f5cbfe6bfbf848013",
+      "bytes": 1273579
+    },
+    {
+      "path": "assets/kit/p1/crater_pool/crater_pool.masks.bc7.ktx2",
+      "sha256": "f79d25a7b44c65a466a206cc6740a592509cd559956faaaa73ed1a156e017a25",
+      "bytes": 25216
+    },
+    {
+      "path": "assets/kit/p1/crater_pool/crater_pool.masks.astc.ktx2",
+      "sha256": "be9a9f357b201aabdcd827701bc9d2b1cc3bdfaaa53f1a43e8d4105942cfd413",
+      "bytes": 24754
+    },
+    {
+      "path": "assets/kit/p1/crater_pool/crater_pool.masks.png",
+      "sha256": "69b86ca647976f5a5e95ae92a6472aac8d3441e61a7987a8076defa99b95b5b2",
+      "bytes": 28936
+    },
+    {
+      "path": "assets/kit/p1/crater_pool/crater_pool.normal.bc7.ktx2",
+      "sha256": "a8e780293cbcf3a4881626598fb5ae9048737a4094e9fc5a243c374befc8a67e",
+      "bytes": 190694
+    },
+    {
+      "path": "assets/kit/p1/crater_pool/crater_pool.normal.astc.ktx2",
+      "sha256": "efff1c6d772d51f00aeb6f98a645a96cbd0ce3e108f9a72570192885ca4385a6",
+      "bytes": 191571
+    },
+    {
+      "path": "assets/kit/p1/crater_pool/crater_pool.normal.png",
+      "sha256": "ff88670d1a98c920eb798d2e03eaca55641a73e26b33af8b1f11fccf899a2914",
+      "bytes": 323297
+    },
+    {
+      "path": "assets/kit/p1/crater_pool/crater_pool.orm.bc7.ktx2",
+      "sha256": "06d25a0550ed07c441deb32900957f07a51f436ed522c189836b68e09624c91f",
+      "bytes": 133450
+    },
+    {
+      "path": "assets/kit/p1/crater_pool/crater_pool.orm.astc.ktx2",
+      "sha256": "22fb84d9d00f3bd59c378b7201b360f611e9dbe3f193fb541391d34e787db4ad",
+      "bytes": 141355
+    },
+    {
+      "path": "assets/kit/p1/crater_pool/crater_pool.orm.png",
+      "sha256": "c9444f00f1b8e238bc2e12f45339064dc9b702599317668aae66f0ca7bee9965",
+      "bytes": 203290
+    }
+  ],
+  "references": [
+    {
+      "path": "assets-source/refs/crater/ref-1.jpg",
+      "sha256": "b4ac7af6823526cf5b087299e6fe4233482ebaa9cce1273a0b895b47fb2099f7",
+      "sourceSha256": "3d799df37d778217deb3bdf91ed0b4901c565b135ca5317adf397ef42f98772e",
+      "provider": "higgsfield",
+      "model": "nano_banana_pro",
+      "jobId": "fc2ee5f5-41ff-42cd-b74c-0f39d7975395",
+      "prompt": "Crater tile: one single solid regular hexagonal diorama tile with exactly six straight flat sides each 16 m long, 32 m across from corner to corner, not a circle, the whole tile centred in frame with plain grey margin all round, and the hexagon side walls show a thin grass lip over dark root-filled topsoil that darkens softly downward into a near-black foot, one continuous dark earth, the same shallow depth all the way round, with no rock in the side walls. In the middle of the tile lies one round old impact crater about 22 m across, sunk about 4 m below the meadow, its low raised rim a gentle grassy ridge about 1 m high, its inner slopes grassy and steeper, broken by a few ledges and blocks of weathered pale grey granite speckled with darker grey and black flecks, softly rounded by weather with a few sharp fractured faces and shallow cracks, patches of pale green-grey and mustard-yellow lichen, the stone reading as a matte surface where the rim is torn, a scatter of rounded granite boulders on the inner slopes, the crater floor flat and grassy, the whole crater a little off-round, the rim and the crater staying well inside the six edges. The meadow outside the rim is one continuous lush dense long clumpy fresh green grass with a few small wildflowers, flat and level with the tile edge all the way round, with no stripes, rings or borders of different grass. The whole tile is a clean photoreal 3D computer graphics render, stylized-real diorama miniature, real PBR materials, slightly exaggerated proportions, soft noon sun, neutral grey studio background, 35 degree three-quarter view"
+    },
+    {
+      "path": "assets-source/refs/crater/ref-2.jpg",
+      "sha256": "6a907926ff85d729e9ec25355147a9aea23152d38f3becc67dd1fa59d0aba1b7",
+      "sourceSha256": "da72723c74fb32c843f3323be50202a89ed7c44da1ce2c423fbdcf1f9e607d43",
+      "provider": "higgsfield",
+      "model": "nano_banana_pro",
+      "jobId": "b8f78fe7-fd08-4698-9ee2-c82a395aad44",
+      "prompt": "Crater tile: one single solid regular hexagonal diorama tile with exactly six straight flat sides each 16 m long, 32 m across from corner to corner, not a circle, the whole tile centred in frame with plain grey margin all round, and the hexagon side walls show a thin grass lip over dark root-filled topsoil that darkens softly downward into a near-black foot, one continuous dark earth, the same shallow depth all the way round, with no rock in the side walls. In the middle of the tile lies one round old impact crater about 22 m across, sunk about 4 m below the meadow, its low raised rim a gentle grassy ridge about 1 m high, its inner slopes grassy and steeper, broken by a few ledges and blocks of weathered pale grey granite speckled with darker grey and black flecks, softly rounded by weather with a few sharp fractured faces and shallow cracks, patches of pale green-grey and mustard-yellow lichen, the stone reading as a matte surface where the rim is torn, a scatter of rounded granite boulders on the inner slopes, the crater floor flat and grassy, the whole crater a little off-round, the rim and the crater staying well inside the six edges, its flat floor holding a small still pool of clear water tinted pale turquoise in the shallows and deep teal-blue where deep, sun glints, soft caustics on the shallow bed ringed by reeds. The meadow outside the rim is one continuous lush dense long clumpy fresh green grass with a few small wildflowers, flat and level with the tile edge all the way round, with no stripes, rings or borders of different grass. The whole tile is a clean photoreal 3D computer graphics render, stylized-real diorama miniature, real PBR materials, slightly exaggerated proportions, soft noon sun, neutral grey studio background, 35 degree three-quarter view"
+    },
+    {
+      "path": "assets-source/refs/crater/ref-3.jpg",
+      "sha256": "71c79376bce607be2e2fd4c6bf6b038179c36688911c3adf8e62f9b0ae824e96",
+      "sourceSha256": "d433afc8e32cad71b24c9b77fca17b8fd4cf3e9d1a1a8377c53dfb638f4e4fe8",
+      "provider": "higgsfield",
+      "model": "nano_banana_pro",
+      "jobId": "f99cee90-f889-4b76-8e48-4e6532c26b2b",
+      "prompt": "Crater tile: one single solid regular hexagonal diorama tile with exactly six straight flat sides each 16 m long, 32 m across from corner to corner, not a circle, the whole tile centred in frame with plain grey margin all round, and the hexagon side walls show a thin grass lip over dark root-filled topsoil that darkens softly downward into a near-black foot, one continuous dark earth, the same shallow depth all the way round, the front side walls cut through the crater so its sunken bowl shows in cross-section as dark earth under the grassy floor. In the middle of the tile lies one round old impact crater about 22 m across, sunk about 4 m below the meadow, its low raised rim a gentle grassy ridge about 1 m high, its inner slopes grassy and steeper, broken by a few ledges and blocks of weathered pale grey granite speckled with darker grey and black flecks, softly rounded by weather with a few sharp fractured faces and shallow cracks, patches of pale green-grey and mustard-yellow lichen, the stone reading as a matte surface where the rim is torn, a scatter of rounded granite boulders on the inner slopes, the crater floor flat and grassy, the whole crater a little off-round, the rim and the crater staying well inside the six edges. The meadow outside the rim is one continuous lush dense long clumpy fresh green grass with a few small wildflowers, flat and level with the tile edge all the way round, with no stripes, rings or borders of different grass. The whole tile is a clean photoreal 3D computer graphics render, stylized-real diorama miniature, real PBR materials, slightly exaggerated proportions, soft noon sun, neutral grey studio background, high camera looking down at about 65 degrees elevation so all six hexagon edges read clearly"
+    }
+  ],
+  "license": "MIT (original work, Hex World repo)",
+  "validation": {
+    "pass": true,
+    "date": "2026-12-22T18:57:12.087Z",
+    "checks": [
+      "kit_gate geometry",
+      "kit_gate textures",
+      "kit_gate bevy reimport",
+      "blender reimport sockets",
+      "six-view render"
+    ]
+  },
+  "approvals": [
+    {
+      "who": "Paul Robello (owner)",
+      "when": "2026-12-21",
+      "gate": "reference",
+      "approved": [
+        "assets-source/refs/crater/ref-1.jpg",
+        "assets-source/refs/crater/ref-2.jpg",
+        "assets-source/refs/crater/ref-3.jpg"
+      ],
+      "notes": "PQ16: \"crater refs approved\" in chat after viewing all three. The piece follows ref-1 for the dry bowl (grassy raised rim, granite ledges and boulders on the inner slopes, flat grassy floor) and ref-2 for an optional floor pool variant. ref-3 (square, cross-section through the side wall) serves only as the bowl-depth reference: the crater stays inside the six edges."
+    },
+    {
+      "gate": "piece",
+      "status": "pending",
+      "requested": "2026-12-22",
+      "notes": "Pending owner review; not an approval. crater_pool (P6, owner CR5 O1 2026-12-21: the ref-2 floor pool as a new engine water kind, its own variant of the crater), built against the approved references assets-source/refs/crater/ (owner PQ16; ref-2 the floor pool): the approved crater's bowl and eight ledges (scripts/blender/kit/_crater_pool.py drives _crater without editing it) with its floor 2.7 m down and a dished basin, radius 3.8 m, 0.5 m deep at its centre, waterline 3.0 m under the meadow, whose water the engine draws (WaterKind::Pool, water contract 3c). The basin is the engine's bed exactly (kit_gate still_pool_bases_hold_the_engine_basin: 198 LOD0 vertices, 0.000 m); its bed under the water bakes as dark wet granite gravel, its wet margin scree. Kind base, pack hero, LOD0/1/2 3615/1725/477 tris, a unique 1024 atlas at 42.6 px/m on the rock (scoped floor 40 px/m, below the crater's 45), runtime grass on the cap, Meadow's scatter. In-engine shots: make shots-crater-pool (docs/checkpoints/crater-pool/). Owner questions in docs/checkpoints/crater-pool/README.md. The controller records the owner's decision."
+    }
+  ]
+}

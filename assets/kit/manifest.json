@@ -1139,4 +1139,12 @@
                  "mountain_scree": { "unique": true, "masks": true },
                  "mountain_skirt": { "tileable": "soil", "color": [2.5, 2.5, 2.5] } },
       "maps": { "albedo": "p1/mountain/mountain.albedo", "normal": "p1/mountain/mountain.normal",
-                "orm": "p1/mountain/mountain.orm", "masks": "p1/mountain/mountain.masks" } } ] }
+                "orm": "p1/mountain/mountain.orm", "masks": "p1/mountain/mountain.masks" } },
+    { "id": "crater_pool", "pack": "hero", "kind": "base", "glb": "p1/crater_pool/crater_pool.glb",
+      "provenance": "assets-source/kit/crater_pool/provenance.json",
+      "slots": { "crater_pool_cap": { "tileable": "grass", "masks": true },
+                 "crater_pool_rock": { "unique": true, "masks": true },
+                 "crater_pool_scree": { "unique": true, "masks": true },
+                 "crater_pool_skirt": { "tileable": "soil", "color": [2.5, 2.5, 2.5] } },
+      "maps": { "albedo": "p1/crater_pool/crater_pool.albedo", "normal": "p1/crater_pool/crater_pool.normal",
+                "orm": "p1/crater_pool/crater_pool.orm", "masks": "p1/crater_pool/crater_pool.masks" } } ] }

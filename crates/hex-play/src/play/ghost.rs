@@ -344,7 +344,7 @@ fn clip_wet(out: &mut Vec<[f32; 3]>, tri: [Vec2; 3], depth: &impl Fn(Vec2) -> f3
 /// The water surface of `def` placed alone, tile-local at the level-0 water level: the hex wherever
 /// the tile's own water field has its bed below the level, cut along the shoreline. The ghost root
 /// stands at [`root_y`] of the ghost's level, so a raised ghost shows it at that level's water
-/// (`water::tiles::water_y`). `None` for a tile that carries no water.
+/// (`water::tiles::surface_y`: a still pool's own waterline, else `water_y`). `None` for a tile that carries no water.
 fn water_surface(def: &TileDef, catalog: &TileCatalog) -> Option<Mesh> {
     let alone = PlayTile {
         cell: Axial::ORIGIN,
@@ -696,7 +696,7 @@ pub fn sync(
                     .or_insert_with(|| water_surface(def, &catalog.0).map(|m| meshes.add(m)))
                     .clone()?;
                 let k = match kind {
-                    WaterKind::River => SocketKind::River,
+                    WaterKind::River | WaterKind::Pool(..) => SocketKind::River,
                     _ => SocketKind::Ocean,
                 };
                 Some((mesh, Role::Water(k)))
@@ -1143,8 +1143,10 @@ mod tests {
                 // The mesh is tile-local under the ghost root, which stands at the ghost's level.
                 for level in [0, 2] {
                     assert!(
-                        p.iter()
-                            .all(|v| root_y(level) + v[1] == water::tiles::water_y(level)),
+                        p.iter().all(|v| {
+                            (root_y(level) + v[1] - water::tiles::surface_y(def, level)).abs()
+                                < 1e-4
+                        }),
                         "{id}: at level {level}'s water"
                     );
                 }
@@ -1186,6 +1188,14 @@ mod tests {
             "river: the 8 m lane, {river} of {lane}"
         );
         assert!(area("meadow").is_none() && area("forest").is_none());
+        // The crater pool's still water (water contract §3c): its waterline disc alone.
+        let pool = area("crater_pool").expect("the crater pool has water");
+        let disc = std::f32::consts::PI * 3.8 * 3.8;
+        assert!(
+            (pool - disc).abs() < 0.05 * disc,
+            "crater pool: the waterline disc, {pool} of {disc}"
+        );
+        assert!(area("crater").is_none(), "the dry crater has no water");
     }
 
     #[test]

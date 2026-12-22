@@ -19,9 +19,9 @@ test("the picker lists one Beach Curve and neither the headland nor the bay", ()
   assert.ok(!names.includes("Headland") && !names.includes("Bay"));
   // In the straight beach's place, after it; every other tile is its own entry.
   assert.equal(ids[ids.indexOf("beach_curve") - 1], "beach");
-  // The Beach Curve folds two tiles into one entry, the river mouths two, the Hillside twelve and
-  // the Rail viaduct three.
-  assert.equal(PICKER.length, TILES.length - 1 - 1 - 11 - 2);
+  // The Beach Curve folds two tiles into one entry, the river mouths two, the Hillside twelve, the
+  // Rail viaduct three and the craters two.
+  assert.equal(PICKER.length, TILES.length - 1 - 1 - 11 - 2 - 1);
   assert.equal(entryOf("beach_inner")!.id, "beach_curve");
   assert.equal(entryOf("meadow")!.id, "meadow");
 });
@@ -56,4 +56,16 @@ test("a lone tile's entry reads as its tile did, over the engine's steps", () =>
   // The count reads on the first step's level: steps on other levels do not enter it.
   assert.equal(entryMeta(curve(), [turn("beach_outer", 0, 0), turn("beach_inner", 0, 1)]), "1 rotation fits");
   assert.equal(entrySummary(curve()), "Ocean, beach and grass edges");
+});
+
+test("the picker lists one Crater entry, R stepping from the dry bowl to its pool", () => {
+  const ids = PICKER.map((e) => e.id);
+  assert.ok(!ids.includes("crater") && !ids.includes("crater_pool"));
+  const craters = PICKER.find((e) => e.id === "craters")!;
+  assert.deepEqual(
+    craters.tiles.map((t) => t.id),
+    ["crater", "crater_pool"],
+  );
+  assert.equal(tileName(craters.tiles[0]!.id), "Crater");
+  assert.equal(entryOf("crater_pool")!.id, "craters");
 });

@@ -1490,6 +1490,7 @@ mod tests {
             [
                 "beach_grass",
                 "crater_cap",
+                "crater_pool_cap",
                 "forest_base_edge",
                 "forest_base_rim",
                 "harbor_turf",

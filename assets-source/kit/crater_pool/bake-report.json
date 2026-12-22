@@ -1,0 +1,212 @@
+{
+  "aoDistanceM": 0.6,
+  "bakeStats": {
+    "groundAO": {
+      "mean": 0.95,
+      "min": 0.0314,
+      "p01": 0.1569,
+      "p05": 0.5294,
+      "texels": 32039
+    },
+    "normalMissFraction": 0.00022,
+    "rockAO": {
+      "mean": 0.8475,
+      "min": 0.0,
+      "p01": 0.1882,
+      "p05": 0.3451,
+      "texels": 419864
+    },
+    "rockAlbedoLuma": {
+      "mean": 0.561,
+      "min": 0.0,
+      "p01": 0.183,
+      "p05": 0.1908,
+      "texels": 419864
+    },
+    "rockFaceAO": {
+      "areaMean": 0.8689,
+      "areaUnder0.1": 0.0012
+    },
+    "rockRoughness": {
+      "mean": 0.8376,
+      "min": 0.0,
+      "p01": 0.8392,
+      "p05": 0.8392,
+      "texels": 419864
+    }
+  },
+  "blender": "5.3.1",
+  "cageExtrusionM": 0.2,
+  "channels": {
+    "albedo": {
+      "colorspace": "srgb",
+      "size": 1024
+    },
+    "masks": {
+      "colorspace": "linear",
+      "size": 512
+    },
+    "normal": {
+      "colorspace": "linear",
+      "size": 512
+    },
+    "orm": {
+      "colorspace": "linear",
+      "size": 512
+    }
+  },
+  "device": "CPU",
+  "groundStats": {
+    "lod0": {
+      "capTris": 2830,
+      "capTrisUnderRock": 312,
+      "groundMaxErrorAt": [
+        5.8,
+        -9.7,
+        0.13
+      ],
+      "groundMaxHeightErrorM": 0.133,
+      "trisPerSlot": {
+        "cap": 2391,
+        "scree": 439
+      }
+    },
+    "lod1": {
+      "capTris": 1210,
+      "capTrisUnderRock": 88,
+      "groundMaxErrorAt": [
+        8.71,
+        -7.4,
+        0.25
+      ],
+      "groundMaxHeightErrorM": 0.269,
+      "trisPerSlot": {
+        "cap": 1024,
+        "scree": 186
+      }
+    },
+    "lod2": {
+      "capTris": 216,
+      "capTrisUnderRock": 0,
+      "groundMaxErrorAt": [
+        8.89,
+        -7.21,
+        0.6
+      ],
+      "groundMaxHeightErrorM": 0.614,
+      "trisPerSlot": {
+        "cap": 189,
+        "scree": 27
+      }
+    }
+  },
+  "lod2Drops": {},
+  "marginPx": 6,
+  "masksDensityPxPerM": {
+    "lod0_cap": {
+      "areaM2": 608.5,
+      "faces": 2391,
+      "max": 3.82,
+      "median": 3.59,
+      "min": 2.97
+    }
+  },
+  "maxRayDistanceM": 0.4,
+  "pool": {
+    "centreRuntimeXZ": [
+      0.0,
+      -0.3
+    ],
+    "depthM": 0.5,
+    "floorD": 2.7,
+    "lipM": 0.2,
+    "radiusM": 3.8,
+    "shoreExactM": 0.3
+  },
+  "poolWaterlineM": -3.0,
+  "receiverSignature": "bc2c6494c72c4861974328a2a49e21f2a30adaf50843d2edb263b7736bd50a88",
+  "rockReachM": 10.051,
+  "rockStats": {
+    "lod0": {
+      "highToLodM": [
+        0.462,
+        0.182
+      ],
+      "rockTris": 593,
+      "toHighM": [
+        0.15,
+        0.125
+      ]
+    },
+    "lod1": {
+      "highToLodM": [
+        0.424,
+        0.327
+      ],
+      "rockTris": 323,
+      "toHighM": [
+        0.256,
+        0.18
+      ]
+    },
+    "lod2": {
+      "highToLodM": [
+        0.943,
+        0.823
+      ],
+      "rockTris": 69,
+      "toHighM": [
+        0.544,
+        0.478
+      ]
+    }
+  },
+  "samples": 32,
+  "screeRoute": "unique",
+  "skipped": false,
+  "texelDensityPxPerM": {
+    "lod0_rock": {
+      "areaM2": 231.6,
+      "faces": 593,
+      "max": 57.21,
+      "median": 42.63,
+      "min": 24.73
+    },
+    "lod0_scree": {
+      "areaM2": 67.5,
+      "faces": 439,
+      "max": 42.86,
+      "median": 42.63,
+      "min": 42.33
+    },
+    "lod1_rock": {
+      "areaM2": 223.0,
+      "faces": 323,
+      "max": 68.66,
+      "median": 42.25,
+      "min": 21.25
+    },
+    "lod1_scree": {
+      "areaM2": 68.1,
+      "faces": 186,
+      "max": 24.32,
+      "median": 24.11,
+      "min": 23.79
+    },
+    "lod2_rock": {
+      "areaM2": 239.5,
+      "faces": 69,
+      "max": 12.94,
+      "median": 11.32,
+      "min": 10.1
+    },
+    "lod2_scree": {
+      "areaM2": 84.7,
+      "faces": 27,
+      "max": 11.45,
+      "median": 11.34,
+      "min": 11.18
+    }
+  },
+  "topM": 2.167
+}

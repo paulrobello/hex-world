@@ -1,0 +1,102 @@
+{
+  "command": [
+    "target/release/hex-world",
+    "--script",
+    "docs/checkpoints/crater-pool/crater-pool-shots.json",
+    "--size",
+    "1600x1000",
+    "--seed",
+    "1",
+    "--fps",
+    "off",
+    "--tilt",
+    "off",
+    "--scenario",
+    "play",
+    "--clock",
+    "fixed",
+    "--water_clock",
+    "fixed"
+  ],
+  "env": {},
+  "attempts": [
+    {
+      "load_before": [
+        10.8,
+        10.94,
+        6.15
+      ],
+      "exit": 0,
+      "timed_out": false,
+      "seconds": 70.9,
+      "load_after": [
+        5.12,
+        9.18,
+        5.87
+      ],
+      "frames": {
+        "crater-pool-overview": {
+          "mean": 0.0992,
+          "luma": 0.1074,
+          "contrast": 0.3483,
+          "problem": null
+        },
+        "crater-pool-play": {
+          "mean": 0.208,
+          "luma": 0.2408,
+          "contrast": 0.1826,
+          "problem": null
+        },
+        "crater-pool-bowl": {
+          "mean": 0.3485,
+          "luma": 0.4078,
+          "contrast": 0.1002,
+          "problem": null
+        },
+        "crater-pool-close": {
+          "mean": 0.3989,
+          "luma": 0.4378,
+          "contrast": 0.1165,
+          "problem": null
+        },
+        "crater-pool-shore-low": {
+          "mean": 0.4749,
+          "luma": 0.4911,
+          "contrast": 0.0579,
+          "problem": null
+        },
+        "crater-pool-beside-dry": {
+          "mean": 0.3407,
+          "luma": 0.395,
+          "contrast": 0.1332,
+          "problem": null
+        },
+        "crater-pool-raised-play": {
+          "mean": 0.2589,
+          "luma": 0.3036,
+          "contrast": 0.1177,
+          "problem": null
+        },
+        "crater-pool-rain-play": {
+          "mean": 0.1746,
+          "luma": 0.2013,
+          "contrast": 0.226,
+          "problem": null
+        },
+        "crater-pool-rain-bowl": {
+          "mean": 0.285,
+          "luma": 0.3343,
+          "contrast": 0.1139,
+          "problem": null
+        },
+        "crater-pool-rain-close": {
+          "mean": 0.3334,
+          "luma": 0.3639,
+          "contrast": 0.1263,
+          "problem": null
+        }
+      },
+      "problems": []
+    }
+  ]
+}

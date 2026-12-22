@@ -111,6 +111,10 @@ pub const BUILTIN_TILES: &[(&str, &str)] = &[
     ("crater", include_str!("../../../data/tiles/crater.ron")),
     ("mountain", include_str!("../../../data/tiles/mountain.ron")),
     (
+        "crater_pool",
+        include_str!("../../../data/tiles/crater_pool.ron"),
+    ),
+    (
         "road_ramp",
         include_str!("../../../data/tiles/road_ramp.ron"),
     ),
@@ -218,6 +222,7 @@ pub const BUILTIN_TILES: &[(&str, &str)] = &[
 pub const PICKER_GROUPS: &[(&str, &[&str])] = &[
     ("beach_curve", &["beach_outer", "beach_inner"]),
     ("river_mouths", &["river_mouth", "river_mouth_l"]),
+    ("craters", &["crater", "crater_pool"]),
     (
         "rail_viaduct",
         &["rail_viaduct_l1", "rail_viaduct_l2", "rail_viaduct_l3"],
@@ -653,7 +658,7 @@ mod tests {
     }
 
     /// Spec 2026-11-13 D1 (single-tile hills): the hill and the peak are lone Tiles sheet entries,
-    /// right after the massif; the crater (P6) follows them.
+    /// right after the massif; the craters (P6, the dry bowl and its pool variant) follow them.
     #[test]
     fn picker_lists_the_single_tile_hills_after_the_massif() {
         let c = TileCatalog::builtin().unwrap();
@@ -661,20 +666,26 @@ mod tests {
         let i = p.iter().position(|e| e.id == "massif_granite").unwrap();
         assert_eq!(p[i + 1].tiles, ["hill_meadow"]);
         assert_eq!(p[i + 2].tiles, ["peak_granite"]);
-        assert_eq!(p[i + 3].tiles, ["crater"]);
-        for id in ["hill_meadow", "peak_granite", "crater"] {
+        for id in ["hill_meadow", "peak_granite"] {
             assert_eq!(c.siblings(id).len(), 1, "{id}");
+            assert!(!c.get(id).unwrap().is_mega(), "{id}");
+        }
+        // The crater and its pool variant (owner CR5 O1) are one entry, R stepping between them.
+        assert_eq!(p[i + 3].id, "craters");
+        assert_eq!(p[i + 3].tiles, ["crater", "crater_pool"]);
+        for id in ["crater", "crater_pool"] {
+            assert_eq!(c.siblings(id).len(), 2, "{id}");
             assert!(!c.get(id).unwrap().is_mega(), "{id}");
         }
     }
 
     /// P6 (owner PQ17 O1): the snow-capped mountain, the second footprint tile, is a lone Tiles
-    /// sheet entry right after the crater, closing the landform group past the number-keyed rows.
+    /// sheet entry right after the craters, closing the landform group past the number-keyed rows.
     #[test]
     fn picker_lists_the_mountain_alone_after_the_crater() {
         let c = TileCatalog::builtin().unwrap();
         let p = c.picker();
-        let i = p.iter().position(|e| e.id == "crater").unwrap();
+        let i = p.iter().position(|e| e.id == "craters").unwrap();
         assert_eq!(p[i + 1].tiles, ["mountain"]);
         assert_eq!(c.siblings("mountain").len(), 1);
         assert!(c.get("mountain").unwrap().is_mega());

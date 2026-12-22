@@ -221,9 +221,10 @@
         ]
       },
       {
-        "id": "crater",
+        "id": "craters",
         "tiles": [
-          "crater"
+          "crater",
+          "crater_pool"
         ]
       },
       {
@@ -2824,6 +2825,81 @@
           "wildflower_single",
           "tree_forest",
           "sapling_spruce"
+        ],
+        "stopped": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false
+        ],
+        "top": 0,
+        "tunnel": null
+      },
+      {
+        "edges": [
+          "Grass",
+          "Grass",
+          "Grass",
+          "Grass",
+          "Grass",
+          "Grass"
+        ],
+        "footprint": false,
+        "heights": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ]
+        ],
+        "id": "crater_pool",
+        "land": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "lanes": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "outer": null,
+        "period": 6,
+        "rail": false,
+        "raisable": true,
+        "scatter": [
+          "outcrop_granite",
+          "boulder_granite",
+          "wildflower_clump",
+          "rock_small",
+          "wildflower_single"
         ],
         "stopped": [
           false,

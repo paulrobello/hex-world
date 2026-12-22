@@ -19,8 +19,8 @@ use bevy::{
     prelude::*,
 };
 use hex_core::{
-    Axial, Endpoint, HEX_RADIUS, LEVEL_STEP, NetworkKind, RiverTile, SocketKind, TileCatalog,
-    TileDef, opposite_edge, river,
+    Axial, Endpoint, HEX_RADIUS, LEVEL_STEP, NetworkKind, RiverTile, SocketKind, StillPool,
+    TileCatalog, TileDef, opposite_edge, river,
 };
 
 use super::{
@@ -394,6 +394,36 @@ pub fn river_height(dist: f32) -> f32 {
     WATER_Y + carve(LAND, dist, RIVER_CUT_W)
 }
 
+/// How far (m) past a still pool's waterline its water surface reaches, tucked under the bank.
+pub const STILL_SURFACE_PAST: f32 = 0.6;
+/// How far (m) past a still pool's waterline the kit holds its bed to the bank profile (water
+/// contract §3c); beyond it the engine's bed is a stand-in for the placeholder bed, the ghost and
+/// the fish, never compared with the kit.
+pub const STILL_SHORE_EXACT: f32 = 0.3;
+/// The stand-in bank's curvature (1/m) past [`STILL_SHORE_EXACT`], up to the tile's level.
+const STILL_BANK_CURVE: f32 = 0.08;
+
+/// A still pool's bed (m, relative to the tile's level) at `q` m from its centre (water contract
+/// §3c): a dish from `waterline - depth` at the centre to the waterline at `radius`, then a bank at
+/// the dish's slope there, curving up past [`STILL_SHORE_EXACT`] to the tile's level (0).
+pub fn still_pool_height(pool: &StillPool, q: f32) -> f32 {
+    let (r, wl, d) = (pool.radius, pool.waterline, pool.depth);
+    if q <= r {
+        return wl - d * (1.0 - (q / r).powi(2));
+    }
+    let past = q - r;
+    let curve = (past - STILL_SHORE_EXACT).max(0.0);
+    (wl + 2.0 * d / r * past + STILL_BANK_CURVE * curve * curve).min(0.0)
+}
+
+/// The water surface at rest (m) on `def` placed at `level`: a still pool's own waterline
+/// (water contract §3c), else [`water_y`].
+pub fn surface_y(def: &TileDef, level: u8) -> f32 {
+    def.pool.map_or(water_y(level), |p| {
+        f32::from(level) * LEVEL_STEP + p.waterline
+    })
+}
+
 /// A spring's pool bed (m) at `dist` m from its node.
 pub fn pool_height(dist: f32) -> f32 {
     WATER_Y + carve(LAND, dist, POOL_W)
@@ -604,6 +634,9 @@ pub enum WaterKind {
     Coast(Coastline),
     /// Ocean on every edge.
     Ocean,
+    /// A still pool on the tile's own floor (water contract §3c): its centre turned to world
+    /// orientation (from the tile centre), and the tile's pool.
+    Pool(Vec2, StillPool),
 }
 
 /// What water a tile carries at `rotation`, if any.
@@ -615,6 +648,9 @@ pub fn stand_in_bed(def: &TileDef, kit_has: impl Fn(&str) -> bool) -> bool {
 }
 
 pub fn water_kind(def: &TileDef, rotation: u8) -> Option<WaterKind> {
+    if let Some(pool) = def.pool {
+        return Some(WaterKind::Pool(turn(rotation, Vec2::from(pool.at)), pool));
+    }
     if def.networks.iter().any(|n| n.kind == NetworkKind::River) {
         if let Some(coast) = Coastline::of(def, rotation) {
             return Some(WaterKind::RiverMouth(coast));
@@ -993,15 +1029,28 @@ impl TileField<'_> {
     fn lift(&self) -> f32 {
         f32::from(self.cell.tile.level) * LEVEL_STEP
     }
+
+    /// Distance from a still pool's centre.
+    fn pool_q(&self, p: Vec2, at: Vec2) -> f32 {
+        p.distance(center(self.cell.tile.cell) + at)
+    }
 }
 
 impl WaterField for TileField<'_> {
     fn level(&self) -> f32 {
-        water_y(self.cell.tile.level)
+        match self.cell.kind {
+            WaterKind::Pool(_, pool) => self.lift() + pool.waterline,
+            _ => water_y(self.cell.tile.level),
+        }
     }
 
+    /// The surface over the material's `sea_level` ([`WATER_Y`]): a still pool stands at its own
+    /// waterline, every other kind at its level's [`water_y`].
     fn water_lift(&self) -> f32 {
-        self.lift()
+        match self.cell.kind {
+            WaterKind::Pool(..) => self.level() - WATER_Y,
+            _ => self.lift(),
+        }
     }
 
     fn height(&self, x: f32, z: f32) -> f32 {
@@ -1017,6 +1066,7 @@ impl WaterField for TileField<'_> {
                 }
                 WaterKind::Coast(coast) => coast_height(self.seaward(p, coast)),
                 WaterKind::Ocean => OCEAN_BED_Y,
+                WaterKind::Pool(at, pool) => still_pool_height(&pool, self.pool_q(p, at)),
             }
     }
 
@@ -1071,6 +1121,14 @@ impl WaterField for TileField<'_> {
                 depth,
                 shore: OPEN_SEA,
             },
+            // Still water: river weight 1 (no waves, no swash, the river's rain rings and its
+            // absorption), no flow.
+            WaterKind::Pool(..) => WaterSample {
+                flow: Vec2::ZERO,
+                river: 1.0,
+                depth,
+                shore: INLAND,
+            },
         }
     }
 
@@ -1088,6 +1146,7 @@ impl WaterField for TileField<'_> {
             }
             WaterKind::Coast(coast) => terrain_color(NO_RIVER, self.seaward(p, coast)),
             WaterKind::Ocean => terrain_color(NO_RIVER, OPEN_SEA),
+            WaterKind::Pool(at, pool) => terrain_color(self.pool_q(p, at) - pool.radius, INLAND),
         }
     }
 
@@ -1364,6 +1423,15 @@ fn water_meshes(cw: &CellWater) -> Vec<(Mesh, Transform)> {
             let keep = |w: Vec2| {
                 w.distance(pool) < POOL_SURFACE || field.river(w).0 < RIBBON_HALF + RIBBON_STEP
             };
+            surfaces.push((
+                surface_mesh_where(&field, cell, rot, keep),
+                cell_transform(cell, rot),
+            ));
+        }
+        WaterKind::Pool(at, pool) => {
+            // The disc over the basin, tucked under the bank past the waterline.
+            let centre = c + at;
+            let keep = |w: Vec2| w.distance(centre) < pool.radius + STILL_SURFACE_PAST;
             surfaces.push((
                 surface_mesh_where(&field, cell, rot, keep),
                 cell_transform(cell, rot),
@@ -4121,6 +4189,100 @@ mod tests {
                 let want = crate::water::legacy::oriented_rivers(&w, &cat);
                 assert_same_paths(&got, &want);
                 assert_eq!(got, want, "bit-equal world points");
+            }
+        }
+    }
+
+    /// Water contract §3c: the crater pool is still water at its own waterline, 3 m under the
+    /// tile's level, over the analytic dish; the dry crater carries none. Its surface stands at
+    /// the waterline with the lift over `sea_level` in UV_1.x, river weight 1 (no waves or swash,
+    /// the river's rain rings), no flow, and no cut face (every edge is Grass).
+    #[test]
+    fn the_crater_pool_is_still_water_at_its_own_waterline() {
+        use bevy::mesh::VertexAttributeValues;
+        let c = cat();
+        assert!(water_kind(c.get("crater").unwrap(), 0).is_none());
+        let def = c.get("crater_pool").unwrap();
+        let pool = def.pool.expect("crater_pool has a pool");
+        assert_eq!(surface_y(def, 0), pool.waterline);
+        assert_eq!(surface_y(c.get("river_straight").unwrap(), 2), water_y(2));
+        // The bed: the dish, the waterline at the radius, the bank at the dish's slope there, the
+        // stand-in bank curving up to the tile's level and never above it.
+        assert_eq!(still_pool_height(&pool, 0.0), pool.waterline - pool.depth);
+        assert!((still_pool_height(&pool, pool.radius) - pool.waterline).abs() < 1e-6);
+        let k = 2.0 * pool.depth / pool.radius;
+        let e = 1e-3;
+        let slope_in =
+            (still_pool_height(&pool, pool.radius) - still_pool_height(&pool, pool.radius - e)) / e;
+        let slope_out =
+            (still_pool_height(&pool, pool.radius + e) - still_pool_height(&pool, pool.radius)) / e;
+        assert!(
+            (slope_in - k).abs() < 0.01 && (slope_out - k).abs() < 0.01,
+            "{slope_in} {slope_out}"
+        );
+        assert!(
+            (still_pool_height(&pool, pool.radius + STILL_SHORE_EXACT)
+                - (pool.waterline + k * STILL_SHORE_EXACT))
+                .abs()
+                < 1e-5
+        );
+        assert_eq!(still_pool_height(&pool, 20.0), 0.0);
+        for level in [0u8, 2] {
+            for rot in 0..6u8 {
+                let t = PlayTile {
+                    level,
+                    ..tile(1, -1, "crater_pool", rot)
+                };
+                let lay = layout(std::slice::from_ref(&t), &c, |_| true);
+                let cw = &lay[&ax(1, -1)];
+                let WaterKind::Pool(at, _) = cw.kind else {
+                    panic!("r{rot}: {:?}", cw.kind)
+                };
+                assert!(cw.exposed.is_empty() && cw.falls.is_empty(), "r{rot}");
+                let f = cw.field();
+                let lift = f32::from(level) * LEVEL_STEP;
+                assert_eq!(f.level(), lift + pool.waterline);
+                assert!((f.water_lift() - (f.level() - WATER_Y)).abs() < 1e-6);
+                let centre = center(t.cell) + at;
+                // The centre turns with the tile: tile-local (0, -0.3) at every rotation.
+                assert!((at.length() - Vec2::from(pool.at).length()).abs() < 1e-5);
+                let s = f.water(centre.x, centre.y);
+                assert_eq!((s.river, s.flow, s.shore), (1.0, Vec2::ZERO, INLAND));
+                assert!((s.depth - pool.depth).abs() < 1e-5, "r{rot}: {}", s.depth);
+                assert!(
+                    (f.height(centre.x, centre.y) - (lift + pool.waterline - pool.depth)).abs()
+                        < 1e-5
+                );
+                // Dry past the waterline, the tile's level at the border.
+                let rim = centre + Vec2::X * (pool.radius + 0.5);
+                assert_eq!(f.water(rim.x, rim.y).depth, 0.0);
+                let border = center(t.cell) + Vec2::X * APOTHEM;
+                assert_eq!(f.height(border.x, border.y), lift);
+                let meshes = water_meshes(cw);
+                assert_eq!(meshes.len(), 1, "one surface, no cut face");
+                let (m, _) = &meshes[0];
+                let Some(VertexAttributeValues::Float32x2(uv1)) = m.attribute(Mesh::ATTRIBUTE_UV_1)
+                else {
+                    panic!("no UV_1")
+                };
+                assert!(uv1.iter().all(|u| u[0] == f.water_lift() && u[1] == 0.0));
+                let Some(VertexAttributeValues::Float32x3(pos)) =
+                    m.attribute(Mesh::ATTRIBUTE_POSITION)
+                else {
+                    unreachable!()
+                };
+                assert!(pos.iter().all(|p| p[1] == f.level()));
+                let idx: Vec<u32> = m.indices().unwrap().iter().map(|i| i as u32).collect();
+                assert!(idx.len() > 300, "r{rot}: {} indices", idx.len());
+                // Every kept triangle touches the disc, so the surface ends under the bank.
+                let tr = cell_transform(t.cell, rot);
+                for tri in idx.chunks(3) {
+                    let near = tri.iter().any(|&i| {
+                        let w = tr.transform_point(Vec3::from(pos[i as usize]));
+                        w.xz().distance(centre) < pool.radius + STILL_SURFACE_PAST
+                    });
+                    assert!(near, "r{rot}: a triangle away from the pool");
+                }
             }
         }
     }

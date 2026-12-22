@@ -410,6 +410,26 @@ pub struct TileDef {
     /// Set on a mega tile: it covers its cell and the six around it.
     #[serde(default)]
     pub footprint: Option<Ring1>,
+    /// Set on a tile with a still pool of its own (the crater pool, P6): the engine draws its water
+    /// (`hex_play::water::tiles::WaterKind::Pool`, water contract §3c).
+    #[serde(default)]
+    pub pool: Option<StillPool>,
+}
+
+/// A still pool on a tile (water contract §3c): water standing on its own floor, below the tile's
+/// level, with no edge carrying it. Tile-local runtime metres at rotation 0; heights are relative
+/// to the tile's level. The kit base is held to the bed this describes: a dish from `waterline -
+/// depth` at the centre up to the waterline at `radius`, then a bank rising at the dish's slope there.
+#[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
+pub struct StillPool {
+    /// The pool's centre (x, z).
+    pub at: [f32; 2],
+    /// Radius of the waterline (m).
+    pub radius: f32,
+    /// The water surface at rest (m, relative to the tile's level).
+    pub waterline: f32,
+    /// Water depth at the centre (m).
+    pub depth: f32,
 }
 
 impl TileDef {
@@ -1214,6 +1234,7 @@ mod tests {
             ground: Ground::Plain,
             tunnel: None,
             footprint: None,
+            pool: None,
         }
     }
 

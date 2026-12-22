@@ -373,5 +373,17 @@
         "size": "1280x800"
       }
     ]
+  },
+  {
+    "name": "crater-pool",
+    "about": "Crater pool review shots (P6, CR5 O1): the still pool beside the dry crater, a level-1 pool, and in rain",
+    "doc": "Crater pool review shots (P6, owner CR5 O1): runs `docs/checkpoints/crater-pool/crater-pool-shots.json` natively under `caffeinate -d -u` with `--clock fixed --water_clock fixed`. The world is a crater pool at level 0 with forest on its north side, the dry crater east of it, and a level-1 crater pool ringed by level-0 Meadow further east. Frames: `crater-pool-overview`, `crater-pool-play` (the play camera over both craters), `crater-pool-bowl` (into the pool's bowl), `crater-pool-close` (over the rim at the water), `crater-pool-shore-low` (eye height on the floor at the shore), `crater-pool-beside-dry` (the pool and the dry crater side by side), `crater-pool-raised-play`, then under `set_weather` rain 0.6 `crater-pool-rain-play`, `crater-pool-rain-bowl` and `crater-pool-rain-close`, plus `crater-pool-world-state`. Load-sensitive: host 1-minute load 15 or under before and after",
+    "runs": [
+      {
+        "script": "docs/checkpoints/crater-pool/crater-pool-shots.json",
+        "out": "docs/checkpoints/crater-pool",
+        "args": "--scenario play --clock fixed --water_clock fixed"
+      }
+    ]
   }
 ]

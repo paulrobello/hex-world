@@ -536,6 +536,7 @@ mod tests {
             ("peak_granite", 6),
             ("crater", 6),
             ("mountain", 6),
+            ("crater_pool", 6),
             ("road_ramp", 6),
             ("road_tunnel_portal", 6),
             ("rail_tunnel_portal", 6),
@@ -567,7 +568,7 @@ mod tests {
         for (id, n) in want {
             assert_eq!(distinct(id), n, "{id}");
         }
-        assert_eq!(ThumbRun::new(&c).stages.len(), 57 + 279);
+        assert_eq!(ThumbRun::new(&c).stages.len(), 58 + 285);
     }
 
     #[test]

@@ -128,6 +128,7 @@ pub const LANDFORM_TOPS: &[(&str, f32)] = &[
     ("hill_meadow", 9.44),
     ("peak_granite", 17.68),
     ("crater", 1.67),
+    ("crater_pool", 2.17),
 ];
 
 /// A single tile's landform top over its level ([`LANDFORM_TOPS`]), 0 for every other tile.
@@ -2091,7 +2092,7 @@ pub(crate) mod tests {
     #[test]
     fn every_mvp_tile_resolves_and_biomes_index() {
         let c = PlayCatalog::default();
-        assert_eq!(c.0.tiles().len(), 57);
+        assert_eq!(c.0.tiles().len(), 58);
         let biomes: std::collections::BTreeSet<_> =
             c.0.tiles().iter().map(|t| biome_index(t.biome)).collect();
         assert_eq!(biomes.len(), 4);

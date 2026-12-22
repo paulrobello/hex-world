@@ -15,7 +15,7 @@ use crate::{
         PlayTile,
         scatter::{self, Surface, TileScatter, Tri, turn},
     },
-    water::tiles::{WATER_Y, WaterKind, water_kind, water_y},
+    water::tiles::{WATER_Y, WaterKind, surface_y, water_kind},
 };
 use hex_render::kit_runtime::piece_rotation;
 
@@ -125,7 +125,8 @@ struct CellGround {
     /// cover past the arch) rides the car's own tile ([`WalkGround::ride_car`]).
     car_paths: bool,
     water: bool,
-    /// The water surface at rest on the tile, [`water_y`] of its level.
+    /// The water surface at rest on the tile: [`surface_y`] (a still pool's waterline, else
+    /// `water_y` of its level).
     water_y: f32,
     /// River or spring water: deeper than [`MAX_WADE`] is crossed at that depth, not refused.
     ford: bool,
@@ -398,7 +399,7 @@ impl WalkGround {
                     || def.networks.iter().any(|n| n.kind == NetworkKind::Road),
                 ride_max: ride_max.unwrap_or(f32::MIN),
                 water: water_kind(def, t.rotation).is_some(),
-                water_y: water_y(t.level),
+                water_y: surface_y(def, t.level),
                 ford: matches!(
                     water_kind(def, t.rotation),
                     Some(WaterKind::River | WaterKind::Spring(_))

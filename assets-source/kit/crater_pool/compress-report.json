@@ -1,0 +1,183 @@
+{
+  "name": "crater_pool",
+  "date": "2026-12-22T18:49:54.374Z",
+  "toolVersions": {
+    "gltfTransform": "4.5.1",
+    "meshoptimizer": "1.3.0",
+    "ktxSoftware": "ktx version: v4.4.2",
+    "node": "v26.15.0"
+  },
+  "settings": {
+    "meshopt": "EXT_meshopt_compression QUANTIZE (FLOAT attributes)",
+    "uastcQuality": 4,
+    "uastcThreads": 1,
+    "uastcAslrOff": true,
+    "zstd": 18,
+    "rdo": {
+      "albedo": {
+        "srgb": true,
+        "rdo": 0.5,
+        "normalize": false
+      },
+      "emissive": {
+        "srgb": true,
+        "rdo": 0.5,
+        "normalize": false
+      },
+      "normal": {
+        "srgb": false,
+        "rdo": 0.25,
+        "normalize": true
+      },
+      "orm": {
+        "srgb": false,
+        "rdo": 0.5,
+        "normalize": false
+      },
+      "masks": {
+        "srgb": false,
+        "rdo": 0.5,
+        "normalize": false
+      }
+    }
+  },
+  "textureEncodes": [
+    {
+      "channel": "albedo",
+      "family": "bc7",
+      "path": "assets/kit/p1/crater_pool/crater_pool.albedo.bc7.ktx2",
+      "format": "BC7_SRGB",
+      "transfer": "srgb",
+      "vkFormat": 146,
+      "levels": 11,
+      "bytes": 772098,
+      "sha256": "0e79810350ebd3433387a916587e1e0d4fc43287af0bc177a33bcbc6746ea65e"
+    },
+    {
+      "channel": "albedo",
+      "family": "astc",
+      "path": "assets/kit/p1/crater_pool/crater_pool.albedo.astc.ktx2",
+      "format": "ASTC_SRGB",
+      "transfer": "srgb",
+      "vkFormat": 158,
+      "levels": 11,
+      "bytes": 777488,
+      "sha256": "eb6432870b451e4e84cecf6d129f0314cd782c099397f78835620bb6784e7f2e"
+    },
+    {
+      "channel": "albedo",
+      "family": "png",
+      "path": "assets/kit/p1/crater_pool/crater_pool.albedo.png",
+      "format": "PNG",
+      "transfer": "srgb",
+      "bytes": 1273579,
+      "sha256": "4d385283ced6e57d65f1994d03e324094ad848c48abedb3f5cbfe6bfbf848013"
+    },
+    {
+      "channel": "masks",
+      "family": "bc7",
+      "path": "assets/kit/p1/crater_pool/crater_pool.masks.bc7.ktx2",
+      "format": "BC7_UNORM",
+      "transfer": "linear",
+      "vkFormat": 145,
+      "levels": 10,
+      "bytes": 25216,
+      "sha256": "f79d25a7b44c65a466a206cc6740a592509cd559956faaaa73ed1a156e017a25"
+    },
+    {
+      "channel": "masks",
+      "family": "astc",
+      "path": "assets/kit/p1/crater_pool/crater_pool.masks.astc.ktx2",
+      "format": "ASTC_UNORM",
+      "transfer": "linear",
+      "vkFormat": 157,
+      "levels": 10,
+      "bytes": 24754,
+      "sha256": "be9a9f357b201aabdcd827701bc9d2b1cc3bdfaaa53f1a43e8d4105942cfd413"
+    },
+    {
+      "channel": "masks",
+      "family": "png",
+      "path": "assets/kit/p1/crater_pool/crater_pool.masks.png",
+      "format": "PNG",
+      "transfer": "linear",
+      "bytes": 28936,
+      "sha256": "69b86ca647976f5a5e95ae92a6472aac8d3441e61a7987a8076defa99b95b5b2"
+    },
+    {
+      "channel": "normal",
+      "family": "bc7",
+      "path": "assets/kit/p1/crater_pool/crater_pool.normal.bc7.ktx2",
+      "format": "BC7_UNORM",
+      "transfer": "linear",
+      "vkFormat": 145,
+      "levels": 10,
+      "bytes": 190694,
+      "sha256": "a8e780293cbcf3a4881626598fb5ae9048737a4094e9fc5a243c374befc8a67e"
+    },
+    {
+      "channel": "normal",
+      "family": "astc",
+      "path": "assets/kit/p1/crater_pool/crater_pool.normal.astc.ktx2",
+      "format": "ASTC_UNORM",
+      "transfer": "linear",
+      "vkFormat": 157,
+      "levels": 10,
+      "bytes": 191571,
+      "sha256": "efff1c6d772d51f00aeb6f98a645a96cbd0ce3e108f9a72570192885ca4385a6"
+    },
+    {
+      "channel": "normal",
+      "family": "png",
+      "path": "assets/kit/p1/crater_pool/crater_pool.normal.png",
+      "format": "PNG",
+      "transfer": "linear",
+      "bytes": 323297,
+      "sha256": "ff88670d1a98c920eb798d2e03eaca55641a73e26b33af8b1f11fccf899a2914"
+    },
+    {
+      "channel": "orm",
+      "family": "bc7",
+      "path": "assets/kit/p1/crater_pool/crater_pool.orm.bc7.ktx2",
+      "format": "BC7_UNORM",
+      "transfer": "linear",
+      "vkFormat": 145,
+      "levels": 10,
+      "bytes": 133450,
+      "sha256": "06d25a0550ed07c441deb32900957f07a51f436ed522c189836b68e09624c91f"
+    },
+    {
+      "channel": "orm",
+      "family": "astc",
+      "path": "assets/kit/p1/crater_pool/crater_pool.orm.astc.ktx2",
+      "format": "ASTC_UNORM",
+      "transfer": "linear",
+      "vkFormat": 157,
+      "levels": 10,
+      "bytes": 141355,
+      "sha256": "22fb84d9d00f3bd59c378b7201b360f611e9dbe3f193fb541391d34e787db4ad"
+    },
+    {
+      "channel": "orm",
+      "family": "png",
+      "path": "assets/kit/p1/crater_pool/crater_pool.orm.png",
+      "format": "PNG",
+      "transfer": "linear",
+      "bytes": 203290,
+      "sha256": "c9444f00f1b8e238bc2e12f45339064dc9b702599317668aae66f0ca7bee9965"
+    }
+  ],
+  "budgets": {
+    "class": "piece",
+    "ktxMax": 1500000,
+    "ktxBytes": {
+      "bc7": 1121458,
+      "astc": 1135168
+    },
+    "glbBytes": 181800
+  },
+  "glb": {
+    "bytes": 181800,
+    "sha256": "ccf453124bf4050f36d771d577b615a8ee1ef2d523d29d3c61a127071526c5ee"
+  }
+}

@@ -567,9 +567,12 @@ pub fn river_room() -> f32 {
 }
 
 /// River water for the fish: a river or spring tile (river fish keep small groups and the river
-/// palette there); a mouth, coast or ocean tile is sea water.
+/// palette there), and a still pool's fresh water; a mouth, coast or ocean tile is sea water.
 pub fn river_water(kind: &WaterKind) -> bool {
-    matches!(kind, WaterKind::River | WaterKind::Spring(_))
+    matches!(
+        kind,
+        WaterKind::River | WaterKind::Spring(_) | WaterKind::Pool(..)
+    )
 }
 
 /// Fish species the fish are drawn as (`boids::FISH`: 0 `fish_trout`, 1 `fish_mackerel`).

@@ -573,11 +573,13 @@ const MOUNTAIN_TEXEL_MIN_PX_PER_M: f32 = 15.0;
 /// The single-tile landforms' unique rock and scree (spec 2026-11-13 D8, scoped as A54): each piece's
 /// measured LOD0 density on its 1024² atlas rounded down to a multiple of 5 px/m, never under the
 /// massif's 20. hill_meadow's slabs measure 54.7 px/m, peak_granite's 18 m of granite 24.5 px/m,
-/// crater's ledges 48.1 px/m.
+/// crater's ledges 48.1 px/m, crater_pool's 42.3 px/m (its floor 2.7 m down, the same atlas over
+/// more rock and the basin's scree).
 const LANDFORM_TEXEL_MIN_PX_PER_M: &[(&str, f32)] = &[
     ("hill_meadow", 50.0),
     ("peak_granite", 20.0),
     ("crater", 45.0),
+    ("crater_pool", 40.0),
 ];
 
 /// The waterfall fall faces' unique granite (rivers-at-levels Task 18, scoped as A54 pending the
@@ -6478,4 +6480,128 @@ fn a_borrowed_map_set_is_one_bake_shipped_once() {
         }
     }
     fail(errors);
+}
+
+/// Water contract §3c: a tile's still pool is drawn by the engine over its base, so the base's
+/// LOD0 basin is the engine's bed (`still_pool_height`) out to `STILL_SHORE_EXACT` past the
+/// waterline, no LOD0 ground outside the water's surface disc dips under the waterline (an
+/// undrawn puddle), and the bake report records the tile's pool.
+#[test]
+fn still_pool_bases_hold_the_engine_basin() {
+    use hex_play::water::tiles::{STILL_SHORE_EXACT, STILL_SURFACE_PAST, still_pool_height};
+    let kit = kits().pop().unwrap();
+    let catalog = hex_core::TileCatalog::builtin().expect("builtin tile catalog");
+    let mut e = vec![];
+    let mut seen = 0;
+    for def in catalog.tiles() {
+        let Some(pool) = def.pool else { continue };
+        seen += 1;
+        let Some(p) = kit
+            .manifest
+            .pieces
+            .iter()
+            .find(|p| p.id == def.base.as_str())
+        else {
+            e.push(format!(
+                "{}: base {} not in the manifest",
+                def.id,
+                def.base.as_str()
+            ));
+            continue;
+        };
+        let (doc, buffers, _) = match plain(&kit, p) {
+            Ok(v) => v,
+            Err(err) => {
+                e.push(err);
+                continue;
+            }
+        };
+        let name = lod_mesh_name(&p.id, 0);
+        let Some(m) = mesh_named(&doc, &name) else {
+            e.push(format!("{}: mesh {name} missing", p.id));
+            continue;
+        };
+        let at = Vec2::from(pool.at);
+        let (mut shore, mut worst, mut dip) = (0, 0.0f32, None::<[f32; 3]>);
+        let ground: Vec<[f32; 3]> = m
+            .primitives()
+            .filter(|prim| {
+                prim.material()
+                    .name()
+                    .is_some_and(|n| n.ends_with("_cap") || n.ends_with("_scree"))
+            })
+            .flat_map(|prim| {
+                prim.reader(|b| Some(&buffers[b.index()]))
+                    .read_positions()
+                    .map(|i| i.collect::<Vec<_>>())
+                    .unwrap_or_default()
+            })
+            .collect();
+        for v in ground {
+            let q = Vec2::new(v[0], v[2]).distance(at);
+            if q <= pool.radius + STILL_SHORE_EXACT {
+                shore += 1;
+                worst = worst.max((v[1] - still_pool_height(&pool, q)).abs());
+            } else if q >= pool.radius + STILL_SURFACE_PAST
+                && v[1] < pool.waterline - 1e-3
+                && dist_to_border(v[0], v[2]) > 0.05
+                && dip.is_none_or(|d| v[1] < d[1])
+            {
+                dip = Some(v);
+            }
+        }
+        if shore < 50 {
+            e.push(format!("{}: only {shore} LOD0 vertices in the basin", p.id));
+        }
+        if worst > 0.03 {
+            e.push(format!(
+                "{}: LOD0 basin leaves the engine bed by {worst:.3} m",
+                p.id
+            ));
+        }
+        if let Some(v) = dip {
+            e.push(format!(
+                "{}: LOD0 ground at {v:?} under the waterline {} outside the water",
+                p.id, pool.waterline
+            ));
+        }
+        let report = repo().join(format!("assets-source/kit/{}/bake-report.json", p.id));
+        match std::fs::read_to_string(&report)
+            .map_err(|err| err.to_string())
+            .and_then(|t| {
+                serde_json::from_str::<serde_json::Value>(&t).map_err(|err| err.to_string())
+            }) {
+            Ok(r) => {
+                let num = |k: &str| r["pool"][k].as_f64().map(|v| v as f32);
+                let centre = &r["pool"]["centreRuntimeXZ"];
+                let got = [
+                    r["poolWaterlineM"].as_f64().map(|v| v as f32),
+                    num("radiusM"),
+                    num("depthM"),
+                    centre[0].as_f64().map(|v| v as f32),
+                    centre[1].as_f64().map(|v| v as f32),
+                ];
+                let want = [
+                    pool.waterline,
+                    pool.radius,
+                    pool.depth,
+                    pool.at[0],
+                    pool.at[1],
+                ];
+                if got
+                    .iter()
+                    .zip(want)
+                    .any(|(g, w)| g.is_none_or(|g| (g - w).abs() > 0.01))
+                {
+                    e.push(format!(
+                        "{}: bake report pool {got:?} is not the tile's {want:?}",
+                        p.id
+                    ));
+                }
+            }
+            Err(err) => e.push(format!("{}: {err}", report.display())),
+        }
+    }
+    assert!(seen > 0, "no tile has a still pool");
+    fail(e);
 }
