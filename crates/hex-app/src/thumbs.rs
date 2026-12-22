@@ -558,7 +558,7 @@ mod tests {
         for (id, n) in want {
             assert_eq!(distinct(id), n, "{id}");
         }
-        assert_eq!(ThumbRun::new(&c).stages.len(), 55 + 267);
+        assert_eq!(ThumbRun::new(&c).stages.len(), 56 + 273);
     }
 
     #[test]
