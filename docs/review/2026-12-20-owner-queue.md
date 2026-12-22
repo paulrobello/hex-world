@@ -303,3 +303,4 @@ Branch `worktree-agent-adca76acc9f112440` (tip `73f45cf`): checkall-ci green on 
 - **PSQ2.** Roofed air is 70-97% dry (boxes sit under the soffit). O1 accept (recommended) / O2 cover more.
 - **PSQ3.** 32-box cap near the camera. O1 keep (recommended) / O2 raise.
 - **PSQ4.** barn_red_b lean-to not covered. O1 leave (recommended) / O2 add.
+- **ANSWER** (owner, 2026-12-22: "approved, use recomendations"): PSR1 approve; PSQ1 O1 a follow-up card to mask lying snow, wet ground and rain rings under the ceilings; PSQ2 O1 accept; PSQ3 O1 keep the 32-box cap; PSQ4 O1 leave the barn lean-to.
