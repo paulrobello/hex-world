@@ -17,8 +17,8 @@
 | Frames | What to look at |
 |---|---|
 | `precip-clear`, `-rain-0.6`, `-rain-1.0`, `-snow-0.6` | The town and river from the play camera. The rain frames set the surface fully wet (`wetness` 1) so the look does not depend on how long it rained. In rain the meadow goes dark and glossy and takes the sky's reflection. In winter the season itself lays 0.85 of snow (`season.season_snow`), so with snow 0.6 falling and 0.6 lying the surface is fully covered (`season.snow` 1.0 in `precip-snow-state.json`). |
-| `precip-horizon-clear`, `-fog-0.6`, `-storm` | A low view over the town's north-west corner, with the sky above. The storm greys the sky and the light and raises the cover to at least 0.85. Fog 0.6 leaves this frame unchanged (see Known limits). |
-| `precip-flash-00` to `-11` | Twelve consecutive frames (1/60 s apart) over one lightning pulse, timed from the pulse schedule. The sheet shows the brightest. Mean luma is 0.208 before the pulse, rises over 4 frames to 0.244 at `precip-flash-06` and has faded to 0.230 by `-11`. |
+| `precip-horizon-clear`, `-fog-0.6`, `-storm` | A low view over the town's north-west corner, with the sky above. The storm greys the sky and the light and raises the cover to at least 0.85. Fog 0.6 and the storm grey the far town (owner PQ-E O1; before/after pairs in `../p5-precip-followups/`). |
+| `precip-flash-00` to `-11` | Twelve consecutive frames (1/60 s apart) over one lightning pulse, timed from the pulse schedule. The sheet shows the brightest. Mean luma is 0.212 before the pulse, rises over 4 frames to 0.246 at `precip-flash-06` and has faded to 0.233 by `-11` (re-shot 2026-12-21 under the PQ-E storm fog). |
 | `precip-close-river-dry`, `-river-rings` | A river reach from 24 m. |
 | `precip-close-sea-dry`, `-sea-rings` | The shallows from 6 m, for the rain rings on the sea. |
 | `precip-close-ground-dry`, `-ground-wet` | A road and meadow, dry and in rain 1.0. Rain darkens the asphalt and the grass. |
@@ -28,13 +28,11 @@
 
 ## Known limits
 
-- **Weather fog is invisible on this world, and on every world the game builds today (finding for PR1).**
-  - Weather fog never starts nearer than 1,500 m past the view anchor, where the view meets the ground (owner PQ5 O1, `hooks::WEATHER_FOG_MIN_START`).
-  - The 2,066-tile world is about 1.4 km across, so no land in it lies that far past the anchor. A farther camera does not help, because the start moves out with the anchor.
-  - So `precip-fog-0.6` matches `precip-horizon-clear`. Making fog visible needs a nearer start than PQ5 chose, which is the owner's call.
+- **Weather fog start (PQ-E O1, 2026-12-21, superseding the PQ5 start).** The 1,500 m start of PQ5 lay past every world the game builds, so fog never showed. The fog dial and a storm (at 0.8 of its intensity) now bring the start in from 1,500 m past the view anchor to the anchor itself by fog 0.5, with the end `300 m / fog` past it (`hooks::weather_fog`). Rain and snow alone keep the horizon band. At the default play camera (anchor 145 m, top of the frame 154 m past it) fog 0.6 mixes 22% into the farthest ground, fog 1.0 49% and a storm 39%, and the anchor stays clear. Light fog (below about 0.4) still starts past the far edge of a play view. The far orbit (2,500 m) moves the range out with its anchor, so it stays clear. Evidence: `../p5-precip-followups/`.
+- **Fogged land meets an unfogged sky.** Distance fog greys the land only, so at the horizon the greyed land ends against the noon sky's own colour (`fu-horizon-fog-0.6`). See the owner question in `../p5-precip-followups/README.md`.
 - **Fog and storm reach the sky's own colour only through cover.** At noon under a clear base the sky behind the world stays the backdrop colour.
 - **Wet meadow gloss.** In rain the ground and grass take a strong, wavy sky reflection (`precip-rain-1.0`, `precip-close-ground-wet`, the meadow in `precip-close-river-rings`). Whether that sheen is too strong at the play camera belongs under PR1.
-- **Rain on water.** On the river, rain 1.0 reads as a bright sparkle field. On the sea it darkens the water and breaks up its caustic highlights rather than drawing distinct rings (`precip-close-sea-rings` from 6 m). The rings exist on the sea path (`rain_ring` feeds the sea's detail normal too), but each one grows to 0.5 m across at most and fades as it grows, and the sea's own ripple detail swamps them. The ring size and strength also belong under PR1.
+- **Rain on water.** On the river, rain 1.0 reads as a bright sparkle field. On the sea (owner PQ-F O1, 2026-12-21) the rings are the river's 10 times larger, up to 5 m across, with a foam crest: large white rings at `precip-close-sea-rings` (6 m), and separate small rings from the play camera (`../p5-precip-followups/`). The first sea rings grew to 0.5 m at most and the sea's ripples swamped them.
 - **Thunder is an engine event, not yet a sound.** A `thunder` event fires at the start of every lightning pulse (`sim::publish_thunder`; native runs log `event: {"type":"thunder","storm":1.0}`), and the bridge carries it. No audio cue plays it yet: Task 8 (rain and thunder audio) waits on PQ-D and the owner's ear.
 
 ## Performance (owner PQ11: up to 0.75 ms p95 at High over clear)

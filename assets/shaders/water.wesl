@@ -91,6 +91,15 @@ struct WaterVarying {
 // (hex_play::harbor::CALM_KEEP, owner HQ3 O1: calmer, not still).
 const CALM_KEEP: f32 = 0.25;
 
+// Sea rain rings (water.rs `SEA_RING_SCALE`, `SEA_RING_PACE`, `SEA_RING_GAIN`, `SEA_RING_FOAM`):
+// the river's rings scaled up in size, slowed and strengthened, with a foam crest.
+const SEA_RING_SCALE: f32 = 10.0;
+const SEA_RING_PACE: f32 = 0.4;
+const SEA_RING_GAIN: f32 = 1.5;
+// How white a sea ring's crest turns (a share of its normal tilt): at play distance the tilt
+// alone barely shifts the flat sea's colour, so the crest also takes a little foam.
+const SEA_RING_FOAM: f32 = 0.9;
+
 // The wave and swash scale at `calm`.
 fn calm_keep(calm: f32) -> f32 {
     return 1.0 - (1.0 - CALM_KEEP) * calm;
@@ -273,11 +282,22 @@ fn fragment(in: WaterVarying) -> @location(0) vec4<f32> {
     let r1 = ripple(p - in.flow * ph1 * period + vec2(0.37, 0.61), 2.3);
     let riv = mix(r0, r1, w1) * (0.35 + 0.6 * speed);
     // Rain rings (wc::rain_ring) on the water clock: one layer, two at High and Ultra (WATER_HQ).
+    // The sea's are SEA_RING_SCALE times larger, slower and SEA_RING_GAIN stronger, with a foam
+    // crest (ring_foam), so they read over its ripples at play distance (owner PQ-F O1); rivers keep the original rings. Neither
+    // is scaled by a harbour's calm.
     var ring_layers = 1u;
     @if(WATER_HQ) {
         ring_layers = 2u;
     }
-    let detail = mix(sea * 0.22, riv, river) + wc::rain_ring(p, t, water.rain, ring_layers);
+    var sea_ring = vec2(0.0);
+    var river_ring = vec2(0.0);
+    if (river < 1.0) {
+        sea_ring = wc::rain_ring(p / SEA_RING_SCALE, t * SEA_RING_PACE, water.rain, ring_layers) * SEA_RING_GAIN;
+    }
+    if (river > 0.0) {
+        river_ring = wc::rain_ring(p, t, water.rain, ring_layers);
+    }
+    let detail = mix(sea * 0.22, riv, river) + mix(sea_ring, river_ring, river);
     let skirt = in.skirt > 0.5;
     let sheet = in.sheet.x > 0.5;
     // Waterfall sheet: streaks advected down the fall in the flow map's two phases, in sheet
@@ -409,7 +429,9 @@ fn fragment(in: WaterVarying) -> @location(0) vec4<f32> {
     @if(WATER_HQ) {
         sheet_foam = select(mix(0.2 + 0.4 * fall_streak, 1.0, smoothstep(0.0, SHEET_CLEAR, in.sheet.z)), 1.0, below_ledge);
     }
-    let foam = select(max(select(clamp((raw - (1.0 - nb) * 0.85) * 2.4, 0.0, 1.0), 0.0, skirt), mist), sheet_foam, sheet);
+    // A sea rain ring's crest whitens (0 off the sea and without rain).
+    let ring_foam = min(length(sea_ring) * SEA_RING_FOAM, 0.6) * (1.0 - river);
+    let foam = select(max(select(clamp((raw - (1.0 - nb) * 0.85) * 2.4, 0.0, 1.0), 0.0, skirt), max(mist, ring_foam)), sheet_foam, sheet);
 
     // Surface lighting from Bevy's PBR: IBL reflection and the sun's specular (glints) with its
     // shadows, plus the in-scattered body as a diffuse layer and foam as a rough white one.

@@ -229,7 +229,7 @@ def play_script() -> list[dict]:
         SEA, *shot("precip-close-sea-rings"),
         GROUND, *shot("precip-close-ground-wet"),
         {"cmd": "dump_state", "name": "precip-rain-state"},
-        # Fog alone: never nearer than 1,500 m past where the view meets the ground (owner PQ5 O1).
+        # Fog alone: from where the view meets the ground at fog 0.5 and up (owner PQ-E O1).
         weather(**{**CLEAR, "fog": 0.6}),
         HORIZON, *shot("precip-fog-0.6", 120),
         # Storm: rain at the storm's intensity, cover at least 0.85, lightning on.
@@ -284,10 +284,62 @@ def tunnel_script() -> list[dict]:
     ]
 
 
+# PQ-E / PQ-F follow-ups: cameras at the default play camera's pitch and distance (41 degrees,
+# 145 m; `hex_play::play` start camera (14, 95, 125) toward (14, 0, 16)), over the town and the sea.
+PLAY_TOWN = orbit(-22, 10, 240, 41, 145, "meadow", house=0.15, road=0.1, river=0.05)
+PLAY_SEA = orbit(6, -2, 270, 41, 145, "ocean", ocean=0.5)
+# The walker on a meadow cell south of the town, looking across its roads and houses: no empty
+# cell in the frame (a level ray-cast census at eye height).
+assert TILES.get((-11, 25)) == "meadow"
+WALK = {"cmd": "walk_to", "x": round(to_world(-11, 25)[0], 2), "z": to_world(-11, 25)[1], "heading": 300, "pitch": -2}
+
+
+def followups_script() -> list[dict]:
+    """Owner PQ-E O1 (weather fog start) and PQ-F O1 (sea rings) before/after pairs: run on the
+    base and the tip binaries into separate directories. The play camera is the orbit camera (not
+    photo mode), since walk mode refuses to start in photo mode."""
+    s: list[dict] = [
+        {"cmd": "set_time_of_day", "hour": 12.0, "auto": False},
+        weather(**CLEAR, cover=0.0, offset=[0, 0]),
+        {"cmd": "wait", "frames": 300},
+        PLAY_TOWN, *shot("fu-play-clear"),
+        PLAY_SEA, *shot("fu-sea-play-dry"),
+        weather(**{**CLEAR, "fog": 0.6}),
+        PLAY_TOWN, *shot("fu-play-fog-0.6", 120),
+        HORIZON, *shot("fu-horizon-fog-0.6"),
+        weather(**{**CLEAR, "fog": 1.0}),
+        PLAY_TOWN, *shot("fu-play-fog-1.0", 120),
+        weather(**{**CLEAR, "storm": 1.0, "wetness": 1.0}, lightning=False),
+        PLAY_TOWN, *shot("fu-play-storm", 120),
+        HORIZON, *shot("fu-horizon-storm"),
+        weather(**{**CLEAR, "rain": 1.0, "wetness": 1.0}),
+        PLAY_TOWN, *shot("fu-play-rain-1.0", 120),
+        PLAY_SEA, *shot("fu-sea-play-rain"),
+        SEA, *shot("fu-sea-close-rain"),
+        RIVER, *shot("fu-river-rain"),
+        {"cmd": "dump_state", "name": "fu-rain-state"},
+        weather(**CLEAR),
+        {"cmd": "walk", "on": True, "pointer_lock": None},
+        WALK, *shot("fu-walk-clear", 120),
+        weather(**{**CLEAR, "fog": 0.6}),
+        *shot("fu-walk-fog-0.6", 120),
+        weather(**{**CLEAR, "storm": 1.0, "wetness": 1.0}, lightning=False),
+        *shot("fu-walk-storm", 120),
+        {"cmd": "dump_state", "name": "fu-walk-state"},
+        {"cmd": "exit"},
+    ]
+    return s
+
+
 def main() -> int:
     for name, script in (("precip-world.json", play_script()), ("precip-lightning.json", lightning_script()),
                          ("precip-tunnel.json", tunnel_script())):
         (HERE / name).write_text(json.dumps(script, indent=1) + "\n")
+        print(f"wrote {name}: {len(script)} commands")
+    fu = HERE.parent / "p5-precip-followups"
+    fu.mkdir(exist_ok=True)
+    for name, script in (("followups.json", followups_script()),):
+        (fu / name).write_text(json.dumps(script, indent=1) + "\n")
         print(f"wrote {name}: {len(script)} commands")
     for name, cam in (("overview", OVERVIEW), ("horizon", HORIZON), ("river", RIVER), ("sea", SEA),
                       ("ground", GROUND), ("roofs", ROOFS)):

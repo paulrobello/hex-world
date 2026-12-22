@@ -408,34 +408,67 @@ pub fn receiver_residual_scale(local_dim: f32, global_dim: f32) -> f32 {
     (1.0 - local_dim.clamp(0.0, 1.0).max(g)) / (1.0 - g)
 }
 
-/// Weather fog never starts nearer than this past where the view meets the ground (owner PQ5 O1,
-/// 2026-12-21: the horizon model only, never inside editing range).
-pub const WEATHER_FOG_MIN_START: f32 = FOG_START;
-/// Where full weather fog is complete, past the view anchor: nearer than the hour's [`FOG_END`],
-/// so heavy weather closes the horizon in.
+/// Where full rain and snow fog is complete, past the view anchor: nearer than the hour's
+/// [`FOG_END`], so heavy rain closes the horizon in. Rain and snow alone keep the horizon band,
+/// clear to [`FOG_START`] past the anchor.
 pub const WEATHER_FOG_END: f32 = 2600.0;
+/// The fog dial (and a storm, as [`STORM_FOG`] of its intensity) brings the start in from
+/// [`FOG_START`] to the view anchor, reaching it at this dial value (owner PQ-E O1, 2026-12-21:
+/// the PQ5 start was past every world the game builds, so weather fog never showed).
+pub const WEATHER_FOG_NEAR_AT: f32 = 0.5;
+/// The near fog's end past the anchor at a full dial (m): it is `WEATHER_FOG_NEAR_END / dial`,
+/// so fog 0.6 is full 500 m past the anchor and fog 1.0 at 300 m, and the end moves out to the
+/// horizon band's as the dial falls to 0.
+pub const WEATHER_FOG_NEAR_END: f32 = 300.0;
+/// A storm fogs like the fog dial at this share of its intensity (above fog 0.6, so a storm greys
+/// the world more than fog 0.6).
+pub const STORM_FOG: f32 = 0.8;
+/// How much a full storm darkens the fog's grey, so it matches the storm's dimmed land and sky
+/// instead of glowing over them (fog is mixed in after exposure).
+pub const STORM_FOG_DARKEN: f32 = 0.5;
 /// The weather fog's colour at the noon sky: a neutral grey, scaled by the hour's sky intensity so
 /// night weather fog stays dark. Fog is mixed in after exposure, so it is kept dim.
 const WEATHER_FOG_GREY: [f32; 3] = [0.30, 0.32, 0.35];
 
-/// The fog under `p`: the hour's horizon fog `hour` exactly when no weather fogs (fog, rain and
-/// snow all 0, storm counted as rain), else a horizon band at least as dense, never starting
-/// before [`WEATHER_FOG_MIN_START`] and fading toward the hour's colour at night (`sky`, the hour's
-/// IBL intensity). The only writer of `DistanceFog` stays [`apply_time_of_day`], which composes it.
+/// The share of a pixel `fog` mixes in at `past` m beyond the start of [`fog_range`]'s offset
+/// (that is, past the view anchor): Bevy's linear falloff (`bevy_pbr` `fog.wesl` `linear_fog`,
+/// over the camera-to-fragment distance), times the colour's alpha.
+pub fn fog_share(fog: &HorizonFog, past: f32) -> f32 {
+    let ramp = 1.0 - ((fog.end - past) / (fog.end - fog.start)).clamp(0.0, 1.0);
+    fog.color.alpha() * ramp
+}
+
+/// The fog under `p`: the hour's horizon fog `hour` exactly when no weather fogs (fog, rain,
+/// snow and storm all 0), else at least as dense, fading toward the hour's colour at night (`sky`,
+/// the hour's IBL intensity). Rain and snow alone keep the horizon band (clear to [`FOG_START`]
+/// past the view anchor). The fog dial and a storm bring the start in to the anchor
+/// ([`WEATHER_FOG_NEAR_AT`]) and the end to [`WEATHER_FOG_NEAR_END`] over the dial, so the half
+/// of the view nearer than the anchor always stays clear. The only writer of `DistanceFog` stays
+/// [`apply_time_of_day`], which composes it.
 pub fn weather_fog(
     hour: Option<HorizonFog>,
     p: &crate::precip::Precipitation,
     sky: f32,
 ) -> Option<HorizonFog> {
     let p = p.clamped();
-    let w = p.fog.max(0.6 * p.rain_now()).max(0.5 * p.snow);
+    let near = p.fog.max(STORM_FOG * p.storm);
+    let w = near.max(0.6 * p.rain_now()).max(0.5 * p.snow);
     if w <= 0.0 {
         return hour;
     }
     let lift = (sky / IBL_INTENSITY).clamp(0.0, 1.0);
-    let grey = Vec3::from(WEATHER_FOG_GREY) * lift;
+    let grey = Vec3::from(WEATHER_FOG_GREY) * lift * (1.0 - STORM_FOG_DARKEN * p.storm);
     let alpha = 0.35 + 0.6 * w;
-    let end = FOG_END + (WEATHER_FOG_END - FOG_END) * w;
+    let horizon_end = FOG_END + (WEATHER_FOG_END - FOG_END) * w;
+    let (start, end) = if near > 0.0 {
+        let pull = (near / WEATHER_FOG_NEAR_AT).min(1.0);
+        (
+            FOG_START * (1.0 - pull),
+            (WEATHER_FOG_NEAR_END / near).min(horizon_end),
+        )
+    } else {
+        (FOG_START, horizon_end)
+    };
     let (color, alpha) = match hour {
         Some(h) => {
             let c = h.color.to_linear();
@@ -446,8 +479,8 @@ pub fn weather_fog(
     };
     Some(HorizonFog {
         color: Color::linear_rgba(color.x, color.y, color.z, alpha),
-        start: WEATHER_FOG_MIN_START,
-        end: end.max(WEATHER_FOG_MIN_START + 600.0),
+        start,
+        end,
     })
 }
 
@@ -1160,35 +1193,114 @@ mod tests {
         }
     }
 
+    fn precip(rain: f32, snow: f32, fog: f32, storm: f32) -> crate::precip::Precipitation {
+        crate::precip::Precipitation {
+            rain,
+            snow,
+            fog,
+            storm,
+            ..default()
+        }
+    }
+
+    /// The default play camera (`hex_play::play`, (14, 95, 125) toward (14, 0, 16)): the view
+    /// anchor, and how far past it the ground at the top of a 45° frame lies (slant, as fog
+    /// measures it).
+    fn play_camera_reach() -> (f32, f32) {
+        let pos = Vec3::new(14.0, 95.0, 125.0);
+        let fwd = (Vec3::new(14.0, 0.0, 16.0) - pos).normalize();
+        let anchor = view_anchor(pos, fwd);
+        let top = Quat::from_axis_angle(fwd.cross(Vec3::Y).normalize(), 22.5f32.to_radians()) * fwd;
+        let far = pos.y / -top.y;
+        (anchor, far - anchor)
+    }
+
+    /// Rain and snow alone keep the horizon band (clear to 1,500 m past the view anchor, PQ5).
     #[test]
-    fn weather_fog_never_starts_inside_editing_range() {
-        const { assert!(WEATHER_FOG_MIN_START >= FOG_START) };
-        for (rain, snow, fog, storm) in [
-            (0.0, 0.0, 1.0, 0.0),
-            (1.0, 0.0, 0.0, 0.0),
-            (0.0, 1.0, 0.0, 0.0),
-            (0.0, 0.0, 0.0, 1.0),
-            (1.0, 1.0, 1.0, 1.0),
-            (0.3, 0.0, 0.2, 0.0),
+    fn rain_and_snow_fog_keeps_the_horizon_start() {
+        for p in [
+            precip(1.0, 0.0, 0.0, 0.0),
+            precip(0.0, 1.0, 0.0, 0.0),
+            precip(0.4, 0.7, 0.0, 0.0),
         ] {
-            let p = crate::precip::Precipitation {
-                rain,
-                snow,
-                fog,
-                storm,
-                ..default()
-            };
             for h in day_hours().step_by(25) {
                 let a = atmosphere(h);
                 let f = weather_fog(a.fog, &p, a.sky).expect("weather fogs the horizon");
-                assert!(f.start >= WEATHER_FOG_MIN_START, "{h}: {}", f.start);
+                assert_eq!(f.start, FOG_START, "{h}");
                 assert!(f.end > f.start + 500.0, "{h}: {} {}", f.start, f.end);
-                let (s, _) = fog_range(&f, 2500.0);
-                assert!(s >= 2500.0 + WEATHER_FOG_MIN_START, "past the view anchor");
-                let alpha = f.color.alpha();
-                assert!(alpha > 0.0 && alpha <= 1.0, "{alpha}");
             }
         }
+    }
+
+    /// Owner PQ-E O1 (2026-12-21): the fog dial and storms bring the start in so weather fog reads
+    /// over a play-size world. The view anchor itself stays clear, so the near half of the view
+    /// never fogs, and the start never leaves the horizon band's.
+    #[test]
+    fn fog_dial_brings_the_start_in_to_the_view_anchor() {
+        let mut last = (FOG_START, f32::INFINITY);
+        for i in 0..=20 {
+            let dial = i as f32 / 20.0;
+            for h in day_hours().step_by(25) {
+                let a = atmosphere(h);
+                let Some(f) = weather_fog(a.fog, &precip(0.0, 0.0, dial, 0.0), a.sky) else {
+                    assert_eq!(dial, 0.0);
+                    continue;
+                };
+                assert!((0.0..=FOG_START).contains(&f.start), "{dial}: {}", f.start);
+                assert!(f.end > f.start + 150.0, "{dial}: {} {}", f.start, f.end);
+                assert_eq!(fog_share(&f, 0.0), 0.0, "{dial}: the anchor stays clear");
+                let alpha = f.color.alpha();
+                assert!(alpha > 0.0 && alpha <= 1.0, "{alpha}");
+                if h == NOON {
+                    assert!(f.start <= last.0 && f.end <= last.1, "{dial}: monotonic");
+                    last = (f.start, f.end);
+                }
+            }
+        }
+        let noon = |p| weather_fog(None, &p, atmosphere(NOON).sky).unwrap();
+        assert_eq!(noon(precip(0.0, 0.0, WEATHER_FOG_NEAR_AT, 0.0)).start, 0.0);
+        // A trace of fog is the horizon band, so the dial has no jump at 0.
+        let trace = noon(precip(0.0, 0.0, 0.01, 0.0));
+        assert!(
+            trace.start > 0.95 * FOG_START && trace.end > 3000.0,
+            "{trace:?}"
+        );
+    }
+
+    /// At the default play camera fog 0.6 reads at the far edge of the frame without swallowing
+    /// it, the near half stays clear, and a storm greys it more than fog 0.6.
+    #[test]
+    fn weather_fog_reads_at_play_distance() {
+        let (anchor, past) = play_camera_reach();
+        assert!((130.0..160.0).contains(&anchor), "{anchor}");
+        assert!((120.0..220.0).contains(&past), "{past}");
+        let noon = |p| weather_fog(None, &p, atmosphere(NOON).sky).unwrap();
+        let fog = noon(precip(0.0, 0.0, 0.6, 0.0));
+        let storm = noon(precip(0.0, 0.0, 0.0, 1.0));
+        let far = fog_share(&fog, past);
+        assert!((0.15..0.4).contains(&far), "fog 0.6 at the far edge: {far}");
+        assert!(fog_share(&storm, past) > far + 0.05, "storm greys more");
+        assert!(fog_share(&noon(precip(0.0, 0.0, 1.0, 0.0)), past) < 0.6);
+        // Clear weather and rain alone leave the play frame untouched.
+        let rain = noon(precip(1.0, 0.0, 0.0, 0.0));
+        assert_eq!(fog_share(&rain, past), 0.0);
+        assert_eq!(weather_fog(None, &precip(0.0, 0.0, 0.0, 0.0), 1.0), None);
+        // The far orbit (2,500 m) moves the whole range out with its anchor, as for the hour's fog.
+        let (s, e) = fog_range(&fog, 2500.0);
+        assert_eq!((s, e), (fog.start + 2500.0, fog.end + 2500.0));
+    }
+
+    /// A storm's fog is darker than fog 0.6's grey, so it never glows over the storm-dimmed land.
+    #[test]
+    fn storm_fog_is_darker_than_plain_fog() {
+        let sky = atmosphere(NOON).sky;
+        let lum = |c: Color| {
+            let l = c.to_linear();
+            l.red + l.green + l.blue
+        };
+        let fog = weather_fog(None, &precip(0.0, 0.0, 0.6, 0.0), sky).unwrap();
+        let storm = weather_fog(None, &precip(0.0, 0.0, 0.0, 1.0), sky).unwrap();
+        assert!(lum(storm.color) < 0.6 * lum(fog.color), "{storm:?} {fog:?}");
     }
 
     #[test]
@@ -1211,7 +1323,7 @@ mod tests {
         );
         let dusk = atmosphere(18.0);
         let both = weather_fog(dusk.fog, &p, dusk.sky).unwrap();
-        assert!(both.start >= FOG_START);
+        assert!(both.start >= 0.0 && fog_share(&both, 0.0) == 0.0);
     }
 
     #[test]
@@ -1234,7 +1346,10 @@ mod tests {
         let FogFalloff::Linear { start, .. } = fog.falloff else {
             panic!("linear falloff");
         };
-        assert!(start >= WEATHER_FOG_MIN_START, "{start}");
+        // Fog 1.0 starts at the view anchor: the rig's level camera 2 m up sees the ground at
+        // 2 / 0.14 m.
+        let anchor = view_anchor(Vec3::new(40.0, 2.0, -25.0), Vec3::NEG_Z);
+        assert!((start - anchor).abs() < 1e-3, "{start} {anchor}");
     }
 
     /// Rising edges of the flash envelope (a pulse begins) over `secs` at the fixed 60 Hz step.

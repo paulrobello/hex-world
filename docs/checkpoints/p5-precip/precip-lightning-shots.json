@@ -30,89 +30,89 @@
   "attempts": [
     {
       "load_before": [
-        3.94,
-        8.65,
-        9.58
+        3.61,
+        6.35,
+        10.42
       ],
       "exit": 0,
       "timed_out": false,
-      "seconds": 50.5,
+      "seconds": 50.8,
       "load_after": [
-        3.7,
-        7.83,
-        9.22
+        3.77,
+        5.99,
+        10.06
       ],
       "frames": {
         "precip-flash-00": {
-          "mean": 0.1975,
-          "luma": 0.2077,
-          "contrast": 0.1871,
+          "mean": 0.2027,
+          "luma": 0.2122,
+          "contrast": 0.1713,
           "problem": null
         },
         "precip-flash-01": {
-          "mean": 0.1974,
-          "luma": 0.2076,
-          "contrast": 0.1917,
+          "mean": 0.2026,
+          "luma": 0.212,
+          "contrast": 0.1758,
           "problem": null
         },
         "precip-flash-02": {
-          "mean": 0.1974,
-          "luma": 0.2075,
-          "contrast": 0.1928,
+          "mean": 0.2025,
+          "luma": 0.212,
+          "contrast": 0.177,
           "problem": null
         },
         "precip-flash-03": {
-          "mean": 0.2028,
-          "luma": 0.2131,
-          "contrast": 0.1927,
+          "mean": 0.2078,
+          "luma": 0.2174,
+          "contrast": 0.1771,
           "problem": null
         },
         "precip-flash-04": {
-          "mean": 0.2166,
-          "luma": 0.2272,
-          "contrast": 0.1934,
+          "mean": 0.2209,
+          "luma": 0.2308,
+          "contrast": 0.1789,
           "problem": null
         },
         "precip-flash-05": {
-          "mean": 0.228,
-          "luma": 0.2389,
-          "contrast": 0.1935,
+          "mean": 0.2317,
+          "luma": 0.2419,
+          "contrast": 0.1796,
           "problem": null
         },
         "precip-flash-06": {
-          "mean": 0.2328,
-          "luma": 0.2437,
-          "contrast": 0.1943,
+          "mean": 0.236,
+          "luma": 0.2463,
+          "contrast": 0.1808,
           "problem": null
         },
         "precip-flash-07": {
-          "mean": 0.2322,
-          "luma": 0.2431,
-          "contrast": 0.1946,
+          "mean": 0.2354,
+          "luma": 0.2457,
+          "contrast": 0.1812,
           "problem": null
         },
         "precip-flash-08": {
-          "mean": 0.2289,
-          "luma": 0.2398,
-          "contrast": 0.1944,
+          "mean": 0.2324,
+          "luma": 0.2426,
+          "contrast": 0.1808,
           "problem": null
         },
         "precip-flash-09": {
-          "mean": 0.2256,
-          "luma": 0.2364,
-          "contrast": 0.1943,
+          "mean": 0.2292,
+          "luma": 0.2393,
+          "contrast": 0.1804,
           "problem": null
         },
         "precip-flash-10": {
-          "mean": 0.2223,
-          "luma": 0.233,
-          "contrast": 0.1941,
+          "mean": 0.2261,
+          "luma": 0.2362,
+          "contrast": 0.18,
           "problem": null
         },
         "precip-flash-11": {
-          "mean": 0.219,
-          "luma": 0.2297,
-          "contrast": 0.1939,
+          "mean": 0.223,
+          "luma": 0.233,
+          "contrast": 0.1795,
           "problem": null
         }
       },

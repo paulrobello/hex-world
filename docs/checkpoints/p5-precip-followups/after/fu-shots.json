@@ -1,0 +1,134 @@
+{
+  "command": [
+    "target/release/hex-world",
+    "--script",
+    "/tmp/fogbase/fu.json",
+    "--size",
+    "1280x800",
+    "--seed",
+    "1",
+    "--fps",
+    "off",
+    "--tilt",
+    "off",
+    "--scenario",
+    "play",
+    "--tier",
+    "high",
+    "--tilt",
+    "off",
+    "--seed",
+    "1",
+    "--clock",
+    "fixed",
+    "--water_clock",
+    "fixed",
+    "--load",
+    "docs/perf/post-arc001-2026-10-16/local-world.hexworld"
+  ],
+  "env": {},
+  "attempts": [
+    {
+      "load_before": [
+        3.3,
+        4.81,
+        8.6
+      ],
+      "exit": 0,
+      "timed_out": false,
+      "seconds": 58.2,
+      "load_after": [
+        4.22,
+        4.75,
+        8.31
+      ],
+      "frames": {
+        "fu-play-clear": {
+          "mean": 0.3367,
+          "luma": 0.3893,
+          "contrast": 0.1233,
+          "problem": null
+        },
+        "fu-sea-play-dry": {
+          "mean": 0.4776,
+          "luma": 0.5005,
+          "contrast": 0.0456,
+          "problem": null
+        },
+        "fu-play-fog-0.6": {
+          "mean": 0.3486,
+          "luma": 0.3972,
+          "contrast": 0.1072,
+          "problem": null
+        },
+        "fu-horizon-fog-0.6": {
+          "mean": 0.2448,
+          "luma": 0.2688,
+          "contrast": 0.1666,
+          "problem": null
+        },
+        "fu-play-fog-1.0": {
+          "mean": 0.3609,
+          "luma": 0.4054,
+          "contrast": 0.0946,
+          "problem": null
+        },
+        "fu-play-storm": {
+          "mean": 0.2979,
+          "luma": 0.3185,
+          "contrast": 0.1268,
+          "problem": null
+        },
+        "fu-horizon-storm": {
+          "mean": 0.2043,
+          "luma": 0.2138,
+          "contrast": 0.177,
+          "problem": null
+        },
+        "fu-play-rain-1.0": {
+          "mean": 0.3589,
+          "luma": 0.3858,
+          "contrast": 0.1371,
+          "problem": null
+        },
+        "fu-sea-play-rain": {
+          "mean": 0.3615,
+          "luma": 0.376,
+          "contrast": 0.0813,
+          "problem": null
+        },
+        "fu-sea-close-rain": {
+          "mean": 0.2991,
+          "luma": 0.3137,
+          "contrast": 0.0735,
+          "problem": null
+        },
+        "fu-river-rain": {
+          "mean": 0.2191,
+          "luma": 0.2368,
+          "contrast": 0.179,
+          "problem": null
+        },
+        "fu-walk-clear": {
+          "mean": 0.3377,
+          "luma": 0.3689,
+          "contrast": 0.1058,
+          "problem": null
+        },
+        "fu-walk-fog-0.6": {
+          "mean": 0.3392,
+          "luma": 0.3702,
+          "contrast": 0.1047,
+          "problem": null
+        },
+        "fu-walk-storm": {
+          "mean": 0.2272,
+          "luma": 0.2412,
+          "contrast": 0.1188,
+          "problem": null
+        }
+      },
+      "problems": []
+    }
+  ]
+}

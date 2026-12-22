@@ -29,7 +29,7 @@ FLASH, FLASH_LABEL = brightest_flash()
 ROWS: list[list[tuple[str | None, str]]] = [
     [("precip-clear", "clear, noon (baseline)"), ("precip-rain-0.6", "rain 0.6"),
      ("precip-rain-1.0", "rain 1.0"), ("precip-snow-0.6", "winter, snow 0.6, snow lying 0.6")],
-    [("precip-horizon-clear", "horizon, clear"), ("precip-fog-0.6", "fog 0.6: no visible change on this world (README)"),
+    [("precip-horizon-clear", "horizon, clear"), ("precip-fog-0.6", "horizon, fog 0.6 (PQ-E O1)"),
      ("precip-storm", "horizon, storm 1.0"), (FLASH, FLASH_LABEL)],
     [("precip-close-river-dry", "river, dry"), ("precip-close-river-rings", "river, rain 1.0"),
      ("precip-close-sea-dry", "sea, dry"), ("precip-close-sea-rings", "sea, rain 1.0")],

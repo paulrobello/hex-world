@@ -30,17 +30,17 @@
   "attempts": [
     {
       "load_before": [
-        3.88,
-        10.0,
-        10.11
+        4.22,
+        4.75,
+        8.31
       ],
       "exit": 0,
       "timed_out": false,
-      "seconds": 69.2,
+      "seconds": 71.4,
       "load_after": [
-        4.2,
-        8.78,
-        9.63
+        5.35,
+        4.94,
+        8.08
       ],
       "frames": {
         "precip-clear": {
@@ -92,9 +92,9 @@
           "problem": null
         },
         "precip-close-sea-rings": {
-          "mean": 0.2743,
-          "luma": 0.2903,
-          "contrast": 0.0596,
+          "mean": 0.2897,
+          "luma": 0.3049,
+          "contrast": 0.07,
           "problem": null
         },
         "precip-close-ground-wet": {
@@ -104,21 +104,21 @@
           "problem": null
         },
         "precip-fog-0.6": {
-          "mean": 0.2413,
-          "luma": 0.2667,
-          "contrast": 0.1475,
+          "mean": 0.2496,
+          "luma": 0.2736,
+          "contrast": 0.1311,
           "problem": null
         },
         "precip-storm": {
-          "mean": 0.1977,
-          "luma": 0.2079,
-          "contrast": 0.1867,
+          "mean": 0.2029,
+          "luma": 0.2124,
+          "contrast": 0.1709,
           "problem": null
         },
         "precip-storm-overview": {
-          "mean": 0.2931,
-          "luma": 0.3146,
-          "contrast": 0.1333,
+          "mean": 0.3004,
+          "luma": 0.3197,
+          "contrast": 0.1149,
           "problem": null
         },
         "precip-snow-0.6": {

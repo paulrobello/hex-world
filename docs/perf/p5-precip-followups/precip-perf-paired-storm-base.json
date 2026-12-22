@@ -1,0 +1,248 @@
+{
+  "budget_ms_p95_high": 0.75,
+  "rounds": 3,
+  "camera": {
+    "cmd": "camera",
+    "pos": [
+      10,
+      12,
+      40
+    ],
+    "look_at": [
+      0,
+      0,
+      0
+    ]
+  },
+  "gpu_trusted": [
+    false
+  ],
+  "gpu_note": "not trusted on Metal: on the base M4 the per-pass stamps disagreed with a Metal System Trace by 2-3x per segment and the total read 8-31% under the trace's GPU-busy time; take GPU numbers from scripts/perf/low-camera-trace.sh",
+  "summary": {
+    "high": {
+      "clear": {
+        "total_p50": 18.31,
+        "total_p95": 19.94,
+        "transparent_p50": 0.45,
+        "transparent_p95": 0.61
+      },
+      "storm": {
+        "total_p50": 19.84,
+        "total_p95": 20.77,
+        "transparent_p50": 1.84,
+        "transparent_p95": 2.11,
+        "delta_vs_clear": {
+          "total_p50": 1.52,
+          "total_p95": 0.83,
+          "transparent_p95": 1.5
+        }
+      }
+    }
+  },
+  "runs": [
+    {
+      "tier": "high",
+      "arm": "clear",
+      "round": 0,
+      "tiles": 2066,
+      "weather": {
+        "cover": 0,
+        "fog": 0,
+        "lightning": true,
+        "rain": 0,
+        "snow": 0,
+        "snow_lying": 0,
+        "storm": 0,
+        "wetness": 0
+      },
+      "frames": 154,
+      "total": {
+        "max": 31,
+        "mean": 15.07,
+        "p50": 18.17,
+        "p95": 19.56
+      },
+      "transparent": {
+        "max": 0.77,
+        "mean": 0.35,
+        "p50": 0.41,
+        "p95": 0.59
+      },
+      "trusted": false,
+      "note": "not trusted on Metal: on the base M4 the per-pass stamps disagreed with a Metal System Trace by 2-3x per segment and the total read 8-31% under the trace's GPU-busy time; take GPU numbers from scripts/perf/low-camera-trace.sh",
+      "load_before": 3.48828125,
+      "load_after": 3.13232421875,
+      "load_discarded": 0
+    },
+    {
+      "tier": "high",
+      "arm": "storm",
+      "round": 0,
+      "tiles": 2066,
+      "weather": {
+        "cover": 0.8500000238418579,
+        "fog": 0,
+        "lightning": true,
+        "rain": 0,
+        "snow": 0,
+        "snow_lying": 0,
+        "storm": 1,
+        "wetness": 1
+      },
+      "frames": 148,
+      "total": {
+        "max": 36.51,
+        "mean": 16.72,
+        "p50": 19.7,
+        "p95": 20.74
+      },
+      "transparent": {
+        "max": 2.26,
+        "mean": 1.54,
+        "p50": 1.83,
+        "p95": 2.09
+      },
+      "trusted": false,
+      "note": "not trusted on Metal: on the base M4 the per-pass stamps disagreed with a Metal System Trace by 2-3x per segment and the total read 8-31% under the trace's GPU-busy time; take GPU numbers from scripts/perf/low-camera-trace.sh",
+      "load_before": 3.13232421875,
+      "load_after": 3.22998046875,
+      "load_discarded": 0
+    },
+    {
+      "tier": "high",
+      "arm": "clear",
+      "round": 1,
+      "tiles": 2066,
+      "weather": {
+        "cover": 0,
+        "fog": 0,
+        "lightning": true,
+        "rain": 0,
+        "snow": 0,
+        "snow_lying": 0,
+        "storm": 0,
+        "wetness": 0
+      },
+      "frames": 152,
+      "total": {
+        "max": 34.01,
+        "mean": 15.21,
+        "p50": 18.37,
+        "p95": 19.92
+      },
+      "transparent": {
+        "max": 0.73,
+        "mean": 0.38,
+        "p50": 0.47,
+        "p95": 0.61
+      },
+      "trusted": false,
+      "note": "not trusted on Metal: on the base M4 the per-pass stamps disagreed with a Metal System Trace by 2-3x per segment and the total read 8-31% under the trace's GPU-busy time; take GPU numbers from scripts/perf/low-camera-trace.sh",
+      "load_before": 3.22998046875,
+      "load_after": 2.7861328125,
+      "load_discarded": 0
+    },
+    {
+      "tier": "high",
+      "arm": "storm",
+      "round": 1,
+      "tiles": 2066,
+      "weather": {
+        "cover": 0.8500000238418579,
+        "fog": 0,
+        "lightning": true,
+        "rain": 0,
+        "snow": 0,
+        "snow_lying": 0,
+        "storm": 1,
+        "wetness": 1
+      },
+      "frames": 148,
+      "total": {
+        "max": 34.36,
+        "mean": 16.69,
+        "p50": 19.92,
+        "p95": 20.72
+      },
+      "transparent": {
+        "max": 2.33,
+        "mean": 1.56,
+        "p50": 1.86,
+        "p95": 2.08
+      },
+      "trusted": false,
+      "note": "not trusted on Metal: on the base M4 the per-pass stamps disagreed with a Metal System Trace by 2-3x per segment and the total read 8-31% under the trace's GPU-busy time; take GPU numbers from scripts/perf/low-camera-trace.sh",
+      "load_before": 2.7861328125,
+      "load_after": 2.42041015625,
+      "load_discarded": 0
+    },
+    {
+      "tier": "high",
+      "arm": "clear",
+      "round": 2,
+      "tiles": 2066,
+      "weather": {
+        "cover": 0,
+        "fog": 0,
+        "lightning": true,
+        "rain": 0,
+        "snow": 0,
+        "snow_lying": 0,
+        "storm": 0,
+        "wetness": 0
+      },
+      "frames": 153,
+      "total": {
+        "max": 34.27,
+        "mean": 15.32,
+        "p50": 18.4,
+        "p95": 20.34
+      },
+      "transparent": {
+        "max": 0.77,
+        "mean": 0.4,
+        "p50": 0.47,
+        "p95": 0.62
+      },
+      "trusted": false,
+      "note": "not trusted on Metal: on the base M4 the per-pass stamps disagreed with a Metal System Trace by 2-3x per segment and the total read 8-31% under the trace's GPU-busy time; take GPU numbers from scripts/perf/low-camera-trace.sh",
+      "load_before": 2.42041015625,
+      "load_after": 2.86865234375,
+      "load_discarded": 0
+    },
+    {
+      "tier": "high",
+      "arm": "storm",
+      "round": 2,
+      "tiles": 2066,
+      "weather": {
+        "cover": 0.8500000238418579,
+        "fog": 0,
+        "lightning": true,
+        "rain": 0,
+        "snow": 0,
+        "snow_lying": 0,
+        "storm": 1,
+        "wetness": 1
+      },
+      "frames": 148,
+      "total": {
+        "max": 34.6,
+        "mean": 16.98,
+        "p50": 19.89,
+        "p95": 20.85
+      },
+      "transparent": {
+        "max": 2.59,
+        "mean": 1.57,
+        "p50": 1.84,
+        "p95": 2.16
+      },
+      "trusted": false,
+      "note": "not trusted on Metal: on the base M4 the per-pass stamps disagreed with a Metal System Trace by 2-3x per segment and the total read 8-31% under the trace's GPU-busy time; take GPU numbers from scripts/perf/low-camera-trace.sh",
+      "load_before": 2.86865234375,
+      "load_after": 2.74267578125,
+      "load_discarded": 0
+    }
+  ]
+}

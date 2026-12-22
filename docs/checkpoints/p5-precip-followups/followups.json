@@ -1,0 +1,392 @@
+[
+ {
+  "cmd": "set_time_of_day",
+  "hour": 12.0,
+  "auto": false
+ },
+ {
+  "cmd": "set_weather",
+  "wind": [
+   0,
+   0
+  ],
+  "rain": 0,
+  "snow": 0,
+  "fog": 0,
+  "storm": 0,
+  "wetness": 0,
+  "cover": 0.0,
+  "offset": [
+   0,
+   0
+  ]
+ },
+ {
+  "cmd": "wait",
+  "frames": 300
+ },
+ {
+  "cmd": "camera",
+  "pos": [
+   -565.89,
+   95.13,
+   185.28
+  ],
+  "look_at": [
+   -471.12,
+   0.0,
+   240.0
+  ]
+ },
+ {
+  "cmd": "wait",
+  "frames": 90
+ },
+ {
+  "cmd": "screenshot",
+  "name": "fu-play-clear"
+ },
+ {
+  "cmd": "camera",
+  "pos": [
+   29.13,
+   95.13,
+   -48.0
+  ],
+  "look_at": [
+   138.56,
+   0.0,
+   -48.0
+  ]
+ },
+ {
+  "cmd": "wait",
+  "frames": 90
+ },
+ {
+  "cmd": "screenshot",
+  "name": "fu-sea-play-dry"
+ },
+ {
+  "cmd": "set_weather",
+  "wind": [
+   0,
+   0
+  ],
+  "rain": 0,
+  "snow": 0,
+  "fog": 0.6,
+  "storm": 0,
+  "wetness": 0
+ },
+ {
+  "cmd": "camera",
+  "pos": [
+   -565.89,
+   95.13,
+   185.28
+  ],
+  "look_at": [
+   -471.12,
+   0.0,
+   240.0
+  ]
+ },
+ {
+  "cmd": "wait",
+  "frames": 120
+ },
+ {
+  "cmd": "screenshot",
+  "name": "fu-play-fog-0.6"
+ },
+ {
+  "cmd": "camera",
+  "pos": [
+   -484.97,
+   25,
+   168.0
+  ],
+  "look_at": [
+   -435.89,
+   5.92,
+   253.01
+  ]
+ },
+ {
+  "cmd": "wait",
+  "frames": 90
+ },
+ {
+  "cmd": "screenshot",
+  "name": "fu-horizon-fog-0.6"
+ },
+ {
+  "cmd": "set_weather",
+  "wind": [
+   0,
+   0
+  ],
+  "rain": 0,
+  "snow": 0,
+  "fog": 1.0,
+  "storm": 0,
+  "wetness": 0
+ },
+ {
+  "cmd": "camera",
+  "pos": [
+   -565.89,
+   95.13,
+   185.28
+  ],
+  "look_at": [
+   -471.12,
+   0.0,
+   240.0
+  ]
+ },
+ {
+  "cmd": "wait",
+  "frames": 120
+ },
+ {
+  "cmd": "screenshot",
+  "name": "fu-play-fog-1.0"
+ },
+ {
+  "cmd": "set_weather",
+  "wind": [
+   0,
+   0
+  ],
+  "rain": 0,
+  "snow": 0,
+  "fog": 0,
+  "storm": 1.0,
+  "wetness": 1.0,
+  "lightning": false
+ },
+ {
+  "cmd": "camera",
+  "pos": [
+   -565.89,
+   95.13,
+   185.28
+  ],
+  "look_at": [
+   -471.12,
+   0.0,
+   240.0
+  ]
+ },
+ {
+  "cmd": "wait",
+  "frames": 120
+ },
+ {
+  "cmd": "screenshot",
+  "name": "fu-play-storm"
+ },
+ {
+  "cmd": "camera",
+  "pos": [
+   -484.97,
+   25,
+   168.0
+  ],
+  "look_at": [
+   -435.89,
+   5.92,
+   253.01
+  ]
+ },
+ {
+  "cmd": "wait",
+  "frames": 90
+ },
+ {
+  "cmd": "screenshot",
+  "name": "fu-horizon-storm"
+ },
+ {
+  "cmd": "set_weather",
+  "wind": [
+   0,
+   0
+  ],
+  "rain": 1.0,
+  "snow": 0,
+  "fog": 0,
+  "storm": 0,
+  "wetness": 1.0
+ },
+ {
+  "cmd": "camera",
+  "pos": [
+   -565.89,
+   95.13,
+   185.28
+  ],
+  "look_at": [
+   -471.12,
+   0.0,
+   240.0
+  ]
+ },
+ {
+  "cmd": "wait",
+  "frames": 120
+ },
+ {
+  "cmd": "screenshot",
+  "name": "fu-play-rain-1.0"
+ },
+ {
+  "cmd": "camera",
+  "pos": [
+   29.13,
+   95.13,
+   -48.0
+  ],
+  "look_at": [
+   138.56,
+   0.0,
+   -48.0
+  ]
+ },
+ {
+  "cmd": "wait",
+  "frames": 90
+ },
+ {
+  "cmd": "screenshot",
+  "name": "fu-sea-play-rain"
+ },
+ {
+  "cmd": "camera",
+  "pos": [
+   138.56,
+   3.44,
+   -43.09
+  ],
+  "look_at": [
+   138.56,
+   0.0,
+   -48.0
+  ]
+ },
+ {
+  "cmd": "wait",
+  "frames": 90
+ },
+ {
+  "cmd": "screenshot",
+  "name": "fu-sea-close-rain"
+ },
+ {
+  "cmd": "camera",
+  "pos": [
+   -543.57,
+   13.77,
+   38.17
+  ],
+  "look_at": [
+   -526.54,
+   0.0,
+   48.0
+  ]
+ },
+ {
+  "cmd": "wait",
+  "frames": 90
+ },
+ {
+  "cmd": "screenshot",
+  "name": "fu-river-rain"
+ },
+ {
+  "cmd": "dump_state",
+  "name": "fu-rain-state"
+ },
+ {
+  "cmd": "set_weather",
+  "wind": [
+   0,
+   0
+  ],
+  "rain": 0,
+  "snow": 0,
+  "fog": 0,
+  "storm": 0,
+  "wetness": 0
+ },
+ {
+  "cmd": "walk",
+  "on": true,
+  "pointer_lock": null
+ },
+ {
+  "cmd": "walk_to",
+  "x": 41.57,
+  "z": 600.0,
+  "heading": 300,
+  "pitch": -2
+ },
+ {
+  "cmd": "wait",
+  "frames": 120
+ },
+ {
+  "cmd": "screenshot",
+  "name": "fu-walk-clear"
+ },
+ {
+  "cmd": "set_weather",
+  "wind": [
+   0,
+   0
+  ],
+  "rain": 0,
+  "snow": 0,
+  "fog": 0.6,
+  "storm": 0,
+  "wetness": 0
+ },
+ {
+  "cmd": "wait",
+  "frames": 120
+ },
+ {
+  "cmd": "screenshot",
+  "name": "fu-walk-fog-0.6"
+ },
+ {
+  "cmd": "set_weather",
+  "wind": [
+   0,
+   0
+  ],
+  "rain": 0,
+  "snow": 0,
+  "fog": 0,
+  "storm": 1.0,
+  "wetness": 1.0,
+  "lightning": false
+ },
+ {
+  "cmd": "wait",
+  "frames": 120
+ },
+ {
+  "cmd": "screenshot",
+  "name": "fu-walk-storm"
+ },
+ {
+  "cmd": "dump_state",
+  "name": "fu-walk-state"
+ },
+ {
+  "cmd": "exit"
+ }
+]

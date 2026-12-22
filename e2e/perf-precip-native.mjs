@@ -5,7 +5,8 @@
 // the arm's delta over clear. On Metal the per-segment split is untrusted (`diag().gpu.trusted`
 // false), so the total's delta is the reading; the segment is reported beside it.
 // The camera stands 12 m up by the forest and river at the origin, so the particle box (60 m wide
-// at High) around it fills the view. PRECIP_TIERS (default high,low) and PRECIP_ROUNDS (default 3).
+// at High) around it fills the view. PRECIP_TIERS (default high,low), PRECIP_ROUNDS (default 3) and
+// PRECIP_ARMS (default rain,snow; also fog 0.6 and storm 1.0 with lightning, owner PQ-E).
 // Usage: node e2e/perf-precip-native.mjs <binary> <save.hexworld> <output-directory>
 import { spawn } from "node:child_process";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
@@ -16,18 +17,36 @@ const [bin, save, output] = process.argv.slice(2).map((p) => resolve(p));
 await mkdir(output, { recursive: true });
 const TIERS = (process.env.PRECIP_TIERS ?? "high,low").split(",");
 const ROUNDS = Number(process.env.PRECIP_ROUNDS ?? 3);
-const ARMS = {
+const ALL_ARMS = {
   clear: [],
   rain: ["--rain", "1", "--wetness", "1"],
   snow: ["--snow", "1"],
+  fog: ["--fog", "0.6"],
+  storm: ["--storm", "1", "--wetness", "1"],
 };
+// PRECIP_ARMS (default clear,rain,snow) picks the arms; clear always runs, as the baseline.
+const ARMS = Object.fromEntries(["clear", ...(process.env.PRECIP_ARMS ?? "rain,snow").split(",")]
+  .filter((a, i, all) => all.indexOf(a) === i)
+  .map((a) => {
+    if (!(a in ALL_ARMS)) throw new Error(`unknown arm ${a}`);
+    return [a, ALL_ARMS[a]];
+  }));
+
+// PRECIP_CAMERA=sea: the play camera's pitch and distance over the sea (the sea rain rings,
+// owner PQ-F), from docs/checkpoints/p5-precip/make_shots.py PLAY_SEA.
+const CAMERAS = {
+  river: { cmd: "camera", pos: [10, 12, 40], look_at: [0, 0, 0] },
+  sea: { cmd: "camera", pos: [29.13, 95.13, -48.0], look_at: [138.56, 0.0, -48.0] },
+};
+const CAMERA = CAMERAS[process.env.PRECIP_CAMERA ?? "river"];
+if (!CAMERA) throw new Error(`unknown camera ${process.env.PRECIP_CAMERA}`);
 
 async function run(tier, arm, round) {
   const tag = `${tier}-${arm}-${round}`;
   const script = join(output, `${tag}-script.json`);
   const dump = join(output, `${tag}-state.json`);
   await writeFile(script, JSON.stringify([
-    { cmd: "camera", pos: [10, 12, 40], look_at: [0, 0, 0] },
+    CAMERA,
     { cmd: "wait", frames: 900 }, { cmd: "exit" },
   ]));
   const args = ["--scenario", "play", "--tier", tier, "--tier_warm", "off", "--tilt", "off", "--seed", "1",
@@ -81,6 +100,6 @@ for (const tier of TIERS) {
   }
 }
 const trusted = [...new Set(runs.map((r) => r.trusted))];
-const out = { budget_ms_p95_high: 0.75, rounds: ROUNDS, gpu_trusted: trusted, gpu_note: runs[0]?.note ?? null, summary, runs };
+const out = { budget_ms_p95_high: 0.75, rounds: ROUNDS, camera: CAMERA, gpu_trusted: trusted, gpu_note: runs[0]?.note ?? null, summary, runs };
 await writeFile(join(output, "precip-perf.json"), scrubPaths(JSON.stringify(out, null, 2) + "\n"));
 console.log(JSON.stringify(summary, null, 2));

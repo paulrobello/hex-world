@@ -685,6 +685,24 @@ pub fn wave_count(tier: QualityTier) -> u32 {
 pub const RAIN_RING_CELL: f32 = 0.5;
 /// Seconds a ring takes to spread and fade (`RAIN_RING_LIFE`).
 pub const RAIN_RING_LIFE: f32 = 0.9;
+/// The sea's rain rings are the river's [`rain_ring`] field evaluated at `p / SEA_RING_SCALE`, so
+/// each grows up to 5 m across (0.5 m on a river) with a 10x wider band, readable as rings at play
+/// distance
+/// (owner PQ-F O1, 2026-12-21; `water.wesl` twin).
+pub const SEA_RING_SCALE: f32 = 10.0;
+/// The sea rings' clock rate: a 5 m ring spreads over `RAIN_RING_LIFE / SEA_RING_PACE` s (2.25 s).
+pub const SEA_RING_PACE: f32 = 0.4;
+/// The sea rings' strength over the river's.
+pub const SEA_RING_GAIN: f32 = 1.5;
+/// A sea ring crest's foam per unit of its normal tilt, capped at 0.6 (`water.wesl` `ring_foam`).
+pub const SEA_RING_FOAM: f32 = 0.9;
+
+/// The sea's rain rings at world `p`: [`rain_ring`] scaled by the sea constants
+/// (`water.wesl`'s `sea_ring`). Exactly zero at `rain` 0.
+pub fn sea_rain_ring(p: Vec2, t: f32, rain: f32, layers: u32) -> Vec2 {
+    rain_ring(p / SEA_RING_SCALE, t * SEA_RING_PACE, rain, layers) * SEA_RING_GAIN
+}
+
 /// Rain ring layers by tier: one on Low and Medium, two on High and Ultra.
 pub fn rain_ring_layers(tier: QualityTier) -> u32 {
     if matches!(tier, QualityTier::High | QualityTier::Ultra) {
@@ -1326,6 +1344,65 @@ mod tests {
         ] {
             assert!(body.contains(needle), "rain_ring: {needle}");
         }
+    }
+
+    /// Owner PQ-F O1: the sea's rings are 10x the river's, slower and 1.5x as strong with a foam crest, with the
+    /// rivers unchanged and no harbour calm on either; zero without rain.
+    #[test]
+    fn sea_rain_rings_are_larger_and_stronger_than_the_rivers() {
+        let spots: Vec<Vec2> = (0..60)
+            .flat_map(|x| (0..60).map(move |z| Vec2::new(x as f32 * 0.093, z as f32 * 0.171)))
+            .collect();
+        for t in [0.0, 3.7, 125.25] {
+            for &p in spots.iter().step_by(7) {
+                assert_eq!(sea_rain_ring(p, t, 0.0, 2), Vec2::ZERO, "no rain, no rings");
+            }
+        }
+        // The sea field is the river field stretched SEA_RING_SCALE times in space, slowed to
+        // SEA_RING_PACE and scaled by SEA_RING_GAIN: the same rings, larger and stronger.
+        for &p in &spots {
+            for t in [3.7, 12.5] {
+                let want = rain_ring(p, t * SEA_RING_PACE, 1.0, 2) * SEA_RING_GAIN;
+                let got = sea_rain_ring(p * SEA_RING_SCALE, t, 1.0, 2);
+                assert!((got - want).length() < 1e-4, "{p} {t}: {got} {want}");
+            }
+        }
+        let peak = spots
+            .iter()
+            .map(|&p| sea_rain_ring(p * SEA_RING_SCALE, 12.5, 1.0, 2).length())
+            .fold(0.0, f32::max);
+        assert!(peak > 0.1, "rings at full rain: {peak}");
+        const { assert!(SEA_RING_SCALE * RAIN_RING_CELL >= 2.0) };
+
+        let wesl = include_str!("../../../assets/shaders/water.wesl");
+        for (name, v) in [
+            ("SEA_RING_SCALE", SEA_RING_SCALE),
+            ("SEA_RING_PACE", SEA_RING_PACE),
+            ("SEA_RING_GAIN", SEA_RING_GAIN),
+            ("SEA_RING_FOAM", SEA_RING_FOAM),
+        ] {
+            assert!(
+                wesl.contains(&format!("const {name}: f32 = {v:?};")),
+                "{name}"
+            );
+        }
+        let f = &wesl[wesl.find("var sea_ring").expect("water.wesl sea_ring")..];
+        let rings = &f[..f.find("let detail").unwrap() + 200];
+        for needle in [
+            "wc::rain_ring(p / SEA_RING_SCALE, t * SEA_RING_PACE, water.rain, ring_layers) * SEA_RING_GAIN",
+            "river_ring = wc::rain_ring(p, t, water.rain, ring_layers);",
+            "+ mix(sea_ring, river_ring, river);",
+        ] {
+            assert!(rings.contains(needle), "water.wesl rings: {needle}");
+        }
+        let detail = rings[rings.find("let detail").unwrap()..]
+            .lines()
+            .next()
+            .unwrap();
+        assert!(
+            !detail.contains("calm") && !detail.contains("keep"),
+            "{detail}"
+        );
     }
 
     #[test]
