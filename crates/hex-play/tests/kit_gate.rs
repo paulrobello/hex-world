@@ -6411,6 +6411,96 @@ fn gate_catches_a_piece_without_a_pieces_entry() {
     );
 }
 
+/// Id fragments of a piece that shelters what stands under it from rain and snow (owner PQ4): a
+/// bridge's deck, a viaduct's arches, a roofed shelter.
+const SHELTER_WORDS: [&str; 3] = ["bridge", "viaduct", "shelter"];
+
+/// Every bridge, viaduct and shelter piece of `manifest` has well-formed `ceilings` boxes in
+/// `table`, and every `ceilings` row names a manifest piece. A piece that shelters but is named
+/// otherwise needs the row too: the name is the gate's only way to find it.
+fn ceiling_table_errors(
+    manifest: &KitManifest,
+    table: &hex_core::piece::PieceTable,
+) -> Vec<String> {
+    let mut e = vec![];
+    for p in &manifest.pieces {
+        if SHELTER_WORDS.iter().any(|w| p.id.contains(w)) && table.ceiling(&p.id).is_empty() {
+            e.push(format!("{}: no data/pieces.ron ceilings boxes", p.id));
+        }
+    }
+    for (i, row) in table.ceilings.iter().enumerate() {
+        if !manifest.pieces.iter().any(|p| p.id == row.piece) {
+            e.push(format!("{}: ceilings row for no manifest piece", row.piece));
+        }
+        if table.ceilings[..i].iter().any(|r| r.piece == row.piece) {
+            e.push(format!("{}: two ceilings rows", row.piece));
+        }
+        for (k, b) in row.boxes.iter().enumerate() {
+            let len = (b.b[0] - b.a[0]).hypot(b.b[1] - b.a[1]);
+            if len < 0.1 || b.half <= 0.0 || b.ceiling <= b.floor || b.pitch < 0.0 {
+                e.push(format!("{} box {k}: degenerate {b:?}", row.piece));
+            }
+        }
+    }
+    e
+}
+
+/// Every bridge, viaduct and station shelter of the real kit has a `data/pieces.ron` ceiling, so
+/// rain and snow stop under it (owner PQ4). That the boxes match the geometry is
+/// `walk::tests::ceilings_match_the_kit`.
+#[test]
+fn every_sheltering_piece_has_a_ceiling() {
+    let kit = kits().into_iter().find(|k| k.requires_refs).unwrap();
+    let table = hex_core::piece::PieceTable::builtin();
+    assert!(
+        kit.manifest
+            .pieces
+            .iter()
+            .any(|p| p.id == "rail_station_shelter"),
+        "the gate's names still match the kit"
+    );
+    fail(ceiling_table_errors(&kit.manifest, table));
+}
+
+/// A bridge, viaduct or shelter without a row fails the gate, and so does a row without its piece
+/// and a degenerate box.
+#[test]
+fn gate_catches_a_sheltering_piece_without_a_ceiling() {
+    let kit = kits().into_iter().find(|k| k.requires_refs).unwrap();
+    let table = hex_core::piece::PieceTable::builtin();
+    let mut manifest = kit.manifest.clone();
+    let mut fake = manifest.pieces[0].clone();
+    fake.id = "fake_river_bridge_center".into();
+    manifest.pieces.push(fake);
+    assert_eq!(
+        ceiling_table_errors(&manifest, table),
+        ["fake_river_bridge_center: no data/pieces.ron ceilings boxes"]
+    );
+    let gone = manifest
+        .pieces
+        .iter()
+        .position(|p| p.id == "rail_station_shelter")
+        .unwrap();
+    manifest.pieces.remove(gone);
+    let errors = ceiling_table_errors(&manifest, table);
+    assert!(
+        errors.contains(&"rail_station_shelter: ceilings row for no manifest piece".to_string()),
+        "{errors:?}"
+    );
+    let mut bad = parsed_table();
+    bad.ceilings[0].boxes[0].ceiling = bad.ceilings[0].boxes[0].floor;
+    let errors = ceiling_table_errors(&kit.manifest, &bad);
+    assert!(
+        errors.iter().any(|m| m.contains("degenerate")),
+        "{errors:?}"
+    );
+}
+
+/// The builtin table with its first box re-parsed, so a test can break one field.
+fn parsed_table() -> hex_core::piece::PieceTable {
+    hex_core::piece::PieceTable::parse(include_str!("../../../data/pieces.ron")).unwrap()
+}
+
 /// VD-Q4: a piece may borrow one sibling's whole map set (kit-lib.mjs `sharedMapsFrom`; the three rail
 /// viaducts share one bake). The borrower ships its GLB alone, its compress report names the owner, and
 /// both bake reports carry the same receiver signature, so the borrowed maps fit its UVs.

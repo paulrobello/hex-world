@@ -221,6 +221,30 @@ pub struct WalkFloor {
     pub top: f32,
 }
 
+/// A sheltering piece's dry space (owner PQ4, precipitation follow-up): a box in the piece frame
+/// under its deck, arches or roof where no rain or snow falls. `a` and `b` are the axis ends
+/// (x, z), `half` the half width either side of it, `floor` the box's bottom and `ceiling` its top
+/// on the axis (m, piece frame). `pitch` lowers the top by that many metres per metre off the axis,
+/// for a gabled roof whose underside falls from the ridge to the eaves; 0 for a flat soffit.
+#[derive(Clone, Copy, Debug, PartialEq, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct CeilingBox {
+    pub a: [f32; 2],
+    pub b: [f32; 2],
+    pub half: f32,
+    pub floor: f32,
+    pub ceiling: f32,
+    pub pitch: f32,
+}
+
+/// A piece's [`CeilingBox`]es.
+#[derive(Clone, Debug, PartialEq, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Ceiling {
+    pub piece: String,
+    pub boxes: Vec<CeilingBox>,
+}
+
 /// A collider part that is not a kit piece of its own (a centre's lever, a viaduct pier, a
 /// landform's rock foot), with the label walk and photo mode report for it.
 #[derive(Clone, Debug, PartialEq, Deserialize)]
@@ -244,6 +268,9 @@ pub struct PieceTable {
     pub centre_obstacles: Vec<CentreObstacle>,
     pub footprint_obstacles: Vec<FootprintObstacle>,
     pub walk_floors: Vec<WalkFloor>,
+    /// The dry spaces under bridge decks, viaduct arches and roofs: no precipitation falls in
+    /// them. Keyed by piece id, so a centre piece (which has no `pieces` entry) carries one too.
+    pub ceilings: Vec<Ceiling>,
     /// The tree a `hedge_oak` run of a field boundary carries at its centre.
     pub hedgerow_oak: String,
     #[serde(skip)]
@@ -360,6 +387,14 @@ impl PieceTable {
     pub fn is_not_ground(&self, slot: &str) -> bool {
         self.not_ground.iter().any(|s| s == slot)
     }
+
+    /// The dry-space boxes of piece `id`, empty for a piece without a ceiling.
+    pub fn ceiling(&self, id: &str) -> &[CeilingBox] {
+        self.ceilings
+            .iter()
+            .find(|c| c.piece == id)
+            .map_or(&[], |c| &c.boxes)
+    }
 }
 
 /// `&'static` views of the builtin table's id lists, so lookups can return slices of `&str`.
@@ -420,7 +455,7 @@ mod tests {
 
     fn table(entry: &str) -> Result<PieceTable, ron::error::SpannedError> {
         PieceTable::parse(&format!(
-            "(pieces: [{entry}], parts: [], not_ground: [], car_ground: [], centre_obstacles: [], footprint_obstacles: [], walk_floors: [], hedgerow_oak: \"x\")"
+            "(pieces: [{entry}], parts: [], not_ground: [], car_ground: [], centre_obstacles: [], footprint_obstacles: [], walk_floors: [], ceilings: [], hedgerow_oak: \"x\")"
         ))
     }
 

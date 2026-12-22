@@ -2822,3 +2822,204 @@ fn walker_is_stopped_by_a_fall_face() {
         }
     }
 }
+
+/// Every triangle of tile `id`'s drawn kit in the tile frame: its ground pieces (base, centre,
+/// lane edges, ground heroes) and its other heroes at their authored places.
+fn tile_tris(id: &str) -> Vec<(Tri, String)> {
+    let c = catalog();
+    let def = c.get(id).unwrap();
+    let mut all =
+        crate::play::slope_ground::tile_ground_tris(def, &c, &mut |p| mesh_tris(p, "lod0"))
+            .unwrap_or_else(|| panic!("{id}: ground"));
+    for h in &def.props.hero {
+        if scatter::ground_pieces(def, &c)
+            .iter()
+            .any(|(p, _)| *p == h.piece.as_str())
+        {
+            continue;
+        }
+        let t = Transform::from_xyz(h.at[0], h.y, h.at[1])
+            .with_rotation(Quat::from_rotation_y(-h.yaw_deg.to_radians()));
+        for (tri, s) in mesh_tris(h.piece.as_str(), "lod0").unwrap() {
+            all.push((tri.map(|p| t.transform_point(Vec3::from(p)).to_array()), s));
+        }
+    }
+    all
+}
+
+/// The heights (and whether the face looks down) where the vertical line through `(x, z)` meets
+/// `tris`, lowest first.
+fn vertical_hits(tris: &[(Tri, String)], x: f32, z: f32) -> Vec<(f32, bool)> {
+    let mut out = vec![];
+    for (t, _) in tris {
+        let [a, b, c] = t.map(Vec3::from);
+        let side = |p: Vec3, q: Vec3| (p.x - x) * (q.z - z) - (q.x - x) * (p.z - z);
+        let (w0, w1, w2) = (side(b, c), side(c, a), side(a, b));
+        let inside = (w0 >= 0.0 && w1 >= 0.0 && w2 >= 0.0) || (w0 <= 0.0 && w1 <= 0.0 && w2 <= 0.0);
+        let sum = w0 + w1 + w2;
+        if !inside || sum.abs() < 1e-9 {
+            continue;
+        }
+        let y = (w0 * a.y + w1 * b.y + w2 * c.y) / sum;
+        out.push((y, (b - a).cross(c - a).y < 0.0));
+    }
+    out.sort_by(|p, q| p.0.total_cmp(&q.0));
+    out
+}
+
+/// Whether a particle at `p` (tile frame) is under the open sky: nothing of the tile's kit above
+/// it. Fern cards are alpha-tested foliage, not cover, and are ignored.
+fn open_sky(tris: &[(Tri, String)], p: Vec3) -> bool {
+    vertical_hits(tris, p.x, p.z).iter().all(|(y, _)| *y <= p.y)
+}
+
+/// The tiles that draw piece `piece` (as their centre or a hero) and the sheltering pieces'
+/// ceiling boxes placed in each tile's frame.
+fn ceiling_tiles() -> Vec<(String, Vec<BoreBox>)> {
+    let c = catalog();
+    let table = PieceTable::builtin();
+    let mut out = vec![];
+    for def in c.tiles() {
+        let mut boxes = vec![];
+        if let Some(centre) = &def.center {
+            for b in table.ceiling(centre.as_str()) {
+                boxes.push(BoreBox::placed(b, &Transform::IDENTITY));
+            }
+        }
+        for h in &def.props.hero {
+            let t = Transform::from_xyz(h.at[0], h.y, h.at[1])
+                .with_rotation(Quat::from_rotation_y(-h.yaw_deg.to_radians()));
+            for b in table.ceiling(h.piece.as_str()) {
+                boxes.push(BoreBox::placed(b, &t));
+            }
+        }
+        if !boxes.is_empty() {
+            out.push((def.id.clone(), boxes));
+        }
+    }
+    out
+}
+
+/// Sample points over a box's top face, its floor and between (axis frame grid, `step` m).
+fn box_samples(b: &BoreBox, step: f32) -> Vec<Vec3> {
+    let axis = b.b - b.a;
+    let len = axis.length();
+    let d = axis / len;
+    let n = Vec2::new(-d.y, d.x);
+    let mut out = vec![];
+    let (nu, nv) = ((len / step) as i32, (2.0 * b.half / step) as i32);
+    for i in 0..=nu {
+        for j in 0..=nv {
+            let u = len * i as f32 / nu.max(1) as f32;
+            let v = -b.half + 2.0 * b.half * j as f32 / nv.max(1) as f32;
+            let xz = b.a + d * u + n * v;
+            let top = b.ceiling - b.pitch * v.abs();
+            for k in 0..=4 {
+                let y = b.floor + (top - b.floor) * k as f32 / 4.0;
+                out.push(Vec3::new(xz.x, y, xz.y));
+            }
+        }
+    }
+    out
+}
+
+/// `data/pieces.ron` `ceilings` hold no open sky: every point inside each box, from its floor to its
+/// (pitched) top, has the tile's own kit over it, so no particle that could be seen falling under
+/// the open sky is ever killed. Checked against the LOD0 of the whole tile the piece is drawn in
+/// (base, centre, lane edges and heroes), since a box may run on under a bank or the road beside
+/// the deck, where the particle is underground anyway.
+#[test]
+fn ceilings_match_the_kit() {
+    let tiles = ceiling_tiles();
+    assert!(!tiles.is_empty());
+    let mut errors = vec![];
+    for (id, boxes) in &tiles {
+        let tris: Vec<_> = tile_tris(id)
+            .into_iter()
+            .filter(|(_, s)| !s.ends_with("_fern"))
+            .collect();
+        for (i, b) in boxes.iter().enumerate() {
+            let samples = box_samples(b, 0.25);
+            let leaks: Vec<Vec3> = samples
+                .iter()
+                .copied()
+                .filter(|p| open_sky(&tris, *p))
+                .collect();
+            if !leaks.is_empty() {
+                errors.push(format!(
+                    "{id} box {i}: {} of {} samples under the open sky, e.g. {:?}",
+                    leaks.len(),
+                    samples.len(),
+                    &leaks[..leaks.len().min(3)]
+                ));
+            }
+        }
+    }
+    assert!(errors.is_empty(), "{errors:#?}");
+}
+
+/// `(q, r, id, rotation, level)` of each sheltering tile, set in a world of its own, so the boxes
+/// pass through the real ground build (cell centre, the tile's turn and its level).
+const SHELTER_TILES: [(i32, i32, &str, u8, u8); 6] = [
+    (0, 0, "river_road_bridge", 0, 0),
+    (4, 0, "river_rail_bridge", 2, 0),
+    (8, 0, "rail_viaduct_l1", 1, 0),
+    (12, 0, "rail_viaduct_l2", 3, 0),
+    (16, 0, "rail_viaduct_l3", 5, 0),
+    (20, 0, "rail_station", 4, 1),
+];
+
+/// Under a bridge deck, a viaduct's arches or the station shelter's roof, placed in the world at
+/// any turn and level, `WalkGround::shelters` never lets a particle die under the open sky, and
+/// covers most of the open air the kit roofs over (the arches' curved springs and the deck's
+/// parapet lips stay wet by design: the boxes sit under the soffit, never above it). The points are
+/// the ones `ceilings_match_the_kit` samples, through the world transform.
+
+#[test]
+fn shelters_stand_under_what_the_kit_covers_in_the_world() {
+    let c = catalog();
+    for &(q, r, id, rot, level) in &SHELTER_TILES {
+        let g = world_at(&c, &[(q, r, id, rot, level)]);
+        let shelters: Vec<BoreBox> = g.shelters().collect();
+        assert!(!shelters.is_empty(), "{id}: no shelters in the world");
+        let tris: Vec<_> = tile_tris(id)
+            .into_iter()
+            .filter(|(_, s)| !s.ends_with("_fern"))
+            .collect();
+        let [wx, wz] = Axial::new(q, r).to_world(HEX_RADIUS);
+        let root = Transform::from_xyz(wx, f32::from(level) * LEVEL_STEP, wz)
+            .with_rotation(piece_rotation(rot));
+        let (mut roofed, mut dry, mut sky_dry) = (0usize, 0usize, vec![]);
+        for xi in -26..=26 {
+            for zi in -26..=26 {
+                let (x, z) = (xi as f32 * 0.5, zi as f32 * 0.5);
+                let hits = vertical_hits(&tris, x, z);
+                // From above the water: air under a deck below the river is underwater.
+                for yi in -2..=28 {
+                    let local = Vec3::new(x, yi as f32 * 0.5, z);
+                    let wet = !crate::precip::sheltered(root.transform_point(local), &shelters);
+                    // Air with a downward face (a soffit) as the first thing above it.
+                    let under = hits
+                        .iter()
+                        .find(|(h, _)| *h > local.y)
+                        .is_some_and(|(_, down)| *down);
+                    roofed += usize::from(under);
+                    dry += usize::from(under && !wet);
+                    if !wet && open_sky(&tris, local) {
+                        sky_dry.push(local);
+                    }
+                }
+            }
+        }
+        assert!(
+            sky_dry.is_empty(),
+            "{id}: {} particles die under the open sky, e.g. {:?}",
+            sky_dry.len(),
+            &sky_dry[..sky_dry.len().min(3)]
+        );
+        assert!(
+            dry * 2 > roofed,
+            "{id}: only {dry} of {roofed} roofed points are dry"
+        );
+    }
+}

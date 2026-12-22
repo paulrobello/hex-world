@@ -1,0 +1,156 @@
+{
+  "command": [
+    "/Users/probello/scratch/hexw-shelter-bin/hex-world-v",
+    "--script",
+    "docs/checkpoints/precip-shelter/shelter-shots.json",
+    "--size",
+    "1280x800",
+    "--seed",
+    "1",
+    "--fps",
+    "off",
+    "--tilt",
+    "off",
+    "--scenario",
+    "play",
+    "--tier",
+    "high",
+    "--tilt",
+    "off",
+    "--seed",
+    "1",
+    "--clock",
+    "fixed",
+    "--water_clock",
+    "fixed"
+  ],
+  "env": {},
+  "attempts": [
+    {
+      "load_before": [
+        2.09,
+        5.19,
+        9.9
+      ],
+      "exit": 0,
+      "timed_out": false,
+      "seconds": 187.3,
+      "load_after": [
+        26.75,
+        18.34,
+        14.6
+      ],
+      "frames": {
+        "shelter-road-bridge-clear": {
+          "mean": 0.1753,
+          "luma": 0.1839,
+          "contrast": 0.1858,
+          "problem": null
+        },
+        "shelter-rail-bridge-clear": {
+          "mean": 0.174,
+          "luma": 0.1828,
+          "contrast": 0.1684,
+          "problem": null
+        },
+        "shelter-viaduct-l1-clear": {
+          "mean": 0.3605,
+          "luma": 0.391,
+          "contrast": 0.1727,
+          "problem": null
+        },
+        "shelter-viaduct-l2-clear": {
+          "mean": 0.2922,
+          "luma": 0.3027,
+          "contrast": 0.1868,
+          "problem": null
+        },
+        "shelter-viaduct-l3-clear": {
+          "mean": 0.2458,
+          "luma": 0.253,
+          "contrast": 0.2042,
+          "problem": null
+        },
+        "shelter-station-clear": {
+          "mean": 0.3274,
+          "luma": 0.3448,
+          "contrast": 0.142,
+          "problem": null
+        },
+        "shelter-road-bridge-rain": {
+          "mean": 0.1309,
+          "luma": 0.1333,
+          "contrast": 0.1997,
+          "problem": null
+        },
+        "shelter-rail-bridge-rain": {
+          "mean": 0.125,
+          "luma": 0.1274,
+          "contrast": 0.1865,
+          "problem": null
+        },
+        "shelter-viaduct-l1-rain": {
+          "mean": 0.183,
+          "luma": 0.1964,
+          "contrast": 0.1669,
+          "problem": null
+        },
+        "shelter-viaduct-l2-rain": {
+          "mean": 0.1873,
+          "luma": 0.1927,
+          "contrast": 0.1983,
+          "problem": null
+        },
+        "shelter-viaduct-l3-rain": {
+          "mean": 0.1724,
+          "luma": 0.1761,
+          "contrast": 0.2096,
+          "problem": null
+        },
+        "shelter-station-rain": {
+          "mean": 0.1787,
+          "luma": 0.1852,
+          "contrast": 0.1568,
+          "problem": null
+        },
+        "shelter-road-bridge-snow": {
+          "mean": 0.3668,
+          "luma": 0.3651,
+          "contrast": 0.1351,
+          "problem": null
+        },
+        "shelter-rail-bridge-snow": {
+          "mean": 0.3622,
+          "luma": 0.3607,
+          "contrast": 0.1322,
+          "problem": null
+        },
+        "shelter-viaduct-l1-snow": {
+          "mean": 0.3507,
+          "luma": 0.3552,
+          "contrast": 0.1485,
+          "problem": null
+        },
+        "shelter-viaduct-l2-snow": {
+          "mean": 0.1991,
+          "luma": 0.204,
+          "contrast": 0.2075,
+          "problem": null
+        },
+        "shelter-viaduct-l3-snow": {
+          "mean": 0.1745,
+          "luma": 0.1783,
+          "contrast": 0.2166,
+          "problem": null
+        },
+        "shelter-station-snow": {
+          "mean": 0.3598,
+          "luma": 0.3605,
+          "contrast": 0.1561,
+          "problem": null
+        }
+      },
+      "problems": []
+    }
+  ]
+}

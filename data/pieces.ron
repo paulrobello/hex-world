@@ -97,6 +97,19 @@
 // `walk_floors_match_the_kit` checks the rect and top against its LOD0 setts). A `Ground` hero would
 // not do: it must stand at the tile origin on a hex turn, and the walker ignores its collider, so the
 // yard walls would stop blocking. Its walls and the works' chimney still block (`declared_parts`).
+// ceilings: the dry spaces under a sheltering piece, where no rain or snow falls (owner PQ4,
+// `hex_play::precip`, `precip.wesl`): per piece id (a centre piece has no `pieces` entry, so the key is
+// the centre's id) a list of boxes in the piece frame. Each is `a` and `b`, the axis ends (x, z), `half`
+// the half width either side, `floor` and `ceiling` (the top on the axis, m) and `pitch`, how far the top
+// falls per metre off the axis (a gabled roof's underside; 0 for a flat soffit). A box sits under the
+// soffit, never above it, so a particle that could be seen falling in the open is never killed
+// (`ceilings_match_the_kit` checks every sampled point of each box has the tile's LOD0 kit overhead). The
+// viaducts' three arches each, the station shelter's roof (underside 3.77 m at the ridge, 0.9 m of fall per
+// metre to 2.29 m at the eaves) and the bridges' decks, whose covered area is a slanted parallelogram
+// (the road runs diagonally across the tile) covered by a centre box and four pitched side boxes that
+// follow the arch soffit. At most 32 shelters reach the shader, the ones nearest the camera (`precip::nearest_shelters`). A new bridge, viaduct
+// or roofed piece needs its row (`every_sheltering_piece_has_a_ceiling`). A tunnel's bore is not here: it
+// comes from the player's tunnels (`WalkGround::bores`). `barn_red_b`'s lean-to is not covered.
 // hedgerow_oak: the tree a `hedge_oak` run of a field boundary carries at its centre
 // (`hex_core::boundary`).
 (
@@ -3238,6 +3251,40 @@
     ],
     walk_floors: [
         (tile: "factory", rect: (1.98, 9.7, -9.5, -5.0), top: 0.06),
+    ],
+    ceilings: [
+        (piece: "rail_viaduct_l1", boxes: [
+            (a: (-7.00, -3.05), b: (-7.00, 3.05), half: 2.25, floor: -1.00, ceiling: 2.70, pitch: 0.44),
+            (a: (0.00, -3.05), b: (0.00, 3.05), half: 2.25, floor: -1.00, ceiling: 2.70, pitch: 0.44),
+            (a: (7.00, -3.05), b: (7.00, 3.05), half: 2.25, floor: -1.00, ceiling: 2.70, pitch: 0.44),
+        ]),
+        (piece: "rail_viaduct_l2", boxes: [
+            (a: (-7.00, -3.05), b: (-7.00, 3.05), half: 2.25, floor: -1.00, ceiling: 6.70, pitch: 0.44),
+            (a: (0.00, -3.05), b: (0.00, 3.05), half: 2.25, floor: -1.00, ceiling: 6.70, pitch: 0.44),
+            (a: (7.00, -3.05), b: (7.00, 3.05), half: 2.25, floor: -1.00, ceiling: 6.70, pitch: 0.44),
+        ]),
+        (piece: "rail_viaduct_l3", boxes: [
+            (a: (-7.00, -3.05), b: (-7.00, 3.05), half: 2.25, floor: -1.00, ceiling: 10.70, pitch: 0.44),
+            (a: (0.00, -3.05), b: (0.00, 3.05), half: 2.25, floor: -1.00, ceiling: 10.70, pitch: 0.44),
+            (a: (7.00, -3.05), b: (7.00, 3.05), half: 2.25, floor: -1.00, ceiling: 10.70, pitch: 0.44),
+        ]),
+        (piece: "rail_station_shelter", boxes: [
+            (a: (-4.35, 0.00), b: (4.35, 0.00), half: 1.85, floor: 0.00, ceiling: 3.75, pitch: 0.90),
+        ]),
+        (piece: "river_road_bridge_center", boxes: [
+            (a: (-4.27, 0.00), b: (4.27, 0.00), half: 1.50, floor: -3.00, ceiling: -0.47, pitch: 0.052),
+            (a: (-3.69, 1.50), b: (5.44, 1.50), half: 1.00, floor: -3.00, ceiling: -0.56, pitch: 0.180),
+            (a: (-3.10, 2.50), b: (6.03, 2.50), half: 1.00, floor: -3.00, ceiling: -0.75, pitch: 0.490),
+            (a: (-5.44, -1.50), b: (3.69, -1.50), half: 1.00, floor: -3.00, ceiling: -0.56, pitch: 0.180),
+            (a: (-6.03, -2.50), b: (3.10, -2.50), half: 1.00, floor: -3.00, ceiling: -0.75, pitch: 0.490),
+        ]),
+        (piece: "river_rail_bridge_center", boxes: [
+            (a: (-2.29, 0.00), b: (2.29, 0.00), half: 1.50, floor: -3.00, ceiling: -0.47, pitch: 0.052),
+            (a: (-1.72, 1.50), b: (3.44, 1.50), half: 1.00, floor: -3.00, ceiling: -0.56, pitch: 0.180),
+            (a: (-1.15, 2.50), b: (4.01, 2.50), half: 1.00, floor: -3.00, ceiling: -0.75, pitch: 0.490),
+            (a: (-3.44, -1.50), b: (1.72, -1.50), half: 1.00, floor: -3.00, ceiling: -0.56, pitch: 0.180),
+            (a: (-4.01, -2.50), b: (1.15, -2.50), half: 1.00, floor: -3.00, ceiling: -0.75, pitch: 0.490),
+        ]),
     ],
     hedgerow_oak: "tree_oak_b",
 )

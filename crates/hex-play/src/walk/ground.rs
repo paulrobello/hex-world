@@ -253,8 +253,11 @@ pub const fn bore_crown(kind: NetworkKind) -> f32 {
     }
 }
 
-/// One complete tunnel's sheltered box ([`WalkGround::bores`]): the axis from face to face, the
-/// half width either side of it, the floor and the ceiling (the floor plus the crown).
+/// One sheltered box in world space ([`WalkGround::shelters`]): a complete tunnel's bore (the axis
+/// from face to face, the floor and the crown) or a sheltering piece's ceiling (`data/pieces.ron`
+/// `ceilings`). The axis from `a` to `b`, the half width either side of it, the floor, the ceiling
+/// on the axis, and `pitch`, how far the ceiling falls per metre off the axis (a gabled roof; 0 for
+/// a flat soffit or a bore).
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct BoreBox {
     pub a: Vec2,
@@ -262,6 +265,24 @@ pub struct BoreBox {
     pub half: f32,
     pub floor: f32,
     pub ceiling: f32,
+    pub pitch: f32,
+}
+
+impl BoreBox {
+    /// A piece's ceiling box (piece frame) placed by the piece's world transform `t` (a yaw about
+    /// y and a translation; kit pieces are never scaled or tilted).
+    pub fn placed(c: &hex_core::piece::CeilingBox, t: &Transform) -> Self {
+        let at = |p: [f32; 2]| t.transform_point(Vec3::new(p[0], 0.0, p[1])).xz();
+        let y = t.translation.y;
+        BoreBox {
+            a: at(c.a),
+            b: at(c.b),
+            half: c.half,
+            floor: y + c.floor,
+            ceiling: y + c.ceiling,
+            pitch: c.pitch,
+        }
+    }
 }
 
 impl Bore {
@@ -282,6 +303,8 @@ pub struct WalkGround {
     cells: HashMap<Axial, CellGround>,
     /// The complete tunnels' floors ([`WalkGround::set_tunnels`]).
     bores: Vec<Bore>,
+    /// The drawn sheltering pieces' ceilings (`data/pieces.ron` `ceilings`), in world space.
+    ceilings: Vec<BoreBox>,
     pub(super) obstacles: HashMap<Axial, Vec<Obstacle>>,
     /// The same obstacles as volumes for photo mode's click to focus.
     pub(super) props: Vec<PickProp>,
@@ -436,6 +459,25 @@ impl WalkGround {
             }
             out.cells.insert(t.cell, ground);
             let root = root_transform(t);
+            let table = hex_core::piece::PieceTable::builtin();
+            if let Some(centre) = &def.center {
+                out.ceilings.extend(
+                    table
+                        .ceiling(centre.as_str())
+                        .iter()
+                        .map(|c| BoreBox::placed(c, &root)),
+                );
+            }
+            for (h, piece) in def.hero_pieces(t.cell) {
+                let local = Transform::from_xyz(h.at[0], h.y, h.at[1])
+                    .with_rotation(Quat::from_rotation_y(-h.yaw_deg.to_radians()));
+                out.ceilings.extend(
+                    table
+                        .ceiling(piece)
+                        .iter()
+                        .map(|c| BoreBox::placed(c, &(root * local))),
+                );
+            }
             let mut obs = vec![];
             // A footprint's ring scatter, by the ring cell it stands on, so a body beside that
             // cell meets it ([`WalkGround::obstacle`] looks one cell around).
@@ -655,7 +697,14 @@ impl WalkGround {
             half: b.half,
             floor: b.floor,
             ceiling: b.floor + b.crown,
+            pitch: 0.0,
         })
+    }
+
+    /// Every sheltered box precipitation skips: the tunnel bores, then the drawn sheltering
+    /// pieces' ceilings (bridge decks, viaduct arches, the station shelter's roof).
+    pub fn shelters(&self) -> impl Iterator<Item = BoreBox> + '_ {
+        self.bores().chain(self.ceilings.iter().copied())
     }
 
     /// The floor height of the tunnel `p` is inside, if any.

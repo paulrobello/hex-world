@@ -394,6 +394,19 @@
     ]
   },
   {
+    "name": "precip-shelter",
+    "about": "Precipitation shelter review shots (P5, owner PQ4): rain and snow stop under the bridge decks, the viaduct arches and the station shelter",
+    "doc": "Precipitation shelter review shots (P5, owner PQ4): `docs/checkpoints/precip-shelter/make_shots.py` writes `shelter-shots.json`, which builds a meadow world with a river row at r = 0 (the road bridge at (2, 0) and the rail bridge at (4, 0)), the three rail viaducts at r = -3 and the station at (-1, 3), then shoots six low views (a bridge from the bank, each viaduct from the side under its arches, the station from the platform's end) at noon in photo mode (DOF off, agents running) three times: clear (`shelter-<view>-clear`), rain 1.0 (`shelter-<view>-rain`) and winter snow 1.0 with snow lying (`shelter-<view>-snow`), with state dumps (`shelter-world-state.json`, `shelter-snow-state.json`). Streaks fall in the open beside each shelter and stop under its deck, arches or roof (`data/pieces.ron` `ceilings`); lying snow, wet ground and rain rings are surface and water shaders and still show under them (owner question PSQ1). Load-sensitive capture window; the owner reviews the stills before the work merges",
+    "runs": [
+      {
+        "script": "docs/checkpoints/precip-shelter/shelter-shots.json",
+        "out": "docs/checkpoints/precip-shelter",
+        "args": "--scenario play --tier high --tilt off --seed 1 --clock fixed --water_clock fixed",
+        "size": "1280x800"
+      }
+    ]
+  },
+  {
     "name": "crater-pool",
     "about": "Crater pool review shots (P6, CR5 O1): the still pool beside the dry crater, a level-1 pool, and in rain",
     "doc": "Crater pool review shots (P6, owner CR5 O1): runs `docs/checkpoints/crater-pool/crater-pool-shots.json` natively under `caffeinate -d -u` with `--clock fixed --water_clock fixed`. The world is a crater pool at level 0 with forest on its north side, the dry crater east of it, and a level-1 crater pool ringed by level-0 Meadow further east. Frames: `crater-pool-overview`, `crater-pool-play` (the play camera over both craters), `crater-pool-bowl` (into the pool's bowl), `crater-pool-close` (over the rim at the water), `crater-pool-shore-low` (eye height on the floor at the shore), `crater-pool-beside-dry` (the pool and the dry crater side by side), `crater-pool-raised-play`, then under `set_weather` rain 0.6 `crater-pool-rain-play`, `crater-pool-rain-bowl` and `crater-pool-rain-close`, plus `crater-pool-world-state`. Load-sensitive: host 1-minute load 15 or under before and after",

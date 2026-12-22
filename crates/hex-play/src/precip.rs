@@ -4,8 +4,10 @@
 //! each particle as a pure function of `globals.time` and the drawing view, so captures replay and
 //! every view (orbit, walk, photo) gets its own box with no CPU work. The CPU builds the mesh only
 //! on a (tier, reduced motion) change; intensity moves only a uniform (indices past `count ×
-//! intensity` collapse). Particles inside a complete tunnel bore, between its floor and crown, die
-//! in the vertex stage. The material binds no texture.
+//! intensity` collapse). Particles inside a shelter die in the vertex stage: a complete tunnel bore
+//! between its floor and crown, and the ceilings `data/pieces.ron` gives the bridges, viaducts and
+//! station shelter (owner PQ4), the [`MAX_SHELTERS`] nearest the box anchor. The material binds no
+//! texture.
 use bevy::{
     asset::RenderAssetUsages,
     camera::visibility::NoFrustumCulling,
@@ -197,10 +199,11 @@ pub fn particle_position(
     anchor + (rel - rel.floor() - Vec3::splat(0.5)) * size
 }
 
-/// Whether a particle at `p` is inside a bore box (between its floor and ceiling, within its half
-/// width of the axis, between its faces): `precip.wesl` `sheltered`.
-pub fn sheltered(p: Vec3, bores: &[BoreBox]) -> bool {
-    bores.iter().any(|b| {
+/// Whether a particle at `p` is inside a shelter box (above its floor and under its ceiling, which
+/// falls by `pitch` per metre off the axis, within its half width of the axis, between its ends):
+/// `precip.wesl` `sheltered`.
+pub fn sheltered(p: Vec3, shelters: &[BoreBox]) -> bool {
+    shelters.iter().any(|b| {
         if p.y < b.floor || p.y > b.ceiling {
             return false;
         }
@@ -209,20 +212,50 @@ pub fn sheltered(p: Vec3, bores: &[BoreBox]) -> bool {
         let d = axis / len;
         let rel = p.xz() - b.a;
         let along = rel.dot(d);
-        (0.0..=len).contains(&along) && (rel.x * d.y - rel.y * d.x).abs() <= b.half
+        let off = (rel.x * d.y - rel.y * d.x).abs();
+        (0.0..=len).contains(&along) && off <= b.half && p.y <= b.ceiling - b.pitch * off
     })
 }
 
-/// The bore boxes as the shader reads them: per box `(a.x, a.y, b.x, b.y)` and `(half, floor,
-/// ceiling, 0)`, padded to [`MAX_SHELTERS`].
-pub fn shelter_data(bores: &[BoreBox]) -> Vec<[f32; 4]> {
+/// The shelter boxes as the shader reads them: per box `(a.x, a.y, b.x, b.y)` and `(half, floor,
+/// ceiling, pitch)`, padded to [`MAX_SHELTERS`].
+pub fn shelter_data(shelters: &[BoreBox]) -> Vec<[f32; 4]> {
     let mut out = Vec::with_capacity(2 * MAX_SHELTERS);
-    for b in bores.iter().take(MAX_SHELTERS) {
+    for b in shelters.iter().take(MAX_SHELTERS) {
         out.push([b.a.x, b.a.y, b.b.x, b.b.y]);
-        out.push([b.half, b.floor, b.ceiling, 0.0]);
+        out.push([b.half, b.floor, b.ceiling, b.pitch]);
     }
     out.resize(2 * MAX_SHELTERS, [0.0, -1.0, -2.0, 0.0]);
     out
+}
+
+/// `precip.wesl`'s box anchor for a view at `eye` looking along `forward`: the eye for a walker,
+/// up to [`ANCHOR_MAX`] m further down the view ray for a high camera.
+pub fn box_anchor(eye: Vec3, forward: Vec3) -> Vec3 {
+    eye + forward.normalize_or_zero() * (eye.y.max(0.0) * 0.5).min(ANCHOR_MAX)
+}
+
+/// How far down the view ray a high camera's box sits, at most (m): `precip.wesl` `ANCHOR_MAX`.
+pub const ANCHOR_MAX: f32 = 60.0;
+
+/// The [`MAX_SHELTERS`] shelters the shader tests: all of them when they fit, else those whose
+/// axis passes nearest `anchor` in plan (the particle box around it is at most a few tens of metres,
+/// so a far shelter holds no particle anyway). Stable: ties keep world order.
+pub fn nearest_shelters(all: &[BoreBox], anchor: Vec3) -> Vec<BoreBox> {
+    if all.len() <= MAX_SHELTERS {
+        return all.to_vec();
+    }
+    let dist = |b: &BoreBox| {
+        let p = anchor.xz();
+        let axis = b.b - b.a;
+        let t = ((p - b.a).dot(axis) / axis.length_squared().max(1e-8)).clamp(0.0, 1.0);
+        (p - (b.a + axis * t)).length() - b.half
+    };
+    let mut order: Vec<usize> = (0..all.len()).collect();
+    order.sort_by(|&i, &j| dist(&all[i]).total_cmp(&dist(&all[j])));
+    order.truncate(MAX_SHELTERS);
+    order.sort_unstable();
+    order.into_iter().map(|i| all[i]).collect()
 }
 
 /// Marks the particle entity.
@@ -261,6 +294,7 @@ pub fn sync(
     config: Res<RenderConfig>,
     reduced: Res<ReducedMotion>,
     ground: Option<Res<WalkGround>>,
+    cameras: Query<(&Camera, &GlobalTransform), With<Camera3d>>,
     mut state: ResMut<PlayPrecip>,
     alive: Query<(), With<PrecipParticles>>,
     mut meshes: ResMut<Assets<Mesh>>,
@@ -282,7 +316,14 @@ pub fn sync(
     }
     let key = (config.tier, reduced.0);
     let (rain_count, snow_count) = particle_counts(config.tier, reduced.0);
-    let bores: Vec<BoreBox> = ground.as_deref().map_or(vec![], |g| g.bores().collect());
+    let all: Vec<BoreBox> = ground.as_deref().map_or(vec![], |g| g.shelters().collect());
+    let anchor = cameras
+        .iter()
+        .find(|(c, _)| c.is_active)
+        .map_or(Vec3::ZERO, |(_, t)| {
+            box_anchor(t.translation(), t.forward().into())
+        });
+    let bores = nearest_shelters(&all, anchor);
     let stale = state.shelters.as_ref().is_none_or(|(_, b)| *b != bores);
     if stale {
         let data = shelter_data(&bores);
@@ -583,6 +624,7 @@ mod tests {
             half: 3.4,
             floor: 0.0,
             ceiling: crate::walk::bore_crown(hex_core::NetworkKind::Road),
+            pitch: 0.0,
         }
     }
 
@@ -650,5 +692,120 @@ mod tests {
         ] {
             assert!(wgsl.contains(needle), "precip.wesl: {needle}");
         }
+    }
+
+    /// A gabled roof: the ceiling falls by `pitch` per metre off the axis, so a particle that is
+    /// dry at the ridge is wet at the same height over the eaves (`precip.wesl` `sheltered`).
+    #[test]
+    fn a_pitched_ceiling_lowers_off_the_axis() {
+        let roof = BoreBox {
+            a: Vec2::new(-4.0, 0.0),
+            b: Vec2::new(4.0, 0.0),
+            half: 1.8,
+            floor: 0.0,
+            ceiling: 3.75,
+            pitch: 0.9,
+        };
+        let roofs = [roof];
+        assert!(
+            sheltered(Vec3::new(0.0, 3.7, 0.0), &roofs),
+            "under the ridge"
+        );
+        assert!(
+            !sheltered(Vec3::new(0.0, 3.8, 0.0), &roofs),
+            "over the ridge"
+        );
+        assert!(
+            sheltered(Vec3::new(0.0, 2.3, 1.5), &roofs),
+            "under the eaves' fall"
+        );
+        assert!(
+            !sheltered(Vec3::new(0.0, 2.5, 1.5), &roofs),
+            "the roof is lower there: 3.75 - 0.9 * 1.5 = 2.4"
+        );
+        assert!(
+            !sheltered(Vec3::new(0.0, 1.0, 2.0), &roofs),
+            "beside the roof"
+        );
+        assert!(
+            !sheltered(Vec3::new(-4.5, 1.0, 0.0), &roofs),
+            "past the end"
+        );
+        let data = shelter_data(&roofs);
+        assert_eq!(data[1], [1.8, 0.0, 3.75, 0.9], "the shader reads the pitch");
+        let wgsl = include_str!("../../../assets/shaders/precip.wesl");
+        assert!(
+            wgsl.contains("p.y <= lo.z - lo.w * off"),
+            "the shader tests the same sloped ceiling"
+        );
+    }
+
+    /// Over the particles a box holds, the CPU test and an independent point-in-roof test agree:
+    /// none of the thousands of particles that fall through a pitched roof's box is dry above its
+    /// underside, and every one under it is.
+    #[test]
+    fn particles_never_fall_under_a_ceiling() {
+        let roof = BoreBox {
+            a: Vec2::new(10.0, 4.0),
+            b: Vec2::new(18.0, 4.0),
+            half: 1.85,
+            floor: 0.0,
+            ceiling: 3.75,
+            pitch: 0.9,
+        };
+        let roofs = [roof];
+        let anchor = Vec3::new(14.0, 3.0, 4.0);
+        let (mut under, mut above) = (0, 0);
+        for i in 0..40_000 {
+            let h = |k| hash01(hex_core::Axial::new(2, 1), i, k);
+            let seed = Vec3::new(h(1), h(2), h(3));
+            for t in [0.0, 0.7, 5.3] {
+                let p = particle_position(seed, t, anchor, 20.0, RAIN_SPEED, Vec2::ZERO);
+                let off = (p.z - 4.0).abs();
+                let inside = (10.0..=18.0).contains(&p.x) && off <= 1.85 && p.y >= 0.0;
+                let roof_y = 3.75 - 0.9 * off;
+                let dry = sheltered(p, &roofs);
+                assert_eq!(dry, inside && p.y <= roof_y, "{p}");
+                if inside && p.y <= roof_y {
+                    under += 1;
+                } else if inside {
+                    above += 1;
+                }
+            }
+        }
+        assert!(
+            under > 100 && above > 100,
+            "the sample covers both: {under} {above}"
+        );
+    }
+
+    /// The shader reads at most [`MAX_SHELTERS`] boxes, the ones nearest the camera's box anchor,
+    /// and the choice is stable and keeps every box when they fit.
+    #[test]
+    fn the_nearest_shelters_fill_the_cap() {
+        let at = |x: f32| BoreBox {
+            a: Vec2::new(x, 0.0),
+            b: Vec2::new(x + 2.0, 0.0),
+            half: 1.0,
+            floor: 0.0,
+            ceiling: 3.0,
+            pitch: 0.0,
+        };
+        let few: Vec<BoreBox> = (0..MAX_SHELTERS).map(|i| at(i as f32 * 5.0)).collect();
+        assert_eq!(nearest_shelters(&few, Vec3::new(500.0, 0.0, 0.0)), few);
+        let many: Vec<BoreBox> = (0..MAX_SHELTERS + 20).map(|i| at(i as f32 * 5.0)).collect();
+        let anchor = Vec3::new(many[40].a.x, 1.0, 0.0);
+        let kept = nearest_shelters(&many, anchor);
+        assert_eq!(kept.len(), MAX_SHELTERS);
+        assert!(kept.contains(&many[40]), "the box under the anchor is kept");
+        assert!(!kept.contains(&many[0]), "a far box is dropped");
+        assert!(
+            kept.windows(2).all(|w| w[0].a.x < w[1].a.x),
+            "world order is kept"
+        );
+        assert_eq!(kept, nearest_shelters(&many, anchor), "stable");
+        let eye = Vec3::new(3.0, 30.0, 4.0);
+        let a = box_anchor(eye, Vec3::NEG_Y);
+        assert_eq!(a, Vec3::new(3.0, 30.0 - ANCHOR_MAX.min(15.0), 4.0));
     }
 }

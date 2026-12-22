@@ -4,7 +4,8 @@
 // that falls and drifts with the shared wind (hex_render::wind, `globals.time`, so `--clock fixed`
 // replays it), wrapped into a box around an anchor on the drawing view (precip.rs
 // `particle_position` is the CPU twin), so it never swims with the camera. Indices past
-// `count × intensity` and particles inside a tunnel bore collapse to a degenerate quad. Lit like
+// `count × intensity` and particles inside a shelter (a tunnel bore, a bridge deck, a viaduct's arches,
+// the station shelter's roof) collapse to a degenerate quad. Lit like
 // the scene (sun, IBL, exposure), then its fog. No texture.
 import bevy_pbr::render::{
     forward_io::{Vertex, decompress_vertex},
@@ -33,7 +34,9 @@ struct PrecipParams {
 
 @group(constants::MATERIAL_BIND_GROUP) @binding(100) var<uniform> precip: PrecipParams;
 @group(constants::MATERIAL_BIND_GROUP) @binding(101) var<storage, read> precip_wind: wind::WindParams;
-// Per bore two words: (a.xy, b.xy) the axis from face to face, (half width, floor, ceiling, 0).
+// Per shelter (a tunnel bore, a bridge deck, a viaduct's arches, the station shelter's roof) two
+// words: (a.xy, b.xy) the axis, (half width, floor, ceiling on the axis, pitch: how far the
+// ceiling falls per metre off the axis, 0 but under a gabled roof).
 @group(constants::MATERIAL_BIND_GROUP) @binding(102) var<storage, read> precip_shelters: array<vec4<f32>>;
 
 // precip.rs RAIN_SPEED and SNOW_SPEED (m/s).
@@ -56,7 +59,7 @@ struct PrecipOut {
     @location(4) @interpolate(flat) instance_index: u32,
 }
 
-// precip.rs `sheltered`: inside a bore, between its floor and ceiling.
+// precip.rs `sheltered`: inside a shelter box, above its floor and under its (pitched) ceiling.
 fn sheltered(p: vec3<f32>) -> bool {
     for (var i = 0u; i < precip.shelters; i++) {
         let ab = precip_shelters[2u * i];
@@ -69,7 +72,8 @@ fn sheltered(p: vec3<f32>) -> bool {
         let d = axis / len;
         let rel = p.xz - ab.xy;
         let along = dot(rel, d);
-        if (along >= 0.0 && along <= len && abs(rel.x * d.y - rel.y * d.x) <= lo.x) {
+        let off = abs(rel.x * d.y - rel.y * d.x);
+        if (along >= 0.0 && along <= len && off <= lo.x && p.y <= lo.z - lo.w * off) {
             return true;
         }
     }

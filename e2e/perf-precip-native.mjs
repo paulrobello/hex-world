@@ -38,7 +38,12 @@ const CAMERAS = {
   river: { cmd: "camera", pos: [10, 12, 40], look_at: [0, 0, 0] },
   sea: { cmd: "camera", pos: [29.13, 95.13, -48.0], look_at: [138.56, 0.0, -48.0] },
 };
+// PRECIP_CAMERA=shelter with PRECIP_BUILD=docs/checkpoints/precip-shelter/shelter-perf-world.json builds the
+// shelter world (the bridges, the viaducts and the station, owner PQ4) instead of loading the save, and looks
+// from 14 m up beside the level-1 viaduct (cell (2, -3), world (13.9, -72)), so its three arches' boxes are in the particle box.
+CAMERAS.shelter = { cmd: "camera", pos: [30.0, 14.0, -50.0], look_at: [13.9, 1.0, -72.0] };
 const CAMERA = CAMERAS[process.env.PRECIP_CAMERA ?? "river"];
+const BUILD = process.env.PRECIP_BUILD ? JSON.parse(await readFile(resolve(process.env.PRECIP_BUILD), "utf8")) : [];
 if (!CAMERA) throw new Error(`unknown camera ${process.env.PRECIP_CAMERA}`);
 
 async function run(tier, arm, round) {
@@ -46,12 +51,13 @@ async function run(tier, arm, round) {
   const script = join(output, `${tag}-script.json`);
   const dump = join(output, `${tag}-state.json`);
   await writeFile(script, JSON.stringify([
+    ...BUILD,
     CAMERA,
     { cmd: "wait", frames: 900 }, { cmd: "exit" },
   ]));
   const args = ["--scenario", "play", "--tier", tier, "--tier_warm", "off", "--tilt", "off", "--seed", "1",
     "--fps", "off", "--present", "immediate", "--size", "2560x1440", "--diag", "--gpu_timing", "on",
-    "--offscreen", "on", "--clock", "fixed", "--water_clock", "fixed", "--load", save, "--script", script,
+    "--offscreen", "on", "--clock", "fixed", "--water_clock", "fixed", ...(BUILD.length ? [] : ["--load", save]), "--script", script,
     "--dump-state", dump, ...ARMS[arm]];
   const g = await guarded(async () => {
     const log = [];
