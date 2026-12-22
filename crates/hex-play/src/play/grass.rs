@@ -1496,6 +1496,7 @@ mod tests {
                 "hill_meadow_cap",
                 "massif_granite_cap",
                 "meadow_base_cap",
+                "mountain_cap",
                 "peak_granite_cap",
                 "rail_tunnel_bore_turf",
                 "rail_tunnel_portal_turf",

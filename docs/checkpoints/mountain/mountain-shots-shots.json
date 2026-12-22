@@ -1,0 +1,96 @@
+{
+  "command": [
+    "target/release/hex-world",
+    "--script",
+    "docs/checkpoints/mountain/mountain-shots.json",
+    "--size",
+    "1600x1000",
+    "--seed",
+    "1",
+    "--fps",
+    "off",
+    "--tilt",
+    "off",
+    "--scenario",
+    "play",
+    "--clock",
+    "fixed",
+    "--water_clock",
+    "fixed"
+  ],
+  "env": {},
+  "attempts": [
+    {
+      "load_before": [
+        3.48,
+        5.73,
+        7.36
+      ],
+      "exit": 0,
+      "timed_out": false,
+      "seconds": 35.6,
+      "load_after": [
+        3.12,
+        5.4,
+        7.17
+      ],
+      "frames": {
+        "mountain-play": {
+          "mean": 0.166,
+          "luma": 0.1838,
+          "contrast": 0.3753,
+          "problem": null
+        },
+        "mountain-high": {
+          "mean": 0.0991,
+          "luma": 0.1048,
+          "contrast": 0.617,
+          "problem": null
+        },
+        "mountain-low": {
+          "mean": 0.188,
+          "luma": 0.2067,
+          "contrast": 0.2139,
+          "problem": null
+        },
+        "mountain-snow-closeup": {
+          "mean": 0.2394,
+          "luma": 0.2448,
+          "contrast": 0.254,
+          "problem": null
+        },
+        "mountain-scree-closeup": {
+          "mean": 0.3843,
+          "luma": 0.4092,
+          "contrast": 0.2227,
+          "problem": null
+        },
+        "mountain-seam-low": {
+          "mean": 0.2134,
+          "luma": 0.2414,
+          "contrast": 0.2289,
+          "problem": null
+        },
+        "mountain-scale-massif": {
+          "mean": 0.1736,
+          "luma": 0.1892,
+          "contrast": 0.3204,
+          "problem": null
+        },
+        "mountain-walk-foot": {
+          "mean": 0.3597,
+          "luma": 0.4056,
+          "contrast": 0.1613,
+          "problem": null
+        },
+        "mountain-winter-low": {
+          "mean": 0.3065,
+          "luma": 0.3069,
+          "contrast": 0.1673,
+          "problem": null
+        }
+      },
+      "problems": []
+    }
+  ]
+}

@@ -132,6 +132,18 @@
     ]
   },
   {
+    "name": "mountain",
+    "about": "Mountain review shots (P6): the snow-capped mountain ringed by Meadow and forest, beside the massif",
+    "doc": "Mountain review shots (P6, owner PQ17): runs `docs/checkpoints/mountain/mountain-shots.json` natively under `caffeinate -d -u` with `--clock fixed --water_clock fixed`. The world is a mountain at (0, 3), joined to the start meadow by a meadow at (0, 1) and ringed by Meadow with forest to its north-west, and a massif at (5, 1) for scale. Frames: `mountain-play` (the play camera), `mountain-high`, `mountain-low` (ref-3's low view), `mountain-snow-closeup` (the baked snow cap), `mountain-scree-closeup`, `mountain-seam-low` (along the ring-to-Meadow seam), `mountain-scale-massif`, `mountain-walk-foot` (walk mode at the foot, with a state dump) and `mountain-winter-low` (the low view in winter: the runtime cover over the baked cap), plus `mountain-world-state`. Booked load-sensitive window only",
+    "runs": [
+      {
+        "script": "docs/checkpoints/mountain/mountain-shots.json",
+        "out": "docs/checkpoints/mountain",
+        "args": "--scenario play --clock fixed --water_clock fixed"
+      }
+    ]
+  },
+  {
     "name": "open-tunnels",
     "about": "Open tunnels review shots (P4): the rail tunnel down q = 1 and the elevation world's road tunnel, two scripts",
     "doc": "Open tunnels review shots (P4): runs `docs/checkpoints/open_tunnels/rail-tunnel-shots.json` and `road-tunnel-shots.json` (written by `make_shots.py`) through `scripts/shots/piece.py` under `caffeinate -d -u` with fixed clocks: a rail tunnel down q = 1 and the elevation smoke world's road tunnel, shot as overview, mouth, ridge, the bore from inside with vehicles passing, and a walk view inside it. Writes `docs/checkpoints/open_tunnels/`. Booked load-sensitive window only",

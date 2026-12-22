@@ -1,0 +1,656 @@
+{
+  "pieceId": "mountain",
+  "version": 1,
+  "route": "scripted",
+  "generator": {
+    "path": "scripts/blender/kit/mountain.py",
+    "sha256": "3351e937bed66c67941616e1a47e152f4b3bc8878b42358c48214bb66e0b7345"
+  },
+  "generatorDeps": [
+    {
+      "path": "scripts/blender/kit/_boulder.py",
+      "sha256": "5680b8a899bc98640c174d850712fd43a90e6a218243db7c56b41f0359f47956"
+    },
+    {
+      "path": "scripts/blender/kit/_hills.py",
+      "sha256": "35f0d1e764e7927577b729a4a89a0b1ebbc68d3bf3077f8953a60efb53c76383"
+    },
+    {
+      "path": "scripts/blender/kit/_massif.py",
+      "sha256": "6e065adea76940bd9ccdad5ee5b0e332d4d9fcce695c7671f8a51e81ac25ce1c"
+    },
+    {
+      "path": "scripts/blender/kit/_mountain.py",
+      "sha256": "914f0dd97a1c1871f30e5dd8d6c2ac022658ac7b72d6032bdc38c80dc43c7a33"
+    },
+    {
+      "path": "scripts/blender/kit/_rock.py",
+      "sha256": "dc59c395fc033ceb0c4cb15e7b2f789024287da231e9a370ce32a868a88d8481"
+    },
+    {
+      "path": "scripts/blender/kit/_terrain.py",
+      "sha256": "59a6fcc557ff5cb832206542af54288784ddf5e6e95aeadbc2ab4929d543841f"
+    }
+  ],
+  "authoringAgent": {
+    "harness": "claude-code",
+    "model": "claude-opus-5-5"
+  },
+  "blender": "5.2.2 LTS",
+  "toolVersions": {
+    "gltfTransform": "4.5.1",
+    "meshoptimizer": "1.3.0",
+    "ktxSoftware": "ktx version: v4.4.2",
+    "node": "v26.15.0"
+  },
+  "bake": {
+    "aoDistanceM": 1.2,
+    "bakeStats": {
+      "groundAO": {
+        "mean": 0.97,
+        "min": 0,
+        "p01": 0.3137,
+        "p05": 0.7804,
+        "texels": 117528
+      },
+      "normalMissFraction": 0.00026,
+      "rockAO": {
+        "mean": 0.8905,
+        "min": 0,
+        "p01": 0.1569,
+        "p05": 0.4392,
+        "texels": 1677758
+      },
+      "rockAlbedoLuma": {
+        "mean": 0.6163,
+        "min": 0.1098,
+        "p01": 0.183,
+        "p05": 0.2065,
+        "texels": 1677758
+      },
+      "rockFaceAO": {
+        "areaMean": 0.8969,
+        "areaUnder0.1": 0.0067
+      },
+      "rockRoughness": {
+        "mean": 0.7813,
+        "min": 0.1412,
+        "p01": 0.549,
+        "p05": 0.549,
+        "texels": 1677758
+      }
+    },
+    "blender": "5.2.2 LTS",
+    "cageExtrusionM": 0.18,
+    "channels": {
+      "albedo": {
+        "colorspace": "srgb",
+        "size": 2048
+      },
+      "masks": {
+        "colorspace": "linear",
+        "size": 1024
+      },
+      "normal": {
+        "colorspace": "linear",
+        "size": 2048
+      },
+      "orm": {
+        "colorspace": "linear",
+        "size": 512
+      }
+    },
+    "device": "CPU",
+    "groundStats": {
+      "lod0": {
+        "capTris": 2638,
+        "capTrisUnderRock": 1044,
+        "groundMaxErrorAt": [
+          -14.83,
+          -4.91,
+          11.12
+        ],
+        "groundMaxHeightErrorM": 0.262,
+        "trisPerSlot": {
+          "cap": 2255,
+          "scree": 383
+        }
+      },
+      "lod1": {
+        "capTris": 1395,
+        "capTrisUnderRock": 437,
+        "groundMaxErrorAt": [
+          26.24,
+          14.86,
+          0.53
+        ],
+        "groundMaxHeightErrorM": 0.419,
+        "trisPerSlot": {
+          "cap": 1206,
+          "scree": 189
+        }
+      },
+      "lod2": {
+        "capTris": 576,
+        "capTrisUnderRock": 40,
+        "groundMaxErrorAt": [
+          14,
+          26.67,
+          5.7
+        ],
+        "groundMaxHeightErrorM": 2.226,
+        "trisPerSlot": {
+          "cap": 540,
+          "scree": 36
+        }
+      }
+    },
+    "lod2Drops": {},
+    "marginPx": 8,
+    "masksDensityPxPerM": {
+      "lod0_cap": {
+        "areaM2": 4057.1,
+        "faces": 2255,
+        "max": 2.95,
+        "median": 2.69,
+        "min": 2.18
+      }
+    },
+    "maxRayDistanceM": 0.36,
+    "receiverSignature": "bdeb36c4906c7a1d773fcfb8f70a85dd5c4f5997ff479d4237a4cc43c59d1bed",
+    "rockReachM": 29.93,
+    "rockStats": {
+      "lod0": {
+        "highToLodM": [
+          2.579,
+          0.19
+        ],
+        "rockTris": 7147,
+        "toHighM": [
+          0.274,
+          0.098
+        ]
+      },
+      "lod1": {
+        "highToLodM": [
+          2.53,
+          0.343
+        ],
+        "rockTris": 2743,
+        "toHighM": [
+          1.045,
+          0.163
+        ]
+      },
+      "lod2": {
+        "highToLodM": [
+          2.582,
+          1.366
+        ],
+        "rockTris": 264,
+        "toHighM": [
+          0.689,
+          0.562
+        ]
+      }
+    },
+    "samples": 32,
+    "screeRoute": "unique",
+    "skipped": false,
+    "texelDensityPxPerM": {
+      "lod0_rock": {
+        "areaM2": 5307.3,
+        "faces": 7147,
+        "max": 36.88,
+        "median": 17.84,
+        "min": 3.18
+      },
+      "lod0_scree": {
+        "areaM2": 336.3,
+        "faces": 383,
+        "max": 17.99,
+        "median": 17.84,
+        "min": 17.55
+      },
+      "lod1_rock": {
+        "areaM2": 5233.6,
+        "faces": 2743,
+        "max": 65.75,
+        "median": 17.2,
+        "min": 2.61
+      },
+      "lod1_scree": {
+        "areaM2": 327.2,
+        "faces": 189,
+        "max": 21.44,
+        "median": 21.3,
+        "min": 20.97
+      },
+      "lod2_rock": {
+        "areaM2": 4920.2,
+        "faces": 264,
+        "max": 5.28,
+        "median": 4.79,
+        "min": 4.1
+      },
+      "lod2_scree": {
+        "areaM2": 312.4,
+        "faces": 36,
+        "max": 4.83,
+        "median": 4.79,
+        "min": 4.73
+      }
+    },
+    "topM": 61.477
+  },
+  "lods": [
+    {
+      "lod": 0,
+      "tris": 10361,
+      "ratio": 1
+    },
+    {
+      "lod": 1,
+      "tris": 4711,
+      "ratio": 0.4546858411350256
+    },
+    {
+      "lod": 2,
+      "tris": 1416,
+      "ratio": 0.1366663449473989
+    }
+  ],
+  "collider": {
+    "node": "mountain_collider"
+  },
+  "sockets": [
+    {
+      "extras": {
+        "kind": "prop",
+        "radius": 2
+      },
+      "name": "anchor-prop-0",
+      "position": [
+        33.71281433105469,
+        5.157646179199219,
+        0
+      ],
+      "yaw": 0
+    },
+    {
+      "extras": {
+        "kind": "prop",
+        "radius": 2
+      },
+      "name": "anchor-prop-1",
+      "position": [
+        16.856407165527344,
+        5.157646179199219,
+        29.196151733398438
+      ],
+      "yaw": 0
+    },
+    {
+      "extras": {
+        "kind": "prop",
+        "radius": 2
+      },
+      "name": "anchor-prop-2",
+      "position": [
+        -16.856407165527344,
+        5.157646179199219,
+        29.196151733398438
+      ],
+      "yaw": 0
+    },
+    {
+      "extras": {
+        "kind": "prop",
+        "radius": 2
+      },
+      "name": "anchor-prop-3",
+      "position": [
+        -33.71281433105469,
+        5.157646179199219,
+        4.1286287438141184e-15
+      ],
+      "yaw": 0
+    },
+    {
+      "extras": {
+        "kind": "prop",
+        "radius": 2
+      },
+      "name": "anchor-prop-4",
+      "position": [
+        -16.856407165527344,
+        5.157646179199219,
+        -29.196151733398438
+      ],
+      "yaw": 0
+    },
+    {
+      "extras": {
+        "kind": "prop",
+        "radius": 2
+      },
+      "name": "anchor-prop-5",
+      "position": [
+        16.856407165527344,
+        5.157646179199219,
+        -29.196151733398438
+      ],
+      "yaw": 0
+    }
+  ],
+  "pivot": "hex_center",
+  "texelDensityPxPerM": {
+    "lod0_rock": {
+      "areaM2": 5307.3,
+      "faces": 7147,
+      "max": 36.88,
+      "median": 17.84,
+      "min": 3.18
+    },
+    "lod0_scree": {
+      "areaM2": 336.3,
+      "faces": 383,
+      "max": 17.99,
+      "median": 17.84,
+      "min": 17.55
+    },
+    "lod1_rock": {
+      "areaM2": 5233.6,
+      "faces": 2743,
+      "max": 65.75,
+      "median": 17.2,
+      "min": 2.61
+    },
+    "lod1_scree": {
+      "areaM2": 327.2,
+      "faces": 189,
+      "max": 21.44,
+      "median": 21.3,
+      "min": 20.97
+    },
+    "lod2_rock": {
+      "areaM2": 4920.2,
+      "faces": 264,
+      "max": 5.28,
+      "median": 4.79,
+      "min": 4.1
+    },
+    "lod2_scree": {
+      "areaM2": 312.4,
+      "faces": 36,
+      "max": 4.83,
+      "median": 4.79,
+      "min": 4.73
+    }
+  },
+  "compression": {
+    "meshopt": "EXT_meshopt_compression QUANTIZE (FLOAT attributes)",
+    "budgets": {
+      "class": "hero",
+      "ktxMax": 11500000,
+      "ktxBytes": {
+        "bc7": 6159049,
+        "astc": 6241211
+      },
+      "glbBytes": 561124
+    },
+    "textureEncodes": [
+      {
+        "channel": "albedo",
+        "family": "bc7",
+        "path": "assets/kit/p1/mountain/mountain.albedo.bc7.ktx2",
+        "format": "BC7_SRGB",
+        "transfer": "srgb",
+        "vkFormat": 146,
+        "levels": 12,
+        "bytes": 3008913,
+        "sha256": "dd42ab9e0df1e158e0379277deff3bb2f210cd4f2f5bb0a04d8e81140d77a948"
+      },
+      {
+        "channel": "albedo",
+        "family": "astc",
+        "path": "assets/kit/p1/mountain/mountain.albedo.astc.ktx2",
+        "format": "ASTC_SRGB",
+        "transfer": "srgb",
+        "vkFormat": 158,
+        "levels": 12,
+        "bytes": 3018944,
+        "sha256": "f085c5174a49d4f9cb8024c9e7715e04ad7d46f6b34d8d7e6eea0a9980c41940"
+      },
+      {
+        "channel": "albedo",
+        "family": "png",
+        "path": "assets/kit/p1/mountain/mountain.albedo.png",
+        "format": "PNG",
+        "transfer": "srgb",
+        "bytes": 5160807,
+        "sha256": "b93c8a1bf6171e1dfa1af4ae5921c05f5d16702be2f688bd1fcef577041d00e1"
+      },
+      {
+        "channel": "masks",
+        "family": "bc7",
+        "path": "assets/kit/p1/mountain/mountain.masks.bc7.ktx2",
+        "format": "BC7_UNORM",
+        "transfer": "linear",
+        "vkFormat": 145,
+        "levels": 11,
+        "bytes": 168201,
+        "sha256": "0a043b7ebbc401877f26a93a9953aa969f16fd48da4d4e3b42c7110a499933ad"
+      },
+      {
+        "channel": "masks",
+        "family": "astc",
+        "path": "assets/kit/p1/mountain/mountain.masks.astc.ktx2",
+        "format": "ASTC_UNORM",
+        "transfer": "linear",
+        "vkFormat": 157,
+        "levels": 11,
+        "bytes": 164808,
+        "sha256": "9a4af57adbf2c49d803e504e4dc75739cbedb0bc9d5c04a635da2e5e49bb381b"
+      },
+      {
+        "channel": "masks",
+        "family": "png",
+        "path": "assets/kit/p1/mountain/mountain.masks.png",
+        "format": "PNG",
+        "transfer": "linear",
+        "bytes": 171663,
+        "sha256": "5940adcd6f2cec986fc1c6a00caa67e4c065cfbc83767322e6203782698526c8"
+      },
+      {
+        "channel": "normal",
+        "family": "bc7",
+        "path": "assets/kit/p1/mountain/mountain.normal.bc7.ktx2",
+        "format": "BC7_UNORM",
+        "transfer": "linear",
+        "vkFormat": 145,
+        "levels": 12,
+        "bytes": 2806994,
+        "sha256": "a98edac22e0cc6dfcb1f8d760862c704d5bfdc3982a61faa133931ce01302346"
+      },
+      {
+        "channel": "normal",
+        "family": "astc",
+        "path": "assets/kit/p1/mountain/mountain.normal.astc.ktx2",
+        "format": "ASTC_UNORM",
+        "transfer": "linear",
+        "vkFormat": 157,
+        "levels": 12,
+        "bytes": 2876110,
+        "sha256": "b5f4f894422fcb83b0bee2fce05995042fd3aceea31f242e1b44990c5127ecc2"
+      },
+      {
+        "channel": "normal",
+        "family": "png",
+        "path": "assets/kit/p1/mountain/mountain.normal.png",
+        "format": "PNG",
+        "transfer": "linear",
+        "bytes": 4355855,
+        "sha256": "bb5123cdc09b5f37344e4f0e205cdca2b4b0aade73c7041c4c3a2d26a9104b94"
+      },
+      {
+        "channel": "orm",
+        "family": "bc7",
+        "path": "assets/kit/p1/mountain/mountain.orm.bc7.ktx2",
+        "format": "BC7_UNORM",
+        "transfer": "linear",
+        "vkFormat": 145,
+        "levels": 10,
+        "bytes": 174941,
+        "sha256": "aca440a05d9f88e1b121ef9364624719507c6e3aad7526d374678f266b907424"
+      },
+      {
+        "channel": "orm",
+        "family": "astc",
+        "path": "assets/kit/p1/mountain/mountain.orm.astc.ktx2",
+        "format": "ASTC_UNORM",
+        "transfer": "linear",
+        "vkFormat": 157,
+        "levels": 10,
+        "bytes": 181349,
+        "sha256": "9877ad7e2d34e25ac088484ef8fe66a87a2de393c0152d1a5753324c53854ece"
+      },
+      {
+        "channel": "orm",
+        "family": "png",
+        "path": "assets/kit/p1/mountain/mountain.orm.png",
+        "format": "PNG",
+        "transfer": "linear",
+        "bytes": 292132,
+        "sha256": "356fb72d8ad1215860fd6befa75b3f8151ee0ac3628a00e99ecb7a6a9e1c7e1f"
+      }
+    ]
+  },
+  "derivedFiles": [
+    {
+      "path": "assets/kit/p1/mountain/mountain.glb",
+      "sha256": "552538ec12f40d41368f56593219d524d081be71d32ebe7ae83eaa672049b819",
+      "bytes": 561124
+    },
+    {
+      "path": "assets/kit/p1/mountain/mountain.albedo.bc7.ktx2",
+      "sha256": "dd42ab9e0df1e158e0379277deff3bb2f210cd4f2f5bb0a04d8e81140d77a948",
+      "bytes": 3008913
+    },
+    {
+      "path": "assets/kit/p1/mountain/mountain.albedo.astc.ktx2",
+      "sha256": "f085c5174a49d4f9cb8024c9e7715e04ad7d46f6b34d8d7e6eea0a9980c41940",
+      "bytes": 3018944
+    },
+    {
+      "path": "assets/kit/p1/mountain/mountain.albedo.png",
+      "sha256": "b93c8a1bf6171e1dfa1af4ae5921c05f5d16702be2f688bd1fcef577041d00e1",
+      "bytes": 5160807
+    },
+    {
+      "path": "assets/kit/p1/mountain/mountain.masks.bc7.ktx2",
+      "sha256": "0a043b7ebbc401877f26a93a9953aa969f16fd48da4d4e3b42c7110a499933ad",
+      "bytes": 168201
+    },
+    {
+      "path": "assets/kit/p1/mountain/mountain.masks.astc.ktx2",
+      "sha256": "9a4af57adbf2c49d803e504e4dc75739cbedb0bc9d5c04a635da2e5e49bb381b",
+      "bytes": 164808
+    },
+    {
+      "path": "assets/kit/p1/mountain/mountain.masks.png",
+      "sha256": "5940adcd6f2cec986fc1c6a00caa67e4c065cfbc83767322e6203782698526c8",
+      "bytes": 171663
+    },
+    {
+      "path": "assets/kit/p1/mountain/mountain.normal.bc7.ktx2",
+      "sha256": "a98edac22e0cc6dfcb1f8d760862c704d5bfdc3982a61faa133931ce01302346",
+      "bytes": 2806994
+    },
+    {
+      "path": "assets/kit/p1/mountain/mountain.normal.astc.ktx2",
+      "sha256": "b5f4f894422fcb83b0bee2fce05995042fd3aceea31f242e1b44990c5127ecc2",
+      "bytes": 2876110
+    },
+    {
+      "path": "assets/kit/p1/mountain/mountain.normal.png",
+      "sha256": "bb5123cdc09b5f37344e4f0e205cdca2b4b0aade73c7041c4c3a2d26a9104b94",
+      "bytes": 4355855
+    },
+    {
+      "path": "assets/kit/p1/mountain/mountain.orm.bc7.ktx2",
+      "sha256": "aca440a05d9f88e1b121ef9364624719507c6e3aad7526d374678f266b907424",
+      "bytes": 174941
+    },
+    {
+      "path": "assets/kit/p1/mountain/mountain.orm.astc.ktx2",
+      "sha256": "9877ad7e2d34e25ac088484ef8fe66a87a2de393c0152d1a5753324c53854ece",
+      "bytes": 181349
+    },
+    {
+      "path": "assets/kit/p1/mountain/mountain.orm.png",
+      "sha256": "356fb72d8ad1215860fd6befa75b3f8151ee0ac3628a00e99ecb7a6a9e1c7e1f",
+      "bytes": 292132
+    }
+  ],
+  "references": [
+    {
+      "path": "assets-source/refs/mountain/ref-1.jpg",
+      "sha256": "a2bfca7da0c5f742d8ad8cb0323ba9b48b19a4244ce747a76eb3801cb5840299",
+      "sourceSha256": "effa44dd1c572564101ff80002d42d183ac3608c041242d6fd87581bd5f1992a",
+      "provider": "higgsfield",
+      "model": "nano_banana_pro",
+      "jobId": "87603b2b-f3e0-48db-9f90-ae5a7850de20",
+      "prompt": "Mountain tile: one single solid diorama tile shaped like seven regular hexagons fused together into a honeycomb cluster, seven hexagons, a centre and six around it, the outer border an 18-sided zig-zag outline of eighteen straight flat sides each 16 m long, with twelve outward-pointing corners and six inward notches, not a plain hexagon and not a circle, about 84 m across, the whole tile centred in frame with plain grey margin all round. The top is one continuous landscape with no grid lines, grooves, gaps or seams between the seven hexagons, so the hexagons show only in the zig-zag outline, and the hexagon side walls show a thin grass lip over dark root-filled topsoil that darkens softly downward into a near-black foot, one continuous dark earth, the same shallow depth all the way round, with no rock in the side walls. Over the central hexagon rises one tall granite mountain about 60 m high, much taller than it is wide at the top, with a sharp pointed summit and three long ridges running down from it, steep exposed faces and buttresses of weathered pale grey granite speckled with darker grey and black flecks, softly rounded by weather with a few sharp fractured faces and shallow cracks, patches of pale green-grey and mustard-yellow lichen and a little dark moss in the crevices on the shaded side, the stone reading as a matte surface split by vertical joints, long grey scree fans in the gullies between the ridges, its lower slopes grassy and spreading out across the six surrounding hexagons, with groups of dark spruce and Scots pines on the lower slopes thinning out higher up. The whole top round the mountain is one continuous lush dense long clumpy meadow of fresh green grass with a few small wildflowers, one single even colour and texture from the rim right up to the rock, with no stripes, rings, borders, frames or lines of different grass anywhere and no raised lip along the rim. Toward the rim the slopes ease out into flat ground, so all the way round the rim the meadow lies flat and level with it, and the rock, scree and trees stay well inside the rim. The whole tile is a clean photoreal 3D computer graphics render, stylized-real diorama miniature, real PBR materials, slightly exaggerated proportions, soft noon sun, neutral grey studio background, high camera looking down at about 65 degrees elevation so the whole zig-zag outline of the seven hexagons reads clearly, the dark earth side walls visible along the front"
+    },
+    {
+      "path": "assets-source/refs/mountain/ref-2.jpg",
+      "sha256": "bc1633e00f0093b127a0bd792177ba8ea50b7853f0def45a1c1e6d8f9c18ec7a",
+      "sourceSha256": "4de4e7dc95e2f9bf4c5764cbcee2b89784a07a8cc470343f34381c256e8eaf08",
+      "provider": "higgsfield",
+      "model": "nano_banana_pro",
+      "jobId": "f93385bb-f745-4379-b0e8-ca55bf690d3e",
+      "prompt": "Mountain tile: one single solid diorama tile shaped like seven regular hexagons fused together into a honeycomb cluster, seven hexagons, a centre and six around it, the outer border an 18-sided zig-zag outline of eighteen straight flat sides each 16 m long, with twelve outward-pointing corners and six inward notches, not a plain hexagon and not a circle, about 84 m across, the whole tile centred in frame with plain grey margin all round. The top is one continuous landscape with no grid lines, grooves, gaps or seams between the seven hexagons, so the hexagons show only in the zig-zag outline, and the hexagon side walls show a thin grass lip over dark root-filled topsoil that darkens softly downward into a near-black foot, one continuous dark earth, the same shallow depth all the way round, with no rock in the side walls. Over the central hexagon rises one tall granite mountain about 60 m high, much taller than it is wide at the top, with a sharp pointed summit and three long ridges running down from it, steep exposed faces and buttresses of weathered pale grey granite speckled with darker grey and black flecks, softly rounded by weather with a few sharp fractured faces and shallow cracks, patches of pale green-grey and mustard-yellow lichen and a little dark moss in the crevices on the shaded side, the stone reading as a matte surface split by vertical joints, long grey scree fans in the gullies between the ridges, its lower slopes grassy and spreading out across the six surrounding hexagons, with groups of dark spruce and Scots pines on the lower slopes thinning out higher up, a permanent cap of old white snow lying in the gullies and on the ledges of the upper third of the mountain, the bare rock showing through it on the steep faces and ridges. The whole top round the mountain is one continuous lush dense long clumpy meadow of fresh green grass with a few small wildflowers, one single even colour and texture from the rim right up to the rock, with no stripes, rings, borders, frames or lines of different grass anywhere and no raised lip along the rim. Toward the rim the slopes ease out into flat ground, so all the way round the rim the meadow lies flat and level with it, and the rock, scree and trees stay well inside the rim. The whole tile is a clean photoreal 3D computer graphics render, stylized-real diorama miniature, real PBR materials, slightly exaggerated proportions, soft noon sun, neutral grey studio background, high camera looking down at about 65 degrees elevation so the whole zig-zag outline of the seven hexagons reads clearly, the dark earth side walls visible along the front"
+    },
+    {
+      "path": "assets-source/refs/mountain/ref-3.jpg",
+      "sha256": "06ae211852b39bd5791b2b569f954a982808b0af1c5ba2893747a03ce1d632fa",
+      "sourceSha256": "805933f558049dd4c6c318cca6b74b9ae4749ff336d756924d1ab35c9cc5586f",
+      "provider": "higgsfield",
+      "model": "nano_banana_pro",
+      "jobId": "923171f1-78a2-489f-85f1-2ee46a25f6ba",
+      "prompt": "Mountain tile: one single solid diorama tile shaped like seven regular hexagons fused together into a honeycomb cluster, seven hexagons, a centre and six around it, the outer border an 18-sided zig-zag outline of eighteen straight flat sides each 16 m long, with twelve outward-pointing corners and six inward notches, not a plain hexagon and not a circle, about 84 m across, the whole tile centred in frame with plain grey margin all round. The top is one continuous landscape with no grid lines, grooves, gaps or seams between the seven hexagons, so the hexagons show only in the zig-zag outline, and the hexagon side walls show a thin grass lip over dark root-filled topsoil that darkens softly downward into a near-black foot, one continuous dark earth, the same shallow depth all the way round, with no rock in the side walls. Over the central hexagon rises one tall granite mountain about 60 m high, much taller than it is wide at the top, with a sharp pointed summit and three long ridges running down from it, steep exposed faces and buttresses of weathered pale grey granite speckled with darker grey and black flecks, softly rounded by weather with a few sharp fractured faces and shallow cracks, patches of pale green-grey and mustard-yellow lichen and a little dark moss in the crevices on the shaded side, the stone reading as a matte surface split by vertical joints, long grey scree fans in the gullies between the ridges, its lower slopes grassy and spreading out across the six surrounding hexagons, with groups of dark spruce and Scots pines on the lower slopes thinning out higher up, a permanent cap of old white snow lying in the gullies and on the ledges of the upper third of the mountain, the bare rock showing through it on the steep faces and ridges. The whole top round the mountain is one continuous lush dense long clumpy meadow of fresh green grass with a few small wildflowers, one single even colour and texture from the rim right up to the rock, with no stripes, rings, borders, frames or lines of different grass anywhere and no raised lip along the rim. Toward the rim the slopes ease out into flat ground, so all the way round the rim the meadow lies flat and level with it, and the rock, scree and trees stay well inside the rim. The whole tile is a clean photoreal 3D computer graphics render, stylized-real diorama miniature, real PBR materials, slightly exaggerated proportions, soft noon sun, neutral grey studio background, seen from a very low camera close to the ground just beyond the front rim, looking almost level across the tile at only about 15 degrees above the horizon, so the flat meadow at the front foreshortens into a narrow strip, the front rim and its dark earth side walls run across the bottom of the frame, and the mountain's full silhouette rises against the plain grey backdrop"
+    }
+  ],
+  "license": "MIT (original work, Hex World repo)",
+  "validation": {
+    "pass": true,
+    "date": "2026-12-22T16:03:33.985Z",
+    "checks": [
+      "kit_gate geometry",
+      "kit_gate textures",
+      "kit_gate bevy reimport",
+      "blender reimport sockets",
+      "six-view render"
+    ]
+  },
+  "approvals": [
+    {
+      "who": "Paul Robello (owner)",
+      "when": "2026-12-21",
+      "gate": "reference",
+      "approved": [
+        "assets-source/refs/mountain/ref-1.jpg",
+        "assets-source/refs/mountain/ref-2.jpg",
+        "assets-source/refs/mountain/ref-3.jpg"
+      ],
+      "notes": "PQ17 O1: \"all approved\" in chat. The 7-hex mountain follows ref-2 for a permanent old-snow cap on the upper third, baked into its masks so it reads in every season, and ref-1 for the bare granite, three ridges and spruce on the lower slopes. ref-3 asked for a low camera and came back at about 35 degrees; it serves as a second view of the snow-capped form."
+    },
+    {
+      "gate": "piece",
+      "status": "pending",
+      "requested": "2026-12-22",
+      "notes": "Pending owner merge review; not an approval. The snow-capped granite mountain (P6, references approved by the owner 2026-12-21, PQ17 O1: assets-source/refs/mountain/ref-1.jpg, ref-2.jpg and ref-3.jpg): the second 7-cell footprint tile, built on the massif's pipeline (scripts/blender/kit/_mountain.py over _massif.py and _hills.py). A three-ridged pyramid of pale weathered granite with a sharp summit, LOD0 top 61.48 m over the cap, gullies between the ridges with scree fans, the rock foot 17-24 m out about 10 m up grass flanks that ease to the Meadow level at every outer edge, and a permanent old-snow cap baked into albedo, roughness and the masks. The owner reviewed the mountain on 2026-12-22 (MR1, MQ1-MQ5) and asked for one change, MQ5 O2: widen the snow toward ref-2. This rebuild lays broader, broken snow fields on the upper faces and ledges from 27 m and carries the couloir tongues down from 8 m, with granite showing between the fields and on the ridges and rock ribs: snow on 23.1% of the high poly's vertices above the grass (6.9% before; 16.3% of all its vertices, 4.9% before) and 9.9% of the masks texels (2.6% before). Spruce groups on the lower slopes are the runtime scatter rule (the massif's, in scatter::MOUNTAIN_PINE_BAND). kind hero. Review: docs/checkpoints/mountain/integration.md and docs/checkpoints/mountain/sheet.jpg. The controller records the owner's decision."
+    }
+  ]
+}

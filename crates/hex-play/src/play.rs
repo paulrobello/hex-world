@@ -102,6 +102,25 @@ fn prism_mesh(radius: f32, height: f32) -> Mesh {
 /// pass's rock in grass raised round it, owner A55 Q1 O1).
 pub const MASSIF_PEAK: f32 = 34.57;
 
+/// The snow-capped mountain's summit over its cap (its LOD0 top; P6, owner PQ17 O1).
+pub const MOUNTAIN_PEAK: f32 = 61.48;
+
+/// The footprint (mega) tiles' peaks over their cap (m): each piece's LOD0 top, which pointer
+/// picking, the orbit pivot and the boids' sky band stand on.
+pub const MEGA_PEAKS: &[(&str, f32)] =
+    &[("massif_granite", MASSIF_PEAK), ("mountain", MOUNTAIN_PEAK)];
+
+/// The highest of [`MEGA_PEAKS`].
+pub const MAX_MEGA_PEAK: f32 = MOUNTAIN_PEAK;
+
+/// A footprint tile's peak over its level ([`MEGA_PEAKS`]), 0 for every other tile.
+pub fn mega_peak(tile: &str) -> f32 {
+    MEGA_PEAKS
+        .iter()
+        .find(|(t, _)| *t == tile)
+        .map_or(0.0, |(_, h)| *h)
+}
+
 /// The single-tile landforms' tops over their cap (m): each piece's LOD0 top (spec 2026-11-13
 /// D12), which pointer picking stands on (`hex-app` `GameState::top_of`). Each stays more than
 /// 3 m under the boids' sky band at any level (D11), so no flock or peak lift needs it.
@@ -2072,24 +2091,38 @@ pub(crate) mod tests {
     #[test]
     fn every_mvp_tile_resolves_and_biomes_index() {
         let c = PlayCatalog::default();
-        assert_eq!(c.0.tiles().len(), 56);
+        assert_eq!(c.0.tiles().len(), 57);
         let biomes: std::collections::BTreeSet<_> =
             c.0.tiles().iter().map(|t| biome_index(t.biome)).collect();
         assert_eq!(biomes.len(), 4);
     }
 
-    /// `MASSIF_PEAK` is the massif piece's LOD0 top (its GLB), within 5 cm.
+    /// `MEGA_PEAKS` lists every footprint tile, each its piece's LOD0 top (its GLB) within 5 cm,
+    /// and `MAX_MEGA_PEAK` is the highest.
     #[test]
-    fn massif_peak_is_the_lod0_top() {
-        let tris = crate::walk::tests::mesh_tris("massif_granite", "lod0").expect("massif LOD0");
-        let top = tris
+    fn mega_peaks_are_the_lod0_tops() {
+        let builtin = TileCatalog::builtin().unwrap();
+        let mega: Vec<&str> = builtin
+            .tiles()
             .iter()
-            .flat_map(|(t, _)| t.iter().map(|p| p[1]))
-            .fold(f32::MIN, f32::max);
-        assert!(
-            (top - MASSIF_PEAK).abs() < 0.05,
-            "LOD0 top {top}, MASSIF_PEAK {MASSIF_PEAK}"
-        );
+            .filter(|t| t.is_mega())
+            .map(|t| t.id.as_str())
+            .collect();
+        assert_eq!(MEGA_PEAKS.iter().map(|(t, _)| *t).collect::<Vec<_>>(), mega);
+        for (id, h) in MEGA_PEAKS {
+            let tris = crate::walk::tests::mesh_tris(id, "lod0").expect("footprint LOD0");
+            let top = tris
+                .iter()
+                .flat_map(|(t, _)| t.iter().map(|p| p[1]))
+                .fold(f32::MIN, f32::max);
+            assert!(
+                (top - h).abs() < 0.05,
+                "{id}: LOD0 top {top}, MEGA_PEAKS {h}"
+            );
+        }
+        let max = MEGA_PEAKS.iter().map(|(_, h)| *h).fold(0.0, f32::max);
+        assert_eq!(MAX_MEGA_PEAK, max);
+        assert_eq!(mega_peak("meadow"), 0.0);
     }
 
     /// `LANDFORM_TOPS` lists the scatter landforms, each its piece's LOD0 top (its GLB) within

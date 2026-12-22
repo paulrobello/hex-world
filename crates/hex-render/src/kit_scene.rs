@@ -639,6 +639,10 @@ fn block_landforms(v: &mut Vec<Placement>) {
     v.push(place("peak_granite", 2, -4, 0));
     // The crater (P6) on (-1, -5), three cells from the massif, the hill and the peak.
     v.push(place("crater", -1, -5, 0));
+    // The snow-capped mountain (P6, the second footprint tile) at rotation 0, anchored on (-7, 2):
+    // its ring stays two clear cells from the massif's and from the rest of the layout, out of the
+    // massif's shadow (which falls to -x/-z).
+    v.push(place("mountain", -7, 2, 0));
 }
 
 fn block_tunnel_bore(v: &mut Vec<Placement>) {
@@ -1278,8 +1282,8 @@ mod tests {
     use super::*;
     use hex_assets::parse_manifest;
 
-    const PINNED_LEN: usize = 298;
-    const PINNED_HASH: u64 = 0x9345_1fb4_a0ab_796b;
+    const PINNED_LEN: usize = 299;
+    const PINNED_HASH: u64 = 0x4011_2eff_5481_eb84;
 
     /// Every prop, tree and hero piece of the manifest is placed by [`kit_layout`] or has a
     /// `data/pieces.ron` `showcase: NotShowcased(reason)`, and no such piece is placed, so a new

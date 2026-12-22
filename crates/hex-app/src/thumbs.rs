@@ -535,6 +535,7 @@ mod tests {
             ("hill_meadow", 6),
             ("peak_granite", 6),
             ("crater", 6),
+            ("mountain", 6),
             ("road_ramp", 6),
             ("road_tunnel_portal", 6),
             ("rail_tunnel_portal", 6),
@@ -566,7 +567,7 @@ mod tests {
         for (id, n) in want {
             assert_eq!(distinct(id), n, "{id}");
         }
-        assert_eq!(ThumbRun::new(&c).stages.len(), 56 + 273);
+        assert_eq!(ThumbRun::new(&c).stages.len(), 57 + 279);
     }
 
     #[test]
@@ -611,8 +612,9 @@ mod tests {
         clip.truncate().truncate() / clip.w
     }
 
-    /// The top corners of every member of a footprint at the origin, and the peak over its centre.
-    fn massif_frame_points() -> Vec<Vec3> {
+    /// The top corners of every member of a footprint at the origin, and its peak (`peak` m) over
+    /// its centre.
+    fn footprint_frame_points(peak: f32) -> Vec<Vec3> {
         let mut pts: Vec<Vec3> = hex_core::footprint::members(Axial::ORIGIN)
             .iter()
             .flat_map(|c| {
@@ -623,7 +625,7 @@ mod tests {
                 })
             })
             .collect();
-        pts.push(Vec3::Y * hex_play::play::MASSIF_PEAK);
+        pts.push(Vec3::Y * peak);
         pts
     }
 
@@ -641,21 +643,26 @@ mod tests {
         {
             assert_eq!(camera_for(t), (LOOK_AT, DISTANCE), "{}", t.id);
         }
-        let massif = c.get("massif_granite").unwrap();
-        assert!(massif.is_mega());
-        let (look_at, distance) = camera_for(massif);
-        let pts = massif_frame_points();
-        assert_eq!(pts.len(), 7 * 6 + 1);
-        let mut widest = 0.0f32;
-        for p in pts {
-            let n = ndc(look_at, distance, p);
-            assert!(n.x.abs() <= 0.9 && n.y.abs() <= 0.9, "{p} lands at {n}");
-            widest = widest.max(n.x.abs());
+        for (id, peak) in hex_play::play::MEGA_PEAKS {
+            let mega = c.get(id).unwrap();
+            assert!(mega.is_mega());
+            let (look_at, distance) = camera_for(mega);
+            let pts = footprint_frame_points(*peak);
+            assert_eq!(pts.len(), 7 * 6 + 1);
+            let mut widest = 0.0f32;
+            for p in pts {
+                let n = ndc(look_at, distance, p);
+                assert!(
+                    n.x.abs() <= 0.9 && n.y.abs() <= 0.9,
+                    "{id}: {p} lands at {n}"
+                );
+                widest = widest.max(n.x.abs());
+            }
+            assert!(
+                widest >= 0.6,
+                "{id}: the footprint fills {widest} of the half-width"
+            );
         }
-        assert!(
-            widest >= 0.6,
-            "the footprint fills {widest} of the half-width"
-        );
     }
 
     /// A [`TALL_TILES`] tile's hero parts (the walker's convex blocks, tops included) land inside
@@ -768,7 +775,11 @@ mod tests {
             assert_eq!(camera, camera_for(def));
             forced += usize::from(force_lod.is_some());
         }
-        assert_eq!(forced, 1 + 6, "the massif's warm-up and its six rotations");
+        assert_eq!(
+            forced,
+            2 * (1 + 6),
+            "each footprint tile's warm-up and its six rotations"
+        );
         run.stage = run.stages.len();
         assert_eq!(run.current(), ((LOOK_AT, DISTANCE), None));
     }

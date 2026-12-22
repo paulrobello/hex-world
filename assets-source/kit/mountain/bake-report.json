@@ -1,0 +1,200 @@
+{
+  "aoDistanceM": 1.2,
+  "bakeStats": {
+    "groundAO": {
+      "mean": 0.97,
+      "min": 0.0,
+      "p01": 0.3137,
+      "p05": 0.7804,
+      "texels": 117528
+    },
+    "normalMissFraction": 0.00026,
+    "rockAO": {
+      "mean": 0.8905,
+      "min": 0.0,
+      "p01": 0.1569,
+      "p05": 0.4392,
+      "texels": 1677758
+    },
+    "rockAlbedoLuma": {
+      "mean": 0.6163,
+      "min": 0.1098,
+      "p01": 0.183,
+      "p05": 0.2065,
+      "texels": 1677758
+    },
+    "rockFaceAO": {
+      "areaMean": 0.8969,
+      "areaUnder0.1": 0.0067
+    },
+    "rockRoughness": {
+      "mean": 0.7813,
+      "min": 0.1412,
+      "p01": 0.549,
+      "p05": 0.549,
+      "texels": 1677758
+    }
+  },
+  "blender": "5.2.2 LTS",
+  "cageExtrusionM": 0.18,
+  "channels": {
+    "albedo": {
+      "colorspace": "srgb",
+      "size": 2048
+    },
+    "masks": {
+      "colorspace": "linear",
+      "size": 1024
+    },
+    "normal": {
+      "colorspace": "linear",
+      "size": 2048
+    },
+    "orm": {
+      "colorspace": "linear",
+      "size": 512
+    }
+  },
+  "device": "CPU",
+  "groundStats": {
+    "lod0": {
+      "capTris": 2638,
+      "capTrisUnderRock": 1044,
+      "groundMaxErrorAt": [
+        -14.83,
+        -4.91,
+        11.12
+      ],
+      "groundMaxHeightErrorM": 0.262,
+      "trisPerSlot": {
+        "cap": 2255,
+        "scree": 383
+      }
+    },
+    "lod1": {
+      "capTris": 1395,
+      "capTrisUnderRock": 437,
+      "groundMaxErrorAt": [
+        26.24,
+        14.86,
+        0.53
+      ],
+      "groundMaxHeightErrorM": 0.419,
+      "trisPerSlot": {
+        "cap": 1206,
+        "scree": 189
+      }
+    },
+    "lod2": {
+      "capTris": 576,
+      "capTrisUnderRock": 40,
+      "groundMaxErrorAt": [
+        14.0,
+        26.67,
+        5.7
+      ],
+      "groundMaxHeightErrorM": 2.226,
+      "trisPerSlot": {
+        "cap": 540,
+        "scree": 36
+      }
+    }
+  },
+  "lod2Drops": {},
+  "marginPx": 8,
+  "masksDensityPxPerM": {
+    "lod0_cap": {
+      "areaM2": 4057.1,
+      "faces": 2255,
+      "max": 2.95,
+      "median": 2.69,
+      "min": 2.18
+    }
+  },
+  "maxRayDistanceM": 0.36,
+  "receiverSignature": "bdeb36c4906c7a1d773fcfb8f70a85dd5c4f5997ff479d4237a4cc43c59d1bed",
+  "rockReachM": 29.93,
+  "rockStats": {
+    "lod0": {
+      "highToLodM": [
+        2.579,
+        0.19
+      ],
+      "rockTris": 7147,
+      "toHighM": [
+        0.274,
+        0.098
+      ]
+    },
+    "lod1": {
+      "highToLodM": [
+        2.53,
+        0.343
+      ],
+      "rockTris": 2743,
+      "toHighM": [
+        1.045,
+        0.163
+      ]
+    },
+    "lod2": {
+      "highToLodM": [
+        2.582,
+        1.366
+      ],
+      "rockTris": 264,
+      "toHighM": [
+        0.689,
+        0.562
+      ]
+    }
+  },
+  "samples": 32,
+  "screeRoute": "unique",
+  "skipped": false,
+  "texelDensityPxPerM": {
+    "lod0_rock": {
+      "areaM2": 5307.3,
+      "faces": 7147,
+      "max": 36.88,
+      "median": 17.84,
+      "min": 3.18
+    },
+    "lod0_scree": {
+      "areaM2": 336.3,
+      "faces": 383,
+      "max": 17.99,
+      "median": 17.84,
+      "min": 17.55
+    },
+    "lod1_rock": {
+      "areaM2": 5233.6,
+      "faces": 2743,
+      "max": 65.75,
+      "median": 17.2,
+      "min": 2.61
+    },
+    "lod1_scree": {
+      "areaM2": 327.2,
+      "faces": 189,
+      "max": 21.44,
+      "median": 21.3,
+      "min": 20.97
+    },
+    "lod2_rock": {
+      "areaM2": 4920.2,
+      "faces": 264,
+      "max": 5.28,
+      "median": 4.79,
+      "min": 4.1
+    },
+    "lod2_scree": {
+      "areaM2": 312.4,
+      "faces": 36,
+      "max": 4.83,
+      "median": 4.79,
+      "min": 4.73
+    }
+  },
+  "topM": 61.477
+}

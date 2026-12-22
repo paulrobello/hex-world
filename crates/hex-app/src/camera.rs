@@ -6,7 +6,7 @@
 use bevy::prelude::*;
 use bevy::window::PrimaryWindow;
 use hex_core::{Axial, HEX_RADIUS, LEVEL_STEP};
-use hex_play::play::MASSIF_PEAK;
+use hex_play::play::MAX_MEGA_PEAK;
 use hex_render::{ActiveScenario, Scenario};
 
 use crate::actions::{Action, ActionQueue};
@@ -145,10 +145,11 @@ pub fn axial_at(x: f32, z: f32) -> Axial {
 }
 
 /// How many planes a pick tries, `LEVEL_STEP` apart from y = 0: every top a tile can have
-/// (`MAX_LEVEL` 3 × 4 m), and up a massif's peak to the last whole step under it. Over a level-3
-/// footprint the top plane is 44 m, under the 46.63 m peak: a ray onto the peak's top 2.63 m
-/// picks the centre where it crosses 44 m over the centre cell.
-const PICK_PLANES: usize = ((3.0 * LEVEL_STEP + MASSIF_PEAK) / LEVEL_STEP) as usize + 1;
+/// (`MAX_LEVEL` 3 × 4 m), and up the highest footprint peak to the last whole step under it. Over a
+/// level-3 mountain the top plane is 72 m, at its 72 m peak; over a level-3 massif the 44 m plane
+/// is under its 46.63 m peak, and a ray onto the peak's top 2.63 m picks the centre where it
+/// crosses 44 m over the centre cell.
+const PICK_PLANES: usize = ((3.0 * LEVEL_STEP + MAX_MEGA_PEAK) / LEVEL_STEP) as usize + 1;
 
 /// Where a view ray first meets the world's tops (P4), and the cell there. `top_of` gives a
 /// placed tile's top (`level * 4 + def.top() * 4`, a massif's anchor its peak over that), `None`

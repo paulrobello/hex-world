@@ -1131,4 +1131,12 @@
                  "crater_scree": { "unique": true, "masks": true },
                  "crater_skirt": { "tileable": "soil", "color": [2.5, 2.5, 2.5] } },
       "maps": { "albedo": "p1/crater/crater.albedo", "normal": "p1/crater/crater.normal",
-                "orm": "p1/crater/crater.orm", "masks": "p1/crater/crater.masks" } } ] }
+                "orm": "p1/crater/crater.orm", "masks": "p1/crater/crater.masks" } },
+    { "id": "mountain", "pack": "hero", "kind": "hero", "glb": "p1/mountain/mountain.glb",
+      "provenance": "assets-source/kit/mountain/provenance.json",
+      "slots": { "mountain_cap": { "tileable": "grass", "masks": true },
+                 "mountain_rock": { "unique": true, "masks": true },
+                 "mountain_scree": { "unique": true, "masks": true },
+                 "mountain_skirt": { "tileable": "soil", "color": [2.5, 2.5, 2.5] } },
+      "maps": { "albedo": "p1/mountain/mountain.albedo", "normal": "p1/mountain/mountain.normal",
+                "orm": "p1/mountain/mountain.orm", "masks": "p1/mountain/mountain.masks" } } ] }

@@ -1,0 +1,8 @@
+[
+  {
+    "gate": "piece",
+    "status": "pending",
+    "requested": "2026-12-22",
+    "notes": "Pending owner merge review; not an approval. The snow-capped granite mountain (P6, references approved by the owner 2026-12-21, PQ17 O1: assets-source/refs/mountain/ref-1.jpg, ref-2.jpg and ref-3.jpg): the second 7-cell footprint tile, built on the massif's pipeline (scripts/blender/kit/_mountain.py over _massif.py and _hills.py). A three-ridged pyramid of pale weathered granite with a sharp summit, LOD0 top 61.48 m over the cap, gullies between the ridges with scree fans, the rock foot 17-24 m out about 10 m up grass flanks that ease to the Meadow level at every outer edge, and a permanent old-snow cap baked into albedo, roughness and the masks. The owner reviewed the mountain on 2026-12-22 (MR1, MQ1-MQ5) and asked for one change, MQ5 O2: widen the snow toward ref-2. This rebuild lays broader, broken snow fields on the upper faces and ledges from 27 m and carries the couloir tongues down from 8 m, with granite showing between the fields and on the ridges and rock ribs: snow on 23.1% of the high poly's vertices above the grass (6.9% before; 16.3% of all its vertices, 4.9% before) and 9.9% of the masks texels (2.6% before). Spruce groups on the lower slopes are the runtime scatter rule (the massif's, in scatter::MOUNTAIN_PINE_BAND). kind hero. Review: docs/checkpoints/mountain/integration.md and docs/checkpoints/mountain/sheet.jpg. The controller records the owner's decision."
+  }
+]

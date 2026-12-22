@@ -194,7 +194,7 @@ fn ring_errors(id: &str, rings: &[Vec<[f32; 2]>], base: bool) -> Vec<String> {
 /// ring cells, kind `hero`, whose cap border is the footprint's 18-edge flower outline at the grass
 /// level, so each outer edge meets a level-equal `meadow_base` the way two meadows meet. Kind `hero`
 /// runs none of the single-hex ring checks, so `footprint_base_errors` carries all of them.
-const FOOTPRINT_BASES: &[&str] = &["massif_granite"];
+const FOOTPRINT_BASES: &[&str] = &["massif_granite", "mountain"];
 
 /// Runtime corner `i` of the cell centred at `c`, at 30° + 60°·i in XZ (hexgeo `corner`).
 fn cell_corner(c: [f32; 2], i: usize) -> [f32; 2] {
@@ -564,6 +564,12 @@ const BOULDER_PIECES: &[&str] = &[
 /// of scree on one 2048² atlas measure 20.4 px/m; 256 px/m would need about 25,000² px.
 const MASSIF_TEXEL_MIN_PX_PER_M: f32 = 20.0;
 
+/// The mountain's unique rock and scree (P6, scoped as A54 pending the owner's ruling): about
+/// 5,300 m² of 61 m granite and 340 m² of scree on one 2048² atlas measure a 17.8 px/m median at
+/// LOD0 (17.2 at LOD1), the floor that rounded down to a multiple of 5 px/m
+/// (docs/checkpoints/mountain/integration.md).
+const MOUNTAIN_TEXEL_MIN_PX_PER_M: f32 = 15.0;
+
 /// The single-tile landforms' unique rock and scree (spec 2026-11-13 D8, scoped as A54): each piece's
 /// measured LOD0 density on its 1024² atlas rounded down to a multiple of 5 px/m, never under the
 /// massif's 20. hill_meadow's slabs measure 54.7 px/m, peak_granite's 18 m of granite 24.5 px/m,
@@ -585,7 +591,8 @@ const WATERFALL_TEXEL_MIN_PX_PER_M: &[(&str, f32)] = &[
 ];
 
 /// A piece's texel-density floor: `BOULDER_TEXEL_MIN_PX_PER_M` for the B1 set,
-/// `MASSIF_TEXEL_MIN_PX_PER_M` for massif_granite, `LANDFORM_TEXEL_MIN_PX_PER_M` for the
+/// `MASSIF_TEXEL_MIN_PX_PER_M` for massif_granite, `MOUNTAIN_TEXEL_MIN_PX_PER_M` for the mountain,
+/// `LANDFORM_TEXEL_MIN_PX_PER_M` for the
 /// single-tile landforms, `WATERFALL_TEXEL_MIN_PX_PER_M` for the fall faces, else
 /// `TEXEL_MIN_PX_PER_M`.
 fn texel_min(id: &str) -> f32 {
@@ -599,6 +606,8 @@ fn texel_min(id: &str) -> f32 {
         *floor
     } else if id == "massif_granite" {
         MASSIF_TEXEL_MIN_PX_PER_M
+    } else if id == "mountain" {
+        MOUNTAIN_TEXEL_MIN_PX_PER_M
     } else {
         TEXEL_MIN_PX_PER_M
     }

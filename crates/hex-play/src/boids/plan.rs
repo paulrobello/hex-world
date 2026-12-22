@@ -1161,7 +1161,7 @@ pub struct BoidPlan {
     /// level × `LEVEL_STEP`, so the flocks clear a raised world as they clear flat ground.
     pub sky_lift: f32,
     /// The footprint peaks the band also lifts over ([`Self::lift_at`]), at most [`MAX_PEAKS`]:
-    /// each centre (x, z), its top (y, the level plus [`crate::play::MASSIF_PEAK`]) and its reach
+    /// each centre (x, z), its top (y, the level plus [`crate::play::mega_peak`]) and its reach
     /// (w, [`PEAK_REACH`]).
     pub peaks: Vec<Vec4>,
     cursor: usize,
@@ -1373,7 +1373,7 @@ impl BoidPlan {
             .filter(|t| catalog.get(&t.tile).is_some_and(TileDef::is_mega))
             .map(|t| {
                 let [x, z] = t.cell.to_world(HEX_RADIUS);
-                let top = f32::from(t.level) * LEVEL_STEP + crate::play::MASSIF_PEAK;
+                let top = f32::from(t.level) * LEVEL_STEP + crate::play::mega_peak(&t.tile);
                 Vec4::new(x, top, z, PEAK_REACH)
             })
             .collect();
@@ -2123,7 +2123,7 @@ mod tests {
             plan.sky_lift, LEVEL_STEP,
             "the world's lift is its level alone"
         );
-        let peak = LEVEL_STEP + crate::play::MASSIF_PEAK;
+        let peak = LEVEL_STEP + crate::play::mega_peak("massif_granite");
         let anchor = Vec2::ZERO;
         for p in [
             anchor,

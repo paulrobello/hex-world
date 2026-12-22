@@ -20,6 +20,9 @@ pub fn floor_slots(piece: &str) -> &'static [&'static str] {
 /// The massif's Meadow-matched grass cap: the meadow pieces stand on it as on `meadow_base_cap`.
 pub const MASSIF_CAP: &str = "massif_granite_cap";
 
+/// The mountain's Meadow-matched grass cap (P6, owner PQ17 O1), likewise.
+pub const MOUNTAIN_CAP: &str = "mountain_cap";
+
 /// The single-tile peak's Meadow-matched grass cap (spec 2026-11-13 D9), likewise.
 pub const PEAK_CAP: &str = "peak_granite_cap";
 
@@ -28,19 +31,28 @@ pub const PEAK_CAP: &str = "peak_granite_cap";
 /// `docs/checkpoints/massif_granite/integration.md`).
 pub const PINE_BAND: (f32, f32) = (17.0, 28.0);
 
+/// The mountain's lower slopes (m from its centre): its rock foot stands 17-24 m out, about 10 m up
+/// the grass flank, so its spruce drifts keep from 21 m to the ring's outer half (refs 1-3: groups on
+/// the lower slopes, thinning higher up; a runtime rule, never baked, as the massif's).
+pub const MOUNTAIN_PINE_BAND: (f32, f32) = (21.0, 30.0);
 /// The peak's lower slopes (m from the tile's centre): the grass between its rock foot and scree
 /// fans (about 9 m out) and the rim, where its pines stand in small drifts (spec 2026-11-13 D9, a
 /// runtime rule, never baked; docs/checkpoints/peak_granite/integration.md).
 pub const PEAK_PINE_BAND: (f32, f32) = (8.5, 12.5);
 
 /// The band of distances from a footprint tile's centre (a single tile's own) that a rule's
-/// instance centres keep to: [`PINE_BAND`] for a footprint tile's pines, [`PEAK_PINE_BAND`] for the
-/// peak's, `None` for every other rule and tile.
+/// instance centres keep to: [`MOUNTAIN_PINE_BAND`] for the mountain's pines, [`PINE_BAND`] for
+/// every other footprint tile's, [`PEAK_PINE_BAND`] for the peak's, `None` for every other rule
+/// and tile.
 pub fn ring_band(def: &TileDef, piece: &str) -> Option<(f32, f32)> {
     if !matches!(family(piece), "tree_forest" | "sapling_spruce") {
         None
     } else if def.is_mega() {
-        Some(PINE_BAND)
+        Some(if def.id == "mountain" {
+            MOUNTAIN_PINE_BAND
+        } else {
+            PINE_BAND
+        })
     } else {
         (def.id == "peak_granite").then_some(PEAK_PINE_BAND)
     }
@@ -63,13 +75,15 @@ pub const VERGE_BAND: f32 = 6.7;
 
 /// Slots no scatter may stand on whatever [`floor_slots`] says: roads, river beds and banks,
 /// house pads and driveways, beaches and the coast, bridges, every base's rim, mossy edge band
-/// and skirt, and the massif's rock and scree (exact names: a `_rock` suffix would catch other
+/// and skirt, and the massif's and the mountain's rock and scree (exact names: a `_rock` suffix would catch other
 /// pieces' slots), and the single-tile hill's, peak's and crater's (spec 2026-11-13 D9). They stay ground for
 /// the walker, so they are not [`is_not_ground`](super::tables::is_not_ground).
 pub fn excluded_slot(slot: &str) -> bool {
-    const EXACT: [&str; 8] = [
+    const EXACT: [&str; 10] = [
         "massif_granite_rock",
         "massif_granite_scree",
+        "mountain_rock",
+        "mountain_scree",
         "hill_meadow_rock",
         "hill_meadow_scree",
         "peak_granite_rock",

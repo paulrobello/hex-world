@@ -252,6 +252,14 @@
       "crater-r4.webp",
       "crater-r5.webp"
     ],
+    "mountain": [
+      "mountain-r0.webp",
+      "mountain-r1.webp",
+      "mountain-r2.webp",
+      "mountain-r3.webp",
+      "mountain-r4.webp",
+      "mountain-r5.webp"
+    ],
     "road_ramp": [
       "road_ramp-r0.webp",
       "road_ramp-r1.webp",
@@ -479,6 +487,14 @@
       ]
     },
     "massif_granite": {
+      "distance_m": 320.0,
+      "look_at": [
+        0.0,
+        12.0,
+        10.0
+      ]
+    },
+    "mountain": {
       "distance_m": 320.0,
       "look_at": [
         0.0,

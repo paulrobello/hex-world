@@ -1,0 +1,183 @@
+{
+  "name": "mountain",
+  "date": "2026-12-22T15:56:18.367Z",
+  "toolVersions": {
+    "gltfTransform": "4.5.1",
+    "meshoptimizer": "1.3.0",
+    "ktxSoftware": "ktx version: v4.4.2",
+    "node": "v26.15.0"
+  },
+  "settings": {
+    "meshopt": "EXT_meshopt_compression QUANTIZE (FLOAT attributes)",
+    "uastcQuality": 4,
+    "uastcThreads": 1,
+    "uastcAslrOff": true,
+    "zstd": 18,
+    "rdo": {
+      "albedo": {
+        "srgb": true,
+        "rdo": 0.5,
+        "normalize": false
+      },
+      "emissive": {
+        "srgb": true,
+        "rdo": 0.5,
+        "normalize": false
+      },
+      "normal": {
+        "srgb": false,
+        "rdo": 0.25,
+        "normalize": true
+      },
+      "orm": {
+        "srgb": false,
+        "rdo": 0.5,
+        "normalize": false
+      },
+      "masks": {
+        "srgb": false,
+        "rdo": 0.5,
+        "normalize": false
+      }
+    }
+  },
+  "textureEncodes": [
+    {
+      "channel": "albedo",
+      "family": "bc7",
+      "path": "assets/kit/p1/mountain/mountain.albedo.bc7.ktx2",
+      "format": "BC7_SRGB",
+      "transfer": "srgb",
+      "vkFormat": 146,
+      "levels": 12,
+      "bytes": 3008913,
+      "sha256": "dd42ab9e0df1e158e0379277deff3bb2f210cd4f2f5bb0a04d8e81140d77a948"
+    },
+    {
+      "channel": "albedo",
+      "family": "astc",
+      "path": "assets/kit/p1/mountain/mountain.albedo.astc.ktx2",
+      "format": "ASTC_SRGB",
+      "transfer": "srgb",
+      "vkFormat": 158,
+      "levels": 12,
+      "bytes": 3018944,
+      "sha256": "f085c5174a49d4f9cb8024c9e7715e04ad7d46f6b34d8d7e6eea0a9980c41940"
+    },
+    {
+      "channel": "albedo",
+      "family": "png",
+      "path": "assets/kit/p1/mountain/mountain.albedo.png",
+      "format": "PNG",
+      "transfer": "srgb",
+      "bytes": 5160807,
+      "sha256": "b93c8a1bf6171e1dfa1af4ae5921c05f5d16702be2f688bd1fcef577041d00e1"
+    },
+    {
+      "channel": "masks",
+      "family": "bc7",
+      "path": "assets/kit/p1/mountain/mountain.masks.bc7.ktx2",
+      "format": "BC7_UNORM",
+      "transfer": "linear",
+      "vkFormat": 145,
+      "levels": 11,
+      "bytes": 168201,
+      "sha256": "0a043b7ebbc401877f26a93a9953aa969f16fd48da4d4e3b42c7110a499933ad"
+    },
+    {
+      "channel": "masks",
+      "family": "astc",
+      "path": "assets/kit/p1/mountain/mountain.masks.astc.ktx2",
+      "format": "ASTC_UNORM",
+      "transfer": "linear",
+      "vkFormat": 157,
+      "levels": 11,
+      "bytes": 164808,
+      "sha256": "9a4af57adbf2c49d803e504e4dc75739cbedb0bc9d5c04a635da2e5e49bb381b"
+    },
+    {
+      "channel": "masks",
+      "family": "png",
+      "path": "assets/kit/p1/mountain/mountain.masks.png",
+      "format": "PNG",
+      "transfer": "linear",
+      "bytes": 171663,
+      "sha256": "5940adcd6f2cec986fc1c6a00caa67e4c065cfbc83767322e6203782698526c8"
+    },
+    {
+      "channel": "normal",
+      "family": "bc7",
+      "path": "assets/kit/p1/mountain/mountain.normal.bc7.ktx2",
+      "format": "BC7_UNORM",
+      "transfer": "linear",
+      "vkFormat": 145,
+      "levels": 12,
+      "bytes": 2806994,
+      "sha256": "a98edac22e0cc6dfcb1f8d760862c704d5bfdc3982a61faa133931ce01302346"
+    },
+    {
+      "channel": "normal",
+      "family": "astc",
+      "path": "assets/kit/p1/mountain/mountain.normal.astc.ktx2",
+      "format": "ASTC_UNORM",
+      "transfer": "linear",
+      "vkFormat": 157,
+      "levels": 12,
+      "bytes": 2876110,
+      "sha256": "b5f4f894422fcb83b0bee2fce05995042fd3aceea31f242e1b44990c5127ecc2"
+    },
+    {
+      "channel": "normal",
+      "family": "png",
+      "path": "assets/kit/p1/mountain/mountain.normal.png",
+      "format": "PNG",
+      "transfer": "linear",
+      "bytes": 4355855,
+      "sha256": "bb5123cdc09b5f37344e4f0e205cdca2b4b0aade73c7041c4c3a2d26a9104b94"
+    },
+    {
+      "channel": "orm",
+      "family": "bc7",
+      "path": "assets/kit/p1/mountain/mountain.orm.bc7.ktx2",
+      "format": "BC7_UNORM",
+      "transfer": "linear",
+      "vkFormat": 145,
+      "levels": 10,
+      "bytes": 174941,
+      "sha256": "aca440a05d9f88e1b121ef9364624719507c6e3aad7526d374678f266b907424"
+    },
+    {
+      "channel": "orm",
+      "family": "astc",
+      "path": "assets/kit/p1/mountain/mountain.orm.astc.ktx2",
+      "format": "ASTC_UNORM",
+      "transfer": "linear",
+      "vkFormat": 157,
+      "levels": 10,
+      "bytes": 181349,
+      "sha256": "9877ad7e2d34e25ac088484ef8fe66a87a2de393c0152d1a5753324c53854ece"
+    },
+    {
+      "channel": "orm",
+      "family": "png",
+      "path": "assets/kit/p1/mountain/mountain.orm.png",
+      "format": "PNG",
+      "transfer": "linear",
+      "bytes": 292132,
+      "sha256": "356fb72d8ad1215860fd6befa75b3f8151ee0ac3628a00e99ecb7a6a9e1c7e1f"
+    }
+  ],
+  "budgets": {
+    "class": "hero",
+    "ktxMax": 11500000,
+    "ktxBytes": {
+      "bc7": 6159049,
+      "astc": 6241211
+    },
+    "glbBytes": 561124
+  },
+  "glb": {
+    "bytes": 561124,
+    "sha256": "552538ec12f40d41368f56593219d524d081be71d32ebe7ae83eaa672049b819"
+  }
+}

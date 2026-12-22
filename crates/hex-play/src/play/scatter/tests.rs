@@ -177,11 +177,18 @@ fn ring_scatter_matches_meadow_density() {
 
 /// The massif's lower-slope pines (owner A54 Q2 O1): spruces and saplings on the grass cap in
 /// [`PINE_BAND`] from its centre, in every ring cell over a few seeds, never on a single tile's
-/// meadow-like cap.
+/// meadow-like cap. The mountain's (P6) likewise in [`MOUNTAIN_PINE_BAND`] on its own cap.
 #[test]
 fn massif_pines_stand_on_the_lower_slopes() {
+    footprint_pines_stand_on_the_lower_slopes("massif_granite", PINE_BAND, MASSIF_CAP);
+    footprint_pines_stand_on_the_lower_slopes("mountain", MOUNTAIN_PINE_BAND, MOUNTAIN_CAP);
     let c = catalog();
-    let def = c.get("massif_granite").unwrap();
+    assert!(ring_band(c.get("forest").unwrap(), "tree_forest").is_none());
+}
+
+fn footprint_pines_stand_on_the_lower_slopes(id: &str, band: (f32, f32), cap: &str) {
+    let c = catalog();
+    let def = c.get(id).unwrap();
     let g = prepared(def).unwrap();
     let pine = |r: u8| {
         matches!(
@@ -198,7 +205,7 @@ fn massif_pines_stand_on_the_lower_slopes() {
             .filter(|i| pine(i.rule))
         {
             let d = i.pos.xz().length();
-            assert!((PINE_BAND.0..=PINE_BAND.1).contains(&d), "a pine {d} m out");
+            assert!((band.0..=band.1).contains(&d), "{id}: a pine {d} m out");
             let (k, (_, at, cell)) = g
                 .ring
                 .iter()
@@ -207,7 +214,7 @@ fn massif_pines_stand_on_the_lower_slopes() {
                 .unwrap();
             let q = i.pos.xz() - *at;
             let (y, slot) = cell.surface.at(q.x, q.y).unwrap();
-            assert_eq!(slot, MASSIF_CAP);
+            assert_eq!(slot, cap);
             // On the piece's ground (`stand`: the lowest of its centre and six points 0.3 m
             // round it, so up to a steep flank's drop below the centre), not the tile's level:
             // the flanks (owner A55 Q1 O1) carry most pines metres up.
@@ -221,12 +228,11 @@ fn massif_pines_stand_on_the_lower_slopes() {
             n += 1;
         }
     }
-    assert_eq!(cells.len(), 6, "{n} pines over {cells:?}");
+    assert_eq!(cells.len(), 6, "{id}: {n} pines over {cells:?}");
     assert!(
         2 * raised > n,
-        "{raised} of {n} pines stand over 2 m up the flanks"
+        "{id}: {raised} of {n} pines stand over 2 m up the flanks"
     );
-    assert!(ring_band(c.get("forest").unwrap(), "tree_forest").is_none());
 }
 
 /// Spec 2026-11-13 D9: the single-tile hill and peak scatter Meadow's rules (theirs lead with

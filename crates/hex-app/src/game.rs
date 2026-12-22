@@ -400,7 +400,7 @@ impl GameState {
     }
 
     /// The top (m) of the tile covering `cell`, `(level + def.top()) * LEVEL_STEP`, and over a
-    /// footprint tile's anchor its peak too (`hex_play::play::MASSIF_PEAK`), over a single-tile
+    /// footprint tile's anchor its peak too (`hex_play::play::mega_peak`), over a single-tile
     /// landform its top (`hex_play::play::landform_top`, spec 2026-11-13 D12); `None` on an empty
     /// cell. Pointer picking and the orbit pivot stand on it (`camera::pick_cell`).
     pub fn top_of(&self, cell: Axial) -> Option<f32> {
@@ -409,7 +409,7 @@ impl GameState {
         let top = def.map_or(0, |d| d.top());
         let peak = if def.is_some_and(TileDef::is_mega) {
             if self.world.anchor_of(cell) == Some(cell) {
-                hex_play::play::MASSIF_PEAK
+                hex_play::play::mega_peak(&t.def)
             } else {
                 0.0
             }
@@ -3278,7 +3278,15 @@ mod tests {
             .collect();
         assert!(!want.is_empty());
         let s = g.state_json();
-        assert_eq!(s["mega_slots"], Value::Array(want.clone()));
+        // Every footprint tile of the catalog lists its own centres; the massif's are its entries.
+        let massif_slots: Vec<Value> = s["mega_slots"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .filter(|m| m["tile"] == MASSIF)
+            .cloned()
+            .collect();
+        assert_eq!(massif_slots, want);
         let centres: std::collections::BTreeSet<(i64, i64)> = want
             .iter()
             .map(|m| (m["q"].as_i64().unwrap(), m["r"].as_i64().unwrap()))
@@ -3421,7 +3429,12 @@ mod tests {
                 .map(|(c, _)| c)
                 .collect();
             assert_eq!(g.view().mega_slots, want, "{what}: view");
-            let n = g.world_state_json()["mega_slots"].as_array().unwrap().len();
+            let n = g.world_state_json()["mega_slots"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .filter(|m| m["tile"] == MASSIF)
+                .count();
             assert_eq!(n, want.len(), "{what}: state");
             for c in hex_core::boundary::within(Axial::ORIGIN, 4) {
                 let legal = g.world.legal_orientations(&g.catalog, c, &def);

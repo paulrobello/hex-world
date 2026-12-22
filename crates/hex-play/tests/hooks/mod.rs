@@ -88,6 +88,10 @@ const MASKS_EXEMPT: &[(&str, &str)] = &[
         "tile skirt: the O4 cutaway cross-section, not a world surface",
     ),
     (
+        "mountain_skirt",
+        "tile skirt: the O4 cutaway cross-section, not a world surface",
+    ),
+    (
         "hill_meadow_skirt",
         "tile skirt: the O4 cutaway cross-section, not a world surface",
     ),
