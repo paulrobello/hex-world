@@ -116,6 +116,14 @@
       "road_junction-r0.webp",
       "road_junction-r1.webp"
     ],
+    "factory": [
+      "factory-r0.webp",
+      "factory-r1.webp",
+      "factory-r2.webp",
+      "factory-r3.webp",
+      "factory-r4.webp",
+      "factory-r5.webp"
+    ],
     "hillside_000001": [
       "hillside_000001-r0.webp",
       "hillside_000001-r1.webp",
@@ -235,6 +243,14 @@
       "peak_granite-r3.webp",
       "peak_granite-r4.webp",
       "peak_granite-r5.webp"
+    ],
+    "crater": [
+      "crater-r0.webp",
+      "crater-r1.webp",
+      "crater-r2.webp",
+      "crater-r3.webp",
+      "crater-r4.webp",
+      "crater-r5.webp"
     ],
     "road_ramp": [
       "road_ramp-r0.webp",
@@ -454,6 +470,14 @@
     ]
   },
   "tile_cameras": {
+    "factory": {
+      "distance_m": 125.0,
+      "look_at": [
+        0.0,
+        7.0,
+        0.0
+      ]
+    },
     "massif_granite": {
       "distance_m": 320.0,
       "look_at": [
