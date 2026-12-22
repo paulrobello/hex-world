@@ -1,4 +1,4 @@
-"""Textured vs-reference sheets for the boid fauna pieces (bird_starling, fish_trout).
+"""Textured vs-reference sheets for the boid fauna pieces (bird_starling, bird_goldfinch, bird_gull, fish_trout).
 
 Usage: "$BLENDER" -b --factory-startup --python-exit-code 1 -P scripts/blender/fauna_sheet.py -- <piece>
 
@@ -10,7 +10,7 @@ assets-source/kit/<piece>/renders/vs_*.jpg. Evidence only: the in-engine look is
 Birds (root extras `form` "bird": bird_starling, bird_goldfinch): vs_ref1_glide.jpg (ref-1 | glide pose
 | flap-up pose) and vs_ref3_perch.jpg (ref-3 | perched pose, three-quarter and profile), the flap and
 fold computed from TEXCOORD_1 with the contract in the generator's docstring (root extras `boid`); a
-bird other than the starling also gets vs_starling.jpg, itself beside the committed starling at real
+songbird other than the starling also gets vs_starling.jpg, itself beside the committed starling at real
 size (see `pair`). fish_trout: vs_ref3_palettes.jpg (ref-3 |
 the ocean palette above the river palette, profile, head to the left, as in the reference). Another
 fish (fish_mackerel, one palette) gets vs_ref3_profile.jpg and vs_trout.jpg instead (see
@@ -139,6 +139,14 @@ def pose(obj, base, w, extras, mode, theta=0.0):
         nx = hx + dx * math.cos(theta) - dz * math.sin(theta)
         nz = hz + dx * math.sin(theta) + dz * math.cos(theta)
         co[wing, 0], co[wing, 2] = s * nx, nz
+    elif mode == "fold" and extras["fold"].get("mode") == "sweep":
+        # bird_gull's sweep fold (its generator's docstring): the span back along the flank.
+        fo = extras["fold"]
+        t = math.radians(fo["rollDeg"])
+        vx, vy, vz = dx, dz, -y - fo["f0"]
+        co[wing, 0] = s * (fo["x"] - fo["in"] * vx + vy * math.cos(t) + fo["chord"] * vz * math.sin(t))
+        co[wing, 2] = fo["y"] + fo["rise"] * vx + vy * math.sin(t) - fo["chord"] * vz * math.cos(t)
+        co[wing, 1] = -(fo["front"] - fo["k"] * vx)
     elif mode == "fold":
         k, back, r = extras["fold"]["k"], extras["fold"]["back"], math.radians(extras["fold"]["rollDeg"])
         dx, dz = dx * k, dz * k
@@ -312,24 +320,31 @@ if extras.get("form") == "bird":
     base = base.reshape(-1, 3)
     w = motion(lod0)
     view = (0.75, -0.55, -0.18)
+    # Frames are sized for the songbirds' 0.40 m span; a larger bird (bird_gull) scales them up.
+    Z = max(1.0, extras["realSpanM"] / 0.40)
     # Play distance: the 0.40 m span about 40 px across, seen from the tilted strategic camera.
-    far = [tiny(TMP / "far_top.png", (0.0, 0.0, 0.0), (0.35, 0.25, 1.0), 0.64),
-           tiny(TMP / "far_side.png", (0.0, 0.0, 0.0), (0.8, -0.4, 0.35), 0.64)]
-    aim(cam, (0.0, 0.0, 0.01), view, 0.36)
+    far = [tiny(TMP / "far_top.png", (0.0, 0.0, 0.0), (0.35, 0.25, 1.0), 0.64 * Z),
+           tiny(TMP / "far_side.png", (0.0, 0.0, 0.0), (0.8, -0.4, 0.35), 0.64 * Z)]
+    aim(cam, (0.0, 0.0, 0.01 * Z), view, 0.36 * Z)
     render(TMP / "glide.png")
     pose(lod0, base, w, extras, "flap", math.radians(40))
     render(TMP / "flap.png")
     pose(lod0, base, w, extras, "fold")
-    far.append(tiny(TMP / "far_perch.png", (0.0, 0.01, 0.0), (0.8, -0.4, 0.5), 0.64))
+    far.append(tiny(TMP / "far_perch.png", (0.0, 0.01 * Z, 0.0), (0.8, -0.4, 0.5), 0.64 * Z))
     sheet(far, "play_distance")
-    aim(cam, (0.0, 0.01, 0.005), (0.8, -0.45, 0.30), 0.26)
+    # The perched bird is shorter than its span; a larger bird's frame centres on its folded length
+    # (bill tip to wingtips past the tail, about 0.66 m on the gull) rather than on its pivot.
+    pz, cy = (1.0, 0.01) if Z == 1.0 else (Z * 0.85, 0.065)
+    aim(cam, (0.0, cy * pz if Z == 1.0 else cy, 0.005 * pz), (0.8, -0.45, 0.30), 0.26 * pz)
     render(TMP / "perch.png")
-    aim(cam, (0.0, 0.01, 0.005), (1.0, 0.0, 0.05), 0.26)
+    aim(cam, (0.0, cy * pz if Z == 1.0 else cy, 0.005 * pz), (1.0, 0.0, 0.05), 0.26 * pz)
     render(TMP / "perch_side.png")
-    sheet([load(refs / "birds" / "ref-1.jpg"), panel(TMP / "glide.png"), panel(TMP / "flap.png")], "vs_ref1_glide")
-    sheet([load(refs / "birds" / "ref-3.jpg"), panel(TMP / "perch.png"), panel(TMP / "perch_side.png")],
+    # Each bird's own approved references (root extras `refs`; the songbirds share refs/birds).
+    rb = refs / extras.get("refs", "birds")
+    sheet([load(rb / "ref-1.jpg"), panel(TMP / "glide.png"), panel(TMP / "flap.png")], "vs_ref1_glide")
+    sheet([load(rb / "ref-3.jpg"), panel(TMP / "perch.png"), panel(TMP / "perch_side.png")],
           "vs_ref3_perch")
-    if PIECE != STARLING:
+    if PIECE != STARLING and Z == 1.0:
         pair(lod0, base, w, extras)
 elif PIECE != TROUT:
     fish_second(lod0)

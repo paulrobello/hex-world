@@ -75,6 +75,33 @@ pub const BIRD_SPECIES: u32 = 2;
 /// Horizontal radius (m) a flock spawns within around its centre.
 pub const FLOCK_SPREAD: f32 = 6.0;
 
+/// Gull slots (`boids::GULL`, owner GQ1 O1): whole flocks at the top of the budget, a range every
+/// tier leaves idle ([`gull_base`]), so the starling and goldfinch slots, species and flocks are
+/// the same with or without gulls. Gulls fly over the sea and coast ([`BoidPlan::gull_sky`]) and are
+/// the only birds that roost on a harbour.
+pub const GULL_FLOCKS: u32 = 2;
+pub const GULL_SLOTS: u32 = GULL_FLOCKS * FLOCK_SIZE;
+/// Sea tiles (coast, mouth, ocean and harbour water) per gull flock, up to [`GULL_FLOCKS`]: any sea
+/// brings one flock.
+pub const SEA_PER_GULL_FLOCK: usize = 8;
+/// The gulls' altitude band (m), lower than the songbirds' ([`SKY_LOW`]..[`SKY_HIGH`]): they glide
+/// over the water and the quay, lifted as the songbirds' band is.
+pub const GULL_LOW: f32 = 9.0;
+pub const GULL_HIGH: f32 = 20.0;
+/// How far (m) past the sea tiles' corners the gulls' sky reaches.
+pub const GULL_MARGIN: f32 = 6.0;
+
+/// The first gull slot for a budget of `total` slots: the last [`GULL_SLOTS`] whole flocks below
+/// `total`. Play's birds and fish never reach it (`gull_slots_stay_clear_of_birds_and_fish`).
+pub fn gull_base(total: u32) -> u32 {
+    (total / FLOCK_SIZE * FLOCK_SIZE).saturating_sub(GULL_SLOTS)
+}
+
+/// Gull flocks over a world with `sea` sea tiles.
+pub fn gull_flocks(sea: usize) -> u32 {
+    (sea.div_ceil(SEA_PER_GULL_FLOCK) as u32).min(GULL_FLOCKS)
+}
+
 /// The species of flock `flock` (slots `flock * FLOCK_SIZE ..`). Species go by whole flocks, not by
 /// bird: a flock coheres, roosts on one oak's 12 perches and launches as one, and a mixed flock reads
 /// as speckle at play distance. Flocks alternate from a seeded first species, so every world with two
@@ -388,6 +415,13 @@ pub fn canopy_perches(piece: &str) -> Vec<Vec3> {
     }
 }
 
+/// The one level direction every perch of `piece` faces, piece-local, where it is not out from the
+/// trunk: the harbour's gulls face the sea, across the store's ridge (out from the tile centre the
+/// ridge perches would face along the ridge, nose to tail 0.9 m apart).
+pub fn perch_face(piece: &str) -> Option<Vec3> {
+    (piece == crate::harbor::PIECE).then(crate::harbor::seaward)
+}
+
 /// One tree on a tile, tile-local (before the tile's rotation).
 #[derive(Clone, Debug, PartialEq)]
 pub struct TreeInstance {
@@ -401,8 +435,10 @@ impl TreeInstance {
     /// Its canopy perches, tile-local, each with the level direction a bird sitting there faces:
     /// out from the trunk (the tree's +x for a perch on its axis, a spire top).
     fn perches(&self) -> impl Iterator<Item = (Vec3, Vec3)> + '_ {
-        canopy_perches(&self.piece).into_iter().map(|p| {
-            let out = Vec3::new(p.x, 0.0, p.z).try_normalize().unwrap_or(Vec3::X);
+        let face = perch_face(&self.piece);
+        canopy_perches(&self.piece).into_iter().map(move |p| {
+            let out =
+                face.unwrap_or_else(|| Vec3::new(p.x, 0.0, p.z).try_normalize().unwrap_or(Vec3::X));
             (self.at + self.yaw * (p * self.scale), self.yaw * out)
         })
     }
@@ -1125,6 +1161,10 @@ pub struct BoidCounts {
     pub birds: u32,
     /// `birds` by species ([`flock_species`]).
     pub species: [u32; BIRD_SPECIES as usize],
+    /// Gulls in play ([`gull_flocks`] whole flocks from [`gull_base`]), out of [`GULL_SLOTS`].
+    pub gulls: u32,
+    /// Gulls sitting on a harbour (past their approach).
+    pub gulls_roosting: u32,
     pub bird_slots: u32,
     pub leaving: u32,
     pub fish: u32,
@@ -1167,6 +1207,12 @@ pub struct BoidPlan {
     /// each centre (x, z), its top (y, the level plus [`crate::play::mega_peak`]) and its reach
     /// (w, [`PEAK_REACH`]).
     pub peaks: Vec<Vec4>,
+    /// Gulls in play: slots `gull_base(total) .. + gulls`, whole flocks ([`gull_flocks`]).
+    pub gulls: u32,
+    /// The gulls' sky: centre (xyz) over the world's sea tiles and horizontal radius (w).
+    pub gull_sky: Vec4,
+    /// Roost cells only gulls take: the harbours.
+    gull_cells: BTreeSet<Axial>,
     cursor: usize,
     tiles: Option<Vec<PlayTile>>,
     /// Which of the pieces with perches (`data/pieces.ron` `perches`) the kit draws, in table
@@ -1200,6 +1246,14 @@ impl BoidPlan {
             sky: Vec4::new(0.0, 80.0, 0.0, 400.0),
             sky_lift: 0.0,
             peaks: vec![],
+            gulls: 0,
+            gull_sky: Vec4::new(
+                0.0,
+                0.5 * (GULL_LOW + GULL_HIGH),
+                0.0,
+                HEX_RADIUS + GULL_MARGIN,
+            ),
+            gull_cells: BTreeSet::new(),
             cursor: 0,
             tiles: None,
             drawn: vec![],
@@ -1274,6 +1328,44 @@ impl BoidPlan {
             let d = p.distance(Vec2::new(k.x, k.z));
             l.max(k.y * (1.0 - smoothstep(k.w, k.w + PEAK_FALLOFF, d)))
         })
+    }
+
+    /// Whether slot `slot` is a gull slot of a play plan (the stress flock has none).
+    pub fn is_gull(&self, slot: usize) -> bool {
+        let base = gull_base(self.budget.total) as usize;
+        self.play && (base..base + GULL_SLOTS as usize).contains(&slot)
+    }
+
+    /// Where gull slot `slot` spawns: within [`FLOCK_SPREAD`] of its flock's seeded point in the
+    /// gulls' sky, in their band.
+    fn gull_point(&self, slot: u32) -> Vec3 {
+        let flock = slot / FLOCK_SIZE;
+        let mut rng = Rng(self.seed ^ u64::from(flock).wrapping_mul(0x9E37_79B9_7F4A_7C15));
+        let a = rng.unit() * std::f32::consts::TAU;
+        let d = rng.unit().sqrt() * self.gull_sky.w * 0.7;
+        let band = rng.unit();
+        let mut own = Rng(self.seed ^ u64::from(slot).wrapping_mul(0xA076_1D64_78BD_642F));
+        let b = own.unit() * std::f32::consts::TAU;
+        let e = own.unit().sqrt() * FLOCK_SPREAD;
+        let xz = Vec2::new(
+            self.gull_sky.x + a.cos() * d + b.cos() * e,
+            self.gull_sky.z + a.sin() * d + b.sin() * e,
+        );
+        Vec3::new(
+            xz.x,
+            self.lift_at(xz) + GULL_LOW + 1.0 + band * (GULL_HIGH - GULL_LOW - 2.0),
+            xz.y,
+        )
+    }
+
+    /// Where gull slot `slot` arrives from: [`ARRIVE_OUT`] past the gulls' sky edge, seaward of
+    /// its spawn point.
+    fn gull_arrive(&self, slot: u32) -> Vec3 {
+        let p = self.gull_point(slot);
+        let sky = Vec2::new(self.gull_sky.x, self.gull_sky.z);
+        let off = (p.xz() - sky).try_normalize().unwrap_or(Vec2::X);
+        let at = sky + off * (self.gull_sky.w + ARRIVE_OUT);
+        Vec3::new(at.x, p.y, at.y)
     }
 
     /// Where bird slot `slot` arrives from: its flock's seeded heading, [`ARRIVE_OUT`] past the
@@ -1398,6 +1490,33 @@ impl BoidPlan {
         (self.birds, self.fish) = ((self.budget.total - fish) * BIRD_PERCENT / 100, fish);
         let land = tiles.len().saturating_sub(self.water.cells.len());
         self.active = flying_birds(land, self.birds);
+        // Gulls over the sea: coast, mouth and ocean water and the harbour (the store's beach is its
+        // sea side), with a sky over just those tiles.
+        let sea: Vec<Vec2> = tiles
+            .iter()
+            .filter(|t| {
+                t.tile == crate::harbor::PIECE
+                    || self
+                        .water
+                        .cells
+                        .get(&t.cell)
+                        .is_some_and(|c| !river_water(&c.kind))
+            })
+            .map(|t| Vec2::from(t.cell.to_world(HEX_RADIUS)))
+            .collect();
+        self.gulls = gull_flocks(sea.len()) * FLOCK_SIZE;
+        if !sea.is_empty() {
+            let lo = sea.iter().fold(Vec2::splat(f32::MAX), |a, p| a.min(*p));
+            let hi = sea.iter().fold(Vec2::splat(f32::MIN), |a, p| a.max(*p));
+            let c = 0.5 * (lo + hi);
+            self.gull_sky = Vec4::new(
+                c.x,
+                0.5 * (GULL_LOW + GULL_HIGH) + self.sky_lift,
+                c.y,
+                0.5 * lo.distance(hi) + HEX_RADIUS + GULL_MARGIN,
+            );
+        }
+        let gull0 = gull_base(self.budget.total) as usize;
         // Each region's fish split between its river and sea water by tile count, river first:
         // river fish in small groups, sea fish one school.
         let mut region_of = vec![];
@@ -1418,7 +1537,41 @@ impl BoidPlan {
         for i in 0..self.slots.len() {
             let old = self.slots[i];
             let mut s = old;
-            if (i as u32) < self.active {
+            let gull = i.checked_sub(gull0).filter(|&g| g < GULL_SLOTS as usize);
+            if let Some(g) = gull {
+                // A gull slot: a bird while its flock is in play, else leaving or idle as a songbird.
+                if (g as u32) < self.gulls {
+                    if old.kind == SlotKind::Leaving {
+                        s.kind = SlotKind::Bird;
+                    } else if old.kind != SlotKind::Bird {
+                        s = Slot {
+                            kind: SlotKind::Bird,
+                            generation: old.generation + 1,
+                            spawn: if first {
+                                self.gull_point(i as u32)
+                            } else {
+                                self.gull_arrive(i as u32)
+                            },
+                            roost: None,
+                            assigned_at: 0.0,
+                            region: None,
+                        };
+                    }
+                } else if old.kind == SlotKind::Bird && !first {
+                    s.kind = SlotKind::Leaving;
+                    s.roost = None;
+                    s.assigned_at = t;
+                } else if matches!(old.kind, SlotKind::Bird | SlotKind::Fish) {
+                    s = Slot {
+                        kind: SlotKind::Idle,
+                        generation: old.generation + 1,
+                        spawn: Vec3::ZERO,
+                        roost: None,
+                        assigned_at: 0.0,
+                        region: None,
+                    };
+                }
+            } else if (i as u32) < self.active {
                 // A leaving bird turns back where it is; a new flock flies in from off the map
                 // (the opening world's birds start over it).
                 if old.kind == SlotKind::Leaving {
@@ -1494,6 +1647,11 @@ impl BoidPlan {
         }
         // Roosts: perches that vanished release their birds; new forests start a cycle now.
         self.roosts = roosts_with(tiles, catalog, drawn, &self.scatter);
+        self.gull_cells = tiles
+            .iter()
+            .filter(|t| t.tile == crate::harbor::PIECE)
+            .map(|t| t.cell)
+            .collect();
         let cells: BTreeSet<Axial> = self.roosts.iter().map(|r| r.cell).collect();
         let keys: BTreeSet<(Axial, u8)> = self.roosts.iter().map(|r| (r.cell, r.slot)).collect();
         for s in &mut self.slots {
@@ -1521,6 +1679,10 @@ impl BoidPlan {
     /// Sends free birds to every free perch of the group at `cell`: whole free flocks first (from
     /// the cursor on), so a flock roosts and launches together, then any free bird.
     fn assign(&mut self, cell: Axial, at: f32, perched: bool) {
+        if self.gull_cells.contains(&cell) {
+            self.assign_gulls(cell, at, perched);
+            return;
+        }
         let perches: Vec<Roost> = self
             .roosts
             .iter()
@@ -1559,6 +1721,47 @@ impl BoidPlan {
         if let Some(&last) = birds.last() {
             self.cursor = (last + 1) % n;
         }
+        for (k, r) in birds.into_iter().zip(perches) {
+            let s = &mut self.slots[k];
+            s.roost = Some((r.cell, r.slot));
+            s.assigned_at = at;
+            if perched {
+                s.generation += 1;
+                s.spawn = r.pos;
+            }
+        }
+    }
+
+    /// [`Self::assign`] for a harbour: its free perches go to free gulls, whole flocks first, and
+    /// never to a songbird.
+    fn assign_gulls(&mut self, cell: Axial, at: f32, perched: bool) {
+        let perches: Vec<Roost> = self
+            .roosts
+            .iter()
+            .filter(|r| r.cell == cell)
+            .filter(|r| !self.slots.iter().any(|s| s.roost == Some((r.cell, r.slot))))
+            .copied()
+            .collect();
+        let base = gull_base(self.budget.total) as usize;
+        let n = self.gulls as usize;
+        let free = |s: &Slot| s.kind == SlotKind::Bird && s.roost.is_none();
+        let size = FLOCK_SIZE as usize;
+        let mut birds: Vec<usize> = vec![];
+        for f in 0..n.div_ceil(size) {
+            let members = base + f * size..base + ((f + 1) * size).min(n);
+            if birds.len() < perches.len() && members.clone().all(|k| free(&self.slots[k])) {
+                birds.extend(members);
+            }
+        }
+        for (k, s) in self.slots.iter().enumerate().skip(base).take(n) {
+            if birds.len() >= perches.len() {
+                break;
+            }
+            if free(s) && !birds.contains(&k) {
+                birds.push(k);
+            }
+        }
+        birds.truncate(perches.len());
         for (k, r) in birds.into_iter().zip(perches) {
             let s = &mut self.slots[k];
             s.roost = Some((r.cell, r.slot));
@@ -1634,6 +1837,15 @@ impl BoidPlan {
                     .count() as u32
             }),
             bird_slots: self.birds,
+            gulls: self.gulls,
+            gulls_roosting: self
+                .slots
+                .iter()
+                .enumerate()
+                .filter(|(i, s)| {
+                    self.is_gull(*i) && s.roost.is_some() && t - s.assigned_at >= APPROACH
+                })
+                .count() as u32,
             leaving: self
                 .slots
                 .iter()
@@ -1853,6 +2065,135 @@ mod tests {
         fn set_world_all(&mut self, tiles: &[PlayTile], c: &TileCatalog, t: f32) -> bool {
             self.set_world(tiles, c, &|_| true, t)
         }
+    }
+
+    /// The gull slots are whole flocks every tier leaves idle: play's birds and fish never reach
+    /// them, at any amount of water, so the songbirds' and fish slots are the same with gulls.
+    #[test]
+    fn gull_slots_stay_clear_of_birds_and_fish() {
+        for tier in [
+            QualityTier::Low,
+            QualityTier::Medium,
+            QualityTier::High,
+            QualityTier::Ultra,
+        ] {
+            let b = BoidBudget::for_tier(tier);
+            let base = gull_base(b.total);
+            assert_eq!(base % FLOCK_SIZE, 0, "{tier:?}");
+            assert!(base + GULL_SLOTS <= b.total, "{tier:?}");
+            for water in 0..200 {
+                let (birds, fish) = b.split(water);
+                assert!(
+                    birds + fish <= base,
+                    "{tier:?} water {water}: {birds} + {fish} > {base}"
+                );
+            }
+        }
+        assert_eq!(gull_flocks(0), 0);
+        assert_eq!(gull_flocks(1), 1);
+        assert_eq!(gull_flocks(SEA_PER_GULL_FLOCK + 1), 2);
+        assert_eq!(gull_flocks(500), GULL_FLOCKS);
+    }
+
+    /// An inland world has no gulls, and adding gulls changed nothing inland: the songbirds and
+    /// fish of a world with sea keep the slots, kinds and spawns they had (the gull slots alone
+    /// differ), and the starling/goldfinch flock alternation is the same as before gulls.
+    #[test]
+    fn gulls_leave_inland_birds_as_they_were() {
+        let c = catalog();
+        let inland = with_land(&[tile(0, 0, "meadow", 0), tile(1, 0, "oak", 0)], 12);
+        let mut plan = BoidPlan::play(BoidBudget::HIGH, 3);
+        plan.set_world_all(&inland, &c, 0.0);
+        assert_eq!(plan.gulls, 0);
+        assert!(
+            plan.slots
+                .iter()
+                .enumerate()
+                .all(|(i, s)| !plan.is_gull(i) || s.kind == SlotKind::Idle)
+        );
+        // Species by flock, as frozen before the gull: a 2-way alternation from the seeded phase.
+        for seed in 0..16u64 {
+            for f in 0..80u32 {
+                assert_eq!(flock_species(f, seed), (f + species_phase(seed)) % 2);
+            }
+        }
+        // The stress flock has no gull slots: every slot draws as a songbird.
+        let stress = BoidPlan::stress(BoidBudget::HIGH, 1);
+        assert!((0..stress.slots.len()).all(|i| !stress.is_gull(i)));
+    }
+
+    /// Harbour and sea: gulls fly over the sea tiles at their own low band, take every harbour perch
+    /// (bollards and the store's ridge) facing the sea, and never an oak's; no songbird sits on the
+    /// harbour.
+    #[test]
+    fn only_gulls_roost_on_the_harbour_and_gulls_only_there() {
+        let c = catalog();
+        let mut world = vec![tile(0, 0, "harbor", 0), tile(1, 0, "oak", 0)];
+        world.extend(
+            [(0, 1), (1, 1), (-1, 1), (2, 0), (2, -1)].map(|(q, r)| tile(q, r, "ocean", 0)),
+        );
+        let world = with_land(&world, 12);
+        let mut plan = BoidPlan::play(BoidBudget::HIGH, 4);
+        plan.set_world_all(&world, &c, 0.0);
+        assert_eq!(plan.gulls, FLOCK_SIZE, "six sea tiles: one gull flock");
+        let base = gull_base(plan.budget.total) as usize;
+        let gulls: Vec<&Slot> = plan.slots[base..base + FLOCK_SIZE as usize]
+            .iter()
+            .collect();
+        assert!(gulls.iter().all(|s| s.kind == SlotKind::Bird));
+        let harbour = Axial::new(0, 0);
+        for (i, s) in plan.slots.iter().enumerate() {
+            if let Some((cell, _)) = s.roost {
+                assert_eq!(cell == harbour, plan.is_gull(i), "slot {i} on {cell:?}");
+            }
+        }
+        let on_harbour = plan
+            .slots
+            .iter()
+            .filter(|s| s.roost.is_some_and(|(c, _)| c == harbour))
+            .count();
+        assert_eq!(
+            on_harbour, 12,
+            "the opening world opens with the gulls perched"
+        );
+        assert_eq!(plan.counts(0.0).gulls_roosting, 12);
+        // Spawned in the gulls' band over the sea, never in the songbirds'.
+        let mut released = plan.clone();
+        released.tick(OCCUPIED + 0.1);
+        assert!(
+            released.slots[base..base + 12]
+                .iter()
+                .all(|s| s.roost.is_none())
+        );
+        let sea = Vec2::new(plan.gull_sky.x, plan.gull_sky.z);
+        for k in 0..12u32 {
+            let p = plan.gull_point(base as u32 + k);
+            assert!((GULL_LOW..=GULL_HIGH).contains(&p.y), "{p}");
+            assert!(
+                p.xz().distance(sea) <= plan.gull_sky.w + FLOCK_SPREAD,
+                "{p}"
+            );
+        }
+        // Every harbour perch faces the sea, across the store's ridge.
+        let seaward = crate::harbor::seaward();
+        for r in plan.roosts.iter().filter(|r| r.cell == harbour) {
+            assert!(r.face.dot(seaward) > 0.999, "{r:?}");
+        }
+        // Without the harbour the gulls still fly over the sea but perch nowhere.
+        let mut open = BoidPlan::play(BoidBudget::HIGH, 4);
+        let no_harbour: Vec<PlayTile> = world
+            .iter()
+            .filter(|t| t.tile != "harbor")
+            .cloned()
+            .collect();
+        open.set_world_all(&no_harbour, &c, 0.0);
+        assert_eq!(open.gulls, FLOCK_SIZE);
+        assert!(
+            open.slots
+                .iter()
+                .enumerate()
+                .all(|(i, s)| !open.is_gull(i) || s.roost.is_none())
+        );
     }
 
     #[test]
@@ -2720,12 +3061,37 @@ mod tests {
                 .iter()
                 .all(|s| s.kind == SlotKind::Fish)
         );
-        assert!(plan.slots[771..].iter().all(|s| s.kind == SlotKind::Idle));
+        // The ocean tiles bring one gull flock, on the budget's top slots.
+        let g = gull_base(BoidBudget::HIGH.total) as usize;
+        assert_eq!(plan.gulls, FLOCK_SIZE);
+        assert!(plan.slots[771..g].iter().all(|s| s.kind == SlotKind::Idle));
+        assert!(
+            plan.slots[g..g + 12]
+                .iter()
+                .all(|s| s.kind == SlotKind::Bird)
+        );
+        assert!(
+            plan.slots[g + 12..]
+                .iter()
+                .all(|s| s.kind == SlotKind::Idle)
+        );
         // Drying the world up gives the fish slots back to the birds' share and idles the rest.
         plan.set_world_all(&with_land(&[tile(0, 0, "meadow", 0)], 7), &c, 1.0);
         assert_eq!((plan.birds, plan.active, plan.fish), (750, 24, 0));
         assert!(plan.slots[..24].iter().all(|s| s.kind == SlotKind::Bird));
-        assert!(plan.slots[24..].iter().all(|s| s.kind == SlotKind::Idle));
+        assert!(plan.slots[24..g].iter().all(|s| s.kind == SlotKind::Idle));
+        // The gulls, with no sea left, fly off the map like a removed flock before they idle.
+        assert!(
+            plan.slots[g..g + 12]
+                .iter()
+                .all(|s| s.kind == SlotKind::Leaving)
+        );
+        assert!(
+            plan.slots[g + 12..]
+                .iter()
+                .all(|s| s.kind == SlotKind::Idle)
+        );
+        assert_eq!(plan.gulls, 0);
     }
 
     /// River fish swim alone or in groups of 2 to 5, most of them alone, each group spawning

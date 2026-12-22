@@ -130,6 +130,9 @@ pub const FLAG_MASKS: u32 = 1;
 /// [`BoidForm::flags`]: a fish form that draws the river-palette fish; without it a fish form draws
 /// the ocean-palette ones. Mirrors `FLAG_RIVER_FISH` in `boid_material.wesl`.
 pub const FLAG_RIVER_FISH: u32 = 2;
+/// [`BoidForm::flags`]: the gull form, which draws only the gull slots ([`plan::BoidPlan::is_gull`],
+/// `anim.w` 1) and perches them with the sweep fold. Mirrors `FLAG_GULL` in `boid_material.wesl`.
+pub const FLAG_GULL: u32 = 4;
 
 /// Whether a fish form with `flags` draws the fish whose palette offset is `palette` (`Boid::anim`
 /// z, which the compute pass copies from the slot's `Ctl::look`), as `boid_material.wesl` decides:
@@ -167,6 +170,10 @@ pub struct BirdPiece {
     /// the starling (0.64 m long and 1.20 m across against 0.79 m and 1.60 m), so it fits every
     /// perch the starling does.
     pub scale: f32,
+    /// The sweep fold a long-winged bird perches with instead of the roll fold (its GLB extras
+    /// `fold`, `mode` "sweep"): (chord, x, y, f0) and (front, rise, in, k); `fold_roll_deg` is its
+    /// lean.
+    pub sweep: Option<([f32; 4], [f32; 4])>,
 }
 
 impl BirdPiece {
@@ -187,6 +194,7 @@ pub const BIRDS: [BirdPiece; plan::BIRD_SPECIES as usize] = [
         fold_back: 0.015,
         pivot_to_feet_m: 0.026,
         scale: 4.0,
+        sweep: None,
     },
     BirdPiece {
         id: "bird_goldfinch",
@@ -196,8 +204,24 @@ pub const BIRDS: [BirdPiece; plan::BIRD_SPECIES as usize] = [
         fold_back: 0.010,
         pivot_to_feet_m: 0.018,
         scale: 5.0,
+        sweep: None,
     },
 ];
+
+/// The herring gull (owner GQ1 O1, 2026-12-22): the gull slots' bird ([`plan::gull_base`]), over the
+/// sea and coast and on the harbour's perches. Drawn at 1.3x: 0.78 m long and 1.82 m across, so a
+/// perched gull (0.66 m bill to folded wingtips at 1.3x) fits the store's ridge perches 0.9 m apart
+/// (`gull_fits_the_harbour_perches`); it faces the sea, across the ridge ([`plan::perch_face`]).
+pub const GULL: BirdPiece = BirdPiece {
+    id: "bird_gull",
+    hinge: [0.050, 0.040],
+    fold_k: 0.66,
+    fold_roll_deg: 20.0,
+    fold_back: 0.0,
+    pivot_to_feet_m: 0.058,
+    scale: 1.3,
+    sweep: Some(([0.5, 0.070, 0.0, 0.060], [0.050, -0.057, 0.14, 0.66])),
+};
 /// Tail-wag amplitude (model m) at the caudal fork tips: x += U^2 * FISH_WAG * sin(phase).
 pub const FISH_WAG: f32 = 0.035;
 /// The river palette's U offset in the fish atlas (ocean in the left half, river in the right).
@@ -333,6 +357,18 @@ impl FormSlots {
         }
     }
 
+    /// The gulls: the [`plan::GULL_SLOTS`] slots from [`plan::gull_base`], whole flocks. The songbird
+    /// forms cover them too and skip them by the gull flag (`anim.w`), so their copies do not change.
+    pub fn gull(budget: BoidBudget) -> Self {
+        Self {
+            base: plan::gull_base(budget.total),
+            copies: plan::GULL_SLOTS.min(budget.total),
+            flock: 1,
+            stride: 1,
+            offset: 0,
+        }
+    }
+
     /// A fish species: every slot from [`BoidAssets::fish_base`]. A fish's species follows its spawn
     /// water, which each world decides, so every fish species' mesh covers every fish slot and the
     /// vertex shader draws only its own water's fish there ([`fish_form_draws`]).
@@ -378,6 +414,9 @@ pub struct BoidForm {
     pub flock: u32,
     pub stride: u32,
     pub offset: u32,
+    /// [`BirdPiece::sweep`] for the gull form, zero otherwise.
+    pub sweep_a: Vec4,
+    pub sweep_b: Vec4,
 }
 
 /// StandardMaterial (the piece's albedo, normal and ORM maps) + the boid buffer and pose: the
@@ -461,10 +500,12 @@ impl BoidAssets {
     }
 }
 
-/// A boid piece's form: a bird species ([`BIRDS`] index) or a fish species ([`FISH`] index).
+/// A boid piece's form: a bird species ([`BIRDS`] index), the gull ([`GULL`]) or a fish species
+/// ([`FISH`] index).
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum Form {
     Bird(u32),
+    Gull,
     Fish(u32),
 }
 
@@ -543,6 +584,11 @@ struct Params {
     peak_count: u32,
     /// The footprint peaks the band also lifts over ([`BoidPlan::peaks`]).
     peaks: [Vec4; plan::MAX_PEAKS],
+    /// The gull slots ([`plan::gull_base`]) and how many fly ([`BoidPlan::gulls`], 0 outside play).
+    gull_base: u32,
+    gulls: u32,
+    /// The gulls' sky ([`BoidPlan::gull_sky`]).
+    gull_sky: Vec4,
 }
 
 /// The compute pass's per-frame input from the plan at time `t`, `dt` after the last frame.
@@ -565,6 +611,9 @@ fn sim_params(plan: &BoidPlan, dt: f32, t: f32) -> Params {
         lift: plan.sky_lift,
         peak_count: plan.peaks.len().min(plan::MAX_PEAKS) as u32,
         peaks: std::array::from_fn(|k| plan.peaks.get(k).copied().unwrap_or(Vec4::ZERO)),
+        gull_base: plan::gull_base(plan.budget.total),
+        gulls: plan.gulls,
+        gull_sky: plan.gull_sky,
     }
 }
 
@@ -707,11 +756,13 @@ fn init_boids(
     });
 }
 
-/// The boid pieces in form order: each bird species ([`BIRDS`]), then each fish species ([`FISH`]).
+/// The boid pieces in form order: each bird species ([`BIRDS`]), the gull, then each fish species
+/// ([`FISH`]).
 fn boid_pieces() -> impl Iterator<Item = (&'static str, Form)> {
     (0..)
         .zip(BIRDS)
         .map(|(s, b)| (b.id, Form::Bird(s)))
+        .chain(std::iter::once((GULL.id, Form::Gull)))
         .chain((0..).zip(FISH).map(|(s, f)| (f.id, Form::Fish(s))))
 }
 
@@ -827,11 +878,13 @@ fn build_forms(
             .and_then(|p| meshes.get(&p.mesh));
         let (bird, fish) = match l.form {
             Form::Bird(s) => (Some((s, BIRDS[s as usize])), None),
+            Form::Gull => (Some((u32::MAX, GULL)), None),
             Form::Fish(s) => (None, Some(FISH[s as usize])),
         };
-        let slots = match bird {
-            Some((s, _)) => FormSlots::bird(s, budget, seed),
-            None => FormSlots::fish(budget),
+        let slots = match l.form {
+            Form::Bird(s) => FormSlots::bird(s, budget, seed),
+            Form::Gull => FormSlots::gull(budget),
+            Form::Fish(_) => FormSlots::fish(budget),
         };
         let Some((mesh, verts)) =
             lod0.and_then(|m| Some((form_mesh(m, slots.copies)?, m.count_vertices() as u32)))
@@ -845,11 +898,13 @@ fn build_forms(
         };
         // The fish ignore the bird contract; they take the starling's numbers.
         let b = bird.map_or(BIRDS[0], |(_, b)| b);
+        let sweep = b.sweep.unwrap_or_default();
         let form = BoidForm {
             kind: u32::from(bird.is_none()),
             base: slots.base,
             boid_verts: verts,
-            flags: form_flags(l.masks.is_some(), fish),
+            flags: form_flags(l.masks.is_some(), fish)
+                | if l.form == Form::Gull { FLAG_GULL } else { 0 },
             scale: bird.map_or(FISH_SCALE, |(_, b)| b.scale),
             lift: bird.map_or(0.0, |(_, b)| b.perch_lift()),
             wag: FISH_WAG,
@@ -860,6 +915,8 @@ fn build_forms(
             flock: slots.flock,
             stride: slots.stride,
             offset: slots.offset,
+            sweep_a: Vec4::from(sweep.0),
+            sweep_b: Vec4::from(sweep.1),
         };
         drawn.push(format!("{} x{}", l.id, slots.copies));
         built.push(BoidFormAssets {
@@ -874,7 +931,7 @@ fn build_forms(
             }),
         });
     }
-    if built.len() != BIRDS.len() + FISH.len() {
+    if built.len() != BIRDS.len() + 1 + FISH.len() {
         return;
     }
     pieces.state = PieceState::Ready;
@@ -1052,7 +1109,7 @@ fn plan_boids(world: BoidWorld, outputs: BoidOutputs) {
                     } else {
                         0.0
                     },
-                    0.0,
+                    f32::from(u8::from(plan.is_gull(i))),
                     0.0,
                     0.0,
                 ],
@@ -1430,7 +1487,7 @@ pub fn report_json(
         })
         .collect();
     format!(
-        "{{\"mode\":\"{}\",\"budget\":{},\"birds\":{},\"bird_slots\":{},\"leaving\":{},\"fish\":{},\"roosts\":{},\"roosting\":{},\"settling\":{},\"water_tiles\":{},\"fish_regions\":[{}],\"dispatched\":{dispatched},\"pieces\":\"{pieces}\",\"species\":[{}],\"fish_species\":[{}]}}",
+        "{{\"mode\":\"{}\",\"budget\":{},\"birds\":{},\"bird_slots\":{},\"leaving\":{},\"fish\":{},\"roosts\":{},\"roosting\":{},\"settling\":{},\"water_tiles\":{},\"fish_regions\":[{}],\"dispatched\":{dispatched},\"pieces\":\"{pieces}\",\"species\":[{}],\"fish_species\":[{}],\"gulls\":{},\"gulls_roosting\":{}}}",
         if play { "play" } else { "stress" },
         c.budget,
         c.birds,
@@ -1443,7 +1500,9 @@ pub fn report_json(
         c.water_tiles,
         regions.join(","),
         c.species.map(|n| n.to_string()).join(","),
-        c.fish_species.map(|n| n.to_string()).join(",")
+        c.fish_species.map(|n| n.to_string()).join(","),
+        c.gulls,
+        c.gulls_roosting
     )
 }
 
@@ -1706,6 +1765,15 @@ mod tests {
                     }
                 }
                 assert!(drawn.iter().all(|&n| n == 1), "{budget:?} seed {seed}");
+                // The gull form covers the gull slots alone, whole flocks inside the budget; the
+                // songbird forms skip them by the gull flag.
+                let g = FormSlots::gull(budget);
+                assert_eq!(g.slot(0), plan::gull_base(budget.total));
+                assert_eq!(
+                    g.slot(g.copies - 1) + 1,
+                    plan::gull_base(budget.total) + plan::GULL_SLOTS
+                );
+                assert!(g.slot(g.copies - 1) < budget.total);
                 let fish = FormSlots::fish(budget);
                 assert_eq!(fish.slot(0), BoidAssets::fish_base(budget));
                 assert_eq!(fish.slot(fish.copies - 1), budget.total - 1);
@@ -1728,6 +1796,17 @@ mod tests {
         let (s, g) = ((0.197, 0.40), (0.128, 0.24));
         assert!(g.0 * goldfinch.scale < s.0 * starling.scale);
         assert!(g.1 * goldfinch.scale < s.1 * starling.scale);
+    }
+
+    /// The gull at its display scale fits the harbour: perched across the store's ridge (it faces the
+    /// sea), its 0.66 m real length from bill to folded wingtips at 1.3x fits the 0.9 m perch spacing
+    /// with room; it is the largest bird on screen (1.82 m across).
+    #[test]
+    fn gull_fits_the_harbour_perches() {
+        let folded_len = 0.25 + 0.38; // bill tip f 0.25 to the folded wingtips, front - k * (tip - hinge) = -0.38
+        assert!(folded_len * GULL.scale < 0.9, "{}", folded_len * GULL.scale);
+        assert!(1.40 * GULL.scale > 0.40 * BIRDS[0].scale);
+        assert!((GULL.perch_lift() - 0.058 * 1.3).abs() < 1e-6);
     }
 
     /// Both fish species are lifted under water (owner A12-Q3, 2026-10-20: the mackerel read as a
@@ -1794,6 +1873,26 @@ mod tests {
             assert!(close(&bird["fold"]["rollDeg"], b.fold_roll_deg), "{}", b.id);
             assert!(close(&bird["fold"]["back"], b.fold_back), "{}", b.id);
             assert!(close(&bird["pivotToFeetM"], b.pivot_to_feet_m), "{}", b.id);
+        }
+        // The gull's sweep fold and pivot are its GLB's (bird_gull.py).
+        let g = extras(GULL.id);
+        assert_eq!(g["form"], "bird");
+        assert_eq!(g["fold"]["mode"], "sweep");
+        let (a, b) = GULL.sweep.unwrap();
+        assert!(close(&g["hinge"]["x"], GULL.hinge[0]) && close(&g["hinge"]["y"], GULL.hinge[1]));
+        assert!(close(&g["fold"]["rollDeg"], GULL.fold_roll_deg));
+        assert!(close(&g["fold"]["k"], GULL.fold_k) && close(&g["fold"]["k"], b[3]));
+        assert!(close(&g["pivotToFeetM"], GULL.pivot_to_feet_m));
+        for (key, want) in [
+            ("chord", a[0]),
+            ("x", a[1]),
+            ("y", a[2]),
+            ("f0", a[3]),
+            ("front", b[0]),
+            ("rise", b[1]),
+            ("in", b[2]),
+        ] {
+            assert!(close(&g["fold"][key], want), "bird_gull fold {key}");
         }
         for f in FISH {
             let fish = extras(f.id);
@@ -1931,10 +2030,12 @@ mod tests {
     fn gpu_structs_match_the_shader_layout() {
         assert_eq!(std::mem::size_of::<Boid>(), 48);
         assert_eq!(std::mem::size_of::<Ctl>(), 48);
-        // 72 bytes of fields to `peak_count`, then the 16-aligned `peaks` array: 80 + 8 * 16.
-        assert_eq!(Params::min_size().get(), 208);
-        // 60 bytes of fields (the slot mapping's three u32s after fold_back), padded to 16.
-        assert_eq!(BoidForm::min_size().get(), 64);
+        // 72 bytes of fields to `peak_count`, then the 16-aligned `peaks` array: 80 + 8 * 16, then
+        // `gull_base` and `gulls` (8 bytes) and the 16-aligned `gull_sky`: 224 + 16.
+        assert_eq!(Params::min_size().get(), 240);
+        // 60 bytes of fields (the slot mapping's three u32s after fold_back), then the 16-aligned
+        // `sweep_a` and `sweep_b`: 64 + 2 * 16.
+        assert_eq!(BoidForm::min_size().get(), 96);
     }
 
     /// Owner feedback (2026-10-14): a perched bird sits level and faces out from its tree, so the
@@ -2317,7 +2418,7 @@ mod tests {
         assert!(s.starts_with("{\"mode\":\"play\",\"budget\":1000,\"birds\":24,\"bird_slots\":750,\"leaving\":0,\"fish\":0,\"roosts\":12,\"roosting\":12"), "{s}");
         assert!(
             s.ends_with(
-                "\"fish_regions\":[],\"dispatched\":1000,\"pieces\":\"loading\",\"species\":[12,12],\"fish_species\":[0,0]}"
+                "\"fish_regions\":[],\"dispatched\":1000,\"pieces\":\"loading\",\"species\":[12,12],\"fish_species\":[0,0],\"gulls\":0,\"gulls_roosting\":0}"
             ),
             "{s}"
         );

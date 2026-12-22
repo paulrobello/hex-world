@@ -2,7 +2,8 @@
 // which slots are birds and which fish, where each spawns, which roost a bird is sent to and when,
 // and the fish field. This pass only moves the flock. Constants mirror plan.rs.
 // anim (read by boid_material.wesl): x wing-beat or tail-wag phase, y flap drive (0 glide, 1 flap),
-// z the fish palette's U offset (ctl.look.x), w a river fish's growth over its display scale.
+// z the fish palette's U offset (ctl.look.x), w a river fish's growth over its display scale or, for a
+// bird, 1 on a gull slot (ctl.look.y, plan::BoidPlan::is_gull), which only the gull form draws.
 struct Boid { pos: vec4<f32>, vel: vec4<f32>, anim: vec4<f32> };
 struct Ctl { spawn: vec4<f32>, info: vec4<f32>, look: vec4<f32> };
 struct Params {
@@ -15,6 +16,11 @@ struct Params {
     // The footprint peaks it also lifts over (plan::BoidPlan::peaks): centre xz, top y, reach w.
     peak_count: u32,
     peaks: array<vec4<f32>, 8>,
+    // The gull slots (plan::gull_base, plan::BoidPlan::gulls in play) and the gulls' sky over the sea
+    // (plan::BoidPlan::gull_sky).
+    gull_base: u32,
+    gulls: u32,
+    gull_sky: vec4<f32>,
 };
 @group(0) @binding(0) var<storage, read_write> boids: array<Boid>;
 @group(0) @binding(1) var<uniform> params: Params;
@@ -52,6 +58,9 @@ const SKY_HIGH: f32 = 44.0;
 const TAU: f32 = 6.2831853;
 // plan::PEAK_FALLOFF.
 const PEAK_FALLOFF: f32 = 24.0;
+// plan::{GULL_LOW, GULL_HIGH}: the gulls' band, under the songbirds'.
+const GULL_LOW: f32 = 9.0;
+const GULL_HIGH: f32 = 20.0;
 
 fn hash(n: u32) -> f32 {
     var x = n * 747796405u + 2891336453u;
@@ -237,6 +246,78 @@ fn fly(i: u32, me: Boid, c: Ctl, lift: f32) -> Boid {
     return Boid(vec4<f32>(p + v * dt, me.pos.w), vec4<f32>(v, FLY), me.anim);
 }
 
+// A gull: as `fly` for its roost and its release, but it flocks only with its own gull flock, keeps
+// to the gulls' sky over the sea and their lower band, and flies slower.
+fn fly_gull(i: u32, me: Boid, c: Ctl, lift: f32) -> Boid {
+    let p = me.pos.xyz;
+    var v = me.vel.xyz;
+    let dt = params.dt;
+    let k = dt * 60.0;
+    let ri = i32(c.info.y);
+    if (ri >= 0 && u32(ri) < params.roosts) {
+        let r = roosts[ri].xyz;
+        let age = params.time - c.info.z;
+        if (age >= APPROACH) {
+            let face = roosts[ri].w;
+            return Boid(vec4<f32>(r, me.pos.w), vec4<f32>(vec3<f32>(cos(face), 0.0, sin(face)) * 0.001, PERCH), me.anim);
+        }
+        let to = r - p;
+        let dist = length(to);
+        let desired = to / max(dist, 1e-3) * clamp(dist * 0.6, 2.0, 12.0);
+        v = mix(v, desired, clamp(2.5 * dt, 0.0, 1.0));
+        let w = pow(clamp(age / APPROACH, 0.0, 1.0), 6.0);
+        let np = mix(p + v * dt, r, w);
+        return Boid(vec4<f32>(np, me.pos.w), vec4<f32>(v, SETTLE), me.anim);
+    }
+    if (me.vel.w == PERCH || me.vel.w == SETTLE) {
+        let a = hash(i * 13u + u32(params.time * 7.0)) * TAU;
+        v = vec3<f32>(cos(a) * 4.0, 5.0, sin(a) * 4.0);
+    }
+    let sky = params.gull_sky;
+    if (c.info.x > 2.5) {
+        var out = norm2(p.xz - sky.xz);
+        if (dot(out, out) < 0.5) { out = vec2<f32>(1.0, 0.0); }
+        v = mix(v, vec3<f32>(out.x * 10.0, 1.5, out.y * 10.0), clamp(1.2 * dt, 0.0, 1.0));
+        v = normalize(v + vec3<f32>(1e-5, 0.0, 0.0)) * clamp(length(v), 5.0, 10.0);
+        return Boid(vec4<f32>(p + v * dt, me.pos.w), vec4<f32>(v, FLY), me.anim);
+    }
+    var center = vec3<f32>(0.0);
+    var align = vec3<f32>(0.0);
+    var sep = vec3<f32>(0.0);
+    var n = 0.0;
+    let size = max(params.flock, 1u);
+    let flock = i / size;
+    for (var j = params.gull_base; j < params.gull_base + params.gulls; j++) {
+        if (j == i) { continue; }
+        let o = prev[j];
+        if (o.vel.w != FLY) { continue; }
+        let d = o.pos.xyz - p;
+        let dist = length(d);
+        if (dist < 4.0) { sep -= d / max(dist, 0.05); }
+        if (dist < 30.0 && j / size == flock) {
+            center += o.pos.xyz; align += o.vel.xyz; n += 1.0;
+        }
+    }
+    if (n > 0.0) {
+        // Looser than the songbirds: gulls drift apart and wheel singly over the water.
+        v += ((center / n - p) * 0.002 + (align / n - v) * 0.02) * k;
+    }
+    v += sep * (0.12 * k);
+    let off = p.xz - sky.xz;
+    let od = length(off);
+    if (od > sky.w) {
+        v -= vec3<f32>(off.x, 0.0, off.y) / od * ((od - sky.w) * 0.01 * k);
+    }
+    let low = GULL_LOW + lift;
+    let high = GULL_HIGH + lift;
+    if (p.y < low) { v.y += (low - p.y) * 0.05 * k; }
+    if (p.y > high) { v.y -= (p.y - high) * 0.05 * k; }
+    v.y -= v.y * 0.02 * k;
+    let speed = clamp(length(v), 5.0, 10.0);
+    v = normalize(v + vec3<f32>(1e-5, 0.0, 0.0)) * speed;
+    return Boid(vec4<f32>(p + v * dt, me.pos.w), vec4<f32>(v, FLY), me.anim);
+}
+
 // A fish: schools with its neighbours, wanders, holds the upper water column and turns away from
 // shores and cut faces; `confine` keeps it in the band.
 fn swim(i: u32, me: Boid, c: Ctl) -> Boid {
@@ -329,7 +410,7 @@ fn advance(i: u32, peaks: bool) {
         var sp = 8.0;
         var mode = FLY;
         if (fish) { sp = 1.0; mode = SWIM; }
-        let anim = vec4<f32>(hash(i * 977u + 5u) * TAU, 1.0, c.look.x, 0.0);
+        let anim = vec4<f32>(hash(i * 977u + 5u) * TAU, 1.0, c.look.x, c.look.y);
         boids[i] = Boid(vec4<f32>(c.spawn.xyz, c.spawn.w), vec4<f32>(cos(a) * sp, 0.0, sin(a) * sp, mode), anim);
         return;
     }
@@ -341,7 +422,11 @@ fn advance(i: u32, peaks: bool) {
     } else {
         var lift = params.lift;
         if (peaks) { lift = lift_at(me.pos.xz); }
-        next = fly(i, me, c, lift);
+        if (c.look.y > 0.5) {
+            next = fly_gull(i, me, c, lift);
+        } else {
+            next = fly(i, me, c, lift);
+        }
     }
     next.anim = animate(i, next, c);
     boids[i] = next;
@@ -364,7 +449,13 @@ fn animate(i: u32, b: Boid, c: Ctl) -> vec4<f32> {
         let burst = sin(params.time * 0.8 + hash(i * 31u + 7u) * TAU);
         var drive = clamp(0.5 + 1.4 * burst + 0.3 * b.vel.y, 0.0, 1.0);
         rate = TAU * 3.2;
-        if (mode == SETTLE) { drive = 1.0; rate = TAU * 4.5; }
+        if (c.look.y > 0.5) {
+            // Gulls mostly glide, with a few slow deep beats when climbing or now and then.
+            let gb = sin(params.time * 0.35 + hash(i * 31u + 7u) * TAU);
+            drive = clamp(-0.6 + 1.2 * gb + 0.4 * b.vel.y, 0.0, 1.0);
+            rate = TAU * 1.6;
+            if (mode == SETTLE) { drive = 1.0; rate = TAU * 2.2; }
+        } else if (mode == SETTLE) { drive = 1.0; rate = TAU * 4.5; }
         a.y = mix(a.y, drive, clamp(dt * 3.0, 0.0, 1.0));
     }
     a.x = a.x + rate * dt;
@@ -379,5 +470,6 @@ fn animate(i: u32, b: Boid, c: Ctl) -> vec4<f32> {
         grow = clamp((WATER_Y + here.w - here.y - SKIM_GAP) / TROUT_TOP - 1.0, 0.0, RIVER_GROW);
     }
     a.w = mix(a.w, grow, clamp(dt * 2.0, 0.0, 1.0));
+    if (mode != SWIM) { a.w = c.look.y; }
     return a;
 }

@@ -1,0 +1,183 @@
+{
+  "name": "bird_gull",
+  "date": "2026-12-22T20:49:42.140Z",
+  "toolVersions": {
+    "gltfTransform": "4.5.1",
+    "meshoptimizer": "1.3.0",
+    "ktxSoftware": "ktx version: v4.4.2",
+    "node": "v26.15.0"
+  },
+  "settings": {
+    "meshopt": "EXT_meshopt_compression QUANTIZE (FLOAT attributes)",
+    "uastcQuality": 4,
+    "uastcThreads": 1,
+    "uastcAslrOff": true,
+    "zstd": 18,
+    "rdo": {
+      "albedo": {
+        "srgb": true,
+        "rdo": 0.5,
+        "normalize": false
+      },
+      "emissive": {
+        "srgb": true,
+        "rdo": 0.5,
+        "normalize": false
+      },
+      "normal": {
+        "srgb": false,
+        "rdo": 0.25,
+        "normalize": true
+      },
+      "orm": {
+        "srgb": false,
+        "rdo": 0.5,
+        "normalize": false
+      },
+      "masks": {
+        "srgb": false,
+        "rdo": 0.5,
+        "normalize": false
+      }
+    }
+  },
+  "textureEncodes": [
+    {
+      "channel": "albedo",
+      "family": "bc7",
+      "path": "assets/kit/p1/bird_gull/bird_gull.albedo.bc7.ktx2",
+      "format": "BC7_SRGB",
+      "transfer": "srgb",
+      "vkFormat": 146,
+      "levels": 10,
+      "bytes": 55034,
+      "sha256": "c350e7ff2e74ae675dc60e3b21128e55dd49dc293ac1755c78927000989443f0"
+    },
+    {
+      "channel": "albedo",
+      "family": "astc",
+      "path": "assets/kit/p1/bird_gull/bird_gull.albedo.astc.ktx2",
+      "format": "ASTC_SRGB",
+      "transfer": "srgb",
+      "vkFormat": 158,
+      "levels": 10,
+      "bytes": 55949,
+      "sha256": "b668989f02018688189e5792f9804cd5fb58e8a5cada3e11d64db993062f0f2c"
+    },
+    {
+      "channel": "albedo",
+      "family": "png",
+      "path": "assets/kit/p1/bird_gull/bird_gull.albedo.png",
+      "format": "PNG",
+      "transfer": "srgb",
+      "bytes": 62951,
+      "sha256": "45cba2cf9f8ad78fa209d83592bbe06fd86e61b5efe485417a6d3150c1f70bb7"
+    },
+    {
+      "channel": "masks",
+      "family": "bc7",
+      "path": "assets/kit/p1/bird_gull/bird_gull.masks.bc7.ktx2",
+      "format": "BC7_UNORM",
+      "transfer": "linear",
+      "vkFormat": 145,
+      "levels": 8,
+      "bytes": 2696,
+      "sha256": "160349b36044bf4d015f58085b5894d3e857d1f50bbfe495f91b3331bd97dd58"
+    },
+    {
+      "channel": "masks",
+      "family": "astc",
+      "path": "assets/kit/p1/bird_gull/bird_gull.masks.astc.ktx2",
+      "format": "ASTC_UNORM",
+      "transfer": "linear",
+      "vkFormat": 157,
+      "levels": 8,
+      "bytes": 2757,
+      "sha256": "68e7c138a38fcacbb4dfd19eaa8c872cdde8d2a7fae670b4694716e7093e8a87"
+    },
+    {
+      "channel": "masks",
+      "family": "png",
+      "path": "assets/kit/p1/bird_gull/bird_gull.masks.png",
+      "format": "PNG",
+      "transfer": "linear",
+      "bytes": 2048,
+      "sha256": "ac137e256a121d298a81b23cc85d9964ff7339a4aebe2dd3002ce98b61ab9b6e"
+    },
+    {
+      "channel": "normal",
+      "family": "bc7",
+      "path": "assets/kit/p1/bird_gull/bird_gull.normal.bc7.ktx2",
+      "format": "BC7_UNORM",
+      "transfer": "linear",
+      "vkFormat": 145,
+      "levels": 10,
+      "bytes": 41528,
+      "sha256": "41dc773a55dae57f40c9560def5f8858ab43ffdfe83cb4ac1abbb9845738f9dc"
+    },
+    {
+      "channel": "normal",
+      "family": "astc",
+      "path": "assets/kit/p1/bird_gull/bird_gull.normal.astc.ktx2",
+      "format": "ASTC_UNORM",
+      "transfer": "linear",
+      "vkFormat": 157,
+      "levels": 10,
+      "bytes": 41141,
+      "sha256": "5037c3d839f108bf15073830d360791e920829b3997867e73f45ad0d3f74db46"
+    },
+    {
+      "channel": "normal",
+      "family": "png",
+      "path": "assets/kit/p1/bird_gull/bird_gull.normal.png",
+      "format": "PNG",
+      "transfer": "linear",
+      "bytes": 54920,
+      "sha256": "d1b5f8272abb58f68af1dcfc70b7bf5369872088228c9761fef077d42d8209b2"
+    },
+    {
+      "channel": "orm",
+      "family": "bc7",
+      "path": "assets/kit/p1/bird_gull/bird_gull.orm.bc7.ktx2",
+      "format": "BC7_UNORM",
+      "transfer": "linear",
+      "vkFormat": 145,
+      "levels": 10,
+      "bytes": 45019,
+      "sha256": "d6b063a04dc6cc3d0fb06edc65463d88b02eecf8a62a279d12f7218465c2828f"
+    },
+    {
+      "channel": "orm",
+      "family": "astc",
+      "path": "assets/kit/p1/bird_gull/bird_gull.orm.astc.ktx2",
+      "format": "ASTC_UNORM",
+      "transfer": "linear",
+      "vkFormat": 157,
+      "levels": 10,
+      "bytes": 46541,
+      "sha256": "89231a58e05d7e981326553f5e895f770156b65d4299ff64fa77f20b09a3ee4a"
+    },
+    {
+      "channel": "orm",
+      "family": "png",
+      "path": "assets/kit/p1/bird_gull/bird_gull.orm.png",
+      "format": "PNG",
+      "transfer": "linear",
+      "bytes": 54085,
+      "sha256": "572f30f46c6b92812b0af33cc6f86ef5f76218413f42c2efc3f10b643f62833f"
+    }
+  ],
+  "budgets": {
+    "class": "piece",
+    "ktxMax": 1500000,
+    "ktxBytes": {
+      "bc7": 144277,
+      "astc": 146388
+    },
+    "glbBytes": 19684
+  },
+  "glb": {
+    "bytes": 19684,
+    "sha256": "9cca28198a7451196078228a6f0b74568236b1e7ae921850ccba07ac6512726b"
+  }
+}

@@ -1,0 +1,86 @@
+{
+  "aoDistanceM": 0.25,
+  "bakeStats": {
+    "albedoLuma": {
+      "mean": 0.7875573039054871,
+      "p05": 0.49354061484336853
+    },
+    "ao": {
+      "mean": 0.9489471316337585,
+      "min": 0.0,
+      "p05": 0.7176470756530762,
+      "texels": 91352
+    },
+    "coverage": 0.348480224609375
+  },
+  "blender": "5.3.1",
+  "boid": {
+    "flap": "U > 0: rotate (|x| - hingeX, y - hingeY) about the hinge line by sign(x) * theta",
+    "fold": {
+      "back": 0.0,
+      "chord": 0.5,
+      "f0": 0.06,
+      "front": 0.05,
+      "in": 0.14,
+      "k": 0.66,
+      "mode": "sweep",
+      "rise": -0.057,
+      "rollDeg": 20.0,
+      "rule": "U > 0, mirrored frame, v = (|x| - hingeX, y - hingeY, z - f0): x = side * (x - in v.x + v.y cos t + chord v.z sin t), y = y + rise v.x + v.y sin t - chord v.z cos t, z = front - k v.x (t = rollDeg)",
+      "x": 0.07,
+      "y": 0.0
+    },
+    "form": "bird",
+    "frame": "runtime +z forward, +y up; pivot at the body centre on the shoulder hinge line",
+    "hinge": {
+      "tailBaseZ": -0.165,
+      "tailTipZ": -0.35,
+      "tipX": 0.7,
+      "x": 0.05,
+      "y": 0.04
+    },
+    "pivotToFeetM": 0.058,
+    "realLengthM": 0.6,
+    "realSpanM": 1.4,
+    "refs": "gull",
+    "species": "herring gull",
+    "tc1": {
+      "u": "wing weight: 0 body and tail, (|x| - hingeX) / (tipX - hingeX) on the wings",
+      "v": "tail weight: 0 at the tail base (z = -0.165), 1 at the tail tip (z = -0.35)"
+    }
+  },
+  "channels": {
+    "albedo": {
+      "colorspace": "srgb",
+      "size": 512
+    },
+    "masks": {
+      "colorspace": "linear",
+      "size": 128
+    },
+    "normal": {
+      "colorspace": "linear",
+      "size": 512
+    },
+    "orm": {
+      "colorspace": "linear",
+      "size": 512
+    }
+  },
+  "colourSource": "numpy paint (no colour bake)",
+  "device": "CPU",
+  "lodTris": [
+    184,
+    74,
+    22
+  ],
+  "marginPx": 4,
+  "receiverSignature": "cd7375593fe01b2fce0372eb6d45eec6b427667f8e0672c2893f89f383afbee0",
+  "samples": 32,
+  "skipped": false,
+  "texelDensityPxPerM": {
+    "max": 620.508524066598,
+    "median": 609.6055648770739,
+    "min": 520.1122543880377
+  }
+}

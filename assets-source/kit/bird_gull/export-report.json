@@ -1,0 +1,27 @@
+{
+  "blender": "5.3.1",
+  "generator": {
+    "path": "scripts/blender/kit/bird_gull.py",
+    "sha256": "488d442b5b0ef9c9c46903644e2f1144b5f371cc4bad5fd9d38b355c5be85d48"
+  },
+  "generatorDeps": [
+    {
+      "path": "scripts/blender/kit/_fauna.py",
+      "sha256": "184bf0e63afe49ef50c453dec9e881575ef56aa54303340258e74de61f5cd2f1"
+    }
+  ],
+  "lodTris": {
+    "bird_gull_lod0": 184,
+    "bird_gull_lod1": 74,
+    "bird_gull_lod2": 22
+  },
+  "nodes": [
+    "bird_gull",
+    "bird_gull_collider",
+    "bird_gull_lod0",
+    "bird_gull_lod1",
+    "bird_gull_lod2"
+  ],
+  "pieceId": "bird_gull",
+  "sockets": []
+}

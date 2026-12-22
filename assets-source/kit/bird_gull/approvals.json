@@ -1,0 +1,15 @@
+[
+  {
+    "gate": "piece",
+    "status": "pending",
+    "requested": "2026-12-22",
+    "revision": "new boid species: herring gull (the harbour's gulls)",
+    "notes": "Pending owner approval; not an approval. Built from the approved gull references (GQ1 O1, assets-source/refs/gull: ref-1 glide and ref-3 perched as the model, ref-2 for the wing planform). Real size 0.60 m long, 1.40 m span, drawn at 1.3x. Perches with a sweep fold (wings folded back over the tail) and sits on its belly with no legs. Review docs/checkpoints/bird_gull/sheet.jpg, README.md (questions GLQ1 and up) and assets-source/kit/bird_gull/renders/vs_*.jpg. The controller records the owner's decision."
+  },
+  {
+    "gate": "piece",
+    "status": "approved",
+    "decided": "2026-12-22",
+    "notes": "Approved in chat (\"approved use recomendations\") from the review page of docs/checkpoints/bird_gull/sheet.jpg: GLR1 approve; GLQ1 O1 as built at 1.3x; GLQ2 O1 no legs; GLQ3 O1 as built; GLQ4 O1 harbour only; GLQ5 O1 perches face the sea."
+  }
+]

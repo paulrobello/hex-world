@@ -1,0 +1,22 @@
+{
+  "glide_frame": 0,
+  "gulls_flying_by_frame": {
+    "0": 24,
+    "1": 24,
+    "2": 24,
+    "3": 24,
+    "4": 24,
+    "5": 24
+  },
+  "at_perch_shots": {
+    "birds": 12,
+    "species": [
+      0,
+      12
+    ],
+    "gulls": 24,
+    "gulls_roosting": 12,
+    "roosts": 12,
+    "roosting": 12
+  }
+}

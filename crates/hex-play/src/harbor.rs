@@ -205,6 +205,13 @@ pub fn calm(s: f32, a: f32) -> f32 {
 /// The perches of the harbour tile, tile-local runtime XZ at rotation 0 (the harbour hero stands at
 /// the origin with yaw 0, so this is also its piece frame): each bollard's cap top, then the store's
 /// ridge between its stacks.
+/// The level direction a gull perched on the harbour faces (tile-local, rotation 0): seaward, +s of
+/// the coast frame, which is the store's +x (its door to the sea, yaw 30), across its ridge.
+pub fn seaward() -> Vec3 {
+    let d = local(1.0, 0.0) - local(0.0, 0.0);
+    Vec3::new(d.x, 0.0, d.y)
+}
+
 pub fn perches() -> Vec<Vec3> {
     let mut out: Vec<Vec3> = QUAY_BOLLARDS
         .iter()

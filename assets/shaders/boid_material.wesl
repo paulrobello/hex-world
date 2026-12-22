@@ -1,6 +1,6 @@
 // Boid kit pieces (crates/hex-play/src/boids.rs): StandardMaterial + BoidExt (bindings 100-103).
 // The mesh holds one copy of a piece's LOD0 per boid slot the form may draw (a bird species,
-// bird_starling or bird_goldfinch, over its own flocks; a fish species, fish_trout or fish_mackerel,
+// bird_starling or bird_goldfinch, over its own flocks, and bird_gull over the gull slots; a fish species, fish_trout or fish_mackerel,
 // over every fish slot, drawing only the fish of its spawn water); this vertex shader maps copy
 // k to its slot (boids::FormSlots::slot), reads that boid from the
 // buffer the compute pass writes (boids_compute.wgsl), poses the piece from TEXCOORD_1 by its
@@ -32,6 +32,10 @@ struct BoidForm {
     flock: u32,
     stride: u32,
     offset: u32,
+    // The sweep fold (FLAG_GULL, bird_gull's GLB extras `fold`): (chord, x, y, f0) and (front, rise,
+    // in, k).
+    sweep_a: vec4<f32>,
+    sweep_b: vec4<f32>,
 }
 
 const FORM_FISH: u32 = 1u;
@@ -39,6 +43,9 @@ const FLAG_MASKS: u32 = 1u;
 // boids::FLAG_RIVER_FISH: a fish form that draws the river-palette fish (fish_trout); without it a
 // fish form draws the ocean-palette ones (fish_mackerel). boids::fish_form_draws mirrors the test.
 const FLAG_RIVER_FISH: u32 = 2u;
+// boids::FLAG_GULL: the bird form of the gull slots (anim.w 1, boids_compute.wgsl), which no songbird
+// form draws, perched with the sweep fold.
+const FLAG_GULL: u32 = 4u;
 // boids::RIVER_U: the river palette's half of the fish atlas. RIVER_LIFT brings its mean linear
 // luminance (0.29) to the ocean palette's (0.45).
 const RIVER_U: f32 = 0.5;
@@ -90,7 +97,9 @@ fn vertex(v: Vertex) -> VertexOutput {
     // A fish's species follows its spawn water, as its palette offset (anim.z) does.
     let river_fish = b.anim.z > RIVER_U * 0.5;
     let other_fish = fish_form && river_fish != ((form.flags & FLAG_RIVER_FISH) != 0u);
-    if (mode > IDLE - 0.5 || fish_form != (mode > SWIM - 0.5) || other_fish) {
+    let gull_form = (form.flags & FLAG_GULL) != 0u;
+    let other_bird = !fish_form && (b.anim.w > 0.5) != gull_form;
+    if (mode > IDLE - 0.5 || fish_form != (mode > SWIM - 0.5) || other_fish || other_bird) {
         // An idle slot (boids_compute.wgsl), or a slot another form draws: every vertex on one
         // point, so nothing rasterizes.
         out.position = position_world_to_clip(b.pos.xyz);
@@ -104,6 +113,27 @@ fn vertex(v: Vertex) -> VertexOutput {
     if (fish_form) {
         // Tail wag: x += U^2 * amplitude * sin(phase).
         p.x += w * w * form.wag * sin(b.anim.x);
+    } else if (w > 0.0 && gull_form && mode > PERCH - 0.5) {
+        // Sweep fold (bird_gull.py): in the side's mirrored (outward, up, forward) frame the span folds
+        // back along the flank and the chord stands up it, upper surface out. A linear map J of
+        // v = (|x| - hinge x, y - hinge y, z - f0) with det k chord > 0: tangents take J, normals its
+        // cofactor.
+        let side = select(-1.0, 1.0, p.x >= 0.0);
+        let c = cos(form.fold_roll);
+        let sn = sin(form.fold_roll);
+        let ch = form.sweep_a.x;
+        let ja = vec3<f32>(-form.sweep_b.z, form.sweep_b.y, -form.sweep_b.w);
+        let jb = vec3<f32>(c, sn, 0.0);
+        let jc = vec3<f32>(ch * sn, -ch * c, 0.0);
+        let v = vec3<f32>(abs(p.x) - form.hinge.x, p.y - form.hinge.y, p.z - form.sweep_a.w);
+        let q = vec3<f32>(form.sweep_a.y, form.sweep_a.z, form.sweep_b.x) + ja * v.x + jb * v.y + jc * v.z;
+        let nm = vec3<f32>(n.x * side, n.y, n.z);
+        let tm = vec3<f32>(t.x * side, t.y, t.z);
+        let nq = cross(jb, jc) * nm.x + cross(jc, ja) * nm.y + cross(ja, jb) * nm.z;
+        let tq = ja * tm.x + jb * tm.y + jc * tm.z;
+        p = vec3<f32>(side * q.x, q.y, q.z);
+        n = normalize(vec3<f32>(side * nq.x, nq.y, nq.z));
+        t = vec3<f32>(side * tq.x, tq.y, tq.z);
     } else if (w > 0.0) {
         // Wings: offset from the shoulder hinge line in the side's mirrored (outward, up) plane.
         let side = select(-1.0, 1.0, p.x >= 0.0);

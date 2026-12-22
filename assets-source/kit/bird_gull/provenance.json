@@ -1,0 +1,398 @@
+{
+  "pieceId": "bird_gull",
+  "version": 1,
+  "route": "scripted",
+  "generator": {
+    "path": "scripts/blender/kit/bird_gull.py",
+    "sha256": "488d442b5b0ef9c9c46903644e2f1144b5f371cc4bad5fd9d38b355c5be85d48"
+  },
+  "generatorDeps": [
+    {
+      "path": "scripts/blender/kit/_fauna.py",
+      "sha256": "184bf0e63afe49ef50c453dec9e881575ef56aa54303340258e74de61f5cd2f1"
+    }
+  ],
+  "authoringAgent": {
+    "harness": "claude-code",
+    "model": "claude-opus-5-5"
+  },
+  "blender": "5.3.1",
+  "toolVersions": {
+    "gltfTransform": "4.5.1",
+    "meshoptimizer": "1.3.0",
+    "ktxSoftware": "ktx version: v4.4.2",
+    "node": "v26.15.0"
+  },
+  "bake": {
+    "aoDistanceM": 0.25,
+    "bakeStats": {
+      "albedoLuma": {
+        "mean": 0.7875573039054871,
+        "p05": 0.49354061484336853
+      },
+      "ao": {
+        "mean": 0.9489471316337585,
+        "min": 0,
+        "p05": 0.7176470756530762,
+        "texels": 91352
+      },
+      "coverage": 0.348480224609375
+    },
+    "blender": "5.3.1",
+    "boid": {
+      "flap": "U > 0: rotate (|x| - hingeX, y - hingeY) about the hinge line by sign(x) * theta",
+      "fold": {
+        "back": 0,
+        "chord": 0.5,
+        "f0": 0.06,
+        "front": 0.05,
+        "in": 0.14,
+        "k": 0.66,
+        "mode": "sweep",
+        "rise": -0.057,
+        "rollDeg": 20,
+        "rule": "U > 0, mirrored frame, v = (|x| - hingeX, y - hingeY, z - f0): x = side * (x - in v.x + v.y cos t + chord v.z sin t), y = y + rise v.x + v.y sin t - chord v.z cos t, z = front - k v.x (t = rollDeg)",
+        "x": 0.07,
+        "y": 0
+      },
+      "form": "bird",
+      "frame": "runtime +z forward, +y up; pivot at the body centre on the shoulder hinge line",
+      "hinge": {
+        "tailBaseZ": -0.165,
+        "tailTipZ": -0.35,
+        "tipX": 0.7,
+        "x": 0.05,
+        "y": 0.04
+      },
+      "pivotToFeetM": 0.058,
+      "realLengthM": 0.6,
+      "realSpanM": 1.4,
+      "refs": "gull",
+      "species": "herring gull",
+      "tc1": {
+        "u": "wing weight: 0 body and tail, (|x| - hingeX) / (tipX - hingeX) on the wings",
+        "v": "tail weight: 0 at the tail base (z = -0.165), 1 at the tail tip (z = -0.35)"
+      }
+    },
+    "channels": {
+      "albedo": {
+        "colorspace": "srgb",
+        "size": 512
+      },
+      "masks": {
+        "colorspace": "linear",
+        "size": 128
+      },
+      "normal": {
+        "colorspace": "linear",
+        "size": 512
+      },
+      "orm": {
+        "colorspace": "linear",
+        "size": 512
+      }
+    },
+    "colourSource": "numpy paint (no colour bake)",
+    "device": "CPU",
+    "lodTris": [
+      184,
+      74,
+      22
+    ],
+    "marginPx": 4,
+    "receiverSignature": "cd7375593fe01b2fce0372eb6d45eec6b427667f8e0672c2893f89f383afbee0",
+    "samples": 32,
+    "skipped": false,
+    "texelDensityPxPerM": {
+      "max": 620.508524066598,
+      "median": 609.6055648770739,
+      "min": 520.1122543880377
+    }
+  },
+  "lods": [
+    {
+      "lod": 0,
+      "tris": 184,
+      "ratio": 1
+    },
+    {
+      "lod": 1,
+      "tris": 74,
+      "ratio": 0.40217391304347827
+    },
+    {
+      "lod": 2,
+      "tris": 22,
+      "ratio": 0.11956521739130435
+    }
+  ],
+  "collider": {
+    "node": "bird_gull_collider"
+  },
+  "sockets": [],
+  "pivot": "hex_center",
+  "texelDensityPxPerM": {
+    "max": 620.508524066598,
+    "median": 609.6055648770739,
+    "min": 520.1122543880377
+  },
+  "compression": {
+    "meshopt": "EXT_meshopt_compression QUANTIZE (FLOAT attributes)",
+    "budgets": {
+      "class": "piece",
+      "ktxMax": 1500000,
+      "ktxBytes": {
+        "bc7": 144277,
+        "astc": 146388
+      },
+      "glbBytes": 19684
+    },
+    "textureEncodes": [
+      {
+        "channel": "albedo",
+        "family": "bc7",
+        "path": "assets/kit/p1/bird_gull/bird_gull.albedo.bc7.ktx2",
+        "format": "BC7_SRGB",
+        "transfer": "srgb",
+        "vkFormat": 146,
+        "levels": 10,
+        "bytes": 55034,
+        "sha256": "c350e7ff2e74ae675dc60e3b21128e55dd49dc293ac1755c78927000989443f0"
+      },
+      {
+        "channel": "albedo",
+        "family": "astc",
+        "path": "assets/kit/p1/bird_gull/bird_gull.albedo.astc.ktx2",
+        "format": "ASTC_SRGB",
+        "transfer": "srgb",
+        "vkFormat": 158,
+        "levels": 10,
+        "bytes": 55949,
+        "sha256": "b668989f02018688189e5792f9804cd5fb58e8a5cada3e11d64db993062f0f2c"
+      },
+      {
+        "channel": "albedo",
+        "family": "png",
+        "path": "assets/kit/p1/bird_gull/bird_gull.albedo.png",
+        "format": "PNG",
+        "transfer": "srgb",
+        "bytes": 62951,
+        "sha256": "45cba2cf9f8ad78fa209d83592bbe06fd86e61b5efe485417a6d3150c1f70bb7"
+      },
+      {
+        "channel": "masks",
+        "family": "bc7",
+        "path": "assets/kit/p1/bird_gull/bird_gull.masks.bc7.ktx2",
+        "format": "BC7_UNORM",
+        "transfer": "linear",
+        "vkFormat": 145,
+        "levels": 8,
+        "bytes": 2696,
+        "sha256": "160349b36044bf4d015f58085b5894d3e857d1f50bbfe495f91b3331bd97dd58"
+      },
+      {
+        "channel": "masks",
+        "family": "astc",
+        "path": "assets/kit/p1/bird_gull/bird_gull.masks.astc.ktx2",
+        "format": "ASTC_UNORM",
+        "transfer": "linear",
+        "vkFormat": 157,
+        "levels": 8,
+        "bytes": 2757,
+        "sha256": "68e7c138a38fcacbb4dfd19eaa8c872cdde8d2a7fae670b4694716e7093e8a87"
+      },
+      {
+        "channel": "masks",
+        "family": "png",
+        "path": "assets/kit/p1/bird_gull/bird_gull.masks.png",
+        "format": "PNG",
+        "transfer": "linear",
+        "bytes": 2048,
+        "sha256": "ac137e256a121d298a81b23cc85d9964ff7339a4aebe2dd3002ce98b61ab9b6e"
+      },
+      {
+        "channel": "normal",
+        "family": "bc7",
+        "path": "assets/kit/p1/bird_gull/bird_gull.normal.bc7.ktx2",
+        "format": "BC7_UNORM",
+        "transfer": "linear",
+        "vkFormat": 145,
+        "levels": 10,
+        "bytes": 41528,
+        "sha256": "41dc773a55dae57f40c9560def5f8858ab43ffdfe83cb4ac1abbb9845738f9dc"
+      },
+      {
+        "channel": "normal",
+        "family": "astc",
+        "path": "assets/kit/p1/bird_gull/bird_gull.normal.astc.ktx2",
+        "format": "ASTC_UNORM",
+        "transfer": "linear",
+        "vkFormat": 157,
+        "levels": 10,
+        "bytes": 41141,
+        "sha256": "5037c3d839f108bf15073830d360791e920829b3997867e73f45ad0d3f74db46"
+      },
+      {
+        "channel": "normal",
+        "family": "png",
+        "path": "assets/kit/p1/bird_gull/bird_gull.normal.png",
+        "format": "PNG",
+        "transfer": "linear",
+        "bytes": 54920,
+        "sha256": "d1b5f8272abb58f68af1dcfc70b7bf5369872088228c9761fef077d42d8209b2"
+      },
+      {
+        "channel": "orm",
+        "family": "bc7",
+        "path": "assets/kit/p1/bird_gull/bird_gull.orm.bc7.ktx2",
+        "format": "BC7_UNORM",
+        "transfer": "linear",
+        "vkFormat": 145,
+        "levels": 10,
+        "bytes": 45019,
+        "sha256": "d6b063a04dc6cc3d0fb06edc65463d88b02eecf8a62a279d12f7218465c2828f"
+      },
+      {
+        "channel": "orm",
+        "family": "astc",
+        "path": "assets/kit/p1/bird_gull/bird_gull.orm.astc.ktx2",
+        "format": "ASTC_UNORM",
+        "transfer": "linear",
+        "vkFormat": 157,
+        "levels": 10,
+        "bytes": 46541,
+        "sha256": "89231a58e05d7e981326553f5e895f770156b65d4299ff64fa77f20b09a3ee4a"
+      },
+      {
+        "channel": "orm",
+        "family": "png",
+        "path": "assets/kit/p1/bird_gull/bird_gull.orm.png",
+        "format": "PNG",
+        "transfer": "linear",
+        "bytes": 54085,
+        "sha256": "572f30f46c6b92812b0af33cc6f86ef5f76218413f42c2efc3f10b643f62833f"
+      }
+    ]
+  },
+  "derivedFiles": [
+    {
+      "path": "assets/kit/p1/bird_gull/bird_gull.glb",
+      "sha256": "9cca28198a7451196078228a6f0b74568236b1e7ae921850ccba07ac6512726b",
+      "bytes": 19684
+    },
+    {
+      "path": "assets/kit/p1/bird_gull/bird_gull.albedo.bc7.ktx2",
+      "sha256": "c350e7ff2e74ae675dc60e3b21128e55dd49dc293ac1755c78927000989443f0",
+      "bytes": 55034
+    },
+    {
+      "path": "assets/kit/p1/bird_gull/bird_gull.albedo.astc.ktx2",
+      "sha256": "b668989f02018688189e5792f9804cd5fb58e8a5cada3e11d64db993062f0f2c",
+      "bytes": 55949
+    },
+    {
+      "path": "assets/kit/p1/bird_gull/bird_gull.albedo.png",
+      "sha256": "45cba2cf9f8ad78fa209d83592bbe06fd86e61b5efe485417a6d3150c1f70bb7",
+      "bytes": 62951
+    },
+    {
+      "path": "assets/kit/p1/bird_gull/bird_gull.masks.bc7.ktx2",
+      "sha256": "160349b36044bf4d015f58085b5894d3e857d1f50bbfe495f91b3331bd97dd58",
+      "bytes": 2696
+    },
+    {
+      "path": "assets/kit/p1/bird_gull/bird_gull.masks.astc.ktx2",
+      "sha256": "68e7c138a38fcacbb4dfd19eaa8c872cdde8d2a7fae670b4694716e7093e8a87",
+      "bytes": 2757
+    },
+    {
+      "path": "assets/kit/p1/bird_gull/bird_gull.masks.png",
+      "sha256": "ac137e256a121d298a81b23cc85d9964ff7339a4aebe2dd3002ce98b61ab9b6e",
+      "bytes": 2048
+    },
+    {
+      "path": "assets/kit/p1/bird_gull/bird_gull.normal.bc7.ktx2",
+      "sha256": "41dc773a55dae57f40c9560def5f8858ab43ffdfe83cb4ac1abbb9845738f9dc",
+      "bytes": 41528
+    },
+    {
+      "path": "assets/kit/p1/bird_gull/bird_gull.normal.astc.ktx2",
+      "sha256": "5037c3d839f108bf15073830d360791e920829b3997867e73f45ad0d3f74db46",
+      "bytes": 41141
+    },
+    {
+      "path": "assets/kit/p1/bird_gull/bird_gull.normal.png",
+      "sha256": "d1b5f8272abb58f68af1dcfc70b7bf5369872088228c9761fef077d42d8209b2",
+      "bytes": 54920
+    },
+    {
+      "path": "assets/kit/p1/bird_gull/bird_gull.orm.bc7.ktx2",
+      "sha256": "d6b063a04dc6cc3d0fb06edc65463d88b02eecf8a62a279d12f7218465c2828f",
+      "bytes": 45019
+    },
+    {
+      "path": "assets/kit/p1/bird_gull/bird_gull.orm.astc.ktx2",
+      "sha256": "89231a58e05d7e981326553f5e895f770156b65d4299ff64fa77f20b09a3ee4a",
+      "bytes": 46541
+    },
+    {
+      "path": "assets/kit/p1/bird_gull/bird_gull.orm.png",
+      "sha256": "572f30f46c6b92812b0af33cc6f86ef5f76218413f42c2efc3f10b643f62833f",
+      "bytes": 54085
+    }
+  ],
+  "references": [
+    {
+      "path": "assets-source/refs/gull/ref-1.jpg",
+      "sha256": "b86b7efcdde201a5276085fd344a7e3654c0c76642e36e1866ddd7f4287b91f2",
+      "sourceSha256": "de84ae38fa8b5b76cf4298d4ce8caf8cdb2ec3bd8e96c2653aed22621016421d",
+      "provider": "higgsfield",
+      "model": "nano_banana_pro",
+      "jobId": "21888238-7051-49e2-ae08-d25d67babed0",
+      "prompt": "A single adult herring gull, a large stocky seabird with a heavy rounded body, a smoothly rounded pure white head with a pale yellow eye, a stout slightly hooked yellow bill with one small red spot near the tip of the lower mandible, long narrow pointed wings much longer than its body, and a short square-cut pure white tail, in plain feather colour blocks: pure white head, neck, breast, belly and tail, a pale silver-grey back and upper wings, the outer flight feathers black toward their tips, each with one small white spot at the very tip, and a thin white trailing edge along each wing, the feathers reading as broad smooth painted areas, smooth sculpted forms like a quality scale model with a bold readable silhouette, gliding with both long wings spread wide and held slightly raised in a very shallow V, gently bent at the wrist, the tail closed and the pink feet tucked neatly back under the tail, shown alone floating in mid-air above the plain grey studio floor with a soft shadow below, the whole bird centred in frame and seen in true side profile from the bird's left with the head pointing to the left of the frame and the camera level with the bird, so the body profile, the bill and the outline of both raised wings read clearly above the back. The picture shows only the gull on the plain backdrop, stylized-real diorama miniature, real PBR materials, slightly exaggerated proportions, soft noon sun, neutral grey studio background"
+    },
+    {
+      "path": "assets-source/refs/gull/ref-2.jpg",
+      "sha256": "8021498aa0d5637157ebfb7583d0a8c0c2d8156eb6c0e7c0b5aca09033d28c53",
+      "sourceSha256": "17cd155b47a6dc3c7e99375353e25dc97d9a855ffa10ff0d6aaefb9a98a3897a",
+      "provider": "higgsfield",
+      "model": "nano_banana_pro",
+      "jobId": "ad5d65b8-afc1-499b-aca0-98f664f995f9",
+      "prompt": "A single adult herring gull, a large stocky seabird with a heavy rounded body, a smoothly rounded pure white head with a pale yellow eye, a stout slightly hooked yellow bill with one small red spot near the tip of the lower mandible, long narrow pointed wings much longer than its body, and a short square-cut pure white tail, in plain feather colour blocks: pure white head, neck, breast, belly and tail, a pale silver-grey back and upper wings, the outer flight feathers black toward their tips, each with one small white spot at the very tip, and a thin white trailing edge along each wing, the feathers reading as broad smooth painted areas, smooth sculpted forms like a quality scale model with a bold readable silhouette, seen flat from directly above with the camera pointing straight down at it, right side up with its back to the camera, gliding with both long wings spread wide and flat and the tail closed, so the white head, the pale silver-grey back and upper wings, the black wingtips with their small white tip spots, the white trailing edges and the short white tail read as one clear cross-shaped silhouette, the bill pointing to the top of the frame, floating in mid-air above the plain grey studio floor with a soft bird-shaped shadow below, the whole bird centred in frame. The picture shows only the gull on the plain backdrop, stylized-real diorama miniature, real PBR materials, slightly exaggerated proportions, soft noon sun, neutral grey studio background"
+    },
+    {
+      "path": "assets-source/refs/gull/ref-3.jpg",
+      "sha256": "0dc5c453c2e64d77b840a15474bc36e7f70a26b276205f017735e6204414deca",
+      "sourceSha256": "5b2920b95cc047b546d2762f05fc67f4ed386a5c793342b3b8948d50e2ddac2f",
+      "provider": "higgsfield",
+      "model": "nano_banana_pro",
+      "jobId": "3c418dc5-277f-4a32-9b53-0f81cb5f2b40",
+      "prompt": "A single adult herring gull, a large stocky seabird with a heavy rounded body, a smoothly rounded pure white head with a pale yellow eye, a stout slightly hooked yellow bill with one small red spot near the tip of the lower mandible, long narrow pointed wings much longer than its body, and a short square-cut pure white tail, in plain feather colour blocks: pure white head, neck, breast, belly and tail, a pale silver-grey back and upper wings, the outer flight feathers black toward their tips, each with one small white spot at the very tip, and a thin white trailing edge along each wing, the feathers reading as broad smooth painted areas, smooth sculpted forms like a quality scale model with a bold readable silhouette, standing perched on top of one short round black iron harbour bollard with a domed cap, its wings folded neatly along its sides so the black wingtips cross over the top of the white tail, standing upright on its two pink legs with webbed pink feet gripping the bollard cap, the bollard set in a short block of squared pale grey granite quay stone on the plain grey studio floor with a soft contact shadow, the whole bird and bollard centred in frame and seen in side profile from the bird's left with the head pointing to the left of the frame and the camera level with the bird. The picture shows only the gull on its bollard on the plain backdrop, stylized-real diorama miniature, real PBR materials, slightly exaggerated proportions, soft noon sun, neutral grey studio background"
+    }
+  ],
+  "license": "MIT (original work, Hex World repo)",
+  "validation": {
+    "pass": true,
+    "date": "2026-12-22T20:52:32.565Z",
+    "checks": [
+      "kit_gate geometry",
+      "kit_gate textures",
+      "kit_gate bevy reimport",
+      "blender reimport sockets",
+      "six-view render"
+    ]
+  },
+  "approvals": [
+    {
+      "who": "Paul Robello (owner)",
+      "when": "2026-12-22",
+      "gate": "reference",
+      "approved": [
+        "assets-source/refs/gull/ref-1.jpg",
+        "assets-source/refs/gull/ref-2.jpg",
+        "assets-source/refs/gull/ref-3.jpg"
+      ],
+      "notes": "GQ1: \"gull approved\" in chat after viewing sheet.jpg (O1, all three). ref-1 (glide, side profile) and ref-3 (perched on a bollard, wings folded over the tail) are the modeling references; ref-2 (top-down glide) is the wing planform reference only."
+    }
+  ]
+}
