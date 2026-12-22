@@ -251,3 +251,14 @@ Branch `worktree-agent-af9fed30204c2e952` (rebased tip `58c091e`): checkall-ci g
 - **CPQ4.** Fish. a leave the pool empty (recommended) / b a few fish.
 - **CPQ5.** Wet margin. a keep the pale gravel ring / b a reed and pebble band as runtime scatter, never baked, as a follow-up card (recommended).
 - **ANSWER** (owner, 2026-12-22: "approved"): read as the recommendations put in chat. CPR1 approve after the teal rebake; CPQ1 b (the orchestrator's recommendation, not the README's a); CPQ2 a; CPQ3 a; CPQ4 a; CPQ5 b, a follow-up card. The storm-fix choice (Sonnet agent, run here, or park) was not answered.
+
+## P5 seasons follow-ups: in-engine review (2026-12-22)
+
+Branch `worktree-agent-a2a544364197bee0b` (tip `ce040cb`): checkall-ci green on MiniMac (load 9.55 -> 6.46), summer thumbs byte-identical. Review page https://artifacts.pardev.net/a/01a29f637f647685849c48df3329de46; evidence `docs/checkpoints/seasons-followups/`.
+
+- **SFR1.** Approve for merge? O1 approve / O2 another pass.
+- **SFQ1.** Autumn strength. O1 keep (recommended) / O2 more red / O3 less, toward amber.
+- **SFQ2.** Wildflowers in winter read as grey tufts. O1 keep / O2 bury deeper (recommended, one constant) / O3 hide outright (layout change).
+- **SFQ3.** Wheat goes bright orange, marram orange-red. O1 leafy plants keep the tint, wheat/marram/reeds get a straw autumn index (recommended) / O2 all as shot / O3 trees only.
+- **SFQ4.** Station flower boxes keep colour under snow. O1 dull them like wildflowers (recommended) / O2 leave.
+- **SFQ5.** Hedges and dark bushes go dark brown. O1 accept (recommended) / O2 brighten to orange.
