@@ -202,3 +202,16 @@ Branch `worktree-agent-a529fd8ac016845c0` (tip `70ee152`): checkall green on Min
 - **PQ-E.** Weather fog starts 1,500 m out (PQ5), past every world the game builds, so it never shows. O1 bring the start in (recommended) / O2 keep.
 - **PQ-F.** Sea rain rings too small to read. O1 bigger, stronger sea rings (recommended) / O2 keep.
 - ANSWER (owner, 2026-12-21: "all approved"): PR1 O1 approve; PQ-A O1 keep; PQ-C O1 keep; PQ-D O1 thunder at the flash; PQ-E O1 bring the fog start in; PQ-F O1 bigger, stronger sea rings.
+
+## P6 gull references (2026-12-21)
+
+Sheet: `assets-source/refs/gull/sheet.jpg`. Sources: `assets-source/refs/gull/` (ref-1..ref-3, `refs.json`). Prompts are the new `gull` arm in `scripts/refs/higgsfield-refs.sh`. The slots follow the approved birds case, with one bird per image on the neutral grey studio background and no sizes. The gull is commissioned per HRQ2 O1. Harbour birds perch on the 7 bollards and the store ridge, and today those birds are starlings and goldfinches. All three are first rolls, with no re-rolls, at 6 Higgsfield credits.
+
+- ref-1: an adult herring gull gliding in true side profile from its left. It has a white head and underparts, pale silver-grey upper wings, black wingtips with white tip spots, a yellow bill with a red spot on the lower mandible, a pale yellow eye, a short white tail and pink feet tucked under the tail.
+- ref-2: the same gull seen from directly above, right side up, wings flat. This is the planform: the long narrow wings, the grey mantle, the black wingtips with white mirrors at the feather tips, the white trailing edges and the white tail.
+- ref-3: the gull perched on a black iron bollard on a granite block, side profile, wings folded so the black primaries cross over the white tail. It stands on two pink webbed feet. This one reads more like a painted wooden decoy than ref-1 does. The row of white dots on the folded black primaries is their stacked white tips, as on a real perched gull. The colour blocks and the posture are right.
+
+- **GQ1. Approve the gull references?**
+  - **O1 (recommended):** approve all three. ref-1 (glide) and ref-3 (perch pose, wings folded along the flanks over the tail) are the modeling references, as birds ref-1 and ref-3 were. ref-2 is for the planform and the wingtip pattern only. The feather tips and wingtip spots live in the albedo, at the boid triangle budget. Scale is a real herring gull (about 0.6 m long, 1.4 m wingspan), well above the starling.
+  - **O2:** approve some (say which), for example ref-1 and ref-2 only, with the perch pose taken from birds ref-3.
+  - **O3:** re-roll (say which slot and what to change).

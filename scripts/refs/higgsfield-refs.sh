@@ -17,6 +17,7 @@
 #   P4 single-tile hills and peaks (owner A40 O1, 2026-10-27): hill_meadow peak_granite
 #   P4 rivers at levels, waterfall fall faces (owner 2026-11-22): waterfall
 #   P6 content breadth (2026-12-20): harbor factory; PQ15 O1 (2026-12-21): crater mountain
+#   P6 harbour gull (HRQ2 O1, 2026-12-21): gull
 set -euo pipefail
 id="$1"; out="assets-source/refs/$id"; mkdir -p "$out"
 style="stylized-real diorama miniature, real PBR materials, slightly exaggerated proportions, soft noon sun, neutral grey studio background, 35 degree three-quarter view"
@@ -442,6 +443,18 @@ case "$id" in
     "$flower $peak. $meadow The whole tile is $high"
     "$flower $peak, $snow. $meadow The whole tile is $high"
     "$flower $peak, $snow. $meadow The whole tile is $low") ;;
+  # Harbour gull (owner HRQ2 O1, 2026-12-21): a third boid species that perches on the harbour's bollards
+  # and store ridge. Slots follow the approved birds case: ref-1 the glide in true side profile (modeling),
+  # ref-2 the planform from directly above (wing shape and wingtip pattern), ref-3 perched on a quay
+  # bollard with wings folded (modeling, the perch pose). All three are studio slots with one bird and no
+  # sizes (a number can print a scale bar). $gullbody does not reuse $birdbody, which is starling-sized.
+  # Wingtip wording asks for one white spot per feather tip, since a bare "white spots" can dot the wing.
+  # $gullbody pairs with cached images, so re-roll wording goes in the failing slot only.
+  gull) gullbody="adult herring gull, a large stocky seabird with a heavy rounded body, a smoothly rounded pure white head with a pale yellow eye, a stout slightly hooked yellow bill with one small red spot near the tip of the lower mandible, long narrow pointed wings much longer than its body, and a short square-cut pure white tail, in plain feather colour blocks: pure white head, neck, breast, belly and tail, a pale silver-grey back and upper wings, the outer flight feathers black toward their tips, each with one small white spot at the very tip, and a thin white trailing edge along each wing, the feathers reading as broad smooth painted areas, smooth sculpted forms like a quality scale model with a bold readable silhouette"
+    prompts=(
+    "A single $gullbody, gliding with both long wings spread wide and held slightly raised in a very shallow V, gently bent at the wrist, the tail closed and the pink feet tucked neatly back under the tail, shown alone floating in mid-air above the plain grey studio floor with a soft shadow below, the whole bird centred in frame and seen in true side profile from the bird's left with the head pointing to the left of the frame and the camera level with the bird, so the body profile, the bill and the outline of both raised wings read clearly above the back. The picture shows only the gull on the plain backdrop, $look"
+    "A single $gullbody, seen flat from directly above with the camera pointing straight down at it, right side up with its back to the camera, gliding with both long wings spread wide and flat and the tail closed, so the white head, the pale silver-grey back and upper wings, the black wingtips with their small white tip spots, the white trailing edges and the short white tail read as one clear cross-shaped silhouette, the bill pointing to the top of the frame, floating in mid-air above the plain grey studio floor with a soft bird-shaped shadow below, the whole bird centred in frame. The picture shows only the gull on the plain backdrop, $look"
+    "A single $gullbody, standing perched on top of one short round black iron harbour bollard with a domed cap, its wings folded neatly along its sides so the black wingtips cross over the top of the white tail, standing upright on its two pink legs with webbed pink feet gripping the bollard cap, the bollard set in a short block of squared pale grey granite quay stone on the plain grey studio floor with a soft contact shadow, the whole bird and bollard centred in frame and seen in side profile from the bird's left with the head pointing to the left of the frame and the camera level with the bird. The picture shows only the gull on its bollard on the plain backdrop, $look") ;;
   *) echo "unknown piece $id" >&2; exit 2 ;;
 esac
 entries=()
