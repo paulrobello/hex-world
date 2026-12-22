@@ -292,3 +292,4 @@ Branch `worktree-agent-a994565b5696dd5d5` (tip `2587c9d`), evidence `docs/checkp
 
 - **SBQ1.** How should the storm get under budget? O1 cut the cloud-lobe noise cost for the storm only and compare stills against main (recommended; pinning the billow noise measured about -0.5 ms in a single probe) / O2 lower the storm's minimum cover from 0.85 toward 0.75 (changes the sky) / O3 accept the storm as a rare over-budget state.
 - **SBQ2.** Leave the rain as is (+0.48 ms, thinning buys about 0.1 ms)? O1 leave it (recommended) / O2 thin it.
+- **SBQ1 follow-up** (owner, 2026-12-22: "measure O1 variations and O4 on minimac"): measure cheaper cloud-lobe noise variants (O1) and a half-resolution cloud pass upscaled to full (O4, added in chat) on MiniMac, with stills against main, before choosing. SBQ2 not yet answered.
