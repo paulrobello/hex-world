@@ -658,11 +658,12 @@ mod tests {
         );
     }
 
-    /// Every hero's declared parts (the walker's convex blocks, tops included) land inside the
-    /// render at each rotation under the tile's pose, so `make thumbs` never cuts a tall hero at the
-    /// frame edge; a [`TALL_TILES`] pose still fills the width about as the shared pose does.
+    /// A [`TALL_TILES`] tile's hero parts (the walker's convex blocks, tops included) land inside
+    /// the render at each rotation under the tall pose, which still fills the width about as the
+    /// shared pose does and stays inside LOD0's band. `make thumbs` keeps the pixel check
+    /// (`scripts/thumbs/build.py` fails a tile that touches the frame edge).
     #[test]
-    fn every_hero_part_fits_its_tile_pose() {
+    fn tall_tile_heroes_fit_the_tall_pose() {
         let c = catalog();
         let pieces = hex_core::piece::PieceTable::builtin();
         let hex_width = |look_at: Vec3, distance: f32| {
@@ -674,8 +675,10 @@ mod tests {
                 })
                 .fold(0.0f32, f32::max)
         };
-        for t in c.tiles().iter().filter(|t| !t.is_mega()) {
-            let (look_at, distance) = camera_for(t);
+        for id in TALL_TILES {
+            let t = c.get(id).unwrap();
+            assert_eq!(camera_for(t), (TALL_LOOK_AT, TALL_DISTANCE));
+            let mut checked = 0;
             for hero in &t.props.hero {
                 let Some(parts) = pieces
                     .get(hero.piece.as_str())
@@ -691,21 +694,22 @@ mod tests {
                         for k in 0..6 {
                             let (rs, rc) = (60.0 * k as f32).to_radians().sin_cos();
                             let p = Vec3::new(x * rc - z * rs, hero.y + top, x * rs + z * rc);
-                            let n = ndc(look_at, distance, p);
+                            let n = ndc(TALL_LOOK_AT, TALL_DISTANCE, p);
                             assert!(
                                 n.x.abs() <= 0.95 && n.y.abs() <= 0.95,
-                                "{} r{k}: {} at {p} lands at {n}",
-                                t.id,
+                                "{id} r{k}: {} at {p} lands at {n}",
                                 hero.piece.as_str()
                             );
+                            checked += 1;
                         }
                     }
                 }
             }
+            assert!(checked > 0, "{id} has no declared parts to frame");
         }
         let shared = hex_width(LOOK_AT, DISTANCE);
         let tall = hex_width(TALL_LOOK_AT, TALL_DISTANCE);
-        assert!(TALL_DISTANCE < 145.0, "inside LOD0's band");
+        const { assert!(TALL_DISTANCE < 145.0, "inside LOD0's band") };
         assert!(tall >= 0.9 * shared, "tall pose fills {tall} of {shared}");
     }
 
@@ -768,14 +772,14 @@ mod tests {
         assert_eq!(run.current(), ((LOOK_AT, DISTANCE), None));
     }
 
-    /// Only a footprint tile's plan entry names its own camera; every other entry is the id and
-    /// the rotations alone.
+    /// Only a footprint or tall tile's plan entry names its own camera; every other entry is the
+    /// id and the rotations alone.
     #[test]
-    fn plan_names_a_camera_only_for_footprint_tiles() {
+    fn plan_names_a_camera_only_for_footprint_and_tall_tiles() {
         let c = catalog();
         let plan = plan_json(&c);
         for (t, entry) in c.tiles().iter().zip(plan["tiles"].as_array().unwrap()) {
-            if t.is_mega() {
+            if t.is_mega() || TALL_TILES.contains(&t.id.as_str()) {
                 let (look_at, distance) = camera_for(t);
                 assert_eq!(
                     entry["camera"],
