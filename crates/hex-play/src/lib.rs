@@ -12,6 +12,7 @@ pub mod farm;
 pub mod fps;
 #[cfg(feature = "gate-tools")]
 pub mod gpu_timing;
+pub mod harbor;
 pub mod headlights;
 pub mod play;
 pub mod tier;

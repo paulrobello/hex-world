@@ -3,7 +3,7 @@ use std::collections::BTreeSet;
 use bevy::prelude::*;
 use hex_core::{Axial, SaveData, TileCatalog, World};
 
-use super::{hull_ellipse, oar_angles, plan::*, ride, sail_angles, surface_y};
+use super::{hull_ellipse, oar_angles, plan::*, ride, sail_angles, same_body, surface_y};
 use crate::{
     play::PlayTile,
     walk::tests as walk_tests,
@@ -1211,4 +1211,105 @@ fn a_fork_below_a_fall_neither_panics_nor_jitters() {
         }
     }
     assert!(rowed > 0, "no rower in the fork world");
+}
+
+/// A harbour on a coast: the harbour at (1, 0) between beaches, ocean beyond (the checkpoint's
+/// layout, rotation 0, its sea toward edges 0 and 1).
+fn harbour_world(rotation: u8) -> Vec<PlayTile> {
+    let mut t = vec![];
+    for q in -3i32..=5 {
+        for r in -3i32..=4 {
+            if (q + r).abs() <= 6 {
+                t.push(tile(q, r, "ocean", 0));
+            }
+        }
+    }
+    t.retain(|x| x.cell != Axial::new(1, 0));
+    t.push(tile(1, 0, crate::harbor::PIECE, rotation));
+    t
+}
+
+/// Owner HQ4 O1: no sailing route crosses the harbour's works or enters its basin, at any
+/// rotation; the region's anchored boat lies at the basin berth, and a rowing boat at the jetty.
+#[test]
+fn boats_keep_out_of_the_harbour_and_berth_in_it() {
+    use crate::harbor::{BERTHS, HarborWorks, tile_coast};
+    let c = catalog();
+    for rotation in 0..6u8 {
+        let world = harbour_world(rotation);
+        let centre = Vec2::from(Axial::new(1, 0).to_world(hex_core::HEX_RADIUS));
+        for seed in 0..6u64 {
+            let mut plan = BoatPlan::new(&world, &c, seed);
+            let berthed: Vec<&Boat> = plan
+                .boats
+                .iter()
+                .filter(|b| matches!(b.motion, Motion::Berthed { .. }))
+                .collect();
+            assert_eq!(berthed.len(), 2, "rot {rotation} seed {seed}");
+            assert!(
+                !plan
+                    .boats
+                    .iter()
+                    .any(|b| matches!(b.motion, Motion::Anchored { .. })),
+                "the berth takes the anchorage's place"
+            );
+            assert!(plan.boats.len() <= MAX_ROWING + MAX_SAILING);
+            for b in &berthed {
+                let (p, h) = plan.pose(b);
+                let want = BERTHS
+                    .iter()
+                    .find(|x| x.sailing == (b.kind == BoatKind::Sailing))
+                    .unwrap();
+                let (s, a) = tile_coast(rotation, p - centre);
+                assert!(
+                    (s - want.at.0).abs() < 1e-3 && (a - want.at.1).abs() < 1e-3,
+                    "rot {rotation}: {:?} at ({s}, {a})",
+                    b.kind
+                );
+                assert!((h.length() - 1.0).abs() < 1e-4);
+            }
+            let clear = |p: Vec2| {
+                if cell_at_world(p) != Axial::new(1, 0) {
+                    return true;
+                }
+                let (s, a) = tile_coast(rotation, p - centre);
+                !HarborWorks::keeps_out(s, a)
+            };
+            for r in &plan.routes {
+                for p in r.samples(0.5) {
+                    assert!(clear(p), "rot {rotation} seed {seed}: route at {p}");
+                }
+            }
+            for _ in 0..20 * 60 {
+                plan.tick();
+                for b in &plan.boats {
+                    if matches!(b.motion, Motion::Sailing(_)) {
+                        let (p, h) = plan.pose(b);
+                        // The hull's ends and sides as well as its origin.
+                        let side = Vec2::new(-h.y, h.x);
+                        for o in [Vec2::ZERO, h * 3.35, -h * 2.77, side * 0.95, -side * 0.95] {
+                            assert!(clear(p + o), "rot {rotation} seed {seed}: {p}");
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+/// A replan that hands a drawn boat's id to a boat of the other kind redraws it: the harbour's
+/// sailing berth once drew a rowing hull under id 1, kept from the plan before the harbour.
+#[test]
+fn a_boat_of_another_kind_is_redrawn() {
+    use BoatKind::{Rowing, Sailing};
+    assert!(same_body(Some(Sailing), Sailing, true));
+    assert!(same_body(Some(Rowing), Rowing, true));
+    assert!(!same_body(Some(Rowing), Sailing, true));
+    assert!(!same_body(Some(Sailing), Rowing, true));
+    assert!(!same_body(None, Rowing, true), "a stage entity is no boat");
+    assert!(same_body(None, Rowing, false), "a stage stays a stage");
+    assert!(
+        !same_body(Some(Rowing), Rowing, false),
+        "a boat entity is no stage"
+    );
 }

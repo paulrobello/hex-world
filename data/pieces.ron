@@ -652,7 +652,7 @@
             posts: [],
             declared_parts: None,
             showcase: NotShowcased("a ground hero over the beach bed that needs the sea round it: reviewed in play (docs/checkpoints/harbor/)"),
-            perches: false,
+            perches: true,
             herd: None,
             rock_base: None,
             floor_slots: [],

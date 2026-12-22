@@ -374,6 +374,10 @@ pub fn canopy_perches(piece: &str) -> Vec<Vec3> {
     match piece {
         "barn_red_b" => barn_b_perches(),
         "well_stone" => well_perches(),
+        // The harbour's bollards and its store's ridge (owner HQ1 O1 and O2), in the harbour's frame,
+        // which is its tile's: the store's ridge is the harbour's, never `house_cottage_b`'s, which
+        // stands on inland tiles too.
+        crate::harbor::PIECE => crate::harbor::perches(),
         "tree_hero_oak" => oak_perches(&OAK_CLUMPS, &OAK_PERCHES),
         "tree_hero_oak_b" => oak_perches(&OAK_B_CLUMPS, &OAK_B_PERCHES),
         "tree_hero_oak_c" => oak_perches(&OAK_C_CLUMPS, &OAK_C_PERCHES),

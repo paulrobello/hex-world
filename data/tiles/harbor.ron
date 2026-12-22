@@ -27,4 +27,9 @@
             (piece: "house_cottage_b", at: (4.054, -7.821), yaw_deg: 30.0, y: 0.3),
         ],
     ),
+    // Birds perch on the bollards and the store's ridge (owner HQ1 O1 and O2, 2026-12-21; 12 perches,
+    // hex_play::harbor::perches through canopy_perches("harbor")).
+    agents: [
+        (agent: Bird, max: 12),
+    ],
 )

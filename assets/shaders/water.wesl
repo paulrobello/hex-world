@@ -74,10 +74,22 @@ struct WaterVarying {
     @location(9) sheet: vec3<f32>,
     // The sheet's world normal (the mesh normal).
     @location(10) sheet_n: vec3<f32>,
-    // Plunge pool proximity (water.rs `WaterField::plunge`, UV_1.y): 1 at a waterfall seam's
-    // midpoint on the lower tile, 0 from PLUNGE_R on and on every other tile. On a sheet: 1 on a
-    // tier that lands on a ledge, 0 on the last tier.
+    // Plunge pool proximity (water.rs `WaterField::plunge`, UV_1.y when positive): 1 at a waterfall
+    // seam's midpoint on the lower tile, 0 from PLUNGE_R on and on every other tile. On a sheet: 1
+    // on a tier that lands on a ledge, 0 on the last tier.
     @location(11) plunge: f32,
+    // A harbour basin's calm (water.rs `WaterField::calm`, minus UV_1.y when negative): 1 in the
+    // basin, 0 on the open sea and every tile edge.
+    @location(12) calm: f32,
+}
+
+// How much of the open sea's waves, swash and wave foam a harbour basin keeps at full calm
+// (hex_play::harbor::CALM_KEEP, owner HQ3 O1: calmer, not still).
+const CALM_KEEP: f32 = 0.25;
+
+// The wave and swash scale at `calm`.
+fn calm_keep(calm: f32) -> f32 {
+    return 1.0 - (1.0 - CALM_KEEP) * calm;
 }
 
 // water.rs `SKIRT_TAG`: a cut-face vertex carries SKIRT_TAG + terrain height in UV_0.y.
@@ -126,10 +138,13 @@ fn vertex(v: Vertex) -> WaterVarying {
     out_ground = select(select(max(u.uv.y, 0.0) / MEET_TAG, u.uv.y - SKIRT_TAG, skirt), 0.0, sheet);
     var lift = 0.0;
     var plunge = 0.0;
+    var calm = 0.0;
     @if(VERTEX_UVS_B) {
         lift = u.uv_b.x;
-        plunge = u.uv_b.y;
+        plunge = max(u.uv_b.y, 0.0);
+        calm = max(-u.uv_b.y, 0.0);
     }
+    let keep = calm_keep(calm);
     var sheet_n = vec3(0.0, 1.0, 0.0);
     @if(VERTEX_NORMALS) {
         sheet_n = mesh_functions::mesh_normal_local_to_world(u.normal, v.instance_index);
@@ -138,8 +153,8 @@ fn vertex(v: Vertex) -> WaterVarying {
     let g = wc::gerstner(rest.xz, t, water.wave_count);
     var p = rest;
     if (moves) {
-        p += g.disp * wc::wave_atten(depth, river);
-        p.y += water.wash_amp * wc::swash(shore, t) * wc::swash_weight(depth, river);
+        p += g.disp * wc::wave_atten(depth, river) * keep;
+        p.y += water.wash_amp * wc::swash(shore, t) * wc::swash_weight(depth, river) * keep;
     }
     // Freeze: ice holds the surface at rest (no waves, no swash). Compiled only into the frozen
     // variant (WATER_FREEZE), so open water runs the approved shader unchanged.
@@ -160,6 +175,7 @@ fn vertex(v: Vertex) -> WaterVarying {
     out.sheet = vec3(select(0.0, 1.0, sheet), u.uv.x, select(0.0, u.uv.y - SHEET_TAG, sheet));
     out.sheet_n = sheet_n;
     out.plunge = plunge;
+    out.calm = calm;
     return out;
 }
 
@@ -240,9 +256,10 @@ fn fragment(in: WaterVarying) -> @location(0) vec4<f32> {
     // directions; river ripples are advected by the flow in two phases half a period apart, each
     // fading out as it resets (two-phase flow mapping).
     let g = wc::gerstner(p, t, water.wave_count);
-    let atten = wc::wave_atten(depth, river);
+    let keep = calm_keep(in.calm);
+    let atten = wc::wave_atten(depth, river) * keep;
     let n_wave = wc::gerstner_normal(g, atten);
-    let sea = ripple(p + t * vec2(0.21, -0.07), 4.3) + 0.6 * ripple(vec2(p.y, -p.x) + t * vec2(-0.13, 0.19), 1.9);
+    let sea = (ripple(p + t * vec2(0.21, -0.07), 4.3) + 0.6 * ripple(vec2(p.y, -p.x) + t * vec2(-0.13, 0.19), 1.9)) * mix(1.0, 0.6, in.calm);
     let speed = length(in.flow);
     let period = 1.6;
     let ph0 = fract(t / period + noise_b(p, 11.0));
@@ -350,7 +367,7 @@ fn fragment(in: WaterVarying) -> @location(0) vec4<f32> {
     // fast river flow; broken up by the noise so it reads as bubbles, not a band.
     let nb = noise_b(p + t * vec2(0.05, -0.03), 3.1);
     let contact = (1.0 - smoothstep(0.0, 0.1, column)) * (1.0 - 0.75 * river);
-    let lines = smoothstep(0.6, 0.95, sin(column * 7.0 - t * 2.1 + nb * 4.0)) * (1.0 - smoothstep(0.05, 1.2, column)) * (1.0 - river);
+    let lines = smoothstep(0.6, 0.95, sin(column * 7.0 - t * 2.1 + nb * 4.0)) * (1.0 - smoothstep(0.05, 1.2, column)) * (1.0 - river) * keep;
     let crest = smoothstep(0.45, 0.75, g.pinch * atten);
     let rapids = river * smoothstep(0.8, 1.3, speed) * 0.45;
     // River mouth: a band where the outflow meets the surf, surging as the swash runs in.
@@ -473,7 +490,7 @@ fn fragment(in: WaterVarying) -> @location(0) vec4<f32> {
     if (skirt) {
         // Light fades with depth below the (animated) surface; just under it, the underside of the
         // surface shows as a bright band (total internal reflection outside Snell's window).
-        let surf = water.sea_level + in.lift + g.disp.y * atten + water.wash_amp * wc::swash(in.site.z, t) * wc::swash_weight(depth, river);
+        let surf = water.sea_level + in.lift + g.disp.y * atten + water.wash_amp * wc::swash(in.site.z, t) * wc::swash_weight(depth, river) * keep;
         let below = max(surf - wp.y, 0.0);
         color *= exp(-below * 0.35) * 1.4;
         color += color * 5.0 * exp(-below * 7.0) + vec3(0.6, 0.75, 0.75) * dot(color, vec3(0.33)) * 6.0 * exp(-below * 40.0);

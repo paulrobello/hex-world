@@ -270,6 +270,24 @@ pub trait WaterField {
     fn plunge(&self, _x: f32, _z: f32) -> f32 {
         0.0
     }
+    /// Sheltered calm in [0, 1]: 1 in a harbour's basin, where the waves, the swash and the wave
+    /// foam fall to `water.wesl`'s `CALM_KEEP` of the open sea's (owner HQ3 O1), 0 elsewhere and on
+    /// every tile edge. A tile has calm or a plunge pool, never both: surface vertices carry
+    /// [`uv1_y`] of the two.
+    fn calm(&self, _x: f32, _z: f32) -> f32 {
+        0.0
+    }
+}
+
+/// UV_1.y of a surface vertex: the [`WaterField::plunge`] proximity where it is set, else minus the
+/// [`WaterField::calm`] (`water.wesl` splits them by sign).
+pub fn uv1_y(field: &impl WaterField, x: f32, z: f32) -> f32 {
+    let plunge = field.plunge(x, z);
+    if plunge > 0.0 {
+        plunge
+    } else {
+        -field.calm(x, z)
+    }
 }
 
 /// UV_0.y of a surface vertex: the [`WaterField::meet`] foam weight times this, under the 0.5
@@ -392,7 +410,7 @@ pub fn surface_mesh_where(
         let s = field.water(w.x, w.z);
         colors.push([s.flow.x, s.flow.y, s.river, s.depth]);
         uvs.push([s.shore, foam_tag(field, w.x, w.z)]);
-        uv1.push([field.water_lift(), field.plunge(w.x, w.z)]);
+        uv1.push([field.water_lift(), uv1_y(field, w.x, w.z)]);
         kept.push(keep(w.xz()));
     }
     if kept.iter().any(|k| !k) {
@@ -453,7 +471,7 @@ pub fn ribbon_mesh(
             pos.push([w.x - origin.x, level, w.y - origin.y]);
             colors.push([s.flow.x, s.flow.y, s.river, s.depth]);
             uvs.push([s.shore, foam_tag(field, w.x, w.y)]);
-            uv1.push([field.water_lift(), field.plunge(w.x, w.y)]);
+            uv1.push([field.water_lift(), uv1_y(field, w.x, w.y)]);
         }
     }
     let stride = cols + 1;

@@ -1132,6 +1132,15 @@ impl WaterField for TileField<'_> {
         self.pool_distance(Vec2::new(x, z))
             .map_or(0.0, |d| (1.0 - d / PLUNGE_R).max(0.0))
     }
+
+    fn calm(&self, x: f32, z: f32) -> f32 {
+        let t = &self.cell.tile;
+        if t.tile != crate::harbor::PIECE {
+            return 0.0;
+        }
+        let (s, a) = crate::harbor::tile_coast(t.rotation, Vec2::new(x, z) - center(t.cell));
+        crate::harbor::calm(s, a)
+    }
 }
 
 /// Step (m) of the churn's central difference along the flow.
@@ -2597,6 +2606,51 @@ mod tests {
         let mid = 60.0 * e as f32;
         let (a, b) = (corner(mid - 30.0), corner(mid + 30.0));
         (0..=n).map(|i| a.lerp(b, i as f32 / n as f32)).collect()
+    }
+
+    /// Owner HQ3 O1: a harbour's basin water is calm and its surface carries the calm in UV_1.y
+    /// (negative), and the calm is 0 on every edge at every rotation, so neighbours' surfaces agree.
+    #[test]
+    fn the_harbour_basin_is_calm_and_its_edges_are_not() {
+        use bevy::mesh::VertexAttributeValues;
+        let cat = catalog();
+        for rot in 0..6u8 {
+            let cell = Axial::new(1, -2);
+            let cw = alone(&cat, cell, crate::harbor::PIECE, rot);
+            let f = cw.field();
+            for e in 0..6u8 {
+                for p in along_edge(cell, e, 64) {
+                    assert_eq!(f.calm(p.x, p.y), 0.0, "r{rot} edge {e} at {p}");
+                }
+            }
+            let (bp, _) = crate::boats::plan::berth(&cw, true);
+            assert_eq!(f.calm(bp.x, bp.y), 1.0, "r{rot}: the sailing berth's water");
+            let calm_verts = water_meshes(&cw)
+                .iter()
+                .filter_map(|(m, _)| match m.attribute(Mesh::ATTRIBUTE_UV_1) {
+                    Some(VertexAttributeValues::Float32x2(v)) => Some(v.clone()),
+                    _ => None,
+                })
+                .flatten()
+                .filter(|u| u[1] < -0.99)
+                .count();
+            assert!(
+                calm_verts > 20,
+                "r{rot}: {calm_verts} calm surface vertices"
+            );
+            // A plain beach carries none.
+            let beach = alone(&cat, cell, "beach", rot);
+            assert!(
+                water_meshes(&beach)
+                    .iter()
+                    .filter_map(|(m, _)| match m.attribute(Mesh::ATTRIBUTE_UV_1) {
+                        Some(VertexAttributeValues::Float32x2(v)) => Some(v.clone()),
+                        _ => None,
+                    })
+                    .flatten()
+                    .all(|u| u[1] >= 0.0)
+            );
+        }
     }
 
     #[test]

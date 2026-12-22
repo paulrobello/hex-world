@@ -17,7 +17,13 @@
 //!   system, and each system holds at most one moving rowing boat, so no two meet at a node.
 //! - **Sailing boats** sail closed routes over sea water (ocean tiles, and coast and mouth tiles at
 //!   least [`SAIL_S`] seaward of the coastline: the 0.45 m of water a 0.32 m keel needs, runtime
-//!   notes), every point of a route with a [`SAIL_CLEAR`] disc of such water round it.
+//!   notes), every point of a route with a [`SAIL_CLEAR`] disc of such water round it. A harbour
+//!   tile's works and basin are not sailing water ([`crate::harbor::HarborWorks::keeps_out`], owner
+//!   HQ4 O1).
+//! - **Harbours.** A sea region with harbour tiles berths boats there (owner HQ4 O1): its anchored
+//!   slot becomes the first harbour's sailing berth in the basin ([`Motion::Berthed`]), and the
+//!   region's rowing boats, if the rivers leave any of [`MAX_ROWING`], lie at the jetty, one per
+//!   harbour. Berthed boats come out of the usual caps, so the water clips at most six hulls.
 //! - **Counts.** Per region: `(river cells + 1) / 2` rowing boats and `sea cells / 2` sailing boats,
 //!   taken largest region first (ties to the lowest cell) up to [`MAX_ROWING`] and [`MAX_SAILING`]
 //!   world-wide. Of each kind the second boat world-wide moors (a rowing boat at a landing stage on
@@ -33,6 +39,7 @@ use hex_core::{Axial, HEX_RADIUS, NetworkKind, TileCatalog, TileDef, cell_seed};
 
 use crate::{
     boids::plan::{FishWorld, Rng, cell_at},
+    harbor,
     play::PlayTile,
     water::tiles::{
         CellWater, Coastline, PLUNGE_R, RiverEnd, WaterKind, oriented_rivers, pool_set_out,
@@ -490,7 +497,13 @@ pub fn sea_water(cells: &BTreeMap<Axial, CellWater>, sea: &BTreeSet<Axial>, p: V
     let local = p - Vec2::from(c.to_world(HEX_RADIUS));
     match w.kind {
         WaterKind::Ocean => true,
-        WaterKind::Coast(coast) | WaterKind::RiverMouth(coast) => coast.seaward(local) >= SAIL_S,
+        WaterKind::Coast(coast) | WaterKind::RiverMouth(coast) => {
+            coast.seaward(local) >= SAIL_S
+                && !(w.tile.tile == harbor::PIECE && {
+                    let (s, a) = harbor::tile_coast(w.tile.rotation, local);
+                    harbor::HarborWorks::keeps_out(s, a)
+                })
+        }
         _ => false,
     }
 }
@@ -646,6 +659,13 @@ pub enum Motion {
     Rowing(Rower),
     /// A sailing boat on its route.
     Sailing(Sailor),
+    /// A boat at a harbour berth (`crate::harbor::BERTHS`), at `pos` heading `heading` (unit), on
+    /// the tile at `cell`.
+    Berthed {
+        cell: Axial,
+        pos: Vec2,
+        heading: Vec2,
+    },
 }
 
 /// A rowing boat's tick state along its run.
@@ -838,17 +858,33 @@ impl BoatPlan {
                 .copied()
                 .filter(|c| cells.get(c).is_some_and(|w| sea_kind(&w.kind)))
                 .collect();
-            // The anchorage first, so the routes keep clear of it.
-            let anchor_slot = (sailing..sailing + n).position(|k| k == 1);
-            let anchored = anchor_slot.and_then(|_| anchorage(cells, &sea, &mut rng));
-            let avoid: Vec<Vec2> = anchored.iter().map(|(p, _)| *p).collect();
+            // The anchorage first, so the routes keep clear of it. A region with a harbour berths
+            // that boat in the first harbour's basin instead (owner HQ4 O1), and its first sailing
+            // boat too when the region holds only one, so a harbour on a small sea still shows it.
+            let harbours = harbour_cells(cells, &sea);
+            let anchor_slot = (sailing..sailing + n)
+                .position(|k| k == 1)
+                .or_else(|| (!harbours.is_empty() && n > 0).then_some(0));
+            let anchored = match (anchor_slot, harbours.first()) {
+                (Some(_), Some(&cell)) => {
+                    let (pos, heading) = berth(&cells[&cell], true);
+                    Some(Motion::Berthed { cell, pos, heading })
+                }
+                (Some(_), None) => anchorage(cells, &sea, &mut rng)
+                    .map(|(pos, heading)| Motion::Anchored { pos, heading }),
+                _ => None,
+            };
+            let avoid: Vec<Vec2> = match &anchored {
+                Some(Motion::Anchored { pos, .. }) => vec![*pos],
+                _ => vec![],
+            };
             for slot in 0..n {
                 if Some(slot) == anchor_slot {
-                    if let Some((pos, heading)) = anchored {
+                    if let Some(motion) = anchored.clone() {
                         plan.boats.push(Boat {
                             id,
                             kind: BoatKind::Sailing,
-                            motion: Motion::Anchored { pos, heading },
+                            motion,
                         });
                         id += 1;
                         sailing += 1;
@@ -879,6 +915,20 @@ impl BoatPlan {
                     id += 1;
                     sailing += 1;
                 }
+            }
+            // A rowing boat at each harbour's jetty, from the rowing boats the rivers left.
+            for &cell in &harbours {
+                if rowing >= MAX_ROWING {
+                    break;
+                }
+                let (pos, heading) = berth(&cells[&cell], false);
+                plan.boats.push(Boat {
+                    id,
+                    kind: BoatKind::Rowing,
+                    motion: Motion::Berthed { cell, pos, heading },
+                });
+                id += 1;
+                rowing += 1;
             }
         }
         plan
@@ -1047,7 +1097,9 @@ impl BoatPlan {
     pub fn pose(&self, b: &Boat) -> (Vec2, Vec2) {
         match &b.motion {
             Motion::Moored { stage } => self.stages[*stage].mooring(),
-            Motion::Anchored { pos, heading } => (*pos, *heading),
+            Motion::Anchored { pos, heading } | Motion::Berthed { pos, heading, .. } => {
+                (*pos, *heading)
+            }
             Motion::Rowing(r) => rower_pose(&self.runs[r.run].line, r),
             Motion::Sailing(s) => self.routes[s.route].at(s.s),
         }
@@ -1087,6 +1139,29 @@ pub fn leeward(h: Vec2, current: f32) -> f32 {
     } else {
         current
     }
+}
+
+/// The harbour tiles among the sea cells `sea`, in cell order.
+fn harbour_cells(cells: &BTreeMap<Axial, CellWater>, sea: &BTreeSet<Axial>) -> Vec<Axial> {
+    sea.iter()
+        .copied()
+        .filter(|c| cells.get(c).is_some_and(|w| w.tile.tile == harbor::PIECE))
+        .collect()
+}
+
+/// A harbour tile's berth for a sailing or rowing boat: world XZ and unit heading.
+pub fn berth(cell: &CellWater, sailing: bool) -> (Vec2, Vec2) {
+    let b = harbor::BERTHS
+        .iter()
+        .find(|b| b.sailing == sailing)
+        .expect("a berth per kind");
+    let (p, h) = b.local();
+    let centre = Vec2::from(cell.tile.cell.to_world(HEX_RADIUS));
+    let rot = cell.tile.rotation;
+    (
+        centre + harbor::tile_offset(rot, p),
+        harbor::tile_offset(rot, h),
+    )
 }
 
 /// An anchorage: a seeded coast or mouth cell's point [`ANCHOR_S`] seaward of the coastline (else

@@ -403,8 +403,10 @@ pub fn surface_y(
     };
     let field = cw.field();
     let s = field.water(p.x, p.y);
-    let atten = smoothstep(0.05, 2.5, s.depth) * (1.0 - s.river);
-    let wash = (1.0 - smoothstep(0.3, 2.5, s.depth)) * (1.0 - s.river);
+    // A harbour basin's calm damps the waves and swash as `water.wesl` does.
+    let keep = 1.0 - (1.0 - crate::harbor::CALM_KEEP) * field.calm(p.x, p.y);
+    let atten = smoothstep(0.05, 2.5, s.depth) * (1.0 - s.river) * keep;
+    let wash = (1.0 - smoothstep(0.3, 2.5, s.depth)) * (1.0 - s.river) * keep;
     field.level() + gerstner_height(p, t, count) * atten + WASH_AMP * swash(s.shore, t) * wash
 }
 
@@ -453,6 +455,17 @@ pub fn sail_angles(h: Vec2, side: f32) -> (f32, f32) {
     (main * side, jib * side)
 }
 
+/// Whether a drawn entity, a boat of hull `hull` or a stage (`None`), can go on drawing the wanted
+/// boat of `kind` (`boat`) or stage: a replan can hand an id to a boat of the other kind, whose
+/// hull and parts differ, so that entity is despawned and the boat drawn anew.
+fn same_body(hull: Option<BoatKind>, kind: BoatKind, boat: bool) -> bool {
+    if boat {
+        hull == Some(kind)
+    } else {
+        hull.is_none()
+    }
+}
+
 fn swing(kind: PartKind, oar: (f32, f32), sail: (f32, f32)) -> Quat {
     let (sweep, dip) = (oar.0.to_radians(), oar.1.to_radians());
     match kind {
@@ -480,7 +493,13 @@ fn draw(
     clock: Option<Res<WaterClock>>,
     mut water: ResMut<Assets<WaterMaterial>>,
     mut swing_state: ResMut<SailSwing>,
-    mut drawn: Query<(Entity, &BoatEntity, &mut Transform, &mut Visibility)>,
+    mut drawn: Query<(
+        Entity,
+        &BoatEntity,
+        Option<&lamps::BoatHull>,
+        &mut Transform,
+        &mut Visibility,
+    )>,
     mut part_q: Query<(&BoatPart, &ChildOf, &mut Transform), Without<BoatEntity>>,
     ground: Option<ResMut<WalkGround>>,
     mut held: Local<f32>,
@@ -534,6 +553,8 @@ fn draw(
                     ((0.0, 0.0), *cur, 0.1 * s.boom)
                 }
                 Motion::Anchored { heading, .. } => ((0.0, 0.0), sail_angles(*heading, 1.0), 0.0),
+                // At a harbour berth: sails amidships, oars trailed.
+                Motion::Berthed { .. } => (oar_angles(0.0, 1.0), (0.0, 0.0), 0.0),
             };
             let tr = ride(b.kind, p, h, heel, |q| surface_y(cells, q, t, count));
             let shown = rises.settled_cell(cell_at(p));
@@ -550,9 +571,11 @@ fn draw(
     // Despawn the unwanted; move the rest.
     let mut have = HashSet::new();
     let mut swings: HashMap<Entity, (BoatKind, (f32, f32, f32, f32))> = HashMap::new();
-    for (e, be, mut tr, mut vis) in &mut drawn {
+    for (e, be, hull, mut tr, mut vis) in &mut drawn {
         match want.get(&be.0) {
-            Some((t, kind, angles, shown)) if have.insert(be.0) => {
+            Some((t, kind, angles, shown))
+                if same_body(hull.map(|h| h.0), *kind, angles.is_some()) && have.insert(be.0) =>
+            {
                 if *tr != *t {
                     *tr = *t;
                 }
