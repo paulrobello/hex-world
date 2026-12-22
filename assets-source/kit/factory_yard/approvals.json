@@ -12,5 +12,12 @@
     "requested": "2026-12-21",
     "revision": "revision 2",
     "notes": "Pending owner review; not an approval. Finishing pass: the chimney crown rebuilt as ref-1/ref-2's corbel, brick drum and lipped stone cap (the first build flared into a rounded bulb in engine); LODs 1,444 / 666 / 148. Review sheet: docs/checkpoints/factory/sheet.jpg."
+  },
+  {
+    "who": "Paul Robello (owner)",
+    "when": "2026-12-21",
+    "gate": "piece",
+    "revision": "revision 2",
+    "notes": "Approved from the v2 review page (par-artifacts 01a299cb135d) and docs/checkpoints/factory/ (owner queue FR1 O1, 2026-12-21: \"all approved\"): the yard wall runs into the works' stack, walker on the setts. FQ1 O1 tinted gravel setts and FQ3 O1 yard beside the works accepted."
   }
 ]

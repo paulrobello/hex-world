@@ -4,5 +4,12 @@
     "status": "pending",
     "requested": "2026-12-21",
     "notes": "Pending owner review; not an approval. crater (P6), built against the approved references assets-source/refs/crater/ (owner PQ16, 2026-12-21; ref-1 the dry bowl): a single-tile impact crater in a meadow hex on the massif's pipeline (scripts/blender/kit/_crater.py driving _massif as _hills does). A slightly off-round bowl 19.6 m across at its rim crest sunk 3.5 m into the meadow (floor -3.51 m, the base gate's -4 m skirt bottom leaves no room for 4 m), a low raised rim up to 1.0 m, steeper grassy inner slopes broken by eight granite ledges (long ones split in two by a joint), a flat grassy floor, plain Meadow edges at the tile's level. Kind base, pack hero, LOD0/1/2 3569/1713/471 tris, a unique 1024 atlas at 48.1 px/m on the rock (scoped floor 45 px/m), runtime grass on the cap, Meadow's scatter at Meadow density per m2 of free ground (loose boulders are those runtime rules, never baked). Review sheet: docs/checkpoints/crater/review-sheet.jpg; in-engine shots: make shots-crater (docs/checkpoints/crater/). Owner questions CR1-CR5 in docs/checkpoints/crater/README.md. The controller records the owner's decision."
+  },
+  {
+    "who": "Paul Robello (owner)",
+    "when": "2026-12-21",
+    "gate": "piece",
+    "revision": "revision 1",
+    "notes": "Approved from the review page (par-artifacts 01a29a284411) and docs/checkpoints/crater/ (owner queue CRR1 O1, 2026-12-21: \"all approved\"). CR1-CR4 a: depth 3.5 m, rim crest 19.6 m, few floor boulders, eight granite ledges accepted. CR5 O1: the pool is a separate card (engine pool water kind)."
   }
 ]

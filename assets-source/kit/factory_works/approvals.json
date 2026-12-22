@@ -12,5 +12,12 @@
     "requested": "2026-12-21",
     "revision": "revision 2",
     "notes": "Pending owner review; not an approval. Finishing pass: window and rooflight glass darkened from tan to ref-2's dark glazing (manifest colour only, GLB unchanged). Review sheet: docs/checkpoints/factory/sheet.jpg."
+  },
+  {
+    "who": "Paul Robello (owner)",
+    "when": "2026-12-21",
+    "gate": "piece",
+    "revision": "revision 2",
+    "notes": "Approved from the v2 review page (par-artifacts 01a299cb135d) and docs/checkpoints/factory/ (owner queue FR1 O1, 2026-12-21: \"all approved\"), after the FR1 defects were fixed: the 25 m stack engaged in the works' east-gable back corner and rising past the roof, the string course stopping at the cart doors' arch surround. FQ4 O1 dark glazing approved."
   }
 ]
