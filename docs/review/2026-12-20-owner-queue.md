@@ -285,3 +285,10 @@ Branch `worktree-agent-a27b64ad0c05aaa4c` (tip `6ee88a8`): kit-check and checkal
 - **GLQ4.** Other perches. O1 harbour only (recommended, O2 as a follow-up if wanted) / O2 lighthouse gallery rail / O3 beach (needs legs).
 - **GLQ5.** Harbour perches face the sea. O1 yes (recommended) / O2 along the ridge.
 - **ANSWER** (owner, 2026-12-22: "approved use recomendations"): GLR1 approve; GLQ1 O1 as built at 1.3x; GLQ2 O1 no legs; GLQ3 O1 as built; GLQ4 O1 harbour only (the lighthouse rail follow-up was offered "if wanted" and not asked for, so not filed); GLQ5 O1 perches face the sea.
+
+## P5 storm budget: findings (2026-12-22)
+
+Branch `worktree-agent-a994565b5696dd5d5` (tip `2587c9d`), evidence `docs/checkpoints/p5-storm-budget/README.md`. p95 transparent segment at High on MiniMac M6, 3 interleaved rounds, load-guarded: clear 0.64, rain 1.12, storm 2.11, clouds 0.85 alone 2.07 ms on main; the branch equals main within noise. The storm's overage (+1.47 ms over clear, budget 0.75) is the sky's cloud lobes at cover 0.85; the rain particles add about 0.1 ms. Not under budget.
+
+- **SBQ1.** How should the storm get under budget? O1 cut the cloud-lobe noise cost for the storm only and compare stills against main (recommended; pinning the billow noise measured about -0.5 ms in a single probe) / O2 lower the storm's minimum cover from 0.85 toward 0.75 (changes the sky) / O3 accept the storm as a rare over-budget state.
+- **SBQ2.** Leave the rain as is (+0.48 ms, thinning buys about 0.1 ms)? O1 leave it (recommended) / O2 thin it.
