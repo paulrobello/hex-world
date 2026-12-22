@@ -208,6 +208,31 @@ export interface OneShotRow {
   rangeSteps: number;
   /** Its level before the focus mix. */
   level: number;
+  /**
+   * A weather row: non-positional and tied to no tile, sounding only while `rainNow` is over 0. Its delay is
+   * divided and its level multiplied by `rateAt` and `gainAt` of the rain (`weatherScale`).
+   */
+  weather?: "rain";
+}
+
+/**
+ * Pools the owner has not yet approved by ear: their scheduler rows and event routing stay silent (gated
+ * `owner-pending`) until each pool leaves this list, while `hexWorld.audio.play(pool)` still auditions them.
+ */
+export const OWNER_PENDING_POOLS: ReadonlySet<string> = new Set(["rain-patter", "thunder", "factory-works"]);
+
+/** The rain falling now, as the sky draws it: a storm rains at least its own intensity (`Precipitation::rain_now`). */
+export const rainNow = (w: { rain: number; storm: number } | null | undefined): number =>
+  w ? Math.min(1, Math.max(0, w.rain, w.storm)) : 0;
+
+/**
+ * A weather row's rate and gain at rain `r` (0..1): none while dry, then from a sparse, quiet patter at a drizzle
+ * (0.35 times the rate, 0.45 times the level) up to the row's own delay and level at full rain.
+ */
+export function weatherScale(r: number): { rate: number; gain: number } {
+  if (!(r > 0)) return { rate: 0, gain: 0 };
+  const x = Math.min(1, r);
+  return { rate: 0.35 + 0.65 * x, gain: 0.45 + 0.55 * x };
 }
 
 export const ONE_SHOTS: readonly OneShotRow[] = [
@@ -243,6 +268,23 @@ export const ONE_SHOTS: readonly OneShotRow[] = [
   { name: "town-murmur", pool: "town-murmur", tile: isTownTile, delay: [30, 80], rangeSteps: 3, level: 0.25 },
   { name: "harbor-gulls", pool: "harbor-gulls", tile: isTileId("harbor"), delay: [25, 70], rangeSteps: 3, level: 0.25 },
   { name: "harbor-rope", pool: "harbor-rope", tile: isTileId("harbor"), delay: [30, 80], rangeSteps: 3, level: 0.2 },
+  {
+    name: "factory-works",
+    pool: "factory-works",
+    tile: isTileId("factory"),
+    delay: [35, 90],
+    rangeSteps: 3,
+    level: 0.2,
+  },
+  {
+    name: "rain-patter",
+    pool: "rain-patter",
+    tile: () => false,
+    delay: [4, 12],
+    rangeSteps: 0,
+    level: 0.3,
+    weather: "rain",
+  },
 ];
 
 /** The catalog defs a row may play at. */
@@ -329,8 +371,11 @@ export function nearestOneShotTile(tiles: readonly OneShotTile[], focus: View["f
   return best;
 }
 
-/** Why a due one-shot may not play, or null when it may. */
-export type OneShotGate = "muted" | "ambience-off" | "not-loaded" | "no-tile" | null;
+/**
+ * Why a due one-shot may not play, or null when it may: `dry` is a weather row with no rain, and
+ * `owner-pending` a pool in `OWNER_PENDING_POOLS`.
+ */
+export type OneShotGate = "muted" | "ambience-off" | "not-loaded" | "no-tile" | "dry" | "owner-pending" | null;
 
 export function oneShotGate(o: { muted: boolean; master: number; ambience: number; loaded: boolean }): OneShotGate {
   if (o.muted || o.master <= 0) return "muted";
@@ -338,6 +383,10 @@ export function oneShotGate(o: { muted: boolean; master: number; ambience: numbe
   if (!o.loaded) return "not-loaded";
   return null;
 }
+
+/** A pool's gate: the mix gate first, then the owner's approval by ear (`OWNER_PENDING_POOLS`). */
+export const poolGate = (pool: string, gate: OneShotGate): OneShotGate =>
+  gate ?? (OWNER_PENDING_POOLS.has(pool) ? "owner-pending" : null);
 
 export interface OneShotState {
   /** Audio-clock seconds when the next play is due; null until the first step. */
@@ -392,6 +441,84 @@ export function oneShotStep(
       gatedBy: null,
     },
     play: { tile, cue },
+  };
+}
+
+// ---------- Rain and thunder (P5, PQ7 O1, PQ-D O1) ----------
+
+/**
+ * One step of a weather row at audio time `now` under rain `rain` (`rainNow`): while dry it disarms (gated `dry`),
+ * so the first patter after the rain starts comes one scaled delay later rather than at a far-off dry draw. While it
+ * rains, the row's delay is divided by `weatherScale(rain).rate`, and a play is non-positional at the row's level
+ * times `weatherScale(rain).gain`. A gated play is skipped, not queued.
+ */
+export function rainStep(
+  row: OneShotRow,
+  st: OneShotState,
+  now: number,
+  rain: number,
+  gate: OneShotGate,
+  variants: readonly string[],
+  rand: () => number,
+): { state: OneShotState; play: { cue: string; gain: number } | null } {
+  const s = weatherScale(rain);
+  if (s.rate === 0) return { state: { ...st, nextAt: null, gatedBy: "dry" }, play: null };
+  const draw = () => now + oneShotDelay(row, rand) / s.rate;
+  if (st.nextAt === null) return { state: { ...st, nextAt: draw(), gatedBy: null }, play: null };
+  if (now < st.nextAt) return { state: st, play: null };
+  const next = draw();
+  if (gate) return { state: { ...st, nextAt: next, gatedBy: gate }, play: null };
+  const cue = pickVariant(variants, st.lastCue, rand);
+  if (!cue) return { state: { ...st, nextAt: next, gatedBy: "not-loaded" }, play: null };
+  return {
+    state: { nextAt: next, lastAt: now, lastTile: null, lastCue: cue, plays: st.plays + 1, gatedBy: null },
+    play: { cue, gain: row.level * s.gain },
+  };
+}
+
+/** Thunder: one variant of its pool per `thunder` event, at the flash, at `level` times `0.5 + 0.5 * storm`. */
+export const THUNDER = { pool: "thunder", level: 0.6 } as const;
+
+export interface ThunderState {
+  plays: number;
+  lastCue: string | null;
+  lastAt: number | null;
+  /** The storm intensity of the last event, played or not. */
+  lastStorm: number | null;
+  /** `thunder` events received so far. */
+  events: number;
+  gatedBy: OneShotGate;
+}
+
+export const thunderIdle = (): ThunderState => ({
+  plays: 0,
+  lastCue: null,
+  lastAt: null,
+  lastStorm: null,
+  events: 0,
+  gatedBy: null,
+});
+
+/**
+ * The thunder for one `thunder` event at audio time `now`: a variant never the last one twice, non-positional and
+ * at once (PQ-D O1, the roll starts with the flash). Nothing plays without an event; a gated event is dropped.
+ */
+export function thunderStep(
+  st: ThunderState,
+  now: number,
+  storm: number,
+  gate: OneShotGate,
+  variants: readonly string[],
+  rand: () => number,
+): { state: ThunderState; play: { cue: string; gain: number } | null } {
+  const s = Math.min(1, Math.max(0, Number.isFinite(storm) ? storm : 0));
+  const seen = { ...st, events: st.events + 1, lastStorm: s };
+  if (gate) return { state: { ...seen, gatedBy: gate }, play: null };
+  const cue = pickVariant(variants, st.lastCue, rand);
+  if (!cue) return { state: { ...seen, gatedBy: "not-loaded" }, play: null };
+  return {
+    state: { ...seen, plays: st.plays + 1, lastCue: cue, lastAt: now, gatedBy: null },
+    play: { cue, gain: THUNDER.level * (0.5 + 0.5 * s) },
   };
 }
 
@@ -865,7 +992,8 @@ export const STINGER_FAMILIES: readonly StingerFamily[] = [
 export const PLACE_STINGER = { level: 0.45, cue: (f: StingerFamily): string => `place-stinger-${f}` } as const;
 
 const FARM_TILES = new Set(["farm", "windmill", "wheat_field"]);
-const TOWN_TILES = new Set(["house_cluster", "bakery"]);
+/** The factory places with the town stinger (owner FQ5 O1, 2026-12-21), ahead of its Road edges. */
+const TOWN_TILES = new Set(["house_cluster", "bakery", "factory"]);
 
 /**
  * A tile def's stinger family, first match: any River edge is water (bridges and river mouths included, as they

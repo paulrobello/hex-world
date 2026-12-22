@@ -1,0 +1,43 @@
+{
+  "cueId": "factory-works-2",
+  "provider": "ElevenLabs",
+  "endpoint": "POST /v1/sound-generation",
+  "model": "eleven_text_to_sound_v2",
+  "subscription": "ElevenLabs Starter (paid, owner account; tier from GET /v1/user/subscription)",
+  "outputFormat": "mp3_44100_128",
+  "prompt": "Distant old factory works: two or three soft, muffled metal clanks of machinery, as if a heavy wheel turns once, softened by distance, about two seconds, then silence. Gentle, not loud. No voices, no music. Studio-quiet background, with silence before and after.",
+  "parameters": {
+    "text": "Distant old factory works: two or three soft, muffled metal clanks of machinery, as if a heavy wheel turns once, softened by distance, about two seconds, then silence. Gentle, not loud. No voices, no music. Studio-quiet background, with silence before and after.",
+    "model_id": "eleven_text_to_sound_v2",
+    "duration_seconds": 3.5,
+    "prompt_influence": 0.6
+  },
+  "generationId": "24738c3c54662f66337bb8fc89553f51",
+  "responseHeaders": {
+    "date": "Tue, 22 Dec 2026 03:33:37 GMT",
+    "server": "uvicorn",
+    "access-control-expose-headers": "character-cost",
+    "character-cost": "35",
+    "content-length": "56885",
+    "content-type": "audio/mpeg",
+    "vary": "Accept-Language",
+    "access-control-allow-origin": "*",
+    "access-control-allow-headers": "*",
+    "access-control-allow-methods": "POST, PATCH, OPTIONS, DELETE, GET, PUT",
+    "access-control-max-age": "600",
+    "strict-transport-security": "max-age=1800;",
+    "x-trace-id": "24738c3c54662f66337bb8fc89553f51",
+    "x-region": "us-central1",
+    "via": "1.1 google",
+    "alt-svc": "h3=\":443\"; ma=2592000,h3-29=\":443\"; ma=2592000",
+    "connection": "close"
+  },
+  "generatedAt": "2026-12-22T03:33:37+00:00",
+  "attempt": 107,
+  "creditsCharged": 35,
+  "sourceFile": "factory-works-2.mp3",
+  "tool": {
+    "elevenlabsSkill": "~/.claude/skills/elevenlabs/scripts/generate.py",
+    "elevenlabsSkillSha256": "5d1a77aa6050a5acc3480d8292a778944e1622163576c50641a56af937aef943"
+  }
+}

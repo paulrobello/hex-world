@@ -28,8 +28,112 @@ button { font:inherit; font-size:13px; padding:6px 10px; border-radius:6px; bord
 measured on the WebM by <code>make audio-master</code>. Loop cues have a gapless Web Audio player that loops at the
 manifest loop points, as the game will; the plain player's <code>loop</code> attribute can gap between repeats in some browsers.
 Serve the repo root over http (<code>python3 -m http.server</code>) for the gapless player.</p>
-<p class=lead>Generation attempts logged: 99 of 102. Approvals pending: creative and owner.</p>
-<h2>Round 9: new one-shot pools to audition</h2><p class=lead>Owner audition 2026-10-27: town-murmur-3 to -6 and the eight placement stingers were approved; town-murmur-2, the cottage door (attempt 81), was rejected: &quot;i dont like the high pitch screetch at the start&quot;. Its first 300 ms were a sustained high squeal (the latch and door creak), 99.6% of their energy above 3 kHz with the spectral centroid held at 6.2-6.5 kHz. A new take of town-murmur-2, prompted for a low wooden latch clack and a heavy door&#x27;s soft thud, muffled across a village street, with no creak, squeak, hinge or scrape, at prompt influence 0.7. Three ElevenLabs attempts (90-92, 90 credits). Attempt 90, a quiet latch clack and then a deep thud about 0.75 s later, was kept: of the three it has the least energy above 3 kHz in its first 300 ms at matched loudness (5.0% of the window, -39.1 dB relative to its integrated loudness; attempt 91 -14.0 dB, attempt 92 -31.6 dB). Mastered, the new take&#x27;s first 300 ms hold 3.1% of their energy above 3 kHz (-49.8 dBFS against the old take&#x27;s -15.0 dBFS, both at -16 LUFS), and its centroid there stays under 1.9 kHz (old: 6.5 kHz). A hinge squeak is tonal, so each 50 ms frame was also searched for a narrow-band peak above 2 kHz (its power over the median of the 1 kHz around it; a self-test squeak reads +53 dB, a click or white noise +12): the old take carried one in 9 of its 11 onset frames, up to +35.7 dB at 3.16 kHz and +22 to +31 dB at 6.0-6.6 kHz, with 91% of its first 300 ms in the half-octave around 5.7 kHz. The new take has none in its onset (strongest +12.6 dB, at the noise level) nor anywhere in the take (strongest +18.4 dB, under the 20 dB tonal mark), and 94% of its first 300 ms lies under 2.4 kHz.</p><h2>New one-shot pool: town-murmur (5 variants)</h2><p class=lead>Occasional town sounds in place of a murmur loop bed: a cottage door with a latch (2), a small dog barking a few houses away (3), a handcart on cobbles (4, the retake, gated so its rumble tail settles), a villager&#x27;s call answered by a laugh (5) and a blacksmith&#x27;s anvil (6), one ElevenLabs take each, unfiltered. Voices are prompted to be indistinct; confirm by ear that no words can be made out. town-murmur-1 (chatter) was retired at mastering (see its retiredNote). The game plays one at a house_cluster, bakery or rail_station tile within 3 hex steps of the focus every 30-80 s, at level 0.25 on the ambience bus. The floor numbers are the owner's 2026-10-14 criterion: the quietest interior 50 ms windows at least 40 dB under the loudest, and not a hiss.</p><p><button onclick="randomVariant(this, 'town-murmur')">Play a random variant</button> <span class=meta data-now='town-murmur'></span></p><div class=grid data-pool='town-murmur'><div class=card><h3>town-murmur-2</h3>
+<p class=lead>Generation attempts logged: 111 of 117. Approvals pending: creative and owner.</p>
+<h2>Round 10: new one-shot pools to audition</h2><p class=lead>P5 rain and thunder (PQ7 O1, PQ-D O1) and the P6 factory works (FQ5 O1), 2026-12-21, under the owner&#x27;s standing approval for new sounds (2026-10-19): one-shot rain patter whose rate and gain follow the rain, distant thunder played at each lightning flash, and a soft occasional works pool at the factory tile. Every cue is held out of play until the owner approves it by ear. At most two ElevenLabs attempts per cue.</p><h2>New one-shot pool: rain-patter (2 variants)</h2><p class=lead>Rain as occasional one-shots, never a loop bed (PQ7 O1): a soft shower that swells and fades, band-passed 150 Hz-9 kHz and gated so it settles to silence. Both variants are retakes (attempts 109 and 110); rain-patter-3 was retired at mastering (see its retiredNote). The game plays one non-positionally while it rains, every 4-12 s at full rain and up to about three times rarer and half as loud in a drizzle, at level 0.3. Held until the owner approves it by ear. The floor numbers are the owner's 2026-10-14 criterion: the quietest interior 50 ms windows at least 40 dB under the loudest, and not a hiss.</p><p><button onclick="randomVariant(this, 'rain-patter')">Play a random variant</button> <span class=meta data-now='rain-patter'></span></p><div class=grid data-pool='rain-patter'><div class=card><h3>rain-patter-1</h3>
+<p class=meta>ambience · 1 ch · decode · events: none (continuous emitter or bed)</p>
+<audio controls preload=none><source src="../../assets/audio/ambience/rain-patter-1.webm" type="audio/webm; codecs=opus"><source src="../../assets/audio/ambience/rain-patter-1.m4a" type="audio/mp4"></audio>
+
+<div class=nums><span>length <b>4.00 s</b></span>
+<span>WebM <b>-16.0 LUFS</b> / <b>-2.7 dBTP</b></span>
+<span>m4a <b>-16.1</b> / <b>-3.5</b></span>
+<span>source <b>-50.2 LUFS</b></span>
+<span>runtime <b>110 KB</b></span></div>
+<p class=meta>linear</p><div class=nums><span>webm floor <b>49.9 dB</b> under peak (pass), &lt;1.5k 61.1% · 1.5–9k 34.9% · &gt;9k 4.0%</span><span>m4a floor <b>49.9 dB</b> under peak (pass), &lt;1.5k 61.4% · 1.5–9k 34.8% · &gt;9k 3.8%</span></div><p class=meta>Use: One rain-patter one-shot: non-positional, on the ambience bus, while it rains (play.weather rain or storm), more often and louder as the rain grows; held until the owner approves it by ear, or on demand (hexWorld.audio.play).</p>
+<details><summary>Prompt and generation</summary><p>A brief soft shower: a gentle hush of fine rain on grass and leaves swells for about one and a half seconds, then fades away completely, leaving two seconds of total silence. Soft and smooth, no loud single drops, no thunder, no wind, no hum. Studio-quiet background.</p><p>prompt influence 0.6</p>
+<p>ElevenLabs · eleven_text_to_sound_v2 · attempt 109 ·
+id <code>d0020485804259744f88e8c92f599a96</code> · <a href="ambience/rain-patter-1/rain-patter-1.mp3">source</a></p></details>
+</div><div class=card><h3>rain-patter-2</h3>
+<p class=meta>ambience · 1 ch · decode · events: none (continuous emitter or bed)</p>
+<audio controls preload=none><source src="../../assets/audio/ambience/rain-patter-2.webm" type="audio/webm; codecs=opus"><source src="../../assets/audio/ambience/rain-patter-2.m4a" type="audio/mp4"></audio>
+
+<div class=nums><span>length <b>4.00 s</b></span>
+<span>WebM <b>-16.0 LUFS</b> / <b>-1.7 dBTP</b></span>
+<span>m4a <b>-16.0</b> / <b>-2.3</b></span>
+<span>source <b>-57.8 LUFS</b></span>
+<span>runtime <b>110 KB</b></span></div>
+<p class=meta>limited 8.1 dB on 3.5% of 20 ms windows</p><div class=nums><span>webm floor <b>60.1 dB</b> under peak (pass), &lt;1.5k 49.4% · 1.5–9k 47.2% · &gt;9k 3.3%</span><span>m4a floor <b>60.0 dB</b> under peak (pass), &lt;1.5k 49.4% · 1.5–9k 47.3% · &gt;9k 3.3%</span></div><p class=meta>Use: One rain-patter one-shot: non-positional, on the ambience bus, while it rains (play.weather rain or storm), more often and louder as the rain grows; held until the owner approves it by ear, or on demand (hexWorld.audio.play).</p>
+<details><summary>Prompt and generation</summary><p>A passing light rain shower heard from under a tree: a soft, even rush of small raindrops on leaves for about two seconds that dies away into complete silence for the last second and a half. Gentle, no loud drips, no thunder, no wind, no hum. Studio-quiet background.</p><p>prompt influence 0.6</p>
+<p>ElevenLabs · eleven_text_to_sound_v2 · attempt 110 ·
+id <code>e301237e71e2b2fec65d4ca5c1967620</code> · <a href="ambience/rain-patter-2/rain-patter-2.mp3">source</a></p></details>
+</div></div><h2>New one-shot pool: thunder (3 variants)</h2><p class=lead>A distant thunder roll, one ElevenLabs take each, high-passed at 30 Hz (thunder-2 gated so its fade settles). Not on a timer: each storm lightning pulse&#x27;s thunder event plays one at the flash (PQ-D O1), non-positionally, at 0.6 times 0.5-1.0 by the storm. Held until the owner approves it by ear. The floor numbers are the owner's 2026-10-14 criterion: the quietest interior 50 ms windows at least 40 dB under the loudest, and not a hiss.</p><p><button onclick="randomVariant(this, 'thunder')">Play a random variant</button> <span class=meta data-now='thunder'></span></p><div class=grid data-pool='thunder'><div class=card><h3>thunder-1</h3>
+<p class=meta>ambience · 1 ch · decode · events: none (continuous emitter or bed)</p>
+<audio controls preload=none><source src="../../assets/audio/ambience/thunder-1.webm" type="audio/webm; codecs=opus"><source src="../../assets/audio/ambience/thunder-1.m4a" type="audio/mp4"></audio>
+
+<div class=nums><span>length <b>5.38 s</b></span>
+<span>WebM <b>-16.0 LUFS</b> / <b>-1.8 dBTP</b></span>
+<span>m4a <b>-16.0</b> / <b>-2.4</b></span>
+<span>source <b>-16.1 LUFS</b></span>
+<span>runtime <b>144 KB</b></span></div>
+<p class=meta>limited 3.9 dB on 3.7% of 20 ms windows</p><div class=nums><span>webm floor <b>43.8 dB</b> under peak (pass), &lt;1.5k 99.7% · 1.5–9k 0.3% · &gt;9k 0.0%</span><span>m4a floor <b>43.9 dB</b> under peak (pass), &lt;1.5k 99.7% · 1.5–9k 0.3% · &gt;9k 0.0%</span></div><p class=meta>Use: One thunder roll at the start of a storm&#x27;s lightning pulse (the bridge&#x27;s thunder event), at the flash (PQ-D O1), non-positional, louder with the storm; held until the owner approves it by ear, or on demand (hexWorld.audio.play).</p>
+<details><summary>Prompt and generation</summary><p>One distant rolling thunderclap over open countryside: a soft crack, then a deep rumble that rolls for about three seconds and decays fully into silence. No rain, no wind. Studio-quiet background, with silence after the rumble.</p><p>prompt influence 0.6</p>
+<p>ElevenLabs · eleven_text_to_sound_v2 · attempt 103 ·
+id <code>a3667f7abbf3ee5be0bf8d234cfe7689</code> · <a href="ambience/thunder-1/thunder-1.mp3">source</a></p></details>
+</div><div class=card><h3>thunder-2</h3>
+<p class=meta>ambience · 1 ch · decode · events: none (continuous emitter or bed)</p>
+<audio controls preload=none><source src="../../assets/audio/ambience/thunder-2.webm" type="audio/webm; codecs=opus"><source src="../../assets/audio/ambience/thunder-2.m4a" type="audio/mp4"></audio>
+
+<div class=nums><span>length <b>5.75 s</b></span>
+<span>WebM <b>-16.0 LUFS</b> / <b>-2.0 dBTP</b></span>
+<span>m4a <b>-16.0</b> / <b>-2.3</b></span>
+<span>source <b>-40.5 LUFS</b></span>
+<span>runtime <b>166 KB</b></span></div>
+<p class=meta>limited 1.8 dB on 1.0% of 20 ms windows</p><div class=nums><span>webm floor <b>47.1 dB</b> under peak (pass), &lt;1.5k 99.6% · 1.5–9k 0.4% · &gt;9k 0.0%</span><span>m4a floor <b>47.1 dB</b> under peak (pass), &lt;1.5k 99.6% · 1.5–9k 0.4% · &gt;9k 0.0%</span></div><p class=meta>Use: One thunder roll at the start of a storm&#x27;s lightning pulse (the bridge&#x27;s thunder event), at the flash (PQ-D O1), non-positional, louder with the storm; held until the owner approves it by ear, or on demand (hexWorld.audio.play).</p>
+<details><summary>Prompt and generation</summary><p>A far-off thunder roll behind hills: a low, soft, growling rumble that swells and fades over about four seconds, then complete silence. No sharp crack, no rain, no wind. Studio-quiet background, with silence after.</p><p>prompt influence 0.6</p>
+<p>ElevenLabs · eleven_text_to_sound_v2 · attempt 104 ·
+id <code>06dc9a8271d74006581790e701b5c6a8</code> · <a href="ambience/thunder-2/thunder-2.mp3">source</a></p></details>
+</div><div class=card><h3>thunder-3</h3>
+<p class=meta>ambience · 1 ch · decode · events: none (continuous emitter or bed)</p>
+<audio controls preload=none><source src="../../assets/audio/ambience/thunder-3.webm" type="audio/webm; codecs=opus"><source src="../../assets/audio/ambience/thunder-3.m4a" type="audio/mp4"></audio>
+
+<div class=nums><span>length <b>6.00 s</b></span>
+<span>WebM <b>-16.0 LUFS</b> / <b>-1.6 dBTP</b></span>
+<span>m4a <b>-16.0</b> / <b>-2.2</b></span>
+<span>source <b>-14.5 LUFS</b></span>
+<span>runtime <b>159 KB</b></span></div>
+<p class=meta>limited 1.8 dB on 5.0% of 20 ms windows</p><div class=nums><span>webm floor <b>56.5 dB</b> under peak (pass), &lt;1.5k 93.5% · 1.5–9k 5.9% · &gt;9k 0.6%</span><span>m4a floor <b>56.5 dB</b> under peak (pass), &lt;1.5k 93.4% · 1.5–9k 6.0% · &gt;9k 0.6%</span></div><p class=meta>Use: One thunder roll at the start of a storm&#x27;s lightning pulse (the bridge&#x27;s thunder event), at the flash (PQ-D O1), non-positional, louder with the storm; held until the owner approves it by ear, or on demand (hexWorld.audio.play).</p>
+<details><summary>Prompt and generation</summary><p>A nearer thunderclap: a sharp but not harsh crack followed by a heavy rolling rumble of about three seconds that dies away into complete silence. No rain, no wind. Studio-quiet background, with silence after.</p><p>prompt influence 0.6</p>
+<p>ElevenLabs · eleven_text_to_sound_v2 · attempt 105 ·
+id <code>b779e650af302a24a6418329b60e4a56</code> · <a href="ambience/thunder-3/thunder-3.mp3">source</a></p></details>
+</div></div><h2>New one-shot pool: factory-works (3 variants)</h2><p class=lead>Soft, distant works sounds for the factory (FQ5 O1): a steam hiss (1), muffled machinery clanks (2) and a winding-down steam engine (3), high-passed at 60 Hz, -2 and -3 gated so their tails settle. The game plays one at a factory tile within 3 hex steps of the focus every 35-90 s, at level 0.2. Held until the owner approves it by ear. The floor numbers are the owner's 2026-10-14 criterion: the quietest interior 50 ms windows at least 40 dB under the loudest, and not a hiss.</p><p><button onclick="randomVariant(this, 'factory-works')">Play a random variant</button> <span class=meta data-now='factory-works'></span></p><div class=grid data-pool='factory-works'><div class=card><h3>factory-works-1</h3>
+<p class=meta>ambience · 1 ch · decode · events: none (continuous emitter or bed)</p>
+<audio controls preload=none><source src="../../assets/audio/ambience/factory-works-1.webm" type="audio/webm; codecs=opus"><source src="../../assets/audio/ambience/factory-works-1.m4a" type="audio/mp4"></audio>
+
+<div class=nums><span>length <b>3.48 s</b></span>
+<span>WebM <b>-16.0 LUFS</b> / <b>-2.0 dBTP</b></span>
+<span>m4a <b>-16.1</b> / <b>-2.4</b></span>
+<span>source <b>-41.4 LUFS</b></span>
+<span>runtime <b>95 KB</b></span></div>
+<p class=meta>limited 1.1 dB on 1.7% of 20 ms windows</p><div class=nums><span>webm floor <b>47.0 dB</b> under peak (pass), &lt;1.5k 79.1% · 1.5–9k 20.0% · &gt;9k 0.9%</span><span>m4a floor <b>46.8 dB</b> under peak (pass), &lt;1.5k 78.0% · 1.5–9k 21.2% · &gt;9k 0.9%</span></div><p class=meta>Use: One soft works sound of the factory-works pool: positional at a factory tile within 3 hex steps of the camera focus, every 35-90 s at random, on the ambience bus; held until the owner approves it by ear, or on demand (hexWorld.audio.play).</p>
+<details><summary>Prompt and generation</summary><p>A distant old brick factory heard from across a field: one soft hiss of steam released from a valve, about one and a half seconds, then quiet. Gentle and far away, not industrial noise. No voices, no music. Studio-quiet background, with silence before and after.</p><p>prompt influence 0.6</p>
+<p>ElevenLabs · eleven_text_to_sound_v2 · attempt 106 ·
+id <code>40f386f577984939032f224c657c8e21</code> · <a href="ambience/factory-works-1/factory-works-1.mp3">source</a></p></details>
+</div><div class=card><h3>factory-works-2</h3>
+<p class=meta>ambience · 1 ch · decode · events: none (continuous emitter or bed)</p>
+<audio controls preload=none><source src="../../assets/audio/ambience/factory-works-2.webm" type="audio/webm; codecs=opus"><source src="../../assets/audio/ambience/factory-works-2.m4a" type="audio/mp4"></audio>
+
+<div class=nums><span>length <b>3.48 s</b></span>
+<span>WebM <b>-16.0 LUFS</b> / <b>-1.9 dBTP</b></span>
+<span>m4a <b>-16.0</b> / <b>-2.3</b></span>
+<span>source <b>-47.6 LUFS</b></span>
+<span>runtime <b>95 KB</b></span></div>
+<p class=meta>limited 1.2 dB on 1.7% of 20 ms windows</p><div class=nums><span>webm floor <b>71.4 dB</b> under peak (pass), &lt;1.5k 85.6% · 1.5–9k 13.9% · &gt;9k 0.5%</span><span>m4a floor <b>71.4 dB</b> under peak (pass), &lt;1.5k 82.2% · 1.5–9k 17.2% · &gt;9k 0.6%</span></div><p class=meta>Use: One soft works sound of the factory-works pool: positional at a factory tile within 3 hex steps of the camera focus, every 35-90 s at random, on the ambience bus; held until the owner approves it by ear, or on demand (hexWorld.audio.play).</p>
+<details><summary>Prompt and generation</summary><p>Distant old factory works: two or three soft, muffled metal clanks of machinery, as if a heavy wheel turns once, softened by distance, about two seconds, then silence. Gentle, not loud. No voices, no music. Studio-quiet background, with silence before and after.</p><p>prompt influence 0.6</p>
+<p>ElevenLabs · eleven_text_to_sound_v2 · attempt 107 ·
+id <code>24738c3c54662f66337bb8fc89553f51</code> · <a href="ambience/factory-works-2/factory-works-2.mp3">source</a></p></details>
+</div><div class=card><h3>factory-works-3</h3>
+<p class=meta>ambience · 1 ch · decode · events: none (continuous emitter or bed)</p>
+<audio controls preload=none><source src="../../assets/audio/ambience/factory-works-3.webm" type="audio/webm; codecs=opus"><source src="../../assets/audio/ambience/factory-works-3.m4a" type="audio/mp4"></audio>
+
+<div class=nums><span>length <b>4.00 s</b></span>
+<span>WebM <b>-15.9 LUFS</b> / <b>-1.5 dBTP</b></span>
+<span>m4a <b>-16.0</b> / <b>-2.3</b></span>
+<span>source <b>-53.6 LUFS</b></span>
+<span>runtime <b>113 KB</b></span></div>
+<p class=meta>limited 2.8 dB on 2.5% of 20 ms windows</p><div class=nums><span>webm floor <b>51.3 dB</b> under peak (pass), &lt;1.5k 84.4% · 1.5–9k 15.1% · &gt;9k 0.5%</span><span>m4a floor <b>51.3 dB</b> under peak (pass), &lt;1.5k 84.6% · 1.5–9k 14.9% · &gt;9k 0.5%</span></div><p class=meta>Use: One soft works sound of the factory-works pool: positional at a factory tile within 3 hex steps of the camera focus, every 35-90 s at random, on the ambience bus; held until the owner approves it by ear, or on demand (hexWorld.audio.play).</p>
+<details><summary>Prompt and generation</summary><p>A distant steam engine in an old brick works: a few slow, soft chuffs of steam and a faint mechanical thump, winding down over about two seconds, then silence. Gentle and far away. No voices, no music, no whistle. Studio-quiet background, with silence before and after.</p><p>prompt influence 0.6</p>
+<p>ElevenLabs · eleven_text_to_sound_v2 · attempt 108 ·
+id <code>1d3ce3b350aa965ecffdf3ccce7513c3</code> · <a href="ambience/factory-works-3/factory-works-3.mp3">source</a></p></details>
+</div></div><h2>Earlier one-shot pools</h2><h2>One-shot pool: town-murmur (5 variants)</h2><p class=lead>Occasional town sounds in place of a murmur loop bed: a cottage door with a latch (2), a small dog barking a few houses away (3), a handcart on cobbles (4, the retake, gated so its rumble tail settles), a villager&#x27;s call answered by a laugh (5) and a blacksmith&#x27;s anvil (6), one ElevenLabs take each, unfiltered. Voices are prompted to be indistinct; confirm by ear that no words can be made out. town-murmur-1 (chatter) was retired at mastering (see its retiredNote). The game plays one at a house_cluster, bakery or rail_station tile within 3 hex steps of the focus every 30-80 s, at level 0.25 on the ambience bus. The floor numbers are the owner's 2026-10-14 criterion: the quietest interior 50 ms windows at least 40 dB under the loudest, and not a hiss.</p><p><button onclick="randomVariant(this, 'town-murmur')">Play a random variant</button> <span class=meta data-now='town-murmur'></span></p><div class=grid data-pool='town-murmur'><div class=card><h3>town-murmur-2</h3>
 <p class=meta>ambience · 1 ch · decode · events: none (continuous emitter or bed)</p>
 <audio controls preload=none><source src="../../assets/audio/ambience/town-murmur-2.webm" type="audio/webm; codecs=opus"><source src="../../assets/audio/ambience/town-murmur-2.m4a" type="audio/mp4"></audio>
 
@@ -94,59 +198,7 @@ id <code>928b597f97ef09608c78c537c9c35b25</code> · <a href="ambience/town-murmu
 <details><summary>Prompt and generation</summary><p>A village blacksmith a few houses away striking a small anvil with a hammer three times, light ringing metallic taps with a short natural decay, then silence. Gentle and distant, not harsh. No voices, no music. Studio-quiet background, with silence before and after.</p><p>prompt influence 0.6</p>
 <p>ElevenLabs · eleven_text_to_sound_v2 · attempt 89 ·
 id <code>5ef12f74bbc3c18366189fb8c01d495c</code> · <a href="ambience/town-murmur-6/town-murmur-6.mp3">source</a></p></details>
-</div></div><h2>Round 0: new one-shot pools to audition</h2><p class=lead></p><h2>New one-shot pool: harbor-gulls (2 variants)</h2><p class=lead> The floor numbers are the owner's 2026-10-14 criterion: the quietest interior 50 ms windows at least 40 dB under the loudest, and not a hiss.</p><p><button onclick="randomVariant(this, 'harbor-gulls')">Play a random variant</button> <span class=meta data-now='harbor-gulls'></span></p><div class=grid data-pool='harbor-gulls'><div class=card><h3>harbor-gulls-1</h3>
-<p class=meta>ambience · 1 ch · decode · events: none (continuous emitter or bed)</p>
-<audio controls preload=none><source src="../../assets/audio/ambience/harbor-gulls-1.webm" type="audio/webm; codecs=opus"><source src="../../assets/audio/ambience/harbor-gulls-1.m4a" type="audio/mp4"></audio>
-
-<div class=nums><span>length <b>4.00 s</b></span>
-<span>WebM <b>-16.0 LUFS</b> / <b>-2.1 dBTP</b></span>
-<span>m4a <b>-16.0</b> / <b>-2.1</b></span>
-<span>source <b>-23.4 LUFS</b></span>
-<span>runtime <b>114 KB</b></span></div>
-<p class=meta>linear</p><div class=nums><span>webm floor <b>41.7 dB</b> under peak (pass), &lt;1.5k 40.7% · 1.5–9k 59.3% · &gt;9k 0.0%</span><span>m4a floor <b>41.6 dB</b> under peak (pass), &lt;1.5k 40.7% · 1.5–9k 59.3% · &gt;9k 0.0%</span></div>
-<details><summary>Prompt and generation</summary><p>Close, isolated recording of one herring gull calling once over a small harbour: two or three short, laughing, slightly hoarse cries, about two seconds, settling back into silence. Studio-quiet background, no waves, with silence before and after the call.</p><p>prompt influence 0.6</p>
-<p>ElevenLabs · eleven_text_to_sound_v2 · attempt 95 ·
-id <code>731acf96179996ddcd8bebf0e79dcc04</code> · <a href="ambience/harbor-gulls-1/harbor-gulls-1.mp3">source</a></p></details>
-</div><div class=card><h3>harbor-gulls-2</h3>
-<p class=meta>ambience · 1 ch · decode · events: none (continuous emitter or bed)</p>
-<audio controls preload=none><source src="../../assets/audio/ambience/harbor-gulls-2.webm" type="audio/webm; codecs=opus"><source src="../../assets/audio/ambience/harbor-gulls-2.m4a" type="audio/mp4"></audio>
-
-<div class=nums><span>length <b>3.48 s</b></span>
-<span>WebM <b>-16.0 LUFS</b> / <b>-1.9 dBTP</b></span>
-<span>m4a <b>-16.0</b> / <b>-2.0</b></span>
-<span>source <b>-47.4 LUFS</b></span>
-<span>runtime <b>96 KB</b></span></div>
-<p class=meta>linear</p><div class=nums><span>webm floor <b>46.5 dB</b> under peak (pass), &lt;1.5k 69.5% · 1.5–9k 28.0% · &gt;9k 2.5%</span><span>m4a floor <b>46.5 dB</b> under peak (pass), &lt;1.5k 68.4% · 1.5–9k 29.0% · &gt;9k 2.6%</span></div>
-<details><summary>Prompt and generation</summary><p>Close, isolated recording of a single distant seagull giving one long, plaintive, falling cry from above, about one and a half seconds, then complete silence. Studio-quiet background, no waves or wind, with silence before and after the cry.</p><p>prompt influence 0.6</p>
-<p>ElevenLabs · eleven_text_to_sound_v2 · attempt 96 ·
-id <code>579e422a959516cefc580352b5f7cf57</code> · <a href="ambience/harbor-gulls-2/harbor-gulls-2.mp3">source</a></p></details>
-</div></div><h2>New one-shot pool: harbor-rope (2 variants)</h2><p class=lead> The floor numbers are the owner's 2026-10-14 criterion: the quietest interior 50 ms windows at least 40 dB under the loudest, and not a hiss.</p><p><button onclick="randomVariant(this, 'harbor-rope')">Play a random variant</button> <span class=meta data-now='harbor-rope'></span></p><div class=grid data-pool='harbor-rope'><div class=card><h3>harbor-rope-1</h3>
-<p class=meta>ambience · 1 ch · decode · events: none (continuous emitter or bed)</p>
-<audio controls preload=none><source src="../../assets/audio/ambience/harbor-rope-1.webm" type="audio/webm; codecs=opus"><source src="../../assets/audio/ambience/harbor-rope-1.m4a" type="audio/mp4"></audio>
-
-<div class=nums><span>length <b>3.40 s</b></span>
-<span>WebM <b>-16.0 LUFS</b> / <b>-1.3 dBTP</b></span>
-<span>m4a <b>-16.1</b> / <b>-2.3</b></span>
-<span>source <b>-16.9 LUFS</b></span>
-<span>runtime <b>100 KB</b></span></div>
-<p class=meta>limited 1.6 dB on 8.8% of 20 ms windows</p><div class=nums><span>webm floor <b>44.8 dB</b> under peak (pass), &lt;1.5k 59.4% · 1.5–9k 24.8% · &gt;9k 15.8%</span><span>m4a floor <b>44.5 dB</b> under peak (pass), &lt;1.5k 59.3% · 1.5–9k 24.7% · &gt;9k 16.0%</span></div>
-<details><summary>Prompt and generation</summary><p>Close, loud, isolated recording of a heavy mooring rope pulled tight on an iron bollard: one clear, strong, stretching rope creak with a short wooden groan, about one and a half seconds, then complete silence. Studio-quiet background, no water, with silence before and after the creak.</p><p>prompt influence 0.6</p>
-<p>ElevenLabs · eleven_text_to_sound_v2 · attempt 99 ·
-id <code>17d5045a54caa6eacd3d717affd43e3a</code> · <a href="ambience/harbor-rope-1/harbor-rope-1.mp3">source</a></p></details>
-</div><div class=card><h3>harbor-rope-2</h3>
-<p class=meta>ambience · 1 ch · decode · events: none (continuous emitter or bed)</p>
-<audio controls preload=none><source src="../../assets/audio/ambience/harbor-rope-2.webm" type="audio/webm; codecs=opus"><source src="../../assets/audio/ambience/harbor-rope-2.m4a" type="audio/mp4"></audio>
-
-<div class=nums><span>length <b>3.48 s</b></span>
-<span>WebM <b>-16.0 LUFS</b> / <b>-1.8 dBTP</b></span>
-<span>m4a <b>-16.0</b> / <b>-2.2</b></span>
-<span>source <b>-34.4 LUFS</b></span>
-<span>runtime <b>95 KB</b></span></div>
-<p class=meta>limited 8.9 dB on 8.1% of 20 ms windows</p><div class=nums><span>webm floor <b>63.1 dB</b> under peak (pass), &lt;1.5k 94.6% · 1.5–9k 5.1% · &gt;9k 0.3%</span><span>m4a floor <b>62.7 dB</b> under peak (pass), &lt;1.5k 94.5% · 1.5–9k 5.3% · &gt;9k 0.2%</span></div>
-<details><summary>Prompt and generation</summary><p>Close, isolated recording of an old wooden jetty plank and a tight mooring line creaking once together as a small boat tugs at it: two soft, short timber creaks, about one and a half seconds, then complete silence. Studio-quiet background, no water, with silence before and after.</p><p>prompt influence 0.6</p>
-<p>ElevenLabs · eleven_text_to_sound_v2 · attempt 98 ·
-id <code>5466ed0c3e851038e8a58b0296325ba2</code> · <a href="ambience/harbor-rope-2/harbor-rope-2.mp3">source</a></p></details>
-</div></div><h2>Earlier one-shot pools</h2><h2>One-shot pool: well-windlass (2 variants)</h2><p class=lead>An old wooden well windlass turning a few creaking turns, one ElevenLabs take each, high-passed at 60 Hz. well-windlass-1 is gated so its slow decay settles; well-windlass-2 is the retake (attempt 71), prompted to end in a faint splash down the shaft, though no separate late event shows in its level; confirm by ear. The game plays one at a house_cluster tile (its stone well) within 3 hex steps of the focus every 40-110 s, at level 0.25. The floor numbers are the owner's 2026-10-14 criterion: the quietest interior 50 ms windows at least 40 dB under the loudest, and not a hiss.</p><p><button onclick="randomVariant(this, 'well-windlass')">Play a random variant</button> <span class=meta data-now='well-windlass'></span></p><div class=grid data-pool='well-windlass'><div class=card><h3>well-windlass-1</h3>
+</div></div><h2>One-shot pool: well-windlass (2 variants)</h2><p class=lead>An old wooden well windlass turning a few creaking turns, one ElevenLabs take each, high-passed at 60 Hz. well-windlass-1 is gated so its slow decay settles; well-windlass-2 is the retake (attempt 71), prompted to end in a faint splash down the shaft, though no separate late event shows in its level; confirm by ear. The game plays one at a house_cluster tile (its stone well) within 3 hex steps of the focus every 40-110 s, at level 0.25. The floor numbers are the owner's 2026-10-14 criterion: the quietest interior 50 ms windows at least 40 dB under the loudest, and not a hiss.</p><p><button onclick="randomVariant(this, 'well-windlass')">Play a random variant</button> <span class=meta data-now='well-windlass'></span></p><div class=grid data-pool='well-windlass'><div class=card><h3>well-windlass-1</h3>
 <p class=meta>ambience · 1 ch · decode · events: none (continuous emitter or bed)</p>
 <audio controls preload=none><source src="../../assets/audio/ambience/well-windlass-1.webm" type="audio/webm; codecs=opus"><source src="../../assets/audio/ambience/well-windlass-1.m4a" type="audio/mp4"></audio>
 
@@ -601,6 +653,58 @@ id <code>f6c77704d4ce4d31a73c58f6883b59b8</code> · <a href="ambience/car-start-
 <details><summary>Prompt and generation</summary><p>Close, isolated recording of a little vintage car puttering slowly past along a quiet village street: the cheerful, mid-pitched putt-putt of its small engine and the soft roll of its tyres, coming in from silence, passing close by and fading away into silence, about three seconds in all. Studio-quiet background, with silence before and after the car.</p><p>prompt influence 0.6</p>
 <p>ElevenLabs · eleven_text_to_sound_v2 · attempt 35 ·
 id <code>81e25234f98ab4c7f69a6711e0d64a08</code> · <a href="ambience/car-drive-2/car-drive-2.mp3">source</a></p></details>
+</div></div><h2>One-shot pool: harbor-gulls (2 variants)</h2><p class=lead> The floor numbers are the owner's 2026-10-14 criterion: the quietest interior 50 ms windows at least 40 dB under the loudest, and not a hiss.</p><p><button onclick="randomVariant(this, 'harbor-gulls')">Play a random variant</button> <span class=meta data-now='harbor-gulls'></span></p><div class=grid data-pool='harbor-gulls'><div class=card><h3>harbor-gulls-1</h3>
+<p class=meta>ambience · 1 ch · decode · events: none (continuous emitter or bed)</p>
+<audio controls preload=none><source src="../../assets/audio/ambience/harbor-gulls-1.webm" type="audio/webm; codecs=opus"><source src="../../assets/audio/ambience/harbor-gulls-1.m4a" type="audio/mp4"></audio>
+
+<div class=nums><span>length <b>4.00 s</b></span>
+<span>WebM <b>-16.0 LUFS</b> / <b>-2.1 dBTP</b></span>
+<span>m4a <b>-16.0</b> / <b>-2.1</b></span>
+<span>source <b>-23.4 LUFS</b></span>
+<span>runtime <b>114 KB</b></span></div>
+<p class=meta>linear</p><div class=nums><span>webm floor <b>41.7 dB</b> under peak (pass), &lt;1.5k 40.7% · 1.5–9k 59.3% · &gt;9k 0.0%</span><span>m4a floor <b>41.6 dB</b> under peak (pass), &lt;1.5k 40.7% · 1.5–9k 59.3% · &gt;9k 0.0%</span></div>
+<details><summary>Prompt and generation</summary><p>Close, isolated recording of one herring gull calling once over a small harbour: two or three short, laughing, slightly hoarse cries, about two seconds, settling back into silence. Studio-quiet background, no waves, with silence before and after the call.</p><p>prompt influence 0.6</p>
+<p>ElevenLabs · eleven_text_to_sound_v2 · attempt 95 ·
+id <code>731acf96179996ddcd8bebf0e79dcc04</code> · <a href="ambience/harbor-gulls-1/harbor-gulls-1.mp3">source</a></p></details>
+</div><div class=card><h3>harbor-gulls-2</h3>
+<p class=meta>ambience · 1 ch · decode · events: none (continuous emitter or bed)</p>
+<audio controls preload=none><source src="../../assets/audio/ambience/harbor-gulls-2.webm" type="audio/webm; codecs=opus"><source src="../../assets/audio/ambience/harbor-gulls-2.m4a" type="audio/mp4"></audio>
+
+<div class=nums><span>length <b>3.48 s</b></span>
+<span>WebM <b>-16.0 LUFS</b> / <b>-1.9 dBTP</b></span>
+<span>m4a <b>-16.0</b> / <b>-2.0</b></span>
+<span>source <b>-47.4 LUFS</b></span>
+<span>runtime <b>96 KB</b></span></div>
+<p class=meta>linear</p><div class=nums><span>webm floor <b>46.5 dB</b> under peak (pass), &lt;1.5k 69.5% · 1.5–9k 28.0% · &gt;9k 2.5%</span><span>m4a floor <b>46.5 dB</b> under peak (pass), &lt;1.5k 68.4% · 1.5–9k 29.0% · &gt;9k 2.6%</span></div>
+<details><summary>Prompt and generation</summary><p>Close, isolated recording of a single distant seagull giving one long, plaintive, falling cry from above, about one and a half seconds, then complete silence. Studio-quiet background, no waves or wind, with silence before and after the cry.</p><p>prompt influence 0.6</p>
+<p>ElevenLabs · eleven_text_to_sound_v2 · attempt 96 ·
+id <code>579e422a959516cefc580352b5f7cf57</code> · <a href="ambience/harbor-gulls-2/harbor-gulls-2.mp3">source</a></p></details>
+</div></div><h2>One-shot pool: harbor-rope (2 variants)</h2><p class=lead> The floor numbers are the owner's 2026-10-14 criterion: the quietest interior 50 ms windows at least 40 dB under the loudest, and not a hiss.</p><p><button onclick="randomVariant(this, 'harbor-rope')">Play a random variant</button> <span class=meta data-now='harbor-rope'></span></p><div class=grid data-pool='harbor-rope'><div class=card><h3>harbor-rope-1</h3>
+<p class=meta>ambience · 1 ch · decode · events: none (continuous emitter or bed)</p>
+<audio controls preload=none><source src="../../assets/audio/ambience/harbor-rope-1.webm" type="audio/webm; codecs=opus"><source src="../../assets/audio/ambience/harbor-rope-1.m4a" type="audio/mp4"></audio>
+
+<div class=nums><span>length <b>3.40 s</b></span>
+<span>WebM <b>-16.0 LUFS</b> / <b>-1.3 dBTP</b></span>
+<span>m4a <b>-16.1</b> / <b>-2.3</b></span>
+<span>source <b>-16.9 LUFS</b></span>
+<span>runtime <b>100 KB</b></span></div>
+<p class=meta>limited 1.6 dB on 8.8% of 20 ms windows</p><div class=nums><span>webm floor <b>44.8 dB</b> under peak (pass), &lt;1.5k 59.4% · 1.5–9k 24.8% · &gt;9k 15.8%</span><span>m4a floor <b>44.5 dB</b> under peak (pass), &lt;1.5k 59.3% · 1.5–9k 24.7% · &gt;9k 16.0%</span></div>
+<details><summary>Prompt and generation</summary><p>Close, loud, isolated recording of a heavy mooring rope pulled tight on an iron bollard: one clear, strong, stretching rope creak with a short wooden groan, about one and a half seconds, then complete silence. Studio-quiet background, no water, with silence before and after the creak.</p><p>prompt influence 0.6</p>
+<p>ElevenLabs · eleven_text_to_sound_v2 · attempt 99 ·
+id <code>17d5045a54caa6eacd3d717affd43e3a</code> · <a href="ambience/harbor-rope-1/harbor-rope-1.mp3">source</a></p></details>
+</div><div class=card><h3>harbor-rope-2</h3>
+<p class=meta>ambience · 1 ch · decode · events: none (continuous emitter or bed)</p>
+<audio controls preload=none><source src="../../assets/audio/ambience/harbor-rope-2.webm" type="audio/webm; codecs=opus"><source src="../../assets/audio/ambience/harbor-rope-2.m4a" type="audio/mp4"></audio>
+
+<div class=nums><span>length <b>3.48 s</b></span>
+<span>WebM <b>-16.0 LUFS</b> / <b>-1.8 dBTP</b></span>
+<span>m4a <b>-16.0</b> / <b>-2.2</b></span>
+<span>source <b>-34.4 LUFS</b></span>
+<span>runtime <b>95 KB</b></span></div>
+<p class=meta>limited 8.9 dB on 8.1% of 20 ms windows</p><div class=nums><span>webm floor <b>63.1 dB</b> under peak (pass), &lt;1.5k 94.6% · 1.5–9k 5.1% · &gt;9k 0.3%</span><span>m4a floor <b>62.7 dB</b> under peak (pass), &lt;1.5k 94.5% · 1.5–9k 5.3% · &gt;9k 0.2%</span></div>
+<details><summary>Prompt and generation</summary><p>Close, isolated recording of an old wooden jetty plank and a tight mooring line creaking once together as a small boat tugs at it: two soft, short timber creaks, about one and a half seconds, then complete silence. Studio-quiet background, no water, with silence before and after.</p><p>prompt influence 0.6</p>
+<p>ElevenLabs · eleven_text_to_sound_v2 · attempt 98 ·
+id <code>5466ed0c3e851038e8a58b0296325ba2</code> · <a href="ambience/harbor-rope-2/harbor-rope-2.mp3">source</a></p></details>
 </div></div><h2>New occasional one-shots</h2><div class=grid><div class=card><h3>meadow-bees</h3>
 <p class=meta>ambience · 1 ch · decode · events: none (continuous emitter or bed)</p>
 <audio controls preload=none><source src="../../assets/audio/ambience/meadow-bees.webm" type="audio/webm; codecs=opus"><source src="../../assets/audio/ambience/meadow-bees.m4a" type="audio/mp4"></audio>
@@ -827,10 +931,10 @@ id <code>c88392322ddb61772967d5dee4a58e9b</code> · <a href="sfx/ui-bulldoze/ui-
 <audio controls preload=none loop><source src="../../assets/audio/ambience/river-babble.webm" type="audio/webm; codecs=opus"><source src="../../assets/audio/ambience/river-babble.m4a" type="audio/mp4"></audio>
 <button onclick=gapless(this) data-src='../../assets/audio/ambience/river-babble.webm' data-start=0 data-end=1440000 data-rate=48000>Gapless loop (Web Audio)</button>
 <div class=nums><span>length <b>30.00 s</b></span>
-<span>WebM <b>-16.3 LUFS</b> / <b>-1.6 dBTP</b></span>
-<span>m4a <b>-16.4</b> / <b>-1.7</b></span>
+<span>WebM <b>-16.3 LUFS</b> / <b>-1.4 dBTP</b></span>
+<span>m4a <b>-16.4</b> / <b>-1.2</b></span>
 <span>source <b>-28.0 LUFS</b></span>
-<span>runtime <b>617 KB</b></span></div>
+<span>runtime <b>612 KB</b></span></div>
 <p class=meta>limited 7.6 dB on 12.6% of 20 ms windows</p>
 <details><summary>Prompt and generation</summary><p>Smooth gentle stream flowing steadily over a shallow pebble bed: a soft continuous rush of running water with mellow, low burbling, no sharp splashes or bright plinks, even level throughout, continuous with no build or fade. Natural sound only: no birds, no wind gusts, no voices, no music.</p><p>prompt influence 0.5</p>
 <p>ElevenLabs · eleven_text_to_sound_v2 · attempt 14 ·
@@ -840,10 +944,10 @@ id <code>cddb73b1e1f0b9495cd555b12e706cb0</code> · <a href="ambience/river-babb
 <audio controls preload=none loop><source src="../../assets/audio/ambience/surf.webm" type="audio/webm; codecs=opus"><source src="../../assets/audio/ambience/surf.m4a" type="audio/mp4"></audio>
 <button onclick=gapless(this) data-src='../../assets/audio/ambience/surf.webm' data-start=0 data-end=1440000 data-rate=48000>Gapless loop (Web Audio)</button>
 <div class=nums><span>length <b>30.00 s</b></span>
-<span>WebM <b>-16.0 LUFS</b> / <b>-1.6 dBTP</b></span>
-<span>m4a <b>-16.3</b> / <b>-1.7</b></span>
+<span>WebM <b>-16.0 LUFS</b> / <b>-1.3 dBTP</b></span>
+<span>m4a <b>-16.1</b> / <b>-2.1</b></span>
 <span>source <b>-22.2 LUFS</b></span>
-<span>runtime <b>575 KB</b></span></div>
+<span>runtime <b>574 KB</b></span></div>
 <p class=meta>limited 2.8 dB on 3.0% of 20 ms windows</p>
 <details><summary>Prompt and generation</summary><p>Continuous gentle ocean surf on a sandy beach: soft overlapping waves washing in and out over a constant background wash of foam and water, no silent gaps between waves, calm, even level throughout, continuous with no build or fade. Natural sound only: no seagulls, no wind gusts, no voices, no music.</p><p>prompt influence 0.4</p>
 <p>ElevenLabs · eleven_text_to_sound_v2 · attempt 12 ·
@@ -853,10 +957,10 @@ id <code>a9d796e22d5247e0ad004e3daa5ebf03</code> · <a href="ambience/surf/surf.
 <audio controls preload=none loop><source src="../../assets/audio/ambience/waterfall.webm" type="audio/webm; codecs=opus"><source src="../../assets/audio/ambience/waterfall.m4a" type="audio/mp4"></audio>
 <button onclick=gapless(this) data-src='../../assets/audio/ambience/waterfall.webm' data-start=0 data-end=576000 data-rate=48000>Gapless loop (Web Audio)</button>
 <div class=nums><span>length <b>12.00 s</b></span>
-<span>WebM <b>-16.0 LUFS</b> / <b>-1.6 dBTP</b></span>
-<span>m4a <b>-16.2</b> / <b>-2.0</b></span>
+<span>WebM <b>-16.0 LUFS</b> / <b>-2.0 dBTP</b></span>
+<span>m4a <b>-16.0</b> / <b>-2.3</b></span>
 <span>source <b>-17.9 LUFS</b></span>
-<span>runtime <b>234 KB</b></span></div>
+<span>runtime <b>233 KB</b></span></div>
 <p class=meta>linear</p>
 <details><summary>Prompt and generation</summary><p>Deep, heavy waterfall pounding into a deep plunge pool, heard close by: a booming low rumble of tons of falling water under thick splashing and churning foam, broad and powerful, even level throughout, continuous with no build or fade. Natural sound only: no hiss, no wind, no birds, no voices, no music.</p><p>prompt influence 0.7</p>
 <p>ElevenLabs · eleven_text_to_sound_v2 · attempt 94 ·

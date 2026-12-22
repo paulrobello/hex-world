@@ -67,6 +67,14 @@ import {
   oneShotGate,
   oneShotIdle,
   oneShotStep,
+  OWNER_PENDING_POOLS,
+  poolGate,
+  rainNow,
+  rainStep,
+  THUNDER,
+  thunderIdle,
+  thunderStep,
+  weatherScale,
   pickEmitters,
   pickOneShotTile,
   PLACE_SLOSH,
@@ -572,6 +580,8 @@ test("one-shot rows: bees at flower tiles, forest birds and leaves at forest til
       ["town-murmur", "town-murmur", [30, 80], 3, 0.25],
       ["harbor-gulls", "harbor-gulls", [25, 70], 3, 0.25],
       ["harbor-rope", "harbor-rope", [30, 80], 3, 0.2],
+      ["factory-works", "factory-works", [35, 90], 3, 0.2],
+      ["rain-patter", "rain-patter", [4, 12], 0, 0.3],
     ],
   );
   assert.ok(oneShotDefs(BEES, schema.catalog.tiles).has("meadow"));
@@ -973,6 +983,7 @@ const P3_ROWS: [string, string][] = [
   ["well-windlass", "house_cluster"],
   ["harbor-gulls", "harbor"],
   ["harbor-rope", "harbor"],
+  ["factory-works", "factory"],
 ];
 
 test("P3 rows play only at their own tile def, not at meadows that share the biome and scatter", () => {
@@ -1067,7 +1078,7 @@ test("placement stingers: every catalog tile has a family whose stinger is a mas
     wheat_field: "farm",
     house_cluster: "town",
     bakery: "town",
-    factory: "road",
+    factory: "town",
     road_straight: "road",
     road_bend_120: "road",
     road_bend_60: "road",
@@ -1467,4 +1478,122 @@ test("boats: at most BOAT_OAR_VOICES oars at once; a stroke beyond them is dropp
     [3],
     "the oars ended: a new stroke plays",
   );
+});
+
+// ---------- Rain and thunder (P5, PQ7 O1, PQ-D O1) and the factory works (FQ5 O1) ----------
+const RAIN = rowNamed("rain-patter");
+const RAIN_VARIANTS = ["rain-a", "rain-b"];
+/** A deterministic stand-in for Math.random: the sequence i -> (i * mul + add) % mod, over mod. */
+const cycle = (mod: number, mul: number, add: number) => {
+  let i = 0;
+  return () => {
+    i = (i * mul + add) % mod;
+    return i / mod;
+  };
+};
+const THUNDER_VARIANTS = ["thunder-a", "thunder-b", "thunder-c"];
+
+test("rain: rainNow follows the sky's rain_now, the stronger of rain and storm, clamped to 0..1", () => {
+  assert.equal(rainNow(null), 0);
+  assert.equal(rainNow({ rain: 0, storm: 0 }), 0);
+  assert.equal(rainNow({ rain: 0.6, storm: 0 }), 0.6);
+  assert.equal(rainNow({ rain: 0, storm: 0.8 }), 0.8, "a storm with rain 0 still pours");
+  assert.equal(rainNow({ rain: 0.3, storm: 0.7 }), 0.7);
+  assert.equal(rainNow({ rain: 2, storm: -1 }), 1);
+});
+
+test("rain: the patter row is silent at rain 0, however long it runs", () => {
+  let st = oneShotIdle();
+  for (let t = 0; t <= 600; t += 0.1) {
+    const r = rainStep(RAIN, st, t, 0, null, RAIN_VARIANTS, () => 0.5);
+    assert.equal(r.play, null, `no patter at ${t.toFixed(1)} s`);
+    st = r.state;
+  }
+  assert.deepEqual([st.plays, st.nextAt, st.gatedBy], [0, null, "dry"], "disarmed and gated dry");
+  assert.ok(RAIN.weather === "rain" && oneShotDefs(RAIN, schema.catalog.tiles).size === 0, "tied to no tile");
+});
+
+test("rain: rate and gain scale with the rain, and the first patter follows the rain's start", () => {
+  assert.deepEqual(weatherScale(0), { rate: 0, gain: 0 });
+  assert.deepEqual(weatherScale(1), { rate: 1, gain: 1 });
+  const count = (rain: number) => {
+    let st = oneShotIdle();
+    let plays = 0;
+    let gain = 0;
+    const rand = cycle(11, 7, 3);
+    for (let t = 0; t <= 600; t += 0.1) {
+      const r = rainStep(RAIN, st, t, rain, null, RAIN_VARIANTS, rand);
+      st = r.state;
+      if (r.play) {
+        plays++;
+        gain = r.play.gain;
+      }
+    }
+    return { plays, gain };
+  };
+  const light = count(0.2);
+  const heavy = count(1);
+  assert.ok(light.plays > 0, "a drizzle still patters");
+  assert.ok(heavy.plays > light.plays * 1.5, `heavier rain patters more often (${light.plays} vs ${heavy.plays})`);
+  assert.ok(heavy.gain > light.gain, "and louder");
+  assert.ok(Math.abs(heavy.gain - RAIN.level) < 1e-9, "full rain plays at the row's level");
+  // Dry, then rain starts at t = 100: the first patter comes within one scaled delay.
+  let st = rainStep(RAIN, oneShotIdle(), 0, 0, null, RAIN_VARIANTS, () => 0.5).state;
+  st = rainStep(RAIN, st, 100, 1, null, RAIN_VARIANTS, () => 0.5).state;
+  assert.ok(st.nextAt! > 100 && st.nextAt! <= 100 + RAIN.delay[1], `armed from the rain's start (${st.nextAt})`);
+});
+
+test("rain: gated plays are skipped, never queued; variants never repeat back to back", () => {
+  let st = rainStep(RAIN, oneShotIdle(), 0, 1, null, RAIN_VARIANTS, () => 0).state;
+  const due = st.nextAt!;
+  const gated = rainStep(RAIN, st, due, 1, "owner-pending", RAIN_VARIANTS, () => 0);
+  assert.deepEqual([gated.play, gated.state.gatedBy], [null, "owner-pending"]);
+  assert.ok(gated.state.nextAt! > due, "the next one is drawn");
+  const cues: string[] = [];
+  const rand = cycle(7, 5, 1);
+  for (let t = 0; t <= 300; t += 0.1) {
+    const r = rainStep(RAIN, st, t, 1, null, RAIN_VARIANTS, rand);
+    st = r.state;
+    if (r.play) cues.push(r.play.cue);
+  }
+  for (let k = 1; k < cues.length; k++) assert.notEqual(cues[k], cues[k - 1]);
+});
+
+test("thunder: plays only after a thunder event, one variant at the flash, louder with the storm", () => {
+  assert.equal(THUNDER.pool, "thunder");
+  const idle = thunderIdle();
+  assert.deepEqual([idle.plays, idle.events, idle.lastCue], [0, 0, null], "nothing before an event");
+  const soft = thunderStep(idle, 12.5, 0.2, null, THUNDER_VARIANTS, () => 0);
+  assert.ok(soft.play && THUNDER_VARIANTS.includes(soft.play.cue), "the event plays one variant");
+  assert.deepEqual([soft.state.plays, soft.state.events, soft.state.lastAt], [1, 1, 12.5], "at the event's time");
+  const loud = thunderStep(soft.state, 30, 1, null, THUNDER_VARIANTS, () => 0);
+  assert.ok(loud.play!.gain > soft.play.gain, "a full storm rolls louder");
+  assert.ok(Math.abs(loud.play!.gain - THUNDER.level) < 1e-9);
+  assert.notEqual(loud.play!.cue, soft.play.cue, "never the same roll twice running");
+  const none = thunderStep(idle, 1, 1, null, [], () => 0);
+  assert.deepEqual([none.play, none.state.gatedBy], [null, "not-loaded"]);
+  const gated = thunderStep(idle, 1, 1, "muted", THUNDER_VARIANTS, () => 0);
+  assert.deepEqual([gated.play, gated.state.gatedBy, gated.state.events], [null, "muted", 1], "dropped, counted");
+});
+
+test("new weather and factory cues: decoded ambience one-shots routed by the runtime, held for the owner's ear", () => {
+  for (const pool of ["rain-patter", "thunder", "factory-works"]) {
+    const variants = manifest.cues.filter((c) => c.pool === pool);
+    assert.ok(variants.length >= 2, `${pool} has variants`);
+    for (const c of variants) {
+      assert.ok(c.status === "mastered" && !c.loop && c.playback === "decode", `${c.id} is a decoded one-shot`);
+      assert.equal(busOf(c), "ambience", `${c.id} plays on the ambience bus`);
+      assert.deepEqual(c.events, [], `${c.id} is routed by the runtime, never every variant per event`);
+    }
+    assert.ok(OWNER_PENDING_POOLS.has(pool), `${pool} waits for the owner's approval by ear`);
+    assert.equal(poolGate(pool, null), "owner-pending");
+    assert.equal(poolGate(pool, "muted"), "muted", "the mix gate reports first");
+  }
+  assert.equal(poolGate("forest-birds", null), null, "approved pools play");
+  assert.ok(!ONE_SHOTS.some((r) => r.pool === THUNDER.pool), "thunder has no timer row");
+  assert.ok(!eventCues(manifest.cues).has("thunder"), "no cue lists the thunder event");
+  const works = rowNamed("factory-works");
+  assert.deepEqual([...oneShotDefs(works, schema.catalog.tiles)], ["factory"]);
+  assert.ok(works.level <= rowNamed("windmill-creak").level, "soft: no louder than the windmill");
+  assert.equal(stingerFamily("factory", ["Road", "Grass", "Grass", "Road", "Grass", "Grass"]), "town", "FQ5 O1");
 });

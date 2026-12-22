@@ -44,6 +44,7 @@ import {
   type Mix,
   type MusicState,
   ONE_SHOTS,
+  OWNER_PENDING_POOLS,
   type OneShotGate,
   type OneShotState,
   type OneShotTile,
@@ -69,6 +70,9 @@ import {
   oneShotStep,
   pickEmitters,
   pickOneShotTile,
+  poolGate,
+  rainNow,
+  rainStep,
   PLACE_SLOSH,
   PLACE_STINGER,
   pickVariant,
@@ -82,6 +86,10 @@ import {
   type TitlePhase,
   titleAfter,
   titleStep,
+  THUNDER,
+  type ThunderState,
+  thunderIdle,
+  thunderStep,
   TRAIN_CUES,
   type TrainKind,
   type TrainPlay,
@@ -303,6 +311,17 @@ export interface AudioDebug {
   /** The water slosh a placed water tile plays with the thunk: its pool's variants, plays and the last variant. */
   placeSlosh: { pool: string; variants: string[]; plays: number; lastCue: string | null };
   /**
+   * Weather audio (P5): `rain` is the rain falling now (`rainNow` of `play.weather`), which drives the
+   * `rain-patter` row in `oneShots`; `thunder` is the roll each `thunder` event plays at the flash: its pool's
+   * variants, events received, plays, the last variant, audio time and storm, and why the last event was dropped
+   * (`owner-pending` until the owner approves the pool by ear). `ownerPending` lists the pools held for that.
+   */
+  weather: {
+    rain: number;
+    ownerPending: string[];
+    thunder: ThunderState & { pool: string; variants: string[] };
+  };
+  /**
    * The per-family placement stinger played with the thunk: its level as a share of the thunk's, each family's
    * cue and whether it decoded, plays so far, and the last stinger's cue, family, cell and audio time.
    */
@@ -395,6 +414,11 @@ export class GameAudio {
   private boatPools = new Map<string, string[]>();
   private boatRecent: AudioDebug["boats"]["recent"] = [];
   private bell: BellState = bellIdle();
+  private thunder: ThunderState = thunderIdle();
+  /** The thunder pool's variants from the manifest, in manifest order. */
+  private thunderVariants: string[] = [];
+  /** The rain falling now (`rainNow` of `play.weather`), read each update. */
+  private rain = 0;
   /** Parks drained since the last update, for the shop bell. */
   private parks: Omit<BellRequest, "dueAt">[] = [];
   /** The shop-bell pool's variants from the manifest, in manifest order. */
@@ -502,6 +526,7 @@ export class GameAudio {
         this.boatPools.set(pool, resolveOneShot(pool, m.cues, [])?.variants ?? []);
       this.bellVariants = resolveOneShot(SHOP_BELL.pool, m.cues, [])?.variants ?? [];
       this.sloshVariants = resolveOneShot(PLACE_SLOSH.pool, m.cues, [])?.variants ?? [];
+      this.thunderVariants = resolveOneShot(THUNDER.pool, m.cues, [])?.variants ?? [];
       const probe = document.createElement("audio");
       this.format = pickFormat(m.formats, (mime) => probe.canPlayType(mime));
       if (!this.format) throw new Error("no playable audio format");
@@ -609,6 +634,11 @@ export class GameAudio {
         this.boatEvents.push({ boat: e.id, kind: BOAT_EVENT_KIND[e.type]!, x: e.x, z: e.z });
         continue;
       }
+      // One thunder roll per lightning pulse, at the flash (PQ-D O1), never every variant at once.
+      if (e.type === "thunder") {
+        this.onThunder(ctx, e.storm);
+        continue;
+      }
       const at = "q" in e && "r" in e ? { q: e.q, r: e.r } : null;
       for (const id of this.byEvent.get(e.type) ?? []) {
         const wait = WAIT_FOR_STAGE[id];
@@ -629,6 +659,18 @@ export class GameAudio {
         this.play(id, e.type, at, e.type === "redone" ? 1.12 : 1);
       }
     }
+  }
+
+  private onThunder(ctx: AudioContext, storm: number): void {
+    const { muted, volumes } = this.settings;
+    const variants = this.thunderVariants.filter((id) => this.buffers.has(id));
+    const gate = poolGate(
+      THUNDER.pool,
+      oneShotGate({ muted, master: volumes.master, ambience: volumes.ambience, loaded: variants.length > 0 }),
+    );
+    const step = thunderStep(this.thunder, ctx.currentTime, storm, gate, variants, Math.random);
+    this.thunder = step.state;
+    if (step.play) this.play(step.play.cue, "thunder", null, 1, step.play.gain, false);
   }
 
   private onRise(q: number, r: number, stage: string): void {
@@ -768,6 +810,7 @@ export class GameAudio {
     if (!cam || !play.focus || play.zoom == null) return;
     const v: View = { camera: cam.pos, focus: play.focus, zoom: play.zoom, radius: RADIUS };
     this.view = v;
+    this.rain = rainNow(play.weather);
     this.listener(ctx, cam.pos, cam.forward);
 
     const placed: PlacedTile[] = [];
@@ -917,13 +960,22 @@ export class GameAudio {
     for (const row of ONE_SHOTS) {
       const variants = this.loadedVariants(row.name);
       const tiles = this.oneShotTiles.get(row.name) ?? [];
-      const gate = oneShotGate({
-        muted,
-        master: volumes.master,
-        ambience: volumes.ambience,
-        loaded: variants.length > 0,
-      });
+      const gate = poolGate(
+        row.pool,
+        oneShotGate({
+          muted,
+          master: volumes.master,
+          ambience: volumes.ambience,
+          loaded: variants.length > 0,
+        }),
+      );
       const st = this.oneShots.get(row.name) ?? oneShotIdle();
+      if (row.weather) {
+        const step = rainStep(row, st, ctx.currentTime, this.rain, gate, variants, Math.random);
+        this.oneShots.set(row.name, step.state);
+        if (step.play) this.play(step.play.cue, row.name, null, 1, step.play.gain, false);
+        continue;
+      }
       const step = oneShotStep(
         row,
         st,
@@ -1179,7 +1231,7 @@ export class GameAudio {
     const v = this.view;
     const tiles = bell ? [...this.shops.values()] : res.row ? (this.oneShotTiles.get(res.row.name) ?? []) : [];
     const tile = v ? nearestOneShotTile(tiles, v.focus) : null;
-    const rowLevel = bell ? SHOP_BELL.level : res.row?.level;
+    const rowLevel = bell ? SHOP_BELL.level : res.pool === THUNDER.pool ? THUNDER.level : res.row?.level;
     const level = rowLevel !== undefined ? rowLevel * (tile && v ? emitterGain(tile.x, tile.z, v) : 1) : 1;
     const at = tile && { q: tile.q, r: tile.r };
     this.play(cue, "play", at, 1, level, false);
@@ -1282,6 +1334,8 @@ export class GameAudio {
     this.boatEvents = [];
     this.bell = bellIdle();
     this.parks = [];
+    this.thunder = thunderIdle();
+    this.rain = 0;
   }
 
   // ---------- Debug hook ----------
@@ -1426,6 +1480,16 @@ export class GameAudio {
         variants: [...this.sloshVariants],
         plays: this.slosh.plays,
         lastCue: this.slosh.lastCue,
+      },
+      weather: {
+        rain: round(this.rain, 3),
+        ownerPending: [...OWNER_PENDING_POOLS],
+        thunder: {
+          ...this.thunder,
+          lastAt: at(this.thunder.lastAt),
+          pool: THUNDER.pool,
+          variants: [...this.thunderVariants],
+        },
       },
       placeStinger: {
         level: PLACE_STINGER.level,

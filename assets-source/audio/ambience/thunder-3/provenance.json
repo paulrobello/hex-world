@@ -1,0 +1,218 @@
+{
+  "cueId": "thunder-3",
+  "kind": "ambience",
+  "class": "sfx",
+  "version": 1,
+  "use": "One thunder roll at the start of a storm's lightning pulse (the bridge's thunder event), at the flash (PQ-D O1), non-positional, louder with the storm; held until the owner approves it by ear, or on demand (hexWorld.audio.play).",
+  "events": [],
+  "loop": null,
+  "playback": "decode",
+  "channels": 1,
+  "provider": {
+    "name": "ElevenLabs",
+    "endpoint": "POST /v1/sound-generation",
+    "model": "eleven_text_to_sound_v2",
+    "subscription": "ElevenLabs Starter (paid, owner account; tier from GET /v1/user/subscription)",
+    "outputFormat": "mp3_44100_128"
+  },
+  "prompt": "A nearer thunderclap: a sharp but not harsh crack followed by a heavy rolling rumble of about three seconds that dies away into complete silence. No rain, no wind. Studio-quiet background, with silence after.",
+  "promptFile": null,
+  "parameters": {
+    "text": "A nearer thunderclap: a sharp but not harsh crack followed by a heavy rolling rumble of about three seconds that dies away into complete silence. No rain, no wind. Studio-quiet background, with silence after.",
+    "model_id": "eleven_text_to_sound_v2",
+    "duration_seconds": 6.0,
+    "prompt_influence": 0.6
+  },
+  "generation": {
+    "id": "b779e650af302a24a6418329b60e4a56",
+    "generatedAt": "2026-12-22T03:33:30+00:00",
+    "attempt": 105,
+    "creditsCharged": 60,
+    "record": {
+      "path": "assets-source/audio/ambience/thunder-3/generation.json",
+      "sha256": "f5ff637a17e4f52bed7b6389c28fb813ed7409e8e8b9624e08e54e7cf7a47351",
+      "bytes": 1931
+    }
+  },
+  "source": {
+    "path": "assets-source/audio/ambience/thunder-3/thunder-3.mp3",
+    "sha256": "ff78d324d527062d39855432ce1daea2be68e04436c6e8aa3cc2ddb4d601a5f8",
+    "bytes": 97009,
+    "codec": "mp3",
+    "sampleRate": 44100,
+    "channels": 2,
+    "durationSeconds": 6.0
+  },
+  "loudness": {
+    "targetLufs": -16.0,
+    "toleranceLu": 1.0,
+    "truePeakCeilingDb": -1.0,
+    "masterTruePeakDb": -2.0,
+    "before": {
+      "integrated": -14.5,
+      "lra": 2.5,
+      "truePeak": 0.9
+    },
+    "master": {
+      "integrated": -16.0,
+      "lra": 2.6,
+      "truePeak": -2.3
+    },
+    "after": {
+      "webm": {
+        "integrated": -16.0,
+        "lra": 2.6,
+        "truePeak": -1.6
+      },
+      "m4a": {
+        "integrated": -16.0,
+        "lra": 2.6,
+        "truePeak": -2.2
+      }
+    }
+  },
+  "processing": [
+    {
+      "step": "decode",
+      "to": "48000 Hz float, 1 ch",
+      "fold": "pan=mono|c0=0.5*c0+0.5*c1"
+    },
+    {
+      "step": "filter",
+      "spec": {
+        "highpassHz": 30
+      },
+      "chain": "highpass=f=30:poles=2",
+      "circularPadFrames": 0
+    },
+    {
+      "step": "trim",
+      "leadFramesRemoved": 0,
+      "tailFramesRemoved": 0,
+      "leadThresholdDb": -45.0,
+      "tailThresholdDb": -60.0,
+      "preRollSeconds": 0.003,
+      "fadeInSeconds": 0.001,
+      "fadeOutSeconds": 0.015,
+      "minSeconds": 0.5
+    },
+    {
+      "step": "loudness",
+      "pass1": {
+        "integrated": -14.6,
+        "lra": 2.5,
+        "truePeak": 1.2
+      },
+      "targetLufs": -16.0,
+      "gainDb": -1.4,
+      "requiredPeakReductionDb": 1.8,
+      "mode": "limited",
+      "limiterInputGainDb": -1.4,
+      "limiterPasses": 1,
+      "limiterCeilingDb": -2.5,
+      "windowsOverCeilingPct": 5.0
+    },
+    {
+      "step": "settle",
+      "trimDb": 0.2
+    },
+    {
+      "step": "encode-webm",
+      "bitrate": "64k"
+    },
+    {
+      "step": "encode-m4a",
+      "bitrate": "160k"
+    }
+  ],
+  "master": {
+    "path": "target/audio-master/ambience/thunder-3.wav",
+    "sha256": "a2e0ae62da39337b70de76377dcf865d84dcf506baf4796a9e88aa1404fe2f2c",
+    "frames": 288000,
+    "sampleRate": 48000,
+    "format": "WAV float32 (target/, not committed; rebuilt by make audio-master)"
+  },
+  "runtime": [
+    {
+      "path": "assets/audio/ambience/thunder-3.webm",
+      "sha256": "a9e4f77ab0bddc6c3af721d57acf3ddaacc9320f33279f5b23b2959d6251c8bf",
+      "bytes": 48217,
+      "codec": "opus",
+      "bitrate": "64k",
+      "channels": 1,
+      "sampleRate": 48000,
+      "durationSeconds": 6.008,
+      "decodedFrames": 288000,
+      "loudness": {
+        "integrated": -16.0,
+        "lra": 2.6,
+        "truePeak": -1.6
+      },
+      "floor": {
+        "peakWindowDb": -9.0,
+        "floorDb": -65.5,
+        "floorBelowPeakDb": 56.5,
+        "floorBandPct": {
+          "below1500": 93.5,
+          "1500to9k": 5.9,
+          "above9k": 0.6
+        },
+        "interiorWindows": 120,
+        "problems": []
+      },
+      "command": "ffmpeg -nostdin -y -v error -i target/audio-master/ambience/thunder-3.wav -map_metadata -1 -fflags +bitexact -flags:a +bitexact -ac 1 -ar 48000 -c:a libopus -b:a 64k -vbr on -compression_level 10 -application audio -frame_duration 20 assets/audio/ambience/thunder-3.webm"
+    },
+    {
+      "path": "assets/audio/ambience/thunder-3.m4a",
+      "sha256": "ffc6ca5a850e59771d19d0b7391f22362b19ebf6bbb5e380034fb7e024e6e286",
+      "bytes": 114868,
+      "codec": "aac",
+      "bitrate": "160k",
+      "channels": 1,
+      "sampleRate": 48000,
+      "durationSeconds": 6.0,
+      "decodedFrames": 288000,
+      "loudness": {
+        "integrated": -16.0,
+        "lra": 2.6,
+        "truePeak": -2.2
+      },
+      "floor": {
+        "peakWindowDb": -9.0,
+        "floorDb": -65.5,
+        "floorBelowPeakDb": 56.5,
+        "floorBandPct": {
+          "below1500": 93.4,
+          "1500to9k": 6.0,
+          "above9k": 0.6
+        },
+        "interiorWindows": 120,
+        "problems": []
+      },
+      "command": "ffmpeg -nostdin -y -v error -i target/audio-master/ambience/thunder-3.wav -map_metadata -1 -fflags +bitexact -flags:a +bitexact -ac 1 -ar 48000 -c:a aac -b:a 160k -movflags +faststart assets/audio/ambience/thunder-3.m4a"
+    }
+  ],
+  "decodedBytes": 1152000,
+  "toolVersions": {
+    "ffmpeg": "9.1",
+    "libavcodec": "63.24.100",
+    "libavformat": "63.16.100",
+    "libavfilter": "12.8.100",
+    "libopus": "1.6.1",
+    "aacEncoder": "ffmpeg native aac",
+    "python": "3.14.11",
+    "scripts": {
+      "scripts/audio/audio_lib.py": "1b2e937c201c0e7f363d058a534fc68cd7d30b1997b34adda7f6156fed9bcd6d",
+      "scripts/audio/master.py": "b5c64d3952a5769133a7033062ce63444b9c989150d9dda7f864e085616660d0",
+      "scripts/audio/review.py": "e25cb34d5e0aa6a01870291ffd0f3188b7873f9639d22f2089ccba1e31a7455b"
+    }
+  },
+  "license": "Generated with the owner's paid ElevenLabs Starter subscription. Per PRD D21 the owner holds the rights to this audio, so it is committed to the public Hex World repository and served from hex-world.pardev.net. Rights basis: the owner's D21 attestation; the provider's current terms were not re-verified by the mastering script.",
+  "deviation": null,
+  "approvals": {
+    "technical": "make audio-check",
+    "creative": "pending owner audition (review.html)",
+    "rights": "owner attestation, PRD D21",
+    "owner": "pending"
+  }
+}

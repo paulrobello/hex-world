@@ -1,0 +1,230 @@
+{
+  "cueId": "factory-works-2",
+  "kind": "ambience",
+  "class": "sfx",
+  "version": 1,
+  "use": "One soft works sound of the factory-works pool: positional at a factory tile within 3 hex steps of the camera focus, every 35-90 s at random, on the ambience bus; held until the owner approves it by ear, or on demand (hexWorld.audio.play).",
+  "events": [],
+  "loop": null,
+  "playback": "decode",
+  "channels": 1,
+  "provider": {
+    "name": "ElevenLabs",
+    "endpoint": "POST /v1/sound-generation",
+    "model": "eleven_text_to_sound_v2",
+    "subscription": "ElevenLabs Starter (paid, owner account; tier from GET /v1/user/subscription)",
+    "outputFormat": "mp3_44100_128"
+  },
+  "prompt": "Distant old factory works: two or three soft, muffled metal clanks of machinery, as if a heavy wheel turns once, softened by distance, about two seconds, then silence. Gentle, not loud. No voices, no music. Studio-quiet background, with silence before and after.",
+  "promptFile": null,
+  "parameters": {
+    "text": "Distant old factory works: two or three soft, muffled metal clanks of machinery, as if a heavy wheel turns once, softened by distance, about two seconds, then silence. Gentle, not loud. No voices, no music. Studio-quiet background, with silence before and after.",
+    "model_id": "eleven_text_to_sound_v2",
+    "duration_seconds": 3.5,
+    "prompt_influence": 0.6
+  },
+  "generation": {
+    "id": "24738c3c54662f66337bb8fc89553f51",
+    "generatedAt": "2026-12-22T03:33:37+00:00",
+    "attempt": 107,
+    "creditsCharged": 35,
+    "record": {
+      "path": "assets-source/audio/ambience/factory-works-2/generation.json",
+      "sha256": "ac4757d838a8de2b924575b4d3efc554c4973a3d4b39be8b430db4adea86afb8",
+      "bytes": 2051
+    }
+  },
+  "source": {
+    "path": "assets-source/audio/ambience/factory-works-2/factory-works-2.mp3",
+    "sha256": "498407c6c422f59096298d2e596dd12668c2f4b90f224852642f34d2ba4df32a",
+    "bytes": 56885,
+    "codec": "mp3",
+    "sampleRate": 44100,
+    "channels": 2,
+    "durationSeconds": 3.48
+  },
+  "loudness": {
+    "targetLufs": -16.0,
+    "toleranceLu": 1.0,
+    "truePeakCeilingDb": -1.0,
+    "masterTruePeakDb": -2.0,
+    "before": {
+      "integrated": -47.6,
+      "lra": 2.8,
+      "truePeak": -30.3
+    },
+    "master": {
+      "integrated": -16.0,
+      "lra": 2.6,
+      "truePeak": -2.3
+    },
+    "after": {
+      "webm": {
+        "integrated": -16.0,
+        "lra": 2.6,
+        "truePeak": -1.9
+      },
+      "m4a": {
+        "integrated": -16.0,
+        "lra": 2.6,
+        "truePeak": -2.3
+      }
+    }
+  },
+  "processing": [
+    {
+      "step": "decode",
+      "to": "48000 Hz float, 1 ch",
+      "fold": "pan=mono|c0=0.5*c0+0.5*c1"
+    },
+    {
+      "step": "filter",
+      "spec": {
+        "highpassHz": 60,
+        "stages": 2
+      },
+      "chain": "highpass=f=60:poles=2,highpass=f=60:poles=2",
+      "circularPadFrames": 0
+    },
+    {
+      "step": "trim",
+      "leadFramesRemoved": 0,
+      "tailFramesRemoved": 0,
+      "leadThresholdDb": -45.0,
+      "tailThresholdDb": -60.0,
+      "preRollSeconds": 0.003,
+      "fadeInSeconds": 0.001,
+      "fadeOutSeconds": 0.015,
+      "minSeconds": 0.5
+    },
+    {
+      "step": "gate",
+      "thresholdDbBelowPeak": 20,
+      "ratio": 3,
+      "rangeDb": 45,
+      "attackMs": 5,
+      "releaseMs": 250,
+      "peakWindowDb": -41.79,
+      "thresholdDb": -61.79,
+      "closedPct": 65.2
+    },
+    {
+      "step": "loudness",
+      "pass1": {
+        "integrated": -48.0,
+        "lra": 2.9,
+        "truePeak": -32.8
+      },
+      "targetLufs": -16.0,
+      "gainDb": 32.0,
+      "requiredPeakReductionDb": 1.2,
+      "mode": "limited",
+      "limiterInputGainDb": 32.6,
+      "limiterPasses": 2,
+      "limiterCeilingDb": -2.5,
+      "windowsOverCeilingPct": 1.7
+    },
+    {
+      "step": "settle",
+      "trimDb": 0.2
+    },
+    {
+      "step": "encode-webm",
+      "bitrate": "64k"
+    },
+    {
+      "step": "encode-m4a",
+      "bitrate": "160k"
+    }
+  ],
+  "master": {
+    "path": "target/audio-master/ambience/factory-works-2.wav",
+    "sha256": "568507d2e1f1d7e33d857f52b18a394772a3fa03b8ea273349ae28a29f741285",
+    "frames": 167040,
+    "sampleRate": 48000,
+    "format": "WAV float32 (target/, not committed; rebuilt by make audio-master)"
+  },
+  "runtime": [
+    {
+      "path": "assets/audio/ambience/factory-works-2.webm",
+      "sha256": "506ef846e1ae0aa3873de5d146adfc4ad883c6f207768ed3da02c052e02dd750",
+      "bytes": 26316,
+      "codec": "opus",
+      "bitrate": "64k",
+      "channels": 1,
+      "sampleRate": 48000,
+      "durationSeconds": 3.488,
+      "decodedFrames": 167040,
+      "loudness": {
+        "integrated": -16.0,
+        "lra": 2.6,
+        "truePeak": -1.9
+      },
+      "floor": {
+        "peakWindowDb": -9.5,
+        "floorDb": -80.8,
+        "floorBelowPeakDb": 71.4,
+        "floorBandPct": {
+          "below1500": 85.6,
+          "1500to9k": 13.9,
+          "above9k": 0.5
+        },
+        "interiorWindows": 69,
+        "problems": []
+      },
+      "command": "ffmpeg -nostdin -y -v error -i target/audio-master/ambience/factory-works-2.wav -map_metadata -1 -fflags +bitexact -flags:a +bitexact -ac 1 -ar 48000 -c:a libopus -b:a 64k -vbr on -compression_level 10 -application audio -frame_duration 20 assets/audio/ambience/factory-works-2.webm"
+    },
+    {
+      "path": "assets/audio/ambience/factory-works-2.m4a",
+      "sha256": "6fd6207f98344283232e96578d7357d7bad4ed6df26ee55d6b91660dd33a6e82",
+      "bytes": 71420,
+      "codec": "aac",
+      "bitrate": "160k",
+      "channels": 1,
+      "sampleRate": 48000,
+      "durationSeconds": 3.48,
+      "decodedFrames": 167040,
+      "loudness": {
+        "integrated": -16.0,
+        "lra": 2.6,
+        "truePeak": -2.3
+      },
+      "floor": {
+        "peakWindowDb": -9.4,
+        "floorDb": -80.8,
+        "floorBelowPeakDb": 71.4,
+        "floorBandPct": {
+          "below1500": 82.2,
+          "1500to9k": 17.2,
+          "above9k": 0.6
+        },
+        "interiorWindows": 69,
+        "problems": []
+      },
+      "command": "ffmpeg -nostdin -y -v error -i target/audio-master/ambience/factory-works-2.wav -map_metadata -1 -fflags +bitexact -flags:a +bitexact -ac 1 -ar 48000 -c:a aac -b:a 160k -movflags +faststart assets/audio/ambience/factory-works-2.m4a"
+    }
+  ],
+  "decodedBytes": 668160,
+  "toolVersions": {
+    "ffmpeg": "9.1",
+    "libavcodec": "63.24.100",
+    "libavformat": "63.16.100",
+    "libavfilter": "12.8.100",
+    "libopus": "1.6.1",
+    "aacEncoder": "ffmpeg native aac",
+    "python": "3.14.11",
+    "scripts": {
+      "scripts/audio/audio_lib.py": "1b2e937c201c0e7f363d058a534fc68cd7d30b1997b34adda7f6156fed9bcd6d",
+      "scripts/audio/master.py": "b5c64d3952a5769133a7033062ce63444b9c989150d9dda7f864e085616660d0",
+      "scripts/audio/review.py": "e25cb34d5e0aa6a01870291ffd0f3188b7873f9639d22f2089ccba1e31a7455b"
+    }
+  },
+  "license": "Generated with the owner's paid ElevenLabs Starter subscription. Per PRD D21 the owner holds the rights to this audio, so it is committed to the public Hex World repository and served from hex-world.pardev.net. Rights basis: the owner's D21 attestation; the provider's current terms were not re-verified by the mastering script.",
+  "deviation": null,
+  "approvals": {
+    "technical": "make audio-check",
+    "creative": "pending owner audition (review.html)",
+    "rights": "owner attestation, PRD D21",
+    "owner": "pending"
+  }
+}

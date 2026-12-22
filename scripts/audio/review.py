@@ -147,6 +147,18 @@ POOL_NOTE = {
                     "made out. town-murmur-1 (chatter) was retired at mastering (see its retiredNote). The game plays "
                     "one at a house_cluster, bakery or rail_station tile within 3 hex steps of the focus every 30-80 s, "
                     "at level 0.25 on the ambience bus."),
+    "rain-patter": ("Rain as occasional one-shots, never a loop bed (PQ7 O1): a soft shower that swells and fades, "
+                    "band-passed 150 Hz-9 kHz and gated so it settles to silence. Both variants are retakes (attempts "
+                    "109 and 110); rain-patter-3 was retired at mastering (see its retiredNote). The game plays one "
+                    "non-positionally while it rains, every 4-12 s at full rain and up to about three times rarer and "
+                    "half as loud in a drizzle, at level 0.3. Held until the owner approves it by ear."),
+    "thunder": ("A distant thunder roll, one ElevenLabs take each, high-passed at 30 Hz (thunder-2 gated so its fade "
+                "settles). Not on a timer: each storm lightning pulse's thunder event plays one at the flash (PQ-D O1), "
+                "non-positionally, at 0.6 times 0.5-1.0 by the storm. Held until the owner approves it by ear."),
+    "factory-works": ("Soft, distant works sounds for the factory (FQ5 O1): a steam hiss (1), muffled machinery clanks "
+                      "(2) and a winding-down steam engine (3), high-passed at 60 Hz, -2 and -3 gated so their tails "
+                      "settle. The game plays one at a factory tile within 3 hex steps of the focus every 35-90 s, at "
+                      "level 0.2. Held until the owner approves it by ear."),
 }
 
 

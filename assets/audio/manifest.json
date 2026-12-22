@@ -1913,6 +1913,222 @@
         }
       },
       "provenance": "assets-source/audio/ambience/harbor-rope-2/provenance.json"
+    },
+    {
+      "id": "rain-patter-1",
+      "kind": "ambience",
+      "class": "sfx",
+      "status": "mastered",
+      "pool": "rain-patter",
+      "events": [],
+      "playback": "decode",
+      "channels": 1,
+      "loop": null,
+      "durationSeconds": 4.0,
+      "decodedBytes": 768000,
+      "targetLufs": -16.0,
+      "files": {
+        "webm": {
+          "path": "ambience/rain-patter-1.webm",
+          "sha256": "45fa9bd9171f6edffbba0ae2306a92bd9db1f4cd15a4ae168c57c1e4bd5dbc3d",
+          "bytes": 31187
+        },
+        "m4a": {
+          "path": "ambience/rain-patter-1.m4a",
+          "sha256": "683ebbfd443dbe304e7c6e7d70c276d47c327bbe565b61d67b797321902d3188",
+          "bytes": 81845
+        }
+      },
+      "provenance": "assets-source/audio/ambience/rain-patter-1/provenance.json"
+    },
+    {
+      "id": "rain-patter-2",
+      "kind": "ambience",
+      "class": "sfx",
+      "status": "mastered",
+      "pool": "rain-patter",
+      "events": [],
+      "playback": "decode",
+      "channels": 1,
+      "loop": null,
+      "durationSeconds": 4.0,
+      "decodedBytes": 768000,
+      "targetLufs": -16.0,
+      "files": {
+        "webm": {
+          "path": "ambience/rain-patter-2.webm",
+          "sha256": "053710a2129053d1d7396ee55f8bd730e005e0abbf6e8813c1fc8ba72e1005fb",
+          "bytes": 31126
+        },
+        "m4a": {
+          "path": "ambience/rain-patter-2.m4a",
+          "sha256": "c18ce7f8bf2fde189dba9d526b63856e7c0a1024546b0311bc6a08ec50326282",
+          "bytes": 81872
+        }
+      },
+      "provenance": "assets-source/audio/ambience/rain-patter-2/provenance.json"
+    },
+    {
+      "id": "thunder-1",
+      "kind": "ambience",
+      "class": "sfx",
+      "status": "mastered",
+      "pool": "thunder",
+      "events": [],
+      "playback": "decode",
+      "channels": 1,
+      "loop": null,
+      "durationSeconds": 5.384646,
+      "decodedBytes": 1033852,
+      "targetLufs": -16.0,
+      "files": {
+        "webm": {
+          "path": "ambience/thunder-1.webm",
+          "sha256": "e2651c7b5d1ce4e7aa9d75adfd35c1ac80a3023c604b1d411c3b5de6926b215c",
+          "bytes": 39666
+        },
+        "m4a": {
+          "path": "ambience/thunder-1.m4a",
+          "sha256": "2fe16afaa86b46cd1d2f069f0a22a7f662eee9d1dfc9122165728dbb05bc69e0",
+          "bytes": 107288
+        }
+      },
+      "provenance": "assets-source/audio/ambience/thunder-1/provenance.json"
+    },
+    {
+      "id": "thunder-2",
+      "kind": "ambience",
+      "class": "sfx",
+      "status": "mastered",
+      "pool": "thunder",
+      "events": [],
+      "playback": "decode",
+      "channels": 1,
+      "loop": null,
+      "durationSeconds": 5.749083,
+      "decodedBytes": 1103824,
+      "targetLufs": -16.0,
+      "files": {
+        "webm": {
+          "path": "ambience/thunder-2.webm",
+          "sha256": "041dc7680f95e1228d7938dace153395caf697e3745f44decebf01917bcac170",
+          "bytes": 53128
+        },
+        "m4a": {
+          "path": "ambience/thunder-2.m4a",
+          "sha256": "6593676fe23a1e73a8f6bbbb1d0f02e7aacb812e20ff6781aa9ca7bbb7bc4ed3",
+          "bytes": 116926
+        }
+      },
+      "provenance": "assets-source/audio/ambience/thunder-2/provenance.json"
+    },
+    {
+      "id": "thunder-3",
+      "kind": "ambience",
+      "class": "sfx",
+      "status": "mastered",
+      "pool": "thunder",
+      "events": [],
+      "playback": "decode",
+      "channels": 1,
+      "loop": null,
+      "durationSeconds": 6.0,
+      "decodedBytes": 1152000,
+      "targetLufs": -16.0,
+      "files": {
+        "webm": {
+          "path": "ambience/thunder-3.webm",
+          "sha256": "a9e4f77ab0bddc6c3af721d57acf3ddaacc9320f33279f5b23b2959d6251c8bf",
+          "bytes": 48217
+        },
+        "m4a": {
+          "path": "ambience/thunder-3.m4a",
+          "sha256": "ffc6ca5a850e59771d19d0b7391f22362b19ebf6bbb5e380034fb7e024e6e286",
+          "bytes": 114868
+        }
+      },
+      "provenance": "assets-source/audio/ambience/thunder-3/provenance.json"
+    },
+    {
+      "id": "factory-works-1",
+      "kind": "ambience",
+      "class": "sfx",
+      "status": "mastered",
+      "pool": "factory-works",
+      "events": [],
+      "playback": "decode",
+      "channels": 1,
+      "loop": null,
+      "durationSeconds": 3.48,
+      "decodedBytes": 668160,
+      "targetLufs": -16.0,
+      "files": {
+        "webm": {
+          "path": "ambience/factory-works-1.webm",
+          "sha256": "b8bb51daa59d8be09b8bd2b00dfb71fff77b46e1b86bca12f035accf7d0d4007",
+          "bytes": 25990
+        },
+        "m4a": {
+          "path": "ambience/factory-works-1.m4a",
+          "sha256": "6617636540c99d6941554c124fe73c9af00b68ffbd6de6fd68f406b13a951390",
+          "bytes": 71278
+        }
+      },
+      "provenance": "assets-source/audio/ambience/factory-works-1/provenance.json"
+    },
+    {
+      "id": "factory-works-2",
+      "kind": "ambience",
+      "class": "sfx",
+      "status": "mastered",
+      "pool": "factory-works",
+      "events": [],
+      "playback": "decode",
+      "channels": 1,
+      "loop": null,
+      "durationSeconds": 3.48,
+      "decodedBytes": 668160,
+      "targetLufs": -16.0,
+      "files": {
+        "webm": {
+          "path": "ambience/factory-works-2.webm",
+          "sha256": "506ef846e1ae0aa3873de5d146adfc4ad883c6f207768ed3da02c052e02dd750",
+          "bytes": 26316
+        },
+        "m4a": {
+          "path": "ambience/factory-works-2.m4a",
+          "sha256": "6fd6207f98344283232e96578d7357d7bad4ed6df26ee55d6b91660dd33a6e82",
+          "bytes": 71420
+        }
+      },
+      "provenance": "assets-source/audio/ambience/factory-works-2/provenance.json"
+    },
+    {
+      "id": "factory-works-3",
+      "kind": "ambience",
+      "class": "sfx",
+      "status": "mastered",
+      "pool": "factory-works",
+      "events": [],
+      "playback": "decode",
+      "channels": 1,
+      "loop": null,
+      "durationSeconds": 4.0,
+      "decodedBytes": 768000,
+      "targetLufs": -16.0,
+      "files": {
+        "webm": {
+          "path": "ambience/factory-works-3.webm",
+          "sha256": "794293cd5008990761ee959f7ac7441658234c1478d9f1c2c2c12f96abbc3e7a",
+          "bytes": 34104
+        },
+        "m4a": {
+          "path": "ambience/factory-works-3.m4a",
+          "sha256": "dbec6b048704c69410f82611c7ad5049a82658e9633c56f65426ab759f929cc4",
+          "bytes": 81676
+        }
+      },
+      "provenance": "assets-source/audio/ambience/factory-works-3/provenance.json"
     }
   ],
   "candidates": []
