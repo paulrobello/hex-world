@@ -385,5 +385,17 @@
         "args": "--scenario play --clock fixed --water_clock fixed"
       }
     ]
+  },
+  {
+    "name": "crater-pool-reeds",
+    "about": "Crater pool shore review shots (P6, owner CPQ5 b): reeds and pebbles on the pool's gravel margin",
+    "doc": "Crater pool shore review shots (P6, owner CPQ5 b): runs `docs/checkpoints/crater-pool-reeds/crater-pool-reeds-shots.json` natively under `caffeinate -d -u` with `--clock fixed --water_clock fixed`. The world and cameras are `make shots-crater-pool`'s, so its frames are the before shots. Frames: `crater-pool-reeds-play`, `crater-pool-reeds-bowl`, `crater-pool-reeds-close`, `crater-pool-reeds-shore-low`, `crater-pool-reeds-beside-dry`, `crater-pool-reeds-raised-play`, then the new `crater-pool-reeds-shore-south` and `crater-pool-reeds-shore-west` (low across the pool from its south and west banks) and `crater-pool-reeds-ring` (over the whole margin), plus `crater-pool-reeds-world-state`. Load-sensitive: host 1-minute load 15 or under before and after",
+    "runs": [
+      {
+        "script": "docs/checkpoints/crater-pool-reeds/crater-pool-reeds-shots.json",
+        "out": "docs/checkpoints/crater-pool-reeds",
+        "args": "--scenario play --clock fixed --water_clock fixed"
+      }
+    ]
   }
 ]

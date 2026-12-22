@@ -36,6 +36,12 @@
 //!   A tile that scatters only bank props ([`river_family`]: the river channel tiles) keeps a
 //!   seeded 0 to [`RIVER_MAX`] of them ([`river_count`], owner 2026-10-26) the way a beach keeps
 //!   its count; the river mouths keep theirs under the beach cap.
+//! - **Pool shore.** On a tile with a still pool (`TileDef::pool`, the crater pool) the river's
+//!   reed clumps and the beach's pebble clusters stand on its gravel margin and the grass just past
+//!   it ([`pool_band`], owner CPQ5 b): a centre height band over the waterline within
+//!   [`POOL_REACH`] of the water's edge, on [`POOL_FLOORS`] and the cap, and the whole footprint at
+//!   or above the waterline, so nothing stands in the water. Reeds lie along the bank's contour as
+//!   on a river.
 //! - **Seabed.** The ocean's rocks and pebble clusters ([`seabed`], owner 2026-10-26) stand on its
 //!   floor ([`SEABED_FLOOR`]) at the bed's contract level ([`SEABED_Y`], under the floor's relief)
 //!   and keep [`SEABED_BORDER`] inside the border, so the floor stays within its
@@ -79,11 +85,11 @@ mod tests;
 pub use bands::{
     BANK_FLOORS, BANK_REACH, BEACH_BORDER, BEACH_FLOOR, BEACH_MAX, BeachBand, DAMP_TOP_S,
     DRIFT_YAW_JITTER, FLOOR_EXEMPT, LILY_Y, MASSIF_CAP, MOUNTAIN_CAP, MOUNTAIN_PINE_BAND, PEAK_CAP,
-    PEAK_PINE_BAND, PINE_BAND, REED_BED_BAND, RIVER_MAX, SEABED_ALLOWANCE, SEABED_BORDER,
-    SEABED_FLOOR, SEABED_Y, SPRING_REACH, VERGE_BAND, WATER_BORDER, WATER_FLOOR, WATER_MAX,
-    WATER_REST, bank_band, beach_band, beach_count, beach_family, coast_band, dressing_cap,
-    excluded_slot, floor_ok, floor_slots, ring_band, river_count, river_family, seabed,
-    spring_nodes, verge_band, water_count, water_prop,
+    PEAK_PINE_BAND, PINE_BAND, POOL_FLOORS, POOL_REACH, REED_BED_BAND, RIVER_MAX, SEABED_ALLOWANCE,
+    SEABED_BORDER, SEABED_FLOOR, SEABED_Y, SPRING_REACH, VERGE_BAND, WATER_BORDER, WATER_FLOOR,
+    WATER_MAX, WATER_REST, bank_band, beach_band, beach_count, beach_family, coast_band,
+    dressing_cap, excluded_slot, floor_ok, floor_slots, pool_band, ring_band, river_band,
+    river_count, river_family, seabed, spring_nodes, verge_band, water_count, water_prop,
 };
 pub use falls::{
     FALL_CLEAR, FALL_ROCK_RING, FALL_ROCKS_MAX, FallSeam, fall_rocks, fall_seams, seams_sig,

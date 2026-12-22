@@ -4,7 +4,10 @@
 // `crater_pool` base piece (`scripts/blender/kit/_crater_pool.py`, whose POOL these numbers mirror:
 // runtime (x, z) is Blender (X, -Y)); the kit gate holds its basin to this profile. Everything else
 // is the crater's: six Grass edges at its own level, Meadow's five scatter rules (a single-tile
-// landform, `scatter::LANDFORMS`), `look_period: Some(6)`, raisable.
+// landform, `scatter::LANDFORMS`), `look_period: Some(6)`, raisable. Two more rules dress the pool's
+// edge (owner CPQ5 b, 2026-12-22, ref-2's reeds and stones): the river's reed clumps and the
+// beach's pebble clusters on its gravel margin, whole footprint above the waterline
+// (`scatter::pool_band`). Appended after Meadow's rules, so their darts leave those in place.
 (
     id: "crater_pool",
     biome: Grass,
@@ -24,6 +27,8 @@
             (piece: "wildflower_clump", density: 4.0, drift: true),
             (piece: "rock_small", density: 0.3),
             (piece: "wildflower_single", density: 6.0, vary: 0.8),
+            (piece: "river_reeds", density: 1.2),
+            (piece: "beach_pebbles", density: 1.0),
         ],
     ),
     look_period: Some(6),

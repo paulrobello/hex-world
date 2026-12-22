@@ -184,8 +184,13 @@ pub fn beach_band(piece: &str) -> Option<BeachBand> {
 /// coastline and scatters freely elsewhere; beach-only dressing keeps its band everywhere, so it
 /// never stands off a coast.
 pub fn coast_band(def: &TileDef, piece: &str) -> Option<BeachBand> {
+    if pool_band(def, piece).is_some() {
+        return None;
+    }
     let band = beach_band(piece)?;
-    let inland = floor_slots(piece).iter().any(|s| !excluded_slot(s));
+    let inland = floor_slots(piece)
+        .iter()
+        .any(|s| !excluded_slot(s) && !POOL_FLOORS.contains(s));
     (!inland || Coastline::of(def, 0).is_some()).then_some(band)
 }
 
@@ -198,7 +203,92 @@ pub const FLOOR_EXEMPT: [&str; 2] = [BEACH_FLOOR, SEABED_FLOOR];
 /// props list those).
 pub fn floor_ok(floors: &[&str], slot: &str) -> bool {
     floors.contains(&slot)
-        && (FLOOR_EXEMPT.contains(&slot) || BANK_FLOORS.contains(&slot) || !excluded_slot(slot))
+        && (FLOOR_EXEMPT.contains(&slot)
+            || BANK_FLOORS.contains(&slot)
+            || POOL_FLOORS.contains(&slot)
+            || !excluded_slot(slot))
+}
+
+// ---------------------------------------------------------------------------------------------
+// Pool shore (owner CPQ5 b, 2026-12-22: ref-2's reeds and stones at the pool's edge): the river's
+// reed clumps and the beach's pebble clusters on a still pool's pale gravel margin, runtime scatter
+// like the river bank's, never baked.
+
+/// The slots the pool shore dressing stands on: the crater pool's gravel margin (an
+/// [`excluded_slot`], which also runs on under its water: the dart keeps the whole footprint dry,
+/// [`pool_dry`]) and the grass just past it, which the footprint reaches onto. Only the shore
+/// pieces list them, and they do not make a beach piece an inland one ([`coast_band`]).
+pub const POOL_FLOORS: [&str; 2] = ["crater_pool_scree", "crater_pool_cap"];
+
+/// Farthest a shore piece's centre stands past a still pool's waterline radius (m): the gravel
+/// margin runs 0.65-0.95 m past it, and its grass foot beyond. Past this the crater floor stands as
+/// high over the water as the margin's top, so the height band alone would not keep a piece at the
+/// shore.
+pub const POOL_REACH: f32 = 1.3;
+
+/// Where a pool shore piece's centre stands on a tile with a still pool (`TileDef::pool`): `(low,
+/// high)`, the ground height under it relative to the pool's waterline, as [`bank_band`] measures
+/// the river bank, within [`POOL_REACH`] of the waterline radius. The bank rises about 0.26 m per
+/// m, so the dry footprint ([`pool_dry`]) puts a reed clump's centre 0.5-0.95 m past the waterline
+/// and a pebble cluster's about 0.6 m. `None` for every other piece and on every other tile.
+pub fn pool_band(def: &TileDef, piece: &str) -> Option<(f32, f32)> {
+    def.pool?;
+    match family(piece) {
+        "river_reeds" => Some((0.10, 0.36)),
+        "beach_pebbles" => Some((0.08, 0.30)),
+        _ => None,
+    }
+}
+
+/// The river bank band of `piece` on `def` ([`bank_band`]): none on a pool tile, whose shore band
+/// ([`pool_band`]) places the same reeds instead.
+pub fn river_band(def: &TileDef, piece: &str) -> Option<(f32, f32)> {
+    if pool_band(def, piece).is_some() {
+        None
+    } else {
+        bank_band(piece)
+    }
+}
+
+/// Whether a pool shore centre at `p` over ground height `h` (tile frame) lies outside its band:
+/// beyond [`POOL_REACH`] past the waterline radius, inside the water's radius, or off the height
+/// band, `slop` metres allowed for a dart off its cell centre (the bank's slope is under 0.3).
+pub(super) fn off_pool_band(def: &TileDef, band: (f32, f32), p: Vec2, h: f32, slop: f32) -> bool {
+    let Some(pool) = def.pool else {
+        return true;
+    };
+    let q = p.distance(Vec2::from(pool.at));
+    let (low, high) = band;
+    let rel = h - pool.waterline;
+    q - slop > pool.radius + POOL_REACH
+        || q + slop < pool.radius
+        || rel + 0.3 * slop < low
+        || rel - 0.3 * slop > high
+}
+
+/// Whether a pool shore piece at `p` with ground reach `reach` (at its largest scale) stands at the
+/// water's edge and clear of it: its centre and every rim and half-rim point on ground at or above
+/// the waterline, and its rim point nearest the water on the gravel margin ([`POOL_FLOORS`]'s
+/// first), so it rests on the margin rather than on the grass past it.
+pub(super) fn pool_dry(surface: &Surface, def: &TileDef, p: Vec2, reach: f32) -> bool {
+    let Some(pool) = def.pool else {
+        return false;
+    };
+    let dry = |q: Vec2| {
+        surface
+            .at(q.x, q.y)
+            .is_some_and(|(y, _)| y >= pool.waterline)
+    };
+    let ring = ring16();
+    let toward = (Vec2::from(pool.at) - p).normalize_or_zero();
+    let edge = p + reach * toward;
+    dry(p)
+        && ring
+            .iter()
+            .all(|d| dry(p + reach * *d) && dry(p + 0.5 * reach * *d))
+        && surface
+            .at(edge.x, edge.y)
+            .is_some_and(|(_, s)| s == POOL_FLOORS[0])
 }
 
 // ---------------------------------------------------------------------------------------------

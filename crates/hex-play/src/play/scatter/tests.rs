@@ -275,6 +275,12 @@ fn landform_scatter_matches_meadow_density() {
                     let (_, slot) = g.surface.at(q.x, q.y).unwrap();
                     if (i.rule as usize) < n {
                         assert_eq!(slot, cap, "{id}: {piece} at {p} on {slot}");
+                    } else if pool_band(def, piece).is_some() {
+                        // The pool shore: `pool_shore_dressing_stands_on_the_dry_margin`.
+                        assert!(
+                            POOL_FLOORS.contains(&slot),
+                            "{id}: {piece} at {p} on {slot}"
+                        );
                     } else {
                         assert_eq!(slot, PEAK_CAP, "{id}: {piece} at {p} on {slot}");
                     }
@@ -3257,4 +3263,102 @@ fn a_budgeted_ground_matches_across_budgets_and_the_ghost_finishes_it() {
         .ground(def, &c, &kit, &mut |id| lod0(id))
         .expect("the ghost finishes it");
     assert_eq!(ground_digest(&finished), whole);
+}
+
+/// The crater pool's shore dressing (owner CPQ5 b): over 64 seeds, reed clumps and pebble clusters
+/// stand at the water's edge, each centre within [`POOL_REACH`] past the waterline radius and on its
+/// height band over the waterline, on the gravel margin or the grass just past it, and the whole
+/// footprint (centre, rim and half rim at its scale) on ground at or above the waterline, so
+/// nothing stands in the water, with its water side on the gravel. Reeds lie along the bank's
+/// contour. Both pieces place, and no tile without a pool takes the band.
+#[test]
+fn pool_shore_dressing_stands_on_the_dry_margin() {
+    let c = catalog();
+    let def = c.get("crater_pool").unwrap();
+    let pool = def.pool.unwrap();
+    let at = Vec2::from(pool.at);
+    let g = prepared(def).unwrap();
+    let (mut reeds, mut pebbles, mut on_gravel, mut total) = (0usize, 0usize, 0usize, 0usize);
+    let (mut planned, mut placed) = (0u32, 0usize);
+    for s in 0..64 {
+        let l = layout(def, cell_seed(3, Axial::new(s, -s)), &g);
+        for (ri, r) in def.props.scatter.iter().enumerate() {
+            if pool_band(def, r.piece.as_str()).is_some() {
+                planned += l.planned[ri];
+                placed += l.placed(ri);
+            }
+        }
+        for inst in &l.instances {
+            let rule = def.props.scatter[inst.rule as usize].piece.as_str();
+            let Some((low, high)) = pool_band(def, rule) else {
+                continue;
+            };
+            let piece = inst.piece(rule);
+            let p = inst.pos.xz();
+            let q = p.distance(at);
+            assert!(
+                q >= pool.radius && q <= pool.radius + POOL_REACH,
+                "{piece} centre {q} m from the pool's centre"
+            );
+            let (h, slot) = g.surface.at(p.x, p.y).unwrap();
+            assert!(POOL_FLOORS.contains(&slot), "{piece} on {slot}");
+            // A pebble cluster stands at the lowest point of its 0.3 m ring (`stand`), the band's
+            // height; reeds at the centre's.
+            let rel = inst.pos.y - pool.waterline;
+            assert!(rel >= low && rel <= high, "{piece} {rel} m over the water");
+            assert!(inst.pos.y <= h + 1e-4, "{piece} over its ground");
+            let reach = footprint(piece).ground * inst.scale;
+            let ring = ring16();
+            for d in std::iter::once(Vec2::ZERO)
+                .chain(ring.iter().map(|d| reach * *d))
+                .chain(ring.iter().map(|d| 0.5 * reach * *d))
+            {
+                let (y, _) = g.surface.at(p.x + d.x, p.y + d.y).unwrap();
+                assert!(y >= pool.waterline, "{piece} at {p}: {y} under the water");
+            }
+            if family(rule) == "river_reeds" {
+                reeds += 1;
+                assert!((inst.pos.y - h).abs() < 1e-4, "reeds at the bank's height");
+                let t = contour(&g.surface, p).unwrap().normalize();
+                let axis = Vec2::new(inst.yaw.cos(), -inst.yaw.sin());
+                assert!(
+                    axis.dot(t).abs() >= DRIFT_YAW_JITTER.cos() - 1e-3,
+                    "reeds across the bank"
+                );
+            } else {
+                pebbles += 1;
+            }
+            total += 1;
+            on_gravel += usize::from(slot == POOL_FLOORS[0]);
+            // The dart checks the water side at the largest scale (scale jitter 0.15).
+            let edge = p + footprint(piece).ground * 1.15 * (at - p).normalize();
+            let (_, edge_slot) = g.surface.at(edge.x, edge.y).unwrap();
+            assert_eq!(
+                edge_slot, POOL_FLOORS[0],
+                "{piece} at {p}: its water side off the gravel"
+            );
+        }
+    }
+    println!(
+        "pool shore: {reeds} reed clumps, {pebbles} pebble clusters, {on_gravel} of {total} on the gravel, placed {placed} of {planned}"
+    );
+    // Owner RPQ3 O3: about twice the first band's 4 reed clumps a pool, so the edge reads from
+    // the play camera; the narrow margin holds about 7 beside the pebbles.
+    assert!(reeds >= 7 * 64, "{reeds} reed clumps over 64 pools");
+    assert!(pebbles >= 6 * 64, "{pebbles} pebble clusters over 64 pools");
+    assert!(
+        on_gravel * 5 >= total,
+        "{on_gravel} of {total} centres on the gravel"
+    );
+    assert!(
+        placed * 10 >= planned as usize * 9,
+        "placed {placed} of {planned}"
+    );
+    for other in c.tiles() {
+        if other.pool.is_none() {
+            for r in &other.props.scatter {
+                assert!(pool_band(other, r.piece.as_str()).is_none(), "{}", other.id);
+            }
+        }
+    }
 }

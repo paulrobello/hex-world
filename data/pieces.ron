@@ -1541,7 +1541,7 @@
             perches: false,
             herd: None,
             rock_base: None,
-            floor_slots: ["beach_sand"],
+            floor_slots: ["beach_sand", "crater_pool_scree", "crater_pool_cap"],
             grows_through: None,
         ),
         (
@@ -2294,7 +2294,7 @@
             perches: false,
             herd: None,
             rock_base: None,
-            floor_slots: ["river_bed", "river_grass", "beach_grass"],
+            floor_slots: ["river_bed", "river_grass", "beach_grass", "crater_pool_scree", "crater_pool_cap"],
             grows_through: None,
         ),
         (

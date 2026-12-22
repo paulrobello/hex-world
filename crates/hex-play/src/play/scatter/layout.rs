@@ -11,15 +11,15 @@ use super::super::APOTHEM;
 use crate::water::tiles::Coastline;
 
 use super::bands::{
-    BANK_REACH, BeachBand, DRIFT_YAW_JITTER, SEABED_BORDER, SEABED_Y, WATER_REST, bank_band,
-    beach_keep, coast_band, dressing_cap, floor_ok, floor_slots, keep_dressing, keep_water, lily,
-    off_beach_band, off_water, ring_band, seabed, spring_nodes, verge_band, water_prop,
-    water_stand,
+    BANK_REACH, BeachBand, DRIFT_YAW_JITTER, SEABED_BORDER, SEABED_Y, WATER_REST, beach_keep,
+    coast_band, dressing_cap, floor_ok, floor_slots, keep_dressing, keep_water, lily,
+    off_beach_band, off_pool_band, off_water, pool_band, pool_dry, ring_band, river_band, seabed,
+    spring_nodes, verge_band, water_prop, water_stand,
 };
 use super::surface::{Surface, Tri, member_tris};
 use super::tables::{
-    FENCE_HALF, Footprint, LANDFORMS, fence, fence_lines, footprint, group_footprint, pick_variant,
-    variant_piece,
+    FENCE_HALF, Footprint, LANDFORMS, family, fence, fence_lines, footprint, group_footprint,
+    pick_variant, variant_piece,
 };
 
 /// Area of the hex cap in m² (pointy-top, circumradius [`HEX_RADIUS`]): what density counts per.
@@ -327,7 +327,8 @@ fn mask(
             (Vec2::from(h.at), c)
         })
         .collect();
-    let bank = bank_band(piece);
+    let bank = river_band(def, piece);
+    let shore = pool_band(def, piece);
     let (rivers, lanes): (Vec<_>, Vec<_>) = def
         .networks
         .iter()
@@ -388,6 +389,9 @@ fn mask(
                 || band.is_some_and(|b| lanes.iter().all(|(l, _)| polyline_distance(p, l) > b))
                 || beach.is_some_and(|(b, c)| off_beach_band(b, c, p, fp.ground))
                 || off_bank(k, p)
+                || shore.is_some_and(|b| {
+                    raster[k].is_none_or(|(h, _)| off_pool_band(def, b, p, h, slop))
+                })
                 || off_water_cell(k, p)
                 || seabed_border.is_some_and(|r| hex_reach(p) > r)
                 || ring
@@ -915,7 +919,9 @@ pub(super) fn every_dart(def: &TileDef, seed: u64, ground: &Prepared) -> Layout 
         let floors = floor_slots(piece);
         let vary = rule.vary.clamp(0.0, 1.0);
         let beach = coast_band(def, piece);
-        let bank = bank_band(piece);
+        let bank = river_band(def, piece);
+        let shore = pool_band(def, piece);
+        let reeds = shore.is_some() && family(piece) == "river_reeds";
         let water = water_prop(piece);
         let mut n = 0;
         for _ in 0..ATTEMPTS * want + 64 {
@@ -949,12 +955,18 @@ pub(super) fn every_dart(def: &TileDef, seed: u64, ground: &Prepared) -> Layout 
             if !clear {
                 continue;
             }
-            let level = bank.is_none() && !water;
+            let level = bank.is_none() && !water && !reeds;
             let Some(y) = stand(&ground.surface, p, floors, reach, level) else {
                 continue;
             };
             // The mask checks the band at its cell centres; the dart, off-centre, exactly.
             if bank.is_some_and(|(low, high)| y < low || y > high) {
+                continue;
+            }
+            if shore.is_some_and(|b| {
+                off_pool_band(def, b, p, y, 0.0)
+                    || !pool_dry(&ground.surface, def, p, reach * (1.0 + jitter))
+            }) {
                 continue;
             }
             let y = match water.then(|| {
@@ -967,7 +979,10 @@ pub(super) fn every_dart(def: &TileDef, seed: u64, ground: &Prepared) -> Layout 
             };
             let y = if seabed(piece) { SEABED_Y } else { y };
             let u = rng.unit();
-            let yaw = match bank.and_then(|_| contour(&ground.surface, p)) {
+            let yaw = match (bank.is_some() || reeds)
+                .then(|| contour(&ground.surface, p))
+                .flatten()
+            {
                 Some(t) => along_yaw(t, u),
                 None if water && !lily(piece) => {
                     uphill_yaw(&ground.surface, p, u).unwrap_or(u * TAU)

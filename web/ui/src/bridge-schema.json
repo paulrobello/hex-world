@@ -2899,7 +2899,9 @@
           "boulder_granite",
           "wildflower_clump",
           "rock_small",
-          "wildflower_single"
+          "wildflower_single",
+          "river_reeds",
+          "beach_pebbles"
         ],
         "stopped": [
           false,

@@ -1,0 +1,96 @@
+{
+  "command": [
+    "target/release/hex-world",
+    "--script",
+    "docs/checkpoints/crater-pool-reeds/crater-pool-reeds-shots.json",
+    "--size",
+    "1600x1000",
+    "--seed",
+    "1",
+    "--fps",
+    "off",
+    "--tilt",
+    "off",
+    "--scenario",
+    "play",
+    "--clock",
+    "fixed",
+    "--water_clock",
+    "fixed"
+  ],
+  "env": {},
+  "attempts": [
+    {
+      "load_before": [
+        43.73,
+        24.66,
+        13.89
+      ],
+      "exit": 0,
+      "timed_out": false,
+      "seconds": 36.4,
+      "load_after": [
+        32.46,
+        23.75,
+        13.98
+      ],
+      "frames": {
+        "crater-pool-reeds-play": {
+          "mean": 0.2086,
+          "luma": 0.2413,
+          "contrast": 0.1907,
+          "problem": null
+        },
+        "crater-pool-reeds-bowl": {
+          "mean": 0.3479,
+          "luma": 0.4072,
+          "contrast": 0.1007,
+          "problem": null
+        },
+        "crater-pool-reeds-close": {
+          "mean": 0.3965,
+          "luma": 0.4354,
+          "contrast": 0.1235,
+          "problem": null
+        },
+        "crater-pool-reeds-shore-low": {
+          "mean": 0.4758,
+          "luma": 0.4917,
+          "contrast": 0.0618,
+          "problem": null
+        },
+        "crater-pool-reeds-beside-dry": {
+          "mean": 0.3404,
+          "luma": 0.3947,
+          "contrast": 0.1333,
+          "problem": null
+        },
+        "crater-pool-reeds-raised-play": {
+          "mean": 0.2589,
+          "luma": 0.3036,
+          "contrast": 0.1177,
+          "problem": null
+        },
+        "crater-pool-reeds-shore-south": {
+          "mean": 0.4295,
+          "luma": 0.445,
+          "contrast": 0.0928,
+          "problem": null
+        },
+        "crater-pool-reeds-shore-west": {
+          "mean": 0.3913,
+          "luma": 0.4013,
+          "contrast": 0.1056,
+          "problem": null
+        },
+        "crater-pool-reeds-ring": {
+          "mean": 0.3859,
+          "luma": 0.4196,
+          "contrast": 0.1251,
+          "problem": null
+        }
+      },
+      "problems": []
+    }
+  ]
+}

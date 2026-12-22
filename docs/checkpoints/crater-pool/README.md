@@ -4,7 +4,7 @@ Status: built and gated on the agent branch. Owner answers 2026-12-22
 (`docs/review/2026-12-20-owner-queue.md` on main): CPR1 approve after the teal rebake, CPQ1 b,
 CPQ2 a, CPQ3 a, CPQ4 a, CPQ5 b as a follow-up card. The teal bed (CPQ1 b) is rebaked, re-shot and
 gated, and the thumbnails are rendered (M6 MiniMac). CPQ2-CPQ4 keep what this branch built, and
-CPQ5's reed band is not on this branch.
+CPQ5's reed and pebble band is built in `docs/checkpoints/crater-pool-reeds/`.
 Decision: owner CR5 O1 (2026-12-21), "the ref-2 floor pool as a new engine water kind, its own
 variant of the crater". References: `assets-source/refs/crater/` (approved PQ16; ref-2 the pool).
 
@@ -97,3 +97,4 @@ variant of the crater". References: `assets-source/refs/crater/` (approved PQ16;
   - a: keep it.
   - b: add a reed and pebble band as a runtime scatter rule, never baked. Recommended, as a
     follow-up card.
+  - **Owner 2026-12-22: b.** Built: `docs/checkpoints/crater-pool-reeds/` (`scatter::pool_band`).
