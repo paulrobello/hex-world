@@ -4,6 +4,15 @@ Start here in a fresh session (Claude Code or Claude Desktop). Then read `CLAUDE
 
 ## State
 
+- 2026-12-21 (10:15 PM PST): **The five follow-up cards are worked; everything open waits on Paul.** Main pushed at `a3a3a0e` (CI 50986027586 green, deployed).
+  - **On main:** rain, thunder and factory-works one-shots (`c120dae`), held silent by `OWNER_PENDING_POOLS` until the owner listens (round 10 of `assets-source/audio/review.html`); factory placement plays the town stinger. Gull refs (`c6fec87`, GQ1). Owner piece approvals recorded for crater and factory (`915264b`).
+  - **Branches awaiting review (not merged, worktrees kept):**
+    - Mountain: `worktree-agent-a3470ef12a5bb53c4`, tip `58628b3`, page `01a29c24110e`, questions MR1 and MQ1-MQ5. Needs `make thumbs` at merge.
+    - Fog and sea rings: `worktree-agent-aa00c14564562c2d1`, tip `039cba7`, page `01a29c555c0a`, questions PFR1 and PFQ1-PFQ4.
+    - Both were rebased onto `a3a3a0e`'s parent, and their checks passed on MiniMac.
+  - **Approvals page:** lists the 8 new cues plus river-babble, surf and waterfall, whose provenance still says owner pending.
+  - **Crater pool:** card `01a29b87b444` waits for the fog merge, because both edit `water.wesl`.
+
 - 2026-12-21 (7:15 PM PST): **Owner "all approved"; four branches merged, pushed and deployed** (`99ce269`, CI 50958307420 green including the Pages deploy).
   - **Landed:** factory tile with `factory_works` and `factory_yard` (the stack rises out of the works; owner FR1 defects fixed), crater tile (dry bowl), harbour runtime (berths, calm basin, harbour-only perches), and P5 precipitation. Answers are recorded in `docs/review/2026-12-20-owner-queue.md` (`0aea6a3`), and the mountain refs are approved (`assets-source/refs/mountain/approval.json`, PQ17 O1).
   - **Integration fixes:** tile counts for 56 tiles, cars test seed 3 -> 2, and a tall-tile thumbnail pose for the factory's 25 m stack (`thumbs.rs` `TALL_TILES`, hex at 86% of the shared scale).
