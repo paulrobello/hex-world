@@ -1,0 +1,219 @@
+{
+  "cueId": "shop-bell-3",
+  "kind": "ambience",
+  "class": "sfx",
+  "version": 1,
+  "use": "Review candidate for the shop-bell pool (owner audition in review.html, round 11); mastered under assets-source/audio/candidates and never loaded by the game until the owner approves it.",
+  "events": [],
+  "loop": null,
+  "playback": "decode",
+  "channels": 1,
+  "provider": {
+    "name": "ElevenLabs",
+    "endpoint": "POST /v1/sound-generation",
+    "model": "eleven_text_to_sound_v2",
+    "subscription": "ElevenLabs Starter (paid, owner account; tier from GET /v1/user/subscription)",
+    "outputFormat": "mp3_44100_128"
+  },
+  "prompt": "Close, isolated recording of a small brass shop-door bell on a curled spring above an old village bakery door, struck as the door swings open: two or three clear, warm, mid-pitched rings with a round brass tone, ringing out and fading to silence over about one and a half seconds. Not tiny, not tinkly, no high sparkle. Studio-quiet background, with silence before and after the bell.",
+  "promptFile": null,
+  "parameters": {
+    "text": "Close, isolated recording of a small brass shop-door bell on a curled spring above an old village bakery door, struck as the door swings open: two or three clear, warm, mid-pitched rings with a round brass tone, ringing out and fading to silence over about one and a half seconds. Not tiny, not tinkly, no high sparkle. Studio-quiet background, with silence before and after the bell.",
+    "model_id": "eleven_text_to_sound_v2",
+    "duration_seconds": 2.5,
+    "prompt_influence": 0.6
+  },
+  "generation": {
+    "id": "526efcee8a0e06481e9da4db2fc19eaf",
+    "generatedAt": "2026-12-22T19:19:20+00:00",
+    "attempt": 113,
+    "creditsCharged": 25,
+    "record": {
+      "path": "assets-source/audio/ambience/shop-bell-3/generation.json",
+      "sha256": "f6b0f82be0af583724f909e94ab7efc15b04b66d682b34f3ab65f71d797f06d9",
+      "bytes": 2260
+    }
+  },
+  "source": {
+    "path": "assets-source/audio/ambience/shop-bell-3/shop-bell-3.mp3",
+    "sha256": "8cfa617d6e271480f74664c295127b9c1084959e9e1f0a0a9f9120b0f21c3285",
+    "bytes": 40585,
+    "codec": "mp3",
+    "sampleRate": 44100,
+    "channels": 2,
+    "durationSeconds": 2.48
+  },
+  "loudness": {
+    "targetLufs": -16.0,
+    "toleranceLu": 1.0,
+    "truePeakCeilingDb": -1.0,
+    "masterTruePeakDb": -2.0,
+    "before": {
+      "integrated": -19.1,
+      "lra": 0.0,
+      "truePeak": -5.0
+    },
+    "master": {
+      "integrated": -16.0,
+      "lra": 0.0,
+      "truePeak": -2.4
+    },
+    "after": {
+      "webm": {
+        "integrated": -16.0,
+        "lra": 0.0,
+        "truePeak": -2.8
+      },
+      "m4a": {
+        "integrated": -16.0,
+        "lra": 0.0,
+        "truePeak": -2.4
+      }
+    }
+  },
+  "processing": [
+    {
+      "step": "decode",
+      "to": "48000 Hz float, 1 ch",
+      "fold": "pan=mono|c0=0.5*c0+0.5*c1"
+    },
+    {
+      "step": "filter",
+      "spec": {
+        "highpassHz": 250,
+        "stages": 2
+      },
+      "chain": "highpass=f=250:poles=2,highpass=f=250:poles=2",
+      "circularPadFrames": 0
+    },
+    {
+      "step": "trim",
+      "leadFramesRemoved": 0,
+      "tailFramesRemoved": 0,
+      "leadThresholdDb": -45.0,
+      "tailThresholdDb": -60.0,
+      "preRollSeconds": 0.003,
+      "fadeInSeconds": 0.001,
+      "fadeOutSeconds": 0.015,
+      "minSeconds": 0.5
+    },
+    {
+      "step": "loudness",
+      "pass1": {
+        "integrated": -19.1,
+        "lra": 0.0,
+        "truePeak": -4.8
+      },
+      "targetLufs": -16.0,
+      "gainDb": 3.1,
+      "requiredPeakReductionDb": 0.3,
+      "mode": "limited",
+      "limiterInputGainDb": 3.1,
+      "limiterPasses": 1,
+      "limiterCeilingDb": -2.5,
+      "windowsOverCeilingPct": 0.8
+    },
+    {
+      "step": "settle",
+      "trimDb": 0.1
+    },
+    {
+      "step": "encode-webm",
+      "bitrate": "64k"
+    },
+    {
+      "step": "encode-m4a",
+      "bitrate": "160k"
+    }
+  ],
+  "master": {
+    "path": "target/audio-master/ambience/shop-bell-3.wav",
+    "sha256": "d71a710699ab17d095b75edbb3877eda4c1a6f64f3c75075727c5a00bb6be1d7",
+    "frames": 119040,
+    "sampleRate": 48000,
+    "format": "WAV float32 (target/, not committed; rebuilt by make audio-master)"
+  },
+  "runtime": [
+    {
+      "path": "assets-source/audio/candidates/shop-bell-3.webm",
+      "sha256": "cd594c2044b932c5d1dd24bf84dcc6ba7958e95517f9714d85d8f9c5b2deb962",
+      "bytes": 23729,
+      "codec": "opus",
+      "bitrate": "64k",
+      "channels": 1,
+      "sampleRate": 48000,
+      "durationSeconds": 2.488,
+      "decodedFrames": 119040,
+      "loudness": {
+        "integrated": -16.0,
+        "lra": 0.0,
+        "truePeak": -2.8
+      },
+      "floor": {
+        "peakWindowDb": -13.7,
+        "floorDb": -71.7,
+        "floorBelowPeakDb": 58.1,
+        "floorBandPct": {
+          "below1500": 31.2,
+          "1500to9k": 68.0,
+          "above9k": 0.8
+        },
+        "interiorWindows": 49,
+        "problems": []
+      },
+      "command": "ffmpeg -nostdin -y -v error -i target/audio-master/ambience/shop-bell-3.wav -map_metadata -1 -fflags +bitexact -flags:a +bitexact -ac 1 -ar 48000 -c:a libopus -b:a 64k -vbr on -compression_level 10 -application audio -frame_duration 20 assets-source/audio/candidates/shop-bell-3.webm"
+    },
+    {
+      "path": "assets-source/audio/candidates/shop-bell-3.m4a",
+      "sha256": "3d565e31d268cac41a5a7a3ef2aa44d19ce70f451e86b63c4d6fe593148c34d2",
+      "bytes": 50767,
+      "codec": "aac",
+      "bitrate": "160k",
+      "channels": 1,
+      "sampleRate": 48000,
+      "durationSeconds": 2.48,
+      "decodedFrames": 119040,
+      "loudness": {
+        "integrated": -16.0,
+        "lra": 0.0,
+        "truePeak": -2.4
+      },
+      "floor": {
+        "peakWindowDb": -13.7,
+        "floorDb": -71.8,
+        "floorBelowPeakDb": 58.1,
+        "floorBandPct": {
+          "below1500": 31.2,
+          "1500to9k": 68.1,
+          "above9k": 0.7
+        },
+        "interiorWindows": 49,
+        "problems": []
+      },
+      "command": "ffmpeg -nostdin -y -v error -i target/audio-master/ambience/shop-bell-3.wav -map_metadata -1 -fflags +bitexact -flags:a +bitexact -ac 1 -ar 48000 -c:a aac -b:a 160k -movflags +faststart assets-source/audio/candidates/shop-bell-3.m4a"
+    }
+  ],
+  "decodedBytes": 476160,
+  "toolVersions": {
+    "ffmpeg": "9.1",
+    "libavcodec": "63.24.100",
+    "libavformat": "63.16.100",
+    "libavfilter": "12.8.100",
+    "libopus": "1.6.1",
+    "aacEncoder": "ffmpeg native aac",
+    "python": "3.14.11",
+    "scripts": {
+      "scripts/audio/audio_lib.py": "1b2e937c201c0e7f363d058a534fc68cd7d30b1997b34adda7f6156fed9bcd6d",
+      "scripts/audio/master.py": "b5c64d3952a5769133a7033062ce63444b9c989150d9dda7f864e085616660d0",
+      "scripts/audio/review.py": "010201a8a94e5529f40606b104400d33c14594e29a00f7685ee1851a0e94ff78"
+    }
+  },
+  "license": "Generated with the owner's paid ElevenLabs Starter subscription. Per PRD D21 the owner holds the rights to this audio, so it is committed to the public Hex World repository and served from hex-world.pardev.net. Rights basis: the owner's D21 attestation; the provider's current terms were not re-verified by the mastering script.",
+  "deviation": null,
+  "approvals": {
+    "technical": "make audio-check",
+    "creative": "pending owner audition (review.html)",
+    "rights": "owner attestation, PRD D21",
+    "owner": "pending"
+  }
+}

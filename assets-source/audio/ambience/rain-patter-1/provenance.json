@@ -3,7 +3,7 @@
   "kind": "ambience",
   "class": "sfx",
   "version": 1,
-  "use": "One rain-patter one-shot: non-positional, on the ambience bus, while it rains (play.weather rain or storm), more often and louder as the rain grows; held until the owner approves it by ear, or on demand (hexWorld.audio.play).",
+  "use": "One rain-patter one-shot: non-positional, on the ambience bus, while it rains (play.weather rain or storm), more often and louder as the rain grows; approved by the owner 2026-12-22, or on demand (hexWorld.audio.play).",
   "events": [],
   "loop": null,
   "playback": "decode",
@@ -219,8 +219,8 @@
   "deviation": null,
   "approvals": {
     "technical": "make audio-check",
-    "creative": "pending owner audition (review.html)",
+    "creative": "owner audition 2026-12-22 (assets-source/audio/review.html)",
     "rights": "owner attestation, PRD D21",
-    "owner": "pending"
+    "owner": "approved (Paul Robello, 2026-12-22: \"all other sounds approved\")"
   }
 }

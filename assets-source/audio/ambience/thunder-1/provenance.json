@@ -3,7 +3,7 @@
   "kind": "ambience",
   "class": "sfx",
   "version": 1,
-  "use": "One thunder roll at the start of a storm's lightning pulse (the bridge's thunder event), at the flash (PQ-D O1), non-positional, louder with the storm; held until the owner approves it by ear, or on demand (hexWorld.audio.play).",
+  "use": "One thunder roll at the start of a storm's lightning pulse (the bridge's thunder event), at the flash (PQ-D O1), non-positional, louder with the storm; approved by the owner 2026-12-22, or on demand (hexWorld.audio.play).",
   "events": [],
   "loop": null,
   "playback": "decode",
@@ -211,8 +211,8 @@
   "deviation": null,
   "approvals": {
     "technical": "make audio-check",
-    "creative": "pending owner audition (review.html)",
+    "creative": "owner audition 2026-12-22 (assets-source/audio/review.html)",
     "rights": "owner attestation, PRD D21",
-    "owner": "pending"
+    "owner": "approved (Paul Robello, 2026-12-22: \"all other sounds approved\")"
   }
 }

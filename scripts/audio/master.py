@@ -523,6 +523,9 @@ def master_cue(layout: A.Layout, reg: dict, cue: dict, tools: dict, script_hashe
                       "rights": "owner attestation, PRD D21", "owner": "pending"},
     }
     prov_path = layout.cue_dir(cue) / "provenance.json"
+    if prov_path.exists():
+        # An owner verdict is recorded by hand after an audition; a re-master must never reset it to pending.
+        prov["approvals"] = json.loads(prov_path.read_text()).get("approvals") or prov["approvals"]
     prov_path.parent.mkdir(parents=True, exist_ok=True)
     prov_path.write_text(json.dumps(prov, indent=2) + "\n")
     lim = next((s for s in steps if s["step"] == "loudness"), {})

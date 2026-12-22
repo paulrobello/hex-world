@@ -3,7 +3,7 @@
   "kind": "ambience",
   "class": "sfx",
   "version": 1,
-  "use": "One soft works sound of the factory-works pool: positional at a factory tile within 3 hex steps of the camera focus, every 35-90 s at random, on the ambience bus; held until the owner approves it by ear, or on demand (hexWorld.audio.play).",
+  "use": "One soft works sound of the factory-works pool: positional at a factory tile within 3 hex steps of the camera focus, every 35-90 s at random, on the ambience bus; approved by the owner 2026-12-22, or on demand (hexWorld.audio.play).",
   "events": [],
   "loop": null,
   "playback": "decode",
@@ -212,8 +212,8 @@
   "deviation": null,
   "approvals": {
     "technical": "make audio-check",
-    "creative": "pending owner audition (review.html)",
+    "creative": "owner audition 2026-12-22 (assets-source/audio/review.html)",
     "rights": "owner attestation, PRD D21",
-    "owner": "pending"
+    "owner": "approved (Paul Robello, 2026-12-22: \"all other sounds approved\")"
   }
 }

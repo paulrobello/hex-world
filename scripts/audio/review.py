@@ -80,10 +80,15 @@ def write(layout: A.Layout, reg: dict) -> None:
     for entry in manifest["cues"]:
         if not entry.get("pool"):
             by_class[entry["class"]].append(card(layout, entry, rel_runtime))
-    sections = pool_sections(layout, reg, manifest, rel_runtime) + ab_sections(layout, manifest, rel_runtime) + "".join(
-        f"<h2>{CLASS_TITLE[c]}</h2><div class=grid>{''.join(cards)}</div>" for c, cards in by_class.items() if cards)
+    sections = (candidate_sections(layout, reg, manifest, rel_runtime) + pool_sections(layout, reg, manifest, rel_runtime)
+                + ab_sections(layout, manifest, rel_runtime) + "".join(
+        f"<h2>{CLASS_TITLE[c]}</h2><div class=grid>{''.join(cards)}</div>" for c, cards in by_class.items() if cards))
     log_path = layout.source / "generation-log.json"
     attempts = len(json.loads(log_path.read_text())["attempts"]) if log_path.exists() else 0
+    pending = [e["id"] for e in manifest["cues"] + manifest.get("candidates", [])
+               if str((json.loads((layout.root / e["provenance"]).read_text()).get("approvals") or {}).get("owner", ""))
+               .startswith("pending")]
+    pending_note = f"Owner approval pending: {', '.join(pending)}." if pending else "No owner approval pending."
     doc = f"""<!doctype html>
 <html lang=en><head><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1">
 <title>Hex World Audio Review</title><style>{STYLE}</style></head>
@@ -93,7 +98,7 @@ def write(layout: A.Layout, reg: dict) -> None:
 measured on the WebM by <code>make audio-master</code>. Loop cues have a gapless Web Audio player that loops at the
 manifest loop points, as the game will; the plain player's <code>loop</code> attribute can gap between repeats in some browsers.
 Serve the repo root over http (<code>python3 -m http.server</code>) for the gapless player.</p>
-<p class=lead>Generation attempts logged: {attempts} of {reg['generationCap']}. Approvals pending: creative and owner.</p>
+<p class=lead>Generation attempts logged: {attempts} of {reg['generationCap']}. {html.escape(pending_note)}</p>
 {sections}
 </main><script>{SCRIPT}</script></body></html>
 """
@@ -128,9 +133,10 @@ POOL_NOTE = {
     "wheat-rustle": ("A dry wheat-ears rustle in one gust, band-passed 250 Hz-12 kHz and gated so it settles to silence. "
                      "wheat-rustle-1 is the retake (attempt 53). The game plays one at a wheat field tile within 3 hex "
                      "steps of the focus every 20-60 s, at level 0.3."),
-    "shop-bell": ("A small shop-door bell, one ElevenLabs take each, high-passed at 250 Hz. Not on a timer: the game rings "
-                  "one 1.2 s after a car parks at a bakery (its door closes first), at the spot, within 3 hex steps of "
-                  "the focus, at level 0.35."),
+    "shop-bell": ("A small shop-door bell, one ElevenLabs take each, high-passed at 250 Hz. shop-bell-2 was retired by the "
+                  "owner 2026-12-22 (see its retiredNote); shop-bell-3 is its round-11 candidate. Not on a timer: the game "
+                  "rings one 1.2 s after a car parks at a bakery (its door closes first), at the spot, within 3 hex steps "
+                  "of the focus, at level 0.35."),
     "train-whistle": ("A steam whistle, one ElevenLabs take each, high-passed at 150 Hz. Mastered, not played: there is no "
                       "rail tile or train in play yet, so only hexWorld.audio.play('train-whistle') sounds it."),
     "train-chuff": ("A steam engine chuffing past, one 6 s one-shot (not a loop), high-passed at 50 Hz. Mastered, not "
@@ -151,14 +157,16 @@ POOL_NOTE = {
                     "band-passed 150 Hz-9 kHz and gated so it settles to silence. Both variants are retakes (attempts "
                     "109 and 110); rain-patter-3 was retired at mastering (see its retiredNote). The game plays one "
                     "non-positionally while it rains, every 4-12 s at full rain and up to about three times rarer and "
-                    "half as loud in a drizzle, at level 0.3. Held until the owner approves it by ear."),
+                    "half as loud in a drizzle, at level 0.3. Approved by the owner 2026-12-22."),
     "thunder": ("A distant thunder roll, one ElevenLabs take each, high-passed at 30 Hz (thunder-2 gated so its fade "
-                "settles). Not on a timer: each storm lightning pulse's thunder event plays one at the flash (PQ-D O1), "
-                "non-positionally, at 0.6 times 0.5-1.0 by the storm. Held until the owner approves it by ear."),
+                "settles). thunder-3 was retired by the owner 2026-12-22 for its clicking onset (see its retiredNote); "
+                "thunder-4 is its round-11 candidate. Not on a timer: each storm lightning pulse's thunder event plays "
+                "one at the flash (PQ-D O1), non-positionally, at 0.6 times 0.5-1.0 by the storm. Approved by the owner "
+                "2026-12-22."),
     "factory-works": ("Soft, distant works sounds for the factory (FQ5 O1): a steam hiss (1), muffled machinery clanks "
                       "(2) and a winding-down steam engine (3), high-passed at 60 Hz, -2 and -3 gated so their tails "
                       "settle. The game plays one at a factory tile within 3 hex steps of the focus every 35-90 s, at "
-                      "level 0.2. Held until the owner approves it by ear."),
+                      "level 0.2. Approved by the owner 2026-12-22."),
 }
 
 
@@ -185,6 +193,8 @@ def pool_sections(layout: A.Layout, reg: dict, manifest: dict, rel_runtime: str)
     pools = list(dict.fromkeys(e["pool"] for e in manifest["cues"] if e.get("pool")))
     pool_round = {p: max(rnd(e) for e in manifest["cues"] if e.get("pool") == p) for p in pools}
     newest = max(pool_round.values(), default=0)
+    if candidate_round(reg, manifest) > newest:
+        newest = -1  # a newer candidate round heads the page (candidate_sections); every shipped pool is earlier
 
     def owner_pending(e: dict) -> bool:
         prov = json.loads((layout.root / e["provenance"]).read_text())
@@ -235,7 +245,7 @@ def previous_card(layout: A.Layout, cue_id: str) -> str:
 
 
 def ab_sections(layout: A.Layout, manifest: dict, rel_runtime: str) -> str:
-    """Owner A/B: re-mastered cues against their previous files, review candidates, and new cues to audition."""
+    """Owner A/B: re-mastered cues against their previous files, and new cues to audition."""
     reg = layout.registry()
     by_id = {e["id"]: e for e in manifest["cues"] + manifest.get("candidates", [])}
     out = []
@@ -247,17 +257,54 @@ def ab_sections(layout: A.Layout, manifest: dict, rel_runtime: str) -> str:
             note = cue.get("filter") and f"New: re-mastered with the filter {html.escape(json.dumps(cue['filter']))}."
             out.append(f"<h2>A/B: {html.escape(cue['id'])}, previous against new</h2><p class=lead>{note or ''}</p>"
                        f"<div class=grid>{prev}{card(layout, by_id[cue['id']], rel_runtime)}</div>")
-    targets = sorted({e["candidateFor"] for e in manifest.get("candidates", [])})
+    new = [by_id[c["id"]] for c in reg["cues"]
+           if c.get("cut") and not c.get("pool") and c["kind"] != "music" and c["id"] in by_id]
+    if new:
+        out.append("<h2>New occasional one-shots</h2><div class=grid>"
+                   + "".join(card(layout, e, rel_runtime) for e in new) + "</div>")
+    return "".join(out)
+
+
+def candidate_round(reg: dict, manifest: dict) -> int:
+    """The newest review round among the review candidates, or 0 with none."""
     cue_by_id = {c["id"]: c for c in reg["cues"]}
+    return max((((cue_by_id.get(e["id"]) or {}).get("review") or {}).get("round", 1)
+                for e in manifest.get("candidates", [])), default=0)
+
+
+def candidate_sections(layout: A.Layout, reg: dict, manifest: dict, rel_runtime: str) -> str:
+    """Review candidates, listed first: a candidate round newer than every shipped pool heads the page with its
+    roundNote. A candidate for a cue (`sourceCue` picks the take) or for a pool (it joins the pool once approved)."""
+    out = []
+    cue_by_id = {c["id"]: c for c in reg["cues"]}
+    rnd_of = lambda e: ((cue_by_id.get(e["id"]) or {}).get("review") or {}).get("round", 1)  # noqa: E731
+    cands = manifest.get("candidates", [])
+    pool_rounds = [((cue_by_id.get(e["id"]) or {}).get("review") or {}).get("round", 0)
+                   for e in manifest["cues"] if e.get("pool")]
+    newest = candidate_round(reg, manifest)
+    if cands and newest > max(pool_rounds, default=0):
+        note = next(((cue_by_id[e["id"]].get("review") or {}).get("roundNote") for e in cands
+                     if rnd_of(e) == newest and (cue_by_id[e["id"]].get("review") or {}).get("roundNote")), "")
+        out.append(f"<h2>Round {newest}: candidates to audition</h2><p class=lead>{html.escape(note or '')}</p>")
+    pools = {e["pool"] for e in manifest["cues"] if e.get("pool")}
+    targets = sorted({e["candidateFor"] for e in cands}, key=lambda t: (-max(rnd_of(e) for e in cands
+                                                                            if e["candidateFor"] == t), t))
     for target in targets:
-        wired = next((c.get("sourceCue") for c in reg["cues"] if c["id"] == target), None)
-        cands = [e for e in manifest["candidates"] if e["candidateFor"] == target]
-        out.append(f"<h2>Candidates for {html.escape(target)}</h2><p class=lead>Pick one. Until then the game's "
-                   f"<code>{html.escape(target)}</code> masters <b>{html.escape(str(wired))}</b> (cues.json "
-                   f"<code>sourceCue</code>). Candidates are not shipped or loaded by the game.</p>")
-        rounds = sorted({(cue_by_id.get(e["id"]) or {}).get("review", {}).get("round", 1) for e in cands}, reverse=True)
+        group_all = [e for e in cands if e["candidateFor"] == target]
+        if target in pools and target not in cue_by_id:
+            approved = [e["id"] for e in manifest["cues"] if e.get("pool") == target]
+            lead = (f"A new take for the <code>{html.escape(target)}</code> pool. Until the owner approves it, the pool "
+                    f"plays only its approved variants ({html.escape(', '.join(approved))}). Candidates are not shipped "
+                    "or loaded by the game.")
+        else:
+            wired = next((c.get("sourceCue") for c in reg["cues"] if c["id"] == target), None)
+            lead = (f"Pick one. Until then the game's <code>{html.escape(target)}</code> masters "
+                    f"<b>{html.escape(str(wired))}</b> (cues.json <code>sourceCue</code>). Candidates are not shipped "
+                    "or loaded by the game.")
+        out.append(f"<h2>Candidates for {html.escape(target)}</h2><p class=lead>{lead}</p>")
+        rounds = sorted({rnd_of(e) for e in group_all}, reverse=True)
         for rnd in rounds:
-            group = [e for e in cands if (cue_by_id.get(e["id"]) or {}).get("review", {}).get("round", 1) == rnd]
+            group = [e for e in group_all if rnd_of(e) == rnd]
             note = next(((cue_by_id[e["id"]].get("review") or {}).get("roundNote") for e in group
                          if (cue_by_id[e["id"]].get("review") or {}).get("roundNote")), None)
             if len(rounds) > 1:
@@ -265,11 +312,6 @@ def ab_sections(layout: A.Layout, manifest: dict, rel_runtime: str) -> str:
                 out.append(f"<h3>Round {rnd} ({label})</h3>" + (f"<p class=lead>{html.escape(note)}</p>" if note else ""))
             out.append("<div class=grid>" + "".join(card(layout, e, rel_runtime, cue_by_id.get(e["id"])) for e in group)
                        + "</div>")
-    new = [by_id[c["id"]] for c in reg["cues"]
-           if c.get("cut") and not c.get("pool") and c["kind"] != "music" and c["id"] in by_id]
-    if new:
-        out.append("<h2>New occasional one-shots</h2><div class=grid>"
-                   + "".join(card(layout, e, rel_runtime) for e in new) + "</div>")
     return "".join(out)
 
 

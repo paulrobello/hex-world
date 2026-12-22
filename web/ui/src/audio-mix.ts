@@ -219,7 +219,7 @@ export interface OneShotRow {
  * Pools the owner has not yet approved by ear: their scheduler rows and event routing stay silent (gated
  * `owner-pending`) until each pool leaves this list, while `hexWorld.audio.play(pool)` still auditions them.
  */
-export const OWNER_PENDING_POOLS: ReadonlySet<string> = new Set(["rain-patter", "thunder", "factory-works"]);
+export const OWNER_PENDING_POOLS: ReadonlySet<string> = new Set<string>();
 
 /** The rain falling now, as the sky draws it: a storm rains at least its own intensity (`Precipitation::rain_now`). */
 export const rainNow = (w: { rain: number; storm: number } | null | undefined): number =>

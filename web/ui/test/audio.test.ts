@@ -1578,7 +1578,7 @@ test("thunder: plays only after a thunder event, one variant at the flash, loude
   assert.deepEqual([gated.play, gated.state.gatedBy, gated.state.events], [null, "muted", 1], "dropped, counted");
 });
 
-test("new weather and factory cues: decoded ambience one-shots routed by the runtime, held for the owner's ear", () => {
+test("weather and factory cues: decoded ambience one-shots routed by the runtime, approved by the owner's ear", () => {
   for (const pool of ["rain-patter", "thunder", "factory-works"]) {
     const variants = manifest.cues.filter((c) => c.pool === pool);
     assert.ok(variants.length >= 2, `${pool} has variants`);
@@ -1587,10 +1587,20 @@ test("new weather and factory cues: decoded ambience one-shots routed by the run
       assert.equal(busOf(c), "ambience", `${c.id} plays on the ambience bus`);
       assert.deepEqual(c.events, [], `${c.id} is routed by the runtime, never every variant per event`);
     }
-    assert.ok(OWNER_PENDING_POOLS.has(pool), `${pool} waits for the owner's approval by ear`);
-    assert.equal(poolGate(pool, null), "owner-pending");
-    assert.equal(poolGate(pool, "muted"), "muted", "the mix gate reports first");
+    assert.ok(!OWNER_PENDING_POOLS.has(pool), `${pool} was approved by the owner 2026-12-22`);
+    assert.equal(poolGate(pool, null), null, `${pool} plays`);
+    assert.equal(poolGate(pool, "muted"), "muted", "the mix gate still applies");
   }
+  assert.deepEqual(
+    manifest.cues.filter((c) => c.pool === THUNDER.pool).map((c) => c.id),
+    ["thunder-1", "thunder-2"],
+    "the owner retired thunder-3 (2026-12-22); its round-11 retake is a candidate, never loaded",
+  );
+  assert.deepEqual(
+    manifest.cues.filter((c) => c.pool === SHOP_BELL.pool).map((c) => c.id),
+    ["shop-bell-1"],
+    "the owner retired shop-bell-2 (2026-12-22); its round-11 retake is a candidate, never loaded",
+  );
   assert.equal(poolGate("forest-birds", null), null, "approved pools play");
   assert.ok(!ONE_SHOTS.some((r) => r.pool === THUNDER.pool), "thunder has no timer row");
   assert.ok(!eventCues(manifest.cues).has("thunder"), "no cue lists the thunder event");

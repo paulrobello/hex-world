@@ -1137,33 +1137,6 @@
       "provenance": "assets-source/audio/ambience/shop-bell-1/provenance.json"
     },
     {
-      "id": "shop-bell-2",
-      "kind": "ambience",
-      "class": "sfx",
-      "status": "mastered",
-      "pool": "shop-bell",
-      "events": [],
-      "playback": "decode",
-      "channels": 1,
-      "loop": null,
-      "durationSeconds": 2.48,
-      "decodedBytes": 476160,
-      "targetLufs": -16.0,
-      "files": {
-        "webm": {
-          "path": "ambience/shop-bell-2.webm",
-          "sha256": "e3e95901ed0cec8b5fa8cc5266362aa0d21ef9377d0e44ac9fcad91fdfbff774",
-          "bytes": 24376
-        },
-        "m4a": {
-          "path": "ambience/shop-bell-2.m4a",
-          "sha256": "9a2960ffe24194b8838704886973a99ebe670db3fda0c1fe8fc655a2b8b84aef",
-          "bytes": 48905
-        }
-      },
-      "provenance": "assets-source/audio/ambience/shop-bell-2/provenance.json"
-    },
-    {
       "id": "train-whistle-1",
       "kind": "ambience",
       "class": "sfx",
@@ -2023,33 +1996,6 @@
       "provenance": "assets-source/audio/ambience/thunder-2/provenance.json"
     },
     {
-      "id": "thunder-3",
-      "kind": "ambience",
-      "class": "sfx",
-      "status": "mastered",
-      "pool": "thunder",
-      "events": [],
-      "playback": "decode",
-      "channels": 1,
-      "loop": null,
-      "durationSeconds": 6.0,
-      "decodedBytes": 1152000,
-      "targetLufs": -16.0,
-      "files": {
-        "webm": {
-          "path": "ambience/thunder-3.webm",
-          "sha256": "a9e4f77ab0bddc6c3af721d57acf3ddaacc9320f33279f5b23b2959d6251c8bf",
-          "bytes": 48217
-        },
-        "m4a": {
-          "path": "ambience/thunder-3.m4a",
-          "sha256": "ffc6ca5a850e59771d19d0b7391f22362b19ebf6bbb5e380034fb7e024e6e286",
-          "bytes": 114868
-        }
-      },
-      "provenance": "assets-source/audio/ambience/thunder-3/provenance.json"
-    },
-    {
       "id": "factory-works-1",
       "kind": "ambience",
       "class": "sfx",
@@ -2131,5 +2077,62 @@
       "provenance": "assets-source/audio/ambience/factory-works-3/provenance.json"
     }
   ],
-  "candidates": []
+  "candidates": [
+    {
+      "id": "shop-bell-3",
+      "kind": "ambience",
+      "class": "sfx",
+      "status": "candidate",
+      "candidateFor": "shop-bell",
+      "pool": "shop-bell",
+      "events": [],
+      "playback": "decode",
+      "channels": 1,
+      "loop": null,
+      "durationSeconds": 2.48,
+      "decodedBytes": 476160,
+      "targetLufs": -16.0,
+      "files": {
+        "webm": {
+          "path": "../../assets-source/audio/candidates/shop-bell-3.webm",
+          "sha256": "cd594c2044b932c5d1dd24bf84dcc6ba7958e95517f9714d85d8f9c5b2deb962",
+          "bytes": 23729
+        },
+        "m4a": {
+          "path": "../../assets-source/audio/candidates/shop-bell-3.m4a",
+          "sha256": "3d565e31d268cac41a5a7a3ef2aa44d19ce70f451e86b63c4d6fe593148c34d2",
+          "bytes": 50767
+        }
+      },
+      "provenance": "assets-source/audio/ambience/shop-bell-3/provenance.json"
+    },
+    {
+      "id": "thunder-4",
+      "kind": "ambience",
+      "class": "sfx",
+      "status": "candidate",
+      "candidateFor": "thunder",
+      "pool": "thunder",
+      "events": [],
+      "playback": "decode",
+      "channels": 1,
+      "loop": null,
+      "durationSeconds": 6.0,
+      "decodedBytes": 1152000,
+      "targetLufs": -16.0,
+      "files": {
+        "webm": {
+          "path": "../../assets-source/audio/candidates/thunder-4.webm",
+          "sha256": "6c8a1fcdf400dbee47a5765fa46447f7e76eebe002a79268591fa2137b4d0215",
+          "bytes": 51427
+        },
+        "m4a": {
+          "path": "../../assets-source/audio/candidates/thunder-4.m4a",
+          "sha256": "8d947cac3cb20f8b56e4946d35c2d2c8cee8059d866af973461ecdcbc5ee2ffb",
+          "bytes": 120976
+        }
+      },
+      "provenance": "assets-source/audio/ambience/thunder-4/provenance.json"
+    }
+  ]
 }

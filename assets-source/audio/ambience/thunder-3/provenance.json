@@ -211,8 +211,8 @@
   "deviation": null,
   "approvals": {
     "technical": "make audio-check",
-    "creative": "pending owner audition (review.html)",
+    "creative": "owner rejected 2026-12-22 (assets-source/audio/review.html): \"thunder3 starts with a funky clicking\"; retired",
     "rights": "owner attestation, PRD D21",
-    "owner": "pending"
+    "owner": "rejected (Paul Robello, 2026-12-22: \"thunder3 starts with a funky clicking\")"
   }
 }
