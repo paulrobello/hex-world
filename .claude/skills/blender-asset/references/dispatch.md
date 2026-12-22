@@ -65,3 +65,10 @@ that built it instead of starting a fresh one.
     without it), plus any per-piece Rust it needs outside that file (perch geometry in
     `canopy_perches`, an animal's `hex_render::animal::RIGS` row, a scatter band in
     `scatter/bands.rs`), for the orchestrator to land.
+12. **A new tile's catalog position.** `BUILTIN_TILES` order is the Tiles sheet order, and only the
+    first nine fitting rows carry number keys. Add a tile after the road tiles unless the owner wants
+    it ahead of them: the factory after the bakery pushed Road straight to row 10 beside a road end
+    and `e2e/ui.mjs` died on `keyboard.press("")` (2026-12-21). The same order feeds every seeded
+    catalog walk (hex-sim `cars_never_leave_the_road_graph`, hex-app
+    `mirror_matches_from_world_after_random_edits`): after any catalog change, count each seed's cars
+    with an appended `#[ignore]` probe test before re-picking seeds.

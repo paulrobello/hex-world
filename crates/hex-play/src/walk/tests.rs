@@ -122,6 +122,7 @@ fn every_obstacle_reports_its_own_kind() {
         ("lighthouse", "building"),
         ("bakery_shop*", "building"),
         ("rail_station_shelter", "building"),
+        ("factory_*", "building"),
         ("tree_*", "tree"),
         ("sapling_*", "tree"),
         ("shrub_*", "tree"),
@@ -198,9 +199,10 @@ fn every_collider_piece_has_a_label() {
 
 /// Only the paddock fence's collider has disjoint parts (one box per run) and only
 /// `barn_red_b` declares its own (`data/pieces.ron` `declared_parts`, seven), as do the wells (one roof
-/// footprint for `well_stone`, seven for `well_stone_b`) and the lighthouse (its tower and six wall
-/// runs); every other obstacle is one part, so
-/// it keeps the whole collider's hull and body exactly as before.
+/// footprint for `well_stone`, seven for `well_stone_b`), the lighthouse (its tower and six wall
+/// runs), the factory works (the building and its chimney stack) and the factory yard (four wall
+/// runs); every other obstacle is one part, so it keeps the whole collider's hull and body exactly as
+/// before.
 #[test]
 fn only_the_fence_collider_splits_into_parts() {
     for piece in obstacles() {
@@ -220,6 +222,26 @@ fn only_the_fence_collider_splits_into_parts() {
                 let (foot, top) = p.body.unwrap();
                 assert!((foot + 0.35).abs() < 1e-3 && top >= 0.9, "{foot}..{top}");
             }
+        } else if piece == "factory_yard" {
+            assert_eq!(s.parts.len(), 4, "four wall runs");
+            for p in &s.parts {
+                assert_eq!(p.hull.len(), 4, "{:?}", p.hull);
+                let (foot, top) = p.body.unwrap();
+                assert!((foot + 0.35).abs() < 1e-3, "{foot}");
+                assert!((top - 1.67).abs() < 1e-3, "{top}");
+            }
+        } else if piece == "factory_works" {
+            assert_eq!(s.parts.len(), 2, "the building and its chimney stack");
+            let tops: Vec<f32> = s.parts.iter().map(|p| p.body.unwrap().1).collect();
+            for p in &s.parts {
+                assert_eq!(p.hull.len(), 4, "{:?}", p.hull);
+                let (foot, _) = p.body.unwrap();
+                assert!((foot + 0.35).abs() < 1e-3, "{foot}");
+            }
+            assert!(
+                (tops[1] - 25.0).abs() < 1e-3,
+                "the stack to its cap: {tops:?}"
+            );
         } else if piece == "barn_red_b" {
             assert_eq!(
                 s.parts.len(),
@@ -684,6 +706,139 @@ fn lighthouse_parts_hold_the_tower_and_wall() {
         "tower top {} finial {finial}",
         parts[0][4]
     );
+}
+
+/// The factory's declared parts hold their pieces' LOD0 (owner 2026-12-21, the chimney comes out of
+/// the works): every works vertex the walker can meet (above the ground, below 3 m: the roof's
+/// overhang and copings are overhead) and every stack vertex stands in the building or stack part,
+/// the stack part reaches the cap, and every yard vertex above the setts but the gate leaves (which
+/// stand open into the yard) stands in a wall run.
+#[test]
+fn factory_parts_hold_the_works_stack_and_yard_walls() {
+    let held = |parts: &[[f32; 5]], p: &[f32; 3]| {
+        parts.iter().any(|&[x0, x1, z0, z1, t]| {
+            (x0 - 0.02..=x1 + 0.02).contains(&p[0])
+                && (z0 - 0.02..=z1 + 0.02).contains(&p[2])
+                && p[1] <= t + 0.02
+        })
+    };
+    let works = declared_parts("factory_works").unwrap();
+    let mut cap = f32::MIN;
+    for (t, slot) in mesh_tris("factory_works", "lod0").unwrap() {
+        let stack = slot == "factory_works_shaft" || slot == "factory_works_soot";
+        for p in t.iter().filter(|p| p[1] > 0.1 && (stack || p[1] < 3.0)) {
+            if stack {
+                cap = cap.max(p[1]);
+            }
+            assert!(held(works, p), "{slot} vertex {p:?} outside its parts");
+        }
+    }
+    assert!(
+        (works[1][4] - cap).abs() < 0.05,
+        "stack top {} cap {cap}",
+        works[1][4]
+    );
+    let yard = declared_parts("factory_yard").unwrap();
+    for (t, slot) in mesh_tris("factory_yard", "lod0").unwrap() {
+        if slot == "factory_yard_iron" {
+            continue;
+        }
+        for p in t.iter().filter(|p| p[1] > 0.1) {
+            assert!(held(yard, p), "{slot} vertex {p:?} outside its parts");
+        }
+    }
+}
+
+/// `data/pieces.ron` `walk_floors` is the yard's LOD0 setts: the rect is the setts' upward faces'
+/// bounds and the top their height, in the tile frame of the factory's hero placement (owner
+/// 2026-12-21: the walker stood about 8 cm below them).
+#[test]
+fn walk_floors_match_the_kit() {
+    let c = catalog();
+    for f in walk_floors() {
+        let def = c.get(&f.tile).unwrap();
+        let mut seen = 0;
+        for h in &def.props.hero {
+            let piece = h.piece.as_str();
+            let Some(tris) = mesh_tris(piece, "lod0") else {
+                continue;
+            };
+            let up: Vec<[f32; 3]> = tris
+                .iter()
+                .filter(|(t, s)| {
+                    s.ends_with("_setts") && {
+                        let [a, b, c] = t.map(Vec3::from);
+                        (b - a).cross(c - a).normalize().y.abs() > 0.99
+                    }
+                })
+                .flat_map(|(t, _)| t.iter().copied())
+                .collect();
+            if up.is_empty() {
+                continue;
+            }
+            seen += 1;
+            assert_eq!(h.yaw_deg, 0.0, "{}", def.id);
+            let x: Vec<f32> = up.iter().map(|p| p[0] + h.at[0]).collect();
+            let z: Vec<f32> = up.iter().map(|p| p[2] + h.at[1]).collect();
+            let lo = |v: &[f32]| v.iter().copied().fold(f32::MAX, f32::min);
+            let hi = |v: &[f32]| v.iter().copied().fold(f32::MIN, f32::max);
+            let rect = [lo(&x), hi(&x), lo(&z), hi(&z)];
+            for (a, b) in rect.iter().zip(f.rect) {
+                assert!(
+                    (a - b).abs() < 0.02,
+                    "{}: setts {rect:?}, walk floor {:?}",
+                    def.id,
+                    f.rect
+                );
+            }
+            for p in &up {
+                assert!(
+                    (p[1] + h.y - f.top).abs() < 0.01,
+                    "{}: sett top {} vs {}",
+                    def.id,
+                    p[1],
+                    f.top
+                );
+            }
+        }
+        assert_eq!(seen, 1, "{}: one hero carries the floor", f.tile);
+    }
+}
+
+/// The walker stands on the factory yard's setts, not the meadow under them (owner 2026-12-21:
+/// about 8 cm below), walks onto them from the road verge through the open gate and back on the
+/// meadow outside the yard, at every rotation of the tile.
+#[test]
+fn the_walker_stands_on_the_factory_setts() {
+    let floor = walk_floors().iter().find(|f| f.tile == "factory").unwrap();
+    let [x0, x1, z0, z1] = floor.rect;
+    for rotation in [0u8, 1, 3] {
+        let g = world(&[(0, 0, "factory", rotation)]);
+        let turn = piece_rotation(rotation);
+        let at = |x: f32, z: f32| (turn * Vec3::new(x, 0.0, z)).xz();
+        let centre = at((x0 + x1) / 2.0, (z0 + z1) / 2.0);
+        let y = g.ground(centre).unwrap();
+        assert!(
+            (y - floor.top).abs() < 1e-4,
+            "r{rotation}: yard centre at {y}"
+        );
+        // Outside the yard's east wall, on the meadow (its relief sits at or below 0).
+        let out = g.ground(at(x1 + 1.5, (z0 + z1) / 2.0)).unwrap();
+        assert!(
+            out < floor.top - 0.03,
+            "r{rotation}: meadow beside the yard at {out}"
+        );
+        // The gate opening (yard frame x -1.85..0.75 at the south wall, tile x 4.05..6.65): from the
+        // verge 3 m south of it, north into the yard.
+        let gate = at(5.35, z1 + 3.0);
+        let s = walk(&g, gate, (turn * Vec3::NEG_Z).xz(), 4.5);
+        assert_eq!(s.blocked, None, "r{rotation}: through the gate");
+        assert!(
+            (s.pos.y - floor.top).abs() < 1e-4,
+            "r{rotation}: on the setts at {}",
+            s.pos.y
+        );
+    }
 }
 
 /// The lighthouse's lamp meets `hex_render::lighthouse`: in every LOD a `lighthouse_lamp_lod<n>` node

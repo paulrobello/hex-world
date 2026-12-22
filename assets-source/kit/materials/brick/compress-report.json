@@ -1,0 +1,147 @@
+{
+  "name": "brick",
+  "date": "2026-12-21T06:27:31.041Z",
+  "toolVersions": {
+    "gltfTransform": "4.5.1",
+    "meshoptimizer": "1.3.0",
+    "ktxSoftware": "ktx version: v4.4.2",
+    "node": "v26.15.0"
+  },
+  "settings": {
+    "meshopt": "EXT_meshopt_compression QUANTIZE (FLOAT attributes)",
+    "uastcQuality": 4,
+    "uastcThreads": 1,
+    "uastcAslrOff": true,
+    "zstd": 18,
+    "rdo": {
+      "albedo": {
+        "srgb": true,
+        "rdo": 0.5,
+        "normalize": false
+      },
+      "emissive": {
+        "srgb": true,
+        "rdo": 0.5,
+        "normalize": false
+      },
+      "normal": {
+        "srgb": false,
+        "rdo": 0.25,
+        "normalize": true
+      },
+      "orm": {
+        "srgb": false,
+        "rdo": 0.5,
+        "normalize": false
+      },
+      "masks": {
+        "srgb": false,
+        "rdo": 0.5,
+        "normalize": false
+      }
+    }
+  },
+  "textureEncodes": [
+    {
+      "channel": "albedo",
+      "family": "bc7",
+      "path": "assets/kit/p1/materials/brick/brick.albedo.bc7.ktx2",
+      "format": "BC7_SRGB",
+      "transfer": "srgb",
+      "vkFormat": 146,
+      "levels": 11,
+      "bytes": 1051724,
+      "sha256": "506ae32fc459bb7d03c74f93945abea8018c21a255160d38101250ad1c50d0e3"
+    },
+    {
+      "channel": "albedo",
+      "family": "astc",
+      "path": "assets/kit/p1/materials/brick/brick.albedo.astc.ktx2",
+      "format": "ASTC_SRGB",
+      "transfer": "srgb",
+      "vkFormat": 158,
+      "levels": 11,
+      "bytes": 1013463,
+      "sha256": "dccbfa04f5af69b8f25c8560e2298b691f9adeb9df840193a4b027b3114f70c2"
+    },
+    {
+      "channel": "albedo",
+      "family": "png",
+      "path": "assets/kit/p1/materials/brick/brick.albedo.png",
+      "format": "PNG",
+      "transfer": "srgb",
+      "bytes": 1755239,
+      "sha256": "1d0e1031bb4fb36c31fb86581e6f4e56ade797849604fbaeb7b4b5eb5fe31e32"
+    },
+    {
+      "channel": "normal",
+      "family": "bc7",
+      "path": "assets/kit/p1/materials/brick/brick.normal.bc7.ktx2",
+      "format": "BC7_UNORM",
+      "transfer": "linear",
+      "vkFormat": 145,
+      "levels": 11,
+      "bytes": 916447,
+      "sha256": "b8e5c7f9238079b177a5fbb5ca045d13a5f07ad97e69b8dc839197e673f99755"
+    },
+    {
+      "channel": "normal",
+      "family": "astc",
+      "path": "assets/kit/p1/materials/brick/brick.normal.astc.ktx2",
+      "format": "ASTC_UNORM",
+      "transfer": "linear",
+      "vkFormat": 157,
+      "levels": 11,
+      "bytes": 928488,
+      "sha256": "2ed68a5022db7f4409bda14eef2937a30ea9e15031df3efa28998ed17203adf2"
+    },
+    {
+      "channel": "normal",
+      "family": "png",
+      "path": "assets/kit/p1/materials/brick/brick.normal.png",
+      "format": "PNG",
+      "transfer": "linear",
+      "bytes": 1749278,
+      "sha256": "3957276b60298f55aa39931c3c01861e86e708a7d4d5f35507c92bb75ef3b004"
+    },
+    {
+      "channel": "orm",
+      "family": "bc7",
+      "path": "assets/kit/p1/materials/brick/brick.orm.bc7.ktx2",
+      "format": "BC7_UNORM",
+      "transfer": "linear",
+      "vkFormat": 145,
+      "levels": 11,
+      "bytes": 517931,
+      "sha256": "1004ca9bc204abc3593ba1ac6f9ef8cca2eb968db214a3c3ee0f235183226f91"
+    },
+    {
+      "channel": "orm",
+      "family": "astc",
+      "path": "assets/kit/p1/materials/brick/brick.orm.astc.ktx2",
+      "format": "ASTC_UNORM",
+      "transfer": "linear",
+      "vkFormat": 157,
+      "levels": 11,
+      "bytes": 531040,
+      "sha256": "b66c5d509e099f9f562321602880fe9cff9285c3fd4772fc4a5193e7ca288db4"
+    },
+    {
+      "channel": "orm",
+      "family": "png",
+      "path": "assets/kit/p1/materials/brick/brick.orm.png",
+      "format": "PNG",
+      "transfer": "linear",
+      "bytes": 870963,
+      "sha256": "515de61aea18ade07022f2103861cf41692e3aa7a76aae42f4bfc17dd2a0b651"
+    }
+  ],
+  "budgets": {
+    "class": "tileable",
+    "ktxMax": 3600000,
+    "ktxBytes": {
+      "bc7": 2486102,
+      "astc": 2472991
+    }
+  }
+}

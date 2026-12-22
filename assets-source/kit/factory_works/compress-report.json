@@ -1,0 +1,90 @@
+{
+  "name": "factory_works",
+  "date": "2026-12-21T22:05:03.515Z",
+  "toolVersions": {
+    "gltfTransform": "4.5.1",
+    "meshoptimizer": "1.3.0",
+    "ktxSoftware": "ktx version: v4.4.2",
+    "node": "v26.15.0"
+  },
+  "settings": {
+    "meshopt": "EXT_meshopt_compression QUANTIZE (FLOAT attributes)",
+    "uastcQuality": 4,
+    "uastcThreads": 1,
+    "uastcAslrOff": true,
+    "zstd": 18,
+    "rdo": {
+      "albedo": {
+        "srgb": true,
+        "rdo": 0.5,
+        "normalize": false
+      },
+      "emissive": {
+        "srgb": true,
+        "rdo": 0.5,
+        "normalize": false
+      },
+      "normal": {
+        "srgb": false,
+        "rdo": 0.25,
+        "normalize": true
+      },
+      "orm": {
+        "srgb": false,
+        "rdo": 0.5,
+        "normalize": false
+      },
+      "masks": {
+        "srgb": false,
+        "rdo": 0.5,
+        "normalize": false
+      }
+    }
+  },
+  "textureEncodes": [
+    {
+      "channel": "masks",
+      "family": "bc7",
+      "path": "assets/kit/p1/factory_works/factory_works.masks.bc7.ktx2",
+      "format": "BC7_UNORM",
+      "transfer": "linear",
+      "vkFormat": 145,
+      "levels": 11,
+      "bytes": 292202,
+      "sha256": "614fe842a6ad33b588db331f9316f53d01fd2eeebf878712c14ec4b4ce9b0670"
+    },
+    {
+      "channel": "masks",
+      "family": "astc",
+      "path": "assets/kit/p1/factory_works/factory_works.masks.astc.ktx2",
+      "format": "ASTC_UNORM",
+      "transfer": "linear",
+      "vkFormat": 157,
+      "levels": 11,
+      "bytes": 277807,
+      "sha256": "5bc8a4f07b2e4ec8348f96a3795be526d98d0fe4f53aeb15916ed15d3320b55b"
+    },
+    {
+      "channel": "masks",
+      "family": "png",
+      "path": "assets/kit/p1/factory_works/factory_works.masks.png",
+      "format": "PNG",
+      "transfer": "linear",
+      "bytes": 455879,
+      "sha256": "5423a9fa148299373898b9fd0fbf831b4937301e64fdb324982a1480f725ca08"
+    }
+  ],
+  "budgets": {
+    "class": "piece",
+    "ktxMax": 1500000,
+    "ktxBytes": {
+      "bc7": 292202,
+      "astc": 277807
+    },
+    "glbBytes": 133136
+  },
+  "glb": {
+    "bytes": 133136,
+    "sha256": "f8e321929e086b99a1435c0e798f20c4db18f6d84a4ae00caf80d4f686553888"
+  }
+}

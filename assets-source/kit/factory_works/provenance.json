@@ -1,0 +1,335 @@
+{
+  "pieceId": "factory_works",
+  "version": 1,
+  "route": "scripted",
+  "generator": {
+    "path": "scripts/blender/kit/factory_works.py",
+    "sha256": "b5427095e16f84fe80cab28360a0a8c7c36ca85a555c071ff3f77b9bc3e6465b"
+  },
+  "generatorDeps": [
+    {
+      "path": "scripts/blender/kit/_factory.py",
+      "sha256": "2b628f965543aa439f89eadfa9593e05d5a48e39a0703288734e8702f198eb7f"
+    },
+    {
+      "path": "scripts/blender/kit/_house.py",
+      "sha256": "54f10f79da191519ad188938a4e948438924c8d0ae632a490b8c2f3922a3f789"
+    }
+  ],
+  "authoringAgent": {
+    "harness": "claude-code",
+    "model": "claude-opus-5-5"
+  },
+  "blender": "5.2.2 LTS",
+  "toolVersions": {
+    "gltfTransform": "4.5.1",
+    "meshoptimizer": "1.3.0",
+    "ktxSoftware": "ktx version: v4.4.2",
+    "node": "v26.15.0"
+  },
+  "bake": {
+    "aoDistanceM": 0.6,
+    "blender": "5.2.2 LTS",
+    "channels": {
+      "masks": {
+        "colorspace": "linear",
+        "size": 1024
+      }
+    },
+    "device": "CPU",
+    "layout": {
+      "baseRadius": 1.08,
+      "cartDoorY": -0.75,
+      "chimneyAt": [
+        5.85,
+        1.95
+      ],
+      "chimneyTop": 25,
+      "eave": 6.2,
+      "flueRadius": 0.6,
+      "halfSize": [
+        5.4,
+        2.4
+      ],
+      "ridge": 7.254735595784069,
+      "stringCourse": [
+        3.36,
+        0.18
+      ],
+      "stringCuts": [
+        [
+          -1.5577945491468361,
+          -1.2351666049839538
+        ],
+        [
+          0.05779454914683613,
+          -0.26483339501604625
+        ]
+      ],
+      "tileAt": [
+        -3.4,
+        -7.7
+      ]
+    },
+    "lod2Drops": {
+      "factory_works_iron": "downpipes 0.10 m, glazing bars 0.05 m wide and the stack's 0.3 m bands: under a pixel at 400 m (0.31 m)"
+    },
+    "marginPx": 4,
+    "maskStats": {
+      "aoMean": 0.7632167339324951,
+      "aoP05": 0.01568627543747425,
+      "centroids": {
+        "lod0": {
+          "minA": {
+            "glass": 0.408,
+            "iron": 0.016,
+            "slate": 0.125,
+            "stone": 0.047,
+            "timber": 0.392,
+            "walls": 0
+          },
+          "unbakedTris": 0
+        },
+        "lod1": {
+          "minA": {
+            "glass": 0.969,
+            "iron": 0.016,
+            "slate": 0,
+            "stone": 0,
+            "timber": 1,
+            "walls": 0
+          },
+          "unbakedTris": 0
+        },
+        "lod2": {
+          "minA": {
+            "glass": 1,
+            "slate": 0,
+            "stone": 0,
+            "timber": 1,
+            "walls": 0
+          },
+          "unbakedTris": 0
+        },
+        "lod3": {
+          "minA": {
+            "iron": 0.361,
+            "shaft": 0.812,
+            "soot": 0.749,
+            "stone": 0.298
+          },
+          "unbakedTris": 0
+        },
+        "lod4": {
+          "minA": {
+            "shaft": 0.812,
+            "soot": 1,
+            "stone": 1
+          },
+          "unbakedTris": 0
+        },
+        "lod5": {
+          "minA": {
+            "shaft": 0.796,
+            "soot": 1,
+            "stone": 1
+          },
+          "unbakedTris": 0
+        }
+      },
+      "coverage": 0.5107793807983398,
+      "filledTexels": 48244,
+      "nightTexels": 25325
+    },
+    "masksDensityPxPerM": {
+      "factory_works_lod0": {
+        "max": 39.15630169534021,
+        "median": 12.036154488548387,
+        "min": 8.5647504414241
+      },
+      "factory_works_lod1": {
+        "max": 39.44088805052937,
+        "median": 12.036127310816491,
+        "min": 8.455286032662602
+      },
+      "factory_works_lod2": {
+        "max": 39.843111181959465,
+        "median": 12.036193085608993,
+        "min": 8.57918667368307
+      }
+    },
+    "receiverSignature": "a78d4a9178a8d5778c08a8b90d31ad2cbc279d443760845e7bf1148a5c3f43e8",
+    "samples": 64,
+    "shaftTileUvScale": 16,
+    "shaftUvPerM": 0.03125,
+    "skipped": false,
+    "texelDensityPxPerM": {
+      "max": 39.15630169534021,
+      "median": 12.036154488548387,
+      "min": 8.5647504414241
+    },
+    "uvMargin": 0.01
+  },
+  "lods": [
+    {
+      "lod": 0,
+      "tris": 1496,
+      "ratio": 1
+    },
+    {
+      "lod": 1,
+      "tris": 724,
+      "ratio": 0.4839572192513369
+    },
+    {
+      "lod": 2,
+      "tris": 208,
+      "ratio": 0.13903743315508021
+    }
+  ],
+  "collider": {
+    "node": "factory_works_collider"
+  },
+  "sockets": [],
+  "pivot": "hex_center",
+  "texelDensityPxPerM": {
+    "max": 39.15630169534021,
+    "median": 12.036154488548387,
+    "min": 8.5647504414241
+  },
+  "compression": {
+    "meshopt": "EXT_meshopt_compression QUANTIZE (FLOAT attributes)",
+    "budgets": {
+      "class": "piece",
+      "ktxMax": 1500000,
+      "ktxBytes": {
+        "bc7": 292202,
+        "astc": 277807
+      },
+      "glbBytes": 133136
+    },
+    "textureEncodes": [
+      {
+        "channel": "masks",
+        "family": "bc7",
+        "path": "assets/kit/p1/factory_works/factory_works.masks.bc7.ktx2",
+        "format": "BC7_UNORM",
+        "transfer": "linear",
+        "vkFormat": 145,
+        "levels": 11,
+        "bytes": 292202,
+        "sha256": "614fe842a6ad33b588db331f9316f53d01fd2eeebf878712c14ec4b4ce9b0670"
+      },
+      {
+        "channel": "masks",
+        "family": "astc",
+        "path": "assets/kit/p1/factory_works/factory_works.masks.astc.ktx2",
+        "format": "ASTC_UNORM",
+        "transfer": "linear",
+        "vkFormat": 157,
+        "levels": 11,
+        "bytes": 277807,
+        "sha256": "5bc8a4f07b2e4ec8348f96a3795be526d98d0fe4f53aeb15916ed15d3320b55b"
+      },
+      {
+        "channel": "masks",
+        "family": "png",
+        "path": "assets/kit/p1/factory_works/factory_works.masks.png",
+        "format": "PNG",
+        "transfer": "linear",
+        "bytes": 455879,
+        "sha256": "5423a9fa148299373898b9fd0fbf831b4937301e64fdb324982a1480f725ca08"
+      }
+    ]
+  },
+  "derivedFiles": [
+    {
+      "path": "assets/kit/p1/factory_works/factory_works.glb",
+      "sha256": "f8e321929e086b99a1435c0e798f20c4db18f6d84a4ae00caf80d4f686553888",
+      "bytes": 133136
+    },
+    {
+      "path": "assets/kit/p1/factory_works/factory_works.masks.bc7.ktx2",
+      "sha256": "614fe842a6ad33b588db331f9316f53d01fd2eeebf878712c14ec4b4ce9b0670",
+      "bytes": 292202
+    },
+    {
+      "path": "assets/kit/p1/factory_works/factory_works.masks.astc.ktx2",
+      "sha256": "5bc8a4f07b2e4ec8348f96a3795be526d98d0fe4f53aeb15916ed15d3320b55b",
+      "bytes": 277807
+    },
+    {
+      "path": "assets/kit/p1/factory_works/factory_works.masks.png",
+      "sha256": "5423a9fa148299373898b9fd0fbf831b4937301e64fdb324982a1480f725ca08",
+      "bytes": 455879
+    }
+  ],
+  "references": [
+    {
+      "path": "assets-source/refs/factory/ref-1.jpg",
+      "sha256": "784e3b453aacb53eed483c152379ffe3492d01dce53974cf1d8e228e4aa8b293",
+      "sourceSha256": "0a04c4cffd13b915170109baaba4691db9eec5c628e3b1cb7463ac9b87031a2b",
+      "provider": "higgsfield",
+      "model": "nano_banana_pro",
+      "jobId": "54ab1f02-cdda-4cef-a478-cd19d1427822",
+      "prompt": "A single flat-sided hexagonal diorama tile, 32 m across, lush meadow grass cap and the hexagon side walls show a thin grass lip over dark root-filled topsoil that darkens softly downward into a near-black foot, one continuous dark earth, with a Victorian red-brick works: one long two-storey building of warm red brick laid in neat courses with pale stone sills and lintels, rows of tall arched windows of small iron-framed panes, a north-light sawtooth roof of grey slate with glazed slopes, a pair of tall arched timber cart doors, and one tall round tapering red-brick chimney about 25 m high with a dark iron band near its top and a plain corbelled cap standing on a yard of worn grey granite setts. The yard meets one flat edge of the tile square-on, where it joins a short stub of 6 m wide two-lane asphalt country road, faded dashed white centre line, low concrete kerbs, grass verges with tufts and small bushes. A low red-brick boundary wall with stone coping and a pair of iron gates runs along the front of the yard. The yard is clear, with no crates, barrels or carts, and the chimney top is clean with no smoke, stylized-real diorama miniature, real PBR materials, slightly exaggerated proportions, soft noon sun, neutral grey studio background, 35 degree three-quarter view"
+    },
+    {
+      "path": "assets-source/refs/factory/ref-2.jpg",
+      "sha256": "2af38865560411830da1d9a02066bea22d3f0078547254fa70b9549f7bafece7",
+      "sourceSha256": "95164fce874ec334637382897c25878674fa3ac5bbeb1b3a9af018a267e617dc",
+      "provider": "higgsfield",
+      "model": "nano_banana_pro",
+      "jobId": "10bf5461-3b08-45cc-9e0f-61c13c0402e2",
+      "prompt": "Close-up of the front of a Victorian red-brick works: one long two-storey building of warm red brick laid in neat courses with pale stone sills and lintels, rows of tall arched windows of small iron-framed panes, a north-light sawtooth roof of grey slate with glazed slopes, a pair of tall arched timber cart doors, and one tall round tapering red-brick chimney about 25 m high with a dark iron band near its top and a plain corbelled cap: the tall arched iron-framed windows, the pale stone sills and lintels, the arched timber cart doors, the foot of the round tapering brick chimney and the sawtooth slate roof with its glazed slopes, on a yard of worn grey granite setts, every surface plain and unmarked with no signs or lettering, stylized-real diorama miniature, real PBR materials, slightly exaggerated proportions, soft noon sun, neutral grey studio background, 35 degree three-quarter view"
+    },
+    {
+      "path": "assets-source/refs/factory/ref-3.jpg",
+      "sha256": "a7370f537cc3b1f204408e0c83f993e9b5e8c2d834611f4646fa967376e63feb",
+      "sourceSha256": "47581b72054af625edfaa5aacb6ce293c436dd3b1ef1c61287683801f4047370",
+      "provider": "higgsfield",
+      "model": "nano_banana_pro",
+      "jobId": "a65dc5c0-84d5-4ad2-9163-c95224f2a418",
+      "prompt": "A single flat-sided hexagonal diorama tile, 32 m across, seen from a high camera looking down at about 65 degrees elevation so all six hexagon edges read clearly, lush meadow grass cap and the hexagon side walls show a thin grass lip over dark root-filled topsoil that darkens softly downward into a near-black foot, one continuous dark earth, with a Victorian red-brick works: one long two-storey building of warm red brick laid in neat courses with pale stone sills and lintels, rows of tall arched windows of small iron-framed panes, a north-light sawtooth roof of grey slate with glazed slopes, a pair of tall arched timber cart doors, and one tall round tapering red-brick chimney about 25 m high with a dark iron band near its top and a plain corbelled cap on a yard of worn grey granite setts that meets one flat edge square-on at a short stub of 6 m wide two-lane asphalt country road, faded dashed white centre line, low concrete kerbs, grass verges with tufts and small bushes, a low red-brick boundary wall with iron gates along the front of the yard. The yard is clear and the chimney top is clean with no smoke. Stylized-real diorama miniature, real PBR materials, slightly exaggerated proportions, soft noon sun, neutral grey studio background"
+    }
+  ],
+  "license": "MIT (original work, Hex World repo)",
+  "validation": {
+    "pass": true,
+    "date": "2026-12-21T22:06:22.544Z",
+    "checks": [
+      "kit_gate geometry",
+      "kit_gate textures",
+      "kit_gate bevy reimport",
+      "blender reimport sockets",
+      "six-view render"
+    ]
+  },
+  "approvals": [
+    {
+      "who": "Paul Robello (owner)",
+      "when": "2026-12-20",
+      "gate": "reference",
+      "approved": [
+        "assets-source/refs/factory/ref-1.jpg",
+        "assets-source/refs/factory/ref-2.jpg",
+        "assets-source/refs/factory/ref-3.jpg"
+      ],
+      "notes": "PQ14 O1: all three approved in chat. The tile follows ref-1 (Victorian red-brick works, sawtooth slate roof, 25 m chimney, sett yard behind a brick wall, road stub on one edge); ref-2 for the brick, window and chimney detail. Chimney smoke is a runtime effect."
+    },
+    {
+      "gate": "piece",
+      "status": "pending",
+      "requested": "2026-12-20",
+      "revision": "revision 1",
+      "notes": "Pending owner review; not an approval. P6 factory works per PQ14 O1 (ref-1 tile, ref-2 detail): a two-storey red-brick block 10.8 x 4.8 m, eaves 6.2 m, under a four-bay saw-tooth (ridge-and-furrow, as ref-1) slate roof with glazed rooflight strips on each east slope; round-headed iron-framed windows in brick arches with stone sills and keystones, stone plinth, string course, quoins and gable copings, iron downpipes, an arched front door and arched timber cart doors in the east gable onto the yard. Walls sample the new world-space brick set (scripts/blender/kit/mat_brick.py); stone and slate the plaster set tinted. Masks: R snow on roof, walls and ledges, G porosity, B night on every window and rooflight. Review sheet: docs/checkpoints/factory/."
+    },
+    {
+      "gate": "piece",
+      "status": "pending",
+      "requested": "2026-12-21",
+      "revision": "revision 2",
+      "notes": "Pending owner review; not an approval. Finishing pass: window and rooflight glass darkened from tan to ref-2's dark glazing (manifest colour only, GLB unchanged). Review sheet: docs/checkpoints/factory/sheet.jpg."
+    }
+  ]
+}

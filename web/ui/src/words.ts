@@ -14,6 +14,7 @@ export const TILE_NAMES: Record<string, string> = {
   wheat_field: "Wheat field",
   house_cluster: "House cluster",
   bakery: "Bakery",
+  factory: "Factory",
   road_straight: "Road straight",
   road_bend_120: "Road bend 120°",
   road_bend_60: "Road bend 60°",

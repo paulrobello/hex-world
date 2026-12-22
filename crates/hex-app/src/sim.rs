@@ -740,7 +740,9 @@ mod tests {
     #[test]
     fn mirror_matches_from_world_after_random_edits() {
         let (mut undos, mut bulldozes, mut max_pairs, mut cars) = (0, 0, 0, 0);
-        for seed in 0..24u64 {
+        // The walk draws tiles by catalog index, so a catalog change reshuffles every seed; cars
+        // spawn in only a few of them (with the factory after the roads: seeds 52, 56 and 57).
+        for seed in 0..64u64 {
             let mut g = GameState::new(seed);
             let mut sim = CarSim::new(&g.world, &g.catalog);
             let mut rng = Rng(seed * 7919 + 1);

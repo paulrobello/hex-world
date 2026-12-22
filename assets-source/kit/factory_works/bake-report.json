@@ -1,0 +1,143 @@
+{
+  "aoDistanceM": 0.6,
+  "blender": "5.2.2 LTS",
+  "channels": {
+    "masks": {
+      "colorspace": "linear",
+      "size": 1024
+    }
+  },
+  "device": "CPU",
+  "layout": {
+    "baseRadius": 1.08,
+    "cartDoorY": -0.75,
+    "chimneyAt": [
+      5.85,
+      1.95
+    ],
+    "chimneyTop": 25.0,
+    "eave": 6.2,
+    "flueRadius": 0.6,
+    "halfSize": [
+      5.4,
+      2.4
+    ],
+    "ridge": 7.254735595784069,
+    "stringCourse": [
+      3.36,
+      0.18
+    ],
+    "stringCuts": [
+      [
+        -1.5577945491468361,
+        -1.2351666049839538
+      ],
+      [
+        0.05779454914683613,
+        -0.26483339501604625
+      ]
+    ],
+    "tileAt": [
+      -3.4,
+      -7.7
+    ]
+  },
+  "lod2Drops": {
+    "factory_works_iron": "downpipes 0.10 m, glazing bars 0.05 m wide and the stack's 0.3 m bands: under a pixel at 400 m (0.31 m)"
+  },
+  "marginPx": 4,
+  "maskStats": {
+    "aoMean": 0.7632167339324951,
+    "aoP05": 0.01568627543747425,
+    "centroids": {
+      "lod0": {
+        "minA": {
+          "glass": 0.408,
+          "iron": 0.016,
+          "slate": 0.125,
+          "stone": 0.047,
+          "timber": 0.392,
+          "walls": 0.0
+        },
+        "unbakedTris": 0
+      },
+      "lod1": {
+        "minA": {
+          "glass": 0.969,
+          "iron": 0.016,
+          "slate": 0.0,
+          "stone": 0.0,
+          "timber": 1.0,
+          "walls": 0.0
+        },
+        "unbakedTris": 0
+      },
+      "lod2": {
+        "minA": {
+          "glass": 1.0,
+          "slate": 0.0,
+          "stone": 0.0,
+          "timber": 1.0,
+          "walls": 0.0
+        },
+        "unbakedTris": 0
+      },
+      "lod3": {
+        "minA": {
+          "iron": 0.361,
+          "shaft": 0.812,
+          "soot": 0.749,
+          "stone": 0.298
+        },
+        "unbakedTris": 0
+      },
+      "lod4": {
+        "minA": {
+          "shaft": 0.812,
+          "soot": 1.0,
+          "stone": 1.0
+        },
+        "unbakedTris": 0
+      },
+      "lod5": {
+        "minA": {
+          "shaft": 0.796,
+          "soot": 1.0,
+          "stone": 1.0
+        },
+        "unbakedTris": 0
+      }
+    },
+    "coverage": 0.5107793807983398,
+    "filledTexels": 48244,
+    "nightTexels": 25325
+  },
+  "masksDensityPxPerM": {
+    "factory_works_lod0": {
+      "max": 39.15630169534021,
+      "median": 12.036154488548387,
+      "min": 8.5647504414241
+    },
+    "factory_works_lod1": {
+      "max": 39.44088805052937,
+      "median": 12.036127310816491,
+      "min": 8.455286032662602
+    },
+    "factory_works_lod2": {
+      "max": 39.843111181959465,
+      "median": 12.036193085608993,
+      "min": 8.57918667368307
+    }
+  },
+  "receiverSignature": "a78d4a9178a8d5778c08a8b90d31ad2cbc279d443760845e7bf1148a5c3f43e8",
+  "samples": 64,
+  "shaftTileUvScale": 16.0,
+  "shaftUvPerM": 0.03125,
+  "skipped": false,
+  "texelDensityPxPerM": {
+    "max": 39.15630169534021,
+    "median": 12.036154488548387,
+    "min": 8.5647504414241
+  },
+  "uvMargin": 0.01
+}

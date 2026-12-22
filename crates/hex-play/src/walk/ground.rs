@@ -22,6 +22,7 @@ use hex_render::kit_runtime::piece_rotation;
 use super::shape::{Obstacle, PickProp, PieceShape, hull};
 use super::tables::{
     centre_obstacles, footprint_obstacles, is_car_ground, is_obstacle, piece_posts, prop_kind,
+    walk_floors,
 };
 
 /// The walker's body radius (m): how close its centre comes to a wall, a trunk or an edge.
@@ -130,6 +131,9 @@ struct CellGround {
     ford: bool,
     /// [`ride_max`] of the tile; `f32::MIN` for a placeholder.
     ride_max: f32,
+    /// The tile's [`walk_floors`]: rectangles in the tile frame and their tops, which the walker
+    /// stands on where they are above the surface.
+    floors: Vec<([f32; 4], f32)>,
 }
 
 /// How far (m) from a road lane's centreline a car's wheels reach: the widest lane offset
@@ -377,6 +381,11 @@ impl WalkGround {
                     water_kind(def, t.rotation),
                     Some(WaterKind::River | WaterKind::Spring(_))
                 ),
+                floors: walk_floors()
+                    .iter()
+                    .filter(|f| f.tile == def.id)
+                    .map(|f| (f.rect, f.top))
+                    .collect(),
             };
             if def.is_mega() {
                 // Each ring cell stands on its own member's ground; until the piece loads, flat at
@@ -540,11 +549,20 @@ impl WalkGround {
         }
         let d = p - g.centre;
         let l = turn((6 - g.rotation % 6) % 6, [d.x, 0.0, d.y]);
+        let floor = g
+            .floors
+            .iter()
+            .filter(|([x0, x1, z0, z1], _)| {
+                (*x0..=*x1).contains(&l[0]) && (*z0..=*z1).contains(&l[2])
+            })
+            .map(|(_, top)| *top)
+            .fold(f32::MIN, f32::max);
         let h = g.y0
             + match &g.surface {
                 Some(s) => s.at(l[0], l[2]).ok_or(Blocked::Edge)?.0,
                 None => 0.0,
-            };
+            }
+            .max(floor);
         let depth = if g.water {
             (g.water_y - h).max(0.0)
         } else {

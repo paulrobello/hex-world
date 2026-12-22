@@ -1,0 +1,31 @@
+{
+  "blender": "5.2.2 LTS",
+  "generator": {
+    "path": "scripts/blender/kit/factory_works.py",
+    "sha256": "b5427095e16f84fe80cab28360a0a8c7c36ca85a555c071ff3f77b9bc3e6465b"
+  },
+  "generatorDeps": [
+    {
+      "path": "scripts/blender/kit/_factory.py",
+      "sha256": "2b628f965543aa439f89eadfa9593e05d5a48e39a0703288734e8702f198eb7f"
+    },
+    {
+      "path": "scripts/blender/kit/_house.py",
+      "sha256": "54f10f79da191519ad188938a4e948438924c8d0ae632a490b8c2f3922a3f789"
+    }
+  ],
+  "lodTris": {
+    "factory_works_lod0": 1496,
+    "factory_works_lod1": 724,
+    "factory_works_lod2": 208
+  },
+  "nodes": [
+    "factory_works",
+    "factory_works_collider",
+    "factory_works_lod0",
+    "factory_works_lod1",
+    "factory_works_lod2"
+  ],
+  "pieceId": "factory_works",
+  "sockets": []
+}

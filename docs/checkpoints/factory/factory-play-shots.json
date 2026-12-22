@@ -1,0 +1,136 @@
+{
+  "command": [
+    "target/release/hex-world",
+    "--script",
+    "docs/checkpoints/factory/factory-play.json",
+    "--size",
+    "1600x1000",
+    "--seed",
+    "1",
+    "--fps",
+    "off",
+    "--tilt",
+    "off",
+    "--tilt",
+    "off",
+    "--scenario",
+    "play"
+  ],
+  "env": {},
+  "attempts": [
+    {
+      "load_before": [
+        2.26,
+        5.2,
+        5.71
+      ],
+      "exit": 0,
+      "timed_out": false,
+      "seconds": 46.9,
+      "load_after": [
+        2.61,
+        4.89,
+        5.57
+      ],
+      "frames": {
+        "factory-play": {
+          "mean": 0.2307,
+          "luma": 0.2637,
+          "contrast": 0.1701,
+          "problem": null
+        },
+        "factory-high": {
+          "mean": 0.278,
+          "luma": 0.3198,
+          "contrast": 0.1315,
+          "problem": null
+        },
+        "factory-seam-road": {
+          "mean": 0.2641,
+          "luma": 0.29,
+          "contrast": 0.1855,
+          "problem": null
+        },
+        "factory-seam-bakery": {
+          "mean": 0.2751,
+          "luma": 0.2997,
+          "contrast": 0.169,
+          "problem": null
+        },
+        "factory-seam-meadow": {
+          "mean": 0.202,
+          "luma": 0.2295,
+          "contrast": 0.2352,
+          "problem": null
+        },
+        "factory-close-front": {
+          "mean": 0.246,
+          "luma": 0.2491,
+          "contrast": 0.2001,
+          "problem": null
+        },
+        "factory-close-back": {
+          "mean": 0.0545,
+          "luma": 0.0553,
+          "contrast": 0.1951,
+          "problem": null
+        },
+        "factory-close-west": {
+          "mean": 0.1087,
+          "luma": 0.1147,
+          "contrast": 0.2422,
+          "problem": null
+        },
+        "factory-close-yard": {
+          "mean": 0.3169,
+          "luma": 0.3303,
+          "contrast": 0.1663,
+          "problem": null
+        },
+        "factory-close-stack": {
+          "mean": 0.2742,
+          "luma": 0.2994,
+          "contrast": 0.1965,
+          "problem": null
+        },
+        "factory-scale-bakery": {
+          "mean": 0.2238,
+          "luma": 0.2416,
+          "contrast": 0.213,
+          "problem": null
+        },
+        "factory-walk-yard": {
+          "mean": 0.2661,
+          "luma": 0.2699,
+          "contrast": 0.1272,
+          "problem": null
+        },
+        "factory-walk-chimney": {
+          "mean": 0.2618,
+          "luma": 0.259,
+          "contrast": 0.1012,
+          "problem": null
+        },
+        "factory-walk-gate": {
+          "mean": 0.267,
+          "luma": 0.2669,
+          "contrast": 0.1509,
+          "problem": null
+        },
+        "factory-chimney-sky": {
+          "mean": 0.2243,
+          "luma": 0.214,
+          "contrast": 0.0863,
+          "problem": null
+        },
+        "factory-walk-front": {
+          "mean": 0.2597,
+          "luma": 0.2626,
+          "contrast": 0.1575,
+          "problem": null
+        }
+      },
+      "problems": []
+    }
+  ]
+}

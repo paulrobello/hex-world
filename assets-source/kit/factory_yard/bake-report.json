@@ -1,0 +1,98 @@
+{
+  "aoDistanceM": 0.8,
+  "blender": "5.2.2 LTS",
+  "channels": {
+    "masks": {
+      "colorspace": "linear",
+      "size": 1024
+    }
+  },
+  "device": "CPU",
+  "layout": {
+    "gateX": [
+      -1.85,
+      0.75
+    ],
+    "halfSize": [
+      3.8,
+      2.25
+    ],
+    "northWallEnd": -2.5700000000000007,
+    "settTop": 0.06,
+    "settWest": -3.92,
+    "stackAt": [
+      -3.4500000000000006,
+      2.4000000000000004
+    ],
+    "tileAt": [
+      5.9,
+      -7.25
+    ],
+    "wallTop": 1.4500000000000002
+  },
+  "lod2Drops": {
+    "factory_yard_iron": "gate leaves of 0.03 m bars: under a pixel at 400 m (0.31 m)",
+    "factory_yard_stone": "coping 0.1 m and pier caps 0.12 m tall: under a pixel at 400 m (0.31 m)"
+  },
+  "marginPx": 4,
+  "maskStats": {
+    "aoMean": 0.6061326861381531,
+    "aoP05": 0.0,
+    "centroids": {
+      "lod0": {
+        "minA": {
+          "iron": 0.0,
+          "setts": 0.094,
+          "stone": 0.0,
+          "walls": 0.0
+        },
+        "unbakedTris": 0
+      },
+      "lod1": {
+        "minA": {
+          "iron": 0.592,
+          "setts": 0.094,
+          "stone": 0.0,
+          "walls": 0.0
+        },
+        "unbakedTris": 0
+      },
+      "lod2": {
+        "minA": {
+          "setts": 0.078,
+          "walls": 0.0
+        },
+        "unbakedTris": 0
+      }
+    },
+    "coverage": 0.5921125411987305,
+    "filledTexels": 560,
+    "nightTexels": 0
+  },
+  "masksDensityPxPerM": {
+    "factory_yard_lod0": {
+      "max": 32.87346527746092,
+      "median": 32.87157558678034,
+      "min": 32.30611539830793
+    },
+    "factory_yard_lod1": {
+      "max": 32.87198513328762,
+      "median": 32.8716085263062,
+      "min": 32.306714164786925
+    },
+    "factory_yard_lod2": {
+      "max": 32.87167059587093,
+      "median": 32.871599179488406,
+      "min": 32.87157140373952
+    }
+  },
+  "receiverSignature": "5a411c8bc91657537acff9e12d31aec7952d72370ccffe6892fce2b3af2bba44",
+  "samples": 64,
+  "skipped": false,
+  "texelDensityPxPerM": {
+    "max": 32.87346527746092,
+    "median": 32.87157558678034,
+    "min": 32.30611539830793
+  },
+  "uvMargin": 0.01
+}

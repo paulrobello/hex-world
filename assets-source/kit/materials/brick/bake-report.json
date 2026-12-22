@@ -1,0 +1,33 @@
+{
+  "blender": "5.2.2 LTS",
+  "device": "numpy",
+  "generator": "scripts/blender/kit/mat_brick.py",
+  "generatorDeps": [],
+  "generatorSha256": "2314bd323f170c53effc08e93c019ffae995060d2386d8af0eee196cd45b4c0a",
+  "method": "numpy-drawn",
+  "samples": 0,
+  "set": "brick",
+  "size": 1024,
+  "stats": {
+    "albedoMeanSrgb": [
+      0.6079,
+      0.3509,
+      0.2652
+    ],
+    "brickCover": 0.8309,
+    "mirrorCorrelation": {
+      "flipU": 0.67,
+      "flipV": 0.4661
+    },
+    "pitchM": [
+      0.2222,
+      0.0769
+    ],
+    "roughMean": 0.8801,
+    "wrapEdgeLumaDiff": {
+      "u": 0.0184,
+      "v": 0.0177
+    }
+  },
+  "tileM": 2.0
+}

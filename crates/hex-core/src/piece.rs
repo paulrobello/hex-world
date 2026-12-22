@@ -211,6 +211,16 @@ pub struct FootprintObstacle {
     pub parts: Vec<Vec<[f32; 2]>>,
 }
 
+/// A level floor a tile's hero lays over its ground that the walker stands on (a paved yard): the
+/// tile, the rectangle in the tile frame (`[x min, x max, z min, z max]`) and its top (m).
+#[derive(Clone, Debug, PartialEq, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct WalkFloor {
+    pub tile: String,
+    pub rect: [f32; 4],
+    pub top: f32,
+}
+
 /// A collider part that is not a kit piece of its own (a centre's lever, a viaduct pier, a
 /// landform's rock foot), with the label walk and photo mode report for it.
 #[derive(Clone, Debug, PartialEq, Deserialize)]
@@ -233,6 +243,7 @@ pub struct PieceTable {
     pub car_ground: Vec<String>,
     pub centre_obstacles: Vec<CentreObstacle>,
     pub footprint_obstacles: Vec<FootprintObstacle>,
+    pub walk_floors: Vec<WalkFloor>,
     /// The tree a `hedge_oak` run of a field boundary carries at its centre.
     pub hedgerow_oak: String,
     #[serde(skip)]
@@ -409,7 +420,7 @@ mod tests {
 
     fn table(entry: &str) -> Result<PieceTable, ron::error::SpannedError> {
         PieceTable::parse(&format!(
-            "(pieces: [{entry}], parts: [], not_ground: [], car_ground: [], centre_obstacles: [], footprint_obstacles: [], hedgerow_oak: \"x\")"
+            "(pieces: [{entry}], parts: [], not_ground: [], car_ground: [], centre_obstacles: [], footprint_obstacles: [], walk_floors: [], hedgerow_oak: \"x\")"
         ))
     }
 

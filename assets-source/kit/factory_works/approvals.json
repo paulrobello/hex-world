@@ -1,0 +1,16 @@
+[
+  {
+    "gate": "piece",
+    "status": "pending",
+    "requested": "2026-12-20",
+    "revision": "revision 1",
+    "notes": "Pending owner review; not an approval. P6 factory works per PQ14 O1 (ref-1 tile, ref-2 detail): a two-storey red-brick block 10.8 x 4.8 m, eaves 6.2 m, under a four-bay saw-tooth (ridge-and-furrow, as ref-1) slate roof with glazed rooflight strips on each east slope; round-headed iron-framed windows in brick arches with stone sills and keystones, stone plinth, string course, quoins and gable copings, iron downpipes, an arched front door and arched timber cart doors in the east gable onto the yard. Walls sample the new world-space brick set (scripts/blender/kit/mat_brick.py); stone and slate the plaster set tinted. Masks: R snow on roof, walls and ledges, G porosity, B night on every window and rooflight. Review sheet: docs/checkpoints/factory/."
+  },
+  {
+    "gate": "piece",
+    "status": "pending",
+    "requested": "2026-12-21",
+    "revision": "revision 2",
+    "notes": "Pending owner review; not an approval. Finishing pass: window and rooflight glass darkened from tan to ref-2's dark glazing (manifest colour only, GLB unchanged). Review sheet: docs/checkpoints/factory/sheet.jpg."
+  }
+]

@@ -6,7 +6,9 @@
 //! - **Ground.** A tile's ground is [`crate::play::scatter::Surface`] built from its base, centre and lane edge
 //!   pieces (`scatter::ground_pieces`), sampled in the tile frame: meadow cap, road, beach slope,
 //!   river banks and bed, the bridge deck, and hero props that are ground (`scatter::ground_props`:
-//!   the station platform's paving and ramps). A tile whose ground pieces are outside the kit (a
+//!   the station platform's paving and ramps), raised to a tile's level floors where its obstacle
+//!   hero lays one (`data/pieces.ron` `walk_floors`: the factory's sett yard). A tile whose ground
+//!   pieces are outside the kit (a
 //!   placeholder) stands at y = 0, the placeholder cap. Tiles hidden until their pack arrives
 //!   ([`crate::play::PlayWaiting`]) are not ground at all.
 //! - **Water.** On a tile with water (`water::tiles::water_kind`) the surface is [`crate::water::tiles::water_y`] of the tile's level: the

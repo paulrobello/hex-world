@@ -180,6 +180,12 @@
         ]
       },
       {
+        "id": "factory",
+        "tiles": [
+          "factory"
+        ]
+      },
+      {
         "id": "hillside",
         "tiles": [
           "hillside_000001",
@@ -1267,6 +1273,83 @@
           "wildflower_single",
           "bush_verge"
         ],
+        "stopped": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false
+        ],
+        "top": 0,
+        "tunnel": null
+      },
+      {
+        "edges": [
+          "Road",
+          "Grass",
+          "Grass",
+          "Road",
+          "Grass",
+          "Grass"
+        ],
+        "footprint": false,
+        "heights": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ]
+        ],
+        "id": "factory",
+        "land": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "lanes": [
+          [
+            0.0,
+            6.0,
+            0.0
+          ],
+          null,
+          null,
+          [
+            0.0,
+            6.0,
+            0.0
+          ],
+          null,
+          null
+        ],
+        "outer": null,
+        "period": 6,
+        "rail": false,
+        "raisable": true,
+        "scatter": [],
         "stopped": [
           false,
           false,

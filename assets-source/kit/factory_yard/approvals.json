@@ -1,0 +1,16 @@
+[
+  {
+    "gate": "piece",
+    "status": "pending",
+    "requested": "2026-12-20",
+    "revision": "revision 1",
+    "notes": "Pending owner review; not an approval. P6 factory yard per PQ14 O1: a level granite-sett yard 7.6 x 4.5 m against the works' east gable, a low brick wall with stone coping and capped piers on three sides with an iron double gate standing open toward the north verge, and the 25 m chimney in the back corner: a square brick plinth, a smooth round tapering brick shaft (shared ring vertices, smooth shading: the lighthouse rejection's lesson) on UV0 brick through tileUvScale 16 so courses stay level round it, a stone base course, two iron bands, a corbelled stone-capped head and an open sooted flue. Smoke is not built (runtime effect, owner). Review sheet: docs/checkpoints/factory/."
+  },
+  {
+    "gate": "piece",
+    "status": "pending",
+    "requested": "2026-12-21",
+    "revision": "revision 2",
+    "notes": "Pending owner review; not an approval. Finishing pass: the chimney crown rebuilt as ref-1/ref-2's corbel, brick drum and lipped stone cap (the first build flared into a rounded bulb in engine); LODs 1,444 / 666 / 148. Review sheet: docs/checkpoints/factory/sheet.jpg."
+  }
+]

@@ -90,6 +90,13 @@
 // footprint_obstacles: landform tiles' standing rock that blocks the walker, as (tile, part,
 // convex parts of its footprint in the tile frame). The grass slopes and scree below the rock are
 // walkable ground.
+// walk_floors: level floors a tile's obstacle hero lays over its ground that the walker stands on
+// rather than the meadow under them, as (tile, rect [x min, x max, z min, z max] in the tile frame,
+// top): the factory's sett yard (factory_yard at YARD_AT (5.9, -7.25), its setts Blender x
+// -3.92..3.8, y -2.25..2.25 at SETT_Z 0.06, `scripts/blender/kit/factory_yard.py`;
+// `walk_floors_match_the_kit` checks the rect and top against its LOD0 setts). A `Ground` hero would
+// not do: it must stand at the tile origin on a hex turn, and the walker ignores its collider, so the
+// yard walls would stop blocking. Its walls and the works' chimney still block (`declared_parts`).
 // hedgerow_oak: the tree a `hedge_oak` run of a field boundary carries at its centre
 // (`hex_core::boundary`).
 (
@@ -1115,6 +1122,62 @@
             posts: [],
             declared_parts: None,
             showcase: Placed,
+            perches: false,
+            herd: None,
+            rock_base: None,
+            floor_slots: [],
+            grows_through: None,
+        ),
+        // The factory (P6, `_factory.py`): the works, whose collider is the box of the building and its
+        // chimney stack's base course (engaged at the back of the east gable, owner 2026-12-21) and
+        // whose walker parts are the building (to the ridges) and the stack (to its 25 m cap); and the
+        // yard, whose collider is the setts and walls (grass and scatter keep off it) and whose walker
+        // parts are the four wall runs either side of the open gate (the north run ends inside the
+        // stack), so the walker crosses the setts through the gate (`walk_floors`: it stands on them).
+        (
+            id: "factory_works",
+            label: Some(Building),
+            rise: Building(floors: 3),
+            walk: Some(Obstacle),
+            variants: [],
+            variant_weights: None,
+            verge_variant_weights: None,
+            hero_variants: [],
+            footprint: Some((ground: 7.66, crown: 0.0)),
+            ground_box: Some((min: (-5.45, -3.08), max: (6.98, 2.45))),
+            fence: None,
+            posts: [],
+            declared_parts: Some([
+                (-5.53, 5.53, -2.53, 2.53, 7.5),
+                (4.77, 6.93, -3.03, -0.87, 25.0),
+            ]),
+            showcase: NotShowcased("a building of the factory tile and its chimney, reviewed on its tile in docs/checkpoints/factory/"),
+            perches: false,
+            herd: None,
+            rock_base: None,
+            floor_slots: [],
+            grows_through: None,
+        ),
+        (
+            id: "factory_yard",
+            label: Some(Building),
+            rise: Building(floors: 1),
+            walk: Some(Obstacle),
+            variants: [],
+            variant_weights: None,
+            verge_variant_weights: None,
+            hero_variants: [],
+            footprint: Some((ground: 4.83, crown: 0.0)),
+            ground_box: Some((min: (-3.8, -2.55), max: (4.1, 2.55))),
+            fence: None,
+            posts: [],
+            declared_parts: Some([
+                (-3.85, -1.55, 1.95, 2.55, 1.67),
+                (0.45, 4.1, 1.95, 2.55, 1.67),
+                (3.5, 4.1, -2.55, 2.55, 1.67),
+                (-2.58, 4.1, -2.55, -1.95, 1.67),
+            ]),
+            showcase: NotShowcased("the factory tile's walled sett yard, reviewed on its tile in docs/checkpoints/factory/"),
             perches: false,
             herd: None,
             rock_base: None,
@@ -3091,6 +3154,9 @@
                 [(-0.6, -0.2), (4.68, -4.63), (3.69, -4.49), (1.95, -3.24)],
             ],
         ),
+    ],
+    walk_floors: [
+        (tile: "factory", rect: (1.98, 9.7, -9.5, -5.0), top: 0.06),
     ],
     hedgerow_oak: "tree_oak_b",
 )

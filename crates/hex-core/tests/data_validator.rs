@@ -48,7 +48,7 @@ fn manifest_piece_ids() -> BTreeSet<String> {
 /// farm, the wheat field, the bakery and the rail tiles ahead of P3 (PRD §5.4), the massif (A52) and the
 /// single-tile hill and peak (spec 2026-11-13):
 /// edges 0..5 for each inventory tile (the centre's, for a footprint tile).
-const F1: [(&str, [SocketKind; 6]); 54] = [
+const F1: [(&str, [SocketKind; 6]); 55] = [
     ("meadow", [Grass, Grass, Grass, Grass, Grass, Grass]),
     ("forest", [Forest, Forest, Forest, Forest, Forest, Forest]),
     ("oak", [Forest, Forest, Forest, Forest, Forest, Forest]),
@@ -61,6 +61,7 @@ const F1: [(&str, [SocketKind; 6]); 54] = [
     ("road_bend_120", [Road, Grass, Road, Grass, Grass, Grass]),
     ("road_bend_60", [Road, Road, Grass, Grass, Grass, Grass]),
     ("road_junction", [Road, Grass, Road, Grass, Road, Grass]),
+    ("factory", [Road, Grass, Grass, Road, Grass, Grass]),
     (
         "hillside_000001",
         [Grass, Grass, Grass, Grass, Grass, Grass],
@@ -472,7 +473,7 @@ fn thumbnails_are_no_longer_pending() {
 /// Tiles built ahead whose thumbnails come from the orchestrator's `make thumbs` run
 /// (docs/checkpoints/hill_meadow/integration.md). Once that run lists them, this test fails until
 /// they leave this list.
-const AWAITING_THUMBNAILS: &[&str] = &[];
+const AWAITING_THUMBNAILS: &[&str] = &["factory"];
 
 /// PRD §5.3: every rotation of every tile has a thumbnail. Rotations may share an image only when
 /// their world-edge sockets are equal, and must share one when they are.

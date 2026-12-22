@@ -1,0 +1,35 @@
+// The factory (P6, refs owner-approved 2026-12-20, PQ14 O1: "The tile follows ref-1 (Victorian
+// red-brick works, sawtooth slate roof, 25 m chimney, sett yard behind a brick wall, road stub on one
+// edge); ref-2 for the brick, window and chimney detail. Chimney smoke is a runtime effect"). The
+// bakery's layout: a straight road from edge 0 to edge 3 (road_straight_center), so it chains like
+// houses, with the works north of it (runtime -z) on the meadow beside the verge, its gabled front to
+// the road (factory_works, 10.8 x 4.8 m, eaves 6.2 m) with its 25 m chimney stack engaged at the
+// back of its east gable (owner 2026-12-21: "The chimney should be coming out of the factory"), and
+// the walled sett yard against that gable, where its cart doors open, with the open gate in its south
+// wall onto the road's north verge (factory_yard). Both stand at yaw 0
+// (scripts/blender/kit/_factory.py WORKS_AT, YARD_AT). The works is no car destination: the road
+// graph is road_straight's.
+(
+    id: "factory",
+    biome: Grass,
+    base: "meadow_base",
+    edges: (
+        (kind: Road, lane: Some((offset: 0.0, width: 6.0))),
+        (kind: Grass),
+        (kind: Grass),
+        (kind: Road, lane: Some((offset: 0.0, width: 6.0))),
+        (kind: Grass),
+        (kind: Grass),
+    ),
+    center: Some("road_straight_center"),
+    networks: [
+        (kind: Road, from: Edge(0), to: Edge(3)),
+    ],
+    props: (
+        hero: [
+            (piece: "factory_works", at: (-3.4, -7.7), yaw_deg: 0.0),
+            (piece: "factory_yard", at: (5.9, -7.25), yaw_deg: 0.0),
+        ],
+    ),
+    raisable: true,
+)

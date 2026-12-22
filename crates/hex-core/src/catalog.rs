@@ -13,7 +13,9 @@ use crate::tile::{KitRef, TileDef, local_edge, opposite_edge};
 /// Every file in `data/tiles/`, as `(id, RON text)`, in inventory order (plan F1, with the owner O1
 /// coast corners after the straight beach, as PRD §5.4 lists them, the windmill, the farm and the
 /// wheat field after the oak, the massif after the hillsides, its own picker entry, A52 Q4 O1, and the
-/// single-tile hill and peak after the massif, each its own entry, spec 2026-11-13 D1).
+/// single-tile hill and peak after the massif, each its own entry, spec 2026-11-13 D1). The factory
+/// follows the road tiles so the first nine fitting rows beside a road end, which carry the number
+/// keys, still reach Road straight.
 pub const BUILTIN_TILES: &[(&str, &str)] = &[
     ("meadow", include_str!("../../../data/tiles/meadow.ron")),
     ("forest", include_str!("../../../data/tiles/forest.ron")),
@@ -45,6 +47,7 @@ pub const BUILTIN_TILES: &[(&str, &str)] = &[
         "road_junction",
         include_str!("../../../data/tiles/road_junction.ron"),
     ),
+    ("factory", include_str!("../../../data/tiles/factory.ron")),
     (
         "hillside_000001",
         include_str!("../../../data/tiles/hillside_000001.ron"),

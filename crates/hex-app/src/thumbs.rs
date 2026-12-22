@@ -510,6 +510,7 @@ mod tests {
             ("road_bend_120", 6),
             ("road_bend_60", 6),
             ("road_junction", 2),
+            ("factory", 6),
             ("hillside_000001", 6),
             ("hillside_000011", 6),
             ("hillside_000101", 6),
@@ -556,7 +557,7 @@ mod tests {
         for (id, n) in want {
             assert_eq!(distinct(id), n, "{id}");
         }
-        assert_eq!(ThumbRun::new(&c).stages.len(), 54 + 261);
+        assert_eq!(ThumbRun::new(&c).stages.len(), 55 + 267);
     }
 
     #[test]

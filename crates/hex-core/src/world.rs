@@ -2690,6 +2690,7 @@ pub(crate) mod tests {
                 "road_bend_120",
                 "road_bend_60",
                 "road_junction",
+                "factory",
             ]
         );
     }

@@ -1,4 +1,4 @@
-use hex_core::piece::{CentreObstacle, FootprintObstacle, PieceTable, WalkClass};
+use hex_core::piece::{CentreObstacle, FootprintObstacle, PieceTable, WalkClass, WalkFloor};
 
 /// Whether `piece`'s collider blocks the walker (`data/pieces.ron` `walk: Some(Obstacle)`).
 pub fn is_obstacle(piece: &str) -> bool {
@@ -31,6 +31,12 @@ pub const VIADUCT_PIER: &str = "rail_viaduct_pier";
 /// `footprint_obstacles`: the massif's, the hill's and the peak's rock feet as convex parts).
 pub fn footprint_obstacles() -> &'static [FootprintObstacle] {
     &PieceTable::builtin().footprint_obstacles
+}
+
+/// Level floors tiles' heroes lay over their ground (`data/pieces.ron` `walk_floors`: the
+/// factory's sett yard).
+pub fn walk_floors() -> &'static [WalkFloor] {
+    &PieceTable::builtin().walk_floors
 }
 
 /// The squares of `piece` that stand outside its collider and block the walker as the piece

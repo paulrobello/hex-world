@@ -753,6 +753,7 @@ P4 decisions (owner, 2026-10-27, open questions A38–A42, recommended options):
 ### P6 — Content breadth
 
 - [ ] Factories, volcano (with an eruption signature moment), craters, mountains, desert, tundra, swamp, towns with pedestrians, harbors, and more.
+  - 2026-12-21 (factory review, owner): the chimney comes out of the factory, so the 25 m round brick stack is part of the works (`factory_works`), engaged at the back of its east gable and rising past the sawtooth roof, with the yard's north wall butting into it. The works' stone string course stops at each side of the cart doors' arch surround. In walk mode the walker stands on the yard's setts (6 cm), not the meadow under them, through `data/pieces.ron` `walk_floors`. Evidence: `docs/checkpoints/factory/`.
 - [x] Lighthouse: a coastal tile with a lighthouse whose light beam sweeps around, animated as a rotating lamp and beam that reads at dusk and night (owner, 2026-10-14). (Built with P5 day/night, card 01a13e01; owner approved in play 2026-12-10. Evidence: `docs/checkpoints/lighthouse/`, `make shots-lighthouse-night`.)
 - [ ] A goal of 100+ tile types from the kit, with recipes covering every non-starter type.
 
