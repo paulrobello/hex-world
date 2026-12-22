@@ -17,7 +17,7 @@ Start here in a fresh session (Claude Code or Claude Desktop). Then read `CLAUDE
   - **Landed:** factory tile with `factory_works` and `factory_yard` (the stack rises out of the works; owner FR1 defects fixed), crater tile (dry bowl), harbour runtime (berths, calm basin, harbour-only perches), and P5 precipitation. Answers are recorded in `docs/review/2026-12-20-owner-queue.md` (`0aea6a3`), and the mountain refs are approved (`assets-source/refs/mountain/approval.json`, PQ17 O1).
   - **Integration fixes:** tile counts for 56 tiles, cars test seed 3 -> 2, and a tall-tile thumbnail pose for the factory's 25 m stack (`thumbs.rs` `TALL_TILES`, hex at 86% of the shared scale).
   - **Verification:** thumbs re-rendered on the MiniMac M6, which changed only factory, crater and harbor; nothing awaits thumbnails. `checkall-ci`, `kit-check` and `web-smoke` all passed on MiniMac.
-  - **Cards:** precipitation `01a2995a847e` and harbour runtime `01a2995a8bc3` are done. Gull perches `01a2995a8dbe` is blocked on a gull bird.
+  - **Cards:** precipitation `01a2995a847e` and harbour runtime `01a2995a8bc3` are done. Gull perches `01a2995a8dbe` is done (the herring gull merged in `2959919`, 2026-12-22).
   - **New cards:**
     - precipitation follow-ups (PQ-D/E/F: fog start, sea rings, rain and thunder audio)
     - factory stinger and works one-shot pool (FQ5)
