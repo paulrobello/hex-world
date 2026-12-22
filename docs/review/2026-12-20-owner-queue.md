@@ -284,3 +284,4 @@ Branch `worktree-agent-a27b64ad0c05aaa4c` (tip `6ee88a8`): kit-check and checkal
 - **GLQ3.** Count: 12 per 8 sea tiles, up to 24. O1 as built (recommended) / O2 only with a harbour / O3 more for big seas.
 - **GLQ4.** Other perches. O1 harbour only (recommended, O2 as a follow-up if wanted) / O2 lighthouse gallery rail / O3 beach (needs legs).
 - **GLQ5.** Harbour perches face the sea. O1 yes (recommended) / O2 along the ridge.
+- **ANSWER** (owner, 2026-12-22: "approved use recomendations"): GLR1 approve; GLQ1 O1 as built at 1.3x; GLQ2 O1 no legs; GLQ3 O1 as built; GLQ4 O1 harbour only (the lighthouse rail follow-up was offered "if wanted" and not asked for, so not filed); GLQ5 O1 perches face the sea.
