@@ -226,3 +226,13 @@ Branch `worktree-agent-a3470ef12a5bb53c4` (rebased tip `58628b3`): checkall-ci a
 - **MQ3.** No Scots pine in the kit; spruce only. O1 spruce only for now (recommended) / O2 commission a Scots pine.
 - **MQ4.** Picker position after the crater. O1 keep (recommended) / O2 next to the massif.
 - **MQ5.** Snow covers about 8% of the rock in three narrow couloir streaks; ref-2 shows broader snow fields. O1 keep / O2 widen toward ref-2 (recommended; parameter change and rebake).
+
+## P5 fog and sea rings: in-engine review (2026-12-21)
+
+Branch `worktree-agent-aa00c14564562c2d1` (rebased tip `039cba7`): checkall-ci and web-smoke green on MiniMac (load 3.1 -> 3.1). PQ-E O1 and PQ-F O1: weather fog pulls in to the view anchor by fog 0.5 (clear unchanged), storms count as fog 0.8 and darker; sea rings 10x the river's with a foam crest. Rain at High +0.30 ms p95 over clear at the sea camera. Before/after in `docs/checkpoints/p5-precip-followups/` on that branch; review page on par-artifacts (`01a29c555c0a`).
+
+- **PFR1.** Approve the fog and sea-ring follow-ups for merge? O1 approve / O2 another pass.
+- **PFQ1.** Fogged land meets the unfogged sky at the horizon. O1 keep (recommended) / O2 tint the sky near the horizon under weather fog.
+- **PFQ2.** Sea rings 10x the river's (up to 5 m). O1 keep (recommended) / O2 8x.
+- **PFQ3.** Light fog below 0.4 is horizon haze only. O1 keep (recommended) / O2 reach the anchor by fog 0.3.
+- **PFQ4.** A storm adds about 1.5 ms p95 in the particle pass (budget 0.75 ms), as it did before. O1 a follow-up card to bring storms under budget (recommended) / O2 accept as a rare state.
