@@ -1,0 +1,105 @@
+[
+ {
+  "cmd": "toggle",
+  "what": "photo"
+ },
+ {
+  "cmd": "photo",
+  "dof": "off",
+  "pause_agents": false
+ },
+ {
+  "cmd": "set_time_of_day",
+  "hour": 12.0,
+  "auto": false
+ },
+ {
+  "cmd": "set_weather",
+  "wind": [
+   0,
+   0
+  ],
+  "rain": 0,
+  "snow": 0,
+  "fog": 0,
+  "storm": 1.0,
+  "wetness": 1.0,
+  "lightning": true,
+  "offset": [
+   0,
+   0
+  ]
+ },
+ {
+  "cmd": "camera",
+  "pos": [
+   -484.97,
+   25,
+   168.0
+  ],
+  "look_at": [
+   -435.89,
+   5.92,
+   253.01
+  ]
+ },
+ {
+  "cmd": "wait",
+  "frames": 1992
+ },
+ {
+  "cmd": "screenshot",
+  "name": "precip-flash-00"
+ },
+ {
+  "cmd": "screenshot",
+  "name": "precip-flash-01"
+ },
+ {
+  "cmd": "screenshot",
+  "name": "precip-flash-02"
+ },
+ {
+  "cmd": "screenshot",
+  "name": "precip-flash-03"
+ },
+ {
+  "cmd": "screenshot",
+  "name": "precip-flash-04"
+ },
+ {
+  "cmd": "screenshot",
+  "name": "precip-flash-05"
+ },
+ {
+  "cmd": "screenshot",
+  "name": "precip-flash-06"
+ },
+ {
+  "cmd": "screenshot",
+  "name": "precip-flash-07"
+ },
+ {
+  "cmd": "screenshot",
+  "name": "precip-flash-08"
+ },
+ {
+  "cmd": "screenshot",
+  "name": "precip-flash-09"
+ },
+ {
+  "cmd": "screenshot",
+  "name": "precip-flash-10"
+ },
+ {
+  "cmd": "screenshot",
+  "name": "precip-flash-11"
+ },
+ {
+  "cmd": "dump_state",
+  "name": "precip-flash-state"
+ },
+ {
+  "cmd": "exit"
+ }
+]

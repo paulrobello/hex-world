@@ -371,6 +371,8 @@ pub fn blend_env_keyframes(
     blend: Option<ResMut<crate::env_blend::EnvBlend>>,
     walker_sky: Option<ResMut<WalkerSky>>,
     weather: Option<Res<WeatherFrame>>,
+    precip: Option<Res<crate::precip::Precipitation>>,
+    flash: Option<Res<crate::hooks::LightningFlash>>,
     mut maps: Local<Vec<(Keyframe, Handle<Image>, Handle<Image>)>>,
     mut skies: Local<Vec<(Keyframe, Handle<Image>)>>,
     mut target: Local<Option<[Handle<Image>; crate::env_blend::MAPS]>>,
@@ -380,7 +382,9 @@ pub fn blend_env_keyframes(
         return;
     };
     let weather = weather.as_deref().copied().unwrap_or_default();
-    if !lookdev(scenario.0) || (maps.is_empty() && !leaves_default(*tod, &weather)) {
+    let precip = precip.as_deref().copied().unwrap_or_default();
+    if !lookdev(scenario.0) || (maps.is_empty() && !leaves_weather_default(*tod, &weather, &precip))
+    {
         return;
     }
     if maps.is_empty() {
@@ -454,6 +458,7 @@ pub fn blend_env_keyframes(
         w.0 = stripped.clone();
     }
     let a = atmosphere(tod.hour);
+    let boost = 1.0 + flash.map_or(0.0, |f| f.0);
     for (mut env, sky) in &mut cams {
         let on_target = target
             .as_ref()
@@ -477,8 +482,9 @@ pub fn blend_env_keyframes(
                 _ => unblended_intensity(a.sky, tod.hour, bound),
             }
         };
-        if env.intensity != i {
-            env.intensity = i;
+        // A lightning pulse lifts the image-based light only, not the walker's visible sky.
+        if env.intensity != i * boost {
+            env.intensity = i * boost;
         }
         if let Some(mut sky) = sky {
             if let Some(s) = &stripped
@@ -503,6 +509,16 @@ pub fn clock_left_default(t: TimeOfDay) -> bool {
 /// noon draws what it always drew and cloudy noon gets the one sun, the one sky.
 pub fn leaves_default(t: TimeOfDay, weather: &WeatherFrame) -> bool {
     clock_left_default(t) || weather.cloud_cover > 0.0
+}
+
+/// [`leaves_default`], and also any precipitation, fog or storm: fog, rain or snow at the
+/// untouched noon under a clear sky still reach the fog and lightning paths.
+pub fn leaves_weather_default(
+    t: TimeOfDay,
+    weather: &WeatherFrame,
+    p: &crate::precip::Precipitation,
+) -> bool {
+    leaves_default(t, weather) || !p.is_clear()
 }
 
 /// The sky layer's uniform (`sky.wesl` `Sky`). `w` of `sun` and `moon` is the body's visibility
@@ -697,6 +713,7 @@ pub fn sync_sky_layer(
     walkers: Query<&Skybox, With<Camera3d>>,
     walker_sky: Option<Res<WalkerSky>>,
     weather: Option<Res<WeatherFrame>>,
+    flash: Option<Res<crate::hooks::LightningFlash>>,
     mut vis: Query<&mut Visibility>,
 ) {
     let weather = weather.as_deref().copied().unwrap_or_default();
@@ -723,11 +740,13 @@ pub fn sync_sky_layer(
     } else {
         0.0
     };
-    let params = with_background(
+    let mut params = with_background(
         sky_params(&a, baked_sun && share < 1.0, &weather),
         &a,
         share,
     );
+    // A lightning pulse lights the clouds from within (`hooks::lightning_boost`, 0 between pulses).
+    params.cloud_color *= 1.0 + flash.map_or(0.0, |f| f.0);
     if !live {
         let mat = mats.add(SkyMaterial { params });
         let e = commands

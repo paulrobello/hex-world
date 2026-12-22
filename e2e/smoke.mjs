@@ -40,6 +40,10 @@ const KIT_SAMPLED_WITH_WATER = { forward: KIT_SAMPLED.ibl.forward + 1, prepass: 
 // Measured fragment-stage sampled textures of the grass pipelines in play beside refracting water: the
 // view's textures alone (the material binds none), below the kit forward's 16.
 const GRASS_SAMPLED_WITH_WATER = { forward: 9, prepass: 0 };
+// The precipitation particles (crates/hex-play/src/precip.rs) bind no texture of their own, so
+// their forward pipeline samples only the view's, like the grass (P5: no new sampled texture).
+// Measured 9 under the 16 clamp (MiniMac, 2026-12-21).
+const PRECIP_SAMPLED_WITH_WATER = 9;
 const WATER_SAMPLED = { high: { water: 10, terrain: 10 }, medium: { water: 8, terrain: 8 }, low: { water: 7, terrain: 7 } };
 // Handle-let aliases per rewritten module in a water scenario run: neither water shader composes
 // StandardMaterial's PBR input (the marker probe checks the water module keeps none), but the boid
@@ -577,6 +581,26 @@ for (const query of ["?scenario=water_kit&kit_src=fixture_tiled&post=full", "?sc
         fail(`${tag}: grass ${pass} pipeline uses ${got.map((k) => k.sampled)} sampled textures, expected ${GRASS_SAMPLED_WITH_WATER[pass]}`);
     }
     if (state.scenario !== "Play" || state.tiles !== 5) fail(`${tag}: state scenario ${state.scenario}, tiles ${state.tiles}`);
+    // Rain and snow (P5) beside refracting water: the particle pipeline is created under the same
+    // clamp and samples only the view's textures.
+    const coverBefore = await page.evaluate(() => window.hexWorld.state().play?.weather?.cover);
+    await page.evaluate(() => window.hexWorld.cmd({ cmd: "set_weather", rain: 0.6, snow: 0.5, wind: [0, 0] }));
+    const precipBy = Date.now() + 30_000;
+    while (Date.now() < precipBy && !(await page.evaluate(() => (window.__sampledTextures?.precip ?? []).some((k) => k.ibl))))
+      await page.waitForTimeout(200);
+    await frames(page, 30);
+    const precip = await page.evaluate(() => ({ sampled: window.__sampledTextures?.precip, weather: window.hexWorld.state().play?.weather }));
+    console.log(`${tag}: precip pipelines ${JSON.stringify(precip.sampled)}, weather ${JSON.stringify(precip.weather)}`);
+    const pgot = (precip.sampled ?? []).filter((k) => k.ibl);
+    if (!pgot.length) fail(`${tag}: no precipitation pipeline was created`);
+    else if (!pgot.every((k) => k.sampled === PRECIP_SAMPLED_WITH_WATER))
+      fail(`${tag}: precipitation pipeline uses ${pgot.map((k) => k.sampled)} sampled textures, expected ${PRECIP_SAMPLED_WITH_WATER}`);
+    if (Math.abs((precip.weather?.rain ?? 0) - 0.6) > 1e-6) fail(`${tag}: play.weather ${JSON.stringify(precip.weather)}`);
+    // The HUD's dials back to 0 put back the cover the rain raised (PQ-B).
+    await page.evaluate(() => window.hexWorld.cmd({ cmd: "set_weather", rain: 0, snow: 0 }));
+    await frames(page, 2);
+    const coverAfter = await page.evaluate(() => window.hexWorld.state().play?.weather?.cover);
+    if (coverAfter !== coverBefore) fail(`${tag}: cover ${coverBefore} before the rain, ${coverAfter} after clearing it`);
     // Birds over the start world and fish in the river and ocean tiles: the boid forward pipeline
     // beside refracting water binds the transmission texture, at exactly 16.
     checkBoids(tag, sampled, true, KIT_SAMPLED_WITH_WATER.forward, true);

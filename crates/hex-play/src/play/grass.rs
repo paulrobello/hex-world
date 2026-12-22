@@ -857,6 +857,9 @@ pub struct GrassParams {
     /// (`hex_render::season::SeasonLook`, review dials).
     pub press: f32,
     pub tint: f32,
+    /// The rain's wetness on the world (`hex_render::surface_weather::SurfaceWeather::wetness`):
+    /// blades darken and smooth under it. 0 when dry.
+    pub wetness: f32,
 }
 
 impl GrassParams {
@@ -877,6 +880,7 @@ impl GrassParams {
             snow: 0.0,
             press: hex_render::season::GRASS_PRESS,
             tint: 1.0,
+            wetness: 0.0,
         }
     }
 }

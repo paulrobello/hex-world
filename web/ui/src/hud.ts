@@ -9,6 +9,7 @@ import { Rebuild } from "./loading.ts";
 import { type Note, type Persistence, stateWords } from "./persist.ts";
 import { type TileMap, cellKey, cutOff, tunnelCover, diffTiles, tileRise, tileMap } from "./rules.ts";
 import { Clock } from "./clock.ts";
+import { WeatherBar } from "./weather.ts";
 import { Photo } from "./photo.ts";
 import { DebugHud } from "./debug.ts";
 import { Settings } from "./settings.ts";
@@ -69,6 +70,7 @@ export class Hud {
   private readonly rebuild = new Rebuild();
   private readonly walk: Walk;
   private readonly clock: Clock;
+  private readonly weather: WeatherBar;
 
   private st: PlayState | null = null;
   private pending: GameEvent[] = [];
@@ -111,9 +113,11 @@ export class Hud {
     const showUi = h("button", { class: "show-ui", type: "button" }, icon("eye"), "Show UI ", h("kbd", {}, "H"));
     showUi.addEventListener("click", () => this.setHidden(false));
     this.clock = new Clock(hw);
+    this.weather = new WeatherBar(hw);
     this.root.append(
       this.bar(),
       this.clock.el,
+      this.weather.el,
       this.inventory.sheet.el,
       this.tag,
       this.toast,
@@ -278,6 +282,8 @@ export class Hud {
     bar.append(rule());
     this.clock.btn.addEventListener("click", () => this.toggleClock());
     bar.append(this.clock.btn);
+    this.weather.btn.addEventListener("click", () => this.toggleWeather());
+    bar.append(this.weather.btn);
     add("walk", "walk", "", "", "Walk around|F|First person: WASD walks, Esc leaves", "Walk around, F");
     add("photo", "photo", "", "", "Photo mode|P", "Photo mode, P");
     add("settings", "settings", "", "", "Settings", "Settings");
@@ -303,7 +309,18 @@ export class Hud {
   /** The clock popover beside the bar; it closes when a sheet in the right margin opens. */
   private toggleClock(open = !this.clock.open): void {
     this.clock.open = open;
+    if (open) this.weather.open = false;
     if (open) {
+      clearTimeout(this.tipTimer);
+      this.tip.classList.remove("is-shown");
+    }
+  }
+
+  /** The weather popover beside the bar, as the clock's; one of the two is open at a time. */
+  private toggleWeather(open = !this.weather.open): void {
+    this.weather.open = open;
+    if (open) {
+      this.clock.open = false;
       clearTimeout(this.tipTimer);
       this.tip.classList.remove("is-shown");
     }
@@ -311,6 +328,7 @@ export class Hud {
 
   private togglePhoto(): void {
     this.toggleClock(false);
+    this.toggleWeather(false);
     this.fire("photo");
     if (this.settings.open) this.toggleSettings();
     this.toggleWorlds(false);
@@ -320,6 +338,7 @@ export class Hud {
   /** Leaves the sheets to the walk hint and asks the engine for first person. */
   private enterWalk(): void {
     this.toggleClock(false);
+    this.toggleWeather(false);
     this.fire("walk");
     if (this.settings.open) this.toggleSettings();
     this.toggleWorlds(false);
@@ -387,9 +406,13 @@ export class Hud {
   render(st: PlayState, state: State = {}): void {
     syncReducedMotion(st.reduced_motion);
     this.rebuild.render(state.tier);
-    this.photo.render(st.photo_mode, state.photo, st.time_of_day);
+    this.photo.render(st.photo_mode, state.photo, st.time_of_day, st.weather);
     this.clock.render(st.time_of_day);
-    if (st.photo_mode || st.walk_mode) this.toggleClock(false);
+    this.weather.render(st.weather);
+    if (st.photo_mode || st.walk_mode) {
+      this.toggleClock(false);
+      this.toggleWeather(false);
+    }
     this.walk.render(st.walk_mode, st.photo_mode);
     this.root.classList.toggle("is-walking", st.walk_mode);
     this.settings.render(state.tilt, state.tier, state.grade, state.grass, state.walk, state.debug, state.frame_cap);
@@ -671,6 +694,7 @@ export class Hud {
       "pointerdown",
       (e) => {
         if (this.clock.open && !this.clock.holds(e.target)) this.toggleClock(false);
+        if (this.weather.open && !this.weather.holds(e.target)) this.toggleWeather(false);
       },
       { capture: true },
     );
@@ -731,6 +755,7 @@ export class Hud {
 
   showTip(el: HTMLElement): void {
     if (this.clock.open && this.clock.holds(el)) return;
+    if (this.weather.open && this.weather.holds(el)) return;
     const [name, key, note] = (el.dataset.tip ?? "").split("|");
     if (!name) return;
     this.tip.replaceChildren(name);
@@ -773,6 +798,20 @@ export class Hud {
     if (
       this.clock.open &&
       this.clock.el.contains(target) &&
+      /^(Tab|Enter| |Arrow\w+|Home|End|PageUp|PageDown)$/.test(e.key)
+    )
+      return;
+    // The weather popover, as the clock's.
+    if (this.weather.open && e.key === "Escape" && !st.photo_mode && !st.walk_mode) {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      this.toggleWeather(false);
+      this.weather.btn.focus({ preventScroll: true });
+      return;
+    }
+    if (
+      this.weather.open &&
+      this.weather.el.contains(target) &&
       /^(Tab|Enter| |Arrow\w+|Home|End|PageUp|PageDown)$/.test(e.key)
     )
       return;

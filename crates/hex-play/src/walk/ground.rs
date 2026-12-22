@@ -239,6 +239,28 @@ struct Bore {
     b: Vec2,
     half: f32,
     floor: f32,
+    /// The arch's crown above the floor ([`bore_crown`]).
+    crown: f32,
+}
+
+/// The arch's crown (m above the bore floor), by tunnel kind: the road arch's 3.15 m and the rail
+/// arch's 5.0 m (open tunnels design, PRD P4). Precipitation dies under it.
+pub const fn bore_crown(kind: NetworkKind) -> f32 {
+    match kind {
+        NetworkKind::Rail => 5.0,
+        _ => 3.15,
+    }
+}
+
+/// One complete tunnel's sheltered box ([`WalkGround::bores`]): the axis from face to face, the
+/// half width either side of it, the floor and the ceiling (the floor plus the crown).
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct BoreBox {
+    pub a: Vec2,
+    pub b: Vec2,
+    pub half: f32,
+    pub floor: f32,
+    pub ceiling: f32,
 }
 
 impl Bore {
@@ -618,9 +640,21 @@ impl WalkGround {
                     b: cb - d * reach,
                     half: corridor_half(t.kind),
                     floor: f32::from(t.level) * LEVEL_STEP,
+                    crown: bore_crown(t.kind),
                 }
             })
             .collect();
+    }
+
+    /// The complete tunnels' sheltered boxes: each bore's floor corridor, from floor to crown.
+    pub fn bores(&self) -> impl Iterator<Item = BoreBox> + '_ {
+        self.bores.iter().map(|b| BoreBox {
+            a: b.a,
+            b: b.b,
+            half: b.half,
+            floor: b.floor,
+            ceiling: b.floor + b.crown,
+        })
     }
 
     /// The floor height of the tunnel `p` is inside, if any.

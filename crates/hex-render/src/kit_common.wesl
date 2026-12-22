@@ -55,6 +55,8 @@ const FLAG_VERTEX_ROUGHNESS: u32 = 2048u;
 // and autumn, and in winter it carries a light snow dusting over its green (kit_material.wesl,
 // with FLAG_FOLIAGE).
 const FLAG_EVERGREEN: u32 = 4096u;
+// A tunnel bore's interior slot (hex_render::kit_material `is_sheltered`): no live weather surface.
+const FLAG_SHELTERED: u32 = 8192u;
 
 // Whether COLOR_0 is a coalesced group's slot colour rather than the mouth fan's detail weight.
 fn slot_colors() -> bool {

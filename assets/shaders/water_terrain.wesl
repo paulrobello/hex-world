@@ -20,7 +20,9 @@ struct TerrainParams {
     terrain_time: f32,
     wash_amp: f32,
     sea_level: f32,
-    _pad: f32,
+    // The rain's wetness on the bed (hex_render::surface_weather `SurfaceWeather::wetness`), over
+    // what the swash band left dry: hex_render::water `terrain_wetness`. 0 when dry.
+    wetness: f32,
     // The ground receivers' cloud shadow (hex_render::weather `receiver_direct_scale`): cloud offset
     // xz (m), cover, the key light's global dimming. 0 under clear weather.
     weather: vec4<f32>,
@@ -85,7 +87,9 @@ fn fragment(in: VertexOutput, @builtin(front_facing) is_front: bool) -> Fragment
     let reach = terrain.wash_amp * wc::swash(shore, t) * (1.0 - river);
     let damp = (1.0 - smoothstep(0.0, 0.32 + 0.08 * nz.b, y)) * (1.0 - grass_w);
     let soaked = 1.0 - smoothstep(reach - 0.01, reach + 0.05, y);
-    let wet = clamp(max(damp * 0.75, soaked), 0.0, 1.0) * step(-0.02, y) + step(y, -0.02);
+    var wet = clamp(max(damp * 0.75, soaked), 0.0, 1.0) * step(-0.02, y) + step(y, -0.02);
+    // Rain wets only what the band left dry, so the band never darkens twice (0 when dry).
+    wet = clamp(wet + terrain.wetness * (1.0 - wet), 0.0, 1.0);
     albedo *= mix(1.0, 0.55, wet);
     rough = mix(rough, 0.18, wet * step(-0.02, y));
 

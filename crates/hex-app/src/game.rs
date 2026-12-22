@@ -169,6 +169,12 @@ pub enum GameEvent {
         x: f32,
         z: f32,
     },
+    /// A storm's lightning pulse began (`hex_render::hooks::lightning_flash`, P5): the audio layer's
+    /// distant thunder (owner PQ7 O1), at the storm's intensity. Sent whether or not reduced motion
+    /// hides the flash, so the storm still sounds. Not kept in `recent_events`.
+    Thunder {
+        storm: f32,
+    },
     /// A `save` command encoded the world (PRD §12.2). On the web the bytes wait for
     /// `hexWorld.takeSave(tag)`; natively a `path` was written. `tag` echoes the command's.
     Saved {

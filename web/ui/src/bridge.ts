@@ -118,8 +118,24 @@ export type Command =
   | { cmd: "set_frame_cap"; fps: FrameCapFps | null }
   /** The world clock, each field optional: `hour` wraps into 0..24 (a non-number is skipped), `auto` runs it at `speed`. Saved with the world. */
   | { cmd: "set_time_of_day"; hour?: number | null; auto?: boolean | null; speed?: DaySpeed | null }
-  /** Test hook (e2e, scripts): the cloud field's `cover` (0 clear to 1 solid), `offset` (world xz, m) and `wind` (m/s), each optional. The HUD never sends it. */
-  | { cmd: "set_weather"; cover?: number | null; offset?: [number, number] | null; wind?: [number, number] | null }
+  /**
+   * The weather, every field optional: the cloud field's `cover` (0 clear to 1 solid), `offset` (world xz, m) and `wind` (m/s);
+   * the precipitation's `rain`, `snow`, `fog` and `storm` (0..1; a storm raises the cover), whether a storm's `lightning`
+   * may flash; and the surface's `wetness` and `snow_lying` (0..1, set directly). Session state, not saved.
+   */
+  | {
+      cmd: "set_weather";
+      cover?: number | null;
+      offset?: [number, number] | null;
+      wind?: [number, number] | null;
+      rain?: number | null;
+      snow?: number | null;
+      fog?: number | null;
+      storm?: number | null;
+      wetness?: number | null;
+      snow_lying?: number | null;
+      lightning?: boolean | null;
+    }
   /** The season the wind follows: strength, gust frequency and direction ease to it on game time. Not saved; the HUD does not send it yet. */
   | { cmd: "set_season"; season: Season }
   | { cmd: "set_season_look"; snow_cover?: number | null; grass_press?: number | null; tint?: number | null }
@@ -249,6 +265,8 @@ export type GameEvent =
   | { type: "boatStroke"; id: number; x: number; z: number }
   /** A sailing boat's boom crosses to the other side on a turn (a tack or a gybe): its id and world XZ. */
   | { type: "sailFlap"; id: number; x: number; z: number }
+  /** A storm's lightning pulse began (P5): the audio layer's distant thunder, at the storm's intensity. */
+  | { type: "thunder"; storm: number }
   | { type: "photoExported"; name: string; width: number; height: number }
   | { type: "photoExportFailed"; name: string; reason: string }
   | { type: "saved"; tag: string | null; tiles: number; bytes: number }
@@ -514,6 +532,22 @@ export interface PlayState {
   orbit: OrbitPose | null;
   /** The world clock: noon, Auto off and speed `off` by default. */
   time_of_day: TimeOfDayState;
+  /** The weather: all 0 with lightning allowed under the default clear sky. */
+  weather: WeatherState;
+}
+
+/** `play.weather`: the cloud cover, the precipitation (0..1 each), whether a storm may flash, and the surface it left. */
+export interface WeatherState {
+  cover: number;
+  rain: number;
+  snow: number;
+  fog: number;
+  storm: number;
+  lightning: boolean;
+  /** How wet the world is: eases toward the rain and dries back after it. */
+  wetness: number;
+  /** Fallen snow lying on top of the season's own. */
+  snow_lying: number;
 }
 
 /** `play.time_of_day`: the hour (0 up to, not including, 24), whether the clock runs and its speed. */
@@ -872,7 +906,18 @@ export const COMMAND_FIELDS: { [K in Command["cmd"]]: string[] } = {
   set_car_cap: keys<CommandOf<"set_car_cap">>({ cap: true }),
   set_frame_cap: keys<CommandOf<"set_frame_cap">>({ fps: true }),
   set_time_of_day: keys<CommandOf<"set_time_of_day">>({ hour: true, auto: true, speed: true }),
-  set_weather: keys<CommandOf<"set_weather">>({ cover: true, offset: true, wind: true }),
+  set_weather: keys<CommandOf<"set_weather">>({
+    cover: true,
+    offset: true,
+    wind: true,
+    rain: true,
+    snow: true,
+    fog: true,
+    storm: true,
+    wetness: true,
+    snow_lying: true,
+    lightning: true,
+  }),
   set_season: keys<CommandOf<"set_season">>({ season: true }),
   set_season_look: keys<CommandOf<"set_season_look">>({ snow_cover: true, grass_press: true, tint: true }),
   exit: keys<CommandOf<"exit">>({}),
@@ -966,6 +1011,7 @@ export const EVENT_FIELDS: { [K in GameEvent["type"]]: string[] } = {
   trainAtLineEnd: keys<EventOf<"trainAtLineEnd">>({ id: true, x: true, z: true }),
   boatStroke: keys<EventOf<"boatStroke">>({ id: true, x: true, z: true }),
   sailFlap: keys<EventOf<"sailFlap">>({ id: true, x: true, z: true }),
+  thunder: keys<EventOf<"thunder">>({ storm: true }),
   photoExported: keys<EventOf<"photoExported">>({ name: true, width: true, height: true }),
   photoExportFailed: keys<EventOf<"photoExportFailed">>({ name: true, reason: true }),
   saved: keys<EventOf<"saved">>({ tag: true, tiles: true, bytes: true }),
@@ -1034,8 +1080,19 @@ export const STATE_FIELDS = {
     zoom: true,
     orbit: true,
     time_of_day: true,
+    weather: true,
   }),
   time_of_day: keys<TimeOfDayState>({ hour: true, auto: true, speed: true }),
+  weather: keys<WeatherState>({
+    cover: true,
+    rain: true,
+    snow: true,
+    fog: true,
+    storm: true,
+    lightning: true,
+    wetness: true,
+    snow_lying: true,
+  }),
   orbit: keys<OrbitPose>({ focus: true, yaw: true, pitch: true, distance: true }),
   ghost: keys<Ghost>({
     q: true,

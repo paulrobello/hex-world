@@ -24,6 +24,39 @@ fn hash22(p: vec2<f32>) -> vec2<f32> {
     return fract(sin(q) * 43758.5453);
 }
 
+// Rain rings (hex_render::water `rain_ring`, its CPU twin): each RAIN_RING_CELL cell of each
+// layer holds at most one ring, active where its hash is below `rain`, at a hashed centre and
+// phase on the water clock, so `--water_clock fixed` replays them. Returns the normal's xz
+// perturbation; exactly zero at rain 0. One layer on Low and Medium, two on High and Ultra.
+const RAIN_RING_CELL: f32 = 0.5;
+const RAIN_RING_LIFE: f32 = 0.9;
+
+fn rain_ring(p: vec2<f32>, t: f32, rain: f32, layers: u32) -> vec2<f32> {
+    if (rain <= 0.0) {
+        return vec2(0.0);
+    }
+    var n = vec2(0.0);
+    for (var layer = 0u; layer < min(layers, 2u); layer++) {
+        let q = p / RAIN_RING_CELL + vec2(f32(layer) * 0.5);
+        let cell = floor(q) + vec2(f32(layer) * 17.0);
+        let h = hash22(cell);
+        if (h.x >= rain) {
+            continue;
+        }
+        let age = fract(t / RAIN_RING_LIFE + h.y);
+        let centre = floor(q) + vec2(0.25) + 0.5 * hash22(cell + vec2(7.3));
+        let d = q - centre;
+        let r = length(d);
+        let front = age * 0.5;
+        let band = max(1.0 - abs((r - front) / 0.06), 0.0);
+        let amp = band * (1.0 - age) * 0.35;
+        if (r > 1.0e-4) {
+            n += d / r * amp;
+        }
+    }
+    return n;
+}
+
 struct Gerstner {
     // Displacement of the surface point (m).
     disp: vec3<f32>,

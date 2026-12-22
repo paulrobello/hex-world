@@ -13,6 +13,7 @@ use hex_play::play::{
 use hex_render::{
     ActiveScenario, Grade, Scenario, SceneEntity,
     hooks::{DaySpeed, TimeOfDay},
+    precip::{BaseCover, Precipitation, precip_cover},
     setup_scene,
     tilt_shift::{TiltPinned, TiltShiftSettings},
     weather::WeatherFrame,
@@ -174,10 +175,28 @@ pub enum Command {
     /// is skipped with a warning. It is not saved. The weather state is updated after the cloud
     /// and clock advance and before the lighting systems read it (`app_plugins::in_commands_slot`).
     /// Small changes to key lux and receiver uniforms are subject to their update thresholds.
+    ///
+    /// Precipitation (P5; `hex_render::precip::Precipitation`): `rain`, `snow`, `fog` and `storm`
+    /// are intensities clamped into 0..1, and `lightning` switches the storm's flashes (on by
+    /// default; always off under reduced motion). `storm` also raises the cover to
+    /// `hex_render::precip::storm_cover` in the same write, as rain and snow raise a minimum cover;
+    /// once every intensity is 0 again the cover the weather raised the sky from comes back
+    /// (`hex_render::precip::BaseCover`). A `cover` in the same command becomes that base.
+    /// `wetness` and `snow_lying` set the accumulated surface directly (0..1:
+    /// `SurfaceWeather::wetness` and the fallen snow on top of the season's), so evidence never
+    /// depends on how long it rained. (`snow_lying`, not `snow_cover`: that name is the season's
+    /// review dial, `set_season_look`.)
     SetWeather {
         cover: Option<f32>,
         offset: Option<[f32; 2]>,
         wind: Option<[f32; 2]>,
+        rain: Option<f32>,
+        snow: Option<f32>,
+        fog: Option<f32>,
+        storm: Option<f32>,
+        wetness: Option<f32>,
+        snow_lying: Option<f32>,
+        lightning: Option<bool>,
     },
     /// The season the wind follows (`hex_render::wind::Season`: `spring`, `summer`, `autumn` or
     /// `winter`; a name outside these fails the script at parse time). The wind's strength, gust
@@ -492,6 +511,11 @@ pub struct CommandSettings<'w> {
     weather: ResMut<'w, WeatherFrame>,
     season: ResMut<'w, Season>,
     look: ResMut<'w, hex_render::season::SeasonLook>,
+    precip: (
+        ResMut<'w, Precipitation>,
+        ResMut<'w, hex_render::surface_weather::SurfaceWeather>,
+        ResMut<'w, hex_render::precip::BaseCover>,
+    ),
 }
 
 #[derive(bevy::ecs::system::SystemParam)]
@@ -535,6 +559,7 @@ pub fn run_commands(
         mut weather,
         mut season,
         mut look,
+        precip: (mut precip, mut surface, mut base),
     } = settings;
     queue.items.extend(locked(&INBOX).drain(..));
     if !*locked(&bridge::READY) {
@@ -565,7 +590,33 @@ pub fn run_commands(
             cover,
             offset,
             wind,
-        } => cmd_set_weather(&mut weather, cover, offset, wind),
+            rain,
+            snow,
+            fog,
+            storm,
+            wetness,
+            snow_lying,
+            lightning,
+        } => {
+            cmd_set_weather(&mut weather, cover, offset, wind);
+            let explicit = cover.filter(|c| c.is_finite()).map(|_| weather.cloud_cover);
+            cmd_set_precip(
+                &mut weather,
+                &mut precip,
+                &mut surface,
+                &mut base,
+                explicit,
+                PrecipPatch {
+                    rain,
+                    snow,
+                    fog,
+                    storm,
+                    wetness,
+                    snow_lying,
+                    lightning,
+                },
+            );
+        }
         Command::SetSeason { season: s } => {
             season.set_if_neq(s);
         }
@@ -851,6 +902,116 @@ pub fn cmd_set_weather(
     weather.set_if_neq(next);
 }
 
+/// The precipitation half of a `set_weather` command ([`Command::SetWeather`]).
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+pub struct PrecipPatch {
+    pub rain: Option<f32>,
+    pub snow: Option<f32>,
+    pub fog: Option<f32>,
+    pub storm: Option<f32>,
+    pub wetness: Option<f32>,
+    pub snow_lying: Option<f32>,
+    pub lightning: Option<bool>,
+}
+
+impl PrecipPatch {
+    pub fn is_empty(&self) -> bool {
+        *self == PrecipPatch::default()
+    }
+}
+
+/// `p` and `surface` with the finite fields of `patch` applied, each clamped into 0..1; a field
+/// that is not finite is logged and left as it was. `snow_lying` sets the fallen snow
+/// (`snow_accum`), leaving the season's own snow alone.
+pub fn precip_patched(
+    mut p: Precipitation,
+    mut surface: hex_render::surface_weather::SurfaceWeather,
+    patch: PrecipPatch,
+) -> (Precipitation, hex_render::surface_weather::SurfaceWeather) {
+    for (name, field, value) in [
+        ("rain", &mut p.rain, patch.rain),
+        ("snow", &mut p.snow, patch.snow),
+        ("fog", &mut p.fog, patch.fog),
+        ("storm", &mut p.storm, patch.storm),
+        ("wetness", &mut surface.wetness, patch.wetness),
+        ("snow_lying", &mut surface.snow_accum, patch.snow_lying),
+    ] {
+        if let Some(v) = value {
+            if v.is_finite() {
+                *field = v.clamp(0.0, 1.0);
+            } else {
+                warn!("set_weather command: {name} {v} is not a number, skipped");
+            }
+        }
+    }
+    if let Some(on) = patch.lightning {
+        p.lightning = on;
+    }
+    (p, surface)
+}
+
+/// Applies a `set_weather` command's precipitation, writing each resource only when it differs.
+/// Falling rain, snow or a storm raise the cloud cover to `hex_render::precip::storm_cover` in the
+/// same write, from the cover remembered before the weather raised it ([`BaseCover`]).
+/// `explicit` is the cover the same command set (after [`cmd_set_weather`] clamped it), which
+/// becomes the remembered base; the cover follows [`precip_cover`].
+pub fn cmd_set_precip(
+    weather: &mut ResMut<WeatherFrame>,
+    precip: &mut ResMut<Precipitation>,
+    surface: &mut ResMut<hex_render::surface_weather::SurfaceWeather>,
+    base: &mut ResMut<BaseCover>,
+    explicit: Option<f32>,
+    patch: PrecipPatch,
+) {
+    if patch.is_empty() {
+        if explicit.is_some() && base.0.is_some() {
+            let (cover, b) = precip_cover(weather.cloud_cover, base.0, explicit, precip);
+            base.set_if_neq(BaseCover(b));
+            if cover != weather.cloud_cover {
+                weather.cloud_cover = cover;
+            }
+        }
+        return;
+    }
+    let (p, s) = precip_patched(**precip, **surface, patch);
+    precip.set_if_neq(p);
+    surface.set_if_neq(s);
+    let (cover, b) = precip_cover(weather.cloud_cover, base.0, explicit, &p);
+    base.set_if_neq(BaseCover(b));
+    if cover != weather.cloud_cover {
+        weather.cloud_cover = cover;
+    }
+}
+
+/// Adds `weather` to the `play` state: the cloud cover, the precipitation's intensities, whether
+/// lightning may flash, and the accumulated surface (`wetness`, and `snow_lying`, the fallen snow
+/// on top of the season's). All 0 and lightning on under the default clear sky.
+pub fn extend_play_weather(play: &mut serde_json::Value, weather: serde_json::Value) {
+    if let serde_json::Value::Object(map) = play {
+        map.insert("weather".into(), weather);
+    }
+}
+
+/// `play.weather` ([`extend_play_weather`]).
+pub fn weather_json(
+    p: Option<&Precipitation>,
+    surface: Option<&hex_render::surface_weather::SurfaceWeather>,
+    frame: Option<&WeatherFrame>,
+) -> serde_json::Value {
+    let p = p.copied().unwrap_or_default();
+    let s = surface.copied().unwrap_or_default();
+    serde_json::json!({
+        "cover": frame.map_or(0.0, |f| f.cloud_cover),
+        "rain": p.rain,
+        "snow": p.snow,
+        "fog": p.fog,
+        "storm": p.storm,
+        "lightning": p.lightning,
+        "wetness": s.wetness,
+        "snow_lying": s.snow_accum,
+    })
+}
+
 fn cmd_walk(
     walk: &mut WalkSession,
     actions: &mut ActionQueue,
@@ -1077,6 +1238,10 @@ pub struct PresentationSnapshot<'w> {
     boats: Option<Res<'w, hex_play::boats::Boats>>,
     tod: Res<'w, TimeOfDay>,
     season: SeasonSnapshot<'w>,
+    weather: (
+        Option<Res<'w, Precipitation>>,
+        Option<Res<'w, WeatherFrame>>,
+    ),
 }
 
 /// `state().season`'s sources ([`season_json`]).
@@ -1162,6 +1327,7 @@ pub fn publish_state(
         boats,
         tod,
         season,
+        weather: (precip, frame),
     } = presentation;
     let CaptureSnapshot {
         photo,
@@ -1212,6 +1378,10 @@ pub fn publish_state(
         extend_play_rise(&mut p, rises.report(), reduced.0);
         extend_play_view(&mut p, cameras.iter().next());
         extend_play_time_of_day(&mut p, &tod);
+        extend_play_weather(
+            &mut p,
+            weather_json(precip.as_deref(), season.1.as_deref(), frame.as_deref()),
+        );
         crate::walk::extend_play_view(&mut p, &walk);
         if let Some(farm) = &farm {
             p["farm"] = farm.state_json();
@@ -1443,6 +1613,13 @@ mod tests {
                 cover: Some(0.5),
                 offset: Some([120.0, -75.0]),
                 wind: Some([0.0, 0.0]),
+                rain: None,
+                snow: None,
+                fog: None,
+                storm: None,
+                wetness: None,
+                snow_lying: None,
+                lightning: None,
             }
         );
         assert_eq!(
@@ -1450,11 +1627,75 @@ mod tests {
             Command::SetWeather {
                 cover: Some(0.0),
                 offset: None,
-                wind: None
+                wind: None,
+                rain: None,
+                snow: None,
+                fog: None,
+                storm: None,
+                wetness: None,
+                snow_lying: None,
+                lightning: None,
             }
         );
         assert_eq!(c[2].action(), None);
         assert!(parse_script(r#"[{"cmd":"set_weather","offset":[1]}]"#).is_err());
+    }
+
+    #[test]
+    fn parses_set_weather_with_precipitation_fields() {
+        let c = parse_script(
+            r#"[{"cmd":"set_weather","rain":0.6,"snow":0.5,"fog":0.25,"storm":1,
+                 "wetness":0.4,"snow_lying":0.75,"lightning":false}]"#,
+        )
+        .unwrap();
+        let Command::SetWeather {
+            cover,
+            rain,
+            snow,
+            fog,
+            storm,
+            wetness,
+            snow_lying,
+            lightning,
+            ..
+        } = c[0]
+        else {
+            panic!("{:?}", c[0]);
+        };
+        assert_eq!(cover, None);
+        assert_eq!(
+            (rain, snow, fog, storm, wetness, snow_lying, lightning),
+            (
+                Some(0.6),
+                Some(0.5),
+                Some(0.25),
+                Some(1.0),
+                Some(0.4),
+                Some(0.75),
+                Some(false)
+            )
+        );
+        assert!(parse_script(r#"[{"cmd":"set_weather","lightning":1}]"#).is_err());
+        let patch = PrecipPatch {
+            rain: Some(3.0),
+            snow: Some(f32::NAN),
+            storm: Some(-1.0),
+            wetness: Some(0.5),
+            snow_lying: Some(2.0),
+            lightning: Some(false),
+            ..default()
+        };
+        let base = hex_render::surface_weather::SurfaceWeather {
+            season_snow: 0.3,
+            ..default()
+        };
+        let (p, s) = precip_patched(Precipitation::default(), base, patch);
+        assert_eq!(
+            (p.rain, p.snow, p.storm, p.lightning),
+            (1.0, 0.0, 0.0, false)
+        );
+        assert_eq!((s.wetness, s.snow_accum, s.season_snow), (0.5, 1.0, 0.3));
+        assert!(PrecipPatch::default().is_empty());
     }
 
     #[test]

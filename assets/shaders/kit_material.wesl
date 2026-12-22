@@ -45,8 +45,9 @@ const NEEDLE_SNOW: f32 = 0.2;
 
 // The shared weather buffer (hex_render::receivers `kit_weather_buffer`, `KIT_WEATHER`): the
 // receivers' cloud uniform, and the surface word (x: hex_render::surface_weather `snow()`, the one
-// owner of the snow lying on the world; y: wetness; z: the season tint's strength, hex_render::season
-// `SeasonLook::tint`, read only by a season-tinted instance). x and y are 0 in summer under a clear sky.
+// owner of the snow lying on the world; y: the rain's wetness; z: the season tint's strength,
+// hex_render::season `SeasonLook::tint`, read only by a season-tinted instance). x and y are 0 in
+// summer under a clear sky over a dry surface.
 struct KitWeather {
     cloud: vec4<f32>,
     surface: vec4<f32>,
@@ -223,7 +224,12 @@ fn fragment(in: VertexOutput, @builtin(front_facing) is_front: bool) -> Fragment
 
     // §9.4 weather and night hooks (hex_render::hooks): zero at the fixed noon; `kit_hooks=` drives
     // them for verification. A slot without a masks map takes the uniform default, only while a
-    // hook is on. Rain wets only what the wet band left dry, so wet sand never darkens twice.
+    // hook is on. Rain wets only what the wet band left dry, so wet sand never darkens twice. The
+    // rain's live wetness (kit_weather.surface.y, hex_render::surface_weather) joins the static
+    // value through hooks::live, the stronger of the two; a tunnel bore's interior
+    // (FLAG_SHELTERED) keeps its static values. The live snow is the lying block below.
+    let sheltered = (kit_common::kit.flags & kit_common::FLAG_SHELTERED) != 0u;
+    let live = hooks::live(kit_common::kit.snow, kit_common::kit.wetness, kit_weather.surface, sheltered);
     @if(VERTEX_UVS_A) {
     if ((kit_common::kit.flags & kit_common::FLAG_MASKS) != 0u) {
         let m = textureSample(masks_texture, masks_sampler, in.uv);
@@ -231,20 +237,20 @@ fn fragment(in: VertexOutput, @builtin(front_facing) is_front: bool) -> Fragment
         let cover = m.r * kit_common::kit.snow * smoothstep(0.55, 0.85, pbr_input.N.y);
         let c0 = mix(pbr_input.material.base_color.rgb, vec3(0.90, 0.92, 0.95), cover);
         pbr_input.material.perceptual_roughness = mix(pbr_input.material.perceptual_roughness, 0.55, cover);
-        let wet = m.g * kit_common::kit.wetness * (1.0 - cover) * (1.0 - shore_wet);
+        let wet = m.g * live.wetness * (1.0 - cover) * (1.0 - shore_wet);
         pbr_input.material.base_color = vec4(c0 * mix(1.0, 0.55, wet), pbr_input.material.base_color.a);
         pbr_input.material.perceptual_roughness = mix(pbr_input.material.perceptual_roughness, 0.12, wet);
         pbr_input.material.emissive = vec4(pbr_input.material.emissive.rgb + c0 * m.b * kit_common::kit.night * 4.0, pbr_input.material.emissive.a);
     }
     }
-    if ((kit_common::kit.flags & kit_common::FLAG_MASKS) == 0u && hooks::any_on(kit_common::kit.snow, kit_common::kit.wetness, kit_common::kit.night)) {
-        pbr_input = hooks::surface(pbr_input, hooks::NO_MASKS, kit_common::kit.snow, kit_common::kit.wetness * (1.0 - shore_wet), kit_common::kit.night);
+    if ((kit_common::kit.flags & kit_common::FLAG_MASKS) == 0u && hooks::any_on(kit_common::kit.snow, live.wetness, kit_common::kit.night)) {
+        pbr_input = hooks::surface(pbr_input, hooks::NO_MASKS, kit_common::kit.snow, live.wetness * (1.0 - shore_wet), kit_common::kit.night);
     }
     // The season's and the weather's snow on the world (kit_weather.surface.x): the same up-facing
     // cover as the snow hook above, on top of it, through the masks' R where a slot has them. 0
-    // outside winter, so every other season runs none of it.
+    // outside winter with no snow fallen, so they run none of it; never inside a tunnel bore.
     let lying = kit_weather.surface.x;
-    if (lying > 0.0) {
+    if (lying > 0.0 && !sheltered) {
         var snow_r = 1.0;
         @if(VERTEX_UVS_A) {
         if ((kit_common::kit.flags & kit_common::FLAG_MASKS) != 0u) {

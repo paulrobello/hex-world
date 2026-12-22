@@ -1,0 +1,122 @@
+{
+  "command": [
+    "target/release/hex-world",
+    "--script",
+    "docs/checkpoints/p5-precip/precip-lightning.json",
+    "--size",
+    "1280x800",
+    "--seed",
+    "1",
+    "--fps",
+    "off",
+    "--tilt",
+    "off",
+    "--scenario",
+    "play",
+    "--tier",
+    "high",
+    "--tilt",
+    "off",
+    "--seed",
+    "1",
+    "--clock",
+    "fixed",
+    "--water_clock",
+    "fixed",
+    "--load",
+    "docs/perf/post-arc001-2026-10-16/local-world.hexworld"
+  ],
+  "env": {},
+  "attempts": [
+    {
+      "load_before": [
+        3.94,
+        8.65,
+        9.58
+      ],
+      "exit": 0,
+      "timed_out": false,
+      "seconds": 50.5,
+      "load_after": [
+        3.7,
+        7.83,
+        9.22
+      ],
+      "frames": {
+        "precip-flash-00": {
+          "mean": 0.1975,
+          "luma": 0.2077,
+          "contrast": 0.1871,
+          "problem": null
+        },
+        "precip-flash-01": {
+          "mean": 0.1974,
+          "luma": 0.2076,
+          "contrast": 0.1917,
+          "problem": null
+        },
+        "precip-flash-02": {
+          "mean": 0.1974,
+          "luma": 0.2075,
+          "contrast": 0.1928,
+          "problem": null
+        },
+        "precip-flash-03": {
+          "mean": 0.2028,
+          "luma": 0.2131,
+          "contrast": 0.1927,
+          "problem": null
+        },
+        "precip-flash-04": {
+          "mean": 0.2166,
+          "luma": 0.2272,
+          "contrast": 0.1934,
+          "problem": null
+        },
+        "precip-flash-05": {
+          "mean": 0.228,
+          "luma": 0.2389,
+          "contrast": 0.1935,
+          "problem": null
+        },
+        "precip-flash-06": {
+          "mean": 0.2328,
+          "luma": 0.2437,
+          "contrast": 0.1943,
+          "problem": null
+        },
+        "precip-flash-07": {
+          "mean": 0.2322,
+          "luma": 0.2431,
+          "contrast": 0.1946,
+          "problem": null
+        },
+        "precip-flash-08": {
+          "mean": 0.2289,
+          "luma": 0.2398,
+          "contrast": 0.1944,
+          "problem": null
+        },
+        "precip-flash-09": {
+          "mean": 0.2256,
+          "luma": 0.2364,
+          "contrast": 0.1943,
+          "problem": null
+        },
+        "precip-flash-10": {
+          "mean": 0.2223,
+          "luma": 0.233,
+          "contrast": 0.1941,
+          "problem": null
+        },
+        "precip-flash-11": {
+          "mean": 0.219,
+          "luma": 0.2297,
+          "contrast": 0.1939,
+          "problem": null
+        }
+      },
+      "problems": []
+    }
+  ]
+}

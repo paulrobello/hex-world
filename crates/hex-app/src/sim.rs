@@ -542,6 +542,27 @@ pub fn publish_boat_cues(mut cues: ResMut<hex_play::boats::BoatCues>) {
     }
 }
 
+/// Sends a `thunder` event at the start of each storm lightning pulse: the rising edge of
+/// [`hex_render::hooks::lightning_flash`] on game time, read raw so the storm sounds under reduced
+/// motion too, where the flash itself is off. Nothing while the storm is 0 or lightning is off.
+pub fn publish_thunder(
+    time: Res<Time>,
+    precip: Option<Res<hex_render::precip::Precipitation>>,
+    mut was: Local<bool>,
+) {
+    let p = precip.as_deref().copied().unwrap_or_default().clamped();
+    let now = p.lightning
+        && hex_render::hooks::lightning_flash(
+            time.elapsed_secs_wrapped(),
+            p.storm,
+            hex_render::hooks::LIGHTNING_SEED,
+        ) > 0.0;
+    if now && !*was {
+        crate::game::publish_event(&GameEvent::Thunder { storm: p.storm });
+    }
+    *was = now;
+}
+
 /// Writes each driving car's pose between the last two ticks, at the fraction of a tick the fixed
 /// clock has accumulated since the latest one, and each parked car at its spot. A car keeps its id
 /// from spot to spot, so the same entity parks, pulls out and parks again without popping. Paused,

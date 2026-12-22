@@ -69,6 +69,14 @@ pub struct Flags {
     /// A loaded save does not move it (`persist::run` re-pins it and holds Auto off).
     pub time_of_day: Option<f32>,
     pub cloud_cover: f32,
+    /// `rain=`, `snow=`, `fog=` and `storm=` (0..1 each): the precipitation at start
+    /// (`hex_render::precip::Precipitation`); session state, not saved. Any of them raises the
+    /// start cover to `hex_render::precip::storm_cover`.
+    pub precip: hex_render::precip::Precipitation,
+    /// `wetness=` and `snow_lying=` (0..1): the surface starts already wet or snowed on
+    /// (`hex_render::surface_weather::SurfaceWeather`), for perf arms and captures.
+    pub wetness: f32,
+    pub snow_lying: f32,
     /// `season=<spring|summer|autumn|winter>`: the season the wind starts in (`hex_render::wind`).
     /// Summer, the default, is the pre-P5 wind. Session state, not saved.
     pub season: hex_render::wind::Season,
@@ -218,6 +226,35 @@ fn look_dial(
         _ => state
             .warnings
             .push(format!("bad {k} '{v}', expected 0 to {hi}")),
+    }
+}
+
+/// The start weather the precipitation keys ask for: (intensities, wetness, snow lying), or
+/// `None` for a clear, dry start and always for thumbnails, which are committed assets rendered
+/// under a clear sky.
+pub fn start_weather(f: &Flags) -> Option<(hex_render::precip::Precipitation, f32, f32)> {
+    let clear = f.precip.is_clear() && f.wetness == 0.0 && f.snow_lying == 0.0;
+    (!f.thumbs && !clear).then_some((f.precip, f.wetness, f.snow_lying))
+}
+
+/// A number in 0..=1, else `None`.
+fn unit(v: &str) -> Option<f32> {
+    v.parse::<f32>().ok().filter(|x| (0.0..=1.0).contains(x))
+}
+
+/// One precipitation intensity (`rain`, `snow`, `fog`, `storm`): a number in 0..=1, else a warning
+/// and the intensity stays 0.
+fn precip_dial(
+    state: &mut FlagParser,
+    k: &str,
+    v: &str,
+    set: fn(&mut hex_render::precip::Precipitation, f32),
+) {
+    match unit(v) {
+        Some(x) => set(&mut state.f.precip, x),
+        None => state
+            .warnings
+            .push(format!("bad {k} '{v}', expected 0 to 1")),
     }
 }
 
@@ -409,6 +446,30 @@ const FLAG_HANDLERS: &[(&str, FlagHandler)] = &[
         _ => state
             .warnings
             .push(format!("bad clouds '{v}', expected 0 to 1")),
+    }),
+    ("rain", |state, k, v| {
+        precip_dial(state, k, v, |p, x| p.rain = x)
+    }),
+    ("snow", |state, k, v| {
+        precip_dial(state, k, v, |p, x| p.snow = x)
+    }),
+    ("fog", |state, k, v| {
+        precip_dial(state, k, v, |p, x| p.fog = x)
+    }),
+    ("storm", |state, k, v| {
+        precip_dial(state, k, v, |p, x| p.storm = x)
+    }),
+    ("wetness", |state, k, v| match unit(v) {
+        Some(x) => state.f.wetness = x,
+        None => state
+            .warnings
+            .push(format!("bad {k} '{v}', expected 0 to 1")),
+    }),
+    ("snow_lying", |state, k, v| match unit(v) {
+        Some(x) => state.f.snow_lying = x,
+        None => state
+            .warnings
+            .push(format!("bad {k} '{v}', expected 0 to 1")),
     }),
     ("season", |state, k, v| {
         set_or_warn(
@@ -653,6 +714,12 @@ pub fn web_pairs() -> Vec<(String, String)> {
         "season_warm",
         "tod",
         "clouds",
+        "rain",
+        "snow",
+        "fog",
+        "storm",
+        "wetness",
+        "snow_lying",
         "season",
         "snow_cover",
         "grass_press",
@@ -779,6 +846,53 @@ mod tests {
             assert_eq!(f.cloud_cover, 0.0);
             assert_eq!(warnings.len(), 1);
         }
+    }
+
+    #[test]
+    fn precipitation_keys_accept_a_fraction_and_default_to_clear() {
+        let (f, w) = flags_from_pairs(&[]);
+        assert!(w.is_empty() && f.precip.is_clear() && f.precip.lightning);
+        assert_eq!((f.wetness, f.snow_lying), (0.0, 0.0));
+        let (f, w) = flags_from_pairs(&p(&[
+            ("rain", "0.6"),
+            ("snow", "0.5"),
+            ("fog", "0.25"),
+            ("storm", "1"),
+            ("wetness", "0.4"),
+            ("snow_lying", "0.75"),
+        ]));
+        assert!(w.is_empty(), "{w:?}");
+        assert_eq!(
+            (f.precip.rain, f.precip.snow, f.precip.fog, f.precip.storm),
+            (0.6, 0.5, 0.25, 1.0)
+        );
+        assert_eq!((f.wetness, f.snow_lying), (0.4, 0.75));
+        for bad in ["NaN", "inf", "-1", "1.1", ""] {
+            for key in ["rain", "snow", "fog", "storm", "wetness", "snow_lying"] {
+                let (f, w) = flags_from_pairs(&p(&[(key, bad)]));
+                assert!(f.precip.is_clear() && f.wetness == 0.0 && f.snow_lying == 0.0);
+                assert_eq!(w.len(), 1, "{key}={bad}");
+            }
+        }
+    }
+
+    #[test]
+    fn thumbs_ignore_weather_flags() {
+        let weathered = p(&[
+            ("rain", "1"),
+            ("storm", "1"),
+            ("wetness", "1"),
+            ("snow_lying", "1"),
+        ]);
+        let (mut f, _) = flags_from_pairs(&weathered);
+        assert!(start_weather(&f).is_some(), "positive control");
+        f.thumbs = true;
+        assert_eq!(start_weather(&f), None);
+        assert_eq!(
+            start_weather(&flags_from_pairs(&[]).0),
+            None,
+            "clear and dry"
+        );
     }
 
     #[test]

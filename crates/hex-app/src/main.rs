@@ -219,6 +219,7 @@ fn main() {
                 sim::publish_cars.in_set(app_plugins::AppSet::Cars),
                 sim::publish_trains.in_set(app_plugins::AppSet::Cars),
                 sim::publish_boat_cues.in_set(app_plugins::AppSet::Cars),
+                sim::publish_thunder.in_set(app_plugins::AppSet::Cars),
                 publish_diag.in_set(app_plugins::AppSet::Diagnostics),
             ),
         )
@@ -270,6 +271,7 @@ fn main() {
     }
     if !thumbs {
         app.insert_resource(season).insert_resource(look);
+        apply_start_weather(&mut app);
     }
     if let Some(hour) = app.world().resource::<RunFlags>().0.time_of_day {
         app.world_mut()
@@ -281,6 +283,27 @@ fn main() {
         warn!("{w}");
     }
     app.run();
+}
+
+/// The precipitation start keys (`rain=` and friends): the intensities, the surface already wet
+/// or snowed on, and the cover raised to `storm_cover`. Thumbnails never take them.
+fn apply_start_weather(app: &mut App) {
+    let Some((p, wetness, snow_lying)) = args::start_weather(&app.world().resource::<RunFlags>().0)
+    else {
+        return;
+    };
+    app.insert_resource(p);
+    let mut surface = app
+        .world_mut()
+        .resource_mut::<hex_render::surface_weather::SurfaceWeather>();
+    surface.wetness = wetness;
+    surface.snow_accum = snow_lying;
+    let mut frame = app
+        .world_mut()
+        .resource_mut::<hex_render::weather::WeatherFrame>();
+    let (cover, base) = hex_render::precip::precip_cover(frame.cloud_cover, None, None, &p);
+    frame.cloud_cover = cover;
+    app.insert_resource(hex_render::precip::BaseCover(base));
 }
 
 /// `cargo run` makes Bevy resolve assets against the crate dir (`crates/hex-app`), so native

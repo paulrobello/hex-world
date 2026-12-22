@@ -61,6 +61,14 @@ pub fn params_for(r: &SlotRequests, hooks: KitHooks) -> CarParams {
     }
 }
 
+/// The (snow, wetness) a car material carries under the published surface word `surface`
+/// (`crate::receivers::ReceiverSurface`): the stronger of its static `kit_hooks` value and the live
+/// one. Cars have no shared weather binding, so these two fields carry both.
+pub fn live_params(hooks: KitHooks, surface: Vec4) -> (f32, f32) {
+    let [snow, wetness, _] = crate::hooks::surface_hooks(hooks);
+    crate::hooks::live_surface(snow, wetness, surface, false)
+}
+
 /// A colour-only car slot (`<id>_body`, `_glass`, `_tyre`): the slot's colour and roughness, the
 /// piece's `masks`. Unique maps are not used by cars.
 pub fn build_material(
@@ -92,6 +100,20 @@ mod tests {
     #[test]
     fn params_are_16_bytes() {
         assert_eq!(CarParams::min_size().get(), 16);
+    }
+
+    #[test]
+    fn live_params_keep_the_static_hook_values() {
+        assert_eq!(live_params(KitHooks::None, Vec4::ZERO), (0.0, 0.0));
+        assert_eq!(live_params(KitHooks::Snow, Vec4::ZERO), (1.0, 0.0));
+        assert_eq!(
+            live_params(KitHooks::Wet, Vec4::new(0.3, 0.2, 0.0, 0.0)),
+            (0.3, 1.0)
+        );
+        assert_eq!(
+            live_params(KitHooks::None, Vec4::new(0.3, 0.2, 0.9, 0.0)),
+            (0.3, 0.2)
+        );
     }
 
     #[test]

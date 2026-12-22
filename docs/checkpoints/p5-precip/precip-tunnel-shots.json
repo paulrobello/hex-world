@@ -1,0 +1,66 @@
+{
+  "command": [
+    "target/release/hex-world",
+    "--script",
+    "docs/checkpoints/p5-precip/precip-tunnel.json",
+    "--size",
+    "1280x800",
+    "--seed",
+    "1",
+    "--fps",
+    "off",
+    "--tilt",
+    "off",
+    "--scenario",
+    "play",
+    "--tier",
+    "high",
+    "--tilt",
+    "off",
+    "--seed",
+    "1",
+    "--clock",
+    "fixed",
+    "--water_clock",
+    "fixed"
+  ],
+  "env": {},
+  "attempts": [
+    {
+      "load_before": [
+        3.7,
+        7.83,
+        9.22
+      ],
+      "exit": 0,
+      "timed_out": false,
+      "seconds": 32.7,
+      "load_after": [
+        2.9,
+        7.18,
+        8.93
+      ],
+      "frames": {
+        "precip-tunnel-dry": {
+          "mean": 0.2283,
+          "luma": 0.2481,
+          "contrast": 0.1924,
+          "problem": null
+        },
+        "precip-tunnel-rain": {
+          "mean": 0.1297,
+          "luma": 0.1387,
+          "contrast": 0.205,
+          "problem": null
+        },
+        "precip-tunnel-inside-rain": {
+          "mean": 0.0583,
+          "luma": 0.0582,
+          "contrast": 0.119,
+          "problem": null
+        }
+      },
+      "problems": []
+    }
+  ]
+}

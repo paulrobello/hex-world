@@ -4916,7 +4916,14 @@
     ],
     "set_weather": [
       "cover",
+      "fog",
+      "lightning",
       "offset",
+      "rain",
+      "snow",
+      "snow_lying",
+      "storm",
+      "wetness",
       "wind"
     ],
     "shape": [
@@ -5191,6 +5198,9 @@
       "tag",
       "tiles"
     ],
+    "thunder": [
+      "storm"
+    ],
     "tileBulldozed": [
       "q",
       "r",
@@ -5411,6 +5421,7 @@
       "trains",
       "tunnels",
       "walk_mode",
+      "weather",
       "zoom"
     ],
     "rising": [
@@ -5451,6 +5462,16 @@
       "tile",
       "walk_speed",
       "water_depth"
+    ],
+    "weather": [
+      "cover",
+      "fog",
+      "lightning",
+      "rain",
+      "snow",
+      "snow_lying",
+      "storm",
+      "wetness"
     ]
   }
 }

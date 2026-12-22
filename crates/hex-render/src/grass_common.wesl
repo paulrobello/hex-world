@@ -37,6 +37,9 @@ struct GrassParams {
     snow: f32,
     press: f32,
     tint: f32,
+    // The rain's wetness on the world (hex_render::surface_weather `SurfaceWeather::wetness`): the
+    // blades darken and smooth under it. 0 when dry.
+    wetness: f32,
 }
 
 // One tile's group: its transform now and one frame ago, and its season tag (0 defers to the

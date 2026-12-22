@@ -380,7 +380,7 @@ mod schema {
         r#"{"cmd":"set_car_cap","cap":1}"#,
         r#"{"cmd":"set_frame_cap","fps":60}"#,
         r#"{"cmd":"set_time_of_day","hour":21.5,"auto":true,"speed":"min5"}"#,
-        r#"{"cmd":"set_weather","cover":0.6,"offset":[120,-75],"wind":[0,0]}"#,
+        r#"{"cmd":"set_weather","cover":0.6,"offset":[120,-75],"wind":[0,0],"rain":0.6,"snow":0.5,"fog":0.3,"storm":1,"wetness":0.4,"snow_lying":0.5,"lightning":false}"#,
         r#"{"cmd":"set_season","season":"winter"}"#,
         r#"{"cmd":"set_season_look","snow_cover":0.6,"grass_press":0.5,"tint":1.2}"#,
         r#"{"cmd":"exit"}"#,
@@ -620,8 +620,9 @@ mod schema {
                 x: -40.2,
                 z: 8.0,
             },
+            GameEvent::Thunder { storm: 0.8 },
         ];
-        let mut seen = [false; 28];
+        let mut seen = [false; 29];
         for e in &samples {
             let i = match e {
                 GameEvent::TilePlaced { .. } => 0,
@@ -652,6 +653,7 @@ mod schema {
                 GameEvent::TrainAtLineEnd { .. } => 25,
                 GameEvent::BoatStroke { .. } => 26,
                 GameEvent::SailFlap { .. } => 27,
+                GameEvent::Thunder { .. } => 28,
             };
             seen[i] = true;
         }
@@ -729,6 +731,10 @@ mod schema {
         let view = Transform::from_xyz(0.0, 60.0, 80.0).looking_at(Vec3::ZERO, Vec3::Y);
         crate::control::extend_play_view(&mut place, Some(&view));
         crate::control::extend_play_time_of_day(&mut place, &Default::default());
+        crate::control::extend_play_weather(
+            &mut place,
+            crate::control::weather_json(None, None, None),
+        );
         crate::control::extend_play_orbit(&mut place, Some(&view));
         g.apply(Action::SetTool(Tool::Bulldoze));
         g.apply(Action::Hover(Some(Axial::new(1, 0))));
@@ -778,6 +784,7 @@ mod schema {
             "rising": keys(&place["rising"][0]),
             "orbit": keys(&place["orbit"]),
             "time_of_day": keys(&place["time_of_day"]),
+            "weather": keys(&place["weather"]),
             "cell": keys(&place["hovered"]),
             "hovered_kind": ["empty", "slot", "tile"],
             "photo": keys(&photo),

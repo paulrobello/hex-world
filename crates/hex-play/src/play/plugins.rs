@@ -45,6 +45,7 @@ impl Plugin for PlayPlugin {
             GhostPlugin,
             AffordancesPlugin,
             MistPlugin,
+            crate::precip::PrecipPlugin,
         ));
     }
 }
@@ -123,6 +124,17 @@ impl Plugin for GrassPlugin {
     }
 }
 
+/// Mirrors [`rise::ReducedMotion`] into the render crate's [`hex_render::hooks::ReducedMotionMirror`]
+/// (hex-render cannot depend on hex-play), so lightning is off under it.
+fn mirror_reduced_motion(
+    reduced: Res<rise::ReducedMotion>,
+    mirror: Option<ResMut<hex_render::hooks::ReducedMotionMirror>>,
+) {
+    if let Some(mut m) = mirror {
+        m.set_if_neq(hex_render::hooks::ReducedMotionMirror(reduced.0));
+    }
+}
+
 struct RisePlugin;
 impl Plugin for RisePlugin {
     fn build(&self, app: &mut App) {
@@ -131,7 +143,7 @@ impl Plugin for RisePlugin {
             .init_resource::<rise::CameraShake>()
             .init_resource::<rise::PlayDust>()
             .add_message::<rise::RiseMessage>()
-            .add_systems(First, rise::unshake)
+            .add_systems(First, (rise::unshake, mirror_reduced_motion))
             .add_systems(
                 PostUpdate,
                 rise::shake.before(bevy::transform::TransformSystems::Propagate),

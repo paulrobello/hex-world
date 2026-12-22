@@ -330,5 +330,30 @@
       }
     ],
     "check": "docs/checkpoints/seasons/check.mjs"
+  },
+  {
+    "name": "precip",
+    "about": "Precipitation review shots (P5): the saved 2066-tile world's town, river, sea and horizon under clear, rain, fog, storm and winter snow, the close-ups, a lightning pulse frame by frame, and a tunnel bore in rain",
+    "doc": "Precipitation review shots (P5): `docs/checkpoints/p5-precip/make_shots.py` writes the three scripts and ray-casts every camera against the save's tile list (`world-tiles.json`, placed with `hex_core::Axial::to_world`) so each frame shows its subject and none of the save's empty cells. `precip-world.json` loads `docs/perf/post-arc001-2026-10-16/local-world.hexworld` (rivers, forest, a town with cars, beach and sea) natively at 1280x800 under `caffeinate -d -u` with `--tilt off --clock fixed --water_clock fixed`, in photo mode (DOF off, agents running) at noon: the town overview `precip-clear`, `precip-rain-0.6`, `precip-rain-1.0` and winter `precip-snow-0.6` with lying snow; a low horizon view `precip-horizon-clear`, `precip-fog-0.6` and `precip-storm` (and `precip-storm-overview`); close-ups of the river (`precip-close-river-dry`, `-river-rings`), the sea (`-sea-dry`, `-sea-rings`), the road and meadow (`-ground-dry`, `-ground-wet`), the houses (`-roofs-snow`), the road and its cars (`-ground-snow`: cars take the live snow, owner PQ-A) and the frozen river (`-river-ice-snow`) in snow, with state dumps per weather and after clearing (`precip-cleared-state.json`: the cover back to clear). `precip-lightning.json` shoots the horizon view in a storm over 12 consecutive frames around the lightning pulse the schedule (`hex_render::hooks::lightning_flash`) predicts (`precip-flash-00` to `-11`). `precip-tunnel.json` builds the elevation checkpoint's world and shoots its road tunnel's east mouth dry and in heavy rain (`precip-tunnel-dry`, `-rain`) and the view out from inside the bore (`precip-tunnel-inside-rain`): no rain inside. Load-sensitive capture window; the owner reviews the stills before the work merges",
+    "runs": [
+      {
+        "script": "docs/checkpoints/p5-precip/precip-world.json",
+        "out": "docs/checkpoints/p5-precip",
+        "args": "--scenario play --tier high --tilt off --seed 1 --clock fixed --water_clock fixed --load docs/perf/post-arc001-2026-10-16/local-world.hexworld",
+        "size": "1280x800"
+      },
+      {
+        "script": "docs/checkpoints/p5-precip/precip-lightning.json",
+        "out": "docs/checkpoints/p5-precip",
+        "args": "--scenario play --tier high --tilt off --seed 1 --clock fixed --water_clock fixed --load docs/perf/post-arc001-2026-10-16/local-world.hexworld",
+        "size": "1280x800"
+      },
+      {
+        "script": "docs/checkpoints/p5-precip/precip-tunnel.json",
+        "out": "docs/checkpoints/p5-precip",
+        "args": "--scenario play --tier high --tilt off --seed 1 --clock fixed --water_clock fixed",
+        "size": "1280x800"
+      }
+    ]
   }
 ]

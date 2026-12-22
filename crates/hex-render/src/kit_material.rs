@@ -64,6 +64,24 @@ pub const FLAG_VERTEX_ROUGHNESS: u32 = 2048;
 /// through spring and autumn (`crate::season::foliage_index`), and in winter `kit_material.wesl`
 /// dusts its needles with the lying snow over their green (owner Q5, 2026-12-20).
 pub const FLAG_EVERGREEN: u32 = 4096;
+/// A tunnel bore's interior slot ([`is_sheltered`]): the live surface (the weather's snow and rain
+/// wetness, `kit_weather.surface`) is zero there, so a bore stays dry and snow-free. The static
+/// `kit_hooks=snow|wet` verification values still apply.
+pub const FLAG_SHELTERED: u32 = 8192;
+
+/// The tunnel bore pieces: their interior slots and the road or rail surface they carry are
+/// sheltered from the weather.
+pub const BORE_PIECES: [&str; 2] = ["road_tunnel_bore", "rail_tunnel_bore"];
+/// The one slot of a bore piece outside the bore: the turf ridge over the rail bore
+/// (`scripts/blender/kit/rail_tunnel_bore.py`), which takes snow and rain like any meadow.
+pub const BORE_EXTERIOR_SLOTS: [&str; 1] = ["rail_tunnel_bore_turf"];
+
+/// Whether `slot` on piece `piece` lies inside a tunnel bore. The road and rail surface slots
+/// (`road_asphalt`, `rail_ballast` and the others) are shared with open track, so the rule is per
+/// (piece, slot): sheltered only on a bore piece.
+pub fn is_sheltered(piece: &str, slot: &str) -> bool {
+    BORE_PIECES.contains(&piece) && !BORE_EXTERIOR_SLOTS.contains(&slot)
+}
 
 pub type KitMaterial = ExtendedMaterial<StandardMaterial, KitExt>;
 
@@ -167,6 +185,8 @@ pub struct SlotRequests {
     pub blossom: Option<Blossom>,
     /// A farm animal's rig (`crate::animal::rig` of the piece).
     pub animal: Option<crate::animal::AnimalRig>,
+    /// Inside a tunnel bore ([`is_sheltered`]): no live weather on the surface.
+    pub sheltered: bool,
 }
 
 fn req(stem: &str, ch: Channel, family: TextureFamily, repeat: bool) -> MapRequest {
@@ -198,6 +218,10 @@ pub fn slot_requests(
         wind: slot.wind.map(|a| (a, p.kind == PieceKind::Tree)),
         blossom: slot.blossom,
         animal: crate::animal::rig(&p.id).copied(),
+        sheltered: p
+            .slots
+            .iter()
+            .any(|(name, s)| std::ptr::eq(s, slot) && is_sheltered(&p.id, name)),
         ..default()
     };
     if slot.masks {
@@ -290,6 +314,9 @@ pub fn params_for(r: &SlotRequests, hooks: KitHooks) -> KitParams {
     }
     if r.animal.is_some() {
         flags |= FLAG_ANIMAL;
+    }
+    if r.sheltered {
+        flags |= FLAG_SHELTERED;
     }
     let (animal_rig, animal_head) = r.animal.map_or((Vec4::ZERO, Vec4::ZERO), |a| a.uniforms());
     let [snow, wetness, night] = crate::hooks::surface_hooks(hooks);
@@ -732,6 +759,49 @@ mod tests {
                 "{name}"
             );
         }
+    }
+
+    #[test]
+    fn bore_interior_slots_are_sheltered_and_the_turf_ridge_is_not() {
+        for (piece, slot) in [
+            ("road_tunnel_bore", "road_tunnel_bore_stone"),
+            ("road_tunnel_bore", "road_asphalt"),
+            ("road_tunnel_bore", "road_verge"),
+            ("road_tunnel_bore", "road_kerb"),
+            ("road_tunnel_bore", "road_paint"),
+            ("rail_tunnel_bore", "rail_tunnel_bore_stone"),
+            ("rail_tunnel_bore", "rail_tunnel_bore_glass"),
+            ("rail_tunnel_bore", "rail_tunnel_bore_iron"),
+            ("rail_tunnel_bore", "rail_ballast"),
+            ("rail_tunnel_bore", "rail_sleeper"),
+            ("rail_tunnel_bore", "rail_steel"),
+            ("rail_tunnel_bore", "rail_head"),
+        ] {
+            assert!(is_sheltered(piece, slot), "{piece} {slot}");
+        }
+        assert!(
+            !is_sheltered("rail_tunnel_bore", "rail_tunnel_bore_turf"),
+            "the turf is the exterior ridge"
+        );
+        for (piece, slot) in [
+            ("road_straight", "road_asphalt"),
+            ("rail_straight", "rail_ballast"),
+            ("base_meadow", "base_grass"),
+        ] {
+            assert!(!is_sheltered(piece, slot), "open {piece} {slot}");
+        }
+        let m = parse_manifest(&M.replace(r#""id":"b""#, r#""id":"road_tunnel_bore""#)).unwrap();
+        let p = &m.pieces[0];
+        let r = slot_requests(&m, p, &p.slots["b_cap"], TextureFamily::Png).unwrap();
+        assert!(r.sheltered, "a bore's surface slot is sheltered");
+        assert_ne!(params_for(&r, KitHooks::None).flags & FLAG_SHELTERED, 0);
+        let m = parse_manifest(M).unwrap();
+        let p = &m.pieces[0];
+        let r = slot_requests(&m, p, &p.slots["b_cap"], TextureFamily::Png).unwrap();
+        assert_eq!(params_for(&r, KitHooks::None).flags & FLAG_SHELTERED, 0);
+        const { assert!(FLAG_SHELTERED & FLAG_EVERGREEN == 0) };
+        let common = include_str!("kit_common.wesl");
+        assert!(common.contains(&format!("const FLAG_SHELTERED: u32 = {FLAG_SHELTERED}u;")));
     }
 
     /// The WGSL struct is nine scalars (36 bytes, padded to 48), then the blossom, the two animal

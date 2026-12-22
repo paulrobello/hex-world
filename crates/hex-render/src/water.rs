@@ -681,6 +681,67 @@ pub fn wave_count(tier: QualityTier) -> u32 {
     }
 }
 
+/// The cell (m) that holds at most one rain ring (`water_common.wesl` `RAIN_RING_CELL`).
+pub const RAIN_RING_CELL: f32 = 0.5;
+/// Seconds a ring takes to spread and fade (`RAIN_RING_LIFE`).
+pub const RAIN_RING_LIFE: f32 = 0.9;
+/// Rain ring layers by tier: one on Low and Medium, two on High and Ultra.
+pub fn rain_ring_layers(tier: QualityTier) -> u32 {
+    if matches!(tier, QualityTier::High | QualityTier::Ultra) {
+        2
+    } else {
+        1
+    }
+}
+
+fn hash22(p: Vec2) -> Vec2 {
+    let q = Vec2::new(
+        p.dot(Vec2::new(127.1, 311.7)),
+        p.dot(Vec2::new(269.5, 183.3)),
+    );
+    // WGSL `fract` is `x - floor(x)`, in 0..1 for negatives too.
+    let fract = |x: f32| x - x.floor();
+    Vec2::new(fract(q.x.sin() * 43_758.547), fract(q.y.sin() * 43_758.547))
+}
+
+/// The rain rings' normal perturbation (xz) at world `p` at water time `t`: `water_common.wesl`
+/// `rain_ring`'s CPU twin. Each [`RAIN_RING_CELL`] cell of each layer holds at most one ring,
+/// active where its hash is below `rain`, at a hashed centre and phase, so the field is a pure
+/// function of the water clock. Exactly zero at `rain` 0.
+pub fn rain_ring(p: Vec2, t: f32, rain: f32, layers: u32) -> Vec2 {
+    if rain <= 0.0 {
+        return Vec2::ZERO;
+    }
+    let mut n = Vec2::ZERO;
+    for layer in 0..layers.min(2) {
+        let q = p / RAIN_RING_CELL + Vec2::splat(layer as f32 * 0.5);
+        let cell = q.floor() + Vec2::splat(layer as f32 * 17.0);
+        let h = hash22(cell);
+        if h.x >= rain {
+            continue;
+        }
+        let a = t / RAIN_RING_LIFE + h.y;
+        let age = a - a.floor();
+        let centre = q.floor() + Vec2::splat(0.25) + 0.5 * hash22(cell + Vec2::splat(7.3));
+        let d = q - centre;
+        let r = d.length();
+        let front = age * 0.5;
+        let band = (1.0 - ((r - front) / 0.06).abs()).max(0.0);
+        let amp = band * (1.0 - age) * 0.35;
+        if r > 1.0e-4 {
+            n += d / r * amp;
+        }
+    }
+    n
+}
+
+/// The terrain bed's total wetness: its swash band `wet`, then the rain's wetness only over what
+/// the band left dry, so the band never darkens twice (`water_terrain.wesl` twin; the kit's sand
+/// uses `1 - shore_wet` the same way).
+pub fn terrain_wetness(wet: f32, rain_wetness: f32) -> f32 {
+    (wet + rain_wetness.clamp(0.0, 1.0) * (1.0 - wet)).clamp(0.0, 1.0)
+}
+
 #[derive(Clone, Copy, Debug, Default, ShaderType, Reflect)]
 pub struct WaterParams {
     pub water_time: f32,
@@ -696,14 +757,18 @@ pub struct WaterParams {
     /// weight: 1 freezes the sea with the rivers (`kit_hooks=freeze`), 0 the rivers alone (the
     /// winter season, `crate::season`). Read only by the `WATER_FREEZE` variant.
     pub freeze_sea: f32,
-    pub _pad2: f32,
+    /// The rain falling now (`crate::surface_weather::SurfaceWeather::uniform`'s z, 0..1): rain
+    /// rings on the surface ([`rain_ring`]). 0 under a clear sky.
+    pub rain: f32,
     /// The boats' hulls (`hex_play::boats`), two per boat: (centre x, centre z, heading x,
     /// heading z) and (half length, half beam, top y, centre offset along the heading). The water
     /// draws no surface inside them: on swell it would otherwise show through the hull floor.
     pub hulls: [Vec4; HULL_SLOTS],
     /// Boats in `hulls`: 0 draws the water everywhere.
     pub boat_count: u32,
-    pub _pad3: u32,
+    /// The snow that fell (`SurfaceWeather::snow_accum`, not the season's): a white, rough cover
+    /// on river ice, read only by the `WATER_FREEZE` variant. Open water never shows it lying.
+    pub snow: f32,
     pub _pad4: u32,
     pub _pad5: u32,
     /// The ground receivers' cloud shadow (`crate::receivers::ReceiverWeather`, built by `receiver_uniform`): cloud
@@ -819,7 +884,9 @@ pub struct TerrainParams {
     pub terrain_time: f32,
     pub wash_amp: f32,
     pub sea_level: f32,
-    pub _pad: f32,
+    /// The rain's wetness on the bed (`SurfaceWeather::wetness`), over what the swash band left
+    /// dry ([`terrain_wetness`]). 0 when dry.
+    pub wetness: f32,
     /// As [`WaterParams::weather`].
     pub weather: Vec4,
 }
@@ -1070,7 +1137,7 @@ pub fn materials(
             terrain_time: 0.0,
             wash_amp: WASH_AMP,
             sea_level: level,
-            _pad: 0.0,
+            wetness: 0.0,
             weather: Vec4::ZERO,
         },
         noise,
@@ -1219,6 +1286,82 @@ pub fn tick(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn rain_ring_field_is_zero_without_rain_and_deterministic_on_the_water_clock() {
+        let spots: Vec<Vec2> = (0..40)
+            .flat_map(|x| (0..40).map(move |z| Vec2::new(x as f32 * 0.137, z as f32 * 0.211)))
+            .collect();
+        for t in [0.0, 3.7, 125.25] {
+            for &p in &spots {
+                assert_eq!(rain_ring(p, t, 0.0, 2), Vec2::ZERO, "no rain, no rings");
+                assert_eq!(rain_ring(p, t, 0.8, 2), rain_ring(p, t, 0.8, 2));
+            }
+        }
+        let mean = |rain: f32, layers: u32| {
+            spots
+                .iter()
+                .map(|&p| rain_ring(p, 12.5, rain, layers).length())
+                .sum::<f32>()
+                / spots.len() as f32
+        };
+        assert!(mean(1.0, 1) > 0.005, "rings at full rain: {}", mean(1.0, 1));
+        assert!(mean(1.0, 2) > mean(1.0, 1), "a second layer adds rings");
+        assert!(mean(0.2, 2) < mean(1.0, 2), "light rain rings less");
+        assert!(
+            spots
+                .iter()
+                .all(|&p| rain_ring(p, 9.0, 1.0, 2).length() < 1.0)
+        );
+        let wgsl = include_str!("water_common.wesl");
+        let f = &wgsl[wgsl
+            .find("fn rain_ring(")
+            .expect("water_common.wesl rain_ring")..];
+        let body = &f[..f.find("\n}").unwrap()];
+        for needle in [
+            "if (rain <= 0.0) {",
+            "RAIN_RING_CELL",
+            "hash22(cell",
+            "h.x >= rain",
+        ] {
+            assert!(body.contains(needle), "rain_ring: {needle}");
+        }
+    }
+
+    #[test]
+    fn rain_never_rewets_the_swash_band() {
+        for swash in [0.0, 0.3, 0.75, 1.0] {
+            for rain in [0.0, 0.5, 1.0] {
+                let total = terrain_wetness(swash, rain);
+                assert!(total <= 1.0 && total >= swash, "{swash} {rain}: {total}");
+                assert_eq!(
+                    terrain_wetness(swash, 0.0),
+                    swash,
+                    "dry rain is the band alone"
+                );
+            }
+        }
+        assert_eq!(
+            terrain_wetness(1.0, 1.0),
+            1.0,
+            "a soaked band never darkens twice"
+        );
+        assert_eq!(terrain_wetness(0.0, 0.6), 0.6, "dry sand takes the rain");
+        let wgsl = include_str!("../../../assets/shaders/water_terrain.wesl");
+        assert!(
+            wgsl.contains("terrain.wetness * (1.0 - wet)"),
+            "the terrain twin"
+        );
+    }
+
+    #[test]
+    fn water_params_carry_rain_and_snow_without_growing() {
+        assert_eq!(WaterParams::min_size().get(), 256);
+        assert_eq!(TerrainParams::min_size().get(), 32);
+        let p = WaterParams::default();
+        assert_eq!((p.rain, p.snow), (0.0, 0.0));
+        assert_eq!(TerrainParams::default().wetness, 0.0);
+    }
 
     /// A water mesh spawned with fixed bounds keeps Bevy's own `Aabb` when its `Mesh3d` is marked
     /// changed, as Bevy marks it each frame `tick` modifies the material; a plain spawn beside it

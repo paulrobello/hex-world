@@ -54,6 +54,7 @@ pub use ground::{
     BODY_RADIUS, Blocked, MAX_STEP, MAX_WADE, PARKING_CORRIDOR, RIDE_FLAT, ROAD_CORRIDOR,
     STAGE_BOLLARDS, STAGE_DECK, Step, TileSurface, WalkGround, ride_max,
 };
+pub use ground::{BoreBox, bore_crown};
 pub use shape::{
     CROWN_BANDS, CROWN_SECTORS, ColliderPart, Crown, Obstacle, PickProp, PieceShape, fallback_hull,
     hull, ray_prism, ray_triangle,

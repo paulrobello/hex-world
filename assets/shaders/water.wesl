@@ -32,12 +32,16 @@ struct WaterParams {
     // How much of `freeze` the open sea takes (water.rs `WaterParams::freeze_sea`): 1 freezes the
     // sea with the rivers (`kit_hooks=freeze`), 0 freezes the rivers alone (the winter season).
     freeze_sea: f32,
-    _pad2: f32,
+    // The rain falling now (hex_render::surface_weather `uniform` z): rain rings on the surface,
+    // wc::rain_ring. 0 under a clear sky, which adds exactly nothing.
+    rain: f32,
     // Boat hulls (water.rs `WaterParams::hulls`, hex_play::boats): two per boat, (centre xz,
     // heading xz) then (half length, half beam, top y, centre offset along the heading).
     hulls: array<vec4<f32>, 12>,
     boat_count: u32,
-    _pad3: u32,
+    // The snow that fell (hex_render::surface_weather `snow_accum`, not the season's): a white,
+    // rough cover on the ice, read only by the WATER_FREEZE variant.
+    snow: f32,
     _pad4: u32,
     _pad5: u32,
     // The ground receivers' cloud shadow (hex_render::weather `receiver_direct_scale`): cloud offset
@@ -268,7 +272,12 @@ fn fragment(in: WaterVarying) -> @location(0) vec4<f32> {
     let r0 = ripple(p - in.flow * ph0 * period, 2.3);
     let r1 = ripple(p - in.flow * ph1 * period + vec2(0.37, 0.61), 2.3);
     let riv = mix(r0, r1, w1) * (0.35 + 0.6 * speed);
-    let detail = mix(sea * 0.22, riv, river);
+    // Rain rings (wc::rain_ring) on the water clock: one layer, two at High and Ultra (WATER_HQ).
+    var ring_layers = 1u;
+    @if(WATER_HQ) {
+        ring_layers = 2u;
+    }
+    let detail = mix(sea * 0.22, riv, river) + wc::rain_ring(p, t, water.rain, ring_layers);
     let skirt = in.skirt > 0.5;
     let sheet = in.sheet.x > 0.5;
     // Waterfall sheet: streaks advected down the fall in the flow map's two phases, in sheet
@@ -443,6 +452,10 @@ fn fragment(in: WaterVarying) -> @location(0) vec4<f32> {
         pbr.material.base_color = vec4(mix(pbr.material.base_color.rgb, ICE_ALBEDO, ice), 1.0);
         pbr.material.perceptual_roughness = mix(pbr.material.perceptual_roughness, ICE_ROUGHNESS, ice);
         pbr.material.reflectance = mix(pbr.material.reflectance, vec3(0.5), ice);
+        // Snow that fell on the ice (hex_render::surface_weather `snow_accum`): white and rough.
+        let snowed = ice * clamp(water.snow, 0.0, 1.0);
+        pbr.material.base_color = vec4(mix(pbr.material.base_color.rgb, vec3(0.90, 0.92, 0.95), snowed), 1.0);
+        pbr.material.perceptual_roughness = mix(pbr.material.perceptual_roughness, 0.55, snowed);
     }
 
     let n_dot_v = max(dot(n, pbr.V), 1e-4);

@@ -193,9 +193,9 @@ fn with_wind(params: GrassParams, wind: Option<&WindUniform>) -> GrassParams {
     }
 }
 
-/// `params` carrying the season's grass index, the snow lying on the world and the season's review
-/// dials (summer, bare and the defaults, the MVP values, when the render crate's plugin is not
-/// installed).
+/// `params` carrying the season's grass index, the snow lying on the world, the rain's wetness and
+/// the season's review dials (summer, bare, dry and the defaults, the MVP values, when the render
+/// crate's plugin is not installed).
 fn with_season(
     params: GrassParams,
     season: Option<&Season>,
@@ -208,6 +208,7 @@ fn with_season(
         snow: surface.map_or(0.0, SurfaceWeather::snow),
         press: look.grass_press,
         tint: look.tint,
+        wetness: surface.map_or(0.0, |s| s.wetness.clamp(0.0, 1.0)),
         ..params
     }
 }
@@ -731,6 +732,28 @@ mod tests {
         );
         let got = with_wind(clock, Some(&w));
         assert_eq!((got.time, got.wind_a, got.wind_b), (3.0, w.a, w.b));
+    }
+
+    #[test]
+    fn extraction_carries_the_rains_wetness_and_dry_without_it() {
+        use hex_render::surface_weather::SurfaceWeather;
+        let clock = GrassParams {
+            time: 3.0,
+            ..default()
+        };
+        assert_eq!(with_season(clock, None, None, None).wetness, 0.0);
+        let dry = with_season(clock, None, Some(&SurfaceWeather::default()), None);
+        assert_eq!(dry.wetness, 0.0);
+        let wet = SurfaceWeather {
+            wetness: 0.6,
+            ..default()
+        };
+        assert_eq!(with_season(clock, None, Some(&wet), None).wetness, 0.6);
+        let over = SurfaceWeather {
+            wetness: 3.0,
+            ..default()
+        };
+        assert_eq!(with_season(clock, None, Some(&over), None).wetness, 1.0);
     }
 
     #[test]

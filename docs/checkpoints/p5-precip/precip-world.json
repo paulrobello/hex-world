@@ -1,0 +1,514 @@
+[
+ {
+  "cmd": "toggle",
+  "what": "photo"
+ },
+ {
+  "cmd": "photo",
+  "dof": "off",
+  "pause_agents": false
+ },
+ {
+  "cmd": "set_time_of_day",
+  "hour": 12.0,
+  "auto": false
+ },
+ {
+  "cmd": "set_weather",
+  "wind": [
+   0,
+   0
+  ],
+  "rain": 0,
+  "snow": 0,
+  "fog": 0,
+  "storm": 0,
+  "wetness": 0,
+  "cover": 0.0,
+  "offset": [
+   0,
+   0
+  ]
+ },
+ {
+  "cmd": "wait",
+  "frames": 300
+ },
+ {
+  "cmd": "dump_state",
+  "name": "precip-clear-state"
+ },
+ {
+  "cmd": "camera",
+  "pos": [
+   -430.49,
+   70.53,
+   215.46
+  ],
+  "look_at": [
+   -346.41,
+   0.0,
+   264.0
+  ]
+ },
+ {
+  "cmd": "wait",
+  "frames": 90
+ },
+ {
+  "cmd": "screenshot",
+  "name": "precip-clear"
+ },
+ {
+  "cmd": "camera",
+  "pos": [
+   -484.97,
+   25,
+   168.0
+  ],
+  "look_at": [
+   -435.89,
+   5.92,
+   253.01
+  ]
+ },
+ {
+  "cmd": "wait",
+  "frames": 90
+ },
+ {
+  "cmd": "screenshot",
+  "name": "precip-horizon-clear"
+ },
+ {
+  "cmd": "camera",
+  "pos": [
+   -543.57,
+   13.77,
+   38.17
+  ],
+  "look_at": [
+   -526.54,
+   0.0,
+   48.0
+  ]
+ },
+ {
+  "cmd": "wait",
+  "frames": 90
+ },
+ {
+  "cmd": "screenshot",
+  "name": "precip-close-river-dry"
+ },
+ {
+  "cmd": "camera",
+  "pos": [
+   138.56,
+   3.44,
+   -43.09
+  ],
+  "look_at": [
+   138.56,
+   0.0,
+   -48.0
+  ]
+ },
+ {
+  "cmd": "wait",
+  "frames": 90
+ },
+ {
+  "cmd": "screenshot",
+  "name": "precip-close-sea-dry"
+ },
+ {
+  "cmd": "camera",
+  "pos": [
+   -55.43,
+   16.0,
+   356.29
+  ],
+  "look_at": [
+   -55.43,
+   0.0,
+   384.0
+  ]
+ },
+ {
+  "cmd": "wait",
+  "frames": 90
+ },
+ {
+  "cmd": "screenshot",
+  "name": "precip-close-ground-dry"
+ },
+ {
+  "cmd": "set_weather",
+  "wind": [
+   0,
+   0
+  ],
+  "rain": 0.6,
+  "snow": 0,
+  "fog": 0,
+  "storm": 0,
+  "wetness": 1.0
+ },
+ {
+  "cmd": "camera",
+  "pos": [
+   -430.49,
+   70.53,
+   215.46
+  ],
+  "look_at": [
+   -346.41,
+   0.0,
+   264.0
+  ]
+ },
+ {
+  "cmd": "wait",
+  "frames": 120
+ },
+ {
+  "cmd": "screenshot",
+  "name": "precip-rain-0.6"
+ },
+ {
+  "cmd": "set_weather",
+  "wind": [
+   0,
+   0
+  ],
+  "rain": 1.0,
+  "snow": 0,
+  "fog": 0,
+  "storm": 0,
+  "wetness": 1.0
+ },
+ {
+  "cmd": "camera",
+  "pos": [
+   -430.49,
+   70.53,
+   215.46
+  ],
+  "look_at": [
+   -346.41,
+   0.0,
+   264.0
+  ]
+ },
+ {
+  "cmd": "wait",
+  "frames": 120
+ },
+ {
+  "cmd": "screenshot",
+  "name": "precip-rain-1.0"
+ },
+ {
+  "cmd": "camera",
+  "pos": [
+   -543.57,
+   13.77,
+   38.17
+  ],
+  "look_at": [
+   -526.54,
+   0.0,
+   48.0
+  ]
+ },
+ {
+  "cmd": "wait",
+  "frames": 90
+ },
+ {
+  "cmd": "screenshot",
+  "name": "precip-close-river-rings"
+ },
+ {
+  "cmd": "camera",
+  "pos": [
+   138.56,
+   3.44,
+   -43.09
+  ],
+  "look_at": [
+   138.56,
+   0.0,
+   -48.0
+  ]
+ },
+ {
+  "cmd": "wait",
+  "frames": 90
+ },
+ {
+  "cmd": "screenshot",
+  "name": "precip-close-sea-rings"
+ },
+ {
+  "cmd": "camera",
+  "pos": [
+   -55.43,
+   16.0,
+   356.29
+  ],
+  "look_at": [
+   -55.43,
+   0.0,
+   384.0
+  ]
+ },
+ {
+  "cmd": "wait",
+  "frames": 90
+ },
+ {
+  "cmd": "screenshot",
+  "name": "precip-close-ground-wet"
+ },
+ {
+  "cmd": "dump_state",
+  "name": "precip-rain-state"
+ },
+ {
+  "cmd": "set_weather",
+  "wind": [
+   0,
+   0
+  ],
+  "rain": 0,
+  "snow": 0,
+  "fog": 0.6,
+  "storm": 0,
+  "wetness": 0
+ },
+ {
+  "cmd": "camera",
+  "pos": [
+   -484.97,
+   25,
+   168.0
+  ],
+  "look_at": [
+   -435.89,
+   5.92,
+   253.01
+  ]
+ },
+ {
+  "cmd": "wait",
+  "frames": 120
+ },
+ {
+  "cmd": "screenshot",
+  "name": "precip-fog-0.6"
+ },
+ {
+  "cmd": "set_weather",
+  "wind": [
+   0,
+   0
+  ],
+  "rain": 0,
+  "snow": 0,
+  "fog": 0,
+  "storm": 1.0,
+  "wetness": 1.0,
+  "lightning": true
+ },
+ {
+  "cmd": "camera",
+  "pos": [
+   -484.97,
+   25,
+   168.0
+  ],
+  "look_at": [
+   -435.89,
+   5.92,
+   253.01
+  ]
+ },
+ {
+  "cmd": "wait",
+  "frames": 120
+ },
+ {
+  "cmd": "screenshot",
+  "name": "precip-storm"
+ },
+ {
+  "cmd": "camera",
+  "pos": [
+   -430.49,
+   70.53,
+   215.46
+  ],
+  "look_at": [
+   -346.41,
+   0.0,
+   264.0
+  ]
+ },
+ {
+  "cmd": "wait",
+  "frames": 60
+ },
+ {
+  "cmd": "screenshot",
+  "name": "precip-storm-overview"
+ },
+ {
+  "cmd": "dump_state",
+  "name": "precip-storm-state"
+ },
+ {
+  "cmd": "set_weather",
+  "wind": [
+   0,
+   0
+  ],
+  "rain": 0,
+  "snow": 0,
+  "fog": 0,
+  "storm": 0,
+  "wetness": 0
+ },
+ {
+  "cmd": "set_season",
+  "season": "winter"
+ },
+ {
+  "cmd": "set_weather",
+  "wind": [
+   0,
+   0
+  ],
+  "rain": 0,
+  "snow": 0.6,
+  "fog": 0,
+  "storm": 0,
+  "wetness": 0,
+  "snow_lying": 0.6
+ },
+ {
+  "cmd": "wait",
+  "frames": 300
+ },
+ {
+  "cmd": "camera",
+  "pos": [
+   -430.49,
+   70.53,
+   215.46
+  ],
+  "look_at": [
+   -346.41,
+   0.0,
+   264.0
+  ]
+ },
+ {
+  "cmd": "wait",
+  "frames": 120
+ },
+ {
+  "cmd": "screenshot",
+  "name": "precip-snow-0.6"
+ },
+ {
+  "cmd": "camera",
+  "pos": [
+   -82.72,
+   26.87,
+   288.73
+  ],
+  "look_at": [
+   -69.28,
+   0.0,
+   312.0
+  ]
+ },
+ {
+  "cmd": "wait",
+  "frames": 90
+ },
+ {
+  "cmd": "screenshot",
+  "name": "precip-close-roofs-snow"
+ },
+ {
+  "cmd": "camera",
+  "pos": [
+   -55.43,
+   16.0,
+   356.29
+  ],
+  "look_at": [
+   -55.43,
+   0.0,
+   384.0
+  ]
+ },
+ {
+  "cmd": "wait",
+  "frames": 90
+ },
+ {
+  "cmd": "screenshot",
+  "name": "precip-close-ground-snow"
+ },
+ {
+  "cmd": "camera",
+  "pos": [
+   -543.57,
+   13.77,
+   38.17
+  ],
+  "look_at": [
+   -526.54,
+   0.0,
+   48.0
+  ]
+ },
+ {
+  "cmd": "wait",
+  "frames": 90
+ },
+ {
+  "cmd": "screenshot",
+  "name": "precip-close-river-ice-snow"
+ },
+ {
+  "cmd": "dump_state",
+  "name": "precip-snow-state"
+ },
+ {
+  "cmd": "set_weather",
+  "wind": [
+   0,
+   0
+  ],
+  "rain": 0,
+  "snow": 0,
+  "fog": 0,
+  "storm": 0
+ },
+ {
+  "cmd": "wait",
+  "frames": 2
+ },
+ {
+  "cmd": "dump_state",
+  "name": "precip-cleared-state"
+ },
+ {
+  "cmd": "exit"
+ }
+]

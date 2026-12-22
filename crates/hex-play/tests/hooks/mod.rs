@@ -768,8 +768,14 @@ enum Need {
     /// The snow lying on the world (`hex_render::surface_weather::SurfaceWeather::snow`, through
     /// the shared weather buffer) on up-facing kit faces.
     SurfaceSnow,
+    /// The live surface (`kit_weather.surface`: the weather's snow and rain wetness) through
+    /// `hooks::live`, which takes the stronger of the static hook value and the live one and keeps
+    /// a sheltered slot (`FLAG_SHELTERED`, a tunnel bore) on its static values only.
+    SurfaceLive,
     /// The lying snow on the grass blades (`GrassParams::snow`).
     GrassSnow,
+    /// The rain's wetness on the grass blades (`GrassParams::wetness`): darker and smoother.
+    GrassWet,
     /// The hook library itself.
     Library,
 }
@@ -784,6 +790,7 @@ const HOOKED: &[(&str, &[Need])] = &[
             Need::Foliage,
             Need::Blossom,
             Need::SurfaceSnow,
+            Need::SurfaceLive,
             Need::TimeOfDay,
         ],
     ),
@@ -797,9 +804,10 @@ const HOOKED: &[(&str, &[Need])] = &[
     ),
     (
         "assets/shaders/grass.wesl",
-        &[Need::GrassSnow, Need::TimeOfDay],
+        &[Need::GrassSnow, Need::GrassWet, Need::TimeOfDay],
     ),
     ("assets/shaders/fall_mist.wesl", &[Need::TimeOfDay]),
+    ("assets/shaders/precip.wesl", &[Need::TimeOfDay]),
     ("crates/hex-render/src/hooks.wesl", &[Need::Library]),
 ];
 
@@ -955,9 +963,29 @@ fn need_errors(path: &str, src: &str, need: Need) -> Vec<String> {
                 .is_some_and(|(_, after)| after.contains("smoothstep(0.55, 0.85, pbr_input.N.y)")),
             "the world's lying snow (kit_weather.surface.x) on up-facing faces",
         ),
+        Need::SurfaceLive => {
+            want(
+                has(
+                    "hooks::live(kit_common::kit.snow, kit_common::kit.wetness, kit_weather.surface, sheltered)",
+                ),
+                "the static hooks and the live surface word through hooks::live",
+            );
+            want(
+                has("(kit_common::kit.flags & kit_common::FLAG_SHELTERED) != 0u"),
+                "FLAG_SHELTERED keeping a bore's interior out of the weather",
+            );
+            want(
+                has("live.wetness * (1.0 - cover) * (1.0 - shore_wet)"),
+                "live wetness only where the wet band left the sand dry",
+            );
+        }
         Need::GrassSnow => want(
             has("gc::grass.snow *"),
             "the world's lying snow (grass.snow) whitening the blades",
+        ),
+        Need::GrassWet => want(
+            has("gc::grass.wetness *"),
+            "the rain's wetness (grass.wetness) darkening and smoothing the blades",
         ),
         Need::TimeOfDay => want(
             has("apply_pbr_lighting(") && has("main_pass_post_lighting_processing("),
@@ -1164,6 +1192,12 @@ fn hook_uniform_blocks_match_their_shaders() {
             "WaterParams",
             rust_fields(&WaterParams::default()),
             &["freeze"][..],
+        ),
+        (
+            "crates/hex-render/src/grass_common.wesl",
+            "GrassParams",
+            rust_fields(&hex_play::play::grass::GrassParams::default()),
+            &["snow", "wetness"][..],
         ),
     ] {
         e.extend(struct_errors(
@@ -1384,7 +1418,7 @@ fn gate_catches_shaders_without_their_hooks() {
             }
         }
     };
-    let cases: [(&str, &str, &str, &str); 11] = [
+    let cases: [(&str, &str, &str, &str); 12] = [
         (
             "assets/shaders/kit_material.wesl",
             "let lying = kit_weather.surface.x;",
@@ -1396,6 +1430,12 @@ fn gate_catches_shaders_without_their_hooks() {
             "gc::grass.snow * ",
             "",
             "GrassSnow",
+        ),
+        (
+            "assets/shaders/grass.wesl",
+            "gc::grass.wetness * ",
+            "",
+            "GrassWet",
         ),
         (
             "assets/shaders/kit_material.wesl",
@@ -1500,6 +1540,33 @@ fn gate_catches_shaders_without_their_hooks() {
     assert!(
         e.iter()
             .any(|s| s.contains("new_surface.wesl: unclassified shader")),
+        "{e:?}"
+    );
+}
+
+/// The kit shades the weather's live surface (rain wetness, fallen snow) through `hooks::live`:
+/// a kit shader that reads only its static hook values fails the gate.
+#[test]
+fn gate_catches_kit_ignoring_the_live_surface() {
+    let files = shader_files();
+    let path = "assets/shaders/kit_material.wesl";
+    let from = "hooks::live(kit_common::kit.snow, kit_common::kit.wetness, kit_weather.surface, sheltered)";
+    let cut = |f: &str| {
+        let s = read_repo(f);
+        if f == path {
+            assert!(s.contains(from), "{path}: {from} not found");
+            s.replace(
+                from,
+                "hooks::Live(kit_common::kit.snow, kit_common::kit.wetness)",
+            )
+        } else {
+            s
+        }
+    };
+    let e = shader_errors(&files, &cut, HOOKED, SHADER_EXEMPT);
+    assert!(
+        e.iter()
+            .any(|s| s.starts_with(path) && s.contains("missing SurfaceLive hook")),
         "{e:?}"
     );
 }

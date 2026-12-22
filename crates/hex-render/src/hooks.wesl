@@ -14,6 +14,22 @@ fn any_on(snow: f32, wetness: f32, night: f32) -> bool {
     return snow > 0.0 || wetness > 0.0 || night > 0.0;
 }
 
+// The effective snow and wetness of a hooked surface: the stronger of its static verification
+// values (`kit_hooks=snow|wet`) and the live surface word (hex_render::surface_weather `uniform`, x
+// snow, y wetness), except on a slot sheltered from the weather (a tunnel bore), which keeps only its
+// static values. hex_render::hooks `live_surface` is the CPU twin.
+struct Live {
+    snow: f32,
+    wetness: f32,
+}
+
+fn live(snow: f32, wetness: f32, surface: vec4<f32>, sheltered: bool) -> Live {
+    if (sheltered) {
+        return Live(snow, wetness);
+    }
+    return Live(max(snow, surface.x), max(wetness, surface.y));
+}
+
 // masks: R snow accumulation, G wetness/porosity, B night emission, A baked AO. Snow lies only on
 // up-facing faces; wet surfaces darken and gloss; emitters glow by the night factor.
 fn surface(input: pbr_types::PbrInput, m: vec4<f32>, snow: f32, wetness: f32, night: f32) -> pbr_types::PbrInput {

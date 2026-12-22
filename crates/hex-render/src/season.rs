@@ -623,6 +623,10 @@ mod plugin_tests {
     #[test]
     fn precipitation_snow_adds_to_the_season_and_reaches_the_kit() {
         let mut app = rig(KitHooks::None);
+        // Game time held: the clear sky's melt (`surface_weather::drive_surface`) waits.
+        app.insert_resource(bevy::time::TimeUpdateStrategy::ManualDuration(
+            std::time::Duration::ZERO,
+        ));
         app.update();
         app.world_mut().resource_mut::<SurfaceWeather>().snow_accum = 0.25;
         app.update();

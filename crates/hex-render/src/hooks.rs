@@ -309,6 +309,17 @@ pub fn surface_hooks(h: KitHooks) -> [f32; 3] {
     }
 }
 
+/// The effective (snow, wetness) a hooked surface shades with: the stronger of its static
+/// verification values (`kit_hooks=snow|wet`, [`surface_hooks`]) and the live surface word
+/// (`crate::surface_weather::SurfaceWeather::uniform`), except where the slot is sheltered from the
+/// weather, which keeps only its static values. `hooks.wesl` `live`'s CPU twin.
+pub fn live_surface(snow: f32, wetness: f32, surface: Vec4, sheltered: bool) -> (f32, f32) {
+    if sheltered {
+        return (snow, wetness);
+    }
+    (snow.max(surface.x), wetness.max(surface.y))
+}
+
 /// The water freeze value for a `kit_hooks` value: 0 (open water) by default.
 pub fn water_freeze(h: KitHooks) -> f32 {
     if h == KitHooks::Freeze { 1.0 } else { 0.0 }
@@ -397,6 +408,126 @@ pub fn receiver_residual_scale(local_dim: f32, global_dim: f32) -> f32 {
     (1.0 - local_dim.clamp(0.0, 1.0).max(g)) / (1.0 - g)
 }
 
+/// Weather fog never starts nearer than this past where the view meets the ground (owner PQ5 O1,
+/// 2026-12-21: the horizon model only, never inside editing range).
+pub const WEATHER_FOG_MIN_START: f32 = FOG_START;
+/// Where full weather fog is complete, past the view anchor: nearer than the hour's [`FOG_END`],
+/// so heavy weather closes the horizon in.
+pub const WEATHER_FOG_END: f32 = 2600.0;
+/// The weather fog's colour at the noon sky: a neutral grey, scaled by the hour's sky intensity so
+/// night weather fog stays dark. Fog is mixed in after exposure, so it is kept dim.
+const WEATHER_FOG_GREY: [f32; 3] = [0.30, 0.32, 0.35];
+
+/// The fog under `p`: the hour's horizon fog `hour` exactly when no weather fogs (fog, rain and
+/// snow all 0, storm counted as rain), else a horizon band at least as dense, never starting
+/// before [`WEATHER_FOG_MIN_START`] and fading toward the hour's colour at night (`sky`, the hour's
+/// IBL intensity). The only writer of `DistanceFog` stays [`apply_time_of_day`], which composes it.
+pub fn weather_fog(
+    hour: Option<HorizonFog>,
+    p: &crate::precip::Precipitation,
+    sky: f32,
+) -> Option<HorizonFog> {
+    let p = p.clamped();
+    let w = p.fog.max(0.6 * p.rain_now()).max(0.5 * p.snow);
+    if w <= 0.0 {
+        return hour;
+    }
+    let lift = (sky / IBL_INTENSITY).clamp(0.0, 1.0);
+    let grey = Vec3::from(WEATHER_FOG_GREY) * lift;
+    let alpha = 0.35 + 0.6 * w;
+    let end = FOG_END + (WEATHER_FOG_END - FOG_END) * w;
+    let (color, alpha) = match hour {
+        Some(h) => {
+            let c = h.color.to_linear();
+            let hc = Vec3::new(c.red, c.green, c.blue);
+            (hc.lerp(grey, w), c.alpha.max(alpha))
+        }
+        None => (grey, alpha),
+    };
+    Some(HorizonFog {
+        color: Color::linear_rgba(color.x, color.y, color.z, alpha),
+        start: WEATHER_FOG_MIN_START,
+        end: end.max(WEATHER_FOG_MIN_START + 600.0),
+    })
+}
+
+/// No two lightning pulses begin nearer than this (s of game time; owner PQ6 O2).
+pub const LIGHTNING_MIN_GAP_SECS: f32 = 8.0;
+/// The most a pulse brightens the sky's clouds and the image-based light (+60%).
+pub const LIGHTNING_MAX_BOOST: f32 = 0.6;
+/// A pulse's rise and its fade (s): one soft flash, never a strobe.
+const LIGHTNING_RISE: f32 = 0.06;
+const LIGHTNING_FADE: f32 = 0.3;
+/// The share of slots a full storm flashes in.
+const LIGHTNING_RATE: f32 = 0.7;
+
+/// The lightning envelope at game time `t` (s) in a storm of intensity `storm`: 0..1, a single
+/// pulse (about 60 ms up, 300 ms down) at a hashed time in each slot that flashes. Slots are two
+/// minimum gaps long and a pulse starts in the first half, so pulse starts are always at least
+/// [`LIGHTNING_MIN_GAP_SECS`] apart. A pure function of `t`: a fixed clock replays it and a held
+/// capture holds it. 0 at storm 0.
+pub fn lightning_flash(t: f32, storm: f32, seed: u32) -> f32 {
+    if storm.is_nan() || storm <= 0.0 || !t.is_finite() || t < 0.0 {
+        return 0.0;
+    }
+    let slot_len = 2.0 * LIGHTNING_MIN_GAP_SECS;
+    let slot = (t / slot_len).floor();
+    let bits = ((slot as i64 as u64) << 16) ^ (seed as u64).wrapping_mul(0x9e37_79b9);
+    if crate::config::unit_hash(bits ^ 0x11a7_0000_0000_0001) >= storm.min(1.0) * LIGHTNING_RATE {
+        return 0.0;
+    }
+    let span = LIGHTNING_MIN_GAP_SECS - LIGHTNING_RISE - LIGHTNING_FADE;
+    let start = slot * slot_len + span * crate::config::unit_hash(bits ^ 0x11a7_0000_0000_0002);
+    let d = t - start;
+    if d <= 0.0 || d >= LIGHTNING_RISE + LIGHTNING_FADE {
+        return 0.0;
+    }
+    if d < LIGHTNING_RISE {
+        smoothstep(0.0, LIGHTNING_RISE, d)
+    } else {
+        let f = 1.0 - (d - LIGHTNING_RISE) / LIGHTNING_FADE;
+        f * f
+    }
+}
+
+/// The lightning seed every view shares (the pulses are a property of the world's storm).
+pub const LIGHTNING_SEED: u32 = 0x5707;
+
+/// The boost a pulse adds to the sky's clouds and the image-based light at game time `t` under
+/// `p`: up to [`LIGHTNING_MAX_BOOST`], and 0 with lightning switched off or under reduced motion.
+pub fn lightning_boost(t: f32, p: &crate::precip::Precipitation, reduced_motion: bool) -> f32 {
+    if reduced_motion || !p.lightning {
+        return 0.0;
+    }
+    LIGHTNING_MAX_BOOST * lightning_flash(t, p.clamped().storm, LIGHTNING_SEED)
+}
+
+/// hex-play's reduced-motion setting, mirrored here so the render crate (which cannot depend on
+/// hex-play) can switch lightning off under it.
+#[derive(Resource, Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct ReducedMotionMirror(pub bool);
+
+/// The lightning boost this frame ([`lightning_boost`] on game time), 0 between pulses. Written
+/// only while it moves, so a clear sky never marks it changed.
+#[derive(Resource, Clone, Copy, Debug, Default, PartialEq)]
+pub struct LightningFlash(pub f32);
+
+/// Steps [`LightningFlash`] on game time (`Time`, virtual: a held capture holds the flash).
+pub fn advance_lightning(
+    time: Res<Time>,
+    precip: Option<Res<crate::precip::Precipitation>>,
+    reduced: Option<Res<ReducedMotionMirror>>,
+    mut flash: ResMut<LightningFlash>,
+) {
+    let p = precip.as_deref().copied().unwrap_or_default();
+    let reduced = reduced.is_some_and(|r| r.0);
+    flash.set_if_neq(LightningFlash(lightning_boost(
+        time.elapsed_secs_wrapped(),
+        &p,
+        reduced,
+    )));
+}
+
 /// Carries the clouds downwind by the frame's game time. It reads `Time` (virtual time), which a
 /// held capture pauses, so a held frame holds the clouds, and never the time-of-day slider or wall
 /// time. Touches the resource only while clouds are up and moving.
@@ -441,6 +572,8 @@ pub fn apply_time_of_day(
     weather: Res<WeatherFrame>,
     scenario: Res<ActiveScenario>,
     config: Res<RenderConfig>,
+    precip: Option<Res<crate::precip::Precipitation>>,
+    flash: Option<Res<LightningFlash>>,
     mut driven: Local<bool>,
     mut commands: Commands,
     mut suns: Query<(&mut DirectionalLight, &mut Transform)>,
@@ -455,11 +588,18 @@ pub fn apply_time_of_day(
         With<Camera3d>,
     >,
 ) {
-    if !lookdev(scenario.0) || (!crate::sky::leaves_default(*tod, &weather) && !*driven) {
+    let precip = precip.as_deref().copied().unwrap_or_default();
+    if !lookdev(scenario.0)
+        || (!crate::sky::leaves_weather_default(*tod, &weather, &precip) && !*driven)
+    {
         return;
     }
     *driven = true;
-    let a = atmosphere(tod.hour);
+    let mut a = atmosphere(tod.hour);
+    a.fog = weather_fog(a.fog, &precip, a.sky);
+    // A lightning pulse lifts the image-based light (`sky::blend_env_keyframes` takes it over
+    // once the keyframe blend runs).
+    a.sky *= 1.0 + flash.map_or(0.0, |f| f.0);
     let (key_dir, clear_lux, key_color) = a.key();
     let key_lux = clear_lux * key_cloud_scale(key_dir, &weather);
     let lux_step = if weather.cloud_cover > 0.0 {
@@ -622,6 +762,10 @@ impl Plugin for HooksPlugin {
     fn build(&self, app: &mut App) {
         let hooks = self.hooks;
         app.insert_resource(TimeOfDay::for_hooks(hooks))
+            .init_resource::<crate::precip::Precipitation>()
+            .init_resource::<crate::precip::BaseCover>()
+            .init_resource::<ReducedMotionMirror>()
+            .init_resource::<LightningFlash>()
             .insert_resource(WeatherFrame {
                 wind_xz_mps: DEFAULT_CLOUD_WIND,
                 ..default()
@@ -631,6 +775,7 @@ impl Plugin for HooksPlugin {
                 (
                     advance_weather,
                     advance_time_of_day,
+                    advance_lightning,
                     apply_time_of_day,
                     crate::sky::blend_env_keyframes,
                     apply_night_emissive,
@@ -652,6 +797,43 @@ impl Plugin for HooksPlugin {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn live_surface_takes_the_stronger_of_static_and_live() {
+        let live = Vec4::new(0.6, 0.3, 0.9, 0.0);
+        assert_eq!(live_surface(0.0, 0.0, live, false), (0.6, 0.3));
+        assert_eq!(
+            live_surface(1.0, 0.0, live, false),
+            (1.0, 0.3),
+            "kit_hooks=snow"
+        );
+        assert_eq!(
+            live_surface(0.0, 1.0, live, false),
+            (0.6, 1.0),
+            "kit_hooks=wet"
+        );
+        assert_eq!(live_surface(0.2, 0.1, Vec4::ZERO, false), (0.2, 0.1));
+        assert_eq!(
+            live_surface(0.0, 0.0, live, true),
+            (0.0, 0.0),
+            "sheltered: no live surface"
+        );
+        assert_eq!(
+            live_surface(1.0, 1.0, live, true),
+            (1.0, 1.0),
+            "a sheltered slot keeps its static verification values"
+        );
+        let src = include_str!("hooks.wesl");
+        let f = &src[src.find("fn live(").expect("hooks.wesl live")..];
+        let body = &f[..f.find("\n}").unwrap()];
+        for needle in [
+            "max(snow, surface.x)",
+            "max(wetness, surface.y)",
+            "if (sheltered) {",
+        ] {
+            assert!(body.contains(needle), "hooks.wesl live: {needle}");
+        }
+    }
 
     /// The noon row is the look-dev rig `scene::setup` spawns, bit for bit.
     #[test]
@@ -967,6 +1149,172 @@ mod tests {
         app.update();
         app.update();
         (app, sun, cam)
+    }
+
+    #[test]
+    fn weather_fog_is_the_hours_fog_when_clear() {
+        let clear = crate::precip::Precipitation::default();
+        for h in day_hours() {
+            let a = atmosphere(h);
+            assert_eq!(weather_fog(a.fog, &clear, a.sky), a.fog, "{h}");
+        }
+    }
+
+    #[test]
+    fn weather_fog_never_starts_inside_editing_range() {
+        const { assert!(WEATHER_FOG_MIN_START >= FOG_START) };
+        for (rain, snow, fog, storm) in [
+            (0.0, 0.0, 1.0, 0.0),
+            (1.0, 0.0, 0.0, 0.0),
+            (0.0, 1.0, 0.0, 0.0),
+            (0.0, 0.0, 0.0, 1.0),
+            (1.0, 1.0, 1.0, 1.0),
+            (0.3, 0.0, 0.2, 0.0),
+        ] {
+            let p = crate::precip::Precipitation {
+                rain,
+                snow,
+                fog,
+                storm,
+                ..default()
+            };
+            for h in day_hours().step_by(25) {
+                let a = atmosphere(h);
+                let f = weather_fog(a.fog, &p, a.sky).expect("weather fogs the horizon");
+                assert!(f.start >= WEATHER_FOG_MIN_START, "{h}: {}", f.start);
+                assert!(f.end > f.start + 500.0, "{h}: {} {}", f.start, f.end);
+                let (s, _) = fog_range(&f, 2500.0);
+                assert!(s >= 2500.0 + WEATHER_FOG_MIN_START, "past the view anchor");
+                let alpha = f.color.alpha();
+                assert!(alpha > 0.0 && alpha <= 1.0, "{alpha}");
+            }
+        }
+    }
+
+    #[test]
+    fn weather_fog_stays_dark_at_night() {
+        let p = crate::precip::Precipitation {
+            fog: 1.0,
+            ..default()
+        };
+        let day = weather_fog(None, &p, atmosphere(NOON).sky).unwrap();
+        let night = weather_fog(None, &p, atmosphere(0.0).sky).unwrap();
+        let lum = |c: Color| {
+            let l = c.to_linear();
+            l.red + l.green + l.blue
+        };
+        assert!(
+            lum(night.color) < 0.35 * lum(day.color),
+            "{:?} {:?}",
+            night.color,
+            day.color
+        );
+        let dusk = atmosphere(18.0);
+        let both = weather_fog(dusk.fog, &p, dusk.sky).unwrap();
+        assert!(both.start >= FOG_START);
+    }
+
+    #[test]
+    fn weather_fog_applies_at_untouched_noon_with_clear_clouds() {
+        let (mut app, _, cam) = weather_rig(NOON, crate::weather::WeatherFrame::default());
+        assert!(
+            app.world().get::<DistanceFog>(cam).is_none(),
+            "clear noon: no fog"
+        );
+        app.insert_resource(crate::precip::Precipitation {
+            fog: 1.0,
+            ..default()
+        });
+        app.update();
+        app.update();
+        let fog = app
+            .world()
+            .get::<DistanceFog>(cam)
+            .expect("weather fog at noon");
+        let FogFalloff::Linear { start, .. } = fog.falloff else {
+            panic!("linear falloff");
+        };
+        assert!(start >= WEATHER_FOG_MIN_START, "{start}");
+    }
+
+    /// Rising edges of the flash envelope (a pulse begins) over `secs` at the fixed 60 Hz step.
+    fn flash_edges(storm: f32, seed: u32, secs: f32) -> (Vec<f32>, f32) {
+        let (mut edges, mut peak, mut prev) = (vec![], 0.0f32, 0.0f32);
+        for i in 0..(secs * 60.0) as u32 {
+            let t = i as f32 / 60.0;
+            let f = lightning_flash(t, storm, seed);
+            assert!((0.0..=1.0).contains(&f), "{t}: {f}");
+            if f > 0.0 && prev == 0.0 {
+                edges.push(t);
+            }
+            peak = peak.max(f);
+            prev = f;
+        }
+        (edges, peak)
+    }
+
+    #[test]
+    fn lightning_is_single_pulses_at_least_eight_seconds_apart() {
+        for seed in [0, 1, 0xdead_beef] {
+            let (edges, peak) = flash_edges(1.0, seed, 3600.0);
+            assert!(edges.len() > 30, "a full storm flashes: {}", edges.len());
+            for w in edges.windows(2) {
+                assert!(w[1] - w[0] >= LIGHTNING_MIN_GAP_SECS, "{w:?}");
+            }
+            assert!(peak <= 1.0 && peak > 0.5, "{peak}");
+            assert!(peak * LIGHTNING_MAX_BOOST <= LIGHTNING_MAX_BOOST);
+            let (light, _) = flash_edges(0.3, seed, 3600.0);
+            assert!(light.len() < edges.len(), "a light storm flashes less");
+        }
+        let (none, peak) = flash_edges(0.0, 7, 3600.0);
+        assert!(none.is_empty() && peak == 0.0);
+        // One pulse is a single rise and fall: within a pulse the envelope never dips and rises.
+        let mut rising = true;
+        let mut prev = 0.0;
+        for i in 0..(600 * 60) {
+            let f = lightning_flash(i as f32 / 60.0, 1.0, 3);
+            if f == 0.0 {
+                rising = true;
+            } else if f < prev {
+                rising = false;
+            } else {
+                assert!(
+                    rising || f == prev,
+                    "a double flicker at {}",
+                    i as f32 / 60.0
+                );
+            }
+            prev = f;
+        }
+    }
+
+    #[test]
+    fn lightning_is_off_under_reduced_motion() {
+        let storm = crate::precip::Precipitation {
+            storm: 1.0,
+            ..default()
+        };
+        let peak = |p: &crate::precip::Precipitation, reduced: bool| {
+            (0..3600 * 60)
+                .map(|i| lightning_boost(i as f32 / 60.0, p, reduced))
+                .fold(0.0f32, f32::max)
+        };
+        assert!(peak(&storm, false) > 0.0);
+        assert!(peak(&storm, false) <= LIGHTNING_MAX_BOOST);
+        assert_eq!(peak(&storm, true), 0.0, "reduced motion");
+        let off = crate::precip::Precipitation {
+            lightning: false,
+            ..storm
+        };
+        assert_eq!(peak(&off, false), 0.0, "switched off");
+    }
+
+    #[test]
+    fn lightning_replays_on_the_fixed_clock() {
+        for i in 0..20_000 {
+            let t = i as f32 / 60.0;
+            assert_eq!(lightning_flash(t, 0.8, 5), lightning_flash(t, 0.8, 5));
+        }
     }
 
     /// What a frame of `apply_time_of_day` left on the rig.

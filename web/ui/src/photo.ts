@@ -3,10 +3,11 @@
 // mode never takes it along, and H hides only this root. Every change goes to the engine as a
 // `photo` or `photo_export` command; the engine owns the camera. A click on the scene focuses Tilt
 // and Manual on the surface under it (photo-focus.ts tells it from the drag that looks around).
-import type { DaySpeed, Dof, GameEvent, HexWorld, PhotoState, TimeOfDayState } from "./bridge.ts";
+import type { DaySpeed, Dof, GameEvent, HexWorld, PhotoState, TimeOfDayState, WeatherState } from "./bridge.ts";
 import { h } from "./dom.ts";
 import { icon } from "./icons.ts";
 import { PhotoFxSection } from "./photo-fx.ts";
+import { WeatherPanel } from "./weather.ts";
 import { ClickDetector, FOCUS_MAX, FOCUS_MIN, focusAt, focusSliderValue } from "./photo-focus.ts";
 import { HOUR_MAX, HOUR_STEP, hourLabel, hourSlider, SPEEDS, sliderHour, TodControl } from "./photo-tod-model.ts";
 
@@ -194,6 +195,7 @@ export class Photo {
   private readonly roll: Slider;
   private readonly pause: HTMLButtonElement;
   private readonly clock: TodPanel;
+  private readonly weather: WeatherPanel;
   private readonly fx: PhotoFxSection;
   private readonly file: HTMLElement;
   private readonly size: HTMLElement;
@@ -304,6 +306,7 @@ export class Photo {
       this.send({ pause_agents: on });
     });
     this.clock = new TodPanel(hw);
+    this.weather = new WeatherPanel(hw);
 
     // Export.
     this.scale = seg<`${Scale}`>(
@@ -386,6 +389,8 @@ export class Photo {
         h("h2", { class: "section-h" }, "World"),
         h("div", { class: "field" }, h("span", { class: "field__label" }, "Pause cars and birds"), this.pause),
         ...this.clock.fields,
+        h("h2", { class: "section-h" }, "Weather"),
+        ...this.weather.fields,
       ),
       this.exportBox,
     );
@@ -429,8 +434,8 @@ export class Photo {
   }
 
   /** Engine state for this frame: `on` follows `play.photo_mode`; `photo` carries the panel values,
-   * `tod` the world clock (`play.time_of_day`). */
-  render(on: boolean, photo: PhotoState | undefined, tod?: TimeOfDayState): void {
+   * `tod` the world clock (`play.time_of_day`), `weather` the weather (`play.weather`). */
+  render(on: boolean, photo: PhotoState | undefined, tod?: TimeOfDayState, weather?: WeatherState): void {
     if (photo?.max_texture) this.maxTexture = photo.max_texture;
     const entering = on && !this.on && !!photo?.on;
     if (entering && photo) {
@@ -438,6 +443,7 @@ export class Photo {
       this.hidden = false;
       this.pull(photo);
       this.clock.reset();
+      this.weather.reset();
       this.paintExport();
       this.picks = photo.focus_picks;
       this.row = photo.focus_row;
@@ -459,6 +465,7 @@ export class Photo {
       this.showMark();
     }
     if (this.on && tod) this.clock.follow(tod, entering);
+    if (this.on && weather) this.weather.follow(weather);
   }
 
   get active(): boolean {

@@ -31,6 +31,10 @@ const TIP_MIX: f32 = 0.85;
 const GUST_LIFT: f32 = 0.6;
 const ROUGHNESS: f32 = 0.78;
 const REFLECTANCE: f32 = 0.3;
+// Wet blades (the rain's wetness, `grass.wetness`): darkened by up to WET_DARKEN and smoothed
+// toward WET_ROUGHNESS, so a rain-soaked meadow reads darker and glossier.
+const WET_DARKEN: f32 = 0.75;
+const WET_ROUGHNESS: f32 = 0.35;
 
 struct Vertex {
     @location(0) corner: vec3<f32>,
@@ -82,6 +86,14 @@ fn fragment(in: GrassOut) -> FragmentOutput {
     if (gc::grass.snow > 0.0) {
         c = mix(c, vec3(0.86, 0.88, 0.92), gc::grass.snow * (1.0 - 0.15 * a));
     }
+    // Rain: darker, smoother blades; snow lying on them stays dry-looking. 0 when dry, so the
+    // dry look is exactly the summer one.
+    var roughness = ROUGHNESS;
+    if (gc::grass.wetness > 0.0) {
+        let wet = gc::grass.wetness * (1.0 - gc::grass.snow);
+        c *= 1.0 - WET_DARKEN * wet * (0.5 + 0.5 * a);
+        roughness = mix(ROUGHNESS, WET_ROUGHNESS, wet);
+    }
 
     var pbr = pbr_types::pbr_input_new();
     pbr.flags = MESH_FLAGS_SHADOW_RECEIVER_BIT;
@@ -92,7 +104,7 @@ fn fragment(in: GrassOut) -> FragmentOutput {
     pbr.world_normal = n;
     pbr.N = n;
     pbr.material.base_color = vec4(c, 1.0);
-    pbr.material.perceptual_roughness = ROUGHNESS;
+    pbr.material.perceptual_roughness = roughness;
     pbr.material.reflectance = vec3(REFLECTANCE);
     pbr.material.metallic = 0.0;
 
@@ -100,8 +112,8 @@ fn fragment(in: GrassOut) -> FragmentOutput {
     let ssao = textureLoad(vb::screen_space_ambient_occlusion_texture, vec2<i32>(in.position.xy - vb::view.viewport.xy), 0i).r;
     pbr.diffuse_occlusion = min(pbr.diffuse_occlusion, ssao_multibounce(ssao, c));
     let n_dot_v = max(dot(n, pbr.V), 1e-4);
-    let roughness = lighting::perceptualRoughnessToRoughness(ROUGHNESS);
-    pbr.specular_occlusion = saturate(pow(n_dot_v + ssao, exp2(-16.0 * roughness - 1.0)) - 1.0 + ssao);
+    let alpha_r = lighting::perceptualRoughnessToRoughness(roughness);
+    pbr.specular_occlusion = saturate(pow(n_dot_v + ssao, exp2(-16.0 * alpha_r - 1.0)) - 1.0 + ssao);
 }
 
     // Cloud shadow (hex_render::weather): the key light's direct term only; 1 under clear weather.

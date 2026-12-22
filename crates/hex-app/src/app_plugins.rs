@@ -38,14 +38,16 @@ pub(crate) enum AppSet {
 /// clock advance and before the key light, sky and receivers read them. A command that sets the
 /// weather or the hour is therefore observed in the frame it runs, and it is not then moved by the
 /// same frame's advance: a `set_weather` offset is exactly the one asked for. This pins
-/// `hex_render::hooks`' `advance_time_of_day` (which `advance_weather` precedes) before the
-/// commands and `apply_time_of_day` after them.
+/// `hex_render::hooks`' `advance_time_of_day` (which `advance_weather` precedes) and the surface's
+/// `drive_surface` before the commands and `apply_time_of_day` after them, so a scripted `wetness`
+/// or `snow_lying` is not stepped by the frame it is set in.
 pub(crate) fn in_commands_slot<M>(
     systems: impl IntoScheduleConfigs<ScheduleSystem, M>,
 ) -> ScheduleConfigs<ScheduleSystem> {
     systems
         .in_set(AppSet::Commands)
         .after(hex_render::hooks::advance_time_of_day)
+        .after(hex_render::surface_weather::drive_surface)
         .before(hex_render::hooks::apply_time_of_day)
 }
 
@@ -166,6 +168,29 @@ mod tests {
         }
     }
 
+    /// The precipitation half of a pending `set_weather`.
+    #[derive(Resource, Default)]
+    struct PendingPrecip(Option<crate::control::PrecipPatch>);
+
+    fn scripted_precip(
+        mut pending: ResMut<PendingPrecip>,
+        mut weather: ResMut<WeatherFrame>,
+        mut precip: ResMut<hex_render::precip::Precipitation>,
+        mut surface: ResMut<hex_render::surface_weather::SurfaceWeather>,
+        mut base: ResMut<hex_render::precip::BaseCover>,
+    ) {
+        if let Some(patch) = pending.0.take() {
+            crate::control::cmd_set_precip(
+                &mut weather,
+                &mut precip,
+                &mut surface,
+                &mut base,
+                None,
+                patch,
+            );
+        }
+    }
+
     fn rig(start: WeatherFrame) -> (App, Entity) {
         let mut app = App::new();
         app.add_plugins(TimePlugin)
@@ -186,8 +211,12 @@ mod tests {
             .init_resource::<Assets<TerrainMaterial>>()
             .init_resource::<Pending>()
             .init_resource::<PendingSeason>()
+            .init_resource::<PendingPrecip>()
             .insert_resource(start)
-            .add_systems(Update, in_commands_slot((scripted, scripted_season)));
+            .add_systems(
+                Update,
+                in_commands_slot((scripted, scripted_season, scripted_precip)),
+            );
         let sun = app
             .world_mut()
             .spawn((DirectionalLight::default(), Transform::default()))
@@ -241,6 +270,57 @@ mod tests {
             clear * scale
         );
         assert!(lux(&app, sun) < before, "{} vs {before}", lux(&app, sun));
+    }
+
+    /// A scripted surface (`wetness`, `snow_lying`) reaches the receivers' published surface word
+    /// in the frame it runs, exactly as asked: `drive_surface` stepped before the command, so the
+    /// frame does not dry or melt it. A storm raises the cover in the same write.
+    #[test]
+    fn a_set_weather_surface_value_is_observed_the_same_frame() {
+        use hex_render::receivers::ReceiverSurface;
+        let (mut app, _) = rig(WeatherFrame::default());
+        assert_eq!(app.world().resource::<ReceiverSurface>().0, Vec4::ZERO);
+        app.world_mut().resource_mut::<PendingPrecip>().0 = Some(crate::control::PrecipPatch {
+            storm: Some(1.0),
+            wetness: Some(0.4),
+            snow_lying: Some(0.5),
+            ..default()
+        });
+        app.update();
+        let word = app.world().resource::<ReceiverSurface>().0;
+        assert_eq!((word.x, word.y), (0.5, 0.4), "snow and wetness as set");
+        assert_eq!(word.z, 1.0, "the storm rains now");
+        assert_eq!(
+            app.world().resource::<WeatherFrame>().cloud_cover,
+            hex_render::precip::STORM_MIN_COVER,
+            "a storm raises the cover"
+        );
+    }
+
+    /// Every dial back to 0 (the HUD's weather controls) puts back the cover the storm raised.
+    #[test]
+    fn clearing_set_weather_restores_the_cover_the_storm_raised() {
+        let (mut app, _) = rig(WeatherFrame {
+            cloud_cover: 0.25,
+            ..default()
+        });
+        app.world_mut().resource_mut::<PendingPrecip>().0 = Some(crate::control::PrecipPatch {
+            storm: Some(1.0),
+            ..default()
+        });
+        app.update();
+        let cover = |app: &App| app.world().resource::<WeatherFrame>().cloud_cover;
+        assert_eq!(cover(&app), hex_render::precip::STORM_MIN_COVER);
+        app.world_mut().resource_mut::<PendingPrecip>().0 = Some(crate::control::PrecipPatch {
+            storm: Some(0.0),
+            ..default()
+        });
+        app.update();
+        assert_eq!(cover(&app), 0.25, "the cover from before the storm");
+        assert_eq!(
+            app.world().resource::<hex_render::precip::BaseCover>().0,
+            None
+        );
     }
 
     /// A command that sets the season or the cover moves the published wind in the frame it runs (the

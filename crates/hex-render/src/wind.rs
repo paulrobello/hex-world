@@ -18,7 +18,7 @@ use crate::weather::WeatherFrame;
 
 /// The kit materials' wind buffer (binding 104, vertex stage): one [`WindUniform`], rewritten in
 /// place when it changes, so no kit bind group is rebuilt.
-pub(crate) const KIT_WIND: Handle<ShaderBuffer> =
+pub const KIT_WIND: Handle<ShaderBuffer> =
     bevy::asset::uuid_handle!("8d1d6f43-6a8e-4b6f-9f61-2d0b7e1c5a39");
 
 /// The prevailing direction (unit, world xz) the season and weather turn.

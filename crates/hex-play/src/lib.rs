@@ -15,6 +15,7 @@ pub mod gpu_timing;
 pub mod harbor;
 pub mod headlights;
 pub mod play;
+pub mod precip;
 pub mod tier;
 pub mod trains;
 pub mod walk;

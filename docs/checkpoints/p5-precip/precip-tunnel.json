@@ -1,0 +1,433 @@
+[
+ {
+  "cmd": "select_tile",
+  "id": "meadow"
+ },
+ {
+  "cmd": "place",
+  "q": 1,
+  "r": 0
+ },
+ {
+  "cmd": "select_tile",
+  "id": "meadow"
+ },
+ {
+  "cmd": "place",
+  "q": 2,
+  "r": 0
+ },
+ {
+  "cmd": "select_tile",
+  "id": "meadow"
+ },
+ {
+  "cmd": "place",
+  "q": 3,
+  "r": 0
+ },
+ {
+  "cmd": "select_tile",
+  "id": "meadow"
+ },
+ {
+  "cmd": "place",
+  "q": 4,
+  "r": 0
+ },
+ {
+  "cmd": "select_tile",
+  "id": "meadow"
+ },
+ {
+  "cmd": "place",
+  "q": 5,
+  "r": 0
+ },
+ {
+  "cmd": "select_tile",
+  "id": "meadow"
+ },
+ {
+  "cmd": "place",
+  "q": 2,
+  "r": 1
+ },
+ {
+  "cmd": "select_tile",
+  "id": "hillside_000011"
+ },
+ {
+  "cmd": "place",
+  "q": 3,
+  "r": 1
+ },
+ {
+  "cmd": "select_tile",
+  "id": "hillside_000111"
+ },
+ {
+  "cmd": "place",
+  "q": 4,
+  "r": 1
+ },
+ {
+  "cmd": "select_tile",
+  "id": "hillside_000001"
+ },
+ {
+  "cmd": "place",
+  "q": 5,
+  "r": 1
+ },
+ {
+  "cmd": "select_tile",
+  "id": "meadow"
+ },
+ {
+  "cmd": "place",
+  "q": 3,
+  "r": 2
+ },
+ {
+  "cmd": "select_tile",
+  "id": "hillside_000111"
+ },
+ {
+  "cmd": "place",
+  "q": 2,
+  "r": 3
+ },
+ {
+  "cmd": "select_tile",
+  "id": "hillside_000011"
+ },
+ {
+  "cmd": "place",
+  "q": 3,
+  "r": 3
+ },
+ {
+  "cmd": "select_tile",
+  "id": "meadow"
+ },
+ {
+  "cmd": "place",
+  "q": 4,
+  "r": 3
+ },
+ {
+  "cmd": "select_tile",
+  "id": "hillside_000001"
+ },
+ {
+  "cmd": "place",
+  "q": 1,
+  "r": 3
+ },
+ {
+  "cmd": "select_tile",
+  "id": "road_tunnel_portal"
+ },
+ {
+  "cmd": "place",
+  "q": 2,
+  "r": 2
+ },
+ {
+  "cmd": "select_tile",
+  "id": "road_tunnel_portal"
+ },
+ {
+  "cmd": "place",
+  "q": 4,
+  "r": 2
+ },
+ {
+  "cmd": "select_tile",
+  "id": "road_straight"
+ },
+ {
+  "cmd": "place",
+  "q": 1,
+  "r": 2
+ },
+ {
+  "cmd": "select_tile",
+  "id": "road_straight"
+ },
+ {
+  "cmd": "place",
+  "q": 5,
+  "r": 2
+ },
+ {
+  "cmd": "select_tile",
+  "id": "road_ramp"
+ },
+ {
+  "cmd": "place",
+  "q": 6,
+  "r": 2
+ },
+ {
+  "cmd": "select_tile",
+  "id": "road_straight"
+ },
+ {
+  "cmd": "place",
+  "q": 7,
+  "r": 2,
+  "level": 1
+ },
+ {
+  "cmd": "select_tile",
+  "id": "hillside_000011"
+ },
+ {
+  "cmd": "hover",
+  "q": 0,
+  "r": -1
+ },
+ {
+  "cmd": "rotate",
+  "dir": "cw"
+ },
+ {
+  "cmd": "rotate",
+  "dir": "cw"
+ },
+ {
+  "cmd": "place",
+  "q": 0,
+  "r": -1
+ },
+ {
+  "cmd": "select_tile",
+  "id": "hillside_000011"
+ },
+ {
+  "cmd": "place",
+  "q": -1,
+  "r": -1
+ },
+ {
+  "cmd": "select_tile",
+  "id": "hillside_000111"
+ },
+ {
+  "cmd": "place",
+  "q": 1,
+  "r": -2
+ },
+ {
+  "cmd": "select_tile",
+  "id": "hillside_000111"
+ },
+ {
+  "cmd": "place",
+  "q": -1,
+  "r": -2
+ },
+ {
+  "cmd": "select_tile",
+  "id": "hillside_000011"
+ },
+ {
+  "cmd": "place",
+  "q": 2,
+  "r": -3
+ },
+ {
+  "cmd": "select_tile",
+  "id": "hillside_000011"
+ },
+ {
+  "cmd": "place",
+  "q": 2,
+  "r": -4
+ },
+ {
+  "cmd": "select_tile",
+  "id": "hillside_000111"
+ },
+ {
+  "cmd": "place",
+  "q": 1,
+  "r": -4
+ },
+ {
+  "cmd": "select_tile",
+  "id": "hillside_000011"
+ },
+ {
+  "cmd": "place",
+  "q": 0,
+  "r": -4
+ },
+ {
+  "cmd": "select_tile",
+  "id": "hillside_000011"
+ },
+ {
+  "cmd": "place",
+  "q": -1,
+  "r": -3
+ },
+ {
+  "cmd": "select_tile",
+  "id": "meadow"
+ },
+ {
+  "cmd": "place",
+  "q": 0,
+  "r": -2
+ },
+ {
+  "cmd": "select_tile",
+  "id": "meadow"
+ },
+ {
+  "cmd": "place",
+  "q": 0,
+  "r": -3
+ },
+ {
+  "cmd": "select_tile",
+  "id": "meadow"
+ },
+ {
+  "cmd": "place",
+  "q": 1,
+  "r": -3
+ },
+ {
+  "cmd": "select_tile",
+  "id": "river_spring"
+ },
+ {
+  "cmd": "place",
+  "q": -1,
+  "r": 0
+ },
+ {
+  "cmd": "select_tile",
+  "id": "river_straight"
+ },
+ {
+  "cmd": "place",
+  "q": -2,
+  "r": 0
+ },
+ {
+  "cmd": "select_tile",
+  "id": "beach"
+ },
+ {
+  "cmd": "place",
+  "q": 0,
+  "r": 1
+ },
+ {
+  "cmd": "wait",
+  "frames": 900
+ },
+ {
+  "cmd": "toggle",
+  "what": "photo"
+ },
+ {
+  "cmd": "photo",
+  "dof": "off",
+  "pause_agents": false
+ },
+ {
+  "cmd": "set_time_of_day",
+  "hour": 12.0,
+  "auto": false
+ },
+ {
+  "cmd": "wait",
+  "frames": 300
+ },
+ {
+  "cmd": "dump_state",
+  "name": "precip-tunnel-state"
+ },
+ {
+  "cmd": "camera",
+  "pos": [
+   142.0,
+   2.2,
+   49.5
+  ],
+  "look_at": [
+   110.0,
+   1.6,
+   48.0
+  ]
+ },
+ {
+  "cmd": "wait",
+  "frames": 90
+ },
+ {
+  "cmd": "screenshot",
+  "name": "precip-tunnel-dry"
+ },
+ {
+  "cmd": "set_weather",
+  "wind": [
+   0,
+   0
+  ],
+  "rain": 1.0,
+  "wetness": 1.0,
+  "cover": 0.0
+ },
+ {
+  "cmd": "camera",
+  "pos": [
+   142.0,
+   2.2,
+   49.5
+  ],
+  "look_at": [
+   110.0,
+   1.6,
+   48.0
+  ]
+ },
+ {
+  "cmd": "wait",
+  "frames": 120
+ },
+ {
+  "cmd": "screenshot",
+  "name": "precip-tunnel-rain"
+ },
+ {
+  "cmd": "camera",
+  "pos": [
+   116.0,
+   1.7,
+   48.0
+  ],
+  "look_at": [
+   150.0,
+   -0.3,
+   48.0
+  ]
+ },
+ {
+  "cmd": "wait",
+  "frames": 90
+ },
+ {
+  "cmd": "screenshot",
+  "name": "precip-tunnel-inside-rain"
+ },
+ {
+  "cmd": "exit"
+ }
+]

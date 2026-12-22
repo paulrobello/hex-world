@@ -21,6 +21,7 @@ pub mod lighthouse;
 pub mod lighting;
 pub mod photo_fx;
 pub mod post;
+pub mod precip;
 pub mod receivers;
 pub mod scene;
 pub mod season;

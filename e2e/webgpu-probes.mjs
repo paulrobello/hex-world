@@ -27,7 +27,9 @@ export function clampSampledTextures(lim) {
 // `{ pass, sampled, ibl, transmission }` for the water scenario's pipelines, `pass` being "water"
 // (water.wesl) or "terrain" (water_terrain.wesl). `boid` lists `{ sampled, ibl, transmission }` for each
 // render pipeline whose fragment module is the boid material (it declares the `boid_verts` field,
-// assets/shaders/boid_material.wesl). `created` counts every render pipeline created, and `labels`
+// assets/shaders/boid_material.wesl). `precip` lists `{ sampled, ibl, transmission }` for each render
+// pipeline whose fragment module is the precipitation particles' (it declares `snow_alpha`,
+// assets/shaders/precip.wesl). `created` counts every render pipeline created, and `labels`
 // lists their labels in order.
 export function countSampledTextures() {
   const FRAGMENT = 2;
@@ -40,7 +42,8 @@ export function countSampledTextures() {
   const waterModules = new WeakMap();
   const boidModules = new WeakMap();
   const grassModules = new WeakMap();
-  const stats = { max: 0, layouts: [], kit: [], tilt: [], water: [], boid: [], grass: [], created: 0, labels: [] };
+  const precipModules = new WeakMap();
+  const stats = { max: 0, layouts: [], kit: [], tilt: [], water: [], boid: [], grass: [], precip: [], created: 0, labels: [] };
   window.__sampledTextures = stats;
   const csm = GPUDevice.prototype.createShaderModule;
   GPUDevice.prototype.createShaderModule = function (desc) {
@@ -62,6 +65,7 @@ export function countSampledTextures() {
     // Grass blades (crates/hex-play/src/play/grass.rs, play/grass_gpu.rs): both stages import grass_common's uniforms.
     if (/thin_keep/.test(code))
       grassModules.set(mod, { ibl: /diffuse_environment_map/.test(code), forward: /apply_pbr_lighting/.test(code) });
+    if (/\bsnow_alpha\b/.test(code)) precipModules.set(mod, { ibl: /diffuse_environment_map/.test(code) });
     if (/\bboid_verts\b/.test(code))
       boidModules.set(mod, { ibl: /diffuse_environment_map/.test(code), transmission: /view_transmission_texture/.test(code) });
     return mod;
@@ -113,6 +117,13 @@ export function countSampledTextures() {
       const transmission = ((perLayoutGroups.get(desc.layout) ?? [])[0] ?? []).includes(24);
       if (!stats.boid.some((k) => k.sampled === sampled && k.ibl === bm.ibl && k.transmission === transmission))
         stats.boid.push({ sampled, ibl: bm.ibl, transmission });
+    }
+    const pm = desc?.fragment?.module && precipModules.get(desc.fragment.module);
+    if (pm) {
+      const sampled = perLayout.get(desc.layout) ?? null;
+      const transmission = ((perLayoutGroups.get(desc.layout) ?? [])[0] ?? []).includes(24);
+      if (!stats.precip.some((k) => k.sampled === sampled && k.ibl === pm.ibl && k.transmission === transmission))
+        stats.precip.push({ sampled, ibl: pm.ibl, transmission });
     }
     const mod = desc?.fragment?.module && kitModules.get(desc.fragment.module);
     if (!mod) return;

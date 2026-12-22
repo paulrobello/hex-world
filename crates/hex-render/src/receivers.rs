@@ -20,8 +20,9 @@ pub(crate) const KIT_WEATHER: Handle<ShaderBuffer> =
 use crate::{
     ActiveScenario,
     hooks::{self, TimeOfDay},
+    precip::Precipitation,
     season::SeasonLook,
-    surface_weather::SurfaceWeather,
+    surface_weather::{SurfaceWeather, drive_surface},
     water::{TerrainMaterial, WaterMaterial},
     weather::{RECEIVER_MAX_DIM, WeatherFrame, receiver_shadow},
 };
@@ -36,6 +37,12 @@ pub const LEVEL_STEP: f32 = 0.005;
 /// `Vec4::ZERO` is clear weather, and the receivers' shaders return their existing result for it.
 #[derive(Resource, Clone, Copy, Debug, Default, PartialEq)]
 pub struct ReceiverWeather(pub Vec4);
+
+/// The surface word every receiver reads this frame: [`SurfaceWeather::uniform`], `(snow lying,
+/// wetness, rain falling now, 0)`, throttled like the cloud uniform ([`settle_surface`]).
+/// `Vec4::ZERO` is a dry, bare surface under a clear sky.
+#[derive(Resource, Clone, Copy, Debug, Default, PartialEq)]
+pub struct ReceiverSurface(pub Vec4);
 
 /// The uniform for `frame` under a key light toward `key_dir`. Zero when the weather is clear, and
 /// where the hooks do not drive the light (`driven` false): there the key is not dimmed, so a
@@ -65,6 +72,18 @@ pub fn settle(published: Vec4, want: Vec4) -> Vec4 {
     if moved { want } else { published }
 }
 
+/// The surface word to publish: `want`, unless `published` is already within [`LEVEL_STEP`] of it
+/// on every component. Zero (dry and bare) is always exact, the first non-zero value is written at
+/// once, and a surface that has come to rest (`resting`) is published exactly, so a melt or a dry
+/// spell ends on its true value.
+pub fn settle_surface(published: Vec4, want: Vec4, resting: bool) -> Vec4 {
+    if want == Vec4::ZERO || published == Vec4::ZERO || resting {
+        return want;
+    }
+    let moved = (want - published).abs().max_element() >= LEVEL_STEP;
+    if moved { want } else { published }
+}
+
 /// The factor a receiver multiplies the directional light's direct term by at `world_pos`, with
 /// `light_dir` toward the light: `weather.wesl` `receiver_direct_scale`'s CPU twin. Exactly 1 for
 /// the clear uniform.
@@ -81,12 +100,16 @@ pub fn direct_scale(world_pos: Vec3, light_dir: Vec3, uniform: Vec4) -> f32 {
     hooks::receiver_residual_scale(local, uniform.w)
 }
 
-/// Publishes the uniform from the frame the key light was just driven by.
+/// Publishes the uniform from the frame the key light was just driven by, and the surface word
+/// from the surface the frame's advance and commands left.
 pub fn publish_receiver_weather(
     tod: Res<TimeOfDay>,
     weather: Res<WeatherFrame>,
     scenario: Res<ActiveScenario>,
+    precip: Option<Res<Precipitation>>,
+    surface: Option<Res<SurfaceWeather>>,
     mut out: ResMut<ReceiverWeather>,
+    mut out_surface: ResMut<ReceiverSurface>,
 ) {
     let key_dir = hooks::atmosphere(tod.hour).key().0;
     let want = receiver_uniform(&weather, key_dir, hooks::lookdev(scenario.0));
@@ -94,13 +117,21 @@ pub fn publish_receiver_weather(
     if out.0 != next {
         out.0 = next;
     }
+    let p = precip.as_deref().copied().unwrap_or_default();
+    let resting = !surface.as_ref().is_some_and(|s| s.is_changed())
+        && !precip.as_ref().is_some_and(|p| p.is_changed());
+    let want = surface.as_deref().copied().unwrap_or_default().uniform(&p);
+    let next = settle_surface(out_surface.0, want, resting);
+    if out_surface.0 != next {
+        out_surface.0 = next;
+    }
 }
 
-fn write_all<A: Asset>(
+fn write_all<A: Asset, V: PartialEq + Copy>(
     assets: &mut Assets<A>,
-    uniform: Vec4,
-    read: fn(&A) -> Vec4,
-    slot: fn(&mut A) -> &mut Vec4,
+    uniform: V,
+    read: fn(&A) -> V,
+    slot: fn(&mut A) -> &mut V,
 ) {
     let stale: Vec<_> = assets
         .iter()
@@ -114,11 +145,12 @@ fn write_all<A: Asset>(
     }
 }
 
-/// The kit's shared weather buffer (binding 103, `kit_material.wesl` `KitWeather`): the receivers'
-/// cloud uniform, then the surface word (x: [`SurfaceWeather::snow`], y: wetness, z: the season
-/// tint's strength [`SeasonLook::tint`], read only by a season-tinted instance; w: 0).
-pub fn kit_weather_buffer(cloud: Vec4, surface: &SurfaceWeather, tint: f32) -> ShaderBuffer {
-    let word = [surface.snow(), surface.wetness.clamp(0.0, 1.0), tint, 0.0];
+/// The kit's shared weather buffer (binding 103, `kit_material.wesl` `KitWeather`, 32 bytes): the
+/// receivers' cloud uniform, then the surface word (x: the published [`SurfaceWeather::snow`], y:
+/// its wetness, z: the season tint's strength [`SeasonLook::tint`], read only by a season-tinted
+/// instance; w: 0).
+pub fn kit_weather_buffer(cloud: Vec4, surface: Vec4, tint: f32) -> ShaderBuffer {
+    let word = [surface.x, surface.y, tint, 0.0];
     ShaderBuffer::new(vec![cloud.to_array(), word], default())
 }
 
@@ -127,7 +159,8 @@ pub fn kit_weather_buffer(cloud: Vec4, surface: &SurfaceWeather, tint: f32) -> S
 /// material set changed.
 pub fn apply_receiver_weather(
     weather: Res<ReceiverWeather>,
-    surface: Option<Res<SurfaceWeather>>,
+    surface: Res<ReceiverSurface>,
+    fallen: Option<Res<SurfaceWeather>>,
     look: Option<Res<SeasonLook>>,
     mut buffers: ResMut<Assets<ShaderBuffer>>,
     water: Option<ResMut<Assets<WaterMaterial>>>,
@@ -135,21 +168,18 @@ pub fn apply_receiver_weather(
 ) {
     let uniform = weather.0;
     let moved = weather.is_changed();
-    if moved
-        || surface.as_ref().is_some_and(|s| s.is_changed())
-        || look.as_ref().is_some_and(|l| l.is_changed())
-    {
-        let surface = surface.as_deref().copied().unwrap_or_default();
+    if moved || surface.is_changed() || look.as_ref().is_some_and(|l| l.is_changed()) {
         let tint = look.as_deref().copied().unwrap_or_default().tint;
         buffers
             .insert(
                 KIT_WEATHER.id(),
-                kit_weather_buffer(uniform, &surface, tint),
+                kit_weather_buffer(uniform, surface.0, tint),
             )
             .expect("fixed UUID");
     }
+    let wet = surface.is_changed();
     if let Some(mut water) = water
-        && (moved || water.is_changed())
+        && (moved || wet || water.is_changed())
     {
         write_all(
             &mut water,
@@ -157,9 +187,22 @@ pub fn apply_receiver_weather(
             |m| m.params.weather,
             |m| &mut m.params.weather,
         );
+        // The rain rings and the snow on the ice: (rain falling now, snow that fell). Only the
+        // fallen snow: the season's own winter ice look stays as seasons drew it.
+        let want = (surface.0.z, fallen.as_deref().map_or(0.0, |f| f.snow_accum));
+        for (id, want) in water
+            .iter()
+            .filter(|(_, m)| (m.params.rain, m.params.snow) != want)
+            .map(|(id, _)| (id, want))
+            .collect::<Vec<_>>()
+        {
+            if let Some(mut m) = water.get_mut(id) {
+                (m.params.rain, m.params.snow) = want;
+            }
+        }
     }
     if let Some(mut terrain) = terrain
-        && (moved || terrain.is_changed())
+        && (moved || wet || terrain.is_changed())
     {
         write_all(
             &mut terrain,
@@ -167,6 +210,42 @@ pub fn apply_receiver_weather(
             |m| m.params.weather,
             |m| &mut m.params.weather,
         );
+        write_all(
+            &mut terrain,
+            surface.0.y,
+            |m| m.params.wetness,
+            |m| &mut m.params.wetness,
+        );
+    }
+}
+
+/// Writes the published surface word into every car material's snow and wetness, as the stronger
+/// of the static `kit_hooks` value and the live one (`car_material::live_params`). Cars have no
+/// shared weather binding and only one material per car slot, so they are written per material,
+/// and only when the published word or the set of car materials changed: the word is already
+/// throttled to visible steps, so a slow build-up writes them a few hundred times at most and a
+/// steady surface never.
+pub fn apply_car_surface(
+    surface: Res<ReceiverSurface>,
+    config: Option<Res<crate::RenderConfig>>,
+    cars: Option<ResMut<Assets<crate::car_material::CarMaterial>>>,
+) {
+    let Some(mut cars) = cars else { return };
+    if !surface.is_changed() && !cars.is_changed() {
+        return;
+    }
+    let hooks = config.map_or(crate::KitHooks::None, |c| c.kit_hooks);
+    let (snow, wetness) = crate::car_material::live_params(hooks, surface.0);
+    let stale: Vec<_> = cars
+        .iter()
+        .filter(|(_, m)| m.extension.params.snow != snow || m.extension.params.wetness != wetness)
+        .map(|(id, _)| id)
+        .collect();
+    for id in stale {
+        if let Some(mut m) = cars.get_mut(id) {
+            m.extension.params.snow = snow;
+            m.extension.params.wetness = wetness;
+        }
     }
 }
 
@@ -176,13 +255,35 @@ impl Plugin for ReceiverWeatherPlugin {
     fn build(&self, app: &mut App) {
         app.init_resource::<Assets<ShaderBuffer>>()
             .init_resource::<ReceiverWeather>()
+            .init_resource::<ReceiverSurface>()
             .init_resource::<SurfaceWeather>()
+            .init_resource::<Precipitation>()
+            // With the advances: after the clock, before the scripted commands (hex-app's
+            // `in_commands_slot` orders itself after this) and the lighting that reads them.
             .add_systems(
                 Update,
-                (publish_receiver_weather, apply_receiver_weather)
+                drive_surface
+                    .after(hooks::advance_time_of_day)
+                    .before(hooks::apply_time_of_day),
+            )
+            .add_systems(
+                Update,
+                (
+                    publish_receiver_weather,
+                    (apply_receiver_weather, apply_car_surface),
+                )
                     .chain()
                     .after(hooks::apply_time_of_day),
             );
+        // Present before the first frame at its full 32-byte layout: a kit material whose buffer
+        // is missing never prepares, and one bound to a shorter buffer fails validation.
+        app.world_mut()
+            .resource_mut::<Assets<ShaderBuffer>>()
+            .insert(
+                KIT_WEATHER.id(),
+                kit_weather_buffer(Vec4::ZERO, Vec4::ZERO, SeasonLook::default().tint),
+            )
+            .expect("fixed UUID");
     }
 }
 
@@ -428,6 +529,209 @@ mod tests {
         app.update();
         assert_eq!(app.world().resource::<ReceiverWeather>().0, Vec4::ZERO);
         assert_eq!(kit_weather(&app), vec![Vec4::ZERO]);
+    }
+
+    fn buffer_words(app: &App) -> Vec<[f32; 4]> {
+        app.world()
+            .resource::<Assets<ShaderBuffer>>()
+            .get(&KIT_WEATHER)
+            .unwrap()
+            .cast_slice::<[f32; 4]>()
+            .unwrap()
+            .to_vec()
+    }
+
+    #[test]
+    fn kit_weather_buffer_keeps_the_cloud_word_and_adds_the_surface_word() {
+        // Present before the first Update, already the full 32-byte layout.
+        let mut app = App::new();
+        app.add_plugins(ReceiverWeatherPlugin);
+        let before = app
+            .world()
+            .resource::<Assets<ShaderBuffer>>()
+            .get(&KIT_WEATHER)
+            .unwrap()
+            .cast_slice::<[f32; 4]>()
+            .unwrap()
+            .len();
+        assert_eq!(before * 16, 32);
+
+        let mut app = rig(cloudy(0.7), 10.0);
+        let cloud = receiver_uniform(&cloudy(0.7), hooks::atmosphere(10.0).key().0, true);
+        assert_eq!(app.world().resource::<ReceiverWeather>().0, cloud);
+        assert_eq!(buffer_words(&app)[0], cloud.to_array(), "the cloud word");
+        assert_eq!(
+            buffer_words(&app)[1],
+            [0.0, 0.0, 1.0, 0.0],
+            "dry, bare, default tint"
+        );
+        *app.world_mut().resource_mut::<SurfaceWeather>() = SurfaceWeather {
+            wetness: 0.5,
+            snow_accum: 0.25,
+            ..default()
+        };
+        app.update();
+        // The frame's advance dried and melted it a little under the clear sky first.
+        let s = *app.world().resource::<SurfaceWeather>();
+        assert!(
+            s.wetness > 0.49 && s.wetness < 0.5 && s.snow_accum < 0.25,
+            "{s:?}"
+        );
+        let words = buffer_words(&app);
+        assert_eq!(words[0], cloud.to_array(), "the cloud word is unchanged");
+        assert_eq!(words[1], [s.snow(), s.wetness, 1.0, 0.0]);
+        assert_eq!(words.len(), 2);
+    }
+
+    #[test]
+    fn the_surface_word_is_throttled_while_it_eases_and_exact_at_rest() {
+        let base = Vec4::new(0.5, 0.4, 0.6, 0.0);
+        let small = base + Vec4::new(0.0, 0.004, 0.0, 0.0);
+        assert_eq!(settle_surface(base, small, false), base);
+        assert_eq!(settle_surface(base, small, true), small, "at rest: exact");
+        let moved = base + Vec4::new(2.0 * LEVEL_STEP, 0.0, 0.0, 0.0);
+        assert_eq!(settle_surface(base, moved, false), moved);
+        assert_eq!(settle_surface(base, Vec4::ZERO, false), Vec4::ZERO);
+        let first = Vec4::new(0.0, 0.0001, 0.0, 0.0);
+        assert_eq!(settle_surface(Vec4::ZERO, first, false), first);
+    }
+
+    /// Precipitation's slow ramp moves the shared buffer only on a visible step, and a clear sky
+    /// over a dry surface never rewrites it.
+    #[test]
+    fn a_slow_ramp_rewrites_the_kit_buffer_only_on_a_visible_step() {
+        let mut app = rig(WeatherFrame::default(), hooks::NOON);
+        app.update();
+        let changed = |app: &App| {
+            app.world()
+                .resource_ref::<Assets<ShaderBuffer>>()
+                .last_changed()
+        };
+        let quiet = changed(&app);
+        for _ in 0..30 {
+            app.update();
+        }
+        assert_eq!(changed(&app), quiet, "clear and dry: no buffer write");
+        let mut writes = 0;
+        let mut last = changed(&app);
+        for i in 1..=200 {
+            app.world_mut().resource_mut::<SurfaceWeather>().wetness = 0.5 + i as f32 * 1.0e-4;
+            app.update();
+            if changed(&app) != last {
+                writes += 1;
+                last = changed(&app);
+            }
+        }
+        // 0.02 of ramp over LEVEL_STEP 0.005: about 4 writes, plus the final resting one at most.
+        assert!(writes <= 6, "{writes} writes");
+    }
+
+    #[test]
+    fn the_scan_writes_rain_and_snow_into_water_and_wetness_into_the_bed() {
+        let mut app = rig(WeatherFrame::default(), hooks::NOON);
+        let w = app
+            .world_mut()
+            .resource_mut::<Assets<WaterMaterial>>()
+            .add(WaterMaterial {
+                params: default(),
+                noise: default(),
+                key: default(),
+            });
+        app.update();
+        let tick = app
+            .world()
+            .resource_ref::<Assets<WaterMaterial>>()
+            .last_changed();
+        for _ in 0..10 {
+            app.update();
+        }
+        assert_eq!(
+            app.world()
+                .resource_ref::<Assets<WaterMaterial>>()
+                .last_changed(),
+            tick,
+            "clear and dry: the water is never rewritten"
+        );
+        *app.world_mut().resource_mut::<Precipitation>() = Precipitation {
+            rain: 0.6,
+            ..default()
+        };
+        app.world_mut().resource_mut::<SurfaceWeather>().snow_accum = 0.5;
+        app.update();
+        let m = app
+            .world()
+            .resource::<Assets<WaterMaterial>>()
+            .get(&w)
+            .unwrap()
+            .params;
+        assert_eq!(m.rain, 0.6);
+        assert!(m.snow > 0.0 && m.snow <= 0.5, "{}", m.snow);
+        // The season's snow is not the ice's: winter alone leaves the ice as seasons drew it.
+        {
+            let mut sw = app.world_mut().resource_mut::<SurfaceWeather>();
+            sw.snow_accum = 0.0;
+            sw.season_snow = 0.85;
+        }
+        app.update();
+        let snow = app
+            .world()
+            .resource::<Assets<WaterMaterial>>()
+            .get(&w)
+            .unwrap()
+            .params
+            .snow;
+        assert_eq!(snow, 0.0, "season snow never reaches the ice word");
+    }
+
+    /// Cars have no shared buffer: their writer follows the published, already throttled surface
+    /// word, so a slow ramp writes them only on a visible step and a dry, clear world never does.
+    #[test]
+    fn car_surface_writes_only_on_a_visible_step() {
+        use crate::car_material::{CarExt, CarMaterial};
+        let mut app = rig(WeatherFrame::default(), hooks::NOON);
+        app.init_resource::<Assets<CarMaterial>>();
+        let car = app
+            .world_mut()
+            .resource_mut::<Assets<CarMaterial>>()
+            .add(CarMaterial {
+                base: default(),
+                extension: CarExt::default(),
+            });
+        app.update();
+        let changed = |app: &App| {
+            app.world()
+                .resource_ref::<Assets<CarMaterial>>()
+                .last_changed()
+        };
+        let quiet = changed(&app);
+        for _ in 0..30 {
+            app.update();
+        }
+        assert_eq!(changed(&app), quiet, "dry and clear: no car write");
+        let mut writes = 0;
+        let mut last = changed(&app);
+        for i in 1..=200 {
+            app.world_mut().resource_mut::<SurfaceWeather>().wetness = 0.5 + i as f32 * 1.0e-4;
+            app.update();
+            if changed(&app) != last {
+                writes += 1;
+                last = changed(&app);
+            }
+        }
+        assert!(writes <= 6, "{writes} writes");
+        let w = app.world().resource::<ReceiverSurface>().0.y;
+        let p = app
+            .world()
+            .resource::<Assets<CarMaterial>>()
+            .get(&car)
+            .unwrap()
+            .extension
+            .params;
+        assert_eq!(
+            (p.snow, p.wetness),
+            (0.0, w),
+            "the car carries the published wetness"
+        );
     }
 
     #[test]

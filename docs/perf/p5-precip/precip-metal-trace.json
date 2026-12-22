@@ -1,0 +1,69 @@
+{
+ "what": "Metal System Trace (scripts/perf/low-camera-trace.sh native, 4 s attached 30 s in) of the precip perf camera (e2e/perf-precip-native.mjs) at High, clear vs rain 1.0 with wetness 1, MiniMac M6, the 2,066-tile save, --gpu_timing on --offscreen on --clock fixed --water_clock fixed --tier_warm off. A run whose 1-minute load before or after exceeded 15 is discarded.",
+ "runs": {
+  "clear-1": {
+   "load_before": 4.45,
+   "load_after": 35.79,
+   "discarded": true,
+   "rain": 0.0,
+   "gpu_busy_ms_per_frame": 12.838,
+   "transparent_encoder_ms_per_frame": 0.028,
+   "trace_transparent_segment_ms": 0.495,
+   "trace_segment_frames": 69,
+   "stamp_transparent": {
+    "max": 282.81,
+    "mean": 1.26,
+    "p50": 0.6,
+    "p95": 0.68
+   }
+  },
+  "rain-1": {
+   "load_before": 12.76,
+   "load_after": 9.88,
+   "discarded": false,
+   "rain": 1.0,
+   "gpu_busy_ms_per_frame": 16.18,
+   "transparent_encoder_ms_per_frame": 0.415,
+   "trace_transparent_segment_ms": 1.035,
+   "trace_segment_frames": 19,
+   "stamp_transparent": {
+    "max": 1.23,
+    "mean": 1.01,
+    "p50": 1.02,
+    "p95": 1.09
+   }
+  },
+  "clear-2": {
+   "load_before": 9.88,
+   "load_after": 6.44,
+   "discarded": false,
+   "rain": 0.0,
+   "gpu_busy_ms_per_frame": 15.942,
+   "transparent_encoder_ms_per_frame": 0.041,
+   "trace_transparent_segment_ms": 0.587,
+   "trace_segment_frames": 19,
+   "stamp_transparent": {
+    "max": 0.72,
+    "mean": 0.57,
+    "p50": 0.59,
+    "p95": 0.64
+   }
+  },
+  "rain-2": {
+   "load_before": 6.44,
+   "load_after": 5.58,
+   "discarded": false,
+   "rain": 1.0,
+   "gpu_busy_ms_per_frame": 16.226,
+   "transparent_encoder_ms_per_frame": 0.415,
+   "trace_transparent_segment_ms": 0.996,
+   "trace_segment_frames": 19,
+   "stamp_transparent": {
+    "max": 1.19,
+    "mean": 0.99,
+    "p50": 1.01,
+    "p95": 1.1
+   }
+  }
+ }
+}
