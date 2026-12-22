@@ -81,6 +81,7 @@ Higgsfield references for the first two P6 families. Nothing is modelled. Modell
   - **O1 (recommended):** approve all three. The tile follows ref-1, with ref-2 for the stonework and timber detail.
   - **O2:** approve with changes (say what).
   - **O3:** re-roll.
+- ANSWER (owner, 2026-12-21: "all approved"): PQ17 O1, all three mountain references approved (ref-2 snow cap baked in the masks, ref-1 rock and ridges).
 - **PQ14. Factory references.** **Answered 2026-12-20: O1, all approved.** A Victorian red-brick works with a sawtooth slate roof, arched iron windows, cart doors and a 25 m chimney, on a sett yard behind a brick wall, with a road stub on one edge. ref-1 is the tile, ref-2 the front close-up, and ref-3 the high camera. Options:
   - **O1 (recommended):** approve all three. The tile follows ref-1, with ref-2 for the brick, window and chimney detail.
   - **O2:** approve with changes (say what).
@@ -167,6 +168,7 @@ Branch `worktree-agent-afc3ae22692a25652` (tip `1c08340`): checkall-ci, kit-chec
 - ANSWER (owner, 2026-12-21, on FR1): defect — "the horizontal stone cuts through the door" (the string course crosses the cart doors' arched surround). Sent back to the factory agent to stop the band at each arch surround; FR1 stays open until the re-capture.
 - ANSWER (owner, 2026-12-21, on FR1): defect — "The placement of the chimney doesn't make sense. It's just going to the ground. The chimney should be coming out of the factory." Sent back: the stack must rise out of the works (through the roof or an engaged gable, or out of a boiler house joined to it), not stand free in the yard.
 - RE-CAPTURE (2026-12-21, tip `e5091bc`): the stack is now a round tapered brick chimney engaged in the works' east-gable back corner, rising to 25 m past the roof (works LOD0 1,496 tris, 4 under the prop budget). The string course stops at the cart doors' arch surround. The walker stands on the yard setts (FQ2 fixed). Review page `01a299cb135d` updated to v2; FR1 and FQ1, FQ3 to FQ6 stay open for the owner.
+- ANSWER (owner, 2026-12-21: "all approved"): FR1 O1 approve; FQ1 O1 accept; FQ3 O1 accept; FQ4 O1 approve; FQ5 O1 town stinger plus a soft works one-shot pool; FQ6 O1 accept.
 
 ## P6 harbour runtime: in-engine review (2026-12-21)
 
@@ -175,6 +177,7 @@ Branch `worktree-agent-a13dd076dcc9f9dd4` (tip `0cc3e2b`): checkall and kit-chec
 - **HRR1.** Approve the harbour runtime (berthed boats, calm basin, harbour-only perches) for merge? O1 approve / O2 another pass.
 - **HRQ1.** The sailing boat berths at the basin mouth, its stern near the breakwater head. O1 keep / O2 move it deeper into the basin.
 - **HRQ2.** No gull piece exists, so goldfinches and starlings perch on the bollards and ridge. O1 commission gull references next (recommended) / O2 keep the current birds.
+- ANSWER (owner, 2026-12-21: "all approved"): HRR1 O1 approve; HRQ1 O1 keep; HRQ2 O1 commission gull references next.
 
 ## P6 crater: in-engine review (2026-12-21)
 
@@ -186,6 +189,7 @@ Branch `worktree-agent-ad38e5d325b092b3f` (tip `77bcf7f`): checkall-ci and kit-c
 - **CR3.** Few loose boulders land on the floor. a keep / b add a runtime bowl-floor boulder band.
 - **CR4.** Eight granite ledges. a accept / b fewer, larger blocks as ref-1's far wall.
 - **CR5.** Pool (ref-2). O1 a new engine pool water kind, its own card (recommended) / O2 a baked water mesh / O3 defer.
+- ANSWER (owner, 2026-12-21: "all approved"): CRR1 O1 approve; CR1 a, CR2 a, CR3 a, CR4 a; CR5 O1 a new engine pool water kind on its own card.
 
 ## P5 precipitation: in-engine review (2026-12-21)
 
@@ -197,3 +201,4 @@ Branch `worktree-agent-a529fd8ac016845c0` (tip `70ee152`): checkall green on Min
 - **PQ-D.** Thunder at the start of each lightning pulse. O1 at the flash / O2 delayed like distant thunder.
 - **PQ-E.** Weather fog starts 1,500 m out (PQ5), past every world the game builds, so it never shows. O1 bring the start in (recommended) / O2 keep.
 - **PQ-F.** Sea rain rings too small to read. O1 bigger, stronger sea rings (recommended) / O2 keep.
+- ANSWER (owner, 2026-12-21: "all approved"): PR1 O1 approve; PQ-A O1 keep; PQ-C O1 keep; PQ-D O1 thunder at the flash; PQ-E O1 bring the fog start in; PQ-F O1 bigger, stronger sea rings.
