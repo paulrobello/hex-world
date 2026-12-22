@@ -238,3 +238,15 @@ Branch `worktree-agent-aa00c14564562c2d1` (rebased tip `039cba7`): checkall-ci a
 - **PFQ3.** Light fog below 0.4 is horizon haze only. O1 keep (recommended) / O2 reach the anchor by fog 0.3.
 - **PFQ4.** A storm adds about 1.5 ms p95 in the particle pass (budget 0.75 ms), as it did before. O1 a follow-up card to bring storms under budget (recommended) / O2 accept as a rare state.
 - **ANSWER** (owner, 2026-12-22: "approved go with all recomendations"): PFR1 O1 approve; PFQ1 O1 keep; PFQ2 O1 keep 10x; PFQ3 O1 keep; PFQ4 O1 a follow-up card to bring storms under the 0.75 ms budget.
+
+## P6 crater pool: in-engine review (2026-12-22)
+
+Branch `worktree-agent-af9fed30204c2e952` (rebased tip `58c091e`): checkall-ci green on MiniMac. The ref-2 floor pool as an engine water kind (owner CR5 O1), questions in `docs/checkpoints/crater-pool/README.md`. In the shots the pool reads as a dark grey gravel disc, not water.
+
+- **CPR1.** Approve the crater pool for merge? Recommended in chat: yes, after the bed is baked teal and re-shot (CPQ1 b).
+- **CPQ1.** Water colour. a accept the dark pool (the agent's recommendation) / b tint the bed teal under the water, a bake change (the orchestrator's recommendation, because the grey does not read as water) / c a still-pool water tint in the shader.
+- **CPQ2.** Rain rings. a keep the river's rings (recommended) / b the sea's larger rings.
+- **CPQ3.** Picker. a one shared Crater entry, R steps between the dry bowl and the pool (recommended) / b its own entry.
+- **CPQ4.** Fish. a leave the pool empty (recommended) / b a few fish.
+- **CPQ5.** Wet margin. a keep the pale gravel ring / b a reed and pebble band as runtime scatter, never baked, as a follow-up card (recommended).
+- **ANSWER** (owner, 2026-12-22: "approved"): read as the recommendations put in chat. CPR1 approve after the teal rebake; CPQ1 b (the orchestrator's recommendation, not the README's a); CPQ2 a; CPQ3 a; CPQ4 a; CPQ5 b, a follow-up card. The storm-fix choice (Sonnet agent, run here, or park) was not answered.
