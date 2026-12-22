@@ -273,3 +273,14 @@ Branch `worktree-agent-af0132577338b4b12` (tip `142327e`): checkall-ci green on 
 - **RPQ2.** Reeds sit just back from the water. O1 keep footprints dry (agent's recommendation) / O2 only the centre dry, outer stems over the water.
 - **RPQ3.** Density about 4 reeds, 7 pebble clusters. O1 keep (agent's recommendation) / O2 seeded 0-4 per pool / O3 about double the reeds so the edge reads from the play camera (orchestrator's recommendation).
 - **ANSWER** (owner, 2026-12-22: "approved go with all recomended options"): RPR1 O1 approve; RPQ1 O1 keep the beach pebbles; RPQ2 O1 keep reed footprints dry; RPQ3 O3 about double the reeds (applied and re-shot before merge).
+
+## P6 herring gull: in-engine review (2026-12-22)
+
+Branch `worktree-agent-a27b64ad0c05aaa4c` (tip `6ee88a8`): kit-check and checkall-ci green on MiniMac. Review page https://artifacts.pardev.net/a/01a29fa99dc5757e9dbaf417f725ea5f; evidence `docs/checkpoints/bird_gull/`.
+
+- **GLR1.** Approve for merge? O1 approve / O2 another pass.
+- **GLQ1.** Look and size at 1.3x (overhangs a bollard cap). O1 as built (recommended) / O2 another scale / O3 change the look.
+- **GLQ2.** Legs. O1 none, like the other birds (recommended) / O2 short pink legs.
+- **GLQ3.** Count: 12 per 8 sea tiles, up to 24. O1 as built (recommended) / O2 only with a harbour / O3 more for big seas.
+- **GLQ4.** Other perches. O1 harbour only (recommended, O2 as a follow-up if wanted) / O2 lighthouse gallery rail / O3 beach (needs legs).
+- **GLQ5.** Harbour perches face the sea. O1 yes (recommended) / O2 along the ridge.
