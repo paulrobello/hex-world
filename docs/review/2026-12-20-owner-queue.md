@@ -263,3 +263,12 @@ Branch `worktree-agent-a2a544364197bee0b` (tip `ce040cb`): checkall-ci green on 
 - **SFQ4.** Station flower boxes keep colour under snow. O1 dull them like wildflowers (recommended) / O2 leave.
 - **SFQ5.** Hedges and dark bushes go dark brown. O1 accept (recommended) / O2 brighten to orange.
 - **ANSWER** (owner, 2026-12-22: "Seasonal follow-up approved."): confirmed in the next message, "Go with recommended options on other items." SFR1 approve; SFQ1 O1 keep; SFQ2 O2 bury the wildflowers deeper; SFQ3 O1 wheat, marram and reeds get a straw autumn index, leafy plants keep the new tint; SFQ4 O1 dull the station flower boxes under snow; SFQ5 O1 accept the brown hedges. SFQ2-SFQ4 are applied and re-shot before merge.
+
+## P6 crater pool reeds and pebbles: in-engine review (2026-12-22)
+
+Branch `worktree-agent-af0132577338b4b12` (tip `142327e`): checkall-ci green on MiniMac, only the crater_pool thumbs changed. Review page https://artifacts.pardev.net/a/01a29f713fca75f38b9a8edca6531d17; evidence `docs/checkpoints/crater-pool-reeds/`.
+
+- **RPR1.** Approve for merge? O1 approve / O2 another pass.
+- **RPQ1.** Pebble size: beach pebbles barely show. O1 keep (agent's recommendation) / O2 river bank stones (block the walker) / O3 a new larger piece.
+- **RPQ2.** Reeds sit just back from the water. O1 keep footprints dry (agent's recommendation) / O2 only the centre dry, outer stems over the water.
+- **RPQ3.** Density about 4 reeds, 7 pebble clusters. O1 keep (agent's recommendation) / O2 seeded 0-4 per pool / O3 about double the reeds so the edge reads from the play camera (orchestrator's recommendation).
