@@ -1,0 +1,133 @@
+{
+  "blender": "5.3.1",
+  "budgetClass": "piece",
+  "generator": {
+    "path": "scripts/blender/kit/crater.py",
+    "sha256": "ea8bfd111721032c81bdaef62b5275d39dc8e620d8bead9d45a8d9c870fefb17"
+  },
+  "generatorDeps": [
+    {
+      "path": "scripts/blender/kit/_boulder.py",
+      "sha256": "5680b8a899bc98640c174d850712fd43a90e6a218243db7c56b41f0359f47956"
+    },
+    {
+      "path": "scripts/blender/kit/_crater.py",
+      "sha256": "b6637a4f52339751125933d9bfe9de669a5980ee6c1966068b72146ab8e0e110"
+    },
+    {
+      "path": "scripts/blender/kit/_hills.py",
+      "sha256": "35f0d1e764e7927577b729a4a89a0b1ebbc68d3bf3077f8953a60efb53c76383"
+    },
+    {
+      "path": "scripts/blender/kit/_massif.py",
+      "sha256": "6e065adea76940bd9ccdad5ee5b0e332d4d9fcce695c7671f8a51e81ac25ce1c"
+    },
+    {
+      "path": "scripts/blender/kit/_rock.py",
+      "sha256": "dc59c395fc033ceb0c4cb15e7b2f789024287da231e9a370ce32a868a88d8481"
+    },
+    {
+      "path": "scripts/blender/kit/_terrain.py",
+      "sha256": "59a6fcc557ff5cb832206542af54288784ddf5e6e95aeadbc2ab4929d543841f"
+    }
+  ],
+  "lodTris": {
+    "crater_lod0": 3569,
+    "crater_lod1": 1713,
+    "crater_lod2": 471
+  },
+  "nodes": [
+    "anchor-prop-0",
+    "anchor-prop-1",
+    "anchor-prop-2",
+    "anchor-prop-3",
+    "anchor-prop-4",
+    "anchor-prop-5",
+    "crater",
+    "crater_collider",
+    "crater_lod0",
+    "crater_lod1",
+    "crater_lod2"
+  ],
+  "pieceId": "crater",
+  "sockets": [
+    {
+      "extras": {
+        "kind": "prop",
+        "radius": 2.0
+      },
+      "name": "anchor-prop-0",
+      "position": [
+        11.258330345153809,
+        0.0,
+        -6.5
+      ],
+      "yaw": 0.0
+    },
+    {
+      "extras": {
+        "kind": "prop",
+        "radius": 2.0
+      },
+      "name": "anchor-prop-1",
+      "position": [
+        7.960204409454693e-16,
+        0.0,
+        -13.0
+      ],
+      "yaw": 0.0
+    },
+    {
+      "extras": {
+        "kind": "prop",
+        "radius": 2.0
+      },
+      "name": "anchor-prop-2",
+      "position": [
+        -11.258330345153809,
+        0.0,
+        -6.5
+      ],
+      "yaw": 0.0
+    },
+    {
+      "extras": {
+        "kind": "prop",
+        "radius": 2.0
+      },
+      "name": "anchor-prop-3",
+      "position": [
+        -11.258330345153809,
+        0.0,
+        6.5
+      ],
+      "yaw": 0.0
+    },
+    {
+      "extras": {
+        "kind": "prop",
+        "radius": 2.0
+      },
+      "name": "anchor-prop-4",
+      "position": [
+        -2.250752676344835e-15,
+        0.0,
+        13.0
+      ],
+      "yaw": 0.0
+    },
+    {
+      "extras": {
+        "kind": "prop",
+        "radius": 2.0
+      },
+      "name": "anchor-prop-5",
+      "position": [
+        11.258330345153809,
+        -0.005370521452277899,
+        6.5
+      ],
+      "yaw": 0.0
+    }
+  ]
+}

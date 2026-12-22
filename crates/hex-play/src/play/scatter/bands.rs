@@ -64,16 +64,18 @@ pub const VERGE_BAND: f32 = 6.7;
 /// Slots no scatter may stand on whatever [`floor_slots`] says: roads, river beds and banks,
 /// house pads and driveways, beaches and the coast, bridges, every base's rim, mossy edge band
 /// and skirt, and the massif's rock and scree (exact names: a `_rock` suffix would catch other
-/// pieces' slots), and the single-tile hill's and peak's (spec 2026-11-13 D9). They stay ground for
+/// pieces' slots), and the single-tile hill's, peak's and crater's (spec 2026-11-13 D9). They stay ground for
 /// the walker, so they are not [`is_not_ground`](super::tables::is_not_ground).
 pub fn excluded_slot(slot: &str) -> bool {
-    const EXACT: [&str; 6] = [
+    const EXACT: [&str; 8] = [
         "massif_granite_rock",
         "massif_granite_scree",
         "hill_meadow_rock",
         "hill_meadow_scree",
         "peak_granite_rock",
         "peak_granite_scree",
+        "crater_rock",
+        "crater_scree",
     ];
     const PREFIXES: [&str; 6] = [
         "road_",

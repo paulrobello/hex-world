@@ -177,4 +177,4 @@ pub fn ground_props() -> impl Iterator<Item = &'static str> {
 
 /// The single-tile landforms (spec 2026-11-13 D9): like a footprint tile's ring cells, they
 /// scatter their Meadow rules at a Meadow's density per m² of free ground (`layout::meadow_share`).
-pub const LANDFORMS: [&str; 2] = ["hill_meadow", "peak_granite"];
+pub const LANDFORMS: [&str; 3] = ["hill_meadow", "peak_granite", "crater"];

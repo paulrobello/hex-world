@@ -566,9 +566,13 @@ const MASSIF_TEXEL_MIN_PX_PER_M: f32 = 20.0;
 
 /// The single-tile landforms' unique rock and scree (spec 2026-11-13 D8, scoped as A54): each piece's
 /// measured LOD0 density on its 1024² atlas rounded down to a multiple of 5 px/m, never under the
-/// massif's 20. hill_meadow's slabs measure 54.7 px/m, peak_granite's 18 m of granite 24.5 px/m.
-const LANDFORM_TEXEL_MIN_PX_PER_M: &[(&str, f32)] =
-    &[("hill_meadow", 50.0), ("peak_granite", 20.0)];
+/// massif's 20. hill_meadow's slabs measure 54.7 px/m, peak_granite's 18 m of granite 24.5 px/m,
+/// crater's ledges 48.1 px/m.
+const LANDFORM_TEXEL_MIN_PX_PER_M: &[(&str, f32)] = &[
+    ("hill_meadow", 50.0),
+    ("peak_granite", 20.0),
+    ("crater", 45.0),
+];
 
 /// The waterfall fall faces' unique granite (rivers-at-levels Task 18, scoped as A54 pending the
 /// owner's ruling): a 14 m face 4, 8 or 12 m tall on one 1024² atlas at the piece's KTX budget.

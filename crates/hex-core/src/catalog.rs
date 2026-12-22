@@ -108,6 +108,7 @@ pub const BUILTIN_TILES: &[(&str, &str)] = &[
         "peak_granite",
         include_str!("../../../data/tiles/peak_granite.ron"),
     ),
+    ("crater", include_str!("../../../data/tiles/crater.ron")),
     (
         "road_ramp",
         include_str!("../../../data/tiles/road_ramp.ron"),
@@ -651,7 +652,7 @@ mod tests {
     }
 
     /// Spec 2026-11-13 D1 (single-tile hills): the hill and the peak are lone Tiles sheet entries,
-    /// right after the massif.
+    /// right after the massif; the crater (P6) follows them.
     #[test]
     fn picker_lists_the_single_tile_hills_after_the_massif() {
         let c = TileCatalog::builtin().unwrap();
@@ -659,7 +660,8 @@ mod tests {
         let i = p.iter().position(|e| e.id == "massif_granite").unwrap();
         assert_eq!(p[i + 1].tiles, ["hill_meadow"]);
         assert_eq!(p[i + 2].tiles, ["peak_granite"]);
-        for id in ["hill_meadow", "peak_granite"] {
+        assert_eq!(p[i + 3].tiles, ["crater"]);
+        for id in ["hill_meadow", "peak_granite", "crater"] {
             assert_eq!(c.siblings(id).len(), 1, "{id}");
             assert!(!c.get(id).unwrap().is_mega(), "{id}");
         }

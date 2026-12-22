@@ -105,7 +105,11 @@ pub const MASSIF_PEAK: f32 = 34.57;
 /// The single-tile landforms' tops over their cap (m): each piece's LOD0 top (spec 2026-11-13
 /// D12), which pointer picking stands on (`hex-app` `GameState::top_of`). Each stays more than
 /// 3 m under the boids' sky band at any level (D11), so no flock or peak lift needs it.
-pub const LANDFORM_TOPS: &[(&str, f32)] = &[("hill_meadow", 9.44), ("peak_granite", 17.68)];
+pub const LANDFORM_TOPS: &[(&str, f32)] = &[
+    ("hill_meadow", 9.44),
+    ("peak_granite", 17.68),
+    ("crater", 1.67),
+];
 
 /// A single tile's landform top over its level ([`LANDFORM_TOPS`]), 0 for every other tile.
 pub fn landform_top(tile: &str) -> f32 {

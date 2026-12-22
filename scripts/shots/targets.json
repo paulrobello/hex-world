@@ -120,6 +120,18 @@
     ]
   },
   {
+    "name": "crater",
+    "about": "Crater review shots (P6): the crater beside Meadow and forest, and a level-1 crater",
+    "doc": "Crater review shots (P6, owner PQ16): runs `docs/checkpoints/crater/crater-shots.json` natively under `caffeinate -d -u` with `--clock fixed --water_clock fixed`. The world is a crater at level 0 with forest on its north side and Meadow around it, and a level-1 crater ringed by level-0 Meadow to the east. Frames: `crater-overview`, `crater-play` (the play camera), `crater-bowl` (into the bowl), `crater-rim-low` (over the rim), `crater-floor-ledges` (eye height on the floor), `crater-from-forest`, `crater-seam-low` (along the crater-to-Meadow seam), `crater-raised-play` and `crater-raised-low`, plus `crater-world-state`. Booked load-sensitive window only",
+    "runs": [
+      {
+        "script": "docs/checkpoints/crater/crater-shots.json",
+        "out": "docs/checkpoints/crater",
+        "args": "--scenario play --clock fixed --water_clock fixed"
+      }
+    ]
+  },
+  {
     "name": "open-tunnels",
     "about": "Open tunnels review shots (P4): the rail tunnel down q = 1 and the elevation world's road tunnel, two scripts",
     "doc": "Open tunnels review shots (P4): runs `docs/checkpoints/open_tunnels/rail-tunnel-shots.json` and `road-tunnel-shots.json` (written by `make_shots.py`) through `scripts/shots/piece.py` under `caffeinate -d -u` with fixed clocks: a rail tunnel down q = 1 and the elevation smoke world's road tunnel, shot as overview, mouth, ridge, the bore from inside with vehicles passing, and a walk view inside it. Writes `docs/checkpoints/open_tunnels/`. Booked load-sensitive window only",

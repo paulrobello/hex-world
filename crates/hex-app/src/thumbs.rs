@@ -526,6 +526,7 @@ mod tests {
             ("massif_granite", 6),
             ("hill_meadow", 6),
             ("peak_granite", 6),
+            ("crater", 6),
             ("road_ramp", 6),
             ("road_tunnel_portal", 6),
             ("rail_tunnel_portal", 6),

@@ -1,0 +1,96 @@
+{
+  "command": [
+    "target/release/hex-world",
+    "--script",
+    "docs/checkpoints/crater/crater-shots.json",
+    "--size",
+    "1600x1000",
+    "--seed",
+    "1",
+    "--fps",
+    "off",
+    "--tilt",
+    "off",
+    "--scenario",
+    "play",
+    "--clock",
+    "fixed",
+    "--water_clock",
+    "fixed"
+  ],
+  "env": {},
+  "attempts": [
+    {
+      "load_before": [
+        13.77,
+        15.96,
+        11.83
+      ],
+      "exit": 0,
+      "timed_out": false,
+      "seconds": 33.9,
+      "load_after": [
+        10.4,
+        14.96,
+        11.61
+      ],
+      "frames": {
+        "crater-overview": {
+          "mean": 0.0938,
+          "luma": 0.1009,
+          "contrast": 0.3685,
+          "problem": null
+        },
+        "crater-play": {
+          "mean": 0.1771,
+          "luma": 0.2038,
+          "contrast": 0.2129,
+          "problem": null
+        },
+        "crater-bowl": {
+          "mean": 0.3358,
+          "luma": 0.3966,
+          "contrast": 0.105,
+          "problem": null
+        },
+        "crater-rim-low": {
+          "mean": 0.3271,
+          "luma": 0.3713,
+          "contrast": 0.1934,
+          "problem": null
+        },
+        "crater-floor-ledges": {
+          "mean": 0.3083,
+          "luma": 0.3353,
+          "contrast": 0.0905,
+          "problem": null
+        },
+        "crater-from-forest": {
+          "mean": 0.2422,
+          "luma": 0.2783,
+          "contrast": 0.1607,
+          "problem": null
+        },
+        "crater-seam-low": {
+          "mean": 0.2602,
+          "luma": 0.2964,
+          "contrast": 0.1881,
+          "problem": null
+        },
+        "crater-raised-play": {
+          "mean": 0.2118,
+          "luma": 0.2461,
+          "contrast": 0.1579,
+          "problem": null
+        },
+        "crater-raised-low": {
+          "mean": 0.1595,
+          "luma": 0.1774,
+          "contrast": 0.188,
+          "problem": null
+        }
+      },
+      "problems": []
+    }
+  ]
+}

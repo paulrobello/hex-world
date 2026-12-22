@@ -2540,13 +2540,21 @@ fn every_single_tile_landform_is_listed() {
 /// steepest grass or scree triangle stays under gradient 2, half the walker's limit (measured 1.26
 /// on the hill, 1.53 on the peak), and walks in from the meadows on twelve bearings climb without
 /// a refused step to the rock: a slab more than 4 m up on the hill (the lowest measures 4.6 m), the
-/// peak's rock more than 1 m up (its spine tips come down to the grass 10 m out, 1.1 m up).
+/// peak's rock more than 1 m up (its spine tips come down to the grass 10 m out, 1.1 m up). The
+/// crater (P6) is a bowl: a walk climbs its rim and goes down the inner slope to a ledge, whose foot
+/// stands on the slope above the floor (3.5 m under the meadow); where a bearing passes between
+/// the ledges it walks on across the floor, which it must reach without a refused step.
 #[test]
 fn walker_climbs_the_landforms_to_their_rock() {
     let c = bare_landform_catalog();
     let apothem = HEX_RADIUS * 3f32.sqrt() / 2.0;
     for id in crate::play::scatter::LANDFORMS {
-        let lowest_foot = if id == "hill_meadow" { 4.0 } else { 1.0 };
+        let crater = id == "crater";
+        let lowest_foot = match id {
+            "hill_meadow" => 4.0,
+            "crater" => -3.4,
+            _ => 1.0,
+        };
         let def = c.get(id).unwrap();
         let tris =
             crate::play::slope_ground::tile_ground_tris(def, &c, &mut |p| mesh_tris(p, "lod0"))
@@ -2619,12 +2627,15 @@ fn walker_climbs_the_landforms_to_their_rock() {
         }
         tiles[0].3 = 0;
         let g = world_at(&c, &tiles);
+        let mut floor_reached = 0;
         for b in 0..12 {
             let dir = Vec2::from_angle(b as f32 * std::f32::consts::FRAC_PI_6);
             let start = dir * (HEX_RADIUS + 2.0);
             let mut pos = Vec3::new(start.x, g.ground(start).unwrap(), start.y);
             let mut rock = None;
-            for _ in 0..640 {
+            // A crater walk stops at the bowl's centre when it meets no ledge on the way.
+            let steps = if crater { 360 } else { 640 };
+            for _ in 0..steps {
                 let s = g.step(pos, -dir * 0.05);
                 assert_ne!(
                     s.blocked,
@@ -2637,10 +2648,25 @@ fn walker_climbs_the_landforms_to_their_rock() {
                     break;
                 }
             }
-            let foot = rock.unwrap_or_else(|| panic!("{id} {dir}: never reached the rock"));
+            match rock {
+                Some(foot) => assert!(
+                    foot.y - LEVEL_STEP > lowest_foot,
+                    "{id} {dir}: the rock's foot at {foot}"
+                ),
+                None if crater => {
+                    assert!(
+                        pos.y - LEVEL_STEP < -3.0,
+                        "{id} {dir}: stopped at {pos}, not on the floor"
+                    );
+                    floor_reached += 1;
+                }
+                None => panic!("{id} {dir}: never reached the rock"),
+            }
+        }
+        if crater {
             assert!(
-                foot.y - LEVEL_STEP > lowest_foot,
-                "{id} {dir}: the rock's foot at {foot}"
+                (1..12).contains(&floor_reached),
+                "{id}: {floor_reached} of 12 walks reached the floor"
             );
         }
     }

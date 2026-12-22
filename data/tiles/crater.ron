@@ -1,0 +1,31 @@
+// A single-tile impact crater (P6, owner PQ16 2026-12-21, refs approved: assets-source/refs/crater/
+// ref-1.jpg; pending owner review): an old grassy bowl about 20 m across sunk 3.5 m into the meadow,
+// a low raised rim, granite ledges on its inner slopes. Its six edges are plain Grass at its own
+// level, like a raised Meadow's, so it is a single-tile landform (`scatter::LANDFORMS`): Meadow's five
+// scatter rules, in its order, scaled by its free grass against a Meadow's. The loose boulders and
+// rocks on its floor are those runtime rules, never baked (owner 2026-10-26). Without
+// `look_period: Some(6)` the all-Grass sockets would fold its six turns into one.
+(
+    id: "crater",
+    biome: Grass,
+    base: "crater",
+    edges: (
+        (kind: Grass),
+        (kind: Grass),
+        (kind: Grass),
+        (kind: Grass),
+        (kind: Grass),
+        (kind: Grass),
+    ),
+    props: (
+        scatter: [
+            (piece: "outcrop_granite", density: 0.03),
+            (piece: "boulder_granite", density: 0.06),
+            (piece: "wildflower_clump", density: 4.0, drift: true),
+            (piece: "rock_small", density: 0.3),
+            (piece: "wildflower_single", density: 6.0, vary: 0.8),
+        ],
+    ),
+    look_period: Some(6),
+    raisable: true,
+)

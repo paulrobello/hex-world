@@ -1123,4 +1123,12 @@
                  "peak_granite_scree": { "unique": true, "masks": true },
                  "peak_granite_skirt": { "tileable": "soil", "color": [2.5, 2.5, 2.5] } },
       "maps": { "albedo": "p1/peak_granite/peak_granite.albedo", "normal": "p1/peak_granite/peak_granite.normal",
-                "orm": "p1/peak_granite/peak_granite.orm", "masks": "p1/peak_granite/peak_granite.masks" } } ] }
+                "orm": "p1/peak_granite/peak_granite.orm", "masks": "p1/peak_granite/peak_granite.masks" } },
+    { "id": "crater", "pack": "hero", "kind": "base", "glb": "p1/crater/crater.glb",
+      "provenance": "assets-source/kit/crater/provenance.json",
+      "slots": { "crater_cap": { "tileable": "grass", "masks": true },
+                 "crater_rock": { "unique": true, "masks": true },
+                 "crater_scree": { "unique": true, "masks": true },
+                 "crater_skirt": { "tileable": "soil", "color": [2.5, 2.5, 2.5] } },
+      "maps": { "albedo": "p1/crater/crater.albedo", "normal": "p1/crater/crater.normal",
+                "orm": "p1/crater/crater.orm", "masks": "p1/crater/crater.masks" } } ] }

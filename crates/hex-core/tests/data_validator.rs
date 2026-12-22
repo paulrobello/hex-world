@@ -113,6 +113,7 @@ const F1: [(&str, [SocketKind; 6]); 55] = [
     ("massif_granite", [Grass, Grass, Grass, Grass, Grass, Grass]),
     ("hill_meadow", [Grass, Grass, Grass, Grass, Grass, Grass]),
     ("peak_granite", [Grass, Grass, Grass, Grass, Grass, Grass]),
+    ("crater", [Grass, Grass, Grass, Grass, Grass, Grass]),
     ("road_ramp", [Road, Grass, Grass, Road, Grass, Grass]),
     (
         "road_tunnel_portal",
@@ -473,7 +474,7 @@ fn thumbnails_are_no_longer_pending() {
 /// Tiles built ahead whose thumbnails come from the orchestrator's `make thumbs` run
 /// (docs/checkpoints/hill_meadow/integration.md). Once that run lists them, this test fails until
 /// they leave this list.
-const AWAITING_THUMBNAILS: &[&str] = &["factory"];
+const AWAITING_THUMBNAILS: &[&str] = &["factory", "crater"];
 
 /// PRD §5.3: every rotation of every tile has a thumbnail. Rotations may share an image only when
 /// their world-edge sockets are equal, and must share one when they are.

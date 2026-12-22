@@ -1485,6 +1485,7 @@ mod tests {
             names,
             [
                 "beach_grass",
+                "crater_cap",
                 "forest_base_edge",
                 "forest_base_rim",
                 "harbor_turf",

@@ -400,7 +400,7 @@ pub(crate) mod tests {
     fn no_tunnel_runs_under_a_single_tile_hill() {
         let c = catalog();
         assert_eq!(tunnels(&row(&meadows(3), 0), &c).len(), 1);
-        for hill in ["hill_meadow", "peak_granite"] {
+        for hill in ["hill_meadow", "peak_granite", "crater"] {
             for level in 0..=2 {
                 let w = row(&[("meadow", 1), (hill, level), ("meadow", 1)], 0);
                 assert!(tunnels(&w, &c).is_empty(), "{hill} at level {level}");

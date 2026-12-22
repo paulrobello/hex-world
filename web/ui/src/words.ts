@@ -35,6 +35,7 @@ export const TILE_NAMES: Record<string, string> = {
   massif_granite: "Granite massif",
   hill_meadow: "Grassy hill",
   peak_granite: "Granite peak",
+  crater: "Crater",
   road_ramp: "Road ramp",
   road_tunnel_portal: "Tunnel portal",
   rail_straight: "Rail straight",
