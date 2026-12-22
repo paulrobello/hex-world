@@ -1,8 +1,22 @@
-# Hex World handoff (2026-12-20)
+# Hex World handoff (2026-12-21)
 
 Start here in a fresh session (Claude Code or Claude Desktop). Then read `CLAUDE.md`, `PRD.md` §15 and `.claude/skills/blender-asset/SKILL.md` before any asset work.
 
 ## State
+
+- 2026-12-21 (7:15 PM PST): **Owner "all approved"; four branches merged, pushed and deployed** (`99ce269`, CI 50958307420 green including the Pages deploy).
+  - **Landed:** factory tile with `factory_works` and `factory_yard` (the stack rises out of the works; owner FR1 defects fixed), crater tile (dry bowl), harbour runtime (berths, calm basin, harbour-only perches), and P5 precipitation. Answers are recorded in `docs/review/2026-12-20-owner-queue.md` (`0aea6a3`), and the mountain refs are approved (`assets-source/refs/mountain/approval.json`, PQ17 O1).
+  - **Integration fixes:** tile counts for 56 tiles, cars test seed 3 -> 2, and a tall-tile thumbnail pose for the factory's 25 m stack (`thumbs.rs` `TALL_TILES`, hex at 86% of the shared scale).
+  - **Verification:** thumbs re-rendered on the MiniMac M6, which changed only factory, crater and harbor; nothing awaits thumbnails. `checkall-ci`, `kit-check` and `web-smoke` all passed on MiniMac.
+  - **Cards:** precipitation `01a2995a847e` and harbour runtime `01a2995a8bc3` are done. Gull perches `01a2995a8dbe` is blocked on a gull bird.
+  - **New cards:**
+    - precipitation follow-ups (PQ-D/E/F: fog start, sea rings, rain and thunder audio)
+    - factory stinger and works one-shot pool (FQ5)
+    - crater pool water kind (CR5)
+    - gull references (HRQ2)
+    - mountain mega tile (PQ17)
+  - **Not run:** `make build-web` waits on the macdaddy hold. 8094 serves the CI pages artifact.
+  - **Budget:** the factory works LOD0 sits 4 tris under the prop budget.
 
 - 2026-12-21 (morning): **Seasons and harbour merged; owner answered every open question.** Seasons squash-merged `ff3132b` (owner SR1 approved, warm-up stays on), harbour `14fae16` (HR1 approved; still in `AWAITING_THUMBNAILS` until the MiniMac thumbs run). Answers are in `docs/review/2026-12-20-owner-queue.md` (`9bd126b`). Precipitation design card closed; implementation is card `01a2995a847e` (lightning on by default in storms, weather UI in the photo panel and HUD bar). New cards: precipitation shelter undersides, wildflowers under snow (SQ8 O2), autumn tints toward orange and red (SQ11 O2), harbour runtime (boats avoid the works and moor; calm basin), harbour gull perches, harbour sound pool. A fresh Opus agent is finishing the factory from its rebased branch (MiniMac bakes matched the branch generators). Crater and mountain refs are out for owner review (PQ16, PQ17, `3ad3b23`). MiniMac booking `01a299522576` covers the merged-main `checkall-ci`, thumbs and web-smoke; the push waits on those.
 - 2026-12-20 (evening): **P6 references started; precipitation design merged.** Precipitation docs squash-merged (`cf2a9e1`); card `01a2962f7557` blocked on owner PQ4-PQ12. No approved reference family was left unbuilt, so the Blender lane moved to P6 refs: harbor and factory sets (`37b608d`, sheet `docs/checkpoints/refs-p6-harbor-factory/refs-sheet.jpg`), owner questions PQ13-PQ15. No Blender agents run until those refs are approved; bakes then need a MiniMac booking (macdaddy hold). The lighthouse revision 2 approval row is recorded (`16b7df5`), so the approvals page is empty.
