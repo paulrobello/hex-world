@@ -1,0 +1,11 @@
+{
+  "who": "Paul Robello (owner)",
+  "when": "2026-12-22",
+  "gate": "reference",
+  "approved": [
+    "assets-source/refs/gull/ref-1.jpg",
+    "assets-source/refs/gull/ref-2.jpg",
+    "assets-source/refs/gull/ref-3.jpg"
+  ],
+  "notes": "GQ1: \"gull approved\" in chat after viewing sheet.jpg (O1, all three). ref-1 (glide, side profile) and ref-3 (perched on a bollard, wings folded over the tail) are the modeling references; ref-2 (top-down glide) is the wing planform reference only."
+}

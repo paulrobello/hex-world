@@ -215,6 +215,7 @@ Sheet: `assets-source/refs/gull/sheet.jpg`. Sources: `assets-source/refs/gull/` 
   - **O1 (recommended):** approve all three. ref-1 (glide) and ref-3 (perch pose, wings folded along the flanks over the tail) are the modeling references, as birds ref-1 and ref-3 were. ref-2 is for the planform and the wingtip pattern only. The feather tips and wingtip spots live in the albedo, at the boid triangle budget. Scale is a real herring gull (about 0.6 m long, 1.4 m wingspan), well above the starling.
   - **O2:** approve some (say which), for example ref-1 and ref-2 only, with the perch pose taken from birds ref-3.
   - **O3:** re-roll (say which slot and what to change).
+- **ANSWER** (owner, 2026-12-22: "gull approved"): GQ1 O1, all three approved; ref-1 and ref-3 model the gull, ref-2 is the wing planform only (`assets-source/refs/gull/approval.json`).
 
 ## P6 mountain: in-engine review (2026-12-21)
 
