@@ -46,6 +46,12 @@ const LOOK_AT: Vec3 = Vec3::new(0.0, 5.5, 1.5);
 /// (87 m across) fill the width as one hex does, and centred on the cells and the peak.
 const FOOTPRINT_DISTANCE: f32 = 320.0;
 const FOOTPRINT_LOOK_AT: Vec3 = Vec3::new(0.0, 12.0, 10.0);
+/// Single tiles whose hero rises past the shared pose's frame (the factory's 25 m stack), with
+/// the pose that holds it: the same pitch and field of view, raised and backed off so the hex
+/// still fills about as much of the width (inside LOD0's 150 m band).
+const TALL_TILES: &[&str] = &["factory"];
+const TALL_DISTANCE: f32 = 125.0;
+const TALL_LOOK_AT: Vec3 = Vec3::new(0.0, 7.0, 0.0);
 
 /// Frames before the first stage.
 const START_FRAME: u32 = 240;
@@ -102,15 +108,15 @@ pub fn stem(tile: &str, k: u8) -> String {
 }
 
 /// `plan.json`: the catalog's tiles in order, each with its six canonical rotations, and a
-/// footprint tile with the `camera` look-at and distance that override the shared pose.
+/// footprint or tall tile with the `camera` look-at and distance that override the shared pose.
 pub fn plan_json(catalog: &TileCatalog) -> serde_json::Value {
     let tiles: Vec<serde_json::Value> = catalog
         .tiles()
         .iter()
         .map(|t| {
             let mut entry = serde_json::json!({ "id": t.id, "rotations": canonical_rotations(t) });
-            if t.is_mega() {
-                let (look_at, distance) = camera_for(t);
+            let (look_at, distance) = camera_for(t);
+            if (look_at, distance) != (LOOK_AT, DISTANCE) {
                 entry["camera"] = serde_json::json!({
                     "distance_m": distance,
                     "look_at": [look_at.x, look_at.y, look_at.z],
@@ -131,11 +137,13 @@ pub fn plan_json(catalog: &TileCatalog) -> serde_json::Value {
     })
 }
 
-/// The thumbnail camera's (look-at point, distance) for `def`: the shared single-tile pose, or
-/// the footprint pose for a mega tile.
+/// The thumbnail camera's (look-at point, distance) for `def`: the shared single-tile pose, the
+/// footprint pose for a mega tile, or the tall pose for a [`TALL_TILES`] tile.
 pub fn camera_for(def: &TileDef) -> (Vec3, f32) {
     if def.is_mega() {
         (FOOTPRINT_LOOK_AT, FOOTPRINT_DISTANCE)
+    } else if TALL_TILES.contains(&def.id.as_str()) {
+        (TALL_LOOK_AT, TALL_DISTANCE)
     } else {
         (LOOK_AT, DISTANCE)
     }
@@ -626,7 +634,11 @@ mod tests {
     fn single_tile_camera_is_unchanged() {
         let c = catalog();
         assert_eq!(camera_for(c.get("meadow").unwrap()), (LOOK_AT, DISTANCE));
-        for t in c.tiles().iter().filter(|t| !t.is_mega()) {
+        for t in c
+            .tiles()
+            .iter()
+            .filter(|t| !t.is_mega() && !TALL_TILES.contains(&t.id.as_str()))
+        {
             assert_eq!(camera_for(t), (LOOK_AT, DISTANCE), "{}", t.id);
         }
         let massif = c.get("massif_granite").unwrap();
@@ -644,6 +656,57 @@ mod tests {
             widest >= 0.6,
             "the footprint fills {widest} of the half-width"
         );
+    }
+
+    /// Every hero's declared parts (the walker's convex blocks, tops included) land inside the
+    /// render at each rotation under the tile's pose, so `make thumbs` never cuts a tall hero at the
+    /// frame edge; a [`TALL_TILES`] pose still fills the width about as the shared pose does.
+    #[test]
+    fn every_hero_part_fits_its_tile_pose() {
+        let c = catalog();
+        let pieces = hex_core::piece::PieceTable::builtin();
+        let hex_width = |look_at: Vec3, distance: f32| {
+            (0..6)
+                .map(|i| {
+                    let a = (30.0 + 60.0 * i as f32).to_radians();
+                    let p = Vec3::new(a.cos(), 0.0, a.sin()) * hex_core::HEX_RADIUS;
+                    ndc(look_at, distance, p).x.abs()
+                })
+                .fold(0.0f32, f32::max)
+        };
+        for t in c.tiles().iter().filter(|t| !t.is_mega()) {
+            let (look_at, distance) = camera_for(t);
+            for hero in &t.props.hero {
+                let Some(parts) = pieces
+                    .get(hero.piece.as_str())
+                    .and_then(|p| p.declared_parts.as_ref())
+                else {
+                    continue;
+                };
+                let (s, co) = hero.yaw_deg.to_radians().sin_cos();
+                for [x0, x1, z0, z1, top] in parts {
+                    for (px, pz) in [(*x0, *z0), (*x0, *z1), (*x1, *z0), (*x1, *z1)] {
+                        let x = hero.at[0] + px * co - pz * s;
+                        let z = hero.at[1] + px * s + pz * co;
+                        for k in 0..6 {
+                            let (rs, rc) = (60.0 * k as f32).to_radians().sin_cos();
+                            let p = Vec3::new(x * rc - z * rs, hero.y + top, x * rs + z * rc);
+                            let n = ndc(look_at, distance, p);
+                            assert!(
+                                n.x.abs() <= 0.95 && n.y.abs() <= 0.95,
+                                "{} r{k}: {} at {p} lands at {n}",
+                                t.id,
+                                hero.piece.as_str()
+                            );
+                        }
+                    }
+                }
+            }
+        }
+        let shared = hex_width(LOOK_AT, DISTANCE);
+        let tall = hex_width(TALL_LOOK_AT, TALL_DISTANCE);
+        assert!(TALL_DISTANCE < 145.0, "inside LOD0's band");
+        assert!(tall >= 0.9 * shared, "tall pose fills {tall} of {shared}");
     }
 
     /// Spec 2026-11-13 D14: the single-tile landforms keep the shared pose, and each summit

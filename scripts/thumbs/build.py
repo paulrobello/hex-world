@@ -183,7 +183,7 @@ def main() -> None:
         "camera": plan["camera"],
         "tiles": manifest_tiles,
     }
-    # Only footprint tiles carry a camera of their own (thumbs.rs `camera_for`); a catalog with
+    # Only footprint and tall tiles carry a camera of their own (thumbs.rs `camera_for`); a catalog with
     # none writes the manifest exactly as before.
     tile_cameras = {t["id"]: t["camera"] for t in plan["tiles"] if "camera" in t}
     if tile_cameras:
