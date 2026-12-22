@@ -272,3 +272,4 @@ Branch `worktree-agent-af0132577338b4b12` (tip `142327e`): checkall-ci green on 
 - **RPQ1.** Pebble size: beach pebbles barely show. O1 keep (agent's recommendation) / O2 river bank stones (block the walker) / O3 a new larger piece.
 - **RPQ2.** Reeds sit just back from the water. O1 keep footprints dry (agent's recommendation) / O2 only the centre dry, outer stems over the water.
 - **RPQ3.** Density about 4 reeds, 7 pebble clusters. O1 keep (agent's recommendation) / O2 seeded 0-4 per pool / O3 about double the reeds so the edge reads from the play camera (orchestrator's recommendation).
+- **ANSWER** (owner, 2026-12-22: "approved go with all recomended options"): RPR1 O1 approve; RPQ1 O1 keep the beach pebbles; RPQ2 O1 keep reed footprints dry; RPQ3 O3 about double the reeds (applied and re-shot before merge).
