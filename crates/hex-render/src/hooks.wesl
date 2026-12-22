@@ -47,17 +47,20 @@ fn surface(input: pbr_types::PbrInput, m: vec4<f32>, snow: f32, wetness: f32, ni
 
 // Foliage and grass seasonal tint by the instance's index (its MeshTag, or the grass group's tag):
 // 0 is summer, the MVP look, and multiplies by exactly 1. The indices are hex_render::hooks
-// `SEASON_*` and `GRASS_*`, picked by hex_render::season: 1 and 2 early and late autumn, 3 spring
-// (mild: it also multiplies the blossom it shows), 4 winter on deciduous foliage, 5 winter on
-// conifers (a slight cold cast: their winter look is kit_material.wesl's snow on the needles), 6 and
-// 7 autumn and winter grass.
+// `SEASON_*` and `GRASS_*`, picked by hex_render::season: 1 and 2 early and late autumn (orange and
+// red on the oak's green: red over green about 2.5 and 4.6, owner SQ11 O2), 3 spring (mild: it also
+// multiplies the blossom it shows), 4 winter on deciduous foliage, 5 winter on conifers (a slight
+// cold cast: their winter look is kit_material.wesl's snow on the needles), 6 and 7 autumn and
+// winter grass, 8 autumn straw on the grasses and crops (FLAG_STRAW: a straw hue of unit
+// luminance, which kit_material.wesl applies after moving the texel 0.75 of the way to its
+// luminance, owner SQ3 O1).
 fn season_tint(index: u32) -> vec3<f32> {
     switch index {
         case 1u: {
-            return vec3(1.30, 0.80, 0.30);
+            return vec3(2.30, 0.50, 0.15);
         }
         case 2u: {
-            return vec3(1.15, 0.48, 0.20);
+            return vec3(2.40, 0.28, 0.12);
         }
         case 3u: {
             return vec3(1.04, 1.10, 0.92);
@@ -73,6 +76,9 @@ fn season_tint(index: u32) -> vec3<f32> {
         }
         case 7u: {
             return vec3(1.25, 0.70, 0.80);
+        }
+        case 8u: {
+            return vec3(1.42, 0.96, 0.30);
         }
         default: {
             return vec3(1.0);

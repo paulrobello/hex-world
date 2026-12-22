@@ -1,0 +1,190 @@
+{
+  "command": [
+    "/Users/probello/scratch/hexw-seasons-bin/hex-world-v",
+    "--script",
+    "docs/checkpoints/seasons-followups/followups-kit.json",
+    "--size",
+    "1280x800",
+    "--seed",
+    "1",
+    "--fps",
+    "off",
+    "--tilt",
+    "off",
+    "--clock",
+    "fixed",
+    "--water_clock",
+    "fixed"
+  ],
+  "env": {},
+  "attempts": [
+    {
+      "load_before": [
+        12.09,
+        20.94,
+        17.18
+      ],
+      "exit": 0,
+      "timed_out": false,
+      "seconds": 299.3,
+      "load_after": [
+        19.92,
+        17.53,
+        16.25
+      ],
+      "frames": {
+        "kit-summer-oaks": {
+          "mean": 0.3093,
+          "luma": 0.3503,
+          "contrast": 0.1916,
+          "problem": null
+        },
+        "kit-summer-grove": {
+          "mean": 0.2493,
+          "luma": 0.2862,
+          "contrast": 0.2332,
+          "problem": null
+        },
+        "kit-summer-verge": {
+          "mean": 0.3191,
+          "luma": 0.3637,
+          "contrast": 0.1581,
+          "problem": null
+        },
+        "kit-summer-hedge": {
+          "mean": 0.238,
+          "luma": 0.2793,
+          "contrast": 0.1712,
+          "problem": null
+        },
+        "kit-summer-wheat": {
+          "mean": 0.4017,
+          "luma": 0.448,
+          "contrast": 0.1678,
+          "problem": null
+        },
+        "kit-summer-dunes": {
+          "mean": 0.4771,
+          "luma": 0.4974,
+          "contrast": 0.0582,
+          "problem": null
+        },
+        "kit-summer-flowers": {
+          "mean": 0.3471,
+          "luma": 0.4138,
+          "contrast": 0.0694,
+          "problem": null
+        },
+        "kit-summer-station": {
+          "mean": 0.3275,
+          "luma": 0.3355,
+          "contrast": 0.1932,
+          "problem": null
+        },
+        "kit-autumn-oaks": {
+          "mean": 0.3069,
+          "luma": 0.3433,
+          "contrast": 0.1947,
+          "problem": null
+        },
+        "kit-autumn-grove": {
+          "mean": 0.2435,
+          "luma": 0.2729,
+          "contrast": 0.2315,
+          "problem": null
+        },
+        "kit-autumn-verge": {
+          "mean": 0.3143,
+          "luma": 0.3577,
+          "contrast": 0.1527,
+          "problem": null
+        },
+        "kit-autumn-hedge": {
+          "mean": 0.2373,
+          "luma": 0.277,
+          "contrast": 0.1708,
+          "problem": null
+        },
+        "kit-autumn-wheat": {
+          "mean": 0.3978,
+          "luma": 0.4454,
+          "contrast": 0.171,
+          "problem": null
+        },
+        "kit-autumn-dunes": {
+          "mean": 0.477,
+          "luma": 0.4974,
+          "contrast": 0.0581,
+          "problem": null
+        },
+        "kit-autumn-flowers": {
+          "mean": 0.3459,
+          "luma": 0.4115,
+          "contrast": 0.0701,
+          "problem": null
+        },
+        "kit-autumn-station": {
+          "mean": 0.3283,
+          "luma": 0.3361,
+          "contrast": 0.1928,
+          "problem": null
+        },
+        "kit-winter-oaks": {
+          "mean": 0.6038,
+          "luma": 0.6067,
+          "contrast": 0.1488,
+          "problem": null
+        },
+        "kit-winter-grove": {
+          "mean": 0.5929,
+          "luma": 0.596,
+          "contrast": 0.1516,
+          "problem": null
+        },
+        "kit-winter-verge": {
+          "mean": 0.6417,
+          "luma": 0.643,
+          "contrast": 0.0897,
+          "problem": null
+        },
+        "kit-winter-hedge": {
+          "mean": 0.5132,
+          "luma": 0.5141,
+          "contrast": 0.1398,
+          "problem": null
+        },
+        "kit-winter-wheat": {
+          "mean": 0.6483,
+          "luma": 0.6497,
+          "contrast": 0.1148,
+          "problem": null
+        },
+        "kit-winter-dunes": {
+          "mean": 0.603,
+          "luma": 0.6034,
+          "contrast": 0.0425,
+          "problem": null
+        },
+        "kit-winter-flowers": {
+          "mean": 0.7905,
+          "luma": 0.7909,
+          "contrast": 0.0288,
+          "problem": null
+        },
+        "kit-winter-station": {
+          "mean": 0.5022,
+          "luma": 0.504,
+          "contrast": 0.1685,
+          "problem": null
+        },
+        "kit-autumn-oaks-dusk": {
+          "mean": 0.1688,
+          "luma": 0.1864,
+          "contrast": 0.2115,
+          "problem": null
+        }
+      },
+      "problems": []
+    }
+  ]
+}

@@ -68,6 +68,14 @@ pub const FLAG_EVERGREEN: u32 = 4096;
 /// wetness, `kit_weather.surface`) is zero there, so a bore stays dry and snow-free. The static
 /// `kit_hooks=snow|wet` verification values still apply.
 pub const FLAG_SHELTERED: u32 = 8192;
+/// A wildflower's [`FLAG_FOLIAGE`] slot (`hooks::is_wildflower`: the wildflower pieces and the
+/// station's flower boxes): the lying snow dulls its petals and covers the clump whatever way its
+/// cards face (`kit_material.wesl`, owner SQ8 O2 and SQ4 O1).
+pub const FLAG_WILDFLOWER: u32 = 16384;
+/// A grass or crop [`FLAG_FOLIAGE`] slot (`hooks::is_straw`: wheat, marram, reeds): autumn gives it
+/// the straw index (`crate::season::kit_index`), and `kit_material.wesl` moves it 0.75 of the way
+/// to its luminance before that tint, so the wheat stays gold (owner SQ3 O1).
+pub const FLAG_STRAW: u32 = 32768;
 
 /// The tunnel bore pieces: their interior slots and the road or rail surface they carry are
 /// sheltered from the weather.
@@ -175,6 +183,10 @@ pub struct SlotRequests {
     pub foliage: bool,
     /// Evergreen foliage (`hooks::is_evergreen`).
     pub evergreen: bool,
+    /// Wildflower foliage (`hooks::is_wildflower`).
+    pub wildflower: bool,
+    /// Grass or crop foliage that turns straw in autumn (`hooks::is_straw`).
+    pub straw: bool,
     /// Takes the live wet band (`Slot::wet_band`).
     pub wet_band: bool,
     /// The band's seabed side (`Slot::wet_band_seabed`).
@@ -213,6 +225,11 @@ pub fn slot_requests(
     let mut out = SlotRequests {
         foliage: crate::hooks::is_foliage(p, slot),
         evergreen: crate::hooks::is_foliage(p, slot) && crate::hooks::is_evergreen(p),
+        wildflower: crate::hooks::is_foliage(p, slot)
+            && p.slots
+                .iter()
+                .any(|(name, s)| std::ptr::eq(s, slot) && crate::hooks::is_wildflower(p, name)),
+        straw: crate::hooks::is_foliage(p, slot) && crate::hooks::is_straw(p),
         wet_band: slot.wet_band,
         wet_seabed: slot.wet_band && slot.wet_band_seabed,
         wind: slot.wind.map(|a| (a, p.kind == PieceKind::Tree)),
@@ -297,6 +314,12 @@ pub fn params_for(r: &SlotRequests, hooks: KitHooks) -> KitParams {
     }
     if r.evergreen {
         flags |= FLAG_EVERGREEN;
+    }
+    if r.wildflower {
+        flags |= FLAG_WILDFLOWER;
+    }
+    if r.straw {
+        flags |= FLAG_STRAW;
     }
     if r.wet_band {
         flags |= FLAG_WET_BAND;
@@ -802,6 +825,67 @@ mod tests {
         const { assert!(FLAG_SHELTERED & FLAG_EVERGREEN == 0) };
         let common = include_str!("kit_common.wesl");
         assert!(common.contains(&format!("const FLAG_SHELTERED: u32 = {FLAG_SHELTERED}u;")));
+    }
+
+    /// A wildflower's foliage slot takes FLAG_WILDFLOWER, its variants too, and so does the station's
+    /// flower-box slot (owner SQ4 O1); a wildflower's non-foliage slot and other foliage do not. The
+    /// wheat, marram and reeds take FLAG_STRAW (owner SQ3 O1), leafy plants do not.
+    #[test]
+    fn wildflower_foliage_slots_take_the_wildflower_flag() {
+        // `id`'s foliage slot named `leaf` (alpha-tested, beside the opaque non-foliage `b_cap`).
+        let flags_of = |id: &str, leaf: &str, slot: &str| {
+            let json = M
+                .replace(r#""id":"b""#, &format!(r#""id":"{id}""#))
+                .replace(r#""kind":"base""#, r#""kind":"prop""#)
+                .replace(
+                    r#""b_tree":{"unique":true}"#,
+                    &format!(r#""{leaf}":{{"unique":true,"alphaCutoff":0.5}}"#),
+                );
+            let m = parse_manifest(&json).unwrap();
+            let p = &m.pieces[0];
+            let r = slot_requests(&m, p, &p.slots[slot], TextureFamily::Png).unwrap();
+            params_for(&r, KitHooks::None).flags
+        };
+        let flags = |id: &str, slot: &str| flags_of(id, "b_tree", slot);
+        for id in [
+            "wildflower_clump",
+            "wildflower_clump_c",
+            "wildflower_single_e",
+        ] {
+            assert_ne!(flags(id, "b_tree") & FLAG_WILDFLOWER, 0, "{id}");
+            assert_eq!(flags(id, "b_cap") & FLAG_WILDFLOWER, 0, "{id} cap");
+        }
+        for id in ["bush_verge", "wildflowers", "rail_station_platform"] {
+            assert_eq!(flags(id, "b_tree") & FLAG_WILDFLOWER, 0, "{id}");
+        }
+        // The station's flower boxes (owner SQ4 O1): that one slot, not the platform's others.
+        let station = |slot: &str| flags_of("rail_station_platform", "rail_station_flowers", slot);
+        assert_ne!(station("rail_station_flowers") & FLAG_WILDFLOWER, 0);
+        assert_eq!(station("b_cap") & FLAG_WILDFLOWER, 0, "the platform itself");
+        // The grasses and crops turn straw (owner SQ3 O1); leafy plants and flowers do not.
+        for id in [
+            "wheat_field",
+            "beach_dunegrass_b",
+            "river_reeds",
+            "reed_bed",
+        ] {
+            assert_ne!(flags(id, "b_tree") & FLAG_STRAW, 0, "{id}");
+            assert_eq!(flags(id, "b_cap") & FLAG_STRAW, 0, "{id} cap");
+        }
+        for id in ["tree_oak", "hedge_run", "fern_clump", "wildflower_clump"] {
+            assert_eq!(flags(id, "b_tree") & FLAG_STRAW, 0, "{id}");
+        }
+        const {
+            assert!(
+                (FLAG_WILDFLOWER | FLAG_STRAW)
+                    & (FLAG_SHELTERED | FLAG_EVERGREEN | FLAG_VERTEX_ROUGHNESS | FLAG_ANIMAL)
+                    == 0
+                    && FLAG_WILDFLOWER & FLAG_STRAW == 0
+            )
+        };
+        let common = include_str!("kit_common.wesl");
+        assert!(common.contains(&format!("const FLAG_WILDFLOWER: u32 = {FLAG_WILDFLOWER}u;")));
+        assert!(common.contains(&format!("const FLAG_STRAW: u32 = {FLAG_STRAW}u;")));
     }
 
     /// The WGSL struct is nine scalars (36 bytes, padded to 48), then the blossom, the two animal

@@ -41,7 +41,8 @@ pub const DUSK: f32 = 17.75;
 pub const NOON_SUN_LUX: f32 = 30_000.0;
 /// Season index of an untagged instance: summer, the MVP look (`hooks.wesl` `season_tint`).
 pub const SEASON_SUMMER: u32 = 0;
-/// The autumn indices `season_tint` knows (`kit_hooks=autumn` tags foliage with these).
+/// The autumn indices `season_tint` knows (`kit_hooks=autumn` tags foliage with these): early
+/// autumn orange, late autumn red (owner SQ11 O2, 2026-12-21).
 pub const SEASON_AUTUMN: [u32; 2] = [1, 2];
 /// Spring foliage and grass: a fresher green, blossom shown (`hooks.wesl` `blossom_shown`).
 pub const SEASON_SPRING: u32 = 3;
@@ -54,8 +55,13 @@ pub const SEASON_WINTER_EVERGREEN: u32 = 5;
 pub const GRASS_AUTUMN: u32 = 6;
 /// Winter grass: dull straw-grey.
 pub const GRASS_WINTER: u32 = 7;
+/// Autumn on the grasses and crops (`FLAG_STRAW`: wheat, marram, reeds): a straw hue of unit
+/// luminance, applied after `kit_material.wesl` moves the texel 0.75 of the way to its luminance
+/// (scaled by the tint dial), so the wheat stays gold and the green reeds turn straw (owner SQ3 O1,
+/// 2026-12-22).
+pub const SEASON_AUTUMN_STRAW: u32 = 8;
 /// Every index `hooks.wesl` `season_tint` has an arm for (0 is its default arm).
-pub const SEASON_INDICES: [u32; 7] = [
+pub const SEASON_INDICES: [u32; 8] = [
     SEASON_AUTUMN[0],
     SEASON_AUTUMN[1],
     SEASON_SPRING,
@@ -63,6 +69,7 @@ pub const SEASON_INDICES: [u32; 7] = [
     SEASON_WINTER_EVERGREEN,
     GRASS_AUTUMN,
     GRASS_WINTER,
+    SEASON_AUTUMN_STRAW,
 ];
 /// The tileable set of tree bark: the one tree slot that is not foliage.
 pub const BARK_SET: &str = "bark";
@@ -343,6 +350,35 @@ pub fn is_evergreen(p: &PieceEntry) -> bool {
     EVERGREEN_PIECES
         .iter()
         .any(|c| p.id == *c || p.id.strip_prefix(c).is_some_and(|v| v.starts_with('_')))
+}
+
+/// The meadow wildflowers: the clumps and single stems, whose petals the lying snow dulls and
+/// buries (owner SQ8 O2, 2026-12-21).
+pub const WILDFLOWER_PIECES: [&str; 2] = ["wildflower_clump", "wildflower_single"];
+/// Flower slots on other pieces that the lying snow dulls like the wildflowers: the station's
+/// flower boxes (owner SQ4 O1, 2026-12-22).
+pub const WILDFLOWER_SLOTS: [&str; 1] = ["rail_station_flowers"];
+
+/// `id` is `piece` or one of its variants (`piece_b`).
+fn piece_or_variant(id: &str, piece: &str) -> bool {
+    id == piece || id.strip_prefix(piece).is_some_and(|v| v.starts_with('_'))
+}
+
+/// A slot the lying snow dulls and buries: a slot of a wildflower piece of [`WILDFLOWER_PIECES`]
+/// (or a variant, `wildflower_clump_b`) or a slot of [`WILDFLOWER_SLOTS`]. Callers also require
+/// [`is_foliage`].
+pub fn is_wildflower(p: &PieceEntry, slot: &str) -> bool {
+    WILDFLOWER_PIECES.iter().any(|c| piece_or_variant(&p.id, c)) || WILDFLOWER_SLOTS.contains(&slot)
+}
+
+/// The grasses and crops that turn straw in autumn rather than orange and red (owner SQ3 O1,
+/// 2026-12-22): the wheat, the marram and the reeds.
+pub const STRAW_PIECES: [&str; 4] = ["wheat_field", "beach_dunegrass", "river_reeds", "reed_bed"];
+
+/// A slot that takes the straw autumn index ([`SEASON_AUTUMN_STRAW`]) instead of the leaf ones: a
+/// slot of a [`STRAW_PIECES`] piece or its variants. Callers also require [`is_foliage`].
+pub fn is_straw(p: &PieceEntry) -> bool {
+    STRAW_PIECES.iter().any(|c| piece_or_variant(&p.id, c))
 }
 
 /// Scenarios lit by the look-dev sun, IBL and exposure (`scene::setup`); P0 scenarios keep theirs.

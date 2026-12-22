@@ -57,6 +57,14 @@ const FLAG_VERTEX_ROUGHNESS: u32 = 2048u;
 const FLAG_EVERGREEN: u32 = 4096u;
 // A tunnel bore's interior slot (hex_render::kit_material `is_sheltered`): no live weather surface.
 const FLAG_SHELTERED: u32 = 8192u;
+// A wildflower's foliage slot (hex_render::hooks::is_wildflower, the station's flower boxes too):
+// the lying snow dulls its petals and covers it whatever way its cards face (kit_material.wesl,
+// owner SQ8 O2, SQ4 O1).
+const FLAG_WILDFLOWER: u32 = 16384u;
+// A grass or crop foliage slot (hex_render::hooks::is_straw: wheat, marram, reeds): its autumn
+// straw index tints the texel after it moves 0.75 of the way to its luminance (kit_material.wesl,
+// owner SQ3 O1).
+const FLAG_STRAW: u32 = 32768u;
 
 // Whether COLOR_0 is a coalesced group's slot colour rather than the mouth fan's detail weight.
 fn slot_colors() -> bool {

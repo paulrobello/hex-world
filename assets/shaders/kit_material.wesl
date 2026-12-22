@@ -39,6 +39,18 @@ const DRY_SAND_OVER_SEABED: vec3<f32> = vec3(1.8285, 1.8762, 1.953);
 // cover spreads over most of the crown: past about 0.3 the crown reads white, not green under snow
 // (MiniMac review, 2026-12-20).
 const NEEDLE_SNOW: f32 = 0.2;
+// The share of a wildflower the lying snow covers per unit of snow, on every face: at the default
+// winter cover (0.85) the clump is 85% snow and nearly vanishes into it (owner SQ2 O2, 2026-12-22;
+// 0.75 left grey tufts).
+const WILDFLOWER_SNOW: f32 = 1.0;
+// The dull straw a wildflower's petals fade to under snow, per unit of their luminance.
+const WILDFLOWER_DULL: vec3<f32> = vec3(1.05, 0.95, 0.75);
+// hex_render::hooks SEASON_AUTUMN_STRAW: the grasses' and crops' autumn index.
+const STRAW_INDEX: u32 = 8u;
+// How far a straw texel goes to its luminance before the tint: at 1 the wheat would lose its gold
+// for the reeds' pale straw; at 0.75 its red over green is 1.69 against summer's 1.59, a
+// slightly warmer gold.
+const STRAW_DESATURATE: f32 = 0.75;
 
 @group(constants::MATERIAL_BIND_GROUP) @binding(101) var masks_texture: texture_2d<f32>;
 @group(constants::MATERIAL_BIND_GROUP) @binding(102) var masks_sampler: sampler;
@@ -214,10 +226,19 @@ fn fragment(in: VertexOutput, @builtin(front_facing) is_front: bool) -> Fragment
             if (!hooks::blossom_shown(season)) {
                 c = vec4(max(c.rgb + blossom * kit_common::kit.blossom.rgb, vec3(0.0)), c.a);
             }
+            // Grasses and crops (FLAG_STRAW) in autumn: the texel goes most of the way to its own
+            // luminance before the straw tint, so green reeds and marram turn straw and the wheat
+            // stays gold (owner SQ3 O1).
+            if ((kit_common::kit.flags & kit_common::FLAG_STRAW) != 0u && season == STRAW_INDEX) {
+                let grey = vec3(dot(c.rgb, vec3(0.2126, 0.7152, 0.0722)));
+                // The tint dial scales it too, so `season_tint=0` still shows summer's colours.
+                c = vec4(mix(c.rgb, grey, min(STRAW_DESATURATE * kit_weather.surface.z, 1.0)), c.a);
+            }
             // The tint's strength is a review dial (`season_tint=`, kit_weather.surface.z): 1 the
-            // authored tint, 0 summer's colours. Past 1 a strong channel cut would go negative.
+            // authored tint, 0 summer's colours. Past 1 a strong channel cut would go negative. The
+            // autumn red boost would lift bright slots (wheat, petals) past an albedo of 1.
             let tint = max(mix(vec3(1.0), hooks::season_tint(season), kit_weather.surface.z), vec3(0.0));
-            pbr_input.material.base_color = vec4(c.rgb * tint, c.a);
+            pbr_input.material.base_color = vec4(min(c.rgb * tint, vec3(1.0)), c.a);
         }
     }
     }
@@ -263,6 +284,17 @@ fn fragment(in: VertexOutput, @builtin(front_facing) is_front: bool) -> Fragment
         let needles = kit_common::FLAG_FOLIAGE | kit_common::FLAG_EVERGREEN;
         if ((kit_common::kit.flags & needles) == needles) {
             cover = lying * NEEDLE_SNOW * smoothstep(0.3, 0.8, pbr_input.N.y);
+        }
+        // Wildflowers (FLAG_FOLIAGE with FLAG_WILDFLOWER) are buried and dulled by the snow
+        // (owner SQ8 O2): their petal cards stand upright, so the up-facing cover missed them. The
+        // petals lose their colour to a dull straw of their own brightness, and the snow covers
+        // most of the clump whatever way a card faces, without the masks' R.
+        let flowers = kit_common::FLAG_FOLIAGE | kit_common::FLAG_WILDFLOWER;
+        if ((kit_common::kit.flags & flowers) == flowers) {
+            let c = pbr_input.material.base_color.rgb;
+            let dull = dot(c, vec3(0.2126, 0.7152, 0.0722)) * WILDFLOWER_DULL;
+            pbr_input.material.base_color = vec4(mix(c, dull, min(lying * 1.5, 1.0)), pbr_input.material.base_color.a);
+            cover = lying * WILDFLOWER_SNOW;
         }
         pbr_input.material.base_color = vec4(mix(pbr_input.material.base_color.rgb, vec3(0.90, 0.92, 0.95), cover), pbr_input.material.base_color.a);
         pbr_input.material.perceptual_roughness = mix(pbr_input.material.perceptual_roughness, 0.55, cover);

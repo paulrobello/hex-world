@@ -1,0 +1,564 @@
+[
+{
+"cmd": "scenario",
+"name": "kit"
+},
+{
+"cmd": "wait",
+"frames": 120
+},
+{
+"cmd": "set_time_of_day",
+"hour": 12.0,
+"auto": false
+},
+{
+"cmd": "set_season",
+"season": "summer"
+},
+{
+"cmd": "camera",
+"pos": [
+24,
+14,
+44
+],
+"look_at": [
+10,
+3,
+22
+]
+},
+{
+"cmd": "wait",
+"frames": 90
+},
+{
+"cmd": "screenshot",
+"name": "kit-summer-oaks"
+},
+{
+"cmd": "camera",
+"pos": [
+-14,
+14,
+66
+],
+"look_at": [
+-28,
+4,
+48
+]
+},
+{
+"cmd": "wait",
+"frames": 90
+},
+{
+"cmd": "screenshot",
+"name": "kit-summer-grove"
+},
+{
+"cmd": "camera",
+"pos": [
+8.6,
+1.6,
+9.4
+],
+"look_at": [
+5.8,
+0.5,
+5.6
+]
+},
+{
+"cmd": "wait",
+"frames": 90
+},
+{
+"cmd": "screenshot",
+"name": "kit-summer-verge"
+},
+{
+"cmd": "camera",
+"pos": [
+152,
+8,
+140
+],
+"look_at": [
+152,
+1,
+120
+]
+},
+{
+"cmd": "wait",
+"frames": 90
+},
+{
+"cmd": "screenshot",
+"name": "kit-summer-hedge"
+},
+{
+"cmd": "camera",
+"pos": [
+83,
+12,
+162
+],
+"look_at": [
+83,
+0,
+144
+]
+},
+{
+"cmd": "wait",
+"frames": 90
+},
+{
+"cmd": "screenshot",
+"name": "kit-summer-wheat"
+},
+{
+"cmd": "camera",
+"pos": [
+119,
+5,
+-14
+],
+"look_at": [
+118,
+0.5,
+-25
+]
+},
+{
+"cmd": "wait",
+"frames": 90
+},
+{
+"cmd": "screenshot",
+"name": "kit-summer-dunes"
+},
+{
+"cmd": "camera",
+"pos": [
+-10,
+6,
+34
+],
+"look_at": [
+-14,
+0,
+24
+]
+},
+{
+"cmd": "wait",
+"frames": 90
+},
+{
+"cmd": "screenshot",
+"name": "kit-summer-flowers"
+},
+{
+"cmd": "camera",
+"pos": [
+27.7,
+4.2,
+53.0
+],
+"look_at": [
+27.7,
+1.8,
+44.7
+]
+},
+{
+"cmd": "wait",
+"frames": 90
+},
+{
+"cmd": "screenshot",
+"name": "kit-summer-station"
+},
+{
+"cmd": "set_season",
+"season": "autumn"
+},
+{
+"cmd": "camera",
+"pos": [
+24,
+14,
+44
+],
+"look_at": [
+10,
+3,
+22
+]
+},
+{
+"cmd": "wait",
+"frames": 90
+},
+{
+"cmd": "screenshot",
+"name": "kit-autumn-oaks"
+},
+{
+"cmd": "camera",
+"pos": [
+-14,
+14,
+66
+],
+"look_at": [
+-28,
+4,
+48
+]
+},
+{
+"cmd": "wait",
+"frames": 90
+},
+{
+"cmd": "screenshot",
+"name": "kit-autumn-grove"
+},
+{
+"cmd": "camera",
+"pos": [
+8.6,
+1.6,
+9.4
+],
+"look_at": [
+5.8,
+0.5,
+5.6
+]
+},
+{
+"cmd": "wait",
+"frames": 90
+},
+{
+"cmd": "screenshot",
+"name": "kit-autumn-verge"
+},
+{
+"cmd": "camera",
+"pos": [
+152,
+8,
+140
+],
+"look_at": [
+152,
+1,
+120
+]
+},
+{
+"cmd": "wait",
+"frames": 90
+},
+{
+"cmd": "screenshot",
+"name": "kit-autumn-hedge"
+},
+{
+"cmd": "camera",
+"pos": [
+83,
+12,
+162
+],
+"look_at": [
+83,
+0,
+144
+]
+},
+{
+"cmd": "wait",
+"frames": 90
+},
+{
+"cmd": "screenshot",
+"name": "kit-autumn-wheat"
+},
+{
+"cmd": "camera",
+"pos": [
+119,
+5,
+-14
+],
+"look_at": [
+118,
+0.5,
+-25
+]
+},
+{
+"cmd": "wait",
+"frames": 90
+},
+{
+"cmd": "screenshot",
+"name": "kit-autumn-dunes"
+},
+{
+"cmd": "camera",
+"pos": [
+-10,
+6,
+34
+],
+"look_at": [
+-14,
+0,
+24
+]
+},
+{
+"cmd": "wait",
+"frames": 90
+},
+{
+"cmd": "screenshot",
+"name": "kit-autumn-flowers"
+},
+{
+"cmd": "camera",
+"pos": [
+27.7,
+4.2,
+53.0
+],
+"look_at": [
+27.7,
+1.8,
+44.7
+]
+},
+{
+"cmd": "wait",
+"frames": 90
+},
+{
+"cmd": "screenshot",
+"name": "kit-autumn-station"
+},
+{
+"cmd": "set_season",
+"season": "winter"
+},
+{
+"cmd": "camera",
+"pos": [
+24,
+14,
+44
+],
+"look_at": [
+10,
+3,
+22
+]
+},
+{
+"cmd": "wait",
+"frames": 90
+},
+{
+"cmd": "screenshot",
+"name": "kit-winter-oaks"
+},
+{
+"cmd": "camera",
+"pos": [
+-14,
+14,
+66
+],
+"look_at": [
+-28,
+4,
+48
+]
+},
+{
+"cmd": "wait",
+"frames": 90
+},
+{
+"cmd": "screenshot",
+"name": "kit-winter-grove"
+},
+{
+"cmd": "camera",
+"pos": [
+8.6,
+1.6,
+9.4
+],
+"look_at": [
+5.8,
+0.5,
+5.6
+]
+},
+{
+"cmd": "wait",
+"frames": 90
+},
+{
+"cmd": "screenshot",
+"name": "kit-winter-verge"
+},
+{
+"cmd": "camera",
+"pos": [
+152,
+8,
+140
+],
+"look_at": [
+152,
+1,
+120
+]
+},
+{
+"cmd": "wait",
+"frames": 90
+},
+{
+"cmd": "screenshot",
+"name": "kit-winter-hedge"
+},
+{
+"cmd": "camera",
+"pos": [
+83,
+12,
+162
+],
+"look_at": [
+83,
+0,
+144
+]
+},
+{
+"cmd": "wait",
+"frames": 90
+},
+{
+"cmd": "screenshot",
+"name": "kit-winter-wheat"
+},
+{
+"cmd": "camera",
+"pos": [
+119,
+5,
+-14
+],
+"look_at": [
+118,
+0.5,
+-25
+]
+},
+{
+"cmd": "wait",
+"frames": 90
+},
+{
+"cmd": "screenshot",
+"name": "kit-winter-dunes"
+},
+{
+"cmd": "camera",
+"pos": [
+-10,
+6,
+34
+],
+"look_at": [
+-14,
+0,
+24
+]
+},
+{
+"cmd": "wait",
+"frames": 90
+},
+{
+"cmd": "screenshot",
+"name": "kit-winter-flowers"
+},
+{
+"cmd": "camera",
+"pos": [
+27.7,
+4.2,
+53.0
+],
+"look_at": [
+27.7,
+1.8,
+44.7
+]
+},
+{
+"cmd": "wait",
+"frames": 90
+},
+{
+"cmd": "screenshot",
+"name": "kit-winter-station"
+},
+{
+"cmd": "set_season",
+"season": "autumn"
+},
+{
+"cmd": "set_time_of_day",
+"hour": 17.5,
+"auto": false
+},
+{
+"cmd": "camera",
+"pos": [
+24,
+14,
+44
+],
+"look_at": [
+10,
+3,
+22
+]
+},
+{
+"cmd": "wait",
+"frames": 240
+},
+{
+"cmd": "screenshot",
+"name": "kit-autumn-oaks-dusk"
+},
+{
+"cmd": "exit"
+}
+]

@@ -1,0 +1,501 @@
+[
+{
+"cmd": "select_tile",
+"id": "meadow"
+},
+{
+"cmd": "place",
+"q": 0,
+"r": 1
+},
+{
+"cmd": "select_tile",
+"id": "meadow"
+},
+{
+"cmd": "place",
+"q": 0,
+"r": 2
+},
+{
+"cmd": "select_tile",
+"id": "meadow"
+},
+{
+"cmd": "place",
+"q": 1,
+"r": 0
+},
+{
+"cmd": "select_tile",
+"id": "house_cluster"
+},
+{
+"cmd": "place",
+"q": 1,
+"r": 1
+},
+{
+"cmd": "select_tile",
+"id": "meadow"
+},
+{
+"cmd": "place",
+"q": 1,
+"r": 2
+},
+{
+"cmd": "select_tile",
+"id": "meadow"
+},
+{
+"cmd": "place",
+"q": 2,
+"r": 0
+},
+{
+"cmd": "select_tile",
+"id": "house_cluster"
+},
+{
+"cmd": "place",
+"q": 2,
+"r": 1
+},
+{
+"cmd": "select_tile",
+"id": "oak"
+},
+{
+"cmd": "place",
+"q": 2,
+"r": 2
+},
+{
+"cmd": "select_tile",
+"id": "meadow"
+},
+{
+"cmd": "place",
+"q": 3,
+"r": 0
+},
+{
+"cmd": "select_tile",
+"id": "forest"
+},
+{
+"cmd": "place",
+"q": 3,
+"r": 1
+},
+{
+"cmd": "select_tile",
+"id": "meadow"
+},
+{
+"cmd": "place",
+"q": 3,
+"r": 2
+},
+{
+"cmd": "select_tile",
+"id": "oak"
+},
+{
+"cmd": "place",
+"q": 4,
+"r": 0
+},
+{
+"cmd": "select_tile",
+"id": "meadow"
+},
+{
+"cmd": "place",
+"q": 4,
+"r": 1
+},
+{
+"cmd": "select_tile",
+"id": "meadow"
+},
+{
+"cmd": "place",
+"q": 4,
+"r": 2
+},
+{
+"cmd": "select_tile",
+"id": "meadow"
+},
+{
+"cmd": "place",
+"q": 5,
+"r": 0
+},
+{
+"cmd": "select_tile",
+"id": "meadow"
+},
+{
+"cmd": "place",
+"q": 5,
+"r": 1
+},
+{
+"cmd": "select_tile",
+"id": "meadow"
+},
+{
+"cmd": "place",
+"q": 5,
+"r": 2
+},
+{
+"cmd": "wait",
+"frames": 30
+},
+{
+"cmd": "hover",
+"q": 9,
+"r": -9
+},
+{
+"cmd": "toggle",
+"what": "photo"
+},
+{
+"cmd": "photo",
+"dof": "off",
+"pause_agents": true
+},
+{
+"cmd": "wait",
+"frames": 600
+},
+{
+"cmd": "set_season",
+"season": "summer"
+},
+{
+"cmd": "set_time_of_day",
+"hour": 12.0,
+"auto": false
+},
+{
+"cmd": "camera",
+"pos": [
+78,
+70,
+110
+],
+"look_at": [
+78,
+0,
+26
+]
+},
+{
+"cmd": "wait",
+"frames": 90
+},
+{
+"cmd": "screenshot",
+"name": "play-summer-noon"
+},
+{
+"cmd": "camera",
+"pos": [
+60,
+22,
+58
+],
+"look_at": [
+66,
+2,
+30
+]
+},
+{
+"cmd": "wait",
+"frames": 90
+},
+{
+"cmd": "screenshot",
+"name": "play-summer-close"
+},
+{
+"cmd": "camera",
+"pos": [
+96,
+16,
+70
+],
+"look_at": [
+86,
+3,
+46
+]
+},
+{
+"cmd": "wait",
+"frames": 90
+},
+{
+"cmd": "screenshot",
+"name": "play-summer-oak"
+},
+{
+"cmd": "camera",
+"pos": [
+47,
+6,
+14
+],
+"look_at": [
+55,
+0,
+2
+]
+},
+{
+"cmd": "wait",
+"frames": 90
+},
+{
+"cmd": "screenshot",
+"name": "play-summer-flowers"
+},
+{
+"cmd": "dump_state",
+"name": "play-summer-state"
+},
+{
+"cmd": "set_season",
+"season": "autumn"
+},
+{
+"cmd": "set_time_of_day",
+"hour": 12.0,
+"auto": false
+},
+{
+"cmd": "camera",
+"pos": [
+78,
+70,
+110
+],
+"look_at": [
+78,
+0,
+26
+]
+},
+{
+"cmd": "wait",
+"frames": 90
+},
+{
+"cmd": "screenshot",
+"name": "play-autumn-noon"
+},
+{
+"cmd": "camera",
+"pos": [
+60,
+22,
+58
+],
+"look_at": [
+66,
+2,
+30
+]
+},
+{
+"cmd": "wait",
+"frames": 90
+},
+{
+"cmd": "screenshot",
+"name": "play-autumn-close"
+},
+{
+"cmd": "camera",
+"pos": [
+96,
+16,
+70
+],
+"look_at": [
+86,
+3,
+46
+]
+},
+{
+"cmd": "wait",
+"frames": 90
+},
+{
+"cmd": "screenshot",
+"name": "play-autumn-oak"
+},
+{
+"cmd": "camera",
+"pos": [
+47,
+6,
+14
+],
+"look_at": [
+55,
+0,
+2
+]
+},
+{
+"cmd": "wait",
+"frames": 90
+},
+{
+"cmd": "screenshot",
+"name": "play-autumn-flowers"
+},
+{
+"cmd": "dump_state",
+"name": "play-autumn-state"
+},
+{
+"cmd": "set_season",
+"season": "winter"
+},
+{
+"cmd": "set_time_of_day",
+"hour": 12.0,
+"auto": false
+},
+{
+"cmd": "camera",
+"pos": [
+78,
+70,
+110
+],
+"look_at": [
+78,
+0,
+26
+]
+},
+{
+"cmd": "wait",
+"frames": 90
+},
+{
+"cmd": "screenshot",
+"name": "play-winter-noon"
+},
+{
+"cmd": "camera",
+"pos": [
+60,
+22,
+58
+],
+"look_at": [
+66,
+2,
+30
+]
+},
+{
+"cmd": "wait",
+"frames": 90
+},
+{
+"cmd": "screenshot",
+"name": "play-winter-close"
+},
+{
+"cmd": "camera",
+"pos": [
+96,
+16,
+70
+],
+"look_at": [
+86,
+3,
+46
+]
+},
+{
+"cmd": "wait",
+"frames": 90
+},
+{
+"cmd": "screenshot",
+"name": "play-winter-oak"
+},
+{
+"cmd": "camera",
+"pos": [
+47,
+6,
+14
+],
+"look_at": [
+55,
+0,
+2
+]
+},
+{
+"cmd": "wait",
+"frames": 90
+},
+{
+"cmd": "screenshot",
+"name": "play-winter-flowers"
+},
+{
+"cmd": "dump_state",
+"name": "play-winter-state"
+},
+{
+"cmd": "set_season",
+"season": "autumn"
+},
+{
+"cmd": "set_time_of_day",
+"hour": 17.5,
+"auto": false
+},
+{
+"cmd": "camera",
+"pos": [
+78,
+70,
+110
+],
+"look_at": [
+78,
+0,
+26
+]
+},
+{
+"cmd": "wait",
+"frames": 240
+},
+{
+"cmd": "screenshot",
+"name": "play-autumn-dusk"
+},
+{
+"cmd": "exit"
+}
+]

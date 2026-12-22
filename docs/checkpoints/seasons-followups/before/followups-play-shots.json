@@ -1,0 +1,120 @@
+{
+  "command": [
+    "/Users/probello/scratch/hexw-seasons-bin/hex-world-base",
+    "--script",
+    "docs/checkpoints/seasons-followups/followups-play.json",
+    "--size",
+    "1280x800",
+    "--seed",
+    "1",
+    "--fps",
+    "off",
+    "--tilt",
+    "off",
+    "--scenario",
+    "play",
+    "--clock",
+    "fixed",
+    "--water_clock",
+    "fixed"
+  ],
+  "env": {},
+  "attempts": [
+    {
+      "load_before": [
+        14.02,
+        22.66,
+        17.48
+      ],
+      "exit": 0,
+      "timed_out": false,
+      "seconds": 52.2,
+      "load_after": [
+        12.88,
+        21.24,
+        17.26
+      ],
+      "frames": {
+        "play-summer-noon": {
+          "mean": 0.1995,
+          "luma": 0.2304,
+          "contrast": 0.1434,
+          "problem": null
+        },
+        "play-summer-close": {
+          "mean": 0.2637,
+          "luma": 0.3025,
+          "contrast": 0.1741,
+          "problem": null
+        },
+        "play-summer-oak": {
+          "mean": 0.2414,
+          "luma": 0.2803,
+          "contrast": 0.279,
+          "problem": null
+        },
+        "play-summer-flowers": {
+          "mean": 0.3057,
+          "luma": 0.3526,
+          "contrast": 0.162,
+          "problem": null
+        },
+        "play-autumn-noon": {
+          "mean": 0.1989,
+          "luma": 0.2297,
+          "contrast": 0.1454,
+          "problem": null
+        },
+        "play-autumn-close": {
+          "mean": 0.2617,
+          "luma": 0.3012,
+          "contrast": 0.1727,
+          "problem": null
+        },
+        "play-autumn-oak": {
+          "mean": 0.2386,
+          "luma": 0.2777,
+          "contrast": 0.2783,
+          "problem": null
+        },
+        "play-autumn-flowers": {
+          "mean": 0.2768,
+          "luma": 0.3231,
+          "contrast": 0.1504,
+          "problem": null
+        },
+        "play-winter-noon": {
+          "mean": 0.4348,
+          "luma": 0.4352,
+          "contrast": 0.0937,
+          "problem": null
+        },
+        "play-winter-close": {
+          "mean": 0.6028,
+          "luma": 0.6032,
+          "contrast": 0.1042,
+          "problem": null
+        },
+        "play-winter-oak": {
+          "mean": 0.5543,
+          "luma": 0.5574,
+          "contrast": 0.177,
+          "problem": null
+        },
+        "play-winter-flowers": {
+          "mean": 0.6,
+          "luma": 0.6,
+          "contrast": 0.0666,
+          "problem": null
+        },
+        "play-autumn-dusk": {
+          "mean": 0.1099,
+          "luma": 0.1246,
+          "contrast": 0.1369,
+          "problem": null
+        }
+      },
+      "problems": []
+    }
+  ]
+}

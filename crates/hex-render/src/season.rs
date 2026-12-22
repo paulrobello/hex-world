@@ -10,10 +10,10 @@ use bevy::{mesh::MeshTag, prelude::*};
 use crate::{
     config::KitHooks,
     hooks::{
-        GRASS_AUTUMN, GRASS_WINTER, SEASON_AUTUMN, SEASON_SPRING, SEASON_SUMMER, SEASON_WINTER,
-        SEASON_WINTER_EVERGREEN, set_freeze,
+        GRASS_AUTUMN, GRASS_WINTER, SEASON_AUTUMN, SEASON_AUTUMN_STRAW, SEASON_SPRING,
+        SEASON_SUMMER, SEASON_WINTER, SEASON_WINTER_EVERGREEN, set_freeze,
     },
-    kit_material::{FLAG_ANIMAL, FLAG_EVERGREEN, FLAG_FOLIAGE, KitMaterial},
+    kit_material::{FLAG_ANIMAL, FLAG_EVERGREEN, FLAG_FOLIAGE, FLAG_STRAW, KitMaterial},
     surface_weather::SurfaceWeather,
     water::{WaterMaterial, WaterSurface},
     wind::Season,
@@ -126,9 +126,14 @@ pub fn season_freeze(season: Season) -> f32 {
 
 /// A kit material's season index at world `xz`: its foliage index, or 0 for a slot the season
 /// does not tint. An animal slot's tag is its herd motion word (`hex_play::farm`), never a season.
+/// The grasses and crops (`FLAG_STRAW`) turn straw in autumn instead of orange and red (owner SQ3
+/// O1).
 pub fn kit_index(flags: u32, season: Season, xz: Vec2) -> u32 {
     if flags & FLAG_FOLIAGE == 0 || flags & FLAG_ANIMAL != 0 {
         return SEASON_SUMMER;
+    }
+    if season == Season::Autumn && flags & FLAG_STRAW != 0 {
+        return SEASON_AUTUMN_STRAW;
     }
     foliage_index(season, flags & FLAG_EVERGREEN != 0, xz)
 }
@@ -316,6 +321,21 @@ mod tests {
         assert_eq!(grass_index(Season::Winter), GRASS_WINTER);
     }
 
+    /// Owner SQ3 O1: the grasses and crops take the straw index in autumn and the foliage index
+    /// in the other seasons; summer stays untagged.
+    #[test]
+    fn straw_slots_turn_straw_in_autumn_only() {
+        let straw = FLAG_FOLIAGE | FLAG_STRAW;
+        for p in spots() {
+            assert_eq!(kit_index(straw, Season::Autumn, p), SEASON_AUTUMN_STRAW);
+            assert_eq!(kit_index(straw, Season::Summer, p), SEASON_SUMMER);
+            assert_eq!(kit_index(straw, Season::Spring, p), SEASON_SPRING);
+            assert_eq!(kit_index(straw, Season::Winter, p), SEASON_WINTER);
+            assert_eq!(kit_index(FLAG_STRAW, Season::Autumn, p), SEASON_SUMMER);
+            assert!(SEASON_AUTUMN.contains(&kit_index(FLAG_FOLIAGE, Season::Autumn, p)));
+        }
+    }
+
     /// Owner 2026-10-20: the hawthorn verge bush blossoms in spring and summer only.
     #[test]
     fn blossom_shows_in_spring_and_summer_and_hides_in_autumn_and_winter() {
@@ -352,7 +372,7 @@ mod tests {
             .skip(1)
             .map(|s| s.split('u').next().unwrap().parse().unwrap())
             .collect();
-        for i in 0..8u32 {
+        for i in 0..=SEASON_AUTUMN_STRAW {
             assert_eq!(shown.contains(&i), blossom_shown(i), "index {i}");
         }
         use wgpu::naga;
