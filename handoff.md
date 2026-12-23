@@ -4,7 +4,7 @@ Start here in a fresh session (Claude Code or Claude Desktop). Then read `CLAUDE
 
 ## State
 
-- 2026-12-23 (7:00 AM PST): **Storm clouds approved and merged** (card `01a29e5afb04`; owner SCR1, SCQ1, SCQ2 O1). The sky's cloud lobes draw at quarter resolution with an edge-aware upsample. Evidence and numbers: `docs/checkpoints/p5-storm-quarter/README.md`.
+- 2026-12-23 (7:00 AM PST): **Storm clouds approved, merged and live** (`c2f4bda`, CI 51362658313; card `01a29e5afb04` done; owner SCR1, SCQ1, SCQ2 O1). 8094 serves that build. The sky's cloud lobes draw at quarter resolution with an edge-aware upsample. Evidence and numbers: `docs/checkpoints/p5-storm-quarter/README.md`.
   - **Margin is thin:** at the timing camera a storm adds 0.45 ms p50 and 0.72 ms p95 against the 0.75 ms budget (single rounds to 0.78). Re-time before adding storm cost.
   - **Trap:** a new `Core3d` system can move Bevy's light clustering ahead of the early shadow passes and cost up to 1.3 ms a frame. Storm-minus-clear hides it, so compare clear-sky frame time against `main` with `GPU_TIMING=off`.
   - **Not measured:** Low and Medium tiers, browser timing, dusk and night storms.
