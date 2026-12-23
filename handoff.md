@@ -10,10 +10,10 @@ Start here in a fresh session (Claude Code or Claude Desktop). Then read `CLAUDE
   - **Not measured:** Low and Medium tiers, browser timing, dusk and night storms.
   - No owner questions are open.
   - **Next (owner, 2026-12-23: "Do O3 also add riding the train"):** P8 ride the train, then drive a car. Spec `docs/superpowers/specs/2026-12-23-ride-and-drive-design.md`.
-    - **Train ride** (card `01a2a37fe1c1`): built on `worktree-agent-a9c3e5ff4a831908b` (`6fdbe59`). Held from owner review until the rail portal turf fix lands on it (`worktree-agent-a912b22297edecd2a`). Then: merge the fix, rebase, `make checkall-ci`, `make web-smoke` and `make ui-e2e` on MiniMac (the tool bar fix in `6fdbe59` has not run in a browser), and the review page with RTR1 and RTQ1-RTQ4, RTQ6.
+    - **Train ride** (card `01a2a37fe1c1`): `p8-ride-candidate` (`4670475`, in worktree `agent-a9c3e5ff4a831908b`, turf fix included) passed `make checkall-ci`, `make web-smoke` and `make ui-e2e` on MiniMac. Waiting on the owner's RTR1 and RTQ1-RTQ4, RTQ6, RTQ7 (`docs/review/2026-12-20-owner-queue.md`). Then squash-merge, push, watch CI, update `dist/`, and remove the train and turf (`agent-a912b22297edecd2a`) worktrees and branches.
     - **Driving, simulation** (card `01a2a37fe372`): done on `worktree-agent-a58b9a4c72b8e6940` (`d9b3b36`). With no player car, 70 long runs match `c9e61ae` exactly.
     - **Driving, app half:** in progress on a worktree from `p8-drive-base` (`9f4d45f`, both branches joined). MiniMac is booked for it 3:01 PM to 7:00 PM PST on 2026-12-23. Delete `p8-drive-base` at the merge.
-    - **Existing bug filed:** trains pass through ordinary cars stopped on a level crossing, card `01a2a44ee518`. Fix after driving lands (same files).
+    - **Existing bug, fixed on a branch:** trains passed through ordinary cars stopped on a level crossing, card `01a2a44ee518`. Fix `88c1ad5` on `p8-crossing-deck` (on top of the driving simulation), merges with driving. Its trips-within-5% criterion is missed on one layout at four times the game's traffic rate (-5.6%).
 
 - 2026-12-22 (10:20 PM PST): **Owner approved every open review item with the recommended options.** Answers are in `docs/review/2026-12-20-owner-queue.md`.
   - **Landed:** the shelter mask (card `01a29fe228db`) and the round-11 sounds thunder-4 and shop-bell-3. The mask's first `make web-smoke` failed (a `textureSample` in non-uniform control flow, invisible to native and `checkall-ci`); it was fixed before the merge. Run `make web-smoke` before merging any shader change.

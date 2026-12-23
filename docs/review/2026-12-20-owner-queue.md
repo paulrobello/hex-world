@@ -340,3 +340,15 @@ Branch `worktree-agent-a38511e8233e02964`, code commit `c4f73d3` measured on `5b
 - **SCQ1.** Small dim clouds near the horizon are softer than main at low cover. O1 accept (recommended) / O2 sharpen them too, which costs some headroom and needs re-timing.
 - **SCQ2.** Horizon-view storms cost +1.2 ms p50 and +2.6 ms p95 over clear (main +3.8 for both). O1 accept, the bar is set at the timing camera (recommended) / O2 drop the per-pixel edge step, cheaper with softer edges / O3 find out why the slowest frames gain least first.
 - **ANSWER** (owner, 2026-12-23: "approved, accepted, accepted"): SCR1 O1 approve for merge; SCQ1 O1 accept the softer small dim clouds; SCQ2 O1 accept the horizon-view storm cost.
+
+## P8 ride the train: in-engine review (2026-12-23)
+
+Branch `p8-ride-candidate` (`4670475`), page https://artifacts.pardev.net/a/01a2a46ce36077ad8f556b98c56aca1d. `make checkall-ci` (1,620 Rust tests), `make web-smoke` and `make ui-e2e` (9 of 9 scripts) pass on it. Evidence `docs/checkpoints/ride-train/` on the branch.
+
+- **RTR1.** Approve the ride for merge? O1 approve (recommended) / O2 another pass.
+- **RTQ1.** Two seats, engine and rear veranda, E takes the nearer. O1 keep both (recommended) / O2 engine only / O3 veranda only.
+- **RTQ2.** The veranda is offered only when its carriage is last. O1 accept (recommended) / O2 always put that carriage last.
+- **RTQ3.** The dome fills the view to the left of the engine seat. O1 accept (recommended) / O2 try another engine seat.
+- **RTQ4.** No getting off in tunnels or on viaducts and bridges. O1 keep (recommended) / O2 put down at the nearest safe ground.
+- **RTQ6.** The view keeps facing the same end when the train reverses. O1 keep (recommended) / O2 turn it round.
+- **RTQ7.** Light shows through the open joints between the portal's arch stones. O1 merge now, fix separately (recommended) / O2 fix before merging / O3 leave it.
