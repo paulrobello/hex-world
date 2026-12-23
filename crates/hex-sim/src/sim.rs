@@ -11,6 +11,13 @@ use hex_core::{Axial, Destination, NetworkKind, TileCatalog, TileDef, Tunnel, Wo
 use crate::geom::{self, LanePath, Pose, Vec2};
 use crate::network::{LinkId, Network, NodeId};
 
+pub mod player;
+
+pub use player::{
+    DriveInput, Exit, JunctionAhead, Limit, PLAYER_CAR, PlayerCar, PlayerLost, SpawnRefusal,
+    TurnRefusal,
+};
+
 /// Simulation ticks per second (PRD §7.2), independent of the render frame rate.
 pub const TICK_HZ: u32 = 20;
 
@@ -142,6 +149,21 @@ pub struct Car {
     drives: (f32, f32),
     /// The stretches of `path` inside a tunnel, arch to arch, in meters along it, in travel order.
     hidden: Vec<(f32, f32)>,
+    /// How far ahead of its centre the car claims the road, in meters: the traffic rules see no
+    /// further along its path. [`crate::traffic::LOOK_AHEAD`], less only for a player's car that is
+    /// not going anywhere and the cars standing behind it.
+    claim: f32,
+    /// Whether it was stopped part way through its pull-out after a player's car disturbed it. The
+    /// others then wait for it ([`drive_holds`]); never set in a world nobody drives in.
+    stranded: bool,
+    /// Whether it has been near a player's car on this trip, which may have stopped it, or cars
+    /// round it, where none stops otherwise ([`player::Guard`]).
+    disturbed: bool,
+    /// Whether it is going on past the rules near a player's car, having waited too long before an
+    /// open way ([`player::Guard`]).
+    pushing: bool,
+    /// Meters the car needs to come to rest: 0 but for a player's car, since the rest stop at once.
+    stopping: f32,
 }
 
 impl Car {
@@ -426,6 +448,32 @@ fn crossing_holds(cars: &[Car], closed: &[Axial], step: f32) -> Vec<f32> {
     holds
 }
 
+/// Holds a car at an open crossing's stop line until the car ahead has left it room to stand clear
+/// beyond: trains do not look for cars, and a queue at the next junction would otherwise stand on the
+/// deck. `road` is the cars `holds` answers for, then the player's car if there is one.
+fn keep_decks_clear(road: &[&Car], step: f32, holds: &mut [f32]) {
+    for (car, hold) in road.iter().zip(holds) {
+        for &(_, stop) in &car.crossings {
+            if car.s > stop + 1e-3 || car.s + step <= stop {
+                continue;
+            }
+            let end = stop + 2.0 * crate::rail::CAR_CROSSING_STOP + crate::rail::CAR_QUEUE_SPACING;
+            let full = road.iter().any(|o| {
+                let p = o.pose_at_distance(o.s);
+                let (off, at) = car.path.project(p.pos, stop, end);
+                o.id != car.id
+                    && off < 1.5
+                    && at > stop
+                    && at < end
+                    && geom::dot(car.path.pose_at_distance(at).dir, p.dir) > 0.5
+            });
+            if full {
+                *hold = hold.min(stop);
+            }
+        }
+    }
+}
+
 /// Meters short of the end of its lanes an arriving car starts to keep its destination's yard clear
 /// of new departures: about four seconds out at the default speed.
 const YARD_WATCH: f32 = 30.0;
@@ -469,8 +517,8 @@ fn yard_holds(cars: &[Car]) -> Vec<f32> {
 /// Whether car `j`, its body first meeting `sweep` `d` meters ahead, would stop inside it: a car that
 /// stood still last tick (another road car, or one in its spot) stands on `j`'s path between `d`
 /// and a queue spacing past the last of `look` poses ahead where `j`'s body meets the sweep.
-fn queued(cars: &[Car], j: usize, d: f32, look: usize, sweep: &[Pose]) -> bool {
-    let o = &cars[j];
+fn queued(cars: &[&Car], j: usize, d: f32, look: usize, sweep: &[Pose]) -> bool {
+    let o = cars[j];
     let last = (0..look)
         .rev()
         .map(|k| k as f32 * DRIVE_STEP)
@@ -576,10 +624,10 @@ fn meets_any(p: Pose, sweep: &[Pose]) -> bool {
 ///   cars bound for or leaving the same forecourt (with the yard rule); of two manoeuvres each in
 ///   the other's way, the lower id goes first and the other waits;
 /// - an arrival kept waiting [`crate::traffic::STARVE_TICKS`] counts as started.
-fn drive_holds(cars: &[Car]) -> Vec<f32> {
+fn drive_holds(cars: &[&Car]) -> Vec<f32> {
     let mut holds = vec![f32::INFINITY; cars.len()];
     let look = crate::traffic::LOOK_AHEAD;
-    let manoeuvres: Vec<Option<Manoeuvre>> = cars.iter().map(manoeuvre).collect();
+    let manoeuvres: Vec<Option<Manoeuvre>> = cars.iter().map(|c| manoeuvre(c)).collect();
     for (i, c) in cars.iter().enumerate() {
         let Some(m) = &manoeuvres[i] else {
             continue;
@@ -590,7 +638,11 @@ fn drive_holds(cars: &[Car]) -> Vec<f32> {
         // A car still in its spot waits for every road car, either way, whose body would meet its
         // pull-out: its reverse swings its tail across the near lane as well as the far one.
         // So does a pull-out stopped on its way out (held by another rule) before it moves on.
-        let in_spot = out_end > 0.0 && (c.s <= 0.0 || (c.s < c.lanes.0 && c.waiting > 0));
+        // One stranded there by a player's car does not, or it and a car that has since come up
+        // behind it would each wait for the other: every road car stops short of it instead.
+        let stranded = c.stranded && c.s < c.lanes.0;
+        let in_spot =
+            out_end > 0.0 && !stranded && (c.s <= 0.0 || (c.s < c.lanes.0 && c.waiting > 0));
         let forecourt = if c.s < out_end {
             c.from.cell
         } else {
@@ -603,13 +655,15 @@ fn drive_holds(cars: &[Car]) -> Vec<f32> {
                 continue;
             }
             let at = o.path.pose_at_distance(o.s);
-            if geom::dist(at.pos, here) > 2.0 * look || (!in_spot && geom::dot(at.dir, dir) > -0.5)
+            let either_way = in_spot || stranded;
+            if geom::dist(at.pos, here) > 2.0 * look
+                || (!either_way && geom::dot(at.dir, dir) > -0.5)
             {
                 continue;
             }
             let ahead: Vec<Pose> = (0..)
                 .map(|k| k as f32 * DRIVE_STEP)
-                .take_while(|d| *d <= look)
+                .take_while(|d| *d <= o.claim)
                 .map(|d| o.path.pose_at_distance(o.s + d))
                 .collect();
             // Paths that come within `LANE_CLEAR` at any angle but head-on (a turn across the
@@ -620,7 +674,7 @@ fn drive_holds(cars: &[Car]) -> Vec<f32> {
                     .iter()
                     .any(|q| geom::dist(p.pos, q.pos) <= clear && geom::dot(p.dir, q.dir) > -0.97)
             });
-            if paired && !in_spot {
+            if paired && !either_way {
                 continue;
             }
             let first = ahead
@@ -650,7 +704,9 @@ fn drive_holds(cars: &[Car]) -> Vec<f32> {
             }
             match first {
                 None => {}
-                Some(d) if d <= 0.0 => holds[i] = holds[i].min(if started { c.s } else { hold_at }),
+                Some(d) if d <= 0.0 || d - DRIVE_STEP < o.stopping => {
+                    holds[i] = holds[i].min(if started { c.s } else { hold_at });
+                }
                 // Keep clear: a car that has stopped, or would stop inside the manoeuvre behind a
                 // stopped car ahead, waits short of it and lets it go first.
                 Some(d)
@@ -663,6 +719,21 @@ fn drive_holds(cars: &[Car]) -> Vec<f32> {
         }
     }
     holds
+}
+
+/// `car` as the follower rules see it, kept waiting for `waiting` ticks; `guarded` near a player's.
+fn mover(car: &Car, waiting: u32, guarded: bool) -> crate::traffic::Mover<'_> {
+    crate::traffic::Mover {
+        id: car.id.0,
+        s: car.s,
+        path: &car.path,
+        lane_start: car.lanes.0,
+        waiting,
+        claim: car.claim,
+        stopping: car.stopping,
+        driven: car.id == PLAYER_CAR,
+        guarded,
+    }
 }
 
 /// SplitMix64: small, fast and stable across releases, so seeds replay identically.
@@ -769,6 +840,10 @@ pub struct Simulation {
     ticks: u64,
     /// Cars over a lowered cap, fading out: the tick each started fading and the tick it goes.
     leaving: BTreeMap<CarId, (u64, u64)>,
+    /// The car the player drives, never one of `cars`: it has no home, spot or place under the cap.
+    player: Option<PlayerCar>,
+    /// Why the last player's car went, and where it stood, until another is spawned.
+    player_lost: Option<(PlayerLost, Pose)>,
 }
 
 impl Simulation {
@@ -791,6 +866,8 @@ impl Simulation {
             refused: 0,
             ticks: 0,
             leaving: BTreeMap::new(),
+            player: None,
+            player_lost: None,
         }
     }
 
@@ -868,9 +945,14 @@ impl Simulation {
     }
 
     /// How far car `id` has faded out, from 0 (not leaving) to 1 (gone), `alpha` of the way from
-    /// the previous tick to the latest one (render interpolation, as [`Car::pose_at`]).
+    /// the previous tick to the latest one (render interpolation, as [`Car::pose_at`]). Answers for
+    /// [`PLAYER_CAR`] too, once it has been left.
     pub fn fade(&self, id: CarId, alpha: f32) -> f32 {
-        self.leaving.get(&id).map_or(0.0, |&(start, end)| {
+        let span = match id {
+            PLAYER_CAR => self.player.as_ref().and_then(|p| p.leaving()),
+            _ => self.leaving.get(&id).copied(),
+        };
+        span.map_or(0.0, |(start, end)| {
             let t = (self.ticks - start) as f32 - 1.0 + alpha.clamp(0.0, 1.0);
             (t / (end - start) as f32).clamp(0.0, 1.0)
         })
@@ -933,10 +1015,11 @@ impl Simulation {
     }
 
     /// Advances one fixed tick of [`TICK_SECONDS`]: moves the trains (closing the level crossings
-    /// they near), then every driving car, queueing short of a closed crossing, keeping the spacing
+    /// they near), then every driving car, queueing short of a closed crossing and of an open one with
+    /// no room beyond it, keeping the spacing
     /// behind the car ahead and giving way at merges ([`crate::traffic`]) and taking turns through
-    /// a parking yard; parks the cars that had already arrived (so the final approach still
-    /// renders), then starts departures.
+    /// a parking yard; moves the player's car, if there is one, under the same rules; parks the cars
+    /// that had already arrived (so the final approach still renders), then starts departures.
     pub fn tick(&mut self) {
         self.ticks += 1;
         let gone: std::collections::BTreeSet<CarId> = self
@@ -947,38 +1030,89 @@ impl Simulation {
             .collect();
         self.remove_cars(&gone);
         self.rails.tick();
+        let mut player = self.ready_player();
+        if let Some(p) = &player {
+            for car in self.cars.iter_mut().filter(|c| !c.disturbed) {
+                car.disturbed = p.near(car.pose_at_distance(car.s).pos);
+            }
+        }
         let step = self.config.car_speed * TICK_SECONDS;
-        let holds = crossing_holds(&self.cars, &self.rails.closed_crossings(), step);
+        let mut holds = crossing_holds(&self.cars, &self.rails.closed_crossings(), step);
+        // The player's car is last, so every other car keeps its index.
+        let road: Vec<&Car> = self
+            .cars
+            .iter()
+            .chain(player.as_ref().map(PlayerCar::car))
+            .collect();
+        keep_decks_clear(&road, step, &mut holds);
         let caps = crate::traffic::follow_caps(
-            &self
-                .cars
+            &road
                 .iter()
-                .map(|c| crate::traffic::Mover {
-                    id: c.id.0,
-                    s: c.s,
-                    path: &c.path,
-                    lane_start: c.lanes.0,
-                    waiting: c.waiting,
+                .map(|c| match &player {
+                    Some(p) if c.id == PLAYER_CAR => mover(c, p.kept_waiting(), true),
+                    _ => mover(c, c.waiting, c.disturbed && c.s > 0.0),
                 })
                 .collect::<Vec<_>>(),
         );
         let yards = yard_holds(&self.cars);
-        let drives = drive_holds(&self.cars);
+        let drives = drive_holds(&road);
+        let mut guard = player::Guard::new(player.as_ref(), &self.cars);
+        if let Some(p) = &mut player {
+            let last = self.cars.len();
+            let rules = guard
+                .as_ref()
+                .map_or(f32::INFINITY, |g| p.car().s + g.room(p.car().s));
+            let held = caps[last].min(drives[last]).min(rules) <= p.car().s + 0.1;
+            p.edge_out(held, guard.as_ref().is_some_and(|g| g.open_way(None)));
+            p.advance(
+                caps[last],
+                drives[last],
+                &self.cars,
+                &self.parked,
+                &self.rails,
+                guard.as_ref(),
+            );
+            if let Some(g) = &mut guard {
+                g.player_moved(p);
+            }
+        }
+        let mut in_the_way = false;
         let mut arrived = vec![];
         let mut k = 0;
         self.cars.retain_mut(|car| {
-            let (hold, cap) = (holds[k].min(yards[k]).min(drives[k]), caps[k]);
+            let (mut hold, mut cap) = (holds[k].min(yards[k]).min(drives[k]), caps[k]);
+            if let Some(guard) = &guard {
+                let held = cap.min(drives[k]) <= car.s;
+                let due = car.pushing || car.waiting >= crate::traffic::STARVE_TICKS;
+                car.pushing = held && due && car.s > 0.0 && guard.open_way(Some(k));
+                if car.pushing {
+                    (hold, cap) = (holds[k].min(yards[k]), f32::INFINITY);
+                }
+            }
             k += 1;
             if car.s >= car.path.length() {
                 arrived.push((car.id, car.home, car.to));
                 return false;
             }
             car.prev = car.s;
-            car.s = (car.s + step)
+            let next = (car.s + step)
                 .min(car.path.length())
                 .min(hold)
                 .min(cap)
                 .max(car.s);
+            match &mut guard {
+                Some(guard) if next > car.s => {
+                    let barred = player.as_ref().is_some_and(|p| p.bars(car, next));
+                    in_the_way |= barred;
+                    if !barred {
+                        car.s = guard.moves(k - 1, car, next);
+                    }
+                }
+                _ => car.s = next,
+            }
+            if car.disturbed && car.s == car.prev && car.s > 0.0 && car.s < car.lanes.0 {
+                car.stranded = true;
+            }
             car.waiting = if car.s == car.prev {
                 car.waiting.saturating_add(1)
             } else {
@@ -986,6 +1120,7 @@ impl Simulation {
             };
             true
         });
+        self.settle_player(player, in_the_way);
         self.mark_vacating();
         for (id, home, spot) in arrived {
             let pose = self
@@ -1312,6 +1447,11 @@ impl Simulation {
                 },
             ),
             hidden,
+            claim: crate::traffic::LOOK_AHEAD,
+            stopping: 0.0,
+            stranded: false,
+            pushing: false,
+            disturbed: false,
         };
         let at = self.cars.partition_point(|c| c.id < id);
         self.cars.insert(at, new);

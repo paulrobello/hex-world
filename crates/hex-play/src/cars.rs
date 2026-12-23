@@ -29,6 +29,7 @@ use bevy::{
 use hex_assets::{KitManifest, TextureFamily, parse_manifest, select_family};
 
 use crate::{
+    drive::PLAYER_ID,
     play::packs::{PackState, PlayPacks},
     walk::WalkGround,
 };
@@ -121,6 +122,40 @@ fn mix(mut z: u64) -> u64 {
 /// The paint colour for a car seed.
 pub fn paint_for(seed: u64) -> [u8; 3] {
     PALETTE[(mix(seed ^ 0x0070_6169_6e74) % PALETTE.len() as u64) as usize]
+}
+
+/// The names of [`PALETTE`]'s paints, in its order.
+pub const PAINT_NAMES: [&str; PALETTE.len()] = [
+    "white", "silver", "graphite", "black", "red", "blue", "teal", "green", "yellow", "orange",
+    "beige", "maroon",
+];
+
+/// The paint of the car the player drives, as an index of [`PALETTE`]; blue until they pick one.
+#[derive(Resource, Clone, Copy, Debug, PartialEq, Eq)]
+pub struct PlayerPaint(pub usize);
+
+impl Default for PlayerPaint {
+    fn default() -> Self {
+        Self(5)
+    }
+}
+
+impl PlayerPaint {
+    pub fn named(name: &str) -> Option<Self> {
+        PAINT_NAMES.iter().position(|n| *n == name).map(Self)
+    }
+
+    pub fn name(self) -> &'static str {
+        PAINT_NAMES[self.0 % PALETTE.len()]
+    }
+
+    pub fn next(self) -> Self {
+        Self((self.0 + 1) % PALETTE.len())
+    }
+
+    fn colour(self) -> [u8; 3] {
+        PALETTE[self.0 % PALETTE.len()]
+    }
 }
 
 /// The [`MeshTag`] value for a paint colour: sRGB8 packed 0xBBGGRR (`unpack4x8unorm` in the shader).
@@ -237,6 +272,7 @@ impl Plugin for CarsPlugin {
             .init_resource::<CarsView>()
             .init_resource::<CarAssets>()
             .init_resource::<CarKit>()
+            .init_resource::<PlayerPaint>()
             .add_systems(Update, (start_kit, finish_kit, census).chain())
             .add_systems(
                 PostUpdate,
@@ -506,6 +542,7 @@ pub fn sync(
     assets: Res<CarAssets>,
     kit: Res<CarKit>,
     ground: Option<Res<WalkGround>>,
+    player: Option<Res<PlayerPaint>>,
     mut cars: Query<(
         Entity,
         &PlayCar,
@@ -522,6 +559,15 @@ pub fn sync(
     )>,
 ) {
     let place = |p: &CarPose| placed(ground.as_deref(), p);
+    let picked = player.as_deref().copied().unwrap_or_default();
+    let repainted = player.is_some_and(|p| p.is_changed());
+    let paint = |id: u64| {
+        if id == PLAYER_ID {
+            picked.colour()
+        } else {
+            paint_for(id)
+        }
+    };
     let play = active.0 == Scenario::Play;
     let want: HashMap<u64, &CarPose> = if play {
         view.cars.iter().map(|c| (c.id, c)).collect()
@@ -548,10 +594,10 @@ pub fn sync(
                     v.set_if_neq(placeholder_visibility(p.opacity));
                 }
                 if let (Some(mut o), Some(children)) = (opacity, children)
-                    && o.0 != p.opacity
+                    && (o.0 != p.opacity || (repainted && car.0 == PLAYER_ID))
                 {
                     o.0 = p.opacity;
-                    let tag = fade_tag(paint_for(car.0), p.opacity);
+                    let tag = fade_tag(paint(car.0), p.opacity);
                     for child in children.iter() {
                         if let Ok((mats, mut mesh_tag, mut mat)) = parts.get_mut(child) {
                             *mesh_tag = MeshTag::new(tag);
@@ -581,7 +627,7 @@ pub fn sync(
         }
         match kit.and_then(|k| k.get(&p.kind)) {
             Some(kit_parts) => {
-                let tag = MeshTag::new(fade_tag(paint_for(id), p.opacity));
+                let tag = MeshTag::new(fade_tag(paint(id), p.opacity));
                 let fading = p.opacity < 1.0;
                 commands
                     .spawn((
@@ -744,6 +790,22 @@ mod tests {
     }
 
     /// Seeds spread over every type and most of the palette, deterministically.
+    #[test]
+    fn the_players_paints_have_names_and_come_round() {
+        let blue = PlayerPaint::default();
+        assert_eq!(blue.name(), "blue");
+        let mut p = blue;
+        let mut seen = HashSet::new();
+        for _ in 0..PALETTE.len() {
+            assert_eq!(PlayerPaint::named(p.name()), Some(p));
+            assert_eq!(p.colour(), PALETTE[p.0]);
+            seen.insert(p.name());
+            p = p.next();
+        }
+        assert_eq!((p, seen.len()), (blue, PALETTE.len()));
+        assert_eq!(PlayerPaint::named("tartan"), None);
+    }
+
     #[test]
     fn seeds_pick_every_type_and_many_colours() {
         let mut kinds = HashMap::new();

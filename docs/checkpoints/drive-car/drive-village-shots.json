@@ -1,0 +1,174 @@
+{
+  "command": [
+    "target/release/hex-world",
+    "--script",
+    "docs/checkpoints/drive-car/drive-village.json",
+    "--size",
+    "1600x1000",
+    "--seed",
+    "1",
+    "--fps",
+    "off",
+    "--tilt",
+    "off",
+    "--scenario",
+    "play",
+    "--clock",
+    "fixed",
+    "--water_clock",
+    "fixed"
+  ],
+  "env": {},
+  "attempts": [
+    {
+      "load_before": [
+        18.88,
+        12.96,
+        9.3
+      ],
+      "exit": 0,
+      "timed_out": false,
+      "seconds": 80.1,
+      "load_after": [
+        7.05,
+        10.6,
+        8.72
+      ],
+      "frames": {
+        "drive-offer": {
+          "mean": 0.2777,
+          "luma": 0.2974,
+          "contrast": 0.0878,
+          "problem": null
+        },
+        "drive-in-car": {
+          "mean": 0.2372,
+          "luma": 0.2398,
+          "contrast": 0.0832,
+          "problem": null
+        },
+        "drive-paint-red": {
+          "mean": 0.2377,
+          "luma": 0.2417,
+          "contrast": 0.0855,
+          "problem": null
+        },
+        "drive-paint-white": {
+          "mean": 0.2937,
+          "luma": 0.3005,
+          "contrast": 0.0884,
+          "problem": null
+        },
+        "drive-paint-yellow": {
+          "mean": 0.2652,
+          "luma": 0.2808,
+          "contrast": 0.0888,
+          "problem": null
+        },
+        "drive-road-end": {
+          "mean": 0.2022,
+          "luma": 0.1955,
+          "contrast": 0.0561,
+          "problem": null
+        },
+        "drive-road-end-night": {
+          "mean": 0.2271,
+          "luma": 0.2113,
+          "contrast": 0.0464,
+          "problem": null
+        },
+        "drive-turn-0": {
+          "mean": 0.2161,
+          "luma": 0.2149,
+          "contrast": 0.0551,
+          "problem": null
+        },
+        "drive-turn-1": {
+          "mean": 0.2361,
+          "luma": 0.2439,
+          "contrast": 0.0661,
+          "problem": null
+        },
+        "drive-turn-2": {
+          "mean": 0.2688,
+          "luma": 0.2838,
+          "contrast": 0.1087,
+          "problem": null
+        },
+        "drive-turn-3": {
+          "mean": 0.2526,
+          "luma": 0.2599,
+          "contrast": 0.1301,
+          "problem": null
+        },
+        "drive-turn-4": {
+          "mean": 0.2675,
+          "luma": 0.272,
+          "contrast": 0.122,
+          "problem": null
+        },
+        "drive-turn-5": {
+          "mean": 0.2731,
+          "luma": 0.276,
+          "contrast": 0.1439,
+          "problem": null
+        },
+        "drive-open": {
+          "mean": 0.3111,
+          "luma": 0.3104,
+          "contrast": 0.107,
+          "problem": null
+        },
+        "drive-open-left": {
+          "mean": 0.2322,
+          "luma": 0.2391,
+          "contrast": 0.1656,
+          "problem": null
+        },
+        "drive-open-right": {
+          "mean": 0.2143,
+          "luma": 0.2267,
+          "contrast": 0.1632,
+          "problem": null
+        },
+        "drive-open-back": {
+          "mean": 0.1749,
+          "luma": 0.1682,
+          "contrast": 0.0488,
+          "problem": null
+        },
+        "drive-junction": {
+          "mean": 0.3181,
+          "luma": 0.3158,
+          "contrast": 0.0769,
+          "problem": null
+        },
+        "drive-junction-turn": {
+          "mean": 0.2577,
+          "luma": 0.2539,
+          "contrast": 0.0908,
+          "problem": null
+        },
+        "drive-stopping": {
+          "mean": 0.2631,
+          "luma": 0.2646,
+          "contrast": 0.0744,
+          "problem": null
+        },
+        "drive-got-out": {
+          "mean": 0.2887,
+          "luma": 0.3037,
+          "contrast": 0.0895,
+          "problem": null
+        },
+        "drive-walked-away": {
+          "mean": 0.2817,
+          "luma": 0.2964,
+          "contrast": 0.095,
+          "problem": null
+        }
+      },
+      "problems": []
+    }
+  ]
+}

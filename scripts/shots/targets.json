@@ -484,5 +484,33 @@
       }
     ],
     "check": "docs/checkpoints/ride-train/check.mjs"
+  },
+  {
+    "name": "drive-car",
+    "about": "Drive a car (PRD P8): the driver's view in the village, behind traffic, at a junction, a level crossing, a road end and turning round, in a tunnel, at dusk and night, and getting out",
+    "doc": "Drive a car (PRD P8, owner 2026-12-23): `docs/checkpoints/drive-car/make_shots.py` writes four scripts: `drive-village.json` (a dead-end road to a Y junction between two house clusters: taking a car, the road end, a three-point turn, open road, the junction taken right, getting out), `drive-traffic.json` (the same village behind the cars that live there), `drive-crossing.json` (the crossing-queue world's closed level crossing with its train passing) and `drive-tunnel.json` (a road tunnel, then the road at dusk and night). Each shot has a state dump, and `check.mjs` fails when one is not the drive its name says. The seat comparison is separate: `docs/checkpoints/drive-car/seats/seats.sh`. Load-sensitive capture window; the owner reviews the stills before the work merges",
+    "runs": [
+      {
+        "script": "docs/checkpoints/drive-car/drive-village.json",
+        "out": "docs/checkpoints/drive-car",
+        "args": "--scenario play --clock fixed --water_clock fixed"
+      },
+      {
+        "script": "docs/checkpoints/drive-car/drive-traffic.json",
+        "out": "docs/checkpoints/drive-car",
+        "args": "--scenario play --clock fixed --water_clock fixed"
+      },
+      {
+        "script": "docs/checkpoints/drive-car/drive-crossing.json",
+        "out": "docs/checkpoints/drive-car",
+        "args": "--scenario play --clock fixed --water_clock fixed"
+      },
+      {
+        "script": "docs/checkpoints/drive-car/drive-tunnel.json",
+        "out": "docs/checkpoints/drive-car",
+        "args": "--scenario play --clock fixed --water_clock fixed"
+      }
+    ],
+    "check": "docs/checkpoints/drive-car/check.mjs"
   }
 ]

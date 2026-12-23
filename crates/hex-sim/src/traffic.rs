@@ -23,6 +23,11 @@
 //!   cannot hold a car indefinitely; waiting time orders every car alike, a safeguard against cars
 //!   giving way to each other in a circle.
 //!
+//! A car a player drives ([`crate::sim::player`]) joins these rules as one more, with two
+//! differences: it goes first where it can no longer stop short of a merge, and where it stands
+//! clear of another's way it keeps nobody waiting. Near it, any car standing in another's way goes
+//! first.
+//!
 //! A car that has not left its spot never leads: it stands where a parked car would. No car moves
 //! backwards. Every pair yields one leader, and the caps use positions from the start of the tick,
 //! so the result does not depend on the order the cars are visited in.
@@ -55,6 +60,9 @@ pub const STARVE_TICKS: u32 = 200;
 /// Turns at a merge that differ by less than this tie, so the lower id goes first (degrees).
 pub const TURN_TIE_DEG: f32 = 15.0;
 
+/// Room a car needs past a player's standing car to drive by it (m).
+const PASS_CLEAR: f32 = 0.1;
+
 /// Spacing of the points sampled along a look-ahead (m).
 const SAMPLE: f32 = 0.5;
 
@@ -86,11 +94,36 @@ pub(crate) struct Mover<'a> {
     pub lane_start: f32,
     /// Ticks it has stood still in a row.
     pub waiting: u32,
+    /// Meters ahead of its centre it claims the road: [`LOOK_AHEAD`], less for a car that is not
+    /// going anywhere (a player's, stopped).
+    pub claim: f32,
+    /// Meters it needs to come to rest: 0 for a car that stops at once.
+    pub stopping: f32,
+    /// A player's car. It may stand anywhere and cannot stop at once, so where its body already
+    /// reaches a merge, or it can no longer stop short of one, it goes first whoever has priority
+    /// or has waited ([`Mover::committed`]).
+    pub driven: bool,
+    /// Near a player's car, where cars stop in places they otherwise would not: one that stands in
+    /// another's way goes first there, whoever has priority, if the other is not in its way too.
+    pub guarded: bool,
+}
+
+impl Mover<'_> {
+    /// Whether a player's car `a` meters from a merge can no longer give way there: its nose is at
+    /// the merge, or will be before it stops. The merge distance is only known to one [`SAMPLE`].
+    fn committed(&self, a: f32) -> bool {
+        self.driven && a < MERGE_HOLD - SAMPLE + self.stopping
+    }
+
+    /// Whether it is a player's car at rest, free to stay there.
+    fn standing(&self) -> bool {
+        self.driven && self.stopping < 0.1
+    }
 }
 
 /// A car's look-ahead: its path from the back of its body (half a car behind its centre, or the
-/// start of the trip) to [`LOOK_AHEAD`] past its centre, with its bounding box grown by
-/// [`LANE_CLEAR`]. Distances along it are measured from the car's centre, so the back of the body
+/// start of the trip) to its claim ([`LOOK_AHEAD`], never less than its nose) past its centre, with
+/// its bounding box grown by [`LANE_CLEAR`]. Distances along it are measured from the car's centre, so the back of the body
 /// lies at negative distances and another car passing close behind it counts as on its lane.
 struct Window {
     pts: Vec<Vec2>,
@@ -116,9 +149,9 @@ struct Seg {
 }
 
 impl Window {
-    fn new(path: &LanePath, s: f32) -> Self {
+    fn new(path: &LanePath, s: f32, claim: f32) -> Self {
         let back = s.min(0.5 * CAR_LENGTH);
-        let pts = path.slice(s - back, s + LOOK_AHEAD);
+        let pts = path.slice(s - back, s + claim.max(0.5 * CAR_LENGTH));
         let mut cum = Vec::with_capacity(pts.len());
         let mut acc = 0.0;
         cum.push(0.0);
@@ -259,7 +292,7 @@ fn hold_line(car: &Mover, merge: f32, others: &[&Mover]) -> f32 {
         .flat_map(|o| {
             (0..)
                 .map(|k| k as f32 * SAMPLE)
-                .take_while(|d| *d <= LOOK_AHEAD)
+                .take_while(|d| *d <= o.claim)
                 .map(|d| o.path.pose_at_distance(o.s + d))
         })
         .collect();
@@ -284,15 +317,21 @@ fn hold_line(car: &Mover, merge: f32, others: &[&Mover]) -> f32 {
 /// the path's, which is the body's axis whichever way the car drives.
 pub(crate) fn bodies_meet(a: Pose, b: Pose, gap: f32) -> bool {
     let half = [0.5 * (CAR_LENGTH + gap), 0.5 * (CAR_WIDTH + gap)];
+    boxes_meet(a, half, b, half)
+}
+
+/// Whether two boxes centred on their poses overlap, by half length and half width: the separating
+/// axis test.
+pub(crate) fn boxes_meet(a: Pose, half_a: [f32; 2], b: Pose, half_b: [f32; 2]) -> bool {
     let axes = |d: Vec2| [d, [-d[1], d[0]]];
     let (ua, ub) = (axes(a.dir), axes(b.dir));
-    let radius = |u: &[Vec2; 2], axis: Vec2| {
+    let radius = |half: [f32; 2], u: &[Vec2; 2], axis: Vec2| {
         half[0] * geom::dot(u[0], axis).abs() + half[1] * geom::dot(u[1], axis).abs()
     };
     let d = geom::sub(b.pos, a.pos);
-    !ua.iter()
-        .chain(ub.iter())
-        .any(|&axis| geom::dot(d, axis).abs() > radius(&ua, axis) + radius(&ub, axis))
+    !ua.iter().chain(ub.iter()).any(|&axis| {
+        geom::dot(d, axis).abs() > radius(half_a, &ua, axis) + radius(half_b, &ub, axis)
+    })
 }
 
 /// Merge priority at `m` meters along the car's path: `(still on its driveway, turn in degrees)`,
@@ -315,25 +354,25 @@ fn goes_first(i: &Mover, ai: f32, j: &Mover, aj: f32) -> bool {
     if i.waiting.max(j.waiting) >= STARVE_TICKS {
         let i_first = (i.waiting, std::cmp::Reverse(i.id)) > (j.waiting, std::cmp::Reverse(j.id));
         let (first, other) = if i_first { (i, j) } else { (j, i) };
-        if stands_clear(other, first) {
+        if stands_clear(other, first, BODY_GAP) {
             return i_first;
         }
     }
     has_priority(i, ai, j, aj)
 }
 
-/// Whether `car`'s body where it stands keeps [`BODY_GAP`] from `other`'s body all along
+/// Whether `car`'s body where it stands keeps `gap` from `other`'s body all along
 /// `other`'s look-ahead.
-fn stands_clear(car: &Mover, other: &Mover) -> bool {
+fn stands_clear(car: &Mover, other: &Mover, gap: f32) -> bool {
     let here = car.path.pose_at_distance(car.s);
-    let reach = (CAR_LENGTH + CAR_WIDTH + BODY_GAP).powi(2);
+    let reach = (CAR_LENGTH + CAR_WIDTH + gap).powi(2);
     (0..)
         .map(|k| k as f32 * SAMPLE)
-        .take_while(|d| *d <= LOOK_AHEAD)
+        .take_while(|d| *d <= other.claim)
         .map(|d| other.path.pose_at_distance(other.s + d))
         .all(|o| {
             let d = geom::sub(o.pos, here.pos);
-            geom::dot(d, d) > reach || !bodies_meet(here, o, BODY_GAP)
+            geom::dot(d, d) > reach || !bodies_meet(here, o, gap)
         })
 }
 
@@ -356,7 +395,7 @@ pub(crate) fn follow_caps(cars: &[Mover]) -> Vec<f32> {
     let windows: Vec<Option<Window>> = cars
         .iter()
         .map(|c| {
-            let w = Window::new(c.path, c.s);
+            let w = Window::new(c.path, c.s, c.claim);
             (w.ahead() > 1e-3).then_some(w)
         })
         .collect();
@@ -402,12 +441,17 @@ pub(crate) fn follow_caps(cars: &[Mover]) -> Vec<f32> {
                 }
             } else {
                 // A merge: the car without priority enters first only with the spacing in hand.
-                let (p, q, ap, aq) = if goes_first(&cars[i], ai, &cars[j], aj) {
+                let i_first = match (cars[i].committed(ai), cars[j].committed(aj)) {
+                    (true, _) => true,
+                    (_, true) => false,
+                    _ => goes_first(&cars[i], ai, &cars[j], aj),
+                };
+                let (p, q, ap, aq) = if i_first {
                     (i, j, ai, aj)
                 } else {
                     (j, i, aj, ai)
                 };
-                if ap - aq >= CAR_QUEUE_SPACING {
+                if ap - aq >= CAR_QUEUE_SPACING + cars[p].stopping {
                     (q, p, aq, ap, false)
                 } else {
                     (p, q, ap, aq, true)
@@ -416,6 +460,27 @@ pub(crate) fn follow_caps(cars: &[Mover]) -> Vec<f32> {
             if cars[lead].s <= 0.0 && cars[follow].s > 0.0 {
                 // A car that has not left its spot stands where a parked car would.
                 continue;
+            }
+            let (lead, follow, a_lead, a_follow, yields) = if cars[lead].guarded
+                && cars[follow].guarded
+                && !stands_clear(&cars[follow], &cars[lead], PASS_CLEAR)
+                && stands_clear(&cars[lead], &cars[follow], PASS_CLEAR)
+            {
+                (follow, lead, a_follow, a_lead, yields)
+            } else {
+                (lead, follow, a_lead, a_follow, yields)
+            };
+            // A player's car that stands where the other can pass it keeps nobody waiting: it lets
+            // the other by when it is not going anywhere, or cannot before the other has gone.
+            let p = &cars[lead];
+            if p.standing() && stands_clear(p, &cars[follow], PASS_CLEAR) {
+                if p.stopping <= 0.0 {
+                    continue;
+                }
+                if !stands_clear(&cars[follow], p, PASS_CLEAR) {
+                    caps[lead] = caps[lead].min(p.s);
+                    continue;
+                }
             }
             let s = cars[follow].s;
             let cap = s + a_follow - a_lead - CAR_QUEUE_SPACING;

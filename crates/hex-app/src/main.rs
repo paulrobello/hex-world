@@ -14,6 +14,7 @@ mod bridge;
 mod camera;
 mod capture;
 mod control;
+mod drive;
 #[cfg(not(target_arch = "wasm32"))]
 mod exit_guard;
 mod frame_cap;

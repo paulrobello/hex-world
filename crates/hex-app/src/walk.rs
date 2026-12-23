@@ -23,6 +23,7 @@ use serde_json::{Value, json};
 
 use crate::actions::Action;
 use crate::camera::{focus, free_rotation, yaw_pitch};
+use crate::drive::{DriveKeys, DriveState};
 use crate::game::GameState;
 use crate::ride::{InReach, Mount, RideRequest};
 
@@ -112,7 +113,7 @@ pub enum WalkRequest {
         seconds: f32,
         sprint: bool,
     },
-    /// Board, leave or look aboard a vehicle (`ride::sync` takes it).
+    /// Board, leave, look aboard or drive a vehicle (`ride::sync` takes it).
     Ride(RideRequest),
 }
 
@@ -140,6 +141,8 @@ pub struct WalkSession {
     pub script: Option<(Vec2, bool, f32)>,
     /// The walk speed setting; the keys and scripted walks read it every frame.
     pub speed: WalkSpeed,
+    /// The paint of the car the player drives, a setting like the speed.
+    pub paint: hex_play::cars::PlayerPaint,
     /// This frame's input: ground offset (right, forward) in metres, look in pixels, a hop.
     pub stride: Vec2,
     pub look: Vec2,
@@ -157,6 +160,12 @@ pub struct WalkSession {
     pub in_reach: Option<InReach>,
     /// Why the latest boarding, getting off or scripted step was refused, until one succeeds.
     pub ride_refused: Option<&'static str>,
+    /// This frame's driving keys.
+    pub keys: DriveKeys,
+    /// The car's state while driving.
+    pub driving: Option<DriveState>,
+    /// Why the last car went from under its driver, until the next one.
+    pub car_lost: Option<&'static str>,
 }
 
 impl WalkSession {
@@ -170,6 +179,8 @@ impl WalkSession {
         self.mount = None;
         self.in_reach = None;
         self.ride_refused = None;
+        self.driving = None;
+        self.car_lost = None;
     }
 
     /// Takes a walk action from the input layer.
@@ -178,6 +189,12 @@ impl WalkSession {
             Action::Stride(d) => self.stride += d,
             Action::WalkLook(d) => self.look += d,
             Action::Hop => self.hop = true,
+            Action::Pedals(p) => self.keys.pedals = Some(p),
+            Action::Steer(n) => self.keys.steer += n,
+            Action::Repaint => self.paint = self.paint.next(),
+            Action::TurnRound => self
+                .requests
+                .push_back(WalkRequest::Ride(RideRequest::TurnRound)),
             Action::Ride => self
                 .requests
                 .push_back(WalkRequest::Ride(RideRequest::Toggle)),
@@ -523,12 +540,15 @@ pub fn state_json(s: &WalkSession, ground: &WalkGround) -> Value {
         "step_left": s.script.filter(|_| on).map(|(_, _, left)| round(left)),
         "pointer_lock": on && s.pointer_lock,
         "riding": s.mount.as_ref().map(Mount::kind),
-        "vehicle": s.mount.map(|Mount::Train(r)| r.vehicle),
-        "train": s.mount.map(|Mount::Train(r)| r.train),
-        "boards": s.in_reach.map(|_| "train"),
-        "boards_vehicle": s.in_reach.map(|b| b.vehicle),
-        "boards_train": s.in_reach.map(|b| b.train),
+        "vehicle": s.mount.as_ref().and_then(Mount::train).map(|r| r.vehicle),
+        "train": s.mount.as_ref().and_then(Mount::train).map(|r| r.train),
+        "boards": s.in_reach.as_ref().map(InReach::kind),
+        "boards_vehicle": s.in_reach.and_then(|b| b.train()).map(|b| b.0),
+        "boards_train": s.in_reach.and_then(|b| b.train()).map(|b| b.1),
         "ride_refused": s.ride_refused,
+        "driving": s.driving,
+        "car_lost": s.car_lost,
+        "car_paint": s.paint.name(),
         "walk_speed": round(s.speed.walk()),
         "sprint_speed": round(s.speed.sprint()),
     })

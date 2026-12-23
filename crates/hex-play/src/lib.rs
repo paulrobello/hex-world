@@ -7,6 +7,7 @@ pub mod cars;
 pub mod debug;
 #[cfg(feature = "gate-tools")]
 pub mod diag;
+pub mod drive;
 pub mod farm;
 #[cfg(feature = "gate-tools")]
 pub mod fps;

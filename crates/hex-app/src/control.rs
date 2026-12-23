@@ -87,6 +87,25 @@ impl From<ForceLod> for Option<u8> {
     }
 }
 
+/// The `drive` command's exits.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum DriveExit {
+    Left,
+    Straight,
+    Right,
+}
+
+impl From<DriveExit> for hex_sim::Exit {
+    fn from(e: DriveExit) -> Self {
+        match e {
+            DriveExit::Left => Self::Left,
+            DriveExit::Straight => Self::Straight,
+            DriveExit::Right => Self::Right,
+        }
+    }
+}
+
 /// The bridge command set: one `{"cmd": ...}` JSON object per variant, shared by `--script` files,
 /// `hexWorld.cmd` and the `hex_world_*` wasm exports. A contract test checks it against
 /// `web/ui/src/bridge-schema.json`, so a variant or field change needs `make ui-schema` and the
@@ -355,17 +374,32 @@ pub enum Command {
         heading: Option<f32>,
         pitch: Option<f32>,
     },
-    /// Walk mode: `on: true` boards the train vehicle in reach, `false` gets off, omitted does
-    /// whichever applies (the E key). A refusal leaves the walker as it is and says why in
+    /// Walk mode: `on: true` boards the train vehicle in reach, else takes a car on the road beside
+    /// the walker, `false` gets off, omitted does whichever applies (the E key). A refusal leaves the walker as it is and says why in
     /// `walk.ride_refused`.
     Ride {
         on: Option<bool>,
     },
-    /// Riding: look `yaw` degrees clockwise from the vehicle's engine end and `pitch` degrees up;
+    /// Riding: look `yaw` degrees clockwise from the vehicle's engine end (a car's nose) and `pitch` degrees up;
     /// either may be omitted. `walk_look` takes a compass heading instead.
     RideLook {
         yaw: Option<f32>,
         pitch: Option<f32>,
+    },
+    /// Driving: hold the pedals (0 to 1, an omitted one stays as it is) until the next `drive`, a
+    /// pedal key, photo mode or getting out, and pick the exit at the next junction the car is not
+    /// committed to.
+    Drive {
+        throttle: Option<f32>,
+        brake: Option<f32>,
+        exit: Option<DriveExit>,
+    },
+    /// Driving: turn round in the road (the R key), from rest.
+    TurnRound,
+    /// The paint of the car the player drives (`hex_play::cars::PAINT_NAMES`), at once and for the
+    /// cars taken later. An unknown one is logged and skipped.
+    SetCarPaint {
+        paint: String,
     },
     /// Developer overlays (`hex_play::debug`; the Settings Debug tab sends this): each switch
     /// given turns its overlay on or off, omitted ones keep theirs. `force_lod` is `auto`, `0`, `1`
@@ -716,6 +750,24 @@ pub fn run_commands(
         Command::RideLook { yaw, pitch } => walk
             .requests
             .push_back(WalkRequest::Ride(RideRequest::Look { yaw, pitch })),
+        Command::Drive {
+            throttle,
+            brake,
+            exit,
+        } => walk
+            .requests
+            .push_back(WalkRequest::Ride(RideRequest::Drive {
+                throttle,
+                brake,
+                exit: exit.map(Into::into),
+            })),
+        Command::TurnRound => walk
+            .requests
+            .push_back(WalkRequest::Ride(RideRequest::TurnRound)),
+        Command::SetCarPaint { paint } => match hex_play::cars::PlayerPaint::named(&paint) {
+            Some(p) => walk.paint = p,
+            None => warn!("set_car_paint command: no paint {paint:?}, skipped"),
+        },
         Command::Debug {
             lod_tint,
             force_lod,
@@ -1041,6 +1093,9 @@ fn cmd_walk(
 ) {
     if let Some(lock) = pointer_lock {
         walk.pointer_lock = lock;
+        if !lock && let Some(crate::ride::Mount::Car(r)) = &mut walk.mount {
+            r.held = Vec2::ZERO;
+        }
     }
     if let Some(on) = on {
         actions.0.push_back(Action::SetWalk(on));

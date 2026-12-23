@@ -195,6 +195,14 @@ pub const CONSIST: [VehicleSpec; 3] = [
     },
 ];
 
+/// Length over buffers of the engine and of either carriage ([`CONSIST`]), and the half width of
+/// every body (m).
+const ENGINE_LENGTH: f32 = 8.94;
+const CARRIAGE_LENGTH: f32 = 7.14;
+const VEHICLE_HALF_WIDTH: f32 = 1.35;
+/// Room kept between a train on a crossing and a car beside it (m).
+const DECK_SPARE: f32 = 0.5;
+
 /// Buffer to buffer (m).
 pub const TRAIN_LENGTH: f32 = 24.22;
 
@@ -715,6 +723,49 @@ impl Railway {
             .filter(|c| c.closed)
             .map(|c| c.cell)
             .collect()
+    }
+
+    /// Whether the crossing on `cell` is closed or any train stands or runs within `margin` meters
+    /// of its deck, whichever way it heads. A train at rest beside the deck can turn round and come
+    /// back over it with less warning than [`CROSSING_WARN`] gives.
+    pub(crate) fn crossing_unsafe(&self, cell: Axial, margin: f32) -> bool {
+        self.crossings.iter().filter(|c| c.cell == cell).any(|c| {
+            let reach = CROSSING_HALF + margin;
+            c.closed
+                || self
+                    .trains
+                    .iter()
+                    .any(|t| Self::overlaps(&self.body(t), c.rail, c.s - reach, c.s + reach))
+        })
+    }
+
+    /// Each level crossing's cell and its railway there: the crossing point and the track's
+    /// direction.
+    pub(crate) fn decks(&self) -> impl Iterator<Item = (Axial, Pose)> {
+        self.crossings.iter().map(|c| {
+            let dir = along(link_of(&self.net, c.rail).points(), c.s).1;
+            (c.cell, Pose { pos: c.at, dir })
+        })
+    }
+
+    /// Whether a car body at `p` reaches a train running on `track` (one of [`Railway::decks`]), or
+    /// within [`DECK_SPARE`] of one.
+    pub(crate) fn fouls(track: Pose, p: Pose) -> bool {
+        let car = [0.5 * CAR_LENGTH, 0.5 * crate::traffic::CAR_WIDTH];
+        let band = [TRAIN_LENGTH, VEHICLE_HALF_WIDTH + DECK_SPARE];
+        crate::traffic::boxes_meet(p, car, track, band)
+    }
+
+    /// Whether a car body at `p` touches any vehicle of any train where it stands now.
+    pub(crate) fn hits_train(&self, p: Pose) -> bool {
+        let car = [0.5 * CAR_LENGTH, 0.5 * crate::traffic::CAR_WIDTH];
+        self.trains.iter().flat_map(|t| &t.now).any(|v| {
+            let half = match v.kind {
+                VehicleKind::Engine => 0.5 * ENGINE_LENGTH,
+                VehicleKind::Carriage | VehicleKind::BrakeCarriage => 0.5 * CARRIAGE_LENGTH,
+            };
+            crate::traffic::boxes_meet(p, car, v.pose, [half, VEHICLE_HALF_WIDTH])
+        })
     }
 
     /// Trains created so far, including removed ones.

@@ -22,6 +22,8 @@ import {
   tierBusy,
 } from "./settings-model.ts";
 import { loadWalkSpeed } from "./settings-world.ts";
+import { CAR_PAINT_KEY, carPaintCommand, storedCarPaint } from "./car-paint.ts";
+import { readStored } from "./storage.ts";
 import { idbFactory, openSlots } from "./slots.ts";
 import { UpdateNote, watchVersion } from "./version-check.ts";
 import { walkSpeedCommand } from "./walk-speed.ts";
@@ -105,6 +107,8 @@ function run(root: HTMLElement, hw: Bridge): void {
   // The viewer's walk speed, sent only when one is stored (the engine starts at its default).
   const walkSpeed = loadWalkSpeed();
   if (walkSpeed != null) hw.cmd(walkSpeedCommand(walkSpeed));
+  const paint = storedCarPaint(readStored(CAR_PAINT_KEY));
+  if (paint) hw.cmd(carPaintCommand(paint));
   let hud: Hud | null = null;
   let persist: Persistence | null = null;
   // A newer deployed build offers a reload, which writes the world first (checked in play only).

@@ -20,7 +20,9 @@ use bevy::{
 use hex_render::hooks::{TimeOfDay, atmosphere};
 
 use crate::cars::{CarKind, CarsView, PlayCar};
+use crate::drive::{PLAYER_ID, PLAYER_KIND};
 use crate::trains::{PlayStock, StockKind, TrainsView};
+use crate::walk::WalkGround;
 
 /// A lamp rig is shown above this level.
 const SHOW_ABOVE: f32 = 0.02;
@@ -98,6 +100,10 @@ pub struct HeadlightRig;
 #[derive(Component)]
 pub struct HeadlightBeam;
 
+/// How far (m) the player's beam mesh reaches now: it is made again when the ground ahead changes.
+#[derive(Component)]
+struct DriverReach(f32);
+
 /// The shared lamp meshes and materials.
 #[derive(Resource)]
 pub struct HeadlightAssets {
@@ -163,6 +169,88 @@ pub fn beam_mesh(front: f32, (near, far, length): (f32, f32, f32), near_alpha: f
     mesh
 }
 
+/// The length (m) of the beam in front of the car the player drives, seen from right behind it.
+const DRIVER_BEAM: f32 = 20.0;
+
+/// How far (m) either side of the centre line the ground must carry the player's beam.
+const BEAM_SIDE: f32 = 1.2;
+/// How far (m) the ground may stand off the beam's plane and still be lit by it.
+const BEAM_LIFT: f32 = 0.5;
+
+/// How far (m) ahead of the bumper the ground carries the beam of a car standing at `body`: the beam
+/// is a flat sheet, which past a road's end or the map edge would hang in the air.
+fn beam_reach(ground: &WalkGround, body: &Transform, front: f32) -> f32 {
+    const STEP: f32 = 0.5;
+    let lit = |x: f32| {
+        [-BEAM_SIDE, 0.0, BEAM_SIDE].iter().all(|&z| {
+            let p = body.transform_point(Vec3::new(front + x, 0.0, z));
+            ground
+                .ground(p.xz())
+                .is_ok_and(|y| (y - p.y).abs() <= BEAM_LIFT)
+        })
+    };
+    let steps = (DRIVER_BEAM / STEP) as usize;
+    let n = (1..=steps).take_while(|&i| lit(i as f32 * STEP)).count();
+    n as f32 * STEP
+}
+
+/// How much light (0 to about 1) the player's lamps, `lamp` metres either side of the centre line,
+/// throw on the road `x` metres ahead of the bumper and `z` to the side, where the ground runs on for
+/// `reach` metres: one pool a lamp, apart at the bumper and running together farther out.
+fn driver_light(lamp: f32, x: f32, z: f32, reach: f32) -> f32 {
+    let ease = |t: f32| {
+        let t = t.clamp(0.0, 1.0);
+        t * t * (3.0 - 2.0 * t)
+    };
+    let (centre, spread) = (lamp + 0.035 * x, 0.2 + 0.05 * x);
+    let pool = |c: f32| (-0.5 * ((z - c) / spread).powi(2)).exp();
+    let along = ease(x / 0.8) * (1.0 - ease((x - 2.0) / (DRIVER_BEAM - 2.0))).powf(1.3);
+    let rim = 1.0 - ease((z.abs() / driver_half_width(lamp, x) - 0.7) / 0.3);
+    (pool(-centre) + pool(centre)) * along * rim * ease((reach - x) / 2.0)
+}
+
+/// Half the width (m) of the player's beam `x` metres ahead of the bumper.
+fn driver_half_width(lamp: f32, x: f32) -> f32 {
+    lamp + 0.65 + 0.09 * x
+}
+
+/// The beams of the car the player drives, from x = 0: from its seat the straight edges of
+/// [`beam_mesh`] read as a lit panel lying on the road, and one pool on the centre line as a single
+/// lamp, so this is a pool for each lamp, fading to nothing on every side and by `reach` metres.
+pub fn driver_beam_mesh(rig: &Rig, reach: f32) -> Mesh {
+    const ALONG: u32 = 28;
+    const ACROSS: u32 = 36;
+    let lamp = rig.lenses[0].z.abs();
+    let (mut positions, mut colours, mut indices) = (vec![], vec![], vec![]);
+    for i in 0..=ALONG {
+        // Closer rows near the bumper, where the light changes fastest and is seen from nearest.
+        let x = DRIVER_BEAM * (i as f32 / ALONG as f32).powf(1.6);
+        let half = driver_half_width(lamp, x);
+        for j in 0..=ACROSS {
+            let z = half * (2.0 * j as f32 / ACROSS as f32 - 1.0);
+            positions.push([x, 0.03, z]);
+            let light = driver_light(lamp, x, z, reach).min(1.0);
+            colours.push([1.0, 0.86, 0.55, rig.near_alpha * light]);
+        }
+    }
+    let row = ACROSS + 1;
+    for i in 0..ALONG {
+        for j in 0..ACROSS {
+            let a = i * row + j;
+            indices.extend([a, a + row, a + 1, a + 1, a + row, a + row + 1]);
+        }
+    }
+    let normals = vec![[0.0, 1.0, 0.0]; positions.len()];
+    Mesh::new(
+        PrimitiveTopology::TriangleList,
+        RenderAssetUsages::default(),
+    )
+    .with_inserted_attribute(Mesh::ATTRIBUTE_POSITION, positions)
+    .with_inserted_attribute(Mesh::ATTRIBUTE_NORMAL, normals)
+    .with_inserted_attribute(Mesh::ATTRIBUTE_COLOR, colours)
+    .with_inserted_indices(Indices::U32(indices))
+}
+
 pub struct HeadlightsPlugin;
 
 impl Plugin for HeadlightsPlugin {
@@ -178,9 +266,11 @@ fn spawn_rig(
     assets: &HeadlightAssets,
     vehicle: Entity,
     rig: &Rig,
+    beam: Mesh,
+    driver: bool,
 ) {
     let lens_mesh = meshes.add(Sphere::new(rig.lens_radius).mesh().ico(1).unwrap());
-    let beam = meshes.add(beam_mesh(rig.front, rig.beam, rig.near_alpha));
+    let beam = meshes.add(beam);
     commands.entity(vehicle).with_children(|p| {
         p.spawn((HeadlightRig, Transform::IDENTITY, Visibility::Hidden))
             .with_children(|r| {
@@ -192,7 +282,7 @@ fn spawn_rig(
                         NotShadowCaster,
                     ));
                 }
-                r.spawn((
+                let mut lit = r.spawn((
                     HeadlightBeam,
                     Mesh3d(beam),
                     MeshMaterial3d(assets.beam_mat.clone()),
@@ -201,6 +291,9 @@ fn spawn_rig(
                         .with_scale(Vec3::splat(0.0)),
                     NotShadowCaster,
                 ));
+                if driver {
+                    lit.insert(DriverReach(DRIVER_BEAM));
+                }
             });
     });
 }
@@ -220,28 +313,47 @@ fn attach(
         // A placeholder car or one gone from the view is not given a rig.
         if let Some(p) = car_view.cars.iter().find(|p| p.id == car.0) {
             commands.entity(e).insert(Headlights);
-            spawn_rig(&mut commands, &mut meshes, &assets, e, car_rig(p.kind));
+            let rig = car_rig(p.kind);
+            let beam = if p.id == PLAYER_ID {
+                driver_beam_mesh(rig, DRIVER_BEAM)
+            } else {
+                beam_mesh(rig.front, rig.beam, rig.near_alpha)
+            };
+            spawn_rig(
+                &mut commands,
+                &mut meshes,
+                &assets,
+                e,
+                rig,
+                beam,
+                p.id == PLAYER_ID,
+            );
         }
     }
     for (e, s) in &stock {
         if let Some(p) = train_view.vehicles.iter().find(|p| p.id == s.0) {
             commands.entity(e).insert(Headlights);
             if let Some(rig) = stock_rig(p.kind) {
-                spawn_rig(&mut commands, &mut meshes, &assets, e, rig);
+                let beam = beam_mesh(rig.front, rig.beam, rig.near_alpha);
+                spawn_rig(&mut commands, &mut meshes, &assets, e, rig, beam, false);
             }
         }
     }
 }
 
-/// Shows each rig at its vehicle's lamps level and grows the beam with it.
+/// Shows each rig at its vehicle's lamps level and grows the beam with it, the player's no farther
+/// than the ground ahead.
+#[allow(clippy::too_many_arguments)]
 fn update(
     tod: Option<Res<TimeOfDay>>,
     car_view: Res<CarsView>,
     train_view: Res<TrainsView>,
-    cars: Query<&PlayCar>,
+    ground: Option<Res<WalkGround>>,
+    cars: Query<(&PlayCar, Option<&Transform>), Without<HeadlightBeam>>,
     stock: Query<&PlayStock>,
     mut rigs: Query<(&mut Visibility, &ChildOf, &Children), With<HeadlightRig>>,
-    mut beams: Query<&mut Transform, With<HeadlightBeam>>,
+    mut beams: Query<(&mut Transform, &Mesh3d, Option<&mut DriverReach>), With<HeadlightBeam>>,
+    mut meshes: ResMut<Assets<Mesh>>,
 ) {
     if rigs.is_empty() {
         return;
@@ -254,7 +366,9 @@ fn update(
         .chain(train_view.vehicles.iter().map(|v| ((false, v.id), v.lamps)))
         .collect();
     for (mut visibility, parent, children) in &mut rigs {
-        let level = if let Ok(c) = cars.get(parent.parent()) {
+        let mut driven = None;
+        let level = if let Ok((c, body)) = cars.get(parent.parent()) {
+            driven = body.filter(|_| c.0 == PLAYER_ID);
             lamps.get(&(true, c.0))
         } else if let Ok(s) = stock.get(parent.parent()) {
             lamps.get(&(false, s.0))
@@ -270,9 +384,29 @@ fn update(
             Visibility::Hidden
         };
         visibility.set_if_neq(want);
+        if want == Visibility::Hidden {
+            continue;
+        }
+        let level = level.clamp(0.0, 1.0);
         for child in children.iter() {
-            if let Ok(mut t) = beams.get_mut(child) {
-                t.scale = Vec3::splat(level.clamp(0.0, 1.0));
+            let Ok((mut t, mesh, reach)) = beams.get_mut(child) else {
+                continue;
+            };
+            let Some(mut reach) = reach else {
+                t.scale = Vec3::splat(level);
+                continue;
+            };
+            // The player's two pools only lengthen: narrowed, they would close up into one.
+            t.scale = Vec3::new(level, 1.0, 1.0);
+            let rig = car_rig(PLAYER_KIND);
+            if let (Some(g), Some(body)) = (&ground, driven) {
+                let now = beam_reach(g, body, rig.front);
+                if reach.0 != now
+                    && let Some(mut m) = meshes.get_mut(&mesh.0)
+                {
+                    reach.0 = now;
+                    *m = driver_beam_mesh(rig, now);
+                }
             }
         }
     }
@@ -321,6 +455,110 @@ mod tests {
             panic!("colours")
         };
         assert_eq!((c[0][3], c[2][3], c[4][3]), (0.0, 0.3, 0.0));
+    }
+
+    #[test]
+    fn the_drivers_beam_has_no_lit_edge() {
+        let m = driver_beam_mesh(&SEDAN, DRIVER_BEAM);
+        let (
+            Some(bevy::mesh::VertexAttributeValues::Float32x3(p)),
+            Some(bevy::mesh::VertexAttributeValues::Float32x4(c)),
+        ) = (
+            m.attribute(Mesh::ATTRIBUTE_POSITION),
+            m.attribute(Mesh::ATTRIBUTE_COLOR),
+        )
+        else {
+            panic!("positions and colours")
+        };
+        for (p, c) in p.iter().zip(c) {
+            let half = driver_half_width(0.62, p[0]);
+            let rim = p[0] < 0.01 || p[0] > DRIVER_BEAM - 0.01 || p[2].abs() > half - 0.01;
+            assert!(!rim || c[3] < 1e-4, "{p:?} {c:?}");
+        }
+        let peak = c.iter().map(|c| c[3]).fold(0.0, f32::max);
+        assert!((0.25..=0.3).contains(&peak), "{peak}");
+    }
+
+    /// The road the driver sees over the bonnet (from about 1.7 m ahead of the bumper) shows a pool
+    /// in front of each lamp with a darker strip between, and the two have run together by 16 m.
+    #[test]
+    fn the_drivers_beam_is_a_pool_for_each_lamp() {
+        for x in [1.7, 3.0, 5.0] {
+            let lamp = driver_light(0.62, x, 0.62 + 0.035 * x, DRIVER_BEAM);
+            let between = driver_light(0.62, x, 0.0, DRIVER_BEAM);
+            assert!(between < 0.6 * lamp, "{x} m: {between} between, {lamp}");
+            assert_eq!(lamp, driver_light(0.62, x, -0.62 - 0.035 * x, DRIVER_BEAM));
+        }
+        let (mid, lamp) = (
+            driver_light(0.62, 16.0, 0.0, DRIVER_BEAM),
+            driver_light(0.62, 16.0, 1.18, DRIVER_BEAM),
+        );
+        assert!(mid > 0.0 && mid >= 0.9 * lamp, "{mid} {lamp}");
+    }
+
+    #[test]
+    fn the_drivers_beam_stops_where_the_ground_does() {
+        let c = hex_core::TileCatalog::builtin().unwrap();
+        let g = crate::walk::tests::world_at(
+            &c,
+            &[
+                (0, 0, "road_straight", 0, 0),
+                (1, 0, "road_straight", 0, 0),
+                (0, 4, "road_straight", 0, 1),
+            ],
+        );
+        let at = |x: f32, z: f32, y: f32, yaw: f32| {
+            Transform::from_xyz(x, y, z).with_rotation(Quat::from_rotation_y(-yaw))
+        };
+        let road = crate::cars::ROAD_SURFACE_Y;
+        let apothem = hex_core::HEX_RADIUS * 0.75f32.sqrt();
+        assert_eq!(beam_reach(&g, &at(0.0, 1.5, road, 0.0), 2.0), DRIVER_BEAM);
+        // Two metres of road ahead of the bumper, then the map edge.
+        let end = 3.0 * apothem;
+        let near = beam_reach(&g, &at(end - 4.0, 0.0, road, 0.0), 2.0);
+        assert!((1.5..=2.0).contains(&near), "{near} m");
+        // Nose over the edge, as in a three-point turn there.
+        let over = beam_reach(&g, &at(end - 1.0, 0.0, road, 0.0), 2.0);
+        assert_eq!(over, 0.0);
+    }
+
+    /// Where the ground ends the beam stops short of it, and the pools before it stay as they were.
+    #[test]
+    fn the_drivers_beam_is_cut_short_not_squeezed() {
+        let c = hex_core::TileCatalog::builtin().unwrap();
+        let mut app = lamp_app(0.0, 0.0);
+        let world = app.world_mut();
+        world.insert_resource(crate::walk::tests::world_at(
+            &c,
+            &[(0, 0, "road_straight", 0, 0)],
+        ));
+        world.resource_mut::<CarsView>().cars[0].id = PLAYER_ID;
+        let old: Vec<Entity> = world
+            .query_filtered::<Entity, With<PlayCar>>()
+            .iter(world)
+            .collect();
+        for e in old {
+            world.despawn(e);
+        }
+        world.spawn((
+            PlayCar(PLAYER_ID),
+            Transform::from_xyz(0.0, crate::cars::ROAD_SURFACE_Y, 0.0),
+        ));
+        app.update();
+        app.update();
+        let world = app.world_mut();
+        let (t, reach) = world
+            .query::<(&Transform, &DriverReach)>()
+            .single(world)
+            .unwrap();
+        assert_eq!(t.scale, Vec3::ONE);
+        assert!(reach.0 > 5.0 && reach.0 < 12.0, "{}", reach.0);
+        assert_eq!(driver_light(0.62, 8.0, 0.9, 8.0), 0.0);
+        let (cut, whole) = (
+            driver_light(0.62, 3.0, 0.7, 8.0),
+            driver_light(0.62, 3.0, 0.7, DRIVER_BEAM),
+        );
+        assert_eq!(cut, whole);
     }
 
     fn lamp_app(tunnel: f32, hour: f32) -> App {

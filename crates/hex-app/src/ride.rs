@@ -1,7 +1,8 @@
 //! Riding a vehicle from walk mode (PRD P8): the mount inside [`WalkSession`]. E (or the `ride`
-//! command) boards the train vehicle in reach and gets off again. While mounted the walker's feet
-//! and eye are the vehicle's drawn transform times its seat, and the mouse turns the view as an
-//! offset from the vehicle's yaw, so the view turns with the vehicle.
+//! command) boards the train vehicle in reach, else takes a car ([`crate::drive`]), and gets off
+//! again. While mounted the walker's feet and eye are the vehicle's drawn transform times its seat,
+//! and the mouse turns the view as an offset from the vehicle's yaw, so the view turns with the
+//! vehicle.
 //!
 //! [`sync`] runs after the vehicles' poses and the walk ground are written and before the state is
 //! published, so the eye and the drawn vehicle use the same pose in the same frame.
@@ -14,6 +15,7 @@ use hex_play::{
 use hex_render::{ActiveScenario, Scenario};
 
 use crate::app_plugins::AppSet;
+use crate::drive::{CarRide, Cars};
 use crate::game::{GameEvent, GameState};
 use crate::walk::{
     self, EYE_HEIGHT, LOOK_RAD_PER_PX, MAX_PITCH, WalkRequest, WalkSession, Walker, yaw_of_heading,
@@ -23,6 +25,7 @@ use crate::walk::{
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub enum Mount {
     Train(TrainRide),
+    Car(CarRide),
 }
 
 impl Mount {
@@ -30,6 +33,14 @@ impl Mount {
     pub fn kind(&self) -> &'static str {
         match self {
             Mount::Train(_) => "train",
+            Mount::Car(_) => "car",
+        }
+    }
+
+    pub fn train(&self) -> Option<&TrainRide> {
+        match self {
+            Mount::Train(r) => Some(r),
+            Mount::Car(_) => None,
         }
     }
 }
@@ -45,11 +56,29 @@ pub struct TrainRide {
     pub pitch: f32,
 }
 
-/// The vehicle E would board, the one with the seat.
+/// What E would board: the train vehicle with the seat, or a car of the walker's own.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub struct InReach {
-    pub vehicle: u64,
-    pub train: u64,
+pub enum InReach {
+    Train { vehicle: u64, train: u64 },
+    Car,
+}
+
+impl InReach {
+    /// The kind as `state().walk.boards` reports it.
+    pub fn kind(&self) -> &'static str {
+        match self {
+            InReach::Train { .. } => "train",
+            InReach::Car => "car",
+        }
+    }
+
+    /// The vehicle and train ids it would ride.
+    pub fn train(&self) -> Option<(u64, u64)> {
+        match *self {
+            InReach::Train { vehicle, train } => Some((vehicle, train)),
+            InReach::Car => None,
+        }
+    }
 }
 
 /// The E key and the `ride` command.
@@ -59,15 +88,23 @@ pub enum RideRequest {
     Toggle,
     Board,
     Leave,
-    /// Look, in degrees: `yaw` clockwise from the vehicle's engine end.
+    /// Look, in degrees: `yaw` clockwise from the vehicle's engine end, or the car's nose.
     Look {
         yaw: Option<f32>,
         pitch: Option<f32>,
     },
+    /// Driving: hold the pedals (0 to 1; `None` keeps one as it is) and pick an exit.
+    Drive {
+        throttle: Option<f32>,
+        brake: Option<f32>,
+        exit: Option<hex_sim::Exit>,
+    },
+    /// Driving: turn round in the road.
+    TurnRound,
 }
 
 /// The pitch (radians) a rider boards at.
-const BOARD_PITCH: f32 = -0.06;
+pub(crate) const BOARD_PITCH: f32 = -0.06;
 
 /// The walker yaw that faces a vehicle's engine end: the vehicle's yaw runs from +x toward +z, the
 /// walker's from -z toward -x.
@@ -97,7 +134,7 @@ fn refusal(e: NoStepOff) -> &'static str {
     }
 }
 
-fn refuse(s: &mut WalkSession, reason: &'static str) {
+pub(crate) fn refuse(s: &mut WalkSession, reason: &'static str) {
     s.ride_refused = Some(reason);
     crate::game::publish_event(&GameEvent::ActionRefused {
         action: "ride",
@@ -107,6 +144,7 @@ fn refuse(s: &mut WalkSession, reason: &'static str) {
 
 /// Boards, rides and leaves (see the module docs). Photo mode holds the camera while it is open;
 /// the mount waits and takes the camera back at the vehicle's pose when it closes.
+#[allow(clippy::too_many_arguments)]
 pub fn sync(
     game: Res<GameState>,
     active: Res<ActiveScenario>,
@@ -114,47 +152,74 @@ pub fn sync(
     kit: Res<TrainKit>,
     ground: Res<WalkGround>,
     mut session: ResMut<WalkSession>,
+    mut cars: Cars,
     mut cams: Query<&mut Transform, hex_render::post::GameCamera>,
 ) {
     let s = &mut *session;
-    if !game.walk_mode || s.saved.is_none() {
+    let keys = std::mem::take(&mut s.keys);
+    cars.repaint(s.paint);
+    let walking = game.walk_mode && s.saved.is_some();
+    if !walking {
         s.end_ride();
+    }
+    // Leaving walk mode, a load and a scenario switch all end here with the car still on the road.
+    let play = active.0 == Scenario::Play;
+    if !play && matches!(s.mount, Some(Mount::Car(_))) {
+        s.end_ride();
+    }
+    if !matches!(s.mount, Some(Mount::Car(_))) {
+        cars.abandon();
+    }
+    if !walking {
         return;
     }
     if game.photo_mode {
+        if let Some(Mount::Car(r)) = &mut s.mount {
+            r.held = Vec2::ZERO;
+            r.getting_out = None;
+            cars.release();
+        }
         return;
     }
-    let vehicles: &[StockPose] = if active.0 == Scenario::Play {
-        &view.vehicles
-    } else {
-        &[]
-    };
+    let vehicles: &[StockPose] = if play { &view.vehicles } else { &[] };
     let was = s.mount;
     s.in_reach = None;
     if s.mount.is_none() {
         let near = ride::boarding(vehicles, &ground, s.walker.feet, |k| kit.draws(k));
-        s.in_reach = near.map(|(v, _)| InReach {
-            vehicle: v.id,
-            train: v.train,
-        });
+        if play {
+            cars.request_kit();
+        }
+        s.in_reach = match near {
+            Some((v, _)) => Some(InReach::Train {
+                vehicle: v.id,
+                train: v.train,
+            }),
+            None => (play && cars.offers(&s.walker, &ground)).then_some(InReach::Car),
+        };
         if let Some(WalkRequest::Ride(r)) = s.requests.front().copied() {
             s.requests.pop_front();
             match (r, near) {
                 (RideRequest::Toggle | RideRequest::Board, Some((v, seat))) => board(s, v, seat),
+                (RideRequest::Toggle | RideRequest::Board, None) if play => cars.board(s, &ground),
                 (RideRequest::Toggle | RideRequest::Board, None) => refuse(s, "nothing_in_reach"),
                 (RideRequest::Leave | RideRequest::Look { .. }, _) => refuse(s, "not_riding"),
+                (RideRequest::Drive { .. } | RideRequest::TurnRound, _) => {
+                    refuse(s, "not_driving");
+                }
             }
         }
     }
-    if let Some(Mount::Train(mut r)) = s.mount {
-        match vehicles.iter().find(|v| v.id == r.vehicle) {
+    match s.mount {
+        Some(Mount::Train(mut r)) => match vehicles.iter().find(|v| v.id == r.vehicle) {
             Some(v) => ride_on(s, &mut r, v, vehicles, &ground),
             None => {
                 let feet = ride::put_off(vehicles, &ground, s.walker.feet);
                 put_down(s, feet);
                 info!("ride: the vehicle is gone, put down at {feet}");
             }
-        }
+        },
+        Some(Mount::Car(mut r)) => cars.drive_on(s, &mut r, keys, vehicles, &ground),
+        None => {}
     }
     if (was.is_some() || s.mount.is_some())
         && let Some(mut t) = cams.iter_mut().next()
@@ -178,8 +243,9 @@ fn board(s: &mut WalkSession, v: &StockPose, seat: Seat) {
 }
 
 /// Stands the walker at `feet`, off the vehicle, facing as it did.
-fn put_down(s: &mut WalkSession, feet: Vec3) {
+pub(crate) fn put_down(s: &mut WalkSession, feet: Vec3) {
     s.mount = None;
+    s.driving = None;
     s.ride_refused = None;
     s.walker = Walker {
         feet,
@@ -219,6 +285,9 @@ fn ride_on(
                 }
             }
             WalkRequest::Ride(RideRequest::Board) => refuse(s, "riding"),
+            WalkRequest::Ride(RideRequest::Drive { .. } | RideRequest::TurnRound) => {
+                refuse(s, "not_driving");
+            }
             WalkRequest::Ride(RideRequest::Look { yaw, pitch }) => {
                 if let Some(y) = yaw.filter(|y| y.is_finite()) {
                     r.look = yaw_of_heading(y);
@@ -272,6 +341,7 @@ pub fn add(app: &mut App) {
         sync.in_set(AppSet::Cars)
             .after(walk::sync)
             .after(crate::sim::publish_trains)
+            .after(crate::sim::publish_cars)
             .after(hex_play::walk::sync),
     );
 }
@@ -358,6 +428,8 @@ mod tests {
                 StockKind::ALL.map(|k| (k, vec![])),
             )))
             .init_resource::<TrainsView>()
+            .init_resource::<hex_play::cars::CarsView>()
+            .init_resource::<hex_play::cars::CarKit>()
             .init_resource::<WalkSession>()
             .init_resource::<AgentsPaused>()
             .init_resource::<PhotoSession>()
@@ -448,7 +520,7 @@ mod tests {
     fn riding(app: &App) -> TrainRide {
         match session(app).mount {
             Some(Mount::Train(r)) => r,
-            None => panic!("not riding: {}", state(app)),
+            _ => panic!("not riding: {}", state(app)),
         }
     }
 

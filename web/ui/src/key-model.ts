@@ -100,14 +100,16 @@ export function keyAction(
 /**
  * A key press while walking (walk.ts): F and Esc leave walk mode, P opens photo mode from the
  * walker's eye (owner 2026-12-10), the build keys are swallowed, and the rest (WASD, the arrows,
- * Shift, Space, T, and E, which boards the train in reach and gets off) pass to the engine. A Ctrl or Cmd chord always passes.
+ * Shift, Space, T, and E, which takes the train or car in reach and gets off) pass to the engine.
+ * `driving`, R turns the car round there too. A Ctrl or Cmd chord always passes.
  */
 export type WalkKey = "leave_walk" | "photo" | "swallow" | "pass";
 
-export function walkKey(e: Pick<KeyboardEvent, "key" | "code" | "ctrlKey" | "metaKey">): WalkKey {
+export function walkKey(e: Pick<KeyboardEvent, "key" | "code" | "ctrlKey" | "metaKey">, driving = false): WalkKey {
   if (e.ctrlKey || e.metaKey) return "pass";
   const k = normalKey(e);
   if (k === "f" || k === "Escape") return "leave_walk";
   if (k === "p") return "photo";
+  if (k === "r" && driving) return "pass";
   return /^(r|b|h|Tab|F6|Enter|[0-9=-])$/.test(e.code === "Tab" ? "Tab" : k) ? "swallow" : "pass";
 }

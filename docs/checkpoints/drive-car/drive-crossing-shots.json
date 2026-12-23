@@ -1,0 +1,72 @@
+{
+  "command": [
+    "target/release/hex-world",
+    "--script",
+    "docs/checkpoints/drive-car/drive-crossing.json",
+    "--size",
+    "1600x1000",
+    "--seed",
+    "1",
+    "--fps",
+    "off",
+    "--tilt",
+    "off",
+    "--scenario",
+    "play",
+    "--clock",
+    "fixed",
+    "--water_clock",
+    "fixed"
+  ],
+  "env": {},
+  "attempts": [
+    {
+      "load_before": [
+        4.7,
+        9.21,
+        8.34
+      ],
+      "exit": 0,
+      "timed_out": false,
+      "seconds": 57.6,
+      "load_after": [
+        3.39,
+        8.03,
+        7.95
+      ],
+      "frames": {
+        "drive-crossing-closed": {
+          "mean": 0.2183,
+          "luma": 0.2162,
+          "contrast": 0.1068,
+          "problem": null
+        },
+        "drive-crossing-train": {
+          "mean": 0.1695,
+          "luma": 0.171,
+          "contrast": 0.0938,
+          "problem": null
+        },
+        "drive-crossing-train-side": {
+          "mean": 0.1829,
+          "luma": 0.1793,
+          "contrast": 0.1021,
+          "problem": null
+        },
+        "drive-crossing-over": {
+          "mean": 0.2577,
+          "luma": 0.2581,
+          "contrast": 0.086,
+          "problem": null
+        },
+        "drive-crossing-refused": {
+          "mean": 0.2508,
+          "luma": 0.2536,
+          "contrast": 0.0873,
+          "problem": null
+        }
+      },
+      "problems": []
+    }
+  ]
+}

@@ -74,8 +74,8 @@ export function isPose(v: unknown): v is CameraPose {
 }
 
 /**
- * The camera pose on screen. A rider's place moves with its train and may be over a viaduct, where
- * `walk_to` would stand the walker in the valley, so riding stores the orbit camera alone and a
+ * The camera pose on screen. A rider's place moves with its train or car and may be over a viaduct,
+ * where `walk_to` would stand the walker in the valley, so riding stores the orbit camera alone and a
  * reload returns to it. Null without an orbit camera (other scenarios, before the camera exists).
  */
 export function poseOf(

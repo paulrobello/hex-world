@@ -186,6 +186,11 @@ export type Command =
   | { cmd: "walk_look"; heading: number | null; pitch: number | null }
   | { cmd: "ride"; on: boolean | null }
   | { cmd: "ride_look"; yaw: number | null; pitch: number | null }
+  /** Driving: a null pedal stays as it is; both hold until the next `drive` or a pedal key. */
+  | { cmd: "drive"; throttle: number | null; brake: number | null; exit: DriveExit | null }
+  | { cmd: "turn_round" }
+  /** The paint of the car the player drives, now and later. */
+  | { cmd: "set_car_paint"; paint: CarPaint }
   /** Developer overlays: each switch given is set, omitted ones keep theirs. Never saved. */
   | {
       cmd: "debug";
@@ -641,10 +646,88 @@ export type PropKind =
 export type WalkBlocked = PropKind | "water" | "edge" | "steep";
 
 /** What the walker rides or E would board. */
-export type MountKind = "train";
+export type MountKind = "train" | "car";
 
-/** Why boarding, getting off or a `walk_step` aboard was refused. */
-export type RideRefusal = "nothing_in_reach" | "not_riding" | "riding" | "tunnel" | "viaduct" | "bridge" | "no_room";
+/** Why boarding, getting off, turning round or a `walk_step` aboard was refused. */
+export type RideRefusal =
+  | "nothing_in_reach"
+  | "not_riding"
+  | "not_driving"
+  | "riding"
+  | "tunnel"
+  | "viaduct"
+  | "bridge"
+  | "no_room"
+  /** No car here: another is in the way, its pieces are still loading, or cars turn in and out here. */
+  | "road_busy"
+  | "loading"
+  | "forecourt"
+  /** On foot, too close to a level crossing for a car; driving, no getting out on one. */
+  | "crossing"
+  | "turning"
+  | "turn_moving"
+  | "turn_no_room"
+  | "turn_blocked"
+  | "turn_crossing";
+
+/** The paints of the car the player drives, in the C key's order (`hex_play::cars::PAINT_NAMES`). */
+export const CAR_PAINTS = [
+  "white",
+  "silver",
+  "graphite",
+  "black",
+  "red",
+  "blue",
+  "teal",
+  "green",
+  "yellow",
+  "orange",
+  "beige",
+  "maroon",
+] as const;
+export type CarPaint = (typeof CAR_PAINTS)[number];
+
+/** A way out of a junction. */
+export type DriveExit = "left" | "straight" | "right";
+
+/** What keeps the car from going faster. */
+export type DriveLimit = "none" | "bend" | "traffic" | "crossing" | "leaving_crossing" | "road_end";
+
+/** Why the car went from under its driver. */
+export type CarLost = "road_gone" | "tunnel_gone" | "train";
+
+/** A junction on the car's way. */
+export interface JunctionAhead {
+  /** Metres to it. */
+  distance: number;
+  /** Left to right. */
+  exits: DriveExit[];
+  chosen: DriveExit;
+  /** The car is too close to change its exit. */
+  locked: boolean;
+}
+
+/** `state().walk.driving`: the car while driving. */
+export interface DrivingState {
+  /** m/s, never negative. */
+  speed: number;
+  reversing: boolean;
+  /** In a three-point turn: the pedals do nothing. */
+  turning: boolean;
+  /** 0 to 1. */
+  throttle: number;
+  brake: number;
+  /** Braking to let the driver out; the throttle calls it off. */
+  getting_out: boolean;
+  limit: DriveLimit;
+  /** Metres left before it stops at its road's end, once that is in sight. */
+  road_end: number | null;
+  in_tunnel: boolean;
+  /** Those in sight, nearest first. The exit keys act on the first that is not locked. */
+  junctions: JunctionAhead[];
+  /** An exit asked for before its junction is in sight. */
+  wish: DriveExit | null;
+}
 
 /** `state().walk`: first-person walk mode (PRD P8). Position fields are null while it is off. */
 export interface WalkState {
@@ -680,6 +763,12 @@ export interface WalkState {
   boards_train: number | null;
   /** The last refusal, until a boarding or getting off succeeds. */
   ride_refused: RideRefusal | null;
+  /** The car while driving, else null. */
+  driving: DrivingState | null;
+  /** Why the last car went from under its driver, until the next boarding or leaving walk mode. */
+  car_lost: CarLost | null;
+  /** The paint setting, reported whether driving or not. */
+  car_paint: CarPaint;
   /** The walk speed setting (m/s, 2.8 to 8), reported whether walk mode is on or not. */
   walk_speed: number;
   /** Shift's speed: always twice `walk_speed`. */
@@ -980,6 +1069,9 @@ export const COMMAND_FIELDS: { [K in Command["cmd"]]: string[] } = {
   walk_look: keys<CommandOf<"walk_look">>({ heading: true, pitch: true }),
   ride: keys<CommandOf<"ride">>({ on: true }),
   ride_look: keys<CommandOf<"ride_look">>({ yaw: true, pitch: true }),
+  drive: keys<CommandOf<"drive">>({ throttle: true, brake: true, exit: true }),
+  turn_round: keys<CommandOf<"turn_round">>({}),
+  set_car_paint: keys<CommandOf<"set_car_paint">>({ paint: true }),
   debug: keys<CommandOf<"debug">>({
     lod_tint: true,
     force_lod: true,
@@ -1048,6 +1140,8 @@ export const ENUMS = {
   edge_status: keys<Record<EdgeStatus, true>>({ Compatible: true, Incompatible: true, Neutral: true }),
   flow_dir: keys<Record<FlowDir, true>>({ in: true, out: true }),
   refusal: [...REFUSAL_CODES],
+  drive_exit: keys<Record<DriveExit, true>>({ left: true, straight: true, right: true }),
+  car_paint: [...CAR_PAINTS],
   dof: keys<Record<Dof, true>>({ off: true, tilt: true, manual: true }),
   photo_filter: keys<Record<PhotoFilter, true>>({ normal: true, mono: true, sepia: true }),
   // Display order, not sorted: the schema lists the presets as the engine shows them.
@@ -1188,9 +1282,26 @@ export const STATE_FIELDS = {
     boards_vehicle: true,
     boards_train: true,
     ride_refused: true,
+    driving: true,
+    car_lost: true,
+    car_paint: true,
     walk_speed: true,
     sprint_speed: true,
   }),
+  driving: keys<DrivingState>({
+    speed: true,
+    reversing: true,
+    turning: true,
+    throttle: true,
+    brake: true,
+    getting_out: true,
+    limit: true,
+    road_end: true,
+    in_tunnel: true,
+    junctions: true,
+    wish: true,
+  }),
+  junction_ahead: keys<JunctionAhead>({ distance: true, exits: true, chosen: true, locked: true }),
   grade: keys<GradeState>({ name: true, default: true, presets: true }),
   grade_preset: keys<GradePreset>({ name: true, detail: true }),
   grass: keys<GrassState>({

@@ -7,15 +7,20 @@ use bevy::prelude::*;
 use hex_core::{Axial, PlacedTile, TileCatalog, World};
 use hex_play::{
     cars::{CarKind, CarPose, CarsView},
+    drive::PLAYER_KIND,
     play::{
         PlaySystems, affordances,
         rise::{PlayRises, ReducedMotion},
     },
     trains::{StockKind, StockPose, TrainsView},
+    walk::BODY_RADIUS,
 };
 use hex_render::{ActiveScenario, AgentsPaused, Scenario};
 use hex_render::{RenderConfig, post::QualityTier};
-use hex_sim::{CAR_FADE_TICKS, HIGH_TIER_CAR_CAP, SimConfig, Simulation, TICK_HZ};
+use hex_sim::{
+    CAR_FADE_TICKS, DriveInput, HIGH_TIER_CAR_CAP, PLAYER_CAR, PlayerCar, PlayerLost, SimConfig,
+    Simulation, SpawnRefusal, TICK_HZ, TurnRefusal, geom,
+};
 use serde_json::{Value, json};
 
 use crate::game::{GameEvent, GameState};
@@ -287,6 +292,83 @@ impl CarSim {
         true
     }
 
+    pub fn has_roads(&self) -> bool {
+        let roads = self.sim.network(hex_core::NetworkKind::Road);
+        roads.links().next().is_some()
+    }
+
+    /// The road links in the cell under `p` and those beside it.
+    fn roads_near(&self, p: Vec2) -> impl Iterator<Item = &hex_sim::Link> {
+        let roads = self.sim.network(hex_core::NetworkKind::Road);
+        let cell = hex_play::boids::plan::cell_at(p);
+        std::iter::once(cell)
+            .chain((0..6).map(move |e| cell.neighbor(e)))
+            .flat_map(|c| roads.links_of(c).map(|(_, l)| l))
+    }
+
+    /// Whether a road runs near `p`: cheap, unlike [`CarSim::player_place`], which goes over every
+    /// road.
+    pub fn road_near(&self, p: Vec2) -> bool {
+        self.roads_near(p).next().is_some()
+    }
+
+    /// Whether a body at `p` stands on a road.
+    pub fn on_road(&self, p: Vec2) -> bool {
+        self.roads_near(p)
+            .any(|l| geom::distance_to_polyline(p.into(), l.points()) < ROAD_HALF + BODY_RADIUS)
+    }
+
+    /// The player's car, if there is one (also while it fades out after its driver left).
+    pub fn player(&self) -> Option<&PlayerCar> {
+        self.sim.player()
+    }
+
+    pub fn player_lost(&self) -> Option<(PlayerLost, hex_sim::Pose)> {
+        self.sim.player_lost()
+    }
+
+    /// Where a car for the player would stand, or why there is none. Changes nothing.
+    pub fn player_place(
+        &self,
+        at: Vec2,
+        reach: f32,
+        heading: Vec2,
+    ) -> Result<CarPose, SpawnRefusal> {
+        let place = self
+            .sim
+            .player_place(at.into(), reach, Some(heading.into()))?;
+        Ok(player_car(place, 1.0, 0.0))
+    }
+
+    pub fn spawn_player(
+        &mut self,
+        at: Vec2,
+        reach: f32,
+        heading: Vec2,
+    ) -> Result<(), SpawnRefusal> {
+        self.sim
+            .spawn_player(at.into(), reach, Some(heading.into()))
+    }
+
+    pub fn drive(&mut self, input: DriveInput) {
+        self.sim.drive(input);
+    }
+
+    pub fn turn_round(&mut self) -> Result<(), TurnRefusal> {
+        self.sim.turn_round()
+    }
+
+    pub fn leave_player(&mut self, fade_ticks: u64) {
+        self.sim.leave(fade_ticks);
+    }
+
+    /// The player's car as it is drawn, `alpha` of the way from the previous tick to the latest.
+    pub fn player_pose(&self, alpha: f32) -> Option<CarPose> {
+        let p = self.sim.player()?;
+        let opacity = 1.0 - affordances::ease(self.sim.fade(PLAYER_CAR, alpha));
+        Some(player_car(p.pose_at(alpha), opacity, p.lamps_at(alpha)))
+    }
+
     fn refresh(&mut self) {
         self.stats = SimStats {
             cars: self.sim.cars().len(),
@@ -403,6 +485,21 @@ impl CarSim {
                     .collect::<Vec<_>>()
             ),
         );
+    }
+}
+
+/// Half a road's width (m), kerb to kerb.
+const ROAD_HALF: f32 = 3.0;
+
+/// The player's car at `pose`: always one body type and, by its id, one paint.
+fn player_car(pose: hex_sim::Pose, opacity: f32, lamps: f32) -> CarPose {
+    CarPose {
+        id: PLAYER_CAR.0,
+        kind: PLAYER_KIND,
+        pos: pose.pos,
+        yaw: pose.yaw(),
+        opacity,
+        lamps,
     }
 }
 
@@ -613,7 +710,8 @@ pub fn publish_cars(
         return;
     }
     let (cars, parked) = (sim.sim.cars(), sim.sim.parked());
-    if cars.is_empty() && parked.is_empty() && view.cars.is_empty() {
+    let player = sim.player_pose(fixed.overstep_fraction());
+    if cars.is_empty() && parked.is_empty() && player.is_none() && view.cars.is_empty() {
         return;
     }
     let alpha = fixed.overstep_fraction();
@@ -644,6 +742,7 @@ pub fn publish_cars(
             lamps: 0.0,
         }
     }));
+    view.cars.extend(player);
 }
 
 #[cfg(test)]

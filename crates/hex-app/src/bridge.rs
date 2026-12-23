@@ -410,6 +410,9 @@ mod schema {
         r#"{"cmd":"walk_look","heading":180,"pitch":0}"#,
         r#"{"cmd":"ride","on":true}"#,
         r#"{"cmd":"ride_look","yaw":-90,"pitch":0}"#,
+        r#"{"cmd":"drive","throttle":1,"brake":0,"exit":"left"}"#,
+        r#"{"cmd":"turn_round"}"#,
+        r#"{"cmd":"set_car_paint","paint":"red"}"#,
         r#"{"cmd":"debug","lod_tint":true,"force_lod":"auto","perf":true,"grid":false,"sockets":false,"colliders":false,"scatter":false,"networks":false}"#,
     ];
 
@@ -460,6 +463,9 @@ mod schema {
             Command::WalkLook { .. } => "walk_look",
             Command::Ride { .. } => "ride",
             Command::RideLook { .. } => "ride_look",
+            Command::Drive { .. } => "drive",
+            Command::TurnRound => "turn_round",
+            Command::SetCarPaint { .. } => "set_car_paint",
             Command::Debug { .. } => "debug",
         }
     }
@@ -767,12 +773,20 @@ mod schema {
         ))
         .unwrap();
         let walk = crate::walk::state_json(
-            &crate::walk::WalkSession::default(),
+            &crate::walk::WalkSession {
+                driving: Some(crate::drive::DriveState {
+                    junctions: vec![Default::default()],
+                    ..Default::default()
+                }),
+                ..Default::default()
+            },
             &hex_play::walk::WalkGround::default(),
         );
         json!({
             "frame_cap": keys(&crate::frame_cap::FrameCap(Some(60)).json()),
             "walk": keys(&walk),
+            "driving": keys(&walk["driving"]),
+            "junction_ahead": keys(&walk["driving"]["junctions"][0]),
             "grade": keys(&grade),
             "grass": keys(&grass),
             "grade_preset": keys(&grade["presets"][0]),
@@ -911,6 +925,8 @@ mod schema {
                 "level_step": serde_variants::<LevelStep>(r#""__none__""#),
                 "shape_step": serde_variants::<ShapeStep>(r#""__none__""#),
                 "toggle": serde_variants::<Toggle>(r#""__none__""#),
+                "drive_exit": serde_variants::<crate::control::DriveExit>(r#""__none__""#),
+                "car_paint": hex_play::cars::PAINT_NAMES,
                 "dof": serde_variants::<crate::photo::Dof>(r#""__none__""#),
                 "photo_filter": serde_variants::<crate::photo_fx::PhotoFilter>(r#""__none__""#),
                 "edge_status": edge_status_names(),

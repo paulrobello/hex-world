@@ -5060,6 +5060,11 @@
       "scatter",
       "sockets"
     ],
+    "drive": [
+      "brake",
+      "exit",
+      "throttle"
+    ],
     "dump_state": [
       "name"
     ],
@@ -5136,6 +5141,9 @@
     "set_car_cap": [
       "cap"
     ],
+    "set_car_paint": [
+      "paint"
+    ],
     "set_frame_cap": [
       "fps"
     ],
@@ -5195,6 +5203,7 @@
     "toggle": [
       "what"
     ],
+    "turn_round": [],
     "undo": [],
     "unpin": [],
     "wait": [
@@ -5222,6 +5231,20 @@
     ]
   },
   "enums": {
+    "car_paint": [
+      "white",
+      "silver",
+      "graphite",
+      "black",
+      "red",
+      "blue",
+      "teal",
+      "green",
+      "yellow",
+      "orange",
+      "beige",
+      "maroon"
+    ],
     "day_speed": [
       "min1",
       "min20",
@@ -5232,6 +5255,11 @@
       "manual",
       "off",
       "tilt"
+    ],
+    "drive_exit": [
+      "left",
+      "right",
+      "straight"
     ],
     "edge_status": [
       "Compatible",
@@ -5527,6 +5555,19 @@
       "q",
       "r"
     ],
+    "driving": [
+      "brake",
+      "getting_out",
+      "in_tunnel",
+      "junctions",
+      "limit",
+      "reversing",
+      "road_end",
+      "speed",
+      "throttle",
+      "turning",
+      "wish"
+    ],
     "fits": [
       "entries",
       "nearest",
@@ -5592,6 +5633,12 @@
       "empty",
       "slot",
       "tile"
+    ],
+    "junction_ahead": [
+      "chosen",
+      "distance",
+      "exits",
+      "locked"
     ],
     "last_result": [
       "action",
@@ -5709,8 +5756,11 @@
       "boards",
       "boards_train",
       "boards_vehicle",
+      "car_lost",
+      "car_paint",
       "cell",
       "distance",
+      "driving",
       "eye",
       "feet",
       "ground",

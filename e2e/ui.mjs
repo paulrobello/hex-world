@@ -1616,6 +1616,97 @@ try {
   await key("f");
   await waitFor(async () => !(await st()).walk.on, "F leaves walk mode after the ride");
   await waitFor(async () => (await st()).camera.pos.every((v, i) => Math.abs(v - orbitRide.pos[i]) < 1e-3), "the orbit camera is back");
+
+  // Drive a car (PRD P8) on a dead-end road into a Y junction: the hint offers E beside the road, E gets
+  // in on the real keyboard, W drives with the hint naming the exit, A changes it, C repaints the
+  // car, S stops, photo mode returns to the seat, R turns round, E at speed brakes and gets out onto the verge, and a
+  // reload at the wheel returns to the orbit camera.
+  await page.evaluate(() => {
+    const put = (id, cells) => [{ cmd: "select_tile", id }, ...cells.map(([q, r]) => ({ cmd: "place", q, r, level: 0 }))];
+    window.hexWorld.cmd([
+      { cmd: "new_world" }, { cmd: "wait", frames: 5 },
+      ...put("road_straight", [[1, 0], [1, 1], [1, 2]]),
+      ...put("road_junction", [[1, 3]]),
+      { cmd: "camera", pos: [18, 62, 98], look_at: [30, 0, 20] },
+    ]);
+  });
+  await waitFor(async () => (await play()).tiles.length === 5, "the road is placed");
+  await worldSettled("the road has risen");
+  const orbitDrive = (await st()).camera;
+  const line = () => text(".walk-hint__look");
+  const car = async () => (await st()).walk.driving;
+  await page.focus("canvas#hex-world");
+  await key("f");
+  await waitFor(async () => (await st()).walk.on, "F enters walk mode beside the road");
+  await page.evaluate(() => window.hexWorld.cmd({ cmd: "walk_to", x: 45.2, z: 21.9, heading: 330, pitch: -4 }));
+  await waitFor(async () => (await st()).walk.boards === "car", "a car is on offer beside the road", 60_000);
+  await waitFor(async () => (await hintKeys()).startsWith("E drive a car"), "the hint offers E drive a car");
+  await shot("drive-1-hint-offer");
+  await key("e");
+  const drive0 = await waitFor(async () => { const w = (await st()).walk; return w.riding === "car" && w; }, "E gets in");
+  await waitFor(async () => (await hintKeys()) === "W go · S brake · A D pick exit · R turn round · C paint · E get out · P photo", "the hint lists the driving keys");
+  const box = await page.locator(".walk-hint").boundingBox();
+  check(box.x >= 0 && box.x + box.width <= 1440, `the driving hint fits (${Math.round(box.width)} px)`);
+  await page.keyboard.down("w");
+  await waitFor(async () => (await car())?.limit === "road_end", "W drives to the road's end", 30_000);
+  await waitFor(async () => (await line()) === "The road ends here, R turns round", "the hint says the road ends");
+  await waitFor(async () => (await car()).speed === 0, "and the car stops there");
+  await page.keyboard.up("w");
+  await shot("drive-2-hint-road-end");
+  await key("r");
+  await waitFor(async () => (await car()).turning, "R turns round");
+  await waitFor(async () => (await line()) === "Turning round", "the hint says so");
+  await waitFor(async () => !(await car()).turning, "the turn ends", 30_000);
+  await page.keyboard.down("w");
+  await waitFor(async () => (await line()) === "Right at the next junction", "the hint names the exit ahead", 30_000);
+  await key("a");
+  await waitFor(async () => (await car()).junctions.some((j) => j.chosen === "left"), "A picks the left exit");
+  await waitFor(async () => (await line()) === "Left at the next junction", "and the hint follows");
+  await shot("drive-3-hint-junction");
+  await key("c");
+  await waitFor(async () => (await st()).walk.car_paint === "teal", "C gives the car its next paint");
+  await waitFor(async () => (await page.evaluate(() => localStorage.getItem("hexWorld.carPaint"))) === "teal", "and the paint is kept");
+  await page.keyboard.up("w");
+  await page.keyboard.down("s");
+  await waitFor(async () => (await car()).speed === 0, "S stops the car");
+  await page.keyboard.up("s");
+  const drive1 = (await st()).walk;
+  check(Math.hypot(drive1.feet[0] - drive0.feet[0], drive1.feet[2] - drive0.feet[2]) > 5, "the drive carried the walker");
+  await key("p");
+  await waitFor(async () => (await play()).photo_mode, "P opens photo mode from the wheel");
+  await key("p");
+  await waitFor(async () => !(await play()).photo_mode, "P closes it");
+  check((await st()).walk.riding === "car", "photo mode returns to the wheel");
+  await waitFor(async () => /click to look around$/i.test(await line()), "and with the pointer free the hint says to click");
+  await page.keyboard.down("w");
+  await waitFor(async () => (await car()).speed > 5, "W drives on");
+  await key("e");
+  await waitFor(async () => (await line()) === "Stopping to let you out", "E at speed brakes");
+  await shot("drive-4-hint-stopping");
+  await page.keyboard.up("w");
+  const drive2 = await waitFor(async () => { const w = (await st()).walk; return !w.riding && w; }, "E gets out");
+  check(drive2.ride_refused === null && drive2.blocked === null && drive2.ground !== null, `on foot on ${drive2.tile}`);
+  await waitFor(async () => (await hintKeys()).includes("WASD walk"), "the hint is the walker's again");
+  await waitFor(async () => (await st()).walk.boards === "car", "and a car is on offer again");
+  await key("e");
+  await waitFor(async () => (await st()).walk.riding === "car", "E gets in again");
+  await key("f");
+  await waitFor(async () => !(await st()).walk.on, "F leaves walk mode from the wheel");
+  await waitFor(async () => (await st()).camera.pos.every((v, i) => Math.abs(v - orbitDrive.pos[i]) < 1e-3), "the orbit camera is back");
+  await key("f");
+  await waitFor(async () => (await st()).walk.on, "F enters again");
+  await page.evaluate(() => window.hexWorld.cmd({ cmd: "walk_to", x: 45.2, z: 21.9, heading: 330, pitch: -4 }));
+  await waitFor(async () => (await st()).walk.boards === "car", "a car is on offer");
+  await key("e");
+  await waitFor(async () => (await st()).walk.riding === "car", "driving before the reload");
+  await page.waitForTimeout(2500); // the viewer's camera is written every 2 s
+  await page.reload();
+  await page.waitForFunction(() => window.hexWorld?.ready(), null, { timeout: 90_000 });
+  await waitFor(async () => (await play())?.tiles.length === 5, "the reload brings the road back", 30_000);
+  await waitFor(async () => (await st()).camera.pos.every((v, i) => Math.abs(v - orbitDrive.pos[i]) < 0.05), "at the orbit camera", 30_000);
+  const drive3 = (await st()).walk;
+  await waitFor(async () => (await st()).walk.car_paint === "teal", "the paint outlives the reload");
+  check(!drive3.on && drive3.riding === null && drive3.driving === null, "on foot nowhere: walk mode is off after the reload");
 } catch (e) {
   fail(String(e?.stack ?? e));
 } finally {

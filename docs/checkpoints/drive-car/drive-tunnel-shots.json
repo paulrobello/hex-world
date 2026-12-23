@@ -1,0 +1,78 @@
+{
+  "command": [
+    "target/release/hex-world",
+    "--script",
+    "docs/checkpoints/drive-car/drive-tunnel.json",
+    "--size",
+    "1600x1000",
+    "--seed",
+    "1",
+    "--fps",
+    "off",
+    "--tilt",
+    "off",
+    "--scenario",
+    "play",
+    "--clock",
+    "fixed",
+    "--water_clock",
+    "fixed"
+  ],
+  "env": {},
+  "attempts": [
+    {
+      "load_before": [
+        6.57,
+        10.44,
+        8.68
+      ],
+      "exit": 0,
+      "timed_out": false,
+      "seconds": 59.9,
+      "load_after": [
+        4.7,
+        9.21,
+        8.34
+      ],
+      "frames": {
+        "drive-tunnel-mouth": {
+          "mean": 0.1032,
+          "luma": 0.1031,
+          "contrast": 0.1286,
+          "problem": null
+        },
+        "drive-tunnel-inside": {
+          "mean": 0.1855,
+          "luma": 0.1904,
+          "contrast": 0.1009,
+          "problem": null
+        },
+        "drive-tunnel-refused": {
+          "mean": 0.245,
+          "luma": 0.2503,
+          "contrast": 0.1013,
+          "problem": null
+        },
+        "drive-tunnel-end": {
+          "mean": 0.3067,
+          "luma": 0.3033,
+          "contrast": 0.0715,
+          "problem": null
+        },
+        "drive-dusk": {
+          "mean": 0.1767,
+          "luma": 0.1771,
+          "contrast": 0.1073,
+          "problem": null
+        },
+        "drive-night": {
+          "mean": 0.2013,
+          "luma": 0.1919,
+          "contrast": 0.1077,
+          "problem": null
+        }
+      },
+      "problems": []
+    }
+  ]
+}

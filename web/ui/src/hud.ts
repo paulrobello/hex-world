@@ -838,7 +838,7 @@ export class Hud {
       return;
     }
     // Walk mode owns F, Esc and P (photo mode from the walker's eye) and swallows the game keys; WASD,
-    // the arrows, Shift and Space walk in the engine, and E boards a train and gets off.
+    // the arrows, Shift and Space walk in the engine, E takes a train or a car and gets off, and R turns the car round.
     if (st.walk_mode || this.walk.on) {
       if (this.walk.key(e)) take();
       return;

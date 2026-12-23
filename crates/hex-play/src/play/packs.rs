@@ -65,6 +65,8 @@ struct Pack {
 pub struct PackRequests {
     pub selected: Option<String>,
     pub all: bool,
+    /// The cars' pack, whatever is placed: a player can drive on a road with no houses.
+    pub cars: bool,
 }
 
 /// The play kit's packs: their load state, the first-interaction trigger, and the placed tiles
@@ -240,6 +242,9 @@ impl PlayPacks {
             for k in &ids {
                 self.request(k, server);
             }
+        }
+        if requests.is_some_and(|r| r.cars) {
+            self.request(crate::cars::CAR_PACK, server);
         }
         if let Some(sel) = requests.and_then(|r| r.selected.as_deref()) {
             if let Some(def) = catalog.get(sel) {

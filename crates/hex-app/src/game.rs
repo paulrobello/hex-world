@@ -649,7 +649,11 @@ impl GameState {
             | Action::Stride(_)
             | Action::WalkLook(_)
             | Action::Hop
-            | Action::Ride => vec![],
+            | Action::Ride
+            | Action::Pedals(_)
+            | Action::Steer(_)
+            | Action::TurnRound
+            | Action::Repaint => vec![],
             Action::ToggleWalk => self.set_walk(!self.walk_mode),
             Action::ExitWalk => self.set_walk(false),
             Action::SetWalk(on) => self.set_walk(on),

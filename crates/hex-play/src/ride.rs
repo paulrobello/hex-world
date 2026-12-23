@@ -177,24 +177,32 @@ pub fn step_off(
 /// ground clear of every vehicle on the level it rode at, else the nearest of any level.
 pub fn put_off(vehicles: &[StockPose], ground: &WalkGround, feet: Vec3) -> Vec3 {
     // A rider's feet are 1.7 to 2.2 m over the ground the rail lies on.
-    let level = feet.y - 1.9;
-    let clear = |p: Vec3| {
+    nearest_clear(ground, feet.xz(), feet.y - 1.9, |p| {
         vehicles
             .iter()
-            .all(|o| distance(o, p.xz()) >= BODY_RADIUS + STEP_OFF_GAP)
-    };
-    let at = feet.xz();
+            .all(|o| distance(o, p) >= BODY_RADIUS + STEP_OFF_GAP)
+    })
+}
+
+/// The standable ground nearest `at` that is `clear`, on the level at height `y` where there is one
+/// within 24 m, else on any.
+pub(crate) fn nearest_clear(
+    ground: &WalkGround,
+    at: Vec2,
+    y: f32,
+    clear: impl Fn(Vec2) -> bool,
+) -> Vec3 {
     ground
         .nearest_stand_where(at, 24.0, |p| {
-            clear(p) && (p.y - level).abs() < hex_core::LEVEL_STEP / 2.0
+            clear(p.xz()) && (p.y - y).abs() < hex_core::LEVEL_STEP / 2.0
         })
-        .or_else(|| ground.nearest_stand_where(at, 48.0, clear))
+        .or_else(|| ground.nearest_stand_where(at, 48.0, |p| clear(p.xz())))
         .or_else(|| ground.nearest_stand(at))
         .unwrap_or(Vec3::new(at.x, 0.0, at.y))
 }
 
 #[cfg(test)]
-mod tests {
+pub(crate) mod tests {
     use super::*;
     use crate::walk::tests::{mesh_tris, world_at};
     use hex_core::{Axial, HEX_RADIUS, LEVEL_STEP, TileCatalog, Tunnel};
@@ -335,7 +343,7 @@ mod tests {
         }
     }
 
-    fn triangle_distance(p: Vec3, a: Vec3, b: Vec3, c: Vec3) -> f32 {
+    pub(crate) fn triangle_distance(p: Vec3, a: Vec3, b: Vec3, c: Vec3) -> f32 {
         let n = (b - a).cross(c - a);
         let edge = |a: Vec3, b: Vec3| {
             let d = b - a;

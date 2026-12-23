@@ -17,6 +17,14 @@ import bevy_pbr::render::{
     pbr_functions::alpha_discard,
 };
 import hex_render::hooks;
+@if(ENVIRONMENT_MAP)
+import bevy_pbr::light_probe::environment_map::radiance_sample_direction;
+@if(ENVIRONMENT_MAP)
+import bevy_pbr::render::mesh_view_bindings as view_bindings;
+@if(ENVIRONMENT_MAP)
+import bevy_pbr::render::pbr_lighting::perceptualRoughnessToRoughness;
+@if(ENVIRONMENT_MAP)
+import bevy_render::maths::quat_rotate;
 
 @if(PREPASS_PIPELINE)
 import bevy_pbr::{
@@ -46,6 +54,53 @@ fn srgb_to_linear(c: vec3<f32>) -> vec3<f32> {
     let lo = c / 12.92;
     let hi = pow((c + 0.055) / 1.055, vec3(2.4));
     return select(hi, lo, c <= vec3(0.04045));
+}
+
+// The reflection maps carry a baked sun up to a thousand times the sky, blurred into a few bright
+// texels, which on glossy paint show as white squares. The directional light already draws the sun's
+// highlight, so where a reflection is brighter than the sky (map units: the noon sky is about 0.3 and
+// its sun 300 at the paint's level) it is held to the darkest of the sky round it. An evenly bright
+// sky, such as the night map's 1.4, stays as it is.
+const REFLECTION_SKY: f32 = 0.5;
+const REFLECTION_TAPS: i32 = 8;
+// How far round (tangent of the angle) to look: past the sun's blur at the paint's level.
+const REFLECTION_REACH: f32 = 0.36;
+
+@if(ENVIRONMENT_MAP)
+fn reflection_luminance(dir: vec3<f32>, level: f32) -> f32 {
+    @if(MULTIPLE_LIGHT_PROBES_IN_ARRAY)
+    let c = textureSampleLevel(
+        view_bindings::specular_environment_maps[max(view_bindings::light_probes.view_cubemap_index, 0)],
+        view_bindings::environment_map_sampler, dir, level).rgb;
+    @else
+    let c = textureSampleLevel(view_bindings::specular_environment_map,
+        view_bindings::environment_map_sampler, dir, level).rgb;
+    return dot(c, vec3(0.2126, 0.7152, 0.0722));
+}
+
+/// The share of the environment's reflection kept at this fragment: 1 but at and round the sun.
+@if(ENVIRONMENT_MAP)
+fn sunless_share(N: vec3<f32>, V: vec3<f32>, perceptual_roughness: f32) -> f32 {
+    let top = f32(view_bindings::light_probes.smallest_specular_mip_level_for_view);
+    let level = perceptual_roughness * top;
+    let roughness = perceptualRoughnessToRoughness(perceptual_roughness);
+    var dir = radiance_sample_direction(N, reflect(-V, N), roughness);
+    dir = quat_rotate(view_bindings::light_probes.view_rotation, dir);
+    dir.z = -dir.z;
+    dir = normalize(dir);
+    let here = reflection_luminance(dir, level);
+    let side = normalize(cross(dir, select(vec3(0.0, 1.0, 0.0), vec3(1.0, 0.0, 0.0), abs(dir.y) > 0.9)));
+    let up = cross(side, dir);
+    var sky = here;
+    for (var i = 0; i < REFLECTION_TAPS; i++) {
+        let a = 6.2831853 * (f32(i) + 0.5) / f32(REFLECTION_TAPS);
+        let r = REFLECTION_REACH * select(1.0, 0.5, (i & 1) == 1);
+        let tap = dir + r * (cos(a) * side + sin(a) * up);
+        sky = min(sky, reflection_luminance(tap, level));
+    }
+    let bright = smoothstep(REFLECTION_SKY, 2.0 * REFLECTION_SKY, here);
+    let share = mix(1.0, sky / max(here, 1e-4), bright);
+    return select(1.0, share, view_bindings::light_probes.view_cubemap_index >= 0);
 }
 
 @fragment
@@ -84,6 +139,10 @@ fn fragment(in: VertexOutput, @builtin(front_facing) is_front: bool) -> Fragment
 @if(PREPASS_PIPELINE) {
     out = deferred_output(in, pbr_input);
 } @else {
+    @if(ENVIRONMENT_MAP) {
+        pbr_input.specular_occlusion *=
+            sunless_share(pbr_input.N, pbr_input.V, pbr_input.material.perceptual_roughness);
+    }
     out.color = apply_pbr_lighting(pbr_input);
     out.color = main_pass_post_lighting_processing(pbr_input, out.color);
 }

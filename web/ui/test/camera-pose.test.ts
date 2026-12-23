@@ -136,6 +136,12 @@ test("riding stores the orbit alone, so a reload over a viaduct returns to the o
   before.keeper.tick("w1", { play: on, walk: walking({ riding: "train", feet: [27.7, 9.4, 0.5] }) });
   before.keeper.flush();
   assert.deepEqual(before.keeper.read("w1")?.walk, null);
+  before.keeper.tick("w1", { play: on, walk: walking() });
+  before.keeper.flush();
+  // Driving, the feet are in the road and the car is not saved.
+  before.keeper.tick("w1", { play: on, walk: walking({ riding: "car" }) });
+  before.keeper.flush();
+  assert.deepEqual(before.keeper.read("w1")?.walk, null);
 
   const after = make();
   after.keeper.begin("w1");

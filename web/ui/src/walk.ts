@@ -1,10 +1,12 @@
 // First-person walk mode (PRD P8) in the overlay: the hint that replaces the HUD while walking, and
 // the page's pointer lock. The engine owns the walker; this layer only sends `walk` commands.
-import type { GameEvent, HexWorld, WalkState } from "./bridge.ts";
+import type { CarLost, CarPaint, GameEvent, HexWorld, MountKind, WalkState } from "./bridge.ts";
+import { CAR_PAINT_KEY } from "./car-paint.ts";
 import { h } from "./dom.ts";
 import { icon } from "./icons.ts";
 import { walkKey } from "./key-model.ts";
-import { REFUSED_MS, refusedLine, walkHint } from "./walk-hint.ts";
+import { writeStored } from "./storage.ts";
+import { lostLine, REFUSED_MS, refusedLine, walkHint } from "./walk-hint.ts";
 
 export class Walk {
   readonly root: HTMLElement;
@@ -20,8 +22,13 @@ export class Walk {
   private photo = false;
   /** The engine has reported that photo mode, so its end hands the walker back. */
   private photoSeen = false;
-  /** Why the rider could not get off, shown until `until`. */
+  /** Why the walker could not get in or off, or lost the car, shown until `until`. */
   private refused: { line: string; until: number } | null = null;
+  /** What the walker rode and the lost car as last seen. */
+  private riding: MountKind | null = null;
+  private lost: CarLost | null = null;
+  /** The car's paint as last seen at the wheel, kept for the viewer when C changes it. */
+  private paint: CarPaint | null = null;
   /** The hint on screen, so an unchanged one is not written (it is a live region). */
   private shownHint = "";
 
@@ -75,7 +82,7 @@ export class Walk {
 
   /** Owns walk exit and P (photo mode from here) and suppresses build keys, leaving movement to the engine. */
   key(e: KeyboardEvent): boolean {
-    switch (walkKey(e)) {
+    switch (walkKey(e, this.riding === "car")) {
       case "leave_walk":
         if (!e.repeat) this.set(false);
         return true;
@@ -112,13 +119,24 @@ export class Walk {
   onEvents(batch: readonly GameEvent[]): void {
     for (const e of batch) {
       if (e.type !== "actionRefused" || e.action !== "ride") continue;
-      const line = refusedLine(e.reason);
-      if (line) this.refused = { line, until: performance.now() + REFUSED_MS };
+      this.say(refusedLine(e.reason, this.riding));
     }
   }
 
+  private say(line: string | null): void {
+    if (line) this.refused = { line, until: performance.now() + REFUSED_MS };
+  }
+
   private renderHint(walk: WalkState | undefined): void {
-    if (this.refused && (performance.now() > this.refused.until || !walk?.riding)) this.refused = null;
+    const [riding, lost] = [walk?.riding ?? null, walk?.car_lost ?? null];
+    if (this.refused && (performance.now() > this.refused.until || riding !== this.riding || !walk?.on))
+      this.refused = null;
+    if (lost && lost !== this.lost) this.say(lostLine(lost));
+    const paint = riding === "car" ? (walk?.car_paint ?? null) : null;
+    if (paint && this.paint && paint !== this.paint) writeStored(CAR_PAINT_KEY, paint);
+    this.paint = paint;
+    this.riding = riding;
+    this.lost = lost;
     const hint = walkHint(walk, this.locked, this.refused?.line);
     const key = JSON.stringify(hint);
     if (key === this.shownHint) return;

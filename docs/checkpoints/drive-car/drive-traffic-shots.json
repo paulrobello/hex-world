@@ -1,0 +1,54 @@
+{
+  "command": [
+    "target/release/hex-world",
+    "--script",
+    "docs/checkpoints/drive-car/drive-traffic.json",
+    "--size",
+    "1600x1000",
+    "--seed",
+    "1",
+    "--fps",
+    "off",
+    "--tilt",
+    "off",
+    "--scenario",
+    "play",
+    "--clock",
+    "fixed",
+    "--water_clock",
+    "fixed"
+  ],
+  "env": {},
+  "attempts": [
+    {
+      "load_before": [
+        3.39,
+        8.03,
+        7.95
+      ],
+      "exit": 0,
+      "timed_out": false,
+      "seconds": 49.4,
+      "load_after": [
+        2.65,
+        7.13,
+        7.62
+      ],
+      "frames": {
+        "drive-following": {
+          "mean": 0.2359,
+          "luma": 0.2405,
+          "contrast": 0.1046,
+          "problem": null
+        },
+        "drive-following-close": {
+          "mean": 0.2453,
+          "luma": 0.2451,
+          "contrast": 0.0793,
+          "problem": null
+        }
+      },
+      "problems": []
+    }
+  ]
+}

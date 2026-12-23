@@ -7,6 +7,10 @@
 //! [`Car::lamps_at`] (1 inside a tunnel) with the fraction of a tick elapsed since the last one.
 //! Parked cars ([`Simulation::parked`]) stand still at [`ParkedCar::pose`] between trips (PRD
 //! §7.1).
+//!
+//! A player may drive one more car among them ([`Simulation::spawn_player`],
+//! [`Simulation::drive`], [`Simulation::player`]); without it the traffic runs exactly as if the
+//! feature did not exist.
 
 pub mod geom;
 pub mod network;
@@ -19,7 +23,9 @@ pub use geom::Pose;
 pub use network::{Components, Link, LinkId, Network, Node, NodeId, NodeKey, TUNNEL_SEGMENT};
 pub use rail::{Railway, Train, TrainId, VehicleKind, VehiclePose};
 pub use route::Route;
+pub use sim::player;
 pub use sim::{
-    CAR_FADE_TICKS, Car, CarId, CarPhase, HIGH_TIER_CAR_CAP, Home, LAMP_RAMP, MAX_LANE_OFFSET,
-    ParkedCar, SimConfig, Simulation, SpotRef, TICK_HZ, TICK_SECONDS,
+    CAR_FADE_TICKS, Car, CarId, CarPhase, DriveInput, Exit, HIGH_TIER_CAR_CAP, Home, JunctionAhead,
+    LAMP_RAMP, Limit, MAX_LANE_OFFSET, PLAYER_CAR, ParkedCar, PlayerCar, PlayerLost, SimConfig,
+    Simulation, SpawnRefusal, SpotRef, TICK_HZ, TICK_SECONDS, TurnRefusal,
 };

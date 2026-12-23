@@ -401,6 +401,31 @@ impl LanePath {
         out
     }
 
+    /// The point of the path closest to `p` between `lo` and `hi` meters along it: its distance
+    /// from `p` and its distance along the path. The range keeps a path that passes one place
+    /// twice (round a loop) from answering with the other pass.
+    pub(crate) fn project(&self, p: Vec2, lo: f32, hi: f32) -> (f32, f32) {
+        let mut best = (f32::INFINITY, lo.clamp(0.0, self.length()));
+        for k in 1..self.points.len() {
+            let (c0, c1) = (self.cum[k - 1], self.cum[k]);
+            if c1 < lo || c0 > hi {
+                continue;
+            }
+            let d = sub(self.points[k], self.points[k - 1]);
+            let l = c1 - c0;
+            if l <= 0.0 {
+                continue;
+            }
+            let along = dot(sub(p, self.points[k - 1]), d) / l;
+            let s = (c0 + along.clamp(0.0, l)).clamp(lo.max(c0), hi.min(c1));
+            let off = dist(p, lerp(self.points[k - 1], self.points[k], (s - c0) / l));
+            if off < best.0 {
+                best = (off, s);
+            }
+        }
+        best
+    }
+
     /// The largest heading change between any two poses `step` meters apart, in degrees, sliding
     /// the pair along the path 5 cm at a time.
     pub fn max_turn_deg(&self, step: f32) -> f32 {
