@@ -20,7 +20,7 @@ Owner, 2026-12-23: "Do O3 also add riding the train" (O3: a drive mode on the ro
 
 ## Phase 2: drive a car
 
-- **Lane-bound.** W is throttle, S brakes, and A and D choose the next exit at a junction. The car is a `traffic::Mover` on a `LanePath`, so the traffic rules see it. Free steering would make it invisible to them.
+- **Lane-bound** (owner, 2026-12-23: "keep the car in its lane"). W is throttle, S brakes, and A and D choose the next exit at a junction. The car is a `traffic::Mover` on a `LanePath`, so the traffic rules see it. Free steering would make it invisible to them.
 - **One player car,** outside the car cap, homes and parking. It appears only in a clear gap on the lane nearest the walker and fades out when left. With no player car the simulation's random draws and ids are unchanged.
 - **Path.** It always reaches past `LOOK_AHEAD`; a changed choice replans only beyond what is committed. At a dead end the car stops and can turn round.
 - **Motion.** Real acceleration and braking up to the caps, not the other cars' instant stops.
