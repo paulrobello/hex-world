@@ -10,9 +10,9 @@ Start here in a fresh session (Claude Code or Claude Desktop). Then read `CLAUDE
   - **Not measured:** Low and Medium tiers, browser timing, dusk and night storms.
   - No owner questions are open.
   - **Next (owner, 2026-12-23: "Do O3 also add riding the train"):** P8 ride the train, then drive a car. Spec `docs/superpowers/specs/2026-12-23-ride-and-drive-design.md`.
-    - **Train ride** (card `01a2a37fe1c1`): owner approved 2026-12-23 ("o1 for all"), squash-merged. The rebuilt `rail_tunnel_portal` still carries a pending `open-2` piece review; it goes to the owner with the arch joint fix (RTQ7).
+    - **Train ride** (card `01a2a37fe1c1`, done): owner approved 2026-12-23 ("o1 for all"), squash-merged `46ec1fb`, CI green, live site verified, `dist/` updated from the pages artifact. Follow-up card `01a2a48b3dbf`: close the portals' arch joints (RTQ7), check a complete road tunnel in engine, and put the rail portal's pending `open-2` review to the owner.
     - **Driving, simulation** (card `01a2a37fe372`): done on `worktree-agent-a58b9a4c72b8e6940` (`d9b3b36`). With no player car, 70 long runs match `c9e61ae` exactly.
-    - **Driving, app half:** in progress on a worktree from `p8-drive-base` (`9f4d45f`, both branches joined). MiniMac is booked for it 3:01 PM to 7:00 PM PST on 2026-12-23. Delete `p8-drive-base` at the merge.
+    - **Driving, app half:** in progress on `worktree-agent-ad026e8e236ccfde2`, which already contains the ride, the simulation and the crossing fix. MiniMac is booked for it 3:01 PM to 7:00 PM PST on 2026-12-23 (and until 2:00 PM).
     - **Existing bug, fixed on a branch:** trains passed through ordinary cars stopped on a level crossing, card `01a2a44ee518`. Fix `88c1ad5` on `p8-crossing-deck` (on top of the driving simulation), merges with driving. Its trips-within-5% criterion is missed on one layout at four times the game's traffic rate (-5.6%).
 
 - 2026-12-22 (10:20 PM PST): **Owner approved every open review item with the recommended options.** Answers are in `docs/review/2026-12-20-owner-queue.md`.
