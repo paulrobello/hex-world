@@ -9,6 +9,7 @@ Start here in a fresh session (Claude Code or Claude Desktop). Then read `CLAUDE
   - **Trap:** a new `Core3d` system can move Bevy's light clustering ahead of the early shadow passes and cost up to 1.3 ms a frame. Storm-minus-clear hides it, so compare clear-sky frame time against `main` with `GPU_TIMING=off`.
   - **Not measured:** Low and Medium tiers, browser timing, dusk and night storms.
   - No owner questions are open.
+  - **Next (owner, 2026-12-23: "Do O3 also add riding the train"):** P8 ride the train, then drive a car. Spec `docs/superpowers/specs/2026-12-23-ride-and-drive-design.md`.
 
 - 2026-12-22 (10:20 PM PST): **Owner approved every open review item with the recommended options.** Answers are in `docs/review/2026-12-20-owner-queue.md`.
   - **Landed:** the shelter mask (card `01a29fe228db`) and the round-11 sounds thunder-4 and shop-bell-3. The mask's first `make web-smoke` failed (a `textureSample` in non-uniform control flow, invisible to native and `checkall-ci`); it was fixed before the merge. Run `make web-smoke` before merging any shader change.
