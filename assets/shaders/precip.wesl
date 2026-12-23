@@ -34,9 +34,12 @@ struct PrecipParams {
 
 @group(constants::MATERIAL_BIND_GROUP) @binding(100) var<uniform> precip: PrecipParams;
 @group(constants::MATERIAL_BIND_GROUP) @binding(101) var<storage, read> precip_wind: wind::WindParams;
-// Per shelter (a tunnel bore, a bridge deck, a viaduct's arches, the station shelter's roof) two
-// words: (a.xy, b.xy) the axis, (half width, floor, ceiling on the axis, pitch: how far the
-// ceiling falls per metre off the axis, 0 but under a gabled roof).
+// The shared shelter buffer (hex_render::shelter `SHELTERS`, the one the surfaces' shelter.wesl
+// reads): a count header word, then per shelter (a tunnel bore, a bridge deck, a viaduct's arches, the
+// station shelter's roof) three words: (a.xy, b.xy) the axis, (half width, floor, ceiling on the axis,
+// pitch: how far the ceiling falls per metre off the axis, 0 but under a gabled roof) and its padded
+// plan bounds, unused here, as is the surfaces' plan grid after the 32 box slots. `precip.shelters`
+// mirrors the count.
 @group(constants::MATERIAL_BIND_GROUP) @binding(102) var<storage, read> precip_shelters: array<vec4<f32>>;
 
 // precip.rs RAIN_SPEED and SNOW_SPEED (m/s).
@@ -62,8 +65,8 @@ struct PrecipOut {
 // precip.rs `sheltered`: inside a shelter box, above its floor and under its (pitched) ceiling.
 fn sheltered(p: vec3<f32>) -> bool {
     for (var i = 0u; i < precip.shelters; i++) {
-        let ab = precip_shelters[2u * i];
-        let lo = precip_shelters[2u * i + 1u];
+        let ab = precip_shelters[1u + 3u * i];
+        let lo = precip_shelters[2u + 3u * i];
         if (p.y < lo.y || p.y > lo.z) {
             continue;
         }

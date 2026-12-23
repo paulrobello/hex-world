@@ -131,6 +131,10 @@ pub struct KitExt {
     /// The season's and weather's wind (`crate::wind::KIT_WIND`), shared by every kit material.
     #[storage(104, read_only, visibility(vertex))]
     pub wind: Handle<bevy::render::storage::ShaderBuffer>,
+    /// The shelter boxes (`crate::shelter::SHELTERS`, `shelter.wesl`), shared by every kit
+    /// material: the lying snow and the rain's wetness fade out under a roof.
+    #[storage(105, read_only, visibility(fragment))]
+    pub shelters: Handle<bevy::render::storage::ShaderBuffer>,
 }
 
 impl Default for KitExt {
@@ -140,6 +144,7 @@ impl Default for KitExt {
             masks: None,
             weather: crate::receivers::KIT_WEATHER,
             wind: crate::wind::KIT_WIND,
+            shelters: crate::shelter::SHELTERS,
         }
     }
 }
@@ -454,6 +459,7 @@ pub fn build_material(
             masks: r.masks.as_ref().map(|m| load_map(server, m)),
             weather: crate::receivers::KIT_WEATHER,
             wind: crate::wind::KIT_WIND,
+            shelters: crate::shelter::SHELTERS,
         },
     }
 }

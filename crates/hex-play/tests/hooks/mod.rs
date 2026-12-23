@@ -906,6 +906,10 @@ const SHADER_EXEMPT: &[(&str, &str)] = &[
         "crates/hex-render/src/weather.wesl",
         "library: the shared cloud density and projection, no surface; receivers import it",
     ),
+    (
+        "crates/hex-render/src/shelter.wesl",
+        "library: the shelter boxes' cover, no surface; the kit, grass and water read it",
+    ),
 ];
 
 /// Source without `//` comments, so a hook named only in a comment does not count.
@@ -967,16 +971,21 @@ fn need_errors(path: &str, src: &str, need: Need) -> Vec<String> {
             );
         }
         Need::SurfaceSnow => want(
-            code.split_once("kit_weather.surface.x")
+            code.split_once("let lying = surface.x;")
                 .is_some_and(|(_, after)| after.contains("smoothstep(0.55, 0.85, pbr_input.N.y)")),
-            "the world's lying snow (kit_weather.surface.x) on up-facing faces",
+            "the world's lying snow (kit_weather.surface.x, less the shelter's cover) on up-facing faces",
         ),
         Need::SurfaceLive => {
             want(
-                has(
-                    "hooks::live(kit_common::kit.snow, kit_common::kit.wetness, kit_weather.surface, sheltered)",
-                ),
+                has("var surface = kit_weather.surface;")
+                    && has(
+                        "hooks::live(kit_common::kit.snow, kit_common::kit.wetness, surface, sheltered)",
+                    ),
                 "the static hooks and the live surface word through hooks::live",
+            );
+            want(
+                has("surface.xy * (1.0 - shelter::cover(in.world_position.xyz))"),
+                "the live snow and wetness fading out under a shelter box (hex_render::shelter)",
             );
             want(
                 has("(kit_common::kit.flags & kit_common::FLAG_SHELTERED) != 0u"),
@@ -1429,7 +1438,7 @@ fn gate_catches_shaders_without_their_hooks() {
     let cases: [(&str, &str, &str, &str); 12] = [
         (
             "assets/shaders/kit_material.wesl",
-            "let lying = kit_weather.surface.x;",
+            "let lying = surface.x;",
             "let lying = 0.0;",
             "SurfaceSnow",
         ),
@@ -1558,7 +1567,7 @@ fn gate_catches_shaders_without_their_hooks() {
 fn gate_catches_kit_ignoring_the_live_surface() {
     let files = shader_files();
     let path = "assets/shaders/kit_material.wesl";
-    let from = "hooks::live(kit_common::kit.snow, kit_common::kit.wetness, kit_weather.surface, sheltered)";
+    let from = "hooks::live(kit_common::kit.snow, kit_common::kit.wetness, surface, sheltered)";
     let cut = |f: &str| {
         let s = read_repo(f);
         if f == path {
@@ -1567,6 +1576,30 @@ fn gate_catches_kit_ignoring_the_live_surface() {
                 from,
                 "hooks::Live(kit_common::kit.snow, kit_common::kit.wetness)",
             )
+        } else {
+            s
+        }
+    };
+    let e = shader_errors(&files, &cut, HOOKED, SHADER_EXEMPT);
+    assert!(
+        e.iter()
+            .any(|s| s.starts_with(path) && s.contains("missing SurfaceLive hook")),
+        "{e:?}"
+    );
+}
+
+/// The live snow and wetness fade out under a shelter box (owner PSQ1 O1): a kit shader that drops
+/// the shelter cover fails the gate.
+#[test]
+fn gate_catches_kit_ignoring_the_shelters() {
+    let files = shader_files();
+    let path = "assets/shaders/kit_material.wesl";
+    let from = "surface.xy * (1.0 - shelter::cover(in.world_position.xyz))";
+    let cut = |f: &str| {
+        let s = read_repo(f);
+        if f == path {
+            assert!(s.contains(from), "{path}: {from} not found");
+            s.replace(from, "surface.xy")
         } else {
             s
         }

@@ -52,6 +52,8 @@ struct GrassOut {
     // Height fraction along the blade, gust level.
     @location(3) along_gust: vec2<f32>,
     @location(4) @interpolate(flat) season: u32,
+    // 1 minus the shelter cover at the blade's root (grass_common `Pose::dry`).
+    @location(5) @interpolate(flat) dry: f32,
 }
 
 @vertex
@@ -65,6 +67,7 @@ fn vertex(v: Vertex) -> GrassOut {
     out.color = v.color.rgb;
     out.along_gust = vec2(b.blade.y, p.gust);
     out.season = select(gc::grass.season, gc::tile.tag, gc::tile.tag != 0u);
+    out.dry = p.dry;
     return out;
 }
 
@@ -83,14 +86,16 @@ fn fragment(in: GrassOut) -> FragmentOutput {
     // Snow on the stubble (`grass.press` shortens the blades): the whole stub that clears
     // it carries it, its tip a little less, so the bed reads as the snow it stands in rather than
     // green through it. The root half is what shows above the snow line, so it is not spared.
-    if (gc::grass.snow > 0.0) {
-        c = mix(c, vec3(0.86, 0.88, 0.92), gc::grass.snow * (1.0 - 0.15 * a));
+    // Under a shelter (`in.dry`) the snow and the rain fade out with its cover.
+    let snow = gc::grass.snow * in.dry;
+    if (snow > 0.0) {
+        c = mix(c, vec3(0.86, 0.88, 0.92), snow * (1.0 - 0.15 * a));
     }
     // Rain: darker, smoother blades; snow lying on them stays dry-looking. 0 when dry, so the
     // dry look is exactly the summer one.
     var roughness = ROUGHNESS;
     if (gc::grass.wetness > 0.0) {
-        let wet = gc::grass.wetness * (1.0 - gc::grass.snow);
+        let wet = gc::grass.wetness * in.dry * (1.0 - snow);
         c *= 1.0 - WET_DARKEN * wet * (0.5 + 0.5 * a);
         roughness = mix(ROUGHNESS, WET_ROUGHNESS, wet);
     }

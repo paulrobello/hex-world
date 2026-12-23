@@ -1,5 +1,5 @@
 // Placeholder terrain for the water scenario (crates/hex-render/src/water.rs). Custom Material:
-// bindings 100-102 only; default mesh vertex and prepass shaders. Grass plateau, beach sand with
+// bindings 100-102 and the shelter boxes (hex_render::shelter, binding 105); default mesh vertex and prepass shaders. Grass plateau, beach sand with
 // the wet band and the live swash line (same `swash` as the water surface), river banks and beds.
 // Vertex COLOR: (land, river, shore distance, 1 on the cap / 0 on the skirt); UV_1.x the water lift.
 import bevy_pbr::render::{
@@ -10,7 +10,7 @@ import bevy_pbr::render::{
     pbr_functions,
     pbr_lighting as lighting,
 };
-import hex_render::water_common as wc;
+import hex_render::{water_common as wc, shelter};
 import hex_render::weather::receiver_direct_scale;
 
 @if(SCREEN_SPACE_AMBIENT_OCCLUSION)
@@ -89,7 +89,12 @@ fn fragment(in: VertexOutput, @builtin(front_facing) is_front: bool) -> Fragment
     let soaked = 1.0 - smoothstep(reach - 0.01, reach + 0.05, y);
     var wet = clamp(max(damp * 0.75, soaked), 0.0, 1.0) * step(-0.02, y) + step(y, -0.02);
     // Rain wets only what the band left dry, so the band never darkens twice (0 when dry).
-    wet = clamp(wet + terrain.wetness * (1.0 - wet), 0.0, 1.0);
+    // A shelter box (a bridge deck) keeps the rain off the bed under it.
+    var rain_wet = terrain.wetness;
+    if (rain_wet > 0.0) {
+        rain_wet *= 1.0 - shelter::cover(wp);
+    }
+    wet = clamp(wet + rain_wet * (1.0 - wet), 0.0, 1.0);
     albedo *= mix(1.0, 0.55, wet);
     rough = mix(rough, 0.18, wet * step(-0.02, y));
 

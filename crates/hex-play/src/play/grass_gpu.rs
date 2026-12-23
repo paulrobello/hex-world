@@ -42,14 +42,19 @@ use bevy::{
         Extract, ExtractSchedule, Render, RenderApp, RenderSystems,
         camera::ExtractedCamera,
         mesh::allocator::MeshSlabs,
+        render_asset::RenderAssets,
         render_phase::{
             AddRenderCommand, BinnedRenderPhaseType, DrawFunctions, InputUniformIndex, PhaseItem,
             RenderCommand, RenderCommandResult, SetItemPipeline, TrackedRenderPass,
             ViewBinnedRenderPhases,
         },
-        render_resource::{binding_types::uniform_buffer, *},
+        render_resource::{
+            binding_types::{storage_buffer_read_only_sized, uniform_buffer},
+            *,
+        },
         renderer::{RenderDevice, RenderQueue},
         settings::WgpuFeatures,
+        storage::GpuShaderBuffer,
         sync_world::{MainEntity, MainEntityHashMap, RenderEntity},
         view::ExtractedView,
     },
@@ -216,17 +221,32 @@ fn with_season(
 const SHADER: &str = "shaders/grass.wesl";
 const PREPASS_SHADER: &str = "shaders/grass_prepass.wesl";
 
+/// Group 2: the shared uniforms (0), the group's tile (1) and the shelter boxes
+/// (`hex_render::shelter::SHELTERS`, 105, read at the blade root in the vertex stage of both passes).
 fn grass_layout() -> BindGroupLayoutDescriptor {
     BindGroupLayoutDescriptor::new(
         "grass",
-        &BindGroupLayoutEntries::sequential(
+        &BindGroupLayoutEntries::with_indices(
             ShaderStages::VERTEX_FRAGMENT,
             (
-                uniform_buffer::<GrassParams>(false),
-                uniform_buffer::<GrassTile>(true),
+                (0, uniform_buffer::<GrassParams>(false)),
+                (1, uniform_buffer::<GrassTile>(true)),
+                (
+                    SHELTER_BINDING,
+                    storage_buffer_read_only_sized(false, None).visibility(ShaderStages::VERTEX),
+                ),
             ),
         ),
     )
+}
+
+/// `shelter.wesl`'s binding in its group.
+const SHELTER_BINDING: u32 = 105;
+/// The grass shaders' group for `shelter.wesl` (`constants::MATERIAL_BIND_GROUP`).
+const GRASS_GROUP: u32 = 2;
+
+fn grass_group_def() -> ShaderDefVal {
+    ShaderDefVal::UInt("MATERIAL_BIND_GROUP".into(), GRASS_GROUP)
 }
 
 /// The instance buffer: [`GpuBlade`] at shader locations 1-4 (the blade mesh's corner is 0).
@@ -265,10 +285,12 @@ impl SpecializedMeshPipeline for GrassMainPipeline {
         d.label = Some("grass_main".into());
         d.vertex.shader = self.shader.clone();
         d.vertex.entry_point = Some("vertex".into());
+        d.vertex.shader_defs.push(grass_group_def());
         d.vertex.buffers.push(instance_layout());
         let f = d.fragment.as_mut().expect("main pass has a fragment stage");
         f.shader = self.shader.clone();
         f.entry_point = Some("fragment".into());
+        f.shader_defs.push(grass_group_def());
         // Blades are single quads seen from both sides.
         d.primitive.cull_mode = None;
         Ok(d)
@@ -298,7 +320,7 @@ impl SpecializedMeshPipeline for GrassPrepassPipeline {
         let motion = key.contains(MeshPipelineKey::MOTION_VECTOR_PREPASS);
         let ortho_unclipped = key.contains(MeshPipelineKey::UNCLIPPED_DEPTH_ORTHO);
         let emulate = ortho_unclipped && !self.depth_clip_control;
-        let mut defs: Vec<ShaderDefVal> = vec![];
+        let mut defs: Vec<ShaderDefVal> = vec![grass_group_def()];
         if normal {
             defs.push("NORMAL_PREPASS".into());
         }
@@ -482,18 +504,26 @@ fn prepare_bind_group(
     pipelines: Option<Res<GrassPipelines>>,
     pipeline_cache: Res<PipelineCache>,
     device: Res<RenderDevice>,
+    buffers: Res<RenderAssets<GpuShaderBuffer>>,
 ) {
     let gpu = &mut *gpu;
     gpu.bind_group = None;
-    let (Some(pipelines), Some(params), Some(tiles)) =
-        (pipelines, gpu.params.binding(), gpu.tiles.binding())
-    else {
+    let (Some(pipelines), Some(params), Some(tiles), Some(shelters)) = (
+        pipelines,
+        gpu.params.binding(),
+        gpu.tiles.binding(),
+        buffers.get(hex_render::shelter::SHELTERS.id()),
+    ) else {
         return;
     };
     gpu.bind_group = Some(device.create_bind_group(
         "grass",
         &pipeline_cache.get_bind_group_layout(&pipelines.main.grass),
-        &BindGroupEntries::sequential((params, tiles)),
+        &BindGroupEntries::with_indices((
+            (0, params),
+            (1, tiles),
+            (SHELTER_BINDING, shelters.buffer.as_entire_binding()),
+        )),
     ));
 }
 
@@ -692,8 +722,17 @@ mod tests {
     #[test]
     fn grass_params_are_visible_to_the_fragment_stage() {
         let layout = grass_layout();
-        assert_eq!(layout.entries.len(), 2);
-        for e in &layout.entries {
+        assert_eq!(layout.entries.len(), 3);
+        let shelters = &layout.entries[2];
+        assert_eq!(shelters.binding, SHELTER_BINDING);
+        assert_eq!(
+            shelters.visibility,
+            ShaderStages::VERTEX,
+            "read at the blade root"
+        );
+        let lib = include_str!("../../../hex-render/src/shelter.wesl");
+        assert!(lib.contains(&format!("@binding({SHELTER_BINDING})")));
+        for e in &layout.entries[..2] {
             assert!(
                 e.visibility
                     .contains(ShaderStages::VERTEX | ShaderStages::FRAGMENT),

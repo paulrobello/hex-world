@@ -1,4 +1,4 @@
-// Kit pieces (crates/hex-render/src/kit_material.rs). StandardMaterial + KitExt (bindings 100-104).
+// Kit pieces (crates/hex-render/src/kit_material.rs). StandardMaterial + KitExt (bindings 100-105).
 // A tileable set is bound in StandardMaterial's base_color / normal_map / metallic_roughness slots
 // and sampled at world-space UVs (crates/hex-render/src/kit_common.wesl), so the extension adds only one sampled texture
 // (masks). kit_prepass.wesl writes the same tiled normal into the normal prepass.
@@ -14,7 +14,7 @@ import bevy_pbr::render::mesh_functions;
 import bevy_pbr::render::{mesh_types, pbr_functions};
 @if(KIT_INSTANCED)
 import hex_render::kit_instances;
-import hex_render::{kit_common, hooks, water_common};
+import hex_render::{kit_common, hooks, water_common, shelter};
 import hex_render::weather::receiver_direct_scale;
 @if(VISIBILITY_RANGE_DITHER)
 import bevy_pbr::render::pbr_functions::visibility_range_dither;
@@ -248,12 +248,22 @@ fn fragment(in: VertexOutput, @builtin(front_facing) is_front: bool) -> Fragment
     // hook is on. Rain wets only what the wet band left dry, so wet sand never darkens twice. The
     // rain's live wetness (kit_weather.surface.y, hex_render::surface_weather) joins the static
     // value through hooks::live, the stronger of the two; a tunnel bore's interior
-    // (FLAG_SHELTERED) keeps its static values. The live snow is the lying block below.
+    // (FLAG_SHELTERED) keeps its static values. The live snow is the lying block below. Under a
+    // shelter box (hex_render::shelter: a bridge deck, a viaduct arch, the station roof, a bore) the
+    // live snow and wetness fade out by its cover, evaluated only while either is on.
     let sheltered = (kit_common::kit.flags & kit_common::FLAG_SHELTERED) != 0u;
-    let live = hooks::live(kit_common::kit.snow, kit_common::kit.wetness, kit_weather.surface, sheltered);
+    var surface = kit_weather.surface;
+    if ((surface.x > 0.0 || surface.y > 0.0) && !sheltered) {
+        surface = vec4(surface.xy * (1.0 - shelter::cover(in.world_position.xyz)), surface.zw);
+    }
+    let live = hooks::live(kit_common::kit.snow, kit_common::kit.wetness, surface, sheltered);
+    // The masks' R for the lying snow below, read here: that block's condition varies per pixel with the
+    // shelter's cover, and WebGPU rejects a textureSample outside uniform control flow (native does not).
+    var snow_r = 1.0;
     @if(VERTEX_UVS_A) {
     if ((kit_common::kit.flags & kit_common::FLAG_MASKS) != 0u) {
         let m = textureSample(masks_texture, masks_sampler, in.uv);
+        snow_r = m.r;
         pbr_input.diffuse_occlusion *= m.a;
         let cover = m.r * kit_common::kit.snow * smoothstep(0.55, 0.85, pbr_input.N.y);
         let c0 = mix(pbr_input.material.base_color.rgb, vec3(0.90, 0.92, 0.95), cover);
@@ -267,17 +277,12 @@ fn fragment(in: VertexOutput, @builtin(front_facing) is_front: bool) -> Fragment
     if ((kit_common::kit.flags & kit_common::FLAG_MASKS) == 0u && hooks::any_on(kit_common::kit.snow, live.wetness, kit_common::kit.night)) {
         pbr_input = hooks::surface(pbr_input, hooks::NO_MASKS, kit_common::kit.snow, live.wetness * (1.0 - shore_wet), kit_common::kit.night);
     }
-    // The season's and the weather's snow on the world (kit_weather.surface.x): the same up-facing
-    // cover as the snow hook above, on top of it, through the masks' R where a slot has them. 0
-    // outside winter with no snow fallen, so they run none of it; never inside a tunnel bore.
-    let lying = kit_weather.surface.x;
+    // The season's and the weather's snow on the world (kit_weather.surface.x, less the shelter's
+    // cover): the same up-facing cover as the snow hook above, on top of it, through the masks' R
+    // where a slot has them. 0 outside winter with no snow fallen, so they run none of it; never
+    // inside a tunnel bore.
+    let lying = surface.x;
     if (lying > 0.0 && !sheltered) {
-        var snow_r = 1.0;
-        @if(VERTEX_UVS_A) {
-        if ((kit_common::kit.flags & kit_common::FLAG_MASKS) != 0u) {
-            snow_r = textureSample(masks_texture, masks_sampler, in.uv).r;
-        }
-        }
         var cover = snow_r * lying * smoothstep(0.55, 0.85, pbr_input.N.y);
         // Conifer needles (FLAG_FOLIAGE with FLAG_EVERGREEN) take a dusting capped so their green
         // still reads underneath (owner Q5), without the masks' R.

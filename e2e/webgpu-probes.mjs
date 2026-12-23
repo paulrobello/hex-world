@@ -3,13 +3,16 @@
 
 // Requests the device with `maxSampledTexturesPerShaderStage` set to `lim`. WebGPU raises a request
 // below the default (16) to 16, so only values >= 16 clamp anything; read the effective value from
-// `window.__deviceSampledLimit`.
+// `window.__deviceSampledLimit`. The storage buffers per stage are held at WebGPU's default (8) too
+// (`window.__deviceStorageLimit`), so a pipeline layout over it fails as a validation error.
 export function clampSampledTextures(lim) {
   const rd = GPUAdapter.prototype.requestDevice;
   GPUAdapter.prototype.requestDevice = function (d = {}) {
-    d = { ...d, requiredLimits: { ...(d.requiredLimits ?? {}), maxSampledTexturesPerShaderStage: lim } };
+    d = { ...d, requiredLimits: { ...(d.requiredLimits ?? {}), maxSampledTexturesPerShaderStage: lim,
+      maxStorageBuffersPerShaderStage: 8 } };
     return rd.call(this, d).then((dev) => {
       window.__deviceSampledLimit = dev.limits.maxSampledTexturesPerShaderStage;
+      window.__deviceStorageLimit = dev.limits.maxStorageBuffersPerShaderStage;
       return dev;
     });
   };

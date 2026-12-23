@@ -1,4 +1,5 @@
-// Hero water (crates/hex-render/src/water.rs, PRD §9.1). Custom Material: bindings 100-102 only.
+// Hero water (crates/hex-render/src/water.rs, PRD §9.1). Custom Material: bindings 100-102 and the
+// shelter boxes (hex_render::shelter, binding 105).
 // Vertex: summed Gerstner displacement plus shoreline swash, at the vertex's world XZ. Fragment:
 // analytic wave normal + scrolling ripple detail (sea) or two-phase flow-map ripples (river), foam,
 // Bevy PBR lighting for the reflective surface (IBL, sun glints, shadows) and, under
@@ -15,7 +16,7 @@ import bevy_pbr::render::{
     pbr_functions,
 };
 import bevy_pbr::prepass::utils as prepass_utils;
-import hex_render::water_common as wc;
+import hex_render::{water_common as wc, shelter};
 import hex_render::weather::receiver_direct_scale;
 
 struct WaterParams {
@@ -291,11 +292,17 @@ fn fragment(in: WaterVarying) -> @location(0) vec4<f32> {
     }
     var sea_ring = vec2(0.0);
     var river_ring = vec2(0.0);
+    // No rain falls under a shelter box (hex_render::shelter: a bridge deck), so no rings form there;
+    // the cover is evaluated only while it rains.
+    var rain = water.rain;
+    if (rain > 0.0) {
+        rain *= 1.0 - shelter::cover(wp);
+    }
     if (river < 1.0) {
-        sea_ring = wc::rain_ring(p / SEA_RING_SCALE, t * SEA_RING_PACE, water.rain, ring_layers) * SEA_RING_GAIN;
+        sea_ring = wc::rain_ring(p / SEA_RING_SCALE, t * SEA_RING_PACE, rain, ring_layers) * SEA_RING_GAIN;
     }
     if (river > 0.0) {
-        river_ring = wc::rain_ring(p, t, water.rain, ring_layers);
+        river_ring = wc::rain_ring(p, t, rain, ring_layers);
     }
     let detail = mix(sea * 0.22, riv, river) + mix(sea_ring, river_ring, river);
     let skirt = in.skirt > 0.5;
@@ -475,7 +482,10 @@ fn fragment(in: WaterVarying) -> @location(0) vec4<f32> {
         pbr.material.perceptual_roughness = mix(pbr.material.perceptual_roughness, ICE_ROUGHNESS, ice);
         pbr.material.reflectance = mix(pbr.material.reflectance, vec3(0.5), ice);
         // Snow that fell on the ice (hex_render::surface_weather `snow_accum`): white and rough.
-        let snowed = ice * clamp(water.snow, 0.0, 1.0);
+        var snowed = ice * clamp(water.snow, 0.0, 1.0);
+        if (snowed > 0.0) {
+            snowed *= 1.0 - shelter::cover(wp);
+        }
         pbr.material.base_color = vec4(mix(pbr.material.base_color.rgb, vec3(0.90, 0.92, 0.95), snowed), 1.0);
         pbr.material.perceptual_roughness = mix(pbr.material.perceptual_roughness, 0.55, snowed);
     }

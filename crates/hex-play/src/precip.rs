@@ -6,8 +6,11 @@
 //! on a (tier, reduced motion) change; intensity moves only a uniform (indices past `count ×
 //! intensity` collapse). Particles inside a shelter die in the vertex stage: a complete tunnel bore
 //! between its floor and crown, and the ceilings `data/pieces.ron` gives the bridges, viaducts and
-//! station shelter (owner PQ4), the [`MAX_SHELTERS`] nearest the box anchor. The material binds no
-//! texture.
+//! station shelter (owner PQ4), the [`MAX_SHELTERS`] nearest the box anchor. Those boxes go into
+//! the one shared shelter buffer (`hex_render::shelter::SHELTERS`), which the kit's lying snow and
+//! wetness, the grass and the water's rain rings also read (owner PSQ1 O1), so [`sync`] keeps it
+//! current whenever the world has shelters, falling weather or not (winter snow lies under a clear
+//! sky). The material binds no texture.
 use bevy::{
     asset::RenderAssetUsages,
     camera::visibility::NoFrustumCulling,
@@ -39,7 +42,7 @@ pub const SNOW_SPEED: f32 = 1.1;
 /// The share of the particles reduced motion keeps (owner PQ8 O1).
 pub const REDUCED_SHARE: f32 = 0.25;
 /// The most shelter boxes the shader tests (the buffer always holds this many; unused ones are empty).
-pub const MAX_SHELTERS: usize = 32;
+pub use hex_render::shelter::MAX_SHELTERS;
 /// Peak opacity of a streak and of a flake (first values, tuned at review).
 const RAIN_ALPHA: f32 = 0.32;
 const SNOW_ALPHA: f32 = 0.85;
@@ -217,16 +220,22 @@ pub fn sheltered(p: Vec3, shelters: &[BoreBox]) -> bool {
     })
 }
 
-/// The shelter boxes as the shader reads them: per box `(a.x, a.y, b.x, b.y)` and `(half, floor,
-/// ceiling, pitch)`, padded to [`MAX_SHELTERS`].
+/// The shelter boxes as the shared buffer holds them (`hex_render::shelter::words`): a count
+/// header, then per box `(a.x, a.y, b.x, b.y)`, `(half, floor, ceiling, pitch)` and its plan bounds,
+/// padded to [`MAX_SHELTERS`], then the surfaces' plan grid (`hex_render::shelter::GRID`).
 pub fn shelter_data(shelters: &[BoreBox]) -> Vec<[f32; 4]> {
-    let mut out = Vec::with_capacity(2 * MAX_SHELTERS);
-    for b in shelters.iter().take(MAX_SHELTERS) {
-        out.push([b.a.x, b.a.y, b.b.x, b.b.y]);
-        out.push([b.half, b.floor, b.ceiling, b.pitch]);
-    }
-    out.resize(2 * MAX_SHELTERS, [0.0, -1.0, -2.0, 0.0]);
-    out
+    let boxes: Vec<_> = shelters
+        .iter()
+        .map(|b| hex_render::shelter::ShelterBox {
+            a: b.a,
+            b: b.b,
+            half: b.half,
+            floor: b.floor,
+            ceiling: b.ceiling,
+            pitch: b.pitch,
+        })
+        .collect();
+    hex_render::shelter::words(&boxes)
 }
 
 /// `precip.wesl`'s box anchor for a view at `eye` looking along `forward`: the eye for a walker,
@@ -262,13 +271,14 @@ pub fn nearest_shelters(all: &[BoreBox], anchor: Vec3) -> Vec<BoreBox> {
 #[derive(Component)]
 pub struct PrecipParticles;
 
-/// The particle entity, what its mesh was built for, its material and the shelter buffer.
+/// The particle entity, what its mesh was built for, its material and the boxes last written to the
+/// shared shelter buffer (none at start: the buffer starts empty).
 #[derive(Resource, Default)]
 pub struct PlayPrecip {
     entity: Option<Entity>,
     built: Option<(QualityTier, bool)>,
     material: Option<Handle<PrecipMaterial>>,
-    shelters: Option<(Handle<ShaderBuffer>, Vec<BoreBox>)>,
+    shelters: Vec<BoreBox>,
 }
 
 impl PlayPrecip {
@@ -283,9 +293,10 @@ fn weathered(s: Scenario) -> bool {
     matches!(s, Scenario::Play | Scenario::Kit | Scenario::Water)
 }
 
-/// Keeps exactly one particle entity while it rains or snows in a look-dev scenario, none
-/// otherwise; rebuilds its mesh only on a (tier, reduced motion) change, and its uniforms and
-/// shelters only when they change.
+/// Keeps the shared shelter buffer on the boxes nearest the camera (rewritten only when they
+/// change, in any weather), and exactly one particle entity while it rains or snows in a look-dev
+/// scenario, none otherwise; rebuilds its mesh only on a (tier, reduced motion) change, and its
+/// uniforms only when they change.
 #[allow(clippy::too_many_arguments)]
 pub fn sync(
     mut commands: Commands,
@@ -305,6 +316,30 @@ pub fn sync(
         state.entity = None;
         state.built = None;
     }
+    let all: Vec<BoreBox> = ground.as_deref().map_or(vec![], |g| g.shelters().collect());
+    let anchor = cameras
+        .iter()
+        .find(|(c, _)| c.is_active)
+        .map_or(Vec3::ZERO, |(_, t)| {
+            box_anchor(t.translation(), t.forward().into())
+        });
+    let bores = nearest_shelters(&all, anchor);
+    if bores != state.shelters {
+        let data = shelter_data(&bores);
+        let id = hex_render::shelter::SHELTERS.id();
+        let written = buffers.get_mut(id).is_some_and(|mut buf| {
+            buf.cast_slice_mut::<[f32; 4]>()
+                .filter(|slot| slot.len() == data.len())
+                .map(|slot| slot.copy_from_slice(&data))
+                .is_some()
+        });
+        if !written {
+            buffers
+                .insert(id, ShaderBuffer::new(data, RenderAssetUsages::default()))
+                .expect("fixed UUID");
+        }
+        state.shelters = bores.clone();
+    }
     let p = precip.as_deref().copied().unwrap_or_default().clamped();
     let falling = p.rain_now() > 0.0 || p.snow > 0.0;
     if !falling || !weathered(active.0) {
@@ -316,33 +351,7 @@ pub fn sync(
     }
     let key = (config.tier, reduced.0);
     let (rain_count, snow_count) = particle_counts(config.tier, reduced.0);
-    let all: Vec<BoreBox> = ground.as_deref().map_or(vec![], |g| g.shelters().collect());
-    let anchor = cameras
-        .iter()
-        .find(|(c, _)| c.is_active)
-        .map_or(Vec3::ZERO, |(_, t)| {
-            box_anchor(t.translation(), t.forward().into())
-        });
-    let bores = nearest_shelters(&all, anchor);
-    let stale = state.shelters.as_ref().is_none_or(|(_, b)| *b != bores);
-    if stale {
-        let data = shelter_data(&bores);
-        match state.shelters.as_mut() {
-            Some((h, b)) => {
-                if let Some(mut buf) = buffers.get_mut(h.id())
-                    && let Some(slot) = buf.cast_slice_mut::<[f32; 4]>()
-                {
-                    slot.copy_from_slice(&data);
-                }
-                *b = bores.clone();
-            }
-            None => {
-                let h = buffers.add(ShaderBuffer::new(data, RenderAssetUsages::RENDER_WORLD));
-                state.shelters = Some((h, bores.clone()));
-            }
-        }
-    }
-    let shelter_handle = state.shelters.as_ref().map(|(h, _)| h.clone()).unwrap();
+    let shelter_handle = hex_render::shelter::SHELTERS;
     let params = PrecipParams {
         rain: p.rain_now(),
         snow: p.snow,
@@ -468,6 +477,61 @@ mod tests {
         });
         a.update();
         assert_eq!(count(&mut a), 0);
+    }
+
+    /// The shared shelter buffer the surfaces read follows the world's shelters in any weather:
+    /// winter snow lies under a clear sky, and the platform under the roof must stay bare.
+    #[test]
+    fn the_shared_shelters_are_written_under_a_clear_sky() {
+        use hex_core::{Axial, NetworkKind, Tunnel};
+        let mut a = app(Precipitation::default());
+        a.world_mut()
+            .resource_mut::<Assets<ShaderBuffer>>()
+            .insert(
+                hex_render::shelter::SHELTERS.id(),
+                hex_render::shelter::buffer(&[]),
+            )
+            .unwrap();
+        let mut g = WalkGround::default();
+        g.set_tunnels(&[Tunnel {
+            a: Axial::new(0, 0),
+            b: Axial::new(3, 0),
+            dir: 0,
+            cover: vec![Axial::new(1, 0), Axial::new(2, 0)],
+            level: 1,
+            kind: NetworkKind::Road,
+        }]);
+        let bore = g.bores().next().unwrap();
+        a.insert_resource(g);
+        a.update();
+        assert_eq!(count(&mut a), 0, "no particles under a clear sky");
+        let words = a
+            .world()
+            .resource::<Assets<ShaderBuffer>>()
+            .get(&hex_render::shelter::SHELTERS)
+            .unwrap()
+            .cast_slice::<[f32; 4]>()
+            .unwrap()
+            .to_vec();
+        assert_eq!(words, shelter_data(&[bore]));
+        let mid = (bore.a + bore.b) * 0.5;
+        let inside = Vec3::new(mid.x, bore.floor + 0.5, mid.y);
+        assert!(sheltered(inside, &[bore]));
+        assert_eq!(hex_render::shelter::cover(inside, &words), 1.0);
+        let open = inside + Vec3::new(0.0, 0.0, bore.half + hex_render::shelter::FALL + 0.1);
+        assert_eq!(hex_render::shelter::cover(open, &words), 0.0);
+        // The world empties: the buffer goes back to open sky.
+        a.insert_resource(WalkGround::default());
+        a.update();
+        let words = a
+            .world()
+            .resource::<Assets<ShaderBuffer>>()
+            .get(&hex_render::shelter::SHELTERS)
+            .unwrap()
+            .cast_slice::<[f32; 4]>()
+            .unwrap()
+            .to_vec();
+        assert_eq!(words[0][0].to_bits(), 0);
     }
 
     #[test]
@@ -680,15 +744,16 @@ mod tests {
         );
         assert!(!sheltered(Vec3::new(10.0, 1.0, 0.0), &[]), "no bore");
         let data = shelter_data(&bores);
-        assert_eq!(data.len(), 2 * MAX_SHELTERS);
-        assert_eq!(data[1], [3.4, 0.0, 3.15, 0.0]);
-        // An unused slot can hold no particle: its ceiling is under its floor.
-        assert!(data[3][2] < data[3][1]);
+        assert_eq!(data.len(), hex_render::shelter::WORDS);
+        assert_eq!(data[0][0].to_bits(), 1, "the count header");
+        assert_eq!(data[2], [3.4, 0.0, 3.15, 0.0]);
         let wgsl = include_str!("../../../assets/shaders/precip.wesl");
         for needle in [
             "fn sheltered(",
             "p.y < lo.y || p.y > lo.z",
             "precip.shelters",
+            "precip_shelters[1u + 3u * i]",
+            "precip_shelters[2u + 3u * i]",
         ] {
             assert!(wgsl.contains(needle), "precip.wesl: {needle}");
         }
@@ -732,7 +797,7 @@ mod tests {
             "past the end"
         );
         let data = shelter_data(&roofs);
-        assert_eq!(data[1], [1.8, 0.0, 3.75, 0.9], "the shader reads the pitch");
+        assert_eq!(data[2], [1.8, 0.0, 3.75, 0.9], "the shader reads the pitch");
         let wgsl = include_str!("../../../assets/shaders/precip.wesl");
         assert!(
             wgsl.contains("p.y <= lo.z - lo.w * off"),

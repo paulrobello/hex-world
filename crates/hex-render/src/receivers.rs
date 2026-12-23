@@ -518,6 +518,7 @@ mod tests {
             .add(WaterMaterial {
                 params: default(),
                 noise: default(),
+                shelters: default(),
                 key: default(),
             });
         app.update();
@@ -635,6 +636,7 @@ mod tests {
             .add(WaterMaterial {
                 params: default(),
                 noise: default(),
+                shelters: default(),
                 key: default(),
             });
         app.update();

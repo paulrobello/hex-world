@@ -458,6 +458,7 @@ mod plugin_tests {
             .add(WaterMaterial {
                 params: default(),
                 noise: default(),
+                shelters: default(),
                 key: default(),
             })
     }

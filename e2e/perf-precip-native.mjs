@@ -6,7 +6,7 @@
 // false), so the total's delta is the reading; the segment is reported beside it.
 // The camera stands 12 m up by the forest and river at the origin, so the particle box (60 m wide
 // at High) around it fills the view. PRECIP_TIERS (default high,low), PRECIP_ROUNDS (default 3) and
-// PRECIP_ARMS (default rain,snow; also fog 0.6 and storm 1.0 with lightning, owner PQ-E).
+// PRECIP_ARMS (default rain,snow; also snow_lying, fog 0.6 and storm 1.0 with lightning, owner PQ-E).
 // Usage: node e2e/perf-precip-native.mjs <binary> <save.hexworld> <output-directory>
 import { spawn } from "node:child_process";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
@@ -21,6 +21,9 @@ const ALL_ARMS = {
   clear: [],
   rain: ["--rain", "1", "--wetness", "1"],
   snow: ["--snow", "1"],
+  // Snow already lying in full (`snow_lying=1`): every reader of the lying snow runs from the first
+  // frame (the plain snow arm's 15 s lays about 8%), the worst case for the shelter mask.
+  snow_lying: ["--snow", "1", "--snow_lying", "1"],
   fog: ["--fog", "0.6"],
   storm: ["--storm", "1", "--wetness", "1"],
 };

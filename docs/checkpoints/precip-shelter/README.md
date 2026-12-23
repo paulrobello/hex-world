@@ -43,7 +43,7 @@ Two limits. In the shelter world only the level-1 viaduct is drawn in the perf c
 
 ## Owner questions
 
-- **PSQ1. Lying snow, wet ground and rain rings still appear under the roofs.** They come from the surface and water shaders, which do not read the precipitation shelter boxes, so a snowy platform still shows white under the station shelter and the snow lies on the viaduct arch floor (rows 3 and 4 of `sheet.jpg`, right column). Options:
+- **PSQ1. Lying snow, wet ground and rain rings still appear under the roofs.** (Resolved 2026-12-22 by O1: `docs/checkpoints/precip-shelter-mask/` masks all three with the same boxes; the frames in this folder show the look before it.) They come from the surface and water shaders, which do not read the precipitation shelter boxes, so a snowy platform still shows white under the station shelter and the snow lies on the viaduct arch floor (rows 3 and 4 of `sheet.jpg`, right column). Options:
   - O1: a follow-up card to mask lying snow, wetness and rain rings with the same `ceilings` data, sampled in the surface and water shaders.
   - O2: leave it, because snow lying under a roof reads as drifted in.
   - Recommendation: O1. Falling precipitation that stops while the ground under it is white or wet reads as a bug up close, and the data already exists.

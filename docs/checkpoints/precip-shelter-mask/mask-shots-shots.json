@@ -1,0 +1,156 @@
+{
+  "command": [
+    "target/release/hex-world",
+    "--script",
+    "docs/checkpoints/precip-shelter-mask/mask-shots.json",
+    "--size",
+    "1280x800",
+    "--seed",
+    "1",
+    "--fps",
+    "off",
+    "--tilt",
+    "off",
+    "--scenario",
+    "play",
+    "--tier",
+    "high",
+    "--tilt",
+    "off",
+    "--seed",
+    "1",
+    "--clock",
+    "fixed",
+    "--water_clock",
+    "fixed"
+  ],
+  "env": {},
+  "attempts": [
+    {
+      "load_before": [
+        9.5,
+        8.46,
+        6.1
+      ],
+      "exit": 0,
+      "timed_out": false,
+      "seconds": 94.6,
+      "load_after": [
+        3.88,
+        6.8,
+        5.7
+      ],
+      "frames": {
+        "mask-station-clear": {
+          "mean": 0.3269,
+          "luma": 0.3441,
+          "contrast": 0.1382,
+          "problem": null
+        },
+        "mask-station-eaves-clear": {
+          "mean": 0.3646,
+          "luma": 0.3765,
+          "contrast": 0.1281,
+          "problem": null
+        },
+        "mask-viaduct-l1-clear": {
+          "mean": 0.3605,
+          "luma": 0.391,
+          "contrast": 0.1727,
+          "problem": null
+        },
+        "mask-road-bridge-clear": {
+          "mean": 0.1725,
+          "luma": 0.1809,
+          "contrast": 0.1903,
+          "problem": null
+        },
+        "mask-road-bridge-low-clear": {
+          "mean": 0.1339,
+          "luma": 0.1357,
+          "contrast": 0.1121,
+          "problem": null
+        },
+        "mask-rail-bridge-clear": {
+          "mean": 0.1768,
+          "luma": 0.1861,
+          "contrast": 0.1667,
+          "problem": null
+        },
+        "mask-station-rain": {
+          "mean": 0.2099,
+          "luma": 0.2192,
+          "contrast": 0.1729,
+          "problem": null
+        },
+        "mask-station-eaves-rain": {
+          "mean": 0.2448,
+          "luma": 0.253,
+          "contrast": 0.1487,
+          "problem": null
+        },
+        "mask-viaduct-l1-rain": {
+          "mean": 0.1881,
+          "luma": 0.2024,
+          "contrast": 0.1728,
+          "problem": null
+        },
+        "mask-road-bridge-rain": {
+          "mean": 0.1293,
+          "luma": 0.1317,
+          "contrast": 0.1912,
+          "problem": null
+        },
+        "mask-road-bridge-low-rain": {
+          "mean": 0.1191,
+          "luma": 0.1191,
+          "contrast": 0.1166,
+          "problem": null
+        },
+        "mask-rail-bridge-rain": {
+          "mean": 0.1162,
+          "luma": 0.1186,
+          "contrast": 0.2038,
+          "problem": null
+        },
+        "mask-station-snow": {
+          "mean": 0.3045,
+          "luma": 0.3054,
+          "contrast": 0.1478,
+          "problem": null
+        },
+        "mask-station-eaves-snow": {
+          "mean": 0.2452,
+          "luma": 0.2481,
+          "contrast": 0.1218,
+          "problem": null
+        },
+        "mask-viaduct-l1-snow": {
+          "mean": 0.3342,
+          "luma": 0.3402,
+          "contrast": 0.1594,
+          "problem": null
+        },
+        "mask-road-bridge-snow": {
+          "mean": 0.3618,
+          "luma": 0.3598,
+          "contrast": 0.1315,
+          "problem": null
+        },
+        "mask-road-bridge-low-snow": {
+          "mean": 0.332,
+          "luma": 0.329,
+          "contrast": 0.0608,
+          "problem": null
+        },
+        "mask-rail-bridge-snow": {
+          "mean": 0.3461,
+          "luma": 0.3444,
+          "contrast": 0.1298,
+          "problem": null
+        }
+      },
+      "problems": []
+    }
+  ]
+}

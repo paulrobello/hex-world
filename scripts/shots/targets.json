@@ -396,11 +396,24 @@
   {
     "name": "precip-shelter",
     "about": "Precipitation shelter review shots (P5, owner PQ4): rain and snow stop under the bridge decks, the viaduct arches and the station shelter",
-    "doc": "Precipitation shelter review shots (P5, owner PQ4): `docs/checkpoints/precip-shelter/make_shots.py` writes `shelter-shots.json`, which builds a meadow world with a river row at r = 0 (the road bridge at (2, 0) and the rail bridge at (4, 0)), the three rail viaducts at r = -3 and the station at (-1, 3), then shoots six low views (a bridge from the bank, each viaduct from the side under its arches, the station from the platform's end) at noon in photo mode (DOF off, agents running) three times: clear (`shelter-<view>-clear`), rain 1.0 (`shelter-<view>-rain`) and winter snow 1.0 with snow lying (`shelter-<view>-snow`), with state dumps (`shelter-world-state.json`, `shelter-snow-state.json`). Streaks fall in the open beside each shelter and stop under its deck, arches or roof (`data/pieces.ron` `ceilings`); lying snow, wet ground and rain rings are surface and water shaders and still show under them (owner question PSQ1). Load-sensitive capture window; the owner reviews the stills before the work merges",
+    "doc": "Precipitation shelter review shots (P5, owner PQ4): `docs/checkpoints/precip-shelter/make_shots.py` writes `shelter-shots.json`, which builds a meadow world with a river row at r = 0 (the road bridge at (2, 0) and the rail bridge at (4, 0)), the three rail viaducts at r = -3 and the station at (-1, 3), then shoots six low views (a bridge from the bank, each viaduct from the side under its arches, the station from the platform's end) at noon in photo mode (DOF off, agents running) three times: clear (`shelter-<view>-clear`), rain 1.0 (`shelter-<view>-rain`) and winter snow 1.0 with snow lying (`shelter-<view>-snow`), with state dumps (`shelter-world-state.json`, `shelter-snow-state.json`). Streaks fall in the open beside each shelter and stop under its deck, arches or roof (`data/pieces.ron` `ceilings`); lying snow, wet ground and rain rings under them were masked afterwards (owner PSQ1 O1, `make shots-precip-shelter-mask`), so these frames show them as they were before the mask. Load-sensitive capture window; the owner reviews the stills before the work merges",
     "runs": [
       {
         "script": "docs/checkpoints/precip-shelter/shelter-shots.json",
         "out": "docs/checkpoints/precip-shelter",
+        "args": "--scenario play --tier high --tilt off --seed 1 --clock fixed --water_clock fixed",
+        "size": "1280x800"
+      }
+    ]
+  },
+  {
+    "name": "precip-shelter-mask",
+    "about": "Precipitation shelter mask review shots (P5, owner PSQ1 O1): lying snow, wet ground and rain rings fade out under the bridge decks, the viaduct arches and the station shelter",
+    "doc": "Precipitation shelter mask review shots (P5, owner PSQ1 O1): `docs/checkpoints/precip-shelter-mask/make_shots.py` writes `mask-shots.json`, the `precip-shelter` world (the road bridge at (2, 0) and the rail bridge at (4, 0) on a river row, the viaducts at r = -3, the station at (-1, 3)) shot from six low views (`station`, `station-eaves`, `viaduct-l1`, `road-bridge`, `road-bridge-low` in the river channel under the road deck, `rail-bridge`) at noon in photo mode (DOF off, agents running): clear (`mask-<view>-clear`), rain 1.0 with wetness 1.0 (`mask-<view>-rain`) and winter snow 1.0 with snow lying 1.0 (`mask-<view>-snow`), with state dumps (`mask-world-state.json`, `mask-snow-state.json`). The lying snow, the rain's wetness and the rain rings fade out under the `data/pieces.ron` `ceilings` boxes over a 0.45 m soft edge (`hex_render::shelter`). `measure.py` compares the frames against the build before the mask. Load-sensitive capture window; the owner reviews the stills before the work merges",
+    "runs": [
+      {
+        "script": "docs/checkpoints/precip-shelter-mask/mask-shots.json",
+        "out": "docs/checkpoints/precip-shelter-mask",
         "args": "--scenario play --tier high --tilt off --seed 1 --clock fixed --water_clock fixed",
         "size": "1280x800"
       }

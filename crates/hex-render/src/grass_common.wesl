@@ -12,7 +12,12 @@
 // rank, blade height in m). A blade is two crossed planes: the second carries its height negated
 // and spans the blade's facing instead of its right axis. Both planes share the root, lean, tilt
 // and bend, so their tips meet.
-import hex_render::wind;
+//
+// `dry` is 1 minus the shelter cover at the blade's root (hex_render::shelter, binding 105 in group 2:
+// the grass pipelines define MATERIAL_BIND_GROUP as 2): the lying snow presses and whitens, and the
+// rain wets, only `dry` of a blade under a bridge, a viaduct arch or the station roof. 1 while there is
+// no snow and no wetness, which evaluates no cover.
+import hex_render::{wind, shelter};
 
 struct GrassParams {
     time: f32,
@@ -67,6 +72,7 @@ struct Pose {
     // Unit normal of the bent blade, turned toward the camera.
     normal: vec3<f32>,
     gust: f32,
+    dry: f32,
 }
 
 fn pose(world_from_local: mat4x4<f32>, root: vec3<f32>, blade: vec2<f32>, shape: vec2<f32>, camera: vec3<f32>, t: f32) -> Pose {
@@ -90,8 +96,12 @@ fn pose(world_from_local: mat4x4<f32>, root: vec3<f32>, blade: vec2<f32>, shape:
     // stands lush patches taller and thin ones stubbier.
     let tall = 0.75 + 0.7 * wind::value_noise(root_w.xz * 0.35, 0x91e1u);
     var h = abs(shape.y) * tall * s;
+    var dry = 1.0;
+    if (grass.snow > 0.0 || grass.wetness > 0.0) {
+        dry = 1.0 - shelter::cover(root_w);
+    }
     if (grass.snow > 0.0) {
-        h *= 1.0 - grass.press * grass.snow;
+        h *= 1.0 - grass.press * grass.snow * dry;
     }
     let wide = 1.0 + 1.5 * (1.0 - keep);
 
@@ -112,5 +122,5 @@ fn pose(world_from_local: mat4x4<f32>, root: vec3<f32>, blade: vec2<f32>, shape:
     // One side per plane (from its root), so a triangle's normals never interpolate through zero.
     let side = select(-1.0, 1.0, dot(flat_n, camera.xz - root_w.xz) >= 0.0);
     let along = normalize(vec3(2.0 * a * tip.x, 1.0 - 0.9 * k * a * a, 2.0 * a * tip.y));
-    return Pose(world, side * normalize(cross(span, along)), w.gust);
+    return Pose(world, side * normalize(cross(span, along)), w.gust, dry);
 }

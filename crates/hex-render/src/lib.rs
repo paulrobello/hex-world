@@ -25,6 +25,7 @@ pub mod precip;
 pub mod receivers;
 pub mod scene;
 pub mod season;
+pub mod shelter;
 pub mod sky;
 pub mod surface_weather;
 pub mod tilt_shift;
@@ -176,6 +177,7 @@ impl Plugin for HexRenderPlugin {
         bevy::shader::load_shader_library!(app, "grass_common.wesl");
         bevy::shader::load_shader_library!(app, "foliage_wind.wesl");
         bevy::shader::load_shader_library!(app, "animal_motion.wesl");
+        bevy::shader::load_shader_library!(app, "shelter.wesl");
         app.insert_resource(ActiveScenario(self.scenario))
             .insert_resource(ClearColor(if grade::graded(self.scenario) {
                 self.config.grade.backdrop()
@@ -197,6 +199,7 @@ impl Plugin for HexRenderPlugin {
                 photo_fx::PhotoFxPlugin,
                 sky::SkyPlugin,
                 receivers::ReceiverWeatherPlugin,
+                shelter::ShelterPlugin,
                 wind::WindPlugin,
                 lighthouse::LighthousePlugin,
             ))

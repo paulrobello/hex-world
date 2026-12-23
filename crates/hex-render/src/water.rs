@@ -841,6 +841,10 @@ pub struct WaterMaterial {
     #[texture(101)]
     #[sampler(102)]
     pub noise: Handle<Image>,
+    /// The shelter boxes (`crate::shelter::SHELTERS`): no rain rings and no fallen snow on the ice
+    /// under a bridge deck.
+    #[storage(105, read_only, visibility(fragment))]
+    pub shelters: Handle<bevy::render::storage::ShaderBuffer>,
     #[reflect(ignore)]
     pub key: WaterKey,
 }
@@ -916,6 +920,9 @@ pub struct TerrainMaterial {
     #[texture(101)]
     #[sampler(102)]
     pub noise: Handle<Image>,
+    /// The shelter boxes (`crate::shelter::SHELTERS`): the bed stays dry under a bridge deck.
+    #[storage(105, read_only, visibility(fragment))]
+    pub shelters: Handle<bevy::render::storage::ShaderBuffer>,
 }
 
 impl Material for TerrainMaterial {
@@ -1148,6 +1155,7 @@ pub fn materials(
             ..default()
         },
         noise: noise.clone(),
+        shelters: crate::shelter::SHELTERS,
         key: WaterKey::for_tier(tier),
     });
     let terrain = terrain_mats.add(TerrainMaterial {
@@ -1159,6 +1167,7 @@ pub fn materials(
             weather: Vec4::ZERO,
         },
         noise,
+        shelters: crate::shelter::SHELTERS,
     });
     (water, terrain)
 }
@@ -1389,8 +1398,9 @@ mod tests {
         let f = &wesl[wesl.find("var sea_ring").expect("water.wesl sea_ring")..];
         let rings = &f[..f.find("let detail").unwrap() + 200];
         for needle in [
-            "wc::rain_ring(p / SEA_RING_SCALE, t * SEA_RING_PACE, water.rain, ring_layers) * SEA_RING_GAIN",
-            "river_ring = wc::rain_ring(p, t, water.rain, ring_layers);",
+            "rain *= 1.0 - shelter::cover(wp);",
+            "wc::rain_ring(p / SEA_RING_SCALE, t * SEA_RING_PACE, rain, ring_layers) * SEA_RING_GAIN",
+            "river_ring = wc::rain_ring(p, t, rain, ring_layers);",
             "+ mix(sea_ring, river_ring, river);",
         ] {
             assert!(rings.contains(needle), "water.wesl rings: {needle}");
@@ -1426,8 +1436,10 @@ mod tests {
         assert_eq!(terrain_wetness(0.0, 0.6), 0.6, "dry sand takes the rain");
         let wgsl = include_str!("../../../assets/shaders/water_terrain.wesl");
         assert!(
-            wgsl.contains("terrain.wetness * (1.0 - wet)"),
-            "the terrain twin"
+            wgsl.contains("var rain_wet = terrain.wetness;")
+                && wgsl.contains("rain_wet *= 1.0 - shelter::cover(wp);")
+                && wgsl.contains("rain_wet * (1.0 - wet)"),
+            "the terrain twin, dry under a shelter box"
         );
     }
 
