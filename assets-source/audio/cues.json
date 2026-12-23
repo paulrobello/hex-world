@@ -2018,8 +2018,7 @@
       "channels": 1,
       "loop": false,
       "pool": "shop-bell",
-      "candidateFor": "shop-bell",
-      "use": "Review candidate for the shop-bell pool (owner audition in review.html, round 11); mastered under assets-source/audio/candidates and never loaded by the game until the owner approves it.",
+      "use": "One small shop-door bell of the shop-bell pool: positional at the parking spot when a car finishes parking at a bakery (a carParked whose cell holds a bakery tile), shortly after its door closes, within 3 hex steps of the camera focus, on the ambience bus, or on demand (hexWorld.audio.play).",
       "events": [],
       "provider": "elevenlabs",
       "generation": {
@@ -2034,7 +2033,7 @@
       },
       "review": {
         "round": 11,
-        "roundNote": "Owner audition 2026-12-22: rain-patter-1 and -2, thunder-1 and -2, factory-works-1 to -3, river-babble, surf and waterfall were approved (\"all other sounds approved\"), so the rain-patter, thunder and factory-works pools now play in game. Two were rejected and retired: thunder-3 (\"thunder3 starts with a funky clicking\") and shop-bell-2 (\"shop bell 2 has no sound\"). Under the owner's standing approval for new sounds (2026-10-19), one replacement take each, at most two ElevenLabs attempts per cue: thunder-4, a distant roll with a soft onset and no crack at its start, and shop-bell-3, a small shop-door bell in the 1.5-6 kHz band. Both are candidates: the thunder and shop-bell pools play only their approved variants until the owner auditions these.",
+        "roundNote": "Owner audition 2026-12-22: rain-patter-1 and -2, thunder-1 and -2, factory-works-1 to -3, river-babble, surf and waterfall were approved (\"all other sounds approved\"), so the rain-patter, thunder and factory-works pools now play in game. Two were rejected and retired: thunder-3 (\"thunder3 starts with a funky clicking\") and shop-bell-2 (\"shop bell 2 has no sound\"). Under the owner's standing approval for new sounds (2026-10-19), one replacement take each, at most two ElevenLabs attempts per cue: thunder-4, a distant roll with a soft onset and no crack at its start, and shop-bell-3, a small shop-door bell in the 1.5-6 kHz band. Both were approved by the owner 2026-12-22 and play in their pools.",
         "filterApplied": "high-pass 250 Hz, two stages",
         "screening": {
           "measuredOn": "raw provider source, before any filter (scripts/audio/screen.py); the floor criterion on the mastered files is in provenance runtime[].floor (58.1 dB under the peak window on the candidate WebM, pass). Band split of the whole mastered WebM: 22.8% under 1.5 kHz, 35.3% at 1.5-6 kHz, 24.0% at 6-9 kHz, 17.9% over 9 kHz (shop-bell-1: 0.0, 91.8, 4.5 and 3.6%; the rejected shop-bell-2: 0.1, 3.5, 0.9 and 95.5%); its strongest tone is the bell's 1477 Hz fundamental (+35.1 dB), then 4.97 kHz",
@@ -3390,8 +3389,7 @@
       "channels": 1,
       "loop": false,
       "pool": "thunder",
-      "candidateFor": "thunder",
-      "use": "Review candidate for the thunder pool (owner audition in review.html, round 11); mastered under assets-source/audio/candidates and never loaded by the game until the owner approves it.",
+      "use": "One thunder roll at the start of a storm's lightning pulse (the bridge's thunder event), at the flash (PQ-D O1), non-positional, louder with the storm; approved by the owner 2026-12-22, or on demand (hexWorld.audio.play).",
       "events": [],
       "provider": "elevenlabs",
       "generation": {
@@ -3412,7 +3410,7 @@
       },
       "review": {
         "round": 11,
-        "roundNote": "Owner audition 2026-12-22: rain-patter-1 and -2, thunder-1 and -2, factory-works-1 to -3, river-babble, surf and waterfall were approved (\"all other sounds approved\"), so the rain-patter, thunder and factory-works pools now play in game. Two were rejected and retired: thunder-3 (\"thunder3 starts with a funky clicking\") and shop-bell-2 (\"shop bell 2 has no sound\"). Under the owner's standing approval for new sounds (2026-10-19), one replacement take each, at most two ElevenLabs attempts per cue: thunder-4, a distant roll with a soft onset and no crack at its start, and shop-bell-3, a small shop-door bell in the 1.5-6 kHz band. Both are candidates: the thunder and shop-bell pools play only their approved variants until the owner auditions these.",
+        "roundNote": "Owner audition 2026-12-22: rain-patter-1 and -2, thunder-1 and -2, factory-works-1 to -3, river-babble, surf and waterfall were approved (\"all other sounds approved\"), so the rain-patter, thunder and factory-works pools now play in game. Two were rejected and retired: thunder-3 (\"thunder3 starts with a funky clicking\") and shop-bell-2 (\"shop bell 2 has no sound\"). Under the owner's standing approval for new sounds (2026-10-19), one replacement take each, at most two ElevenLabs attempts per cue: thunder-4, a distant roll with a soft onset and no crack at its start, and shop-bell-3, a small shop-door bell in the 1.5-6 kHz band. Both were approved by the owner 2026-12-22 and play in their pools.",
         "filterApplied": "high-pass 30 Hz; gate 12 dB under the peak window, ratio 4, range 50 dB, attack 40 ms, release 200 ms, so the roll's long decay settles",
         "screening": {
           "measuredOn": "raw provider source, before any filter (scripts/audio/screen.py), plus an onset-click screen: the loudest 5 ms RMS window in the first 100 ms after the sound starts (-45 dB under its peak sample) against the 50 ms that follow it, and against the take's loudest 50 ms window. Rejected thunder-3: +17.1 dB on its shipped WebM (+17.5 on the source), its onset 1.7 dB over its loudest 50 ms; approved thunder-1 and -2: +6.8 and +7.5 dB, onsets 33-37 dB under their rolls. thunder-4: +3.5 dB on the source (onset 8.1 dB under its loudest 50 ms), +2.9 dB on the mastered candidate WebM (17.3 dB under), with the gate's 40 ms attack (a 5 ms attack steepened it to +7.9 dB). Floor on the mastered WebM and m4a: 57.0 and 57.1 dB under the peak window (pass; ungated 25.0 dB)",

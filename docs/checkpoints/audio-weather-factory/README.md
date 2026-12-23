@@ -33,4 +33,4 @@ The descriptions come from the prompts and the measured level envelopes, and nob
 
 Each approved pool comes out of `OWNER_PENDING_POOLS`, and its provenance `approvals.owner` is filled in.
 
-Owner verdict 2026-12-22: every cue approved except `thunder-3` ("thunder3 starts with a funky clicking"), which is retired; the three pools left `OWNER_PENDING_POOLS`. Its round-11 retake, `thunder-4`, is a review candidate in `assets-source/audio/review.html`.
+Owner verdict 2026-12-22: every cue approved except `thunder-3` ("thunder3 starts with a funky clicking"), which is retired; the three pools left `OWNER_PENDING_POOLS`. Its round-11 retake, `thunder-4`, was approved the same day and plays in the pool.

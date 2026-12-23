@@ -3,7 +3,7 @@
   "kind": "ambience",
   "class": "sfx",
   "version": 1,
-  "use": "Review candidate for the shop-bell pool (owner audition in review.html, round 11); mastered under assets-source/audio/candidates and never loaded by the game until the owner approves it.",
+  "use": "One small shop-door bell of the shop-bell pool: positional at the parking spot when a car finishes parking at a bakery (a carParked whose cell holds a bakery tile), shortly after its door closes, within 3 hex steps of the camera focus, on the ambience bus, or on demand (hexWorld.audio.play).",
   "events": [],
   "loop": null,
   "playback": "decode",
@@ -135,7 +135,7 @@
   },
   "runtime": [
     {
-      "path": "assets-source/audio/candidates/shop-bell-3.webm",
+      "path": "assets/audio/ambience/shop-bell-3.webm",
       "sha256": "cd594c2044b932c5d1dd24bf84dcc6ba7958e95517f9714d85d8f9c5b2deb962",
       "bytes": 23729,
       "codec": "opus",
@@ -161,10 +161,10 @@
         "interiorWindows": 49,
         "problems": []
       },
-      "command": "ffmpeg -nostdin -y -v error -i target/audio-master/ambience/shop-bell-3.wav -map_metadata -1 -fflags +bitexact -flags:a +bitexact -ac 1 -ar 48000 -c:a libopus -b:a 64k -vbr on -compression_level 10 -application audio -frame_duration 20 assets-source/audio/candidates/shop-bell-3.webm"
+      "command": "ffmpeg -nostdin -y -v error -i target/audio-master/ambience/shop-bell-3.wav -map_metadata -1 -fflags +bitexact -flags:a +bitexact -ac 1 -ar 48000 -c:a libopus -b:a 64k -vbr on -compression_level 10 -application audio -frame_duration 20 assets/audio/ambience/shop-bell-3.webm"
     },
     {
-      "path": "assets-source/audio/candidates/shop-bell-3.m4a",
+      "path": "assets/audio/ambience/shop-bell-3.m4a",
       "sha256": "3d565e31d268cac41a5a7a3ef2aa44d19ce70f451e86b63c4d6fe593148c34d2",
       "bytes": 50767,
       "codec": "aac",
@@ -190,7 +190,7 @@
         "interiorWindows": 49,
         "problems": []
       },
-      "command": "ffmpeg -nostdin -y -v error -i target/audio-master/ambience/shop-bell-3.wav -map_metadata -1 -fflags +bitexact -flags:a +bitexact -ac 1 -ar 48000 -c:a aac -b:a 160k -movflags +faststart assets-source/audio/candidates/shop-bell-3.m4a"
+      "command": "ffmpeg -nostdin -y -v error -i target/audio-master/ambience/shop-bell-3.wav -map_metadata -1 -fflags +bitexact -flags:a +bitexact -ac 1 -ar 48000 -c:a aac -b:a 160k -movflags +faststart assets/audio/ambience/shop-bell-3.m4a"
     }
   ],
   "decodedBytes": 476160,
@@ -201,19 +201,19 @@
     "libavfilter": "12.8.100",
     "libopus": "1.6.1",
     "aacEncoder": "ffmpeg native aac",
-    "python": "3.14.11",
+    "python": "3.15.3",
     "scripts": {
       "scripts/audio/audio_lib.py": "1b2e937c201c0e7f363d058a534fc68cd7d30b1997b34adda7f6156fed9bcd6d",
-      "scripts/audio/master.py": "b5c64d3952a5769133a7033062ce63444b9c989150d9dda7f864e085616660d0",
-      "scripts/audio/review.py": "010201a8a94e5529f40606b104400d33c14594e29a00f7685ee1851a0e94ff78"
+      "scripts/audio/master.py": "5d94a6bf79d3808c47a53ce1c4904d465720ea98d42d7a519d13d2a5be576bc9",
+      "scripts/audio/review.py": "0f9e87b51d80c019a0bbf7911b70f7de9354a59631ca5af4930d0e44984ee782"
     }
   },
   "license": "Generated with the owner's paid ElevenLabs Starter subscription. Per PRD D21 the owner holds the rights to this audio, so it is committed to the public Hex World repository and served from hex-world.pardev.net. Rights basis: the owner's D21 attestation; the provider's current terms were not re-verified by the mastering script.",
   "deviation": null,
   "approvals": {
     "technical": "make audio-check",
-    "creative": "pending owner audition (review.html)",
+    "creative": "owner audition 2026-12-22 (assets-source/audio/review.html, round 11)",
     "rights": "owner attestation, PRD D21",
-    "owner": "pending"
+    "owner": "approved (Paul Robello, 2026-12-22: \"all review items approved with recomended suggestions\")"
   }
 }

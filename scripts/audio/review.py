@@ -134,7 +134,7 @@ POOL_NOTE = {
                      "wheat-rustle-1 is the retake (attempt 53). The game plays one at a wheat field tile within 3 hex "
                      "steps of the focus every 20-60 s, at level 0.3."),
     "shop-bell": ("A small shop-door bell, one ElevenLabs take each, high-passed at 250 Hz. shop-bell-2 was retired by the "
-                  "owner 2026-12-22 (see its retiredNote); shop-bell-3 is its round-11 candidate. Not on a timer: the game "
+                  "owner 2026-12-22 (see its retiredNote); shop-bell-3 is its retake, approved 2026-12-22. Not on a timer: the game "
                   "rings one 1.2 s after a car parks at a bakery (its door closes first), at the spot, within 3 hex steps "
                   "of the focus, at level 0.35."),
     "train-whistle": ("A steam whistle, one ElevenLabs take each, high-passed at 150 Hz. Mastered, not played: there is no "
@@ -160,7 +160,7 @@ POOL_NOTE = {
                     "half as loud in a drizzle, at level 0.3. Approved by the owner 2026-12-22."),
     "thunder": ("A distant thunder roll, one ElevenLabs take each, high-passed at 30 Hz (thunder-2 gated so its fade "
                 "settles). thunder-3 was retired by the owner 2026-12-22 for its clicking onset (see its retiredNote); "
-                "thunder-4 is its round-11 candidate. Not on a timer: each storm lightning pulse's thunder event plays "
+                "thunder-4 is its retake (round 11). Not on a timer: each storm lightning pulse's thunder event plays "
                 "one at the flash (PQ-D O1), non-positionally, at 0.6 times 0.5-1.0 by the storm. Approved by the owner "
                 "2026-12-22."),
     "factory-works": ("Soft, distant works sounds for the factory (FQ5 O1): a steam hiss (1), muffled machinery clanks "
