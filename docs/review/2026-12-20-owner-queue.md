@@ -353,3 +353,15 @@ Branch `p8-ride-candidate` (`4670475`), page https://artifacts.pardev.net/a/01a2
 - **RTQ6.** The view keeps facing the same end when the train reverses. O1 keep (recommended) / O2 turn it round.
 - **RTQ7.** Light shows through the open joints between the portal's arch stones. O1 merge now, fix separately (recommended) / O2 fix before merging / O3 leave it.
 - **ANSWER** (owner, 2026-12-23: "o1 for all"): RTR1 O1 approve for merge; RTQ1 O1 keep both seats; RTQ2 O1 accept engine-only boarding when the veranda carriage is not last; RTQ3 O1 accept the dome to the left; RTQ4 O1 no getting off in tunnels or on viaducts and bridges; RTQ6 O1 the view keeps facing the same end; RTQ7 O1 merge now, close the arch joints as a separate fix.
+
+## P8 drive a car: in-engine review (2026-12-23)
+
+Branch `p8-drive-candidate` (`2a71da9`), page https://artifacts.pardev.net/a/01a2a4cd60ab77b196e302a495713ca3. `make checkall-ci` (1,679 Rust tests), `make web-smoke` and `make ui-e2e` (9 of 9 scripts) pass on it. Evidence `docs/checkpoints/drive-car/` on the branch. It carries the level crossing fix for ordinary cars (`88c1ad5`): over 1,200 runs, train hits 14 to 0 at the game's traffic rate and 218 to 0 at four times it, trips completed +0.1% and -2.7%, worst layout -5.6% at four times.
+
+- **DCA1.** Approve driving for merge? O1 approve (recommended) / O2 another pass.
+- **DCQ1.** The car fades away when you get out. O1 keep the fade (recommended) / O2 leave it parked.
+- **DCQ2.** The seat is just over the front of the roof. O1 keep (recommended) / O2 a lower seat by the windscreen.
+- **DCQ3.** Always one blue sedan. O1 keep for now (recommended) / O2 a choice of paint / O3 add the van and pickup.
+- **DCQ4.** E while moving is refused. O1 keep (recommended) / O2 brake, then let you out.
+- **DCQ6.** Blurry white patches on the bonnet in daylight, cause not confirmed. O1 merge now, look into it separately (recommended) / O2 fix before merging / O3 leave them.
+- **DCQ7.** Other vehicles' and the train's headlight pools start 2 to 4.5 m too far ahead, an older fault. O1 fix separately (recommended) / O2 leave it.
