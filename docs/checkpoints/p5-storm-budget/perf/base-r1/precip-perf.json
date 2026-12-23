@@ -1,0 +1,654 @@
+{
+  "budget_ms_p95_high": 0.75,
+  "rounds": 1,
+  "camera": {
+    "cmd": "camera",
+    "pos": [
+      10,
+      12,
+      40
+    ],
+    "look_at": [
+      0,
+      0,
+      0
+    ]
+  },
+  "gpu_trusted": [
+    false
+  ],
+  "gpu_note": "not trusted on Metal: on the base M4 the per-pass stamps disagreed with a Metal System Trace by 2-3x per segment and the total read 8-31% under the trace's GPU-busy time; take GPU numbers from scripts/perf/low-camera-trace.sh",
+  "summary": {
+    "high": {
+      "clear": {
+        "total_p50": 18.25,
+        "total_p95": 20.03,
+        "transparent_p50": 0.38,
+        "transparent_p95": 0.63,
+        "passes": {
+          "opaque": {
+            "p50": 3.84,
+            "p95": 6.53
+          },
+          "post": {
+            "p50": 0.85,
+            "p95": 1.07
+          },
+          "prepass": {
+            "p50": 3.66,
+            "p95": 4.53
+          },
+          "preprocess": {
+            "p50": 0.38,
+            "p95": 0.49
+          },
+          "shadow": {
+            "p50": 4.16,
+            "p95": 6.91
+          },
+          "ssao": {
+            "p50": 2.47,
+            "p95": 3.75
+          },
+          "taa": {
+            "p50": 0.12,
+            "p95": 0.65
+          },
+          "tilt_shift": {
+            "p50": 0.01,
+            "p95": 0.01
+          },
+          "transmission": {
+            "p50": 1.48,
+            "p95": 2.37
+          },
+          "transparent": {
+            "p50": 0.38,
+            "p95": 0.63
+          }
+        }
+      },
+      "rain": {
+        "total_p50": 19,
+        "total_p95": 20.11,
+        "transparent_p50": 0.99,
+        "transparent_p95": 1.09,
+        "passes": {
+          "opaque": {
+            "p50": 3.5,
+            "p95": 6.68
+          },
+          "post": {
+            "p50": 0.85,
+            "p95": 1.1
+          },
+          "prepass": {
+            "p50": 2.66,
+            "p95": 4.58
+          },
+          "preprocess": {
+            "p50": 0.31,
+            "p95": 0.41
+          },
+          "shadow": {
+            "p50": 4.3,
+            "p95": 6.91
+          },
+          "ssao": {
+            "p50": 2.52,
+            "p95": 3.77
+          },
+          "taa": {
+            "p50": 0.11,
+            "p95": 0.64
+          },
+          "tilt_shift": {
+            "p50": 0,
+            "p95": 0.02
+          },
+          "transmission": {
+            "p50": 1.64,
+            "p95": 2.55
+          },
+          "transparent": {
+            "p50": 0.99,
+            "p95": 1.09
+          }
+        },
+        "delta_vs_clear": {
+          "total_p50": 0.75,
+          "total_p95": 0.08,
+          "transparent_p95": 0.46,
+          "passes_p95": {
+            "opaque": 0.15,
+            "post": 0.03,
+            "prepass": 0.05,
+            "preprocess": -0.08,
+            "shadow": 0,
+            "ssao": 0.02,
+            "taa": -0.01,
+            "tilt_shift": 0.01,
+            "transmission": 0.18,
+            "transparent": 0.46
+          }
+        }
+      },
+      "storm": {
+        "total_p50": 20.75,
+        "total_p95": 22.23,
+        "transparent_p50": 1.94,
+        "transparent_p95": 2.22,
+        "passes": {
+          "opaque": {
+            "p50": 3.69,
+            "p95": 6.67
+          },
+          "post": {
+            "p50": 0.86,
+            "p95": 1.05
+          },
+          "prepass": {
+            "p50": 0.5,
+            "p95": 4.77
+          },
+          "preprocess": {
+            "p50": 0.3,
+            "p95": 0.43
+          },
+          "shadow": {
+            "p50": 4.6,
+            "p95": 7.59
+          },
+          "ssao": {
+            "p50": 2.69,
+            "p95": 4.13
+          },
+          "taa": {
+            "p50": 0.12,
+            "p95": 0.64
+          },
+          "tilt_shift": {
+            "p50": 0,
+            "p95": 0.02
+          },
+          "transmission": {
+            "p50": 2.44,
+            "p95": 2.66
+          },
+          "transparent": {
+            "p50": 1.94,
+            "p95": 2.22
+          }
+        },
+        "delta_vs_clear": {
+          "total_p50": 2.5,
+          "total_p95": 2.2,
+          "transparent_p95": 1.59,
+          "passes_p95": {
+            "opaque": 0.14,
+            "post": -0.02,
+            "prepass": 0.24,
+            "preprocess": -0.06,
+            "shadow": 0.68,
+            "ssao": 0.38,
+            "taa": -0.01,
+            "tilt_shift": 0.01,
+            "transmission": 0.29,
+            "transparent": 1.59
+          }
+        }
+      },
+      "clouds85": {
+        "total_p50": 21.26,
+        "total_p95": 22.37,
+        "transparent_p50": 1.96,
+        "transparent_p95": 2.24,
+        "passes": {
+          "opaque": {
+            "p50": 3.67,
+            "p95": 6.28
+          },
+          "post": {
+            "p50": 0.87,
+            "p95": 1.18
+          },
+          "prepass": {
+            "p50": 0.38,
+            "p95": 4.92
+          },
+          "preprocess": {
+            "p50": 0.29,
+            "p95": 0.44
+          },
+          "shadow": {
+            "p50": 4.7,
+            "p95": 7.86
+          },
+          "ssao": {
+            "p50": 2.78,
+            "p95": 4.23
+          },
+          "taa": {
+            "p50": 0.11,
+            "p95": 0.62
+          },
+          "tilt_shift": {
+            "p50": 0,
+            "p95": 0.02
+          },
+          "transmission": {
+            "p50": 2.43,
+            "p95": 2.62
+          },
+          "transparent": {
+            "p50": 1.96,
+            "p95": 2.24
+          }
+        },
+        "delta_vs_clear": {
+          "total_p50": 3.01,
+          "total_p95": 2.34,
+          "transparent_p95": 1.61,
+          "passes_p95": {
+            "opaque": -0.25,
+            "post": 0.11,
+            "prepass": 0.39,
+            "preprocess": -0.05,
+            "shadow": 0.95,
+            "ssao": 0.48,
+            "taa": -0.03,
+            "tilt_shift": 0.01,
+            "transmission": 0.25,
+            "transparent": 1.61
+          }
+        }
+      }
+    }
+  },
+  "runs": [
+    {
+      "tier": "high",
+      "arm": "clear",
+      "round": 0,
+      "tiles": 2066,
+      "weather": {
+        "cover": 0,
+        "fog": 0,
+        "lightning": true,
+        "rain": 0,
+        "snow": 0,
+        "snow_lying": 0,
+        "storm": 0,
+        "wetness": 0
+      },
+      "frames": 150,
+      "total": {
+        "max": 46.05,
+        "mean": 15.58,
+        "p50": 18.25,
+        "p95": 20.03
+      },
+      "transparent": {
+        "max": 0.85,
+        "mean": 0.36,
+        "p50": 0.38,
+        "p95": 0.63
+      },
+      "passes": {
+        "opaque": {
+          "max": 11.17,
+          "mean": 3.31,
+          "p50": 3.84,
+          "p95": 6.53
+        },
+        "post": {
+          "max": 2.54,
+          "mean": 0.84,
+          "p50": 0.85,
+          "p95": 1.07
+        },
+        "prepass": {
+          "max": 9.04,
+          "mean": 2.75,
+          "p50": 3.66,
+          "p95": 4.53
+        },
+        "preprocess": {
+          "max": 1.67,
+          "mean": 0.34,
+          "p50": 0.38,
+          "p95": 0.49
+        },
+        "shadow": {
+          "max": 7.69,
+          "mean": 3.64,
+          "p50": 4.16,
+          "p95": 6.91
+        },
+        "ssao": {
+          "max": 9.17,
+          "mean": 2.59,
+          "p50": 2.47,
+          "p95": 3.75
+        },
+        "taa": {
+          "max": 0.94,
+          "mean": 0.27,
+          "p50": 0.12,
+          "p95": 0.65
+        },
+        "tilt_shift": {
+          "max": 0.06,
+          "mean": 0.01,
+          "p50": 0.01,
+          "p95": 0.01
+        },
+        "transmission": {
+          "max": 14.01,
+          "mean": 1.46,
+          "p50": 1.48,
+          "p95": 2.37
+        },
+        "transparent": {
+          "max": 0.85,
+          "mean": 0.36,
+          "p50": 0.38,
+          "p95": 0.63
+        }
+      },
+      "trusted": false,
+      "note": "not trusted on Metal: on the base M4 the per-pass stamps disagreed with a Metal System Trace by 2-3x per segment and the total read 8-31% under the trace's GPU-busy time; take GPU numbers from scripts/perf/low-camera-trace.sh",
+      "load_before": 14.03564453125,
+      "load_after": 12.0693359375,
+      "load_discarded": 0
+    },
+    {
+      "tier": "high",
+      "arm": "rain",
+      "round": 0,
+      "tiles": 2066,
+      "weather": {
+        "cover": 0.6000000238418579,
+        "fog": 0,
+        "lightning": true,
+        "rain": 1,
+        "snow": 0,
+        "snow_lying": 0,
+        "storm": 0,
+        "wetness": 1
+      },
+      "frames": 149,
+      "total": {
+        "max": 34.6,
+        "mean": 16.01,
+        "p50": 19,
+        "p95": 20.11
+      },
+      "transparent": {
+        "max": 1.13,
+        "mean": 0.85,
+        "p50": 0.99,
+        "p95": 1.09
+      },
+      "passes": {
+        "opaque": {
+          "max": 10.02,
+          "mean": 3.29,
+          "p50": 3.5,
+          "p95": 6.68
+        },
+        "post": {
+          "max": 1.87,
+          "mean": 0.83,
+          "p50": 0.85,
+          "p95": 1.1
+        },
+        "prepass": {
+          "max": 7.94,
+          "mean": 2.15,
+          "p50": 2.66,
+          "p95": 4.58
+        },
+        "preprocess": {
+          "max": 0.51,
+          "mean": 0.29,
+          "p50": 0.31,
+          "p95": 0.41
+        },
+        "shadow": {
+          "max": 10.57,
+          "mean": 4.13,
+          "p50": 4.3,
+          "p95": 6.91
+        },
+        "ssao": {
+          "max": 8.84,
+          "mean": 2.71,
+          "p50": 2.52,
+          "p95": 3.77
+        },
+        "taa": {
+          "max": 0.73,
+          "mean": 0.19,
+          "p50": 0.11,
+          "p95": 0.64
+        },
+        "tilt_shift": {
+          "max": 0.1,
+          "mean": 0.01,
+          "p50": 0,
+          "p95": 0.02
+        },
+        "transmission": {
+          "max": 2.75,
+          "mean": 1.57,
+          "p50": 1.64,
+          "p95": 2.55
+        },
+        "transparent": {
+          "max": 1.13,
+          "mean": 0.85,
+          "p50": 0.99,
+          "p95": 1.09
+        }
+      },
+      "trusted": false,
+      "note": "not trusted on Metal: on the base M4 the per-pass stamps disagreed with a Metal System Trace by 2-3x per segment and the total read 8-31% under the trace's GPU-busy time; take GPU numbers from scripts/perf/low-camera-trace.sh",
+      "load_before": 12.0693359375,
+      "load_after": 10.3017578125,
+      "load_discarded": 0
+    },
+    {
+      "tier": "high",
+      "arm": "storm",
+      "round": 0,
+      "tiles": 2066,
+      "weather": {
+        "cover": 0.8500000238418579,
+        "fog": 0,
+        "lightning": true,
+        "rain": 0,
+        "snow": 0,
+        "snow_lying": 0,
+        "storm": 1,
+        "wetness": 1
+      },
+      "frames": 147,
+      "total": {
+        "max": 31.2,
+        "mean": 17.59,
+        "p50": 20.75,
+        "p95": 22.23
+      },
+      "transparent": {
+        "max": 2.4,
+        "mean": 1.64,
+        "p50": 1.94,
+        "p95": 2.22
+      },
+      "passes": {
+        "opaque": {
+          "max": 9.14,
+          "mean": 3.31,
+          "p50": 3.69,
+          "p95": 6.67
+        },
+        "post": {
+          "max": 1.86,
+          "mean": 0.85,
+          "p50": 0.86,
+          "p95": 1.05
+        },
+        "prepass": {
+          "max": 8.28,
+          "mean": 1.89,
+          "p50": 0.5,
+          "p95": 4.77
+        },
+        "preprocess": {
+          "max": 0.58,
+          "mean": 0.3,
+          "p50": 0.3,
+          "p95": 0.43
+        },
+        "shadow": {
+          "max": 8.31,
+          "mean": 4.6,
+          "p50": 4.6,
+          "p95": 7.59
+        },
+        "ssao": {
+          "max": 9.89,
+          "mean": 3.06,
+          "p50": 2.69,
+          "p95": 4.13
+        },
+        "taa": {
+          "max": 1.15,
+          "mean": 0.17,
+          "p50": 0.12,
+          "p95": 0.64
+        },
+        "tilt_shift": {
+          "max": 0.07,
+          "mean": 0.01,
+          "p50": 0,
+          "p95": 0.02
+        },
+        "transmission": {
+          "max": 2.9,
+          "mean": 1.75,
+          "p50": 2.44,
+          "p95": 2.66
+        },
+        "transparent": {
+          "max": 2.4,
+          "mean": 1.64,
+          "p50": 1.94,
+          "p95": 2.22
+        }
+      },
+      "trusted": false,
+      "note": "not trusted on Metal: on the base M4 the per-pass stamps disagreed with a Metal System Trace by 2-3x per segment and the total read 8-31% under the trace's GPU-busy time; take GPU numbers from scripts/perf/low-camera-trace.sh",
+      "load_before": 10.3017578125,
+      "load_after": 8.7119140625,
+      "load_discarded": 0
+    },
+    {
+      "tier": "high",
+      "arm": "clouds85",
+      "round": 0,
+      "tiles": 2066,
+      "weather": {
+        "cover": 0.8500000238418579,
+        "fog": 0,
+        "lightning": true,
+        "rain": 0,
+        "snow": 0,
+        "snow_lying": 0,
+        "storm": 0,
+        "wetness": 0
+      },
+      "frames": 156,
+      "total": {
+        "max": 36.11,
+        "mean": 17.18,
+        "p50": 21.26,
+        "p95": 22.37
+      },
+      "transparent": {
+        "max": 2.44,
+        "mean": 1.56,
+        "p50": 1.96,
+        "p95": 2.24
+      },
+      "passes": {
+        "opaque": {
+          "max": 10.79,
+          "mean": 3.17,
+          "p50": 3.67,
+          "p95": 6.28
+        },
+        "post": {
+          "max": 1.42,
+          "mean": 0.86,
+          "p50": 0.87,
+          "p95": 1.18
+        },
+        "prepass": {
+          "max": 9.02,
+          "mean": 1.75,
+          "p50": 0.38,
+          "p95": 4.92
+        },
+        "preprocess": {
+          "max": 0.53,
+          "mean": 0.28,
+          "p50": 0.29,
+          "p95": 0.44
+        },
+        "shadow": {
+          "max": 9.3,
+          "mean": 4.62,
+          "p50": 4.7,
+          "p95": 7.86
+        },
+        "ssao": {
+          "max": 9.01,
+          "mean": 3.05,
+          "p50": 2.78,
+          "p95": 4.23
+        },
+        "taa": {
+          "max": 0.93,
+          "mean": 0.17,
+          "p50": 0.11,
+          "p95": 0.62
+        },
+        "tilt_shift": {
+          "max": 0.12,
+          "mean": 0.01,
+          "p50": 0,
+          "p95": 0.02
+        },
+        "transmission": {
+          "max": 2.83,
+          "mean": 1.71,
+          "p50": 2.43,
+          "p95": 2.62
+        },
+        "transparent": {
+          "max": 2.44,
+          "mean": 1.56,
+          "p50": 1.96,
+          "p95": 2.24
+        }
+      },
+      "trusted": false,
+      "note": "not trusted on Metal: on the base M4 the per-pass stamps disagreed with a Metal System Trace by 2-3x per segment and the total read 8-31% under the trace's GPU-busy time; take GPU numbers from scripts/perf/low-camera-trace.sh",
+      "load_before": 8.7119140625,
+      "load_after": 7.38427734375,
+      "load_discarded": 0
+    }
+  ]
+}

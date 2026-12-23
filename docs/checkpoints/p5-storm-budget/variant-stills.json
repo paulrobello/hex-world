@@ -1,0 +1,183 @@
+[
+ {
+  "cmd": "set_time_of_day",
+  "hour": 12.0,
+  "auto": false
+ },
+ {
+  "cmd": "set_weather",
+  "wind": [
+   0,
+   0
+  ],
+  "rain": 0,
+  "snow": 0,
+  "fog": 0,
+  "storm": 0,
+  "wetness": 0,
+  "cover": 0.0,
+  "offset": [
+   0,
+   0
+  ]
+ },
+ {
+  "cmd": "wait",
+  "frames": 300
+ },
+ {
+  "cmd": "set_weather",
+  "wind": [
+   0,
+   0
+  ],
+  "rain": 0,
+  "snow": 0,
+  "fog": 0,
+  "storm": 1.0,
+  "wetness": 1.0,
+  "lightning": false
+ },
+ {
+  "cmd": "camera",
+  "pos": [
+   -565.89,
+   95.13,
+   185.28
+  ],
+  "look_at": [
+   -471.12,
+   0.0,
+   240.0
+  ]
+ },
+ {
+  "cmd": "wait",
+  "frames": 120
+ },
+ {
+  "cmd": "screenshot",
+  "name": "sv-play-storm"
+ },
+ {
+  "cmd": "camera",
+  "pos": [
+   -484.97,
+   25,
+   168.0
+  ],
+  "look_at": [
+   -435.89,
+   5.92,
+   253.01
+  ]
+ },
+ {
+  "cmd": "wait",
+  "frames": 90
+ },
+ {
+  "cmd": "screenshot",
+  "name": "sv-horizon-storm"
+ },
+ {
+  "cmd": "set_weather",
+  "wind": [
+   0,
+   0
+  ],
+  "rain": 0,
+  "snow": 0,
+  "fog": 0,
+  "storm": 0,
+  "wetness": 0,
+  "cover": 0.85,
+  "offset": [
+   0,
+   0
+  ]
+ },
+ {
+  "cmd": "camera",
+  "pos": [
+   -565.89,
+   95.13,
+   185.28
+  ],
+  "look_at": [
+   -471.12,
+   0.0,
+   240.0
+  ]
+ },
+ {
+  "cmd": "wait",
+  "frames": 120
+ },
+ {
+  "cmd": "screenshot",
+  "name": "sv-play-c85"
+ },
+ {
+  "cmd": "camera",
+  "pos": [
+   -484.97,
+   25,
+   168.0
+  ],
+  "look_at": [
+   -435.89,
+   5.92,
+   253.01
+  ]
+ },
+ {
+  "cmd": "wait",
+  "frames": 90
+ },
+ {
+  "cmd": "screenshot",
+  "name": "sv-horizon-c85"
+ },
+ {
+  "cmd": "set_weather",
+  "wind": [
+   0,
+   0
+  ],
+  "rain": 0,
+  "snow": 0,
+  "fog": 0,
+  "storm": 0,
+  "wetness": 0,
+  "cover": 0.6,
+  "offset": [
+   0,
+   0
+  ]
+ },
+ {
+  "cmd": "camera",
+  "pos": [
+   -484.97,
+   25,
+   168.0
+  ],
+  "look_at": [
+   -435.89,
+   5.92,
+   253.01
+  ]
+ },
+ {
+  "cmd": "wait",
+  "frames": 120
+ },
+ {
+  "cmd": "screenshot",
+  "name": "sv-horizon-c60"
+ },
+ {
+  "cmd": "exit"
+ }
+]

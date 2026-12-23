@@ -1,0 +1,162 @@
+{
+ "sv-play-storm": {
+  "sky_pixels": 0,
+  "share": 0.0,
+  "a3": null,
+  "a5": null,
+  "a8": null,
+  "b": null,
+  "c3": null,
+  "c5": null,
+  "h2": null,
+  "h4": null,
+  "nb": null,
+  "x3": null
+ },
+ "sv-horizon-storm": {
+  "sky_pixels": 334956,
+  "share": 0.327,
+  "a3": {
+   "mean": 0.44,
+   "max": 17
+  },
+  "a5": {
+   "mean": 0.31,
+   "max": 11
+  },
+  "a8": {
+   "mean": 0.2,
+   "max": 8
+  },
+  "b": {
+   "mean": 0.71,
+   "max": 40
+  },
+  "c3": {
+   "mean": 0.94,
+   "max": 40
+  },
+  "c5": {
+   "mean": 0.84,
+   "max": 40
+  },
+  "h2": {
+   "mean": 0.64,
+   "max": 28
+  },
+  "h4": {
+   "mean": 1.23,
+   "max": 45
+  },
+  "nb": {
+   "mean": 1.33,
+   "max": 71
+  },
+  "x3": {
+   "mean": 1.53,
+   "max": 68
+  }
+ },
+ "sv-play-c85": {
+  "sky_pixels": 0,
+  "share": 0.0,
+  "a3": null,
+  "a5": null,
+  "a8": null,
+  "b": null,
+  "c3": null,
+  "c5": null,
+  "h2": null,
+  "h4": null,
+  "nb": null,
+  "x3": null
+ },
+ "sv-horizon-c85": {
+  "sky_pixels": 334436,
+  "share": 0.327,
+  "a3": {
+   "mean": 0.45,
+   "max": 17
+  },
+  "a5": {
+   "mean": 0.33,
+   "max": 11
+  },
+  "a8": {
+   "mean": 0.23,
+   "max": 9
+  },
+  "b": {
+   "mean": 0.75,
+   "max": 38
+  },
+  "c3": {
+   "mean": 0.96,
+   "max": 38
+  },
+  "c5": {
+   "mean": 0.88,
+   "max": 38
+  },
+  "h2": {
+   "mean": 0.66,
+   "max": 22
+  },
+  "h4": {
+   "mean": 1.27,
+   "max": 49
+  },
+  "nb": {
+   "mean": 1.33,
+   "max": 75
+  },
+  "x3": {
+   "mean": 1.55,
+   "max": 69
+  }
+ },
+ "sv-horizon-c60": {
+  "sky_pixels": 334475,
+  "share": 0.327,
+  "a3": {
+   "mean": 0.06,
+   "max": 10
+  },
+  "a5": {
+   "mean": 0.05,
+   "max": 7
+  },
+  "a8": {
+   "mean": 0.05,
+   "max": 6
+  },
+  "b": {
+   "mean": 0.14,
+   "max": 26
+  },
+  "c3": {
+   "mean": 0.15,
+   "max": 25
+  },
+  "c5": {
+   "mean": 0.16,
+   "max": 26
+  },
+  "h2": {
+   "mean": 0.15,
+   "max": 20
+  },
+  "h4": {
+   "mean": 0.29,
+   "max": 39
+  },
+  "nb": {
+   "mean": 0.25,
+   "max": 57
+  },
+  "x3": {
+   "mean": 0.25,
+   "max": 47
+  }
+ }
+}
