@@ -304,3 +304,10 @@ Branch `worktree-agent-adca76acc9f112440` (tip `73f45cf`): checkall-ci green on 
 - **PSQ3.** 32-box cap near the camera. O1 keep (recommended) / O2 raise.
 - **PSQ4.** barn_red_b lean-to not covered. O1 leave (recommended) / O2 add.
 - **ANSWER** (owner, 2026-12-22: "approved, use recomendations"): PSR1 approve; PSQ1 O1 a follow-up card to mask lying snow, wet ground and rain rings under the ceilings; PSQ2 O1 accept; PSQ3 O1 keep the 32-box cap; PSQ4 O1 leave the barn lean-to.
+
+## P5 storm budget: O1 and O4 measured (2026-12-22)
+
+Branch `worktree-agent-a994565b5696dd5d5` (`290a2e6`), evidence in `docs/checkpoints/p5-storm-budget/`, review page https://artifacts.pardev.net/a/01a2a0aca21e713e964fd10e2f0a3680. High, 2560x1440, MiniMac M6, 5 interleaved rounds, 160 samples, peak load 5.6. Storm cost over clear, p50 of opaque plus transparent (the O4 pass runs in opaque): main +1.30, best O1 (early out depth 3, no fine octave, no bend) +0.78, O4 half resolution +0.92, O4 quarter resolution +0.64. Only quarter resolution is under the +0.75 budget. O4 adds a 241-line pass, a 7.4 MB target and one texture binding; its bilinear upsample softens cloud edges.
+
+- **SBQ3.** Which storm cloud cost cut should ship? O1 O4 at quarter resolution, with an edge-aware upsample to win back the edges, re-measured before merge (recommended: the only variant under budget) / O2 O4 at half resolution plus the O1 early out at depth 3 combined, measured first / O3 the cheapest O1 alone (+0.78, keeps full-resolution edges but changes cloud shapes most) / O4 relax the storm budget to about +1.0 ms and ship nothing yet.
+- **SBQ2** (still open). Leave the rain as is? O1 leave it (recommended) / O2 thin it.
