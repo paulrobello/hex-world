@@ -331,3 +331,11 @@ Branch `worktree-agent-a481e165ce79715eb` (`c038997`), evidence in `docs/checkpo
 Candidates thunder-4 and shop-bell-3 on `assets-source/audio/review.html`, listed with the review items above when the owner answered.
 
 - **ANSWER** (owner, 2026-12-22: "all review items approved with recomended suggestions"): thunder-4 and shop-bell-3 approved.
+
+## P5 storm clouds at quarter resolution: in-engine review (2026-12-23)
+
+Branch `worktree-agent-a38511e8233e02964`, code commit `c4f73d3` measured on `5be987f`, since rebased onto `a4f6192`. Evidence `docs/checkpoints/p5-storm-quarter/`, review page https://artifacts.pardev.net/a/01a2a23a8c9e77a3a04509906ae2cfcd. `make checkall-ci`, `make web-smoke` and `make thumbs` exit 0 on MiniMac at `c4f73d3`. Storm over clear at the timing camera (High, 2560x1440, 5 rounds): opaque plus transparent +0.45 ms p50 and +0.67 p95 (main +1.24 and +1.58; one round of five +0.81 p95), frame time without markers +0.46 and +0.51 (main +1.43 and +1.19). Clear sky equals main without markers. The SBQ3 prototype figures probably carried a pass-order slowdown of up to 1.3 ms a frame, fixed in `c4f73d3`.
+
+- **SCR1.** Approve the look for merge? O1 approve (recommended) / O2 another pass.
+- **SCQ1.** Small dim clouds near the horizon are softer than main at low cover. O1 accept (recommended) / O2 sharpen them too, which costs some headroom and needs re-timing.
+- **SCQ2.** Horizon-view storms cost +1.2 ms p50 and +2.6 ms p95 over clear (main +3.8 for both). O1 accept, the bar is set at the timing camera (recommended) / O2 drop the per-pixel edge step, cheaper with softer edges / O3 find out why the slowest frames gain least first.
