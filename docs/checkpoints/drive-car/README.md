@@ -1,6 +1,6 @@
 # Drive a car (PRD P8, phase 2 of the ride and drive design)
 
-Status: built, owner review pending. In walk mode, with no train in reach, E takes a car on the lane beside you. W and S are the
+Status: owner approved 2026-12-23 (DCA1), merged. In walk mode, with no train in reach, E takes a car on the lane beside you. W and S are the
 pedals, A and D pick the exit at the next junction, R turns round, the mouse looks, and E gets out once the car has stopped.
 
 `make shots-drive-car` makes every `drive-*` still that has a state dump beside it: four scripted drives from `make_shots.py`,
