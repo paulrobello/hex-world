@@ -311,3 +311,15 @@ Branch `worktree-agent-a994565b5696dd5d5` (`290a2e6`), evidence in `docs/checkpo
 
 - **SBQ3.** Which storm cloud cost cut should ship? O1 O4 at quarter resolution, with an edge-aware upsample to win back the edges, re-measured before merge (recommended: the only variant under budget) / O2 O4 at half resolution plus the O1 early out at depth 3 combined, measured first / O3 the cheapest O1 alone (+0.78, keeps full-resolution edges but changes cloud shapes most) / O4 relax the storm budget to about +1.0 ms and ship nothing yet.
 - **SBQ2** (still open). Leave the rain as is? O1 leave it (recommended) / O2 thin it.
+
+## P5 shelter mask: in-engine review (2026-12-22)
+
+Branch `worktree-agent-a481e165ce79715eb` (`c038997`), evidence in `docs/checkpoints/precip-shelter-mask/`, review page https://artifacts.pardev.net/a/01a2a0ddca04760ea2a91c112d91a001. `make checkall-ci` exit 0 on MiniMac at `417d253` (later commits docs only); summer thumbs byte-identical; clear frames byte-identical. Cost: river camera within spread, viaduct close up in weather +0.17 to +0.22 ms p95.
+
+- **PSMR1.** Approve the look for merge? approve / changes needed.
+- **PSM1.** The +0.2 ms with a viaduct close up in weather: O1 accept (recommended) / O2 cheaper shader pre-check / O3 leave grass unmasked.
+- **PSM2.** Soft edge: O1 keep 0.45 m (recommended) / O2 0.8 m / O3 0.25 m.
+- **PSM3.** Thin white strips at the pier feet: O1 leave (recommended) / O2 wider ground-mask footprint.
+- **PSM4.** Only the 32 nearest shelters masked: O1 leave (recommended) / O2 raise to 64.
+- **PSM5.** Cars not masked: O1 leave (recommended) / O2 bind shelter data to the car material.
+- **PSM6.** Masked ground under the viaduct in snow shows green summer grass: O1 keep (recommended) / O2 tint sheltered grass toward the season's winter colour.
