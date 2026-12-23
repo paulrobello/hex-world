@@ -125,7 +125,7 @@ pub const SEGMENT_SPANS: [(&str, &str); 10] = [
     ),
     (
         "transparent",
-        "main transparent pass (alpha-blended water on Low) and other MainPass work",
+        "the sky's cloud pass, main transparent pass (the sky layer, alpha-blended water on Low) and other MainPass work",
     ),
     ("taa", "EarlyPostProcess: TAA"),
     ("tilt_shift", "tilt-shift pass"),
@@ -466,6 +466,7 @@ impl Plugin for GpuTimingPlugin {
                     mark::<6>
                         .in_set(MainPass)
                         .after(main_transmissive_pass_3d)
+                        .before(hex_render::sky_cloud_pass::SkyCloudPass)
                         .before(main_transparent_pass_3d),
                     mark::<7>.after(MainPass).before(EarlyPostProcess),
                     mark::<8>

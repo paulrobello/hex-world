@@ -44,6 +44,8 @@ const GRASS_SAMPLED_WITH_WATER = { forward: 9, prepass: 0 };
 // their forward pipeline samples only the view's, like the grass (P5: no new sampled texture).
 // Measured 9 under the 16 clamp (MiniMac, 2026-12-21).
 const PRECIP_SAMPLED_WITH_WATER = 9;
+// The sky layer binds one texture, the cloud pass's target, beside the view's.
+const SKY_SAMPLED_WITH_WATER = PRECIP_SAMPLED_WITH_WATER + 1;
 const WATER_SAMPLED = { high: { water: 10, terrain: 10 }, medium: { water: 8, terrain: 8 }, low: { water: 7, terrain: 7 } };
 // Handle-let aliases per rewritten module in a water scenario run: neither water shader composes
 // StandardMaterial's PBR input (the marker probe checks the water module keeps none), but the boid
@@ -595,6 +597,14 @@ for (const query of ["?scenario=water_kit&kit_src=fixture_tiled&post=full", "?sc
     if (!pgot.length) fail(`${tag}: no precipitation pipeline was created`);
     else if (!pgot.every((k) => k.sampled === PRECIP_SAMPLED_WITH_WATER))
       fail(`${tag}: precipitation pipeline uses ${pgot.map((k) => k.sampled)} sampled textures, expected ${PRECIP_SAMPLED_WITH_WATER}`);
+    // Rain brings clouds, so the sky layer and its quarter-resolution cloud pass draw too.
+    const sky = await page.evaluate(() => ({ sampled: window.__sampledTextures?.sky, pass: window.__sampledTextures?.labels.includes("sky_cloud_pass") }));
+    console.log(`${tag}: sky pipelines ${JSON.stringify(sky)}`);
+    const sgot = sky.sampled ?? [];
+    if (!sgot.length) fail(`${tag}: no sky layer pipeline was created under rain`);
+    else if (!sgot.every((k) => k.sampled === SKY_SAMPLED_WITH_WATER))
+      fail(`${tag}: sky pipeline uses ${sgot.map((k) => k.sampled)} sampled textures, expected ${SKY_SAMPLED_WITH_WATER}`);
+    if (!sky.pass) fail(`${tag}: no sky_cloud_pass pipeline was created`);
     if (Math.abs((precip.weather?.rain ?? 0) - 0.6) > 1e-6) fail(`${tag}: play.weather ${JSON.stringify(precip.weather)}`);
     // The HUD's dials back to 0 put back the cover the rain raised (PQ-B).
     await page.evaluate(() => window.hexWorld.cmd({ cmd: "set_weather", rain: 0, snow: 0 }));

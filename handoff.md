@@ -4,9 +4,15 @@ Start here in a fresh session (Claude Code or Claude Desktop). Then read `CLAUDE
 
 ## State
 
+- 2026-12-23 (7:00 AM PST): **Storm clouds approved and merged** (card `01a29e5afb04`; owner SCR1, SCQ1, SCQ2 O1). The sky's cloud lobes draw at quarter resolution with an edge-aware upsample. Evidence and numbers: `docs/checkpoints/p5-storm-quarter/README.md`.
+  - **Margin is thin:** at the timing camera a storm adds 0.45 ms p50 and 0.72 ms p95 against the 0.75 ms budget (single rounds to 0.78). Re-time before adding storm cost.
+  - **Trap:** a new `Core3d` system can move Bevy's light clustering ahead of the early shadow passes and cost up to 1.3 ms a frame. Storm-minus-clear hides it, so compare clear-sky frame time against `main` with `GPU_TIMING=off`.
+  - **Not measured:** Low and Medium tiers, browser timing, dusk and night storms.
+  - No owner questions are open.
+
 - 2026-12-22 (10:20 PM PST): **Owner approved every open review item with the recommended options.** Answers are in `docs/review/2026-12-20-owner-queue.md`.
   - **Landed:** the shelter mask (card `01a29fe228db`) and the round-11 sounds thunder-4 and shop-bell-3. The mask's first `make web-smoke` failed (a `textureSample` in non-uniform control flow, invisible to native and `checkall-ci`); it was fixed before the merge. Run `make web-smoke` before merging any shader change.
-  - **In progress:** the storm cloud pass (card `01a29e5afb04`, SBQ3 O1: quarter resolution with an edge-aware upsample; SBQ2 O1: rain unchanged), branch `worktree-agent-a38511e8233e02964`. It needs MiniMac timings (opaque plus transparent, storm over clear at most +0.75 ms), then owner shots before the merge, and a `web-smoke` rerun after it is rebased. The measurement prototype `worktree-agent-a994565b5696dd5d5` (`290a2e6`) stays until that build lands.
+  - **In progress then, merged 2026-12-23 (above):** the storm cloud pass (card `01a29e5afb04`, SBQ3 O1: quarter resolution with an edge-aware upsample; SBQ2 O1: rain unchanged), branch `worktree-agent-a38511e8233e02964`. It needs MiniMac timings (opaque plus transparent, storm over clear at most +0.75 ms), then owner shots before the merge, and a `web-smoke` rerun after it is rebased. The measurement prototype `worktree-agent-a994565b5696dd5d5` (`290a2e6`) stays until that build lands.
   - **Servers:** 8094 (`python3 scripts/dev/serve.py 8094 dist`) and 8095 (`python3 scripts/dev/serve.py 8095 .`) run in par-mux panes from the repo root.
 
 - 2026-12-21 (10:15 PM PST): **The five follow-up cards are worked; everything open waits on Paul.** Main pushed at `a3a3a0e` (CI 50986027586 green, deployed).

@@ -6,12 +6,12 @@
 // `cloud_opacity(world_xz, offset_xz, cover)` is the density at plane position `world_xz`:
 // 0 is open sky, 1 is solid. `cover` 0 is exactly clear and 1 is solid everywhere.
 // `cloud_plane_xz(origin, dir)` is where a ray from `origin` along `dir` crosses the plane. The
-// sky ray (origin at the eye, assets/shaders/sky.wesl) and a receiver's ray toward the light (origin
+// sky ray (origin at the eye) and a receiver's ray toward the light (origin
 // at the surface) both use it, so a cloud over a receiver is the cloud the light passes through.
 // `receiver_shadow` is that sample times a fade that reaches 0 as the light drops to the horizon (a
 // grazing ray is thousands of metres long, so its sample says nothing about the receiver).
 // `light_dir` points toward the light. A result of 0 is no occlusion. The sky's own cloud shapes
-// (the lobes) live in sky.wesl: this library holds only what the sky and the receivers share.
+// (the lobes) live in their own library: this library holds only what the sky and the receivers share.
 //
 // `receiver_direct_scale` is what a ground receiver multiplies Bevy's `directional_shadow_factor`
 // (the directional light's direct term only) by. `weather` is (offset x, offset z, cover, the key

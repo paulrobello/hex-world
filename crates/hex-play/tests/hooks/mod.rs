@@ -879,6 +879,14 @@ const SHADER_EXEMPT: &[(&str, &str)] = &[
         "unlit sun, moon and star layer behind the world, fed the time of day by its own uniform",
     ),
     (
+        "assets/shaders/sky_cloud_pass.wesl",
+        "the sky layer's clouds into their own target, fed the time of day by the sky's uniform",
+    ),
+    (
+        "crates/hex-render/src/sky_cloud.wesl",
+        "library: the sky's cloud lobes, no surface",
+    ),
+    (
         "assets/shaders/photo_fx.wesl",
         "photo-mode post pass: no surface",
     ),

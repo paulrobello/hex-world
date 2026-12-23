@@ -442,5 +442,24 @@
         "args": "--scenario play --clock fixed --water_clock fixed"
       }
     ]
+  },
+  {
+    "name": "storm-quarter",
+    "about": "Storm clouds at quarter resolution (P5, owner SBQ3 O1): storm, cover 0.85 and 0.6 from the horizon, play and upward cameras, a pan and a cloud drift frame by frame",
+    "doc": "Storm cloud review shots (P5, owner SBQ3 O1): `docs/checkpoints/p5-storm-quarter/make_shots.py` writes the scripts. `storm-quarter.json` shoots the saved 2,066-tile world natively at 2560x1440 under `caffeinate -d -u` with `--clock fixed --water_clock fixed` at noon under clear, a storm (lightning off), cover 0.85 and cover 0.6 from the horizon camera, the play camera and a camera looking up at the clouds (`sq-<camera>-<weather>`), then the horizon again after a 2x photo export has sized the cloud target up and back (`sq-export-2x`, `sq-horizon-resized`). `storm-quarter-motion.json` shoots eight consecutive frames of a pan (`sq-pan-00` to `-07`) and of drifting clouds (`sq-drift-00` to `-07`). The comparison sheets against another tree come from `capture.sh` and `sheet.py` in the same folder. Load-sensitive capture window; the owner reviews the stills before the work merges",
+    "runs": [
+      {
+        "script": "docs/checkpoints/p5-storm-quarter/storm-quarter.json",
+        "out": "docs/checkpoints/p5-storm-quarter/shots",
+        "args": "--scenario play --tier high --clock fixed --water_clock fixed --load docs/perf/post-arc001-2026-10-16/local-world.hexworld",
+        "size": "2560x1440"
+      },
+      {
+        "script": "docs/checkpoints/p5-storm-quarter/storm-quarter-motion.json",
+        "out": "docs/checkpoints/p5-storm-quarter/shots",
+        "args": "--scenario play --tier high --clock fixed --water_clock fixed --load docs/perf/post-arc001-2026-10-16/local-world.hexworld",
+        "size": "2560x1440"
+      }
+    ]
   }
 ]

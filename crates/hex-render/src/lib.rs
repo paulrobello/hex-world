@@ -27,6 +27,7 @@ pub mod scene;
 pub mod season;
 pub mod shelter;
 pub mod sky;
+pub mod sky_cloud_pass;
 pub mod surface_weather;
 pub mod tilt_shift;
 pub mod water;
@@ -174,6 +175,7 @@ impl Plugin for HexRenderPlugin {
         bevy::shader::load_shader_library!(app, "hooks.wesl");
         bevy::shader::load_shader_library!(app, "wind.wesl");
         bevy::shader::load_shader_library!(app, "weather.wesl");
+        bevy::shader::load_shader_library!(app, "sky_cloud.wesl");
         bevy::shader::load_shader_library!(app, "grass_common.wesl");
         bevy::shader::load_shader_library!(app, "foliage_wind.wesl");
         bevy::shader::load_shader_library!(app, "animal_motion.wesl");

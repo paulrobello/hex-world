@@ -5,7 +5,7 @@
 //! at [`project_to_cloud_plane`] of the view ray, a receiver shadows itself by [`receiver_shadow`]
 //! along its ray to the light, and the key light's lux is scaled by the sample at the viewer, so
 //! all three read one field. [`sky_cloud_shape`] and [`sky_cloud_fade`] are the CPU twins of the
-//! sky-only WESL functions of those names, which live in sky.wesl with their constants.
+//! sky-only WESL functions of those names, which live in sky_cloud.wesl with their constants.
 //!
 //! The field is texture-free: hash-lattice value noise sampled at `world_xz - cloud_offset_xz`.
 //! The offset only moves through [`WeatherFrame::advance`], which the caller feeds game delta (so a
@@ -445,7 +445,7 @@ mod tests {
     fn the_wesl_mirror_validates_and_shares_every_constant() {
         use wgpu::naga;
         let src = include_str!("weather.wesl");
-        let sky = include_str!("../../../assets/shaders/sky.wesl");
+        let sky = include_str!("sky_cloud.wesl");
         let module = naga::front::wgsl::parse_str(src).unwrap();
         naga::valid::Validator::new(
             naga::valid::ValidationFlags::all(),
@@ -468,7 +468,7 @@ mod tests {
                 "{name} missing from weather.wesl"
             );
         }
-        // The library holds the shared field only: the sky's lobes, shape and fade live in sky.wesl.
+        // The library holds the shared field only: the sky's lobes, shape and fade live in sky_cloud.wesl.
         for gone in ["SKY_", "sky_", "slab", "erosion"] {
             assert!(!src.contains(gone), "sky-only {gone} left in weather.wesl");
         }
@@ -497,7 +497,7 @@ mod tests {
             ("SKY_CLOUD_SOFT", SKY_CLOUD_SOFT),
             ("SKY_FADE_HI", SKY_FADE_HI),
         ] {
-            assert_eq!(wesl_const(sky, name), cpu, "sky.wesl {name}");
+            assert_eq!(wesl_const(sky, name), cpu, "sky_cloud.wesl {name}");
         }
     }
 }

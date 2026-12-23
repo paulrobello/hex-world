@@ -9,7 +9,8 @@
 //! a keyframe hour the light is that keyframe's alone at the gain it had before the blend.
 //!
 //! The sky layer draws the sun disc, the moon disc and procedural stars behind the world
-//! (`assets/shaders/sky.wesl`, no sampled texture). It is spawned the first time it shows, so the
+//! (`assets/shaders/sky.wesl`), with the clouds a quarter-resolution pass draws
+//! ([`crate::sky_cloud_pass`]). It is spawned the first time it shows, so the
 //! untouched noon default draws exactly what it drew before.
 //!
 //! A walker sees the environment as a `Skybox`. The baked keyframes each hold their own sun as a
@@ -36,6 +37,7 @@ use bevy::{
 use crate::{
     ActiveScenario,
     hooks::{Atmosphere, TimeOfDay, atmosphere, lookdev, smoothstep, sun_arc},
+    sky_cloud_pass::{SkyCloudPassPlugin, SkyClouds},
     weather::WeatherFrame,
 };
 
@@ -645,6 +647,10 @@ pub fn sky_visible(departed: bool, a: &Atmosphere) -> bool {
 pub struct SkyMaterial {
     #[uniform(100)]
     pub params: SkyParams,
+    /// The cloud pass's target ([`crate::sky_cloud_pass`]), read only under cloud cover.
+    #[texture(101)]
+    #[sampler(102)]
+    pub clouds: Handle<Image>,
 }
 
 impl Material for SkyMaterial {
@@ -697,6 +703,8 @@ impl Material for SkyMaterial {
 pub struct SkyLayer {
     entity: Option<(Entity, Handle<SkyMaterial>)>,
     departed: bool,
+    /// The cloud target generation the material was last bound at.
+    clouds: u32,
 }
 
 /// Spawns the sky layer the first time it shows (never at the untouched default, so default
@@ -714,6 +722,7 @@ pub fn sync_sky_layer(
     walker_sky: Option<Res<WalkerSky>>,
     weather: Option<Res<WeatherFrame>>,
     flash: Option<Res<crate::hooks::LightningFlash>>,
+    mut clouds: ResMut<SkyClouds>,
     mut vis: Query<&mut Visibility>,
 ) {
     let weather = weather.as_deref().copied().unwrap_or_default();
@@ -727,6 +736,10 @@ pub fn sync_sky_layer(
         .entity
         .as_ref()
         .is_some_and(|(e, _)| vis.get(*e).is_ok());
+    // Written only on a change, so a clear sky extracts nothing.
+    if clouds.shown != (show && weather.cloud_cover > 0.0) {
+        clouds.shown = !clouds.shown;
+    }
     if !show && !live {
         return;
     }
@@ -747,8 +760,16 @@ pub fn sync_sky_layer(
     );
     // A lightning pulse lights the clouds from within (`hooks::lightning_boost`, 0 between pulses).
     params.cloud_color *= 1.0 + flash.map_or(0.0, |f| f.0);
+    if clouds.shown && clouds.params != params {
+        clouds.params = params;
+    }
+    let rebind = layer.clouds != clouds.generation;
+    layer.clouds = clouds.generation;
     if !live {
-        let mat = mats.add(SkyMaterial { params });
+        let mat = mats.add(SkyMaterial {
+            params,
+            clouds: clouds.target.clone(),
+        });
         let e = commands
             .spawn((
                 Mesh3d(meshes.add(sky_mesh())),
@@ -766,9 +787,9 @@ pub fn sync_sky_layer(
     let Some((e, mat)) = layer.entity.as_ref() else {
         return;
     };
-    if show
+    if (show || rebind)
         && let Some(m) = mats.get(mat)
-        && m.params != params
+        && (m.params != params || rebind)
         && let Some(mut m) = mats.get_mut(mat)
     {
         m.params = params;
@@ -798,6 +819,7 @@ impl Plugin for SkyPlugin {
             .add_plugins((
                 MaterialPlugin::<SkyMaterial>::default(),
                 crate::env_blend::EnvBlendPlugin,
+                SkyCloudPassPlugin,
             ))
             .add_systems(
                 Update,
@@ -1249,6 +1271,7 @@ mod tests {
         app.insert_resource(TimeOfDay::default())
             .insert_resource(ActiveScenario(crate::Scenario::Kit))
             .init_resource::<WalkerSky>()
+            .init_resource::<SkyClouds>()
             .init_resource::<Assets<Mesh>>()
             .init_resource::<Assets<SkyMaterial>>()
             .add_systems(Update, sync_sky_layer);
@@ -1342,6 +1365,7 @@ mod tests {
         app.insert_resource(TimeOfDay::default())
             .insert_resource(ActiveScenario(crate::Scenario::Kit))
             .init_resource::<WalkerSky>()
+            .init_resource::<SkyClouds>()
             .init_resource::<Assets<Mesh>>()
             .init_resource::<Assets<SkyMaterial>>()
             .insert_resource(WeatherFrame::default())
@@ -1376,64 +1400,92 @@ mod tests {
         assert_eq!(params.cloud, Vec4::ZERO, "no cloud is drawn when clear");
     }
 
-    /// Every sky-only helper in `sky.wesl` (the approved warped lobes, `sky_cloud_view`,
-    /// `sky_background`, `sky_cloud_light`) compiles against the real `weather.wesl` text and imports
-    /// only the shared field from it, the view draws the lobes alone (no slab, no switch), and the
-    /// fragment keeps its composite and clear-path lines. The full shader (view bindings, the
-    /// premultiplied composite) compiles on the GPU only.
+    /// Whether the sky materials were written this frame.
+    #[derive(Resource, Default)]
+    struct Touched(bool);
+
+    /// The cloud pass runs only while the layer shows cover (never at a clear sky, nor outside
+    /// look-dev) on the layer's own uniform, and a new target size rebinds the material once.
     #[test]
-    fn the_sky_cloud_helper_validates_against_the_weather_library() {
-        use wgpu::naga;
-        let sky = include_str!("../../../assets/shaders/sky.wesl");
-        let weather = include_str!("weather.wesl");
-        assert!(
-            sky.contains(
-                "import hex_render::weather::{\n    CLOUD_PLANE_Y, MIN_RAY_Y, cloud_density, cloud_plane_xz, \
-                 weather_hash, weather_lattice,\n};"
-            ),
-            "sky.wesl imports the shared field by name"
-        );
-        let helper = |name: &str| -> &str {
-            let start = sky.find(name).unwrap_or_else(|| panic!("{name} present"));
-            &sky[start..start + sky[start..].find("\n}\n").expect("helper end") + 2]
+    fn the_cloud_pass_follows_the_layers_cover() {
+        let mut app = App::new();
+        app.insert_resource(TimeOfDay::default())
+            .insert_resource(ActiveScenario(crate::Scenario::Kit))
+            .init_resource::<SkyClouds>()
+            .init_resource::<Assets<Mesh>>()
+            .init_resource::<Assets<SkyMaterial>>()
+            .init_resource::<Touched>()
+            .insert_resource(WeatherFrame::default())
+            .add_systems(
+                Update,
+                (
+                    sync_sky_layer,
+                    |mats: Res<Assets<SkyMaterial>>, mut t: ResMut<Touched>| {
+                        t.0 = mats.is_changed()
+                    },
+                )
+                    .chain(),
+            );
+        let shown = |app: &mut App| {
+            app.update();
+            app.world().resource::<SkyClouds>().shown
         };
-        let helpers = [
-            "fn weather_lattice3(",
-            "fn weather_noise3(",
-            "fn sky_cloud_shape(",
-            "fn sky_cloud_fade(",
-            "fn hash3(",
-            "fn bank_noise(",
-            "fn sky_lobe_tau(",
-            "fn sky_lobe(",
-            "fn sky_lobe_axis(",
-            "fn sky_cloud_lobes(",
-            "fn sky_cloud_view(",
-            "fn sky_background(",
-            "fn sky_cloud_light(",
-        ]
-        .map(helper)
-        .join("\n");
-        let banks = helper("fn sky_cloud_lobes(");
-        let reject = banks.find("dot(gap,gap)").expect("bank distance rejection");
-        assert!(reject < banks.find("sky_cloud_shape(").unwrap());
-        let consts = sky
-            .lines()
-            .filter(|l| l.starts_with("const SKY_") || l.starts_with("const CLOUD_EYE_FADE"))
-            .collect::<Vec<_>>()
-            .join("\n");
+        assert!(!shown(&mut app), "clear noon");
+        app.insert_resource(TimeOfDay {
+            hour: 15.0,
+            ..default()
+        });
+        assert!(!shown(&mut app), "the sun layer alone, no cloud");
+        app.world_mut().resource_mut::<WeatherFrame>().cloud_cover = 0.85;
+        assert!(shown(&mut app), "clouds");
+        let (params, _) = layer_state(&mut app).unwrap();
+        assert_eq!(app.world().resource::<SkyClouds>().params, params);
+
+        let modified = |app: &mut App| {
+            app.update();
+            app.world().resource::<Touched>().0
+        };
+        assert!(!modified(&mut app), "a still sky leaves the material alone");
+        app.world_mut().resource_mut::<SkyClouds>().generation += 1;
+        assert!(modified(&mut app), "a new target is bound");
+        assert!(!modified(&mut app), "once");
+
+        app.world_mut().resource_mut::<WeatherFrame>().cloud_cover = 0.0;
+        assert!(!shown(&mut app), "cleared");
+        app.world_mut().resource_mut::<WeatherFrame>().cloud_cover = 0.85;
+        app.insert_resource(ActiveScenario(crate::Scenario::Single));
+        assert!(!shown(&mut app), "no sky layer in this scenario");
+    }
+
+    const SKY: &str = include_str!("../../../assets/shaders/sky.wesl");
+    const SKY_CLOUD: &str = include_str!("sky_cloud.wesl");
+
+    /// `sky_cloud.wesl` (the approved warped lobes, the veil and fades, the target's encoding)
+    /// compiles against the real `weather.wesl` text and imports only the shared field from it, and
+    /// the fragment keeps its composite and clear-path lines. The fragment and the pass themselves
+    /// (view bindings) compile on the GPU only.
+    #[test]
+    fn the_sky_cloud_library_validates_against_the_weather_library() {
+        use wgpu::naga;
+        let weather = include_str!("weather.wesl");
+        let import = "import hex_render::weather::{\n    CLOUD_PLANE_Y, MIN_RAY_Y, cloud_density, cloud_plane_xz, \
+                 weather_hash, weather_lattice,\n};";
+        assert!(
+            SKY_CLOUD.contains(import),
+            "sky_cloud.wesl imports the shared field by name"
+        );
+        let lobes = &SKY_CLOUD[SKY_CLOUD.find("fn sky_cloud_lobes(").unwrap()..];
+        let reject = lobes.find("dot(gap,gap)").expect("bank distance rejection");
+        assert!(reject < lobes.find("sky_cloud_shape(").unwrap());
         for gone in [
             "SKY_CLOUD_LOBES",
             "SKY_CLOUD_FLAT_SHADE",
             "sky_cloud_slab",
             "SKY_SLAB_MIN_Y",
         ] {
-            assert!(!sky.contains(gone), "rejected path {gone} left in sky.wesl");
+            assert!(!SKY_CLOUD.contains(gone), "rejected path {gone} is back");
         }
-        // The helpers read the Sky uniform's sun, moon and background fields.
-        let uniform = "struct SkyHelpers { sun: vec4<f32>, moon: vec4<f32>, bg_horizon: vec4<f32>, \
-            bg_zenith: vec4<f32> }\n@group(0) @binding(0) var<uniform> sky: SkyHelpers;";
-        let src = format!("{weather}\n{uniform}\n{consts}\n{helpers}");
+        let src = format!("{weather}\n{}", SKY_CLOUD.replace(import, ""));
         let module = naga::front::wgsl::parse_str(&src).unwrap();
         naga::valid::Validator::new(
             naga::valid::ValidationFlags::all(),
@@ -1441,14 +1493,9 @@ mod tests {
         )
         .validate(&module)
         .unwrap();
-        let view = helper("fn sky_cloud_view(");
-        for guard in ["!(cover > 0.0)", "!(eye.y < CLOUD_PLANE_Y)"] {
-            assert!(view.contains(guard), "missing guard {guard}");
+        for guard in ["!(cover > 0.0)", "!(eye_y < CLOUD_PLANE_Y)"] {
+            assert!(SKY_CLOUD.contains(guard), "missing guard {guard}");
         }
-        assert!(
-            view.contains("let s = sky_cloud_lobes(eye, d, offset_xz, cover, light);"),
-            "the sky draws the approved lobes, never a slab or a flat plane"
-        );
         // The fragment: shade scales radiance, never the opacity that occludes the discs, and the
         // replaced background goes in only behind the cloud and only on a nonzero share.
         for part in [
@@ -1457,31 +1504,86 @@ mod tests {
             "if sky.cloud.w > 0.0 {",
             "rgb += (1.0 - k) * ba * sky_background(d) * vb::view.exposure;",
         ] {
-            assert!(sky.contains(part), "composite lost {part}");
+            assert!(SKY.contains(part), "composite lost {part}");
         }
+        let clear = SKY
+            .find("if !(sky.cloud.z > 0.0) {\n        return vec4(c * horizon, 0.0);")
+            .expect("clear cover returns the unclouded value");
         assert!(
-            sky.contains("if !(sky.cloud.z > 0.0) {\n        return vec4(c * horizon, 0.0);"),
-            "clear cover returns the unclouded value"
+            clear < SKY.find("let view = cloud_at(d);").unwrap(),
+            "and reads no cloud target"
         );
     }
 
-    /// A `const NAME: f32 = v;` (or `u32 = vu;`) of `sky.wesl`.
-    fn sky_const(name: &str) -> f32 {
-        let sky = include_str!("../../../assets/shaders/sky.wesl");
-        let v = sky
+    /// The cloud target's texel (`sky_cloud_encode`), its decode and its opacity spread, and what
+    /// they are for: across a lobe's edge a fetch of the encoded depth lands closer to the edge than a
+    /// fetch of the opacity, a filtered flat cloud has no spread, a filtered edge does, and a texel
+    /// the pass has not written is told from a written clear one.
+    #[test]
+    fn the_cloud_target_keeps_an_edge_and_measures_its_spread() {
+        for line in [
+            "return vec4(o, o * lobes.y, pow(lobes.x, 0.4), 1.0 + o * o);",
+            "return vec2(t.z * t.z * sqrt(t.z), t.y / max(t.x, 1.0e-5));",
+            "return sqrt(max(t.w - 1.0 - t.x * t.x, 0.0));",
+        ] {
+            assert!(SKY_CLOUD.contains(line), "the twin follows {line}");
+        }
+        let encode = |tau: f32, shade: f32| {
+            let o = 1.0 - (-tau).exp();
+            Vec4::new(o, o * shade, tau.powf(0.4), 1.0 + o * o)
+        };
+        let decode = |t: Vec4| (t.z * t.z * t.z.sqrt(), t.y / t.x.max(1e-5));
+        let spread = |t: Vec4| (t.w - 1.0 - t.x * t.x).max(0.0).sqrt();
+        let opacity = |tau: f32| 1.0 - (-tau).exp();
+        for tau in [0.0, 1e-4, 0.3, 2.0, 16.0] {
+            let t = encode(tau, 1.2);
+            let (back, shade) = decode(t);
+            assert!((back - tau).abs() <= 1e-4 * tau.max(1.0), "{tau}: {back}");
+            assert!(tau < 1e-3 || (shade - 1.2).abs() < 1e-3, "{tau}: {shade}");
+            assert!(spread(t) < 2e-3, "{tau}: a flat footprint has no spread");
+            assert!(t.w >= 1.0, "a written texel, clear or not");
+        }
+        // One texel of an edge: the depth leaves it like distance^2.5 (`sky_lobe_tau`).
+        let edge = |x: f32| 6.0 * x.max(0.0).powf(2.5);
+        let (a, b) = (encode(edge(0.0), 1.2), encode(edge(1.0), 1.2));
+        let (mut by_depth, mut by_opacity) = (0.0f32, 0.0f32);
+        for i in 0..=20 {
+            let x = i as f32 / 20.0;
+            let t = a.lerp(b, x);
+            by_depth = by_depth.max((opacity(decode(t).0) - opacity(edge(x))).abs());
+            by_opacity = by_opacity.max((t.x - opacity(edge(x))).abs());
+        }
+        assert!(by_depth < 0.01, "{by_depth}");
+        assert!(by_opacity > 0.2, "{by_opacity}");
+        let lo = shader_const(SKY, "CLOUD_EDGE_LO");
+        let hi = shader_const(SKY, "CLOUD_EDGE_HI");
+        assert!(0.0 < lo && lo < hi && hi < 0.5, "{lo}..{hi}");
+        assert!(
+            spread(a.lerp(b, 0.5)) > hi,
+            "an edge across the footprint draws its own lobes"
+        );
+    }
+
+    /// A `const NAME: f32 = v;` (or `u32 = vu;`) of a shader source.
+    fn shader_const(src: &str, name: &str) -> f32 {
+        let v = src
             .lines()
             .find_map(|l| {
                 l.strip_prefix(&format!("const {name}: f32 = "))
                     .or_else(|| l.strip_prefix(&format!("const {name}: u32 = ")))
             })
-            .unwrap_or_else(|| panic!("const {name} missing from sky.wesl"));
+            .unwrap_or_else(|| panic!("const {name} missing"));
         v.trim_end_matches(';')
             .trim_end_matches('u')
             .parse()
             .unwrap()
     }
 
-    /// CPU twin of `sky.wesl` `sky_lobe` (the approved geometry): (centre, radii) of lobe `k` of
+    fn sky_const(name: &str) -> f32 {
+        shader_const(SKY_CLOUD, name)
+    }
+
+    /// CPU twin of `sky_cloud.wesl` `sky_lobe` (the approved geometry): (centre, radii) of lobe `k` of
     /// the clump in `cell`, in the cloud field's frame.
     fn lobe(cell: IVec2, k: u32) -> (Vec3, Vec3) {
         use crate::weather::lattice;
@@ -1517,7 +1619,7 @@ mod tests {
         (Vec3::new(p.x, y, p.y), Vec3::new(sx * size, h, sz * size))
     }
 
-    /// `sky.wesl` `sky_lobe_axis`: (first cell, count) along one axis.
+    /// `sky_cloud.wesl` `sky_lobe_axis`: (first cell, count) along one axis.
     fn lobe_axis(lo: f32, hi: f32) -> (i32, i32) {
         let (cell_m, jitter, reach) = (
             sky_const("SKY_LOBE_CELL_M"),
