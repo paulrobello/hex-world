@@ -311,6 +311,7 @@ Branch `worktree-agent-a994565b5696dd5d5` (`290a2e6`), evidence in `docs/checkpo
 
 - **SBQ3.** Which storm cloud cost cut should ship? O1 O4 at quarter resolution, with an edge-aware upsample to win back the edges, re-measured before merge (recommended: the only variant under budget) / O2 O4 at half resolution plus the O1 early out at depth 3 combined, measured first / O3 the cheapest O1 alone (+0.78, keeps full-resolution edges but changes cloud shapes most) / O4 relax the storm budget to about +1.0 ms and ship nothing yet.
 - **SBQ2** (still open). Leave the rain as is? O1 leave it (recommended) / O2 thin it.
+- **ANSWER** (owner, 2026-12-22: "all review items approved with recomended suggestions"): SBQ3 O1 quarter-resolution cloud pass with an edge-aware upsample, re-measured and shown in engine before merge; SBQ2 O1 leave the rain as is.
 
 ## P5 shelter mask: in-engine review (2026-12-22)
 
@@ -323,3 +324,10 @@ Branch `worktree-agent-a481e165ce79715eb` (`c038997`), evidence in `docs/checkpo
 - **PSM4.** Only the 32 nearest shelters masked: O1 leave (recommended) / O2 raise to 64.
 - **PSM5.** Cars not masked: O1 leave (recommended) / O2 bind shelter data to the car material.
 - **PSM6.** Masked ground under the viaduct in snow shows green summer grass: O1 keep (recommended) / O2 tint sheltered grass toward the season's winter colour.
+- **ANSWER** (owner, 2026-12-22: "all review items approved with recomended suggestions"): PSMR1 approve for merge; PSM1 O1 accept the cost; PSM2 O1 keep 0.45 m; PSM3 O1 leave the strips; PSM4 O1 keep the 32 nearest; PSM5 O1 leave cars unmasked; PSM6 O1 keep the summer grass.
+
+## Audio round 11 (2026-12-22)
+
+Candidates thunder-4 and shop-bell-3 on `assets-source/audio/review.html`, listed with the review items above when the owner answered.
+
+- **ANSWER** (owner, 2026-12-22: "all review items approved with recomended suggestions"): thunder-4 and shop-bell-3 approved.
