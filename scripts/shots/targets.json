@@ -461,5 +461,28 @@
         "size": "2560x1440"
       }
     ]
+  },
+  {
+    "name": "ride-train",
+    "about": "Ride the train (PRD P8): the view from the engine's tank and the tail veranda at a station, on open track, a bend, a viaduct, in a tunnel, at dusk and night",
+    "doc": "Ride the train (PRD P8, owner 2026-12-23): `docs/checkpoints/ride-train/make_shots.py` writes three scripts: `ride-loop.json` (the loop round the start meadow with a station: boarding from the platform, the engine seat at the station, eight frames through a bend, open track, dusk and night, getting off onto the platform, then the veranda), `ride-viaduct.json` (the loop on level 2 with a viaduct: boarding a moving train, both seats on the viaduct and the refusal to get off there) and `ride-tunnel.json` (a line through a rail tunnel: the veranda leading out, the refusal inside, the engine leading back). Each shot has a state dump, and `check.mjs` fails when one is not the ride its name says. Load-sensitive capture window; the owner reviews the stills before the work merges",
+    "runs": [
+      {
+        "script": "docs/checkpoints/ride-train/ride-loop.json",
+        "out": "docs/checkpoints/ride-train",
+        "args": "--scenario play --clock fixed --water_clock fixed"
+      },
+      {
+        "script": "docs/checkpoints/ride-train/ride-viaduct.json",
+        "out": "docs/checkpoints/ride-train",
+        "args": "--scenario play --clock fixed --water_clock fixed"
+      },
+      {
+        "script": "docs/checkpoints/ride-train/ride-tunnel.json",
+        "out": "docs/checkpoints/ride-train",
+        "args": "--scenario play --clock fixed --water_clock fixed"
+      }
+    ],
+    "check": "docs/checkpoints/ride-train/check.mjs"
   }
 ]

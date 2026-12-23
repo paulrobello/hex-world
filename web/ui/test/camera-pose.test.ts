@@ -50,6 +50,7 @@ const walking = (w: Partial<WalkState> = {}): WalkState =>
     pitch: -6,
     cell: { q: 1, r: 0 },
     blocked: null,
+    riding: null,
     ...w,
   }) as WalkState;
 
@@ -114,6 +115,40 @@ test("orbitCommand puts the camera on the orbit, looking at its focus", () => {
   assert.ok(Math.abs(Math.hypot(...off) - 333) < 1e-9);
   assert.ok(Math.abs(Math.atan2(off[0] ?? 0, off[2] ?? 0) + 2.1) < 1e-9, "yaw from +Z toward +X");
   assert.ok(Math.abs(Math.asin((off[1] ?? 0) / 333) - 0.6) < 1e-9);
+});
+
+test("riding stores the orbit alone, so a reload over a viaduct returns to the orbit camera", () => {
+  const store = new MemStore();
+  let t = 1;
+  const make = () => {
+    const sent: Command[] = [];
+    const keeper = new CameraKeeper({ cmd: (c) => sent.push(c) }, { storage: () => store, now: () => t });
+    return { keeper, sent };
+  };
+  const o = orbit({ yaw: 0.9 });
+  const before = make();
+  before.keeper.begin("w1");
+  const on = play({ orbit: o, walk_mode: true });
+  before.keeper.tick("w1", { play: on, walk: walking() });
+  before.keeper.flush();
+  assert.ok(before.keeper.read("w1")?.walk, "on foot the walker is kept");
+  // The feet hang 8 m up between the viaduct's deck and the train's roof.
+  before.keeper.tick("w1", { play: on, walk: walking({ riding: "train", feet: [27.7, 9.4, 0.5] }) });
+  before.keeper.flush();
+  assert.deepEqual(before.keeper.read("w1")?.walk, null);
+
+  const after = make();
+  after.keeper.begin("w1");
+  for (let i = 0; i < 30; i++) {
+    t += 100;
+    after.keeper.tick("w1", { play: play({ orbit: i < 10 ? orbit() : o }) });
+  }
+  assert.deepEqual(
+    after.sent.map((c) => c.cmd),
+    ["camera"],
+    "no walk mode and no walk_to",
+  );
+  assert.equal(after.keeper.lastOutcome, "orbit");
 });
 
 test("a walk pose restores only onto a placed tile whose ground is in", () => {

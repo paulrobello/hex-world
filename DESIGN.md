@@ -293,7 +293,7 @@ Spacing uses a six-step scale: 4, 8, 12, 16, 20 and 28 px. Tight gaps of 2 and 3
 
 Every tool, button and row is at least 44 px tall, except the small button, which is 36 px. Touch arrives in P7 and keeps these targets.
 
-**The Narrow-Desktop Rule (1400 px).** Under 1680 px key caps leave the bar and live only in tooltips and the world name caps at 128 px, and under 1440 px Undo and Bulldoze show only their icon, as Redo does (their names stay in the tooltip). At 1400 px wide or less the clock drops its icon, tools tighten to 9 px of side padding, the bar's rules to 4 px of margin, the Tiles sheet narrows to 340 px, the Worlds sheet to 400 px, and the row socket hex narrows to 28 px. From 1280 px up the bar never meets any sheet, and the ghost area stays clear (shot `s12-narrow-1280x720`; `e2e/persist.mjs` sweeps the widths).
+**The Narrow-Desktop Rule (1400 px).** Under 1680 px key caps leave the bar and live only in tooltips and the world name caps at 128 px, and under 1480 px Undo and Bulldoze show only their icon, as Redo does (their names stay in the tooltip). At 1400 px wide or less Rotate does too, the clock drops its icon, tools tighten to 9 px of side padding, the bar's rules to 4 px of margin, the Tiles sheet narrows to 340 px, the Worlds sheet to 400 px, and the row socket hex narrows to 28 px. From 1280 px up the bar never meets any sheet, and the ghost area stays clear (shot `s12-narrow-1280x720`; `e2e/persist.mjs` sweeps the widths).
 
 **Performance corner** (developer overlay, Settings Debug tab): a `sheet` panel with `shadow-1` below the bar, top left at the bar's left edge, 12 px under it. It ignores the pointer and hides with H. The grid overlay's axial labels sit under every HUD panel.
 

@@ -23,6 +23,7 @@ mod offscreen;
 mod persist;
 mod photo;
 mod photo_fx;
+mod ride;
 mod sim;
 #[cfg(not(target_arch = "wasm32"))]
 mod thumbs;
@@ -178,57 +179,32 @@ fn main() {
             app_plugins::PhotoFxPlugin,
             app_plugins::PersistPlugin,
             app_plugins::ControlPlugin,
-        ))
-        .configure_sets(
-            Update,
-            (
-                app_plugins::AppSet::Frame,
-                app_plugins::AppSet::Flags,
-                app_plugins::AppSet::Input,
-                app_plugins::AppSet::Hover,
-                app_plugins::AppSet::Commands,
-                app_plugins::AppSet::Apply,
-                app_plugins::AppSet::Photo,
-                app_plugins::AppSet::Focus,
-                app_plugins::AppSet::Walk,
-                app_plugins::AppSet::Export,
-                app_plugins::AppSet::Effects,
-                app_plugins::AppSet::Persist,
-                app_plugins::AppSet::Latest,
-                app_plugins::AppSet::Packs,
-                app_plugins::AppSet::View,
-                app_plugins::AppSet::Mirror,
-                app_plugins::AppSet::Cars,
-                app_plugins::AppSet::State,
-                app_plugins::AppSet::Diagnostics,
-                app_plugins::AppSet::Exit,
-            )
-                .chain(),
-        )
-        .add_systems(
-            Update,
-            (
-                frame_hooks.in_set(app_plugins::AppSet::Frame),
-                timed_flags.in_set(app_plugins::AppSet::Flags),
-                camera::pick_hover.in_set(app_plugins::AppSet::Hover),
-                game::apply_actions.in_set(app_plugins::AppSet::Apply),
-                walk::sync.in_set(app_plugins::AppSet::Walk),
-                request_selected_packs.in_set(app_plugins::AppSet::Packs),
-                game::sync_view.in_set(app_plugins::AppSet::View),
-                sim::mirror_world.in_set(app_plugins::AppSet::Mirror),
-                sim::publish_cars.in_set(app_plugins::AppSet::Cars),
-                sim::publish_trains.in_set(app_plugins::AppSet::Cars),
-                sim::publish_boat_cues.in_set(app_plugins::AppSet::Cars),
-                sim::publish_thunder.in_set(app_plugins::AppSet::Cars),
-                publish_diag.in_set(app_plugins::AppSet::Diagnostics),
-            ),
-        )
-        .add_systems(
-            Update,
-            sim::draw_networks
-                .after(sim::publish_cars)
-                .run_if(|d: Res<hex_play::debug::DebugOverlays>| d.networks),
-        );
+        ));
+    app_plugins::order_sets(&mut app);
+    app.add_systems(
+        Update,
+        (
+            frame_hooks.in_set(app_plugins::AppSet::Frame),
+            timed_flags.in_set(app_plugins::AppSet::Flags),
+            camera::pick_hover.in_set(app_plugins::AppSet::Hover),
+            game::apply_actions.in_set(app_plugins::AppSet::Apply),
+            walk::sync.in_set(app_plugins::AppSet::Walk),
+            request_selected_packs.in_set(app_plugins::AppSet::Packs),
+            game::sync_view.in_set(app_plugins::AppSet::View),
+            sim::mirror_world.in_set(app_plugins::AppSet::Mirror),
+            sim::publish_cars.in_set(app_plugins::AppSet::Cars),
+            sim::publish_trains.in_set(app_plugins::AppSet::Cars),
+            sim::publish_boat_cues.in_set(app_plugins::AppSet::Cars),
+            sim::publish_thunder.in_set(app_plugins::AppSet::Cars),
+            publish_diag.in_set(app_plugins::AppSet::Diagnostics),
+        ),
+    )
+    .add_systems(
+        Update,
+        sim::draw_networks
+            .after(sim::publish_cars)
+            .run_if(|d: Res<hex_play::debug::DebugOverlays>| d.networks),
+    );
 
     // Web: the engine keeps its continuous update while the canvas is blurred. Opening a HUD sheet
     // focuses its control, and Bevy's default `WinitSettings::game()` would drop the engine to a

@@ -51,7 +51,7 @@ mod tables;
 pub(crate) mod tests;
 
 pub use ground::{
-    BODY_RADIUS, Blocked, MAX_STEP, MAX_WADE, PARKING_CORRIDOR, RIDE_FLAT, ROAD_CORRIDOR,
+    BODY_RADIUS, Blocked, MAX_STEP, MAX_WADE, PARKING_CORRIDOR, RIDE_FLAT, ROAD_CORRIDOR, RailBed,
     STAGE_BOLLARDS, STAGE_DECK, Step, TileSurface, WalkGround, ride_max,
 };
 pub use ground::{BoreBox, bore_crown};

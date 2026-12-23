@@ -16,6 +16,7 @@ pub mod harbor;
 pub mod headlights;
 pub mod play;
 pub mod precip;
+pub mod ride;
 pub mod tier;
 pub mod trains;
 pub mod walk;

@@ -1559,6 +1559,63 @@ try {
     stats.rich2.sat > Math.max(stats.tony.sat, stats.tony2.sat) + 0.01,
     `rich-2 raises saturation on WebGPU (${f(stats.rich2.sat)} against tony ${f(stats.tony.sat)})`,
   );
+
+  // Ride the train (PRD P8) on a loop with a station: the hint offers E while a train is in reach of
+  // the platform, E boards on the real keyboard, WASD does nothing aboard, the ride carries the walker
+  // round a bend with the look held to the vehicle, photo mode returns to the seat, E gets off beside
+  // the track, and F restores the orbit camera.
+  await page.evaluate(() => {
+    const put = (id, cells) => [{ cmd: "select_tile", id }, ...cells.map(([q, r]) => ({ cmd: "place", q, r, level: 0 }))];
+    window.hexWorld.cmd([
+      { cmd: "new_world" }, { cmd: "wait", frames: 5 },
+      ...put("rail_station", [[0, -1]]),
+      ...put("rail_straight", [[1, -1], [1, 0], [0, 1], [-1, 1], [-1, 0]]),
+      ...put("rail_bend_60", [[2, -1], [-1, 2], [-1, -1]]),
+      { cmd: "camera", pos: [18, 62, 78], look_at: [0, 0, 0] },
+    ]);
+  });
+  await waitFor(async () => (await play()).tiles.length === 10, "the loop with a station is placed");
+  await worldSettled("the loop has risen");
+  await waitFor(async () => (await play()).trains >= 1, "a train runs on the loop", 90_000);
+  const orbitRide = (await st()).camera;
+  const hintKeys = () => text(".walk-hint small");
+  await page.focus("canvas#hex-world");
+  await key("f");
+  await waitFor(async () => (await st()).walk.on, "F enters walk mode beside the railway");
+  await page.evaluate(() => window.hexWorld.cmd({ cmd: "walk_to", x: -6, z: -27, heading: 215, pitch: -4 }));
+  await waitFor(async () => Math.abs((await st()).walk.feet[1] - 1.38) < 0.05, "the walker stands on the platform");
+  await waitFor(async () => (await st()).walk.boards === "train", "a train comes into reach", 60_000);
+  await waitFor(async () => (await hintKeys()).startsWith("E board the train"), "the hint offers E board the train");
+  await shot("ride-1-hint-board");
+  await key("e");
+  const r0 = await waitFor(async () => { const w = (await st()).walk; return w.riding === "train" && w; }, "E boards the train");
+  check(r0.vehicle >= 0 && r0.train === Math.floor(r0.vehicle / 4), `riding vehicle ${r0.vehicle} of train ${r0.train}`);
+  await waitFor(async () => (await hintKeys()) === "E get off · P photo", "the hint says E get off");
+  await page.keyboard.down("w");
+  await waitFor(async () => /^rail_bend/.test((await st()).walk.tile ?? ""), "the train carries the walker to a bend", 60_000);
+  await page.keyboard.up("w");
+  const r1 = (await st()).walk;
+  check(r1.riding === "train" && r1.distance === r0.distance, "W held aboard walks nowhere");
+  const rode = Math.hypot(r1.feet[0] - r0.feet[0], r1.feet[2] - r0.feet[2]);
+  check(rode > 15, `the ride carried the walker ${rode.toFixed(1)} m`);
+  await shot("ride-2-hint-riding");
+  const r2 = await waitFor(async () => { const w = (await st()).walk; return Math.abs(((w.heading - r1.heading + 540) % 360) - 180) > 30 && w; },
+    "the view turns with the vehicle", 30_000);
+  check(r2.pitch === r1.pitch, "and its pitch holds");
+  await key("p");
+  await waitFor(async () => (await play()).photo_mode, "P opens photo mode from the seat");
+  await key("p");
+  await waitFor(async () => !(await play()).photo_mode, "P closes it");
+  const r3 = (await st()).walk;
+  check(r3.riding === "train" && r3.vehicle === r0.vehicle, "photo mode returns to the same seat");
+  // The loop is open ground at the meadow's level all the way round, so E gets off anywhere on it.
+  await key("e");
+  const r4 = await waitFor(async () => { const w = (await st()).walk; return !w.riding && w; }, "E gets off");
+  check(r4.ride_refused === null && r4.feet[1] < 1.5 && r4.ground !== null, `on foot on ${r4.tile} at ${r4.feet[1]} m`);
+  await waitFor(async () => (await hintKeys()).includes("WASD walk"), "the hint is the walker's again");
+  await key("f");
+  await waitFor(async () => !(await st()).walk.on, "F leaves walk mode after the ride");
+  await waitFor(async () => (await st()).camera.pos.every((v, i) => Math.abs(v - orbitRide.pos[i]) < 1e-3), "the orbit camera is back");
 } catch (e) {
   fail(String(e?.stack ?? e));
 } finally {

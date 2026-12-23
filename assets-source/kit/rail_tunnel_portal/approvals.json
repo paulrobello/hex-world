@@ -27,5 +27,12 @@
     "gate": "piece",
     "status": "approved",
     "notes": "Approved in chat (\"the rest are approved\") from docs/review/approvals.html, generated 2026-12-03."
+  },
+  {
+    "gate": "piece",
+    "status": "pending",
+    "revision": "open-2",
+    "requested": "2026-12-23",
+    "notes": "Pending owner re-check; not an approval. A complete tunnel's mouth no longer has turf hanging into it: the mound's cells over the mouth (x 12.156 to edge 0, |s| under 2.167 m at LOD0) are on a new turf_back slot, hidden while the tunnel is complete. A lone or incomplete portal draws the same triangles, normals and UVs in every LOD, and the baked maps and KTX2 files are byte-identical. LOD1 is 822 tris (was 815) and LOD2 253 (was 247), LOD0 stays 1,739. Stills to review: docs/checkpoints/ride-train/ride-tunnel-end.jpg and ride-tunnel-engine-under.jpg. The controller records the owner's decision."
   }
 ]

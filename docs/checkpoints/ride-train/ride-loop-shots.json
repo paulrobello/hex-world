@@ -1,0 +1,162 @@
+{
+  "command": [
+    "target/release/hex-world",
+    "--script",
+    "docs/checkpoints/ride-train/ride-loop.json",
+    "--size",
+    "1600x1000",
+    "--seed",
+    "1",
+    "--fps",
+    "off",
+    "--tilt",
+    "off",
+    "--scenario",
+    "play",
+    "--clock",
+    "fixed",
+    "--water_clock",
+    "fixed"
+  ],
+  "env": {},
+  "attempts": [
+    {
+      "load_before": [
+        5.03,
+        3.39,
+        2.79
+      ],
+      "exit": 0,
+      "timed_out": false,
+      "seconds": 151.6,
+      "load_after": [
+        2.68,
+        3.03,
+        2.73
+      ],
+      "frames": {
+        "ride-platform": {
+          "mean": 0.1177,
+          "luma": 0.1191,
+          "contrast": 0.1048,
+          "problem": null
+        },
+        "ride-station": {
+          "mean": 0.2223,
+          "luma": 0.2382,
+          "contrast": 0.0985,
+          "problem": null
+        },
+        "ride-station-right": {
+          "mean": 0.3138,
+          "luma": 0.3315,
+          "contrast": 0.0751,
+          "problem": null
+        },
+        "ride-bend-0": {
+          "mean": 0.2073,
+          "luma": 0.2248,
+          "contrast": 0.11,
+          "problem": null
+        },
+        "ride-bend-1": {
+          "mean": 0.1984,
+          "luma": 0.216,
+          "contrast": 0.127,
+          "problem": null
+        },
+        "ride-bend-2": {
+          "mean": 0.2012,
+          "luma": 0.2188,
+          "contrast": 0.1297,
+          "problem": null
+        },
+        "ride-bend-3": {
+          "mean": 0.1935,
+          "luma": 0.2104,
+          "contrast": 0.1437,
+          "problem": null
+        },
+        "ride-bend-4": {
+          "mean": 0.1816,
+          "luma": 0.1981,
+          "contrast": 0.174,
+          "problem": null
+        },
+        "ride-bend-5": {
+          "mean": 0.1709,
+          "luma": 0.187,
+          "contrast": 0.2008,
+          "problem": null
+        },
+        "ride-bend-6": {
+          "mean": 0.1751,
+          "luma": 0.1905,
+          "contrast": 0.2002,
+          "problem": null
+        },
+        "ride-bend-7": {
+          "mean": 0.1868,
+          "luma": 0.2017,
+          "contrast": 0.1939,
+          "problem": null
+        },
+        "ride-open": {
+          "mean": 0.2285,
+          "luma": 0.237,
+          "contrast": 0.1795,
+          "problem": null
+        },
+        "ride-open-right": {
+          "mean": 0.2641,
+          "luma": 0.2891,
+          "contrast": 0.1259,
+          "problem": null
+        },
+        "ride-dusk": {
+          "mean": 0.1696,
+          "luma": 0.1712,
+          "contrast": 0.1288,
+          "problem": null
+        },
+        "ride-night": {
+          "mean": 0.1684,
+          "luma": 0.1614,
+          "contrast": 0.1194,
+          "problem": null
+        },
+        "ride-off-platform": {
+          "mean": 0.2296,
+          "luma": 0.2451,
+          "contrast": 0.1013,
+          "problem": null
+        },
+        "ride-veranda-station": {
+          "mean": 0.3218,
+          "luma": 0.3364,
+          "contrast": 0.1583,
+          "problem": null
+        },
+        "ride-veranda-platform": {
+          "mean": 0.2444,
+          "luma": 0.2636,
+          "contrast": 0.1271,
+          "problem": null
+        },
+        "ride-veranda-bend": {
+          "mean": 0.3098,
+          "luma": 0.3218,
+          "contrast": 0.1112,
+          "problem": null
+        },
+        "ride-veranda-open": {
+          "mean": 0.2873,
+          "luma": 0.3072,
+          "contrast": 0.1248,
+          "problem": null
+        }
+      },
+      "problems": []
+    }
+  ]
+}

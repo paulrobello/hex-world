@@ -352,3 +352,4 @@ Branch `p8-ride-candidate` (`4670475`), page https://artifacts.pardev.net/a/01a2
 - **RTQ4.** No getting off in tunnels or on viaducts and bridges. O1 keep (recommended) / O2 put down at the nearest safe ground.
 - **RTQ6.** The view keeps facing the same end when the train reverses. O1 keep (recommended) / O2 turn it round.
 - **RTQ7.** Light shows through the open joints between the portal's arch stones. O1 merge now, fix separately (recommended) / O2 fix before merging / O3 leave it.
+- **ANSWER** (owner, 2026-12-23: "o1 for all"): RTR1 O1 approve for merge; RTQ1 O1 keep both seats; RTQ2 O1 accept engine-only boarding when the veranda carriage is not last; RTQ3 O1 accept the dome to the left; RTQ4 O1 no getting off in tunnels or on viaducts and bridges; RTQ6 O1 the view keeps facing the same end; RTQ7 O1 merge now, close the arch joints as a separate fix.

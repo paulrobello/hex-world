@@ -89,7 +89,7 @@ test("walking: F and Esc leave, P opens photo mode from the eye, build keys are 
   assert.equal(walk("P"), "photo", "whatever the case");
   for (const k of ["r", "b", "h", "1", "0", "=", "-", "Enter", "F6"]) assert.equal(walk(k), "swallow", k);
   assert.equal(walk("\t", { code: "Tab" }), "swallow", "Tab by its code");
-  for (const k of ["w", "a", "s", "d", "ArrowUp", " ", "Shift", "t"]) assert.equal(walk(k), "pass", k);
+  for (const k of ["w", "a", "s", "d", "ArrowUp", " ", "Shift", "t", "e", "E"]) assert.equal(walk(k), "pass", k);
   assert.equal(walk("p", { ctrlKey: true }), "pass", "a chord is not the photo key");
   assert.equal(walk("f", { metaKey: true }), "pass");
 });

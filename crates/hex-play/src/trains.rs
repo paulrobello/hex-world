@@ -130,6 +130,13 @@ pub enum TrainKit {
     Ready(HashMap<StockKind, Vec<CarPart>>),
 }
 
+impl TrainKit {
+    /// Whether vehicles of `kind` are drawn: the kit is ready and holds the piece.
+    pub fn draws(&self, kind: StockKind) -> bool {
+        matches!(self, TrainKit::Ready(k) if k.contains_key(&kind))
+    }
+}
+
 pub struct TrainsPlugin;
 
 impl Plugin for TrainsPlugin {

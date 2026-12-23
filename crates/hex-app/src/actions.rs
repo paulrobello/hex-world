@@ -85,6 +85,8 @@ pub enum Action {
     Stride(Vec2),
     /// Walk mode's mouse look in pixels (x turns right, y tilts down).
     WalkLook(Vec2),
+    /// Walk mode: E boards the vehicle in reach, or gets off the one ridden.
+    Ride,
     /// Walk mode: Space hops.
     Hop,
 }
@@ -100,7 +102,10 @@ impl Action {
 
     /// Walk actions move the walker (`walk::sync`); they never reach the game or the orbit camera.
     pub fn is_walk(&self) -> bool {
-        matches!(self, Action::Stride(_) | Action::WalkLook(_) | Action::Hop)
+        matches!(
+            self,
+            Action::Stride(_) | Action::WalkLook(_) | Action::Hop | Action::Ride
+        )
     }
 }
 
@@ -213,7 +218,8 @@ pub fn map_photo_input(f: &InputFrame) -> Vec<Action> {
 }
 
 /// Walk mode's bindings (PRD P8): F or Esc leaves, P opens photo mode from the walker's eye, WASD
-/// or the arrows walk at the `speed` setting (Shift sprints at twice it), Space hops, and the mouse
+/// or the arrows walk at the `speed` setting (Shift sprints at twice it), Space hops, E boards the
+/// vehicle in reach or gets off, and the mouse
 /// looks while a button is held or the page holds the pointer lock. Nothing places or rotates.
 pub fn map_walk_input(
     f: &InputFrame,
@@ -231,6 +237,9 @@ pub fn map_walk_input(
     }
     if f.pressed(KeyCode::Space) {
         out.push(Action::Hop);
+    }
+    if f.pressed(KeyCode::KeyE) && !ctrl {
+        out.push(Action::Ride);
     }
     if f.motion != Vec2::ZERO
         && (pointer_lock
@@ -534,6 +543,11 @@ mod tests {
             ..default()
         };
         assert_eq!(map_walk_input(&press(KeyCode::Space), false), [Action::Hop]);
+        assert_eq!(
+            map_walk_input(&press(KeyCode::KeyE), false),
+            [Action::Ride],
+            "E boards and gets off"
+        );
         assert_eq!(
             map_walk_input(&press(KeyCode::KeyF), false),
             [Action::ToggleWalk]

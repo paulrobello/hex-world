@@ -9,6 +9,7 @@
 //!   only then, so a lone portal looks as it was approved.
 //! - [`cut_walls`] opens the soil walls that would plug the bore: the skirt and cliff column of
 //!   every cover cell on its two tunnel-facing sides, and the portal's skirt on its mouth side.
+//!   It also opens a rail tunnel's cover ground over the bore, whose crown stands above it.
 
 use std::collections::{HashMap, HashSet};
 
@@ -19,7 +20,7 @@ use bevy::{
 use hex_core::{Axial, HEX_RADIUS, LEVEL_STEP, NetworkKind, Tunnel};
 use hex_play_state::{PlayCatalog, PlayTileRoot, RisePart};
 
-use super::{PlayKit, PlayView, piece_rotation, spawn_kit};
+use super::{PlayKit, PlayView, piece_rotation, slope_ground, spawn_kit};
 use hex_render::{ActiveScenario, Scenario, SceneEntity};
 
 /// A bore entity, drawn under a cover cell.
@@ -166,14 +167,36 @@ pub fn portal_slots(
 /// A tile's soil wall (its skirt or cliff column): [`cut_walls`] may open sides of it while a
 /// tunnel runs through the tile. A portal's skirt is tagged with its own mouth, so a cut that only
 /// concerns the portal side cannot touch its other sides.
-#[derive(Component)]
-pub struct WallPart;
+#[derive(Component, Clone, Copy, Debug, PartialEq, Eq)]
+pub enum WallPart {
+    Side,
+    /// The flat ground on top of the walls (`meadow_base_cap`), which a rail bore rises through.
+    Top,
+}
+
+impl WallPart {
+    /// The part a kit piece's slot is, if a tunnel may open it.
+    pub fn of(slot: &str) -> Option<Self> {
+        match slot {
+            slope_ground::SKIRT_SLOT => Some(Self::Side),
+            slope_ground::CAP_SLOT => Some(Self::Top),
+            _ => None,
+        }
+    }
+}
 
 /// A wall's own mesh and the sides cut out of what it draws now, empty while it draws it whole.
 #[derive(Component)]
 pub struct WallCut {
     original: Handle<Mesh>,
     cut: Vec<u8>,
+}
+
+impl WallCut {
+    /// Whether a tunnel opens the part now.
+    pub fn is_open(&self) -> bool {
+        !self.cut.is_empty()
+    }
 }
 
 /// Distance (m) a wall vertex may stand from its side's plane and still lie on that side.
@@ -188,14 +211,39 @@ fn edge_normal(e: u8) -> Vec2 {
 /// A copy of `mesh` without the triangles that lie wholly on the planes of local edges `edges`
 /// (the hex's apothem out along each edge's normal). `None` when the mesh has none, or no indices.
 pub fn cut_edges(mesh: &Mesh, edges: &[u8]) -> Option<Mesh> {
+    let apothem = HEX_RADIUS * 0.866_025_4;
+    without(mesh, |t| {
+        edges.iter().any(|&e| {
+            t.iter()
+                .all(|p| p.dot(edge_normal(e)) >= apothem - WALL_TOL)
+        })
+    })
+}
+
+/// Half the rail bore's width (m), and how far from the axis a ground triangle over it may reach
+/// and still be left out: the ridge stands 0.8 m over the cover there.
+const BORE_HALF: f32 = 2.6;
+const BORE_REACH: f32 = 3.5;
+
+/// A copy of a cover tile's ground without the triangles over a rail bore that runs through local
+/// edge `edge` and the one opposite. The coarse LOD2 ground has triangles far wider than the ridge,
+/// so it stays whole: it lies flat at 4 m, over every eye in the bore.
+pub fn cut_over_bore(mesh: &Mesh, edge: u8) -> Option<Mesh> {
+    let across = edge_normal(edge).perp();
+    without(mesh, |t| {
+        let s = t.map(|p| p.dot(across));
+        s.iter().all(|s| s.abs() <= BORE_REACH)
+            && s.iter().any(|&s| s < BORE_HALF)
+            && s.iter().any(|&s| s > -BORE_HALF)
+    })
+}
+
+/// A copy of `mesh` without the triangles `drop` picks by their corners' (x, z). `None` when it
+/// picks none, or the mesh has no indices.
+fn without(mesh: &Mesh, drop: impl Fn([Vec2; 3]) -> bool) -> Option<Mesh> {
     let Some(VertexAttributeValues::Float32x3(pos)) = mesh.attribute(Mesh::ATTRIBUTE_POSITION)
     else {
         return None;
-    };
-    let apothem = HEX_RADIUS * 0.866_025_4;
-    let on = |i: u32, e: u8| {
-        let p = pos[i as usize];
-        Vec2::new(p[0], p[2]).dot(edge_normal(e)) >= apothem - WALL_TOL
     };
     let tris: Vec<[u32; 3]> = match mesh.indices()? {
         Indices::U32(ix) => ix.as_chunks::<3>().0.to_vec(),
@@ -208,7 +256,12 @@ pub fn cut_edges(mesh: &Mesh, edges: &[u8]) -> Option<Mesh> {
     };
     let kept: Vec<u32> = tris
         .iter()
-        .filter(|t| !edges.iter().any(|&e| t.iter().all(|&i| on(i, e))))
+        .filter(|t| {
+            !drop(t.map(|i| {
+                let p = pos[i as usize];
+                Vec2::new(p[0], p[2])
+            }))
+        })
         .flatten()
         .copied()
         .collect();
@@ -318,6 +371,21 @@ fn cuts_of(view: &PlayView, catalog: &PlayCatalog) -> HashMap<Axial, Vec<u8>> {
     out
 }
 
+/// The local edge the bore leaves by, per cover cell of a complete rail tunnel. A road bore's crown
+/// stays under its cover.
+fn tops_of(view: &PlayView) -> HashMap<Axial, Vec<u8>> {
+    let rotation: HashMap<Axial, u8> = view.tiles.iter().map(|t| (t.cell, t.rotation)).collect();
+    view.tunnels
+        .iter()
+        .filter(|t| t.kind == NetworkKind::Rail)
+        .flat_map(|t| t.cover.iter().map(|c| (*c, t.dir)))
+        .map(|(cell, dir)| {
+            let turn = rotation.get(&cell).copied().unwrap_or(0) % 6;
+            (cell, vec![(dir + 6 - turn) % 6])
+        })
+        .collect()
+}
+
 /// Opens the walls of the cells a complete tunnel runs through, and gives them back whole when
 /// it stops being complete.
 #[allow(clippy::too_many_arguments)]
@@ -327,7 +395,13 @@ pub fn cut_walls(
     catalog: Res<PlayCatalog>,
     mut meshes: ResMut<Assets<Mesh>>,
     roots: Query<&RisePart, With<PlayTileRoot>>,
-    mut walls: Query<(Entity, &ChildOf, &mut Mesh3d, Option<&mut WallCut>), With<WallPart>>,
+    mut walls: Query<(
+        Entity,
+        &ChildOf,
+        &mut Mesh3d,
+        &WallPart,
+        Option<&mut WallCut>,
+    )>,
     added: Query<(), Added<WallPart>>,
     mut last: Local<Vec<Tunnel>>,
     mut cache: Local<HashMap<(AssetId<Mesh>, Vec<u8>), Option<Handle<Mesh>>>>,
@@ -337,11 +411,16 @@ pub fn cut_walls(
     }
     last.clone_from(&view.tunnels);
     let cuts = cuts_of(&view, &catalog);
-    for (e, parent, mut mesh, cut) in &mut walls {
+    let tops = tops_of(&view);
+    for (e, parent, mut mesh, part, cut) in &mut walls {
         let Ok(root) = roots.get(parent.parent()) else {
             continue;
         };
-        let want: Vec<u8> = cuts.get(&root.cell).cloned().unwrap_or_default();
+        let cells = match part {
+            WallPart::Side => &cuts,
+            WallPart::Top => &tops,
+        };
+        let want: Vec<u8> = cells.get(&root.cell).cloned().unwrap_or_default();
         let (original, drawn) = match &cut {
             Some(c) => (c.original.clone(), c.cut.clone()),
             None => (mesh.0.clone(), vec![]),
@@ -358,7 +437,10 @@ pub fn cut_walls(
                 .or_insert_with(|| {
                     meshes
                         .get(&original)
-                        .and_then(|m| cut_edges(m, &want))
+                        .and_then(|m| match part {
+                            WallPart::Side => cut_edges(m, &want),
+                            WallPart::Top => cut_over_bore(m, want[0]),
+                        })
                         .map(|m| meshes.add(m))
                 })
                 .clone()
@@ -413,6 +495,63 @@ mod tests {
         let one = cut_edges(&wall, &[0]).expect("one side goes");
         assert_eq!(tris(&one), 10);
         assert_eq!(tris(&wall), 12, "the original is untouched");
+    }
+
+    /// The cover ground opens over the bore only, along its axis, and a triangle too wide for the
+    /// ridge to cover stays.
+    #[test]
+    fn the_cover_ground_opens_over_the_bore() {
+        let along = edge_normal(1);
+        let across = along.perp();
+        let tri = |u: f32, s: [f32; 3]| {
+            [(u, s[0]), (u + 1.0, s[1]), (u, s[2])].map(|(u, s)| {
+                let p = along * u + across * s;
+                [p.x, 0.0, p.y]
+            })
+        };
+        let positions: Vec<[f32; 3]> = [
+            tri(-9.0, [-0.5, 0.0, 0.5]),
+            tri(4.0, [2.4, 2.4, 3.1]),
+            tri(0.0, [2.7, 2.7, 3.2]),
+            tri(0.0, [-6.0, 0.0, 6.0]),
+        ]
+        .concat();
+        let mut m = Mesh::new(
+            bevy::mesh::PrimitiveTopology::TriangleList,
+            bevy::asset::RenderAssetUsages::default(),
+        );
+        m.insert_attribute(Mesh::ATTRIBUTE_POSITION, positions);
+        m.insert_indices(Indices::U32((0..12).collect()));
+        let cut = cut_over_bore(&m, 1).expect("two triangles go");
+        assert_eq!(
+            cut.indices().unwrap().iter().collect::<Vec<_>>(),
+            [6, 7, 8, 9, 10, 11]
+        );
+        assert!(cut_over_bore(&cut, 1).is_none());
+
+        let mut view = PlayView {
+            tunnels: vec![Tunnel {
+                a: Axial::new(0, 0),
+                b: Axial::new(2, 0),
+                dir: 1,
+                cover: vec![Axial::new(1, 0)],
+                level: 0,
+                kind: NetworkKind::Rail,
+            }],
+            tiles: vec![hex_play_state::PlayTile {
+                cell: Axial::new(1, 0),
+                tile: "meadow".into(),
+                rotation: 2,
+                level: 1,
+            }],
+            ..Default::default()
+        };
+        assert_eq!(
+            tops_of(&view),
+            HashMap::from([(Axial::new(1, 0), vec![5u8])])
+        );
+        view.tunnels[0].kind = NetworkKind::Road;
+        assert!(tops_of(&view).is_empty());
     }
 
     /// A complete rail tunnel's ridge clears its cover cells and the mouth side of its portals; a

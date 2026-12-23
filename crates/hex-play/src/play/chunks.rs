@@ -42,6 +42,8 @@ struct Part {
     rise: Option<RisePart>,
     lod: u8,
     cover: Option<LodCover>,
+    /// A soil wall or its top, tagged again when it is handed back so a tunnel can open it.
+    wall: Option<super::tunnels::WallPart>,
 }
 
 struct Tile {
@@ -333,7 +335,9 @@ const RING_REACH: i32 = 2;
 /// Restore the original hierarchy before the normal tile sync starts a sink or replaces children.
 /// A single tile change restores the tiles beside it, and the field tiles within two cells while
 /// boundaries are drawn (`sync`'s `near_fields`); a footprint tile change restores every tile
-/// within [`RING_REACH`] of its ring cells.
+/// within [`RING_REACH`] of its ring cells. A tunnel completed or broken restores all its cells,
+/// however far from the change, so `tunnels::cut_walls` finds their walls.
+#[allow(clippy::too_many_arguments)]
 pub(super) fn restore(
     mut commands: Commands,
     view: Res<PlayView>,
@@ -342,6 +346,7 @@ pub(super) fn restore(
     mut chunks: ResMut<PlayChunks>,
     parents: Query<(), With<Transform>>,
     no_bounds: Option<Res<super::NoBoundaries>>,
+    mut tunnels: Local<Vec<hex_core::Tunnel>>,
 ) {
     let Some(mut spawned) = spawned else { return };
     let refresh = !spawned.refresh.is_empty() || spawned.rebuild || spawned.epoch != view.epoch;
@@ -365,6 +370,13 @@ pub(super) fn restore(
         .filter(|&&c| view.is_footprint(c) || mega(old.get(&c)))
         .flat_map(|&c| hex_core::footprint::members(c))
         .collect();
+    let bored: HashSet<Axial> = tunnels
+        .iter()
+        .filter(|t| !view.tunnels.contains(t))
+        .chain(view.tunnels.iter().filter(|t| !tunnels.contains(t)))
+        .flat_map(|t| t.cover.iter().copied().chain([t.a, t.b]))
+        .collect();
+    tunnels.clone_from(&view.tunnels);
     let field_tile = |c: Axial| {
         no_bounds.is_none()
             && super::occupant_def(&view, &catalog.0, c)
@@ -376,6 +388,7 @@ pub(super) fn restore(
         .filter(|(root, tile)| {
             refresh
                 || !parents.contains(**root)
+                || bored.contains(&tile.cell)
                 || changed.iter().any(|c| c.distance(tile.cell) <= 1)
                 || rings.iter().any(|c| c.distance(tile.cell) <= RING_REACH)
                 || (field_tile(tile.cell) && changed.iter().any(|c| c.distance(tile.cell) <= 2))
@@ -404,6 +417,9 @@ pub(super) fn restore(
             }
             if let Some(cover) = part.cover {
                 e.insert(cover);
+            }
+            if let Some(wall) = part.wall {
+                e.insert(wall);
             }
             let restored = e.id();
             if let Some(ids) = spawned
@@ -440,8 +456,16 @@ pub(super) fn settle(
             Option<&RisePart>,
             &Lod,
             Option<&LodCover>,
+            Option<&super::tunnels::WallPart>,
+            Option<&super::tunnels::WallCut>,
         ),
-        (Without<KitRotor>, Without<LighthouseLamp>),
+        // An instance has no visibility: a portal's back wall and open lining, which
+        // `tunnels::portal_slots` hides and shows, stay entities.
+        (
+            Without<KitRotor>,
+            Without<LighthouseLamp>,
+            Without<super::tunnels::TunnelSlot>,
+        ),
     >,
     hierarchy: Query<(&Transform, Option<&ChildOf>)>,
     children: Query<&Children>,
@@ -509,9 +533,14 @@ pub(super) fn settle(
         }
     }
     for (entity, parent, root, cell, world) in candidates {
-        let Ok((_, mesh, material, local, rise, lod, cover)) = parts.get(entity) else {
+        let Ok((_, mesh, material, local, rise, lod, cover, wall, cut)) = parts.get(entity) else {
             continue;
         };
+        // One record draws every LOD of a part's family, so an LOD whose mesh a tunnel left whole
+        // would bring back the others' uncut ones.
+        if cut.is_some_and(super::tunnels::WallCut::is_open) {
+            continue;
+        }
         if children
             .get(entity)
             .is_ok_and(|cs| cs.iter().any(|e| rotors.contains(e)))
@@ -543,6 +572,7 @@ pub(super) fn settle(
                 rise: rise.copied(),
                 lod: lod.0,
                 cover: cover.copied(),
+                wall: wall.copied(),
             });
         chunks.dirty.insert(chunk_center(cell, 19));
         commands.entity(entity).try_despawn();
@@ -1084,6 +1114,26 @@ mod tests {
             .resource_mut::<PlayRises>()
             .rest(Axial::ORIGIN);
         (app, root, first)
+    }
+
+    /// A complete tunnel hides its portals' back walls: they are never instanced, which would draw
+    /// them whatever their visibility, and trains would run through a wall.
+    #[test]
+    fn a_portals_back_wall_stays_an_entity_that_can_be_hidden() {
+        let (mut app, _, first) = app();
+        app.world_mut()
+            .entity_mut(first)
+            .insert((super::super::tunnels::TunnelSlot::Back, Visibility::Hidden));
+        app.add_systems(Update, settle);
+        app.update();
+        assert_eq!(
+            app.world().get::<Visibility>(first),
+            Some(&Visibility::Hidden)
+        );
+        let chunks = app.world().resource::<PlayChunks>();
+        let parts: Vec<_> = chunks.tiles.values().flat_map(|t| &t.parts).collect();
+        assert_eq!(parts.len(), 49, "every other part is instanced");
+        assert!(parts.iter().all(|p| p.entity != first));
     }
 
     #[test]
@@ -1808,6 +1858,144 @@ mod tests {
         *app.world_mut().resource_mut::<PlayView>() = view;
         for _ in 0..3 {
             app.update();
+        }
+    }
+
+    /// A tunnel completed over cover that settled long before still opens that cover's soil walls,
+    /// in every cover cell and not only the one beside the last portal, and closes them again.
+    #[test]
+    fn a_tunnel_completed_over_settled_cover_opens_its_walls() {
+        use super::super::tunnels::cut_walls;
+        let at = |q| Axial::new(q, 0);
+        let view = |tunnel: bool| {
+            let tile = |q, tile: &str, rotation, level| PlayTile {
+                cell: at(q),
+                tile: tile.into(),
+                rotation,
+                level,
+            };
+            let mut tiles = vec![tile(0, "rail_tunnel_portal", 0, 0)];
+            tiles.extend((1..5).map(|q| tile(q, "meadow", 0, 1)));
+            if tunnel {
+                tiles.push(tile(5, "rail_tunnel_portal", 3, 0));
+            }
+            let mut v = PlayView {
+                tiles,
+                tunnels: tunnel
+                    .then(|| hex_core::Tunnel {
+                        a: at(0),
+                        b: at(5),
+                        dir: 0,
+                        cover: (1..5).map(at).collect(),
+                        level: 0,
+                        kind: hex_core::NetworkKind::Rail,
+                    })
+                    .into_iter()
+                    .collect(),
+                ..default()
+            };
+            v.index_tiles();
+            v
+        };
+        let mut app = sync_app_with(
+            hex_core::TileCatalog::builtin().unwrap(),
+            &["meadow_base"],
+            false,
+        );
+        app.add_systems(Update, cut_walls.after(super::super::sync).before(settle));
+        let wall = super::super::slope_ground::column_mesh(8.0);
+        let whole = wall.indices().unwrap().len();
+        let handles: Vec<_> = {
+            let super::super::PlayKit::Ready(kit) = app.world().resource::<super::super::PlayKit>()
+            else {
+                panic!("the kit is ready")
+            };
+            kit["meadow_base"].iter().map(|p| p.mesh.clone()).collect()
+        };
+        for h in &handles {
+            let mut meshes = app.world_mut().resource_mut::<Assets<Mesh>>();
+            meshes.insert(h.id(), wall.clone()).unwrap();
+        }
+        let mut kit = app.world_mut().resource_mut::<super::super::PlayKit>();
+        let super::super::PlayKit::Ready(kit) = &mut *kit else {
+            panic!("the kit is ready")
+        };
+        for part in kit.get_mut("meadow_base").unwrap() {
+            part.slot = super::super::slope_ground::SKIRT_SLOT.into();
+        }
+        let material = kit["meadow_base"][0].material.clone();
+        // The ground on top: LOD2 is one coarse triangle, which no bore opens. Settled, its record
+        // would draw the other LODs whole as well.
+        let ground = |half: f32| {
+            let mut m = Mesh::new(
+                PrimitiveTopology::TriangleList,
+                RenderAssetUsages::default(),
+            );
+            m.insert_attribute(
+                Mesh::ATTRIBUTE_POSITION,
+                vec![[0.0, 0.0, -half], [0.0, 0.0, half], [1.0, 0.0, 0.0]],
+            );
+            m.insert_indices(Indices::U32(vec![0, 1, 2]));
+            m
+        };
+        let caps: Vec<_> = [1.0, 1.0, 12.0]
+            .into_iter()
+            .enumerate()
+            .map(|(lod, half)| KitPart {
+                lod,
+                mesh: app
+                    .world_mut()
+                    .resource_mut::<Assets<Mesh>>()
+                    .add(ground(half)),
+                material: material.clone(),
+                slot: super::super::slope_ground::CAP_SLOT.into(),
+                rotor: None,
+            })
+            .collect();
+        let mut kit = app.world_mut().resource_mut::<super::super::PlayKit>();
+        let super::super::PlayKit::Ready(kit) = &mut *kit else {
+            panic!("the kit is ready")
+        };
+        kit.get_mut("meadow_base").unwrap().extend(caps);
+        let families = KitFamilies::build(kit, &HashMap::new());
+        app.insert_resource(families);
+        let settled = |app: &App, q: i32| {
+            let root = app.world().resource::<PlaySpawned>().tiles[&at(q)].1;
+            let tiles = &app.world().resource::<PlayChunks>().tiles;
+            tiles.get(&root).map_or(0, |t| t.parts.len())
+        };
+        let open = |app: &mut App, q: i32| {
+            let root = app.world().resource::<PlaySpawned>().tiles[&at(q)].1;
+            let mut parts = app.world_mut().query::<(&Mesh3d, &Lod, &ChildOf)>();
+            let drawn: Vec<_> = parts
+                .iter(app.world())
+                .filter(|(.., p)| p.parent() == root)
+                .map(|(m, ..)| m.0.clone())
+                .collect();
+            let meshes = app.world().resource::<Assets<Mesh>>();
+            let cut = |h: &Handle<Mesh>| {
+                let n = meshes.get(h).unwrap().indices().unwrap().len();
+                n > 3 && n < whole
+            };
+            drawn.iter().filter(|h| cut(h)).count()
+        };
+        show(&mut app, view(false));
+        assert_eq!((1..5).map(|q| open(&mut app, q)).sum::<usize>(), 0);
+        for _ in 0..2 {
+            show(&mut app, view(true));
+            for q in 1..5 {
+                assert_eq!(open(&mut app, q), 3, "cover {q}: every LOD's wall is open");
+                assert_eq!(
+                    settled(&app, q),
+                    0,
+                    "cover {q}: no opened part is instanced"
+                );
+            }
+            show(&mut app, view(false));
+            for q in 1..5 {
+                assert_eq!(open(&mut app, q), 0, "cover {q}: closed again");
+                assert_eq!(settled(&app, q), 6, "cover {q}: instanced again");
+            }
         }
     }
 

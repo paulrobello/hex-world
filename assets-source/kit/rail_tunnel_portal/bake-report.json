@@ -290,8 +290,8 @@
   },
   "lodTris": [
     1739,
-    815,
-    247
+    822,
+    253
   ],
   "marginPx": 8,
   "maxRayDistanceM": 0.12,
@@ -330,9 +330,11 @@
             "stone": 572,
             "stone_back": 18,
             "stone_open": 224,
-            "turf": 156,
+            "turf": 148,
+            "turf_back": 8,
             "turf_open": 24
-          }
+          },
+          "turfMouthClearanceM": 0.075
         },
         "lod1": {
           "moundCells": 28,
@@ -357,9 +359,11 @@
             "stone": 335,
             "stone_back": 18,
             "stone_open": 56,
-            "turf": 56,
-            "turf_open": 24
-          }
+            "turf": 52,
+            "turf_back": 4,
+            "turf_open": 31
+          },
+          "turfMouthClearanceM": 0.075
         },
         "lod2": {
           "moundCells": 14,
@@ -383,9 +387,11 @@
             "stone": 81,
             "stone_back": 8,
             "stone_open": 16,
-            "turf": 28,
-            "turf_open": 24
-          }
+            "turf": 24,
+            "turf_back": 4,
+            "turf_open": 30
+          },
+          "turfMouthClearanceM": 0.0743
         }
       },
       "minM": 0.15,
@@ -537,7 +543,8 @@
           "back",
           "lining_back",
           "barrel_back",
-          "stone_back"
+          "stone_back",
+          "turf_back"
         ],
         "shownWhenComplete": [
           "stone_open",

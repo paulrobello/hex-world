@@ -588,8 +588,8 @@ fn spawn_kit_parts_with(
         if let Some((cell, role)) = rise {
             e.insert(RisePart::new(cell, role, t));
         }
-        if part.slot == slope_ground::SKIRT_SLOT {
-            e.insert(tunnels::WallPart);
+        if let Some(wall) = tunnels::WallPart::of(&part.slot) {
+            e.insert(wall);
         }
         if let Some(slot) = tunnels::TunnelSlot::of(&part.slot) {
             e.insert(slot);
@@ -867,13 +867,19 @@ fn spawn_column(
     let mesh = Mesh3d(ground.cache.column(level, ground.meshes));
     let t = Transform::from_translation(at);
     match slope_ground::slot_material(kit, slope_ground::SKIRT_SLOT) {
-        Some(mat) => p.spawn((mesh, MeshMaterial3d(mat), t, SceneEntity, tunnels::WallPart)),
+        Some(mat) => p.spawn((
+            mesh,
+            MeshMaterial3d(mat),
+            t,
+            SceneEntity,
+            tunnels::WallPart::Side,
+        )),
         None => p.spawn((
             mesh,
             MeshMaterial3d(fallback.clone()),
             t,
             SceneEntity,
-            tunnels::WallPart,
+            tunnels::WallPart::Side,
         )),
     };
 }
@@ -943,7 +949,7 @@ fn tile_children(
                 ));
                 // The skirt (second) is a soil wall a tunnel may open.
                 if i == 1 {
-                    e.insert(tunnels::WallPart);
+                    e.insert(tunnels::WallPart::Side);
                 }
             }
             true

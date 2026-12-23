@@ -339,15 +339,17 @@
   .bar kbd { display: none; }
   .bar__world b { max-width: 128px; }
 }
-/* Under 1440 px Undo and Bulldoze keep only their icon, as Redo does, so the bar clears the 420 px
-   Worlds, Settings and Photo sheets too, down to 1280 px; their names stay in the tooltip and aria-label. */
-@media (max-width: 1439px) {
+/* Under 1480 px Undo and Bulldoze keep only their icon, as Redo does, and from 1400 px down Rotate too, so
+   the bar clears the 420 px Worlds, Settings and Photo sheets, down to 1280 px; their names stay in the
+   tooltip and aria-label. */
+@media (max-width: 1479px) {
   .tool[data-action=undo] > span, .tool[data-action=bulldoze] > span { display: none; }
 }
 @media (max-width: 1400px) {
   .clock__icon { display: none; }
   .bar kbd { display: none; }
   .tool { padding: 0 9px; }
+  .tool[data-action=rotate] > span { display: none; }
   /* Room for the Walk button (PRD P8) beside the Worlds sheet. */
   .bar__rule { margin: 0 var(--s-1); }
   .bar__world b { max-width: 128px; }

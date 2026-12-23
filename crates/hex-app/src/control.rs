@@ -25,6 +25,7 @@ use crate::actions::{Action, ActionQueue, Tool};
 use crate::game::GameState;
 use crate::persist::{PersistQueue, SavedSettings};
 use crate::photo::{Dof, PhotoExports, PhotoFocus, PhotoPatch, PhotoSession, PhotoSettings};
+use crate::ride::RideRequest;
 use crate::sim::CarSim;
 use crate::walk::{WalkRequest, WalkSession, WalkSpeed};
 use crate::{FrameCount, RunFlags, bridge, capture};
@@ -352,6 +353,18 @@ pub enum Command {
     /// Walk mode: look toward `heading` and `pitch` (degrees); either may be omitted.
     WalkLook {
         heading: Option<f32>,
+        pitch: Option<f32>,
+    },
+    /// Walk mode: `on: true` boards the train vehicle in reach, `false` gets off, omitted does
+    /// whichever applies (the E key). A refusal leaves the walker as it is and says why in
+    /// `walk.ride_refused`.
+    Ride {
+        on: Option<bool>,
+    },
+    /// Riding: look `yaw` degrees clockwise from the vehicle's engine end and `pitch` degrees up;
+    /// either may be omitted. `walk_look` takes a compass heading instead.
+    RideLook {
+        yaw: Option<f32>,
         pitch: Option<f32>,
     },
     /// Developer overlays (`hex_play::debug`; the Settings Debug tab sends this): each switch
@@ -695,6 +708,14 @@ pub fn run_commands(
         Command::WalkLook { heading, pitch } => walk
             .requests
             .push_back(WalkRequest::Look { heading, pitch }),
+        Command::Ride { on } => walk.requests.push_back(WalkRequest::Ride(match on {
+            Some(true) => RideRequest::Board,
+            Some(false) => RideRequest::Leave,
+            None => RideRequest::Toggle,
+        })),
+        Command::RideLook { yaw, pitch } => walk
+            .requests
+            .push_back(WalkRequest::Ride(RideRequest::Look { yaw, pitch })),
         Command::Debug {
             lod_tint,
             force_lod,

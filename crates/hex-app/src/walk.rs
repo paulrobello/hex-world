@@ -24,6 +24,7 @@ use serde_json::{Value, json};
 use crate::actions::Action;
 use crate::camera::{focus, free_rotation, yaw_pitch};
 use crate::game::GameState;
+use crate::ride::{InReach, Mount, RideRequest};
 
 /// Eye height above the feet (m).
 pub const EYE_HEIGHT: f32 = 1.7;
@@ -38,7 +39,7 @@ pub const SPRINT_FACTOR: f32 = 2.0;
 pub const WALK_FOV_DEG: f32 = 60.0;
 /// Mouse look rate (radians per pixel) and the pitch limit short of straight up or down.
 pub const LOOK_RAD_PER_PX: f32 = 0.0025;
-const MAX_PITCH: f32 = 1.4;
+pub(crate) const MAX_PITCH: f32 = 1.4;
 /// The eye eases toward its height over the ground at this rate (1/s), so kerbs and slopes glide.
 const EYE_EASE: f32 = 12.0;
 /// A hop's take-off speed (m/s) and gravity (m/s²): about half a metre up.
@@ -89,7 +90,7 @@ pub struct OrbitSnapshot {
     pub fov: f32,
 }
 
-/// A scripted request from the `walk_to`, `walk_look` and `walk_step` commands.
+/// A request from the `walk_to`, `walk_look`, `walk_step`, `ride` and `ride_look` commands or E.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub enum WalkRequest {
     /// Stand on the ground at world (x, z), refused where nothing stands; optional heading and pitch.
@@ -111,6 +112,8 @@ pub enum WalkRequest {
         seconds: f32,
         sprint: bool,
     },
+    /// Board, leave or look aboard a vehicle (`ride::sync` takes it).
+    Ride(RideRequest),
 }
 
 /// The walker: feet on the ground, heading and pitch, the eased eye height and a hop in flight.
@@ -148,6 +151,12 @@ pub struct WalkSession {
     pub moved: f32,
     /// Metres walked since entering.
     pub distance: f32,
+    /// The vehicle the walker rides (`ride::sync` moves the walker and the camera with it).
+    pub mount: Option<Mount>,
+    /// The vehicle E would board now; `None` while riding.
+    pub in_reach: Option<InReach>,
+    /// Why the latest boarding, getting off or scripted step was refused, until one succeeds.
+    pub ride_refused: Option<&'static str>,
 }
 
 impl WalkSession {
@@ -156,12 +165,22 @@ impl WalkSession {
         self.saved.map(|s| s.transform)
     }
 
+    /// Forgets the ride (walk mode is over).
+    pub fn end_ride(&mut self) {
+        self.mount = None;
+        self.in_reach = None;
+        self.ride_refused = None;
+    }
+
     /// Takes a walk action from the input layer.
     pub fn intent(&mut self, a: &Action) {
         match *a {
             Action::Stride(d) => self.stride += d,
             Action::WalkLook(d) => self.look += d,
             Action::Hop => self.hop = true,
+            Action::Ride => self
+                .requests
+                .push_back(WalkRequest::Ride(RideRequest::Toggle)),
             _ => {}
         }
     }
@@ -210,7 +229,7 @@ pub fn eye(w: &Walker) -> Transform {
 
 /// Puts the walker on the standable ground nearest `p` within [`WALK_TO_SNAP`] metres, or says
 /// why nothing stands at `p`.
-fn stand_at(ground: &WalkGround, w: &mut Walker, p: Vec2) -> Result<(), Blocked> {
+pub(crate) fn stand_at(ground: &WalkGround, w: &mut Walker, p: Vec2) -> Result<(), Blocked> {
     let at = match ground.stand(p) {
         Ok(h) => Vec3::new(p.x, h, p.y),
         Err(b) => ground
@@ -379,6 +398,7 @@ pub fn sync(
             s.script = None;
             s.requests.clear();
             s.pointer_lock = false;
+            s.end_ride();
             (s.stride, s.look, s.hop) = (Vec2::ZERO, Vec2::ZERO, false);
             info!("walk mode: off, orbit camera restored");
             return;
@@ -404,9 +424,27 @@ pub fn sync(
     if game.photo_mode {
         return;
     }
+    // Tilt-shift is off in first person whatever the setting: a zero-strength override.
+    let off = TiltOverride {
+        focus_m: 1.0,
+        focus_uv_y: 0.5,
+        strength: 0.0,
+    };
+    if tilt.as_deref() != Some(&off) {
+        commands.insert_resource(off);
+    }
     let s = &mut *session;
+    // Riding, `ride::sync` takes the requests, the look and the camera once the vehicle has moved.
+    if s.mount.is_some() {
+        return;
+    }
     while let Some(r) = s.requests.pop_front() {
         match r {
+            // Later requests wait behind it, so a script's order holds.
+            WalkRequest::Ride(_) => {
+                s.requests.push_front(r);
+                break;
+            }
             WalkRequest::To {
                 x,
                 z,
@@ -444,18 +482,9 @@ pub fn sync(
     if *t != e {
         *t = e;
     }
-    // Tilt-shift is off in first person whatever the setting: a zero-strength override.
-    let off = TiltOverride {
-        focus_m: 1.0,
-        focus_uv_y: 0.5,
-        strength: 0.0,
-    };
-    if tilt.as_deref() != Some(&off) {
-        commands.insert_resource(off);
-    }
 }
 
-fn look_at(w: &mut Walker, heading: Option<f32>, pitch: Option<f32>) {
+pub(crate) fn look_at(w: &mut Walker, heading: Option<f32>, pitch: Option<f32>) {
     if let Some(h) = heading.filter(|h| h.is_finite()) {
         w.yaw = yaw_of_heading(h);
     }
@@ -493,6 +522,13 @@ pub fn state_json(s: &WalkSession, ground: &WalkGround) -> Value {
         "distance": round(s.distance),
         "step_left": s.script.filter(|_| on).map(|(_, _, left)| round(left)),
         "pointer_lock": on && s.pointer_lock,
+        "riding": s.mount.as_ref().map(Mount::kind),
+        "vehicle": s.mount.map(|Mount::Train(r)| r.vehicle),
+        "train": s.mount.map(|Mount::Train(r)| r.train),
+        "boards": s.in_reach.map(|_| "train"),
+        "boards_vehicle": s.in_reach.map(|b| b.vehicle),
+        "boards_train": s.in_reach.map(|b| b.train),
+        "ride_refused": s.ride_refused,
         "walk_speed": round(s.speed.walk()),
         "sprint_speed": round(s.speed.sprint()),
     })
@@ -524,7 +560,8 @@ impl Plugin for WalkPlugin {
                 crate::app_plugins::AppSet::Walk.before(hex_render::sky::sync_sky_layer),
             )
             .add_systems(Update, hex_play::walk::sync.after(PlaySystems))
-            .add_systems(Update, publish_walker.after(sync));
+            .add_systems(Update, publish_walker.after(crate::ride::sync));
+        crate::ride::add(app);
     }
 }
 

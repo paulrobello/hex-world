@@ -300,7 +300,7 @@ try {
   // with the world's own name and with a 40-character one.
   for (const name of ["Riverside", "A very long world name that keeps on going"]) {
     await page.evaluate((n) => { const b = document.querySelector(".bar__world b"); if (b) b.textContent = n; }, name);
-    for (const w of [1280, 1327, 1366, 1400, 1401, 1411, 1439, 1440, 1442, 1600, 1679, 1680, 1920]) {
+    for (const w of [1280, 1327, 1366, 1400, 1401, 1411, 1439, 1440, 1442, 1479, 1480, 1600, 1679, 1680, 1920]) {
       await page.setViewportSize({ width: w, height: 720 });
       await until(async () => (await page.evaluate(() => innerWidth)) === w, `the viewport is ${w} wide`);
       const clash = await page.evaluate(() => {

@@ -273,7 +273,14 @@ export class Hud {
       bar.append(btn);
     };
     add("place", "place", "Place", "", "Place|Click");
-    add("rotate", "rotate", "Rotate", "R", "Rotate|R|Shift+R turns back, T changes the shape, E and Q raise and lower");
+    add(
+      "rotate",
+      "rotate",
+      "Rotate",
+      "R",
+      "Rotate|R|Shift+R turns back, T changes the shape, E and Q raise and lower",
+      "Rotate",
+    );
     add("undo", "undo", "Undo", `${MOD}Z`, `Undo|${MOD}Z`, "Undo");
     add("redo", "redo", "", "", `Redo|${isMac() ? "⇧⌘Z" : "Ctrl+Shift+Z"}`, "Redo");
     add("bulldoze", "bulldoze", "Bulldoze", "B", "Bulldoze|B", "Bulldoze");
@@ -401,6 +408,7 @@ export class Hud {
   onEvents(batch: GameEvent[]): void {
     this.pending.push(...batch);
     this.photo.onEvents(batch);
+    this.walk.onEvents(batch);
   }
 
   render(st: PlayState, state: State = {}): void {
@@ -413,7 +421,7 @@ export class Hud {
       this.toggleClock(false);
       this.toggleWeather(false);
     }
-    this.walk.render(st.walk_mode, st.photo_mode);
+    this.walk.render(st.walk_mode, st.photo_mode, state.walk);
     this.root.classList.toggle("is-walking", st.walk_mode);
     this.settings.render(state.tilt, state.tier, state.grade, state.grass, state.walk, state.debug, state.frame_cap);
     this.debugHud.render(this.hw, state, st);
@@ -830,7 +838,7 @@ export class Hud {
       return;
     }
     // Walk mode owns F, Esc and P (photo mode from the walker's eye) and swallows the game keys; WASD,
-    // the arrows, Shift and Space walk in the engine.
+    // the arrows, Shift and Space walk in the engine, and E boards a train and gets off.
     if (st.walk_mode || this.walk.on) {
       if (this.walk.key(e)) take();
       return;

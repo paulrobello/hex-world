@@ -197,7 +197,8 @@ def mound_rows(x, d):
 
 def add_mound(b, d, isl):
     """The turf: a grid of cells over the columns; cells inside the wall's width ahead of the coping's
-    back are the coping and wall top, so they are skipped. Returns the cells' (corner, inner) list."""
+    back are the coping and wall top, so they are skipped. The cells over the mouth (X_BACK, S_BACK) go to
+    `turf_back`. Returns the number of cells."""
     pi_ = isl["park_turf"]
     xs = mound_columns(d)
     rows = [mound_rows(x, d) for x in xs]
@@ -221,7 +222,8 @@ def add_mound(b, d, isl):
                 continue
             co = [(x, s, mound(x, s, inner)) for x, s in pts]
             uvs = [pi_.uv((x - X_F) / 7.0, (s + 9.0) / 18.0) for x, s in pts]
-            b.face(co, uvs, "turf", (0.0, 0.0, 1.0))
+            over = inner and xs[i] > X_BACK - 1e-6 and min(abs(sa), abs(sb)) < S_BACK - 1e-6
+            b.face(co, uvs, "turf_back" if over else "turf", (0.0, 0.0, 1.0))
             cells += 1
     return cells
 
@@ -269,9 +271,10 @@ def back_face(b, isl, sc):
 # lone or incomplete portal draws exactly the approved piece. Complete, the barrel, the dark lining, the
 # back plane and the back face's opening give way to a stone lining from the soffit to edge 0 on the
 # panel island, under a turf ridge that rises out of the mound to RIDGE_CREST and carries on over every
-# rail_tunnel_bore. The ring, the lining's mapping and the ridge's section are shared with
-# _rail_tunnel_bore.py, so the two pieces meet vertex for vertex at edge 0 in every LOD.
-OPEN_SLOTS = ("lining_back", "barrel_back", "stone_back", "stone_open", "turf_open")
+# rail_tunnel_bore. The mound sinks to the cover level at edge 0, a metre under the crown, so its cells over
+# the mouth are `turf_back` too: the ridge covers them. The ring, the lining's mapping and the ridge's
+# section are shared with _rail_tunnel_bore.py, so the two pieces meet vertex for vertex at edge 0 in every LOD.
+OPEN_SLOTS = ("lining_back", "barrel_back", "stone_back", "stone_open", "turf_open", "turf_back")
 tp.SLOTS = tp.SLOTS + OPEN_SLOTS
 X_O = X_F + tp.SOFFIT  # the open lining's start: the ring stones' soffit's back edge
 # Per LOD: the girth's UV period in panel heights, and the open lining's cells from X_O to edge 0.
@@ -282,6 +285,12 @@ OPEN_CELLS = (4, 2, 1)
 # lies coplanar on the cover meadow. The same samples in every LOD of both pieces.
 RIDGE_CREST, RIDGE_HALF, RIDGE_OUT, RIDGE_DIVE = 5.75, 7.0, 7.4, 0.06
 RIDGE_S = (0.0, 1.5, 3.0, 4.5, 6.0, 7.0, 7.4)
+# The mound's cells over the mouth: from X_BACK to edge 0, reaching inside |s| = S_BACK. Both are cell lines of
+# LOD0. A coarser LOD's cells are wider and rise out of the ridge beyond S_BACK: `turf_open` draws that rest,
+# up to X_REST, where it is back under the ridge short of edge 0 (the end-plane contract there is the ridge's).
+X_BACK, S_BACK, X_REST = (X_1 + X_E) / 2, W / 3, X_E - 0.05
+# The least height of the ridge over the mound along the boundary of what the complete tunnel leaves out.
+RIDGE_OVER = 0.015
 
 
 def cell_over_opening(s0, s1, h0, h1, n=12):
@@ -379,6 +388,89 @@ def add_ridge(b, isl, x0, x1, slot):
     for (sa, ha), (sb, hb) in zip(prof, prof[1:]):
         b.face([(x0, sa, ha), (x1, sa, ha), (x1, sb, hb), (x0, sb, hb)],
                [pt.uv(0.2, 0.2), pt.uv(0.8, 0.2), pt.uv(0.8, 0.8), pt.uv(0.2, 0.8)], slot, (0.0, 0.0, 1.0))
+
+
+def _cut(poly, axis, at, keep_above):
+    """`poly` ((point, uv, normal) corners) on one side of the plane co[axis] = at, new corners interpolated
+    along the triangle's own edges."""
+    out = []
+    for (p, u, n), (q, v, m) in zip(poly, poly[1:] + poly[:1]):
+        dp, dq = (p[axis] - at, q[axis] - at) if keep_above else (at - p[axis], at - q[axis])
+        if dp >= -1e-6:
+            out.append((p, u, n))
+        if (dp > 1e-6 and dq < -1e-6) or (dp < -1e-6 and dq > 1e-6):
+            t = dp / (dp - dq)
+            r = p.lerp(q, t)
+            r[axis] = at
+            out.append((r, u.lerp(v, t), n.lerp(m, t).normalized()))
+    return out
+
+
+def ridge_over(pts):
+    """The least height of the drawn ridge over the planar polygon `pts`: the ridge is straight between its
+    section's points, so the minimum is at a corner or where an edge crosses one of them."""
+    prof, low = ridge_profile(), math.inf
+    for p, q in zip(pts, pts[1:] + pts[:1]):
+        ts = [0.0] + [(s - p.y) / (q.y - p.y) for s, _ in prof if min(p.y, q.y) < s < max(p.y, q.y)]
+        for r in (p.lerp(q, t) for t in ts):
+            i = next(k for k in range(len(prof) - 1) if prof[k][0] - 1e-6 <= r.y <= prof[k + 1][0] + 1e-6)
+            (s0, h0), (s1, h1) = prof[i], prof[i + 1]
+            low = min(low, h0 + (h1 - h0) * (r.y - s0) / (s1 - s0) - r.z)
+    return low
+
+
+def turf_rest(b, lod):
+    """The rest of the triangulated `turf_back` beyond |s| = S_BACK, copied to `turf_open`: exactly the mound's
+    own triangles, so the complete tunnel's mound looks as the lone portal's. Returns the new corners' normals
+    by position."""
+    uv, back = b.uv, tp.SLOTS.index("turf_back")
+    normals = {}
+    for f in [f for f in b.bm.faces if f.material_index == back]:
+        tri = [(l.vert.co.copy(), l[uv].uv.copy(), turf_normal(l.vert.co, True)) for l in f.loops]
+        side = 1.0 if f.calc_center_median().y > 0 else -1.0
+        rest = _cut(_cut(tri, 1, side * S_BACK, side > 0), 0, X_REST, False)
+        gone = [_cut(tri, 1, side * S_BACK, side < 0), _cut(tri, 0, X_REST, True)]
+        over = min(ridge_over([p for p, _, _ in poly]) for poly in gone if len(poly) > 2)
+        assert over >= RIDGE_OVER, (f"lod{lod}: the ridge does not cover the hidden mound", over)
+        if len(rest) < 3 or max(abs(p.y) for p, _, _ in rest) < S_BACK + 1e-5:
+            continue
+        for k in range(1, len(rest) - 1):
+            corners = (rest[0], rest[k], rest[k + 1])
+            b.face([p for p, _, _ in corners], [u for _, u, _ in corners], "turf_open", (0.0, 0.0, 1.0))
+        for p, _, n in rest:
+            normals[tuple(round(c, 4) for c in p)] = tuple(n)
+    return normals
+
+
+def _seg_distance(p, q, a, b):
+    """Distance between the 2D segments pq and ab."""
+    def point(p, a, b):
+        d = b - a
+        t = min(max((p - a).dot(d) / d.length_squared, 0.0), 1.0) if d.length_squared else 0.0
+        return (p - a - d * t).length
+
+    def side(a, b, p):
+        return (b.x - a.x) * (p.y - a.y) - (b.y - a.y) * (p.x - a.x)
+    if side(p, q, a) * side(p, q, b) < 0 and side(a, b, p) * side(a, b, q) < 0:
+        return 0.0
+    return min(point(p, a, b), point(q, a, b), point(a, p, q), point(b, p, q))
+
+
+def mouth_clearance(o, slots):
+    """The smallest distance of `slots`' triangles from the bore's opening (every triangle, not its vertices: a
+    coarse one crosses the mouth with all its corners outside). Negative inside the opening, which is every
+    point within A of its axis from the floor to the springing."""
+    me, want = o.data, {tp.SLOTS.index(n) for n in slots}
+    foot, spring = Vector((0.0, -tp.BURY)), Vector((0.0, J))
+    worst = (math.inf, None)
+    for p in me.polygons:
+        if p.material_index not in want:
+            continue
+        c = [Vector(me.vertices[vi].co.yz) for vi in p.vertices]
+        d = min(_seg_distance(c[k], c[(k + 1) % 3], foot, spring) for k in range(3)) - A
+        if d < worst[0]:
+            worst = (d, (tp.SLOTS[p.material_index], [round(v, 3) for v in p.center]))
+    return worst
 
 
 def open_parts(b, isl, lod):
@@ -623,12 +715,18 @@ def fix_back_uv(o, isl):
             uvl[li].uv = bk.uv(0.5 - co.y / (2 * A + 1), (co.z + tp.BURY) / (CROWN + tp.BURY + 0.2))
 
 
-def set_turf_normals(o):
-    """Smooth turf with the mound's analytic normals (+Z on edge 0, as the cover meadow's ring)."""
+def turf_normal(co, inner):
+    return Vector((0.0, 0.0, 1.0)) if abs(co.x - X_E) < 1e-6 else mound_normal(co.x, co.y, inner)
+
+
+def set_turf_normals(o, rest):
+    """Smooth turf with the mound's analytic normals (+Z on edge 0, as the cover meadow's ring); `rest` holds
+    those of the mound's corners on `turf_open`."""
     me = o.data
-    turf, ridge_i, open_i = tp.SLOTS.index("turf"), tp.SLOTS.index("turf_open"), tp.SLOTS.index("stone_open")
+    turf = (tp.SLOTS.index("turf"), tp.SLOTS.index("turf_back"))
+    ridge_i, open_i = tp.SLOTS.index("turf_open"), tp.SLOTS.index("stone_open")
     for p in me.polygons:
-        p.use_smooth = p.material_index in (turf, ridge_i, open_i)
+        p.use_smooth = p.material_index in (*turf, ridge_i, open_i)
     normals = [None] * len(me.loops)
     for p in me.polygons:
         c = p.center
@@ -636,25 +734,21 @@ def set_turf_normals(o):
         for li in p.loop_indices:
             co = me.vertices[me.loops[li].vertex_index].co
             if p.material_index == ridge_i:
-                normals[li] = tuple(ridge_normal(co.y))
+                normals[li] = rest.get(tuple(round(c, 4) for c in co)) or tuple(ridge_normal(co.y))
                 continue
             if p.material_index == open_i:
                 normals[li] = (0.0, *inward(co.y, co.z))
                 continue
-            if p.material_index != turf:
-                normals[li] = tuple(p.normal)
-                continue
-            n = Vector((0.0, 0.0, 1.0)) if abs(co.x - X_E) < 1e-6 else mound_normal(co.x, co.y, inner)
-            normals[li] = tuple(n)
+            normals[li] = tuple(turf_normal(co, inner) if p.material_index in turf else p.normal)
     me.normals_split_custom_set(normals)
 
 
 def mound_errors(o, lod):
     """The mound's contract on this LOD's turf vertices."""
-    me, turf = o.data, tp.SLOTS.index("turf")
+    me, turf = o.data, (tp.SLOTS.index("turf"), tp.SLOTS.index("turf_back"))
     errs, edge0 = [], []
     for p in me.polygons:
-        if p.material_index != turf:
+        if p.material_index not in turf:
             continue
         for vi in p.vertices:
             co = me.vertices[vi].co
@@ -765,10 +859,11 @@ def build_lod(spec, lod, isl, mats):
     back_face(b, isl, d["back"])
     open_parts(b, isl, lod)
     bmesh.ops.triangulate(b.bm, faces=[f for f in b.bm.faces if len(f.verts) > 3])
+    rest = turf_rest(b, lod)
     b.bm.to_mesh(o.data)
     b.bm.free()
     fix_back_uv(o, isl)
-    set_turf_normals(o)
+    set_turf_normals(o, rest)
     o.data.update()
     tally = {}
     for p in o.data.polygons:
@@ -781,12 +876,17 @@ def build_lod(spec, lod, isl, mats):
         errs.append(f"lod{lod}: {len(behind)} face-plane stone faces behind the face x {X_F:.3f}, first {behind[0]}")
     sweep = portal_sweep(o, _STATE["envelope"])
     errs += edge0_errors(o, lod)
+    mouth = mouth_clearance(o, ("turf", "turf_open"))
+    if mouth[0] < 0.0:
+        errs.append(f"lod{lod}: turf the complete tunnel draws hangs {-mouth[0]:.3f} m into the mouth: {mouth[1]}")
     print(f"{spec['piece']}: lod{lod} tris {len(o.data.polygons)} by slot {tally}; road parts removed {removed}, "
-          f"kept {n0}, mound cells {cells}; split to _back {split}; portal sweep margin {sweep}")
+          f"kept {n0}, mound cells {cells}; split to _back {split}; portal sweep margin {sweep}; "
+          f"turf clears the mouth by {mouth}")
     _STATE["report"].setdefault("lods", {})[f"lod{lod}"] = {"trisBySlot": tally, "moundCells": cells,
                                                            "splitToBack": split,
                                                            "portalSweepMarginM": round(sweep[0], 4),
-                                                           "portalSweepAt": sweep[1]}
+                                                           "portalSweepAt": sweep[1],
+                                                           "turfMouthClearanceM": round(mouth[0], 4)}
     assert not errs, errs
     assert sweep[0] >= CLEAR_MIN, ("a portal vertex sits in the train's path", sweep)
     return o

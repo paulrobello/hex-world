@@ -202,6 +202,15 @@ pub fn ride_max(def: &TileDef, surface: &Surface) -> f32 {
     top
 }
 
+/// What a stretch of rail stands on ([`WalkGround::rail_bed`]).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum RailBed {
+    Open,
+    Tunnel,
+    Viaduct,
+    Bridge,
+}
+
 /// A move's result: where the feet end (y on the ground) and why it stopped short, if it did.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Step {
@@ -947,26 +956,7 @@ impl WalkGround {
     /// The standable point nearest `focus`: rings 0.5 m apart out to 48 m, then each drawn tile's
     /// own centre outward, nearest tile first.
     pub fn nearest_stand(&self, focus: Vec2) -> Option<Vec3> {
-        let ring = |c: Vec2, max: f32| {
-            let mut r = 0.0f32;
-            std::iter::from_fn(move || {
-                if r > max {
-                    return None;
-                }
-                let n = ((r * std::f32::consts::TAU / 0.5).ceil() as usize).max(1);
-                let pts: Vec<Vec2> = (0..n)
-                    .map(|i| {
-                        let a = i as f32 * std::f32::consts::TAU / n as f32;
-                        c + r * Vec2::new(a.cos(), a.sin())
-                    })
-                    .collect();
-                r += 0.5;
-                Some(pts)
-            })
-            .flatten()
-        };
-        let found = |p: Vec2| self.stand(p).ok().map(|h| Vec3::new(p.x, h, p.y));
-        if let Some(v) = ring(focus, 48.0).find_map(found) {
+        if let Some(v) = self.nearest_stand_where(focus, 48.0, |_| true) {
             return Some(v);
         }
         let mut cells: Vec<&CellGround> = self.cells.values().collect();
@@ -979,6 +969,45 @@ impl WalkGround {
         });
         cells
             .into_iter()
-            .find_map(|g| ring(g.centre, HEX_RADIUS).find_map(found))
+            .find_map(|g| self.nearest_stand_where(g.centre, HEX_RADIUS, |_| true))
+    }
+
+    /// The standable point nearest `focus` that `ok` accepts (feet, y on the ground), on rings
+    /// 0.5 m apart out to `max` metres.
+    pub fn nearest_stand_where(
+        &self,
+        focus: Vec2,
+        max: f32,
+        ok: impl Fn(Vec3) -> bool,
+    ) -> Option<Vec3> {
+        let mut r = 0.0f32;
+        while r <= max {
+            let n = ((r * std::f32::consts::TAU / 0.5).ceil() as usize).max(1);
+            for i in 0..n {
+                let a = i as f32 * std::f32::consts::TAU / n as f32;
+                let p = focus + r * Vec2::new(a.cos(), a.sin());
+                if let Ok(h) = self.stand(p) {
+                    let feet = Vec3::new(p.x, h, p.y);
+                    if ok(feet) {
+                        return Some(feet);
+                    }
+                }
+            }
+            r += 0.5;
+        }
+        None
+    }
+
+    /// What carries the rail under `p`: a tunnel's bore, a viaduct's deck, a bridge over the tile's
+    /// water, or the open ground.
+    pub fn rail_bed(&self, p: Vec2) -> RailBed {
+        if self.bore_floor(p).is_some() {
+            return RailBed::Tunnel;
+        }
+        match self.cells.get(&cell_at(p)) {
+            Some(g) if g.rail_lift > 0.0 => RailBed::Viaduct,
+            Some(g) if g.water => RailBed::Bridge,
+            _ => RailBed::Open,
+        }
     }
 }

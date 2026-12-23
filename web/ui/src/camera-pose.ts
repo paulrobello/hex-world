@@ -73,7 +73,11 @@ export function isPose(v: unknown): v is CameraPose {
   return !!p && isOrbit(p.orbit) && (p.walk === null || isWalk(p.walk)) && num(p.at);
 }
 
-/** The camera pose on screen, or null without an orbit camera (other scenarios, before the camera exists). */
+/**
+ * The camera pose on screen. A rider's place moves with its train and may be over a viaduct, where
+ * `walk_to` would stand the walker in the valley, so riding stores the orbit camera alone and a
+ * reload returns to it. Null without an orbit camera (other scenarios, before the camera exists).
+ */
 export function poseOf(
   play: PlayState | null | undefined,
   walk: WalkState | null | undefined,
@@ -82,7 +86,7 @@ export function poseOf(
   const orbit = play?.orbit;
   if (!play || !isOrbit(orbit)) return null;
   let w: WalkPose | null = null;
-  if (play.walk_mode && walk?.on && walk.feet && walk.cell && num(walk.heading) && num(walk.pitch))
+  if (play.walk_mode && walk?.on && !walk.riding && walk.feet && walk.cell && num(walk.heading) && num(walk.pitch))
     w = { feet: walk.feet, heading: walk.heading, pitch: walk.pitch, cell: { q: walk.cell.q, r: walk.cell.r } };
   return {
     orbit: { focus: [...orbit.focus], yaw: orbit.yaw, pitch: orbit.pitch, distance: orbit.distance },

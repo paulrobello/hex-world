@@ -408,6 +408,8 @@ mod schema {
         r#"{"cmd":"walk_step","forward":1,"right":0,"seconds":2,"sprint":false}"#,
         r#"{"cmd":"set_walk_speed","speed":4.2}"#,
         r#"{"cmd":"walk_look","heading":180,"pitch":0}"#,
+        r#"{"cmd":"ride","on":true}"#,
+        r#"{"cmd":"ride_look","yaw":-90,"pitch":0}"#,
         r#"{"cmd":"debug","lod_tint":true,"force_lod":"auto","perf":true,"grid":false,"sockets":false,"colliders":false,"scatter":false,"networks":false}"#,
     ];
 
@@ -456,6 +458,8 @@ mod schema {
             Command::WalkStep { .. } => "walk_step",
             Command::SetWalkSpeed { .. } => "set_walk_speed",
             Command::WalkLook { .. } => "walk_look",
+            Command::Ride { .. } => "ride",
+            Command::RideLook { .. } => "ride_look",
             Command::Debug { .. } => "debug",
         }
     }

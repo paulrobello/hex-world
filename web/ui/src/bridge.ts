@@ -184,6 +184,8 @@ export type Command =
   | { cmd: "walk_step"; forward: number; right: number; seconds: number; sprint: boolean | null }
   | { cmd: "set_walk_speed"; speed: number }
   | { cmd: "walk_look"; heading: number | null; pitch: number | null }
+  | { cmd: "ride"; on: boolean | null }
+  | { cmd: "ride_look"; yaw: number | null; pitch: number | null }
   /** Developer overlays: each switch given is set, omitted ones keep theirs. Never saved. */
   | {
       cmd: "debug";
@@ -638,6 +640,12 @@ export type PropKind =
 /** Why the walker's latest move stopped. */
 export type WalkBlocked = PropKind | "water" | "edge" | "steep";
 
+/** What the walker rides or E would board. */
+export type MountKind = "train";
+
+/** Why boarding, getting off or a `walk_step` aboard was refused. */
+export type RideRefusal = "nothing_in_reach" | "not_riding" | "riding" | "tunnel" | "viaduct" | "bridge" | "no_room";
+
 /** `state().walk`: first-person walk mode (PRD P8). Position fields are null while it is off. */
 export interface WalkState {
   on: boolean;
@@ -662,6 +670,16 @@ export interface WalkState {
   /** Seconds left of a scripted `walk_step`. */
   step_left: number | null;
   pointer_lock: boolean;
+  /** What the walker rides, with its vehicle and train ids; null on foot. The feet are then 1.7 m under the eye. */
+  riding: MountKind | null;
+  vehicle: number | null;
+  train: number | null;
+  /** What E would board now, with the ids it would ride; null while riding or with nothing in reach. */
+  boards: MountKind | null;
+  boards_vehicle: number | null;
+  boards_train: number | null;
+  /** The last refusal, until a boarding or getting off succeeds. */
+  ride_refused: RideRefusal | null;
   /** The walk speed setting (m/s, 2.8 to 8), reported whether walk mode is on or not. */
   walk_speed: number;
   /** Shift's speed: always twice `walk_speed`. */
@@ -960,6 +978,8 @@ export const COMMAND_FIELDS: { [K in Command["cmd"]]: string[] } = {
   walk_step: keys<CommandOf<"walk_step">>({ forward: true, right: true, seconds: true, sprint: true }),
   set_walk_speed: keys<CommandOf<"set_walk_speed">>({ speed: true }),
   walk_look: keys<CommandOf<"walk_look">>({ heading: true, pitch: true }),
+  ride: keys<CommandOf<"ride">>({ on: true }),
+  ride_look: keys<CommandOf<"ride_look">>({ yaw: true, pitch: true }),
   debug: keys<CommandOf<"debug">>({
     lod_tint: true,
     force_lod: true,
@@ -1161,6 +1181,13 @@ export const STATE_FIELDS = {
     distance: true,
     step_left: true,
     pointer_lock: true,
+    riding: true,
+    vehicle: true,
+    train: true,
+    boards: true,
+    boards_vehicle: true,
+    boards_train: true,
+    ride_refused: true,
     walk_speed: true,
     sprint_speed: true,
   }),

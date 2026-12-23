@@ -63,6 +63,8 @@ pub(crate) enum Excluded {
     LodPattern,
     /// Its primitives have different vertex layouts.
     Layout,
+    /// Hidden or shown on its own at runtime (a portal's `*_back` and `*_open`).
+    Tunnel,
     /// No other slot of the piece shares its material.
     Alone,
 }
@@ -180,6 +182,14 @@ pub(crate) fn coalesce_piece(
             AlphaMode::Blend | AlphaMode::Premultiplied | AlphaMode::Add | AlphaMode::Multiply
         ) {
             excluded.push((m, Excluded::Blend));
+            continue;
+        }
+        // A merged mesh draws all its members, so a slot that is hidden by itself cannot join one.
+        if parts
+            .iter()
+            .any(|p| p.material.id() == m && super::tunnels::TunnelSlot::of(&p.slot).is_some())
+        {
+            excluded.push((m, Excluded::Tunnel));
             continue;
         }
         let patterns: Vec<[bool; 3]> = families.iter().filter(|f| f.0 == m).map(|f| f.2).collect();
@@ -396,6 +406,30 @@ mod tests {
         assert!(excluded.is_empty(), "{excluded:?}");
         assert_eq!(groups.len(), 1, "one merged draw, not two");
         assert_eq!(groups[0].members, [a.id(), b.id()]);
+    }
+
+    /// A portal's back wall and open lining are hidden by themselves: neither is in a merged mesh.
+    #[test]
+    fn tunnel_slots_stay_out_of_the_merged_meshes() {
+        let mut k = Kit::new();
+        let mut parts = vec![];
+        for (i, slot) in ["p_stone", "p_iron", "p_stone_back", "p_stone_open"]
+            .into_iter()
+            .enumerate()
+        {
+            let m = k.materials.add(mat([0.1 * i as f32, 0.5, 0.5], 0.7));
+            let mut part = k.part(0, tri(i as f32), &m);
+            part.slot = slot.into();
+            parts.push(part);
+        }
+        let (groups, excluded) = coalesce_piece(&parts, &mut k.meshes, &mut k.materials);
+        assert_eq!(groups.len(), 1);
+        let id = |i: usize| parts[i].material.id();
+        assert_eq!(groups[0].members, [id(0), id(1)]);
+        assert_eq!(
+            excluded,
+            [(id(2), Excluded::Tunnel), (id(3), Excluded::Tunnel)]
+        );
     }
 
     /// Equal roughness stays in the material: alpha is 1 and no vertex roughness flag is set.

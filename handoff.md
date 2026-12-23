@@ -10,7 +10,7 @@ Start here in a fresh session (Claude Code or Claude Desktop). Then read `CLAUDE
   - **Not measured:** Low and Medium tiers, browser timing, dusk and night storms.
   - No owner questions are open.
   - **Next (owner, 2026-12-23: "Do O3 also add riding the train"):** P8 ride the train, then drive a car. Spec `docs/superpowers/specs/2026-12-23-ride-and-drive-design.md`.
-    - **Train ride** (card `01a2a37fe1c1`): `p8-ride-candidate` (`4670475`, in worktree `agent-a9c3e5ff4a831908b`, turf fix included) passed `make checkall-ci`, `make web-smoke` and `make ui-e2e` on MiniMac. Waiting on the owner's RTR1 and RTQ1-RTQ4, RTQ6, RTQ7 (`docs/review/2026-12-20-owner-queue.md`). Then squash-merge, push, watch CI, update `dist/`, and remove the train and turf (`agent-a912b22297edecd2a`) worktrees and branches.
+    - **Train ride** (card `01a2a37fe1c1`): owner approved 2026-12-23 ("o1 for all"), squash-merged. The rebuilt `rail_tunnel_portal` still carries a pending `open-2` piece review; it goes to the owner with the arch joint fix (RTQ7).
     - **Driving, simulation** (card `01a2a37fe372`): done on `worktree-agent-a58b9a4c72b8e6940` (`d9b3b36`). With no player car, 70 long runs match `c9e61ae` exactly.
     - **Driving, app half:** in progress on a worktree from `p8-drive-base` (`9f4d45f`, both branches joined). MiniMac is booked for it 3:01 PM to 7:00 PM PST on 2026-12-23. Delete `p8-drive-base` at the merge.
     - **Existing bug, fixed on a branch:** trains passed through ordinary cars stopped on a level crossing, card `01a2a44ee518`. Fix `88c1ad5` on `p8-crossing-deck` (on top of the driving simulation), merges with driving. Its trips-within-5% criterion is missed on one layout at four times the game's traffic rate (-5.6%).

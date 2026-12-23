@@ -28,9 +28,10 @@ SPEC = {
                "glass": (0.72, 0.33, 0.045),
                # Open tunnels (`_tunnel_portal_rail.OPEN_SLOTS`): each takes the colour of the slot it splits from.
                "lining_back": (0.06, 0.058, 0.055), "barrel_back": (0.30, 0.29, 0.27), "stone_back": (0.30, 0.29, 0.27),
-               "stone_open": (0.30, 0.29, 0.27), "turf_open": (0.10, 0.20, 0.05)},
+               "stone_open": (0.30, 0.29, 0.27), "turf_open": (0.10, 0.20, 0.05), "turf_back": (0.10, 0.20, 0.05)},
     "rough": {"stone": 0.9, "fern": 0.85, "turf": 0.9, "lining": 0.95, "back": 1.0, "iron": 0.55, "glass": 0.2,
-              "lining_back": 0.95, "barrel_back": 0.9, "stone_back": 0.9, "stone_open": 0.9, "turf_open": 0.9},
+              "lining_back": 0.95, "barrel_back": 0.9, "stone_back": 0.9, "stone_open": 0.9, "turf_open": 0.9,
+              "turf_back": 0.9},
 }
 
 _tunnel_portal_rail.build_piece(SPEC, __file__)

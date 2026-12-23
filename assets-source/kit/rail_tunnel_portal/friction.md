@@ -67,3 +67,13 @@
    row in the `grass.rs` grass-slot test list, and a ground hero needs `GROUND_PROPS` (and its
    card slots `NOT_GROUND`) in `scatter.rs`. Without the list row `make checkall` fails, so verify
    the integration patch with `checkall` and tell the orchestrator the branch is red without it."
+
+8. **The always-drawn mound hung a metre into the open mouth (2026-12-23).** The mound eases to the 4.0 m
+   cover at edge 0, and the bore's crown is 5.0 m. `mound_errors` only checked turf over the bore up to the
+   back plane X_B, where the lone portal's lining ends, and the open lining runs on to edge 0. The walled
+   mouths of RTF1 hid it. A vertex check misses it at LOD2 too: that LOD's cells cross the whole mouth with
+   every corner outside it. Fix: the mound's cells over the mouth are on `turf_back`, and `mouth_clearance`
+   asserts triangle against opening for every turf slot a complete tunnel draws, in every LOD.
+   Splitting along mound = ridge was dropped: LOD0's own cell lines (x 12.156, |s| 2.167) already lie at least
+   0.25 m under the ridge, so LOD0 keeps its exact triangles, and a curved cut does not fit LOD2's 260.
+   *Folded into* `references/pitfalls.md`, "Coordinate frame and export".

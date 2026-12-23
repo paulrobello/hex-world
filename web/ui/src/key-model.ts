@@ -100,7 +100,7 @@ export function keyAction(
 /**
  * A key press while walking (walk.ts): F and Esc leave walk mode, P opens photo mode from the
  * walker's eye (owner 2026-12-10), the build keys are swallowed, and the rest (WASD, the arrows,
- * Shift, Space, T) pass to the engine. A Ctrl or Cmd chord always passes.
+ * Shift, Space, T, and E, which boards the train in reach and gets off) pass to the engine. A Ctrl or Cmd chord always passes.
  */
 export type WalkKey = "leave_walk" | "photo" | "swallow" | "pass";
 

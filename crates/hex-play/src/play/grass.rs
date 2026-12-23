@@ -1501,6 +1501,7 @@ mod tests {
                 "peak_granite_cap",
                 "rail_tunnel_bore_turf",
                 "rail_tunnel_portal_turf",
+                "rail_tunnel_portal_turf_back",
                 "rail_tunnel_portal_turf_open",
                 "river_grass",
                 "road_tunnel_portal_turf",

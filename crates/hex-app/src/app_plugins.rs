@@ -34,6 +34,36 @@ pub(crate) enum AppSet {
     Exit,
 }
 
+/// Chains the [`AppSet`]s in their order.
+pub(crate) fn order_sets(app: &mut App) {
+    app.configure_sets(
+        Update,
+        (
+            AppSet::Frame,
+            AppSet::Flags,
+            AppSet::Input,
+            AppSet::Hover,
+            AppSet::Commands,
+            AppSet::Apply,
+            AppSet::Photo,
+            AppSet::Focus,
+            AppSet::Walk,
+            AppSet::Export,
+            AppSet::Effects,
+            AppSet::Persist,
+            AppSet::Latest,
+            AppSet::Packs,
+            AppSet::View,
+            AppSet::Mirror,
+            AppSet::Cars,
+            AppSet::State,
+            AppSet::Diagnostics,
+            AppSet::Exit,
+        )
+            .chain(),
+    );
+}
+
 /// Places a system that runs scripted commands in [`AppSet::Commands`], after the frame's cloud and
 /// clock advance and before the key light, sky and receivers read them. A command that sets the
 /// weather or the hour is therefore observed in the frame it runs, and it is not then moved by the

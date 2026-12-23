@@ -5109,6 +5109,13 @@
       "q",
       "r"
     ],
+    "ride": [
+      "on"
+    ],
+    "ride_look": [
+      "pitch",
+      "yaw"
+    ],
     "rotate": [
       "dir"
     ],
@@ -5699,6 +5706,9 @@
       "airborne",
       "blocked",
       "blocked_by",
+      "boards",
+      "boards_train",
+      "boards_vehicle",
       "cell",
       "distance",
       "eye",
@@ -5709,9 +5719,13 @@
       "on",
       "pitch",
       "pointer_lock",
+      "ride_refused",
+      "riding",
       "sprint_speed",
       "step_left",
       "tile",
+      "train",
+      "vehicle",
       "walk_speed",
       "water_depth"
     ],

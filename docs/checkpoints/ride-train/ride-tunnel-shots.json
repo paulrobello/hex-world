@@ -1,0 +1,90 @@
+{
+  "command": [
+    "target/release/hex-world",
+    "--script",
+    "docs/checkpoints/ride-train/ride-tunnel.json",
+    "--size",
+    "1600x1000",
+    "--seed",
+    "1",
+    "--fps",
+    "off",
+    "--tilt",
+    "off",
+    "--scenario",
+    "play",
+    "--clock",
+    "fixed",
+    "--water_clock",
+    "fixed"
+  ],
+  "env": {},
+  "attempts": [
+    {
+      "load_before": [
+        2.75,
+        3.19,
+        4.19
+      ],
+      "exit": 0,
+      "timed_out": false,
+      "seconds": 109.2,
+      "load_after": [
+        2.79,
+        2.96,
+        3.97
+      ],
+      "frames": {
+        "ride-line": {
+          "mean": 0.2036,
+          "luma": 0.2089,
+          "contrast": 0.1054,
+          "problem": null
+        },
+        "ride-tunnel-mouth": {
+          "mean": 0.1027,
+          "luma": 0.1023,
+          "contrast": 0.19,
+          "problem": null
+        },
+        "ride-tunnel-veranda": {
+          "mean": 0.0859,
+          "luma": 0.0858,
+          "contrast": 0.1863,
+          "problem": null
+        },
+        "ride-tunnel-refused": {
+          "mean": 0.0864,
+          "luma": 0.0865,
+          "contrast": 0.1917,
+          "problem": null
+        },
+        "ride-tunnel-end": {
+          "mean": 0.1113,
+          "luma": 0.1123,
+          "contrast": 0.1782,
+          "problem": null
+        },
+        "ride-tunnel-engine-mouth": {
+          "mean": 0.2694,
+          "luma": 0.2804,
+          "contrast": 0.1138,
+          "problem": null
+        },
+        "ride-tunnel-engine-under": {
+          "mean": 0.0739,
+          "luma": 0.0758,
+          "contrast": 0.1169,
+          "problem": null
+        },
+        "ride-tunnel-engine": {
+          "mean": 0.0695,
+          "luma": 0.0702,
+          "contrast": 0.1163,
+          "problem": null
+        }
+      },
+      "problems": []
+    }
+  ]
+}

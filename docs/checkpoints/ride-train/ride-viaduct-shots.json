@@ -1,0 +1,84 @@
+{
+  "command": [
+    "target/release/hex-world",
+    "--script",
+    "docs/checkpoints/ride-train/ride-viaduct.json",
+    "--size",
+    "1600x1000",
+    "--seed",
+    "1",
+    "--fps",
+    "off",
+    "--tilt",
+    "off",
+    "--scenario",
+    "play",
+    "--clock",
+    "fixed",
+    "--water_clock",
+    "fixed"
+  ],
+  "env": {},
+  "attempts": [
+    {
+      "load_before": [
+        2.63,
+        3.01,
+        2.73
+      ],
+      "exit": 0,
+      "timed_out": false,
+      "seconds": 91.8,
+      "load_after": [
+        2.27,
+        2.75,
+        2.66
+      ],
+      "frames": {
+        "ride-boarding-moving": {
+          "mean": 0.2482,
+          "luma": 0.2627,
+          "contrast": 0.1215,
+          "problem": null
+        },
+        "ride-boarded": {
+          "mean": 0.2253,
+          "luma": 0.2407,
+          "contrast": 0.1085,
+          "problem": null
+        },
+        "ride-viaduct-engine": {
+          "mean": 0.217,
+          "luma": 0.217,
+          "contrast": 0.1662,
+          "problem": null
+        },
+        "ride-viaduct-right": {
+          "mean": 0.1441,
+          "luma": 0.1476,
+          "contrast": 0.2339,
+          "problem": null
+        },
+        "ride-viaduct-refused": {
+          "mean": 0.1455,
+          "luma": 0.1489,
+          "contrast": 0.23,
+          "problem": null
+        },
+        "ride-off-hill": {
+          "mean": 0.2122,
+          "luma": 0.2204,
+          "contrast": 0.1373,
+          "problem": null
+        },
+        "ride-veranda-viaduct": {
+          "mean": 0.2596,
+          "luma": 0.268,
+          "contrast": 0.1106,
+          "problem": null
+        }
+      },
+      "problems": []
+    }
+  ]
+}
