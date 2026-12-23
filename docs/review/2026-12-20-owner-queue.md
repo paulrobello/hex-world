@@ -339,3 +339,4 @@ Branch `worktree-agent-a38511e8233e02964`, code commit `c4f73d3` measured on `5b
 - **SCR1.** Approve the look for merge? O1 approve (recommended) / O2 another pass.
 - **SCQ1.** Small dim clouds near the horizon are softer than main at low cover. O1 accept (recommended) / O2 sharpen them too, which costs some headroom and needs re-timing.
 - **SCQ2.** Horizon-view storms cost +1.2 ms p50 and +2.6 ms p95 over clear (main +3.8 for both). O1 accept, the bar is set at the timing camera (recommended) / O2 drop the per-pixel edge step, cheaper with softer edges / O3 find out why the slowest frames gain least first.
+- **ANSWER** (owner, 2026-12-23: "approved, accepted, accepted"): SCR1 O1 approve for merge; SCQ1 O1 accept the softer small dim clouds; SCQ2 O1 accept the horizon-view storm cost.
