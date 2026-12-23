@@ -1,8 +1,16 @@
-# Hex World handoff (2026-12-21)
+# Hex World handoff (2026-12-22)
 
 Start here in a fresh session (Claude Code or Claude Desktop). Then read `CLAUDE.md`, `PRD.md` §15 and `.claude/skills/blender-asset/SKILL.md` before any asset work.
 
 ## State
+
+- 2026-12-22 (evening PST): **Checkpoint before a macdaddy reboot. No agent or gate is running; two branches wait on Paul.** Local `main` is ahead of `origin/main` by doc-only commits (review-queue sections and this entry), which ride with the next push.
+  - **Shelter mask** (card `01a29fe228db`, blocked on Paul): `worktree-agent-a481e165ce79715eb`, tip `c038997`, clean, not merged. Page `https://artifacts.pardev.net/a/01a2a0ddca04760ea2a91c112d91a001`, questions PSMR1 and PSM1-PSM6 (all recommend O1). `checkall-ci` passed on MiniMac at `417d253`; later commits are docs only. `make web-smoke` has not been run.
+    - Once approved: rebase onto main, book MiniMac, run `checkall-ci` and `web-smoke`, squash-merge, push, watch CI, close the card per criterion, remove the worktree and branch.
+  - **Storm budget** (card `01a29e5afb04`, blocked on Paul): `worktree-agent-a994565b5696dd5d5`, tip `290a2e6` (base `ef35a01`), clean, measurement scaffolding only and not mergeable as is. Page `https://artifacts.pardev.net/a/01a2a0aca21e713e964fd10e2f0a3680`, questions SBQ3 (recommend O1, quarter-resolution clouds with an edge-aware upscale) and SBQ2 (recommend O1, leave the rain).
+    - Once answered: a fresh agent builds the chosen option without the `HEXW_SKY_TUNE` switches. Keep this worktree until then.
+  - **Audio by ear:** round 11 candidates thunder-4 and shop-bell-3 on `assets-source/audio/review.html`.
+  - **After the reboot:** restart the static servers from the repo root in par-mux panes: `python3 scripts/dev/serve.py 8094 dist` (play build) and `python3 scripts/dev/serve.py 8095 .` (review pages). MiniMac is released, with no hex-world scratch or bookings left.
 
 - 2026-12-21 (10:15 PM PST): **The five follow-up cards are worked; everything open waits on Paul.** Main pushed at `a3a3a0e` (CI 50986027586 green, deployed).
   - **On main:** rain, thunder and factory-works one-shots (`c120dae`), held silent by `OWNER_PENDING_POOLS` until the owner listens (round 10 of `assets-source/audio/review.html`); factory placement plays the town stinger. Gull refs (`c6fec87`, GQ1). Owner piece approvals recorded for crater and factory (`915264b`).
