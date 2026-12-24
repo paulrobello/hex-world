@@ -451,7 +451,7 @@ Review page: https://artifacts.pardev.net/a/01a2a8b8b902778ba94839b2967cbdba
 
 ## Volcano in the game (2026-12-24)
 
-Branch `worktree-agent-a3f24d2dbcb9735a7` (piece, eruption and sounds together, `fe5db3d`), page . Not merged. Full gates and a repeat of the close-camera timing were still running when the page went out. Whole-tile camera, eruption running, against rest: +0.33 ms p95 (worst round +0.37), proposed limit 0.75.
+Branch `worktree-agent-a3f24d2dbcb9735a7` (piece, eruption and sounds together, `fe5db3d`), page https://artifacts.pardev.net/a/01a2a97565d476a0b3a8835eaeb1da58. Not merged. Full gates and a repeat of the close-camera timing were still running when the page went out. Whole-tile camera, eruption running, against rest: +0.33 ms p95 (worst round +0.37), proposed limit 0.75.
 
 - **VER1.** Merge the volcano once the gates are green. O1 approve (recommended) / O2 changes needed.
 - **VEQ1.** Near-black shaded side. O1 accept (recommended) / O2 lighten the rock.
