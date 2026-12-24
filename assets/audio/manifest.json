@@ -2129,15 +2129,12 @@
         }
       },
       "provenance": "assets-source/audio/ambience/factory-works-3/provenance.json"
-    }
-  ],
-  "candidates": [
+    },
     {
       "id": "volcano-rumble-1",
       "kind": "ambience",
       "class": "sfx",
-      "status": "candidate",
-      "candidateFor": "volcano-rumble",
+      "status": "mastered",
       "pool": "volcano-rumble",
       "events": [],
       "playback": "decode",
@@ -2148,12 +2145,12 @@
       "targetLufs": -16.0,
       "files": {
         "webm": {
-          "path": "../../assets-source/audio/candidates/volcano-rumble-1.webm",
+          "path": "ambience/volcano-rumble-1.webm",
           "sha256": "a82102dcb18e3a026493614f820e279b9a6d8449240e69e791f16671c9e92f54",
           "bytes": 33457
         },
         "m4a": {
-          "path": "../../assets-source/audio/candidates/volcano-rumble-1.m4a",
+          "path": "ambience/volcano-rumble-1.m4a",
           "sha256": "9080f5f4ce2e86acaf1017efb9b7a9fdb07a8dd51c34347abcb4ca0b5da345bf",
           "bytes": 78285
         }
@@ -2164,8 +2161,7 @@
       "id": "volcano-burst-1",
       "kind": "ambience",
       "class": "sfx",
-      "status": "candidate",
-      "candidateFor": "volcano-burst",
+      "status": "mastered",
       "pool": "volcano-burst",
       "events": [],
       "playback": "decode",
@@ -2176,12 +2172,12 @@
       "targetLufs": -16.0,
       "files": {
         "webm": {
-          "path": "../../assets-source/audio/candidates/volcano-burst-1.webm",
+          "path": "ambience/volcano-burst-1.webm",
           "sha256": "5e6fb0b090dc17e538bdbffd23fee4ca2abb9b1315b829ea431a66b728a0db01",
           "bytes": 46082
         },
         "m4a": {
-          "path": "../../assets-source/audio/candidates/volcano-burst-1.m4a",
+          "path": "ambience/volcano-burst-1.m4a",
           "sha256": "fb0b75793e2dd64dffabb93f02bc957753c9cbd78f3e88a42484309d21032419",
           "bytes": 115384
         }
@@ -2192,8 +2188,7 @@
       "id": "volcano-hiss-1",
       "kind": "ambience",
       "class": "sfx",
-      "status": "candidate",
-      "candidateFor": "volcano-hiss",
+      "status": "mastered",
       "pool": "volcano-hiss",
       "events": [],
       "playback": "decode",
@@ -2204,17 +2199,103 @@
       "targetLufs": -16.0,
       "files": {
         "webm": {
-          "path": "../../assets-source/audio/candidates/volcano-hiss-1.webm",
+          "path": "ambience/volcano-hiss-1.webm",
           "sha256": "925c04e39d487c01df6afc075340577de5de3f67f3424672a74c3ce157d8e9a7",
           "bytes": 37940
         },
         "m4a": {
-          "path": "../../assets-source/audio/candidates/volcano-hiss-1.m4a",
+          "path": "ambience/volcano-hiss-1.m4a",
           "sha256": "3019a1a557b0202a529228e9da1d8b2c8b831cd3aeb8ff51ffe2d19ff0b87ad7",
           "bytes": 97468
         }
       },
       "provenance": "assets-source/audio/ambience/volcano-hiss-1/provenance.json"
+    }
+  ],
+  "candidates": [
+    {
+      "id": "shop-bell-4",
+      "kind": "ambience",
+      "class": "sfx",
+      "status": "candidate",
+      "candidateFor": "shop-bell",
+      "pool": "shop-bell",
+      "events": [],
+      "playback": "decode",
+      "channels": 1,
+      "loop": null,
+      "durationSeconds": 2.48,
+      "decodedBytes": 476160,
+      "targetLufs": -16.0,
+      "files": {
+        "webm": {
+          "path": "../../assets-source/audio/candidates/shop-bell-4.webm",
+          "sha256": "666ca4b2de639a66fbd05a926db3ffc4e740d7c13013103cee6c9d9d89ff545d",
+          "bytes": 23738
+        },
+        "m4a": {
+          "path": "../../assets-source/audio/candidates/shop-bell-4.m4a",
+          "sha256": "5b0907d97a8481f7f482f75ba2dc8ebe4cdaf01d8c8da6a9a284744115f75c2f",
+          "bytes": 50490
+        }
+      },
+      "provenance": "assets-source/audio/ambience/shop-bell-4/provenance.json"
+    },
+    {
+      "id": "shop-bell-5",
+      "kind": "ambience",
+      "class": "sfx",
+      "status": "candidate",
+      "candidateFor": "shop-bell",
+      "pool": "shop-bell",
+      "events": [],
+      "playback": "decode",
+      "channels": 1,
+      "loop": null,
+      "durationSeconds": 2.48,
+      "decodedBytes": 476160,
+      "targetLufs": -16.0,
+      "files": {
+        "webm": {
+          "path": "../../assets-source/audio/candidates/shop-bell-5.webm",
+          "sha256": "18182e945d7f5536733af70bcb4c7ac6a8d18e9519c5d3d5d36bfa25ca846dc2",
+          "bytes": 20283
+        },
+        "m4a": {
+          "path": "../../assets-source/audio/candidates/shop-bell-5.m4a",
+          "sha256": "6e02a9fcd71762f14aad1fe297713b85335323309aaa73cec608bd8d00e21f63",
+          "bytes": 50653
+        }
+      },
+      "provenance": "assets-source/audio/ambience/shop-bell-5/provenance.json"
+    },
+    {
+      "id": "shop-bell-6",
+      "kind": "ambience",
+      "class": "sfx",
+      "status": "candidate",
+      "candidateFor": "shop-bell",
+      "pool": "shop-bell",
+      "events": [],
+      "playback": "decode",
+      "channels": 1,
+      "loop": null,
+      "durationSeconds": 2.48,
+      "decodedBytes": 476160,
+      "targetLufs": -16.0,
+      "files": {
+        "webm": {
+          "path": "../../assets-source/audio/candidates/shop-bell-6.webm",
+          "sha256": "5533f4b2d9de1e4207cfe0aa9881aefd38f6948c0dad8ba15f39b69ea37edce5",
+          "bytes": 24160
+        },
+        "m4a": {
+          "path": "../../assets-source/audio/candidates/shop-bell-6.m4a",
+          "sha256": "378827b90049404b6211cb4b660869cf0fc62800eb61a07c98b8ac18c13fc057",
+          "bytes": 50853
+        }
+      },
+      "provenance": "assets-source/audio/ambience/shop-bell-6/provenance.json"
     }
   ]
 }

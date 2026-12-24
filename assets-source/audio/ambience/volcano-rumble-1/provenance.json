@@ -3,7 +3,7 @@
   "kind": "ambience",
   "class": "sfx",
   "version": 1,
-  "use": "The rumble at the start of a volcano's eruption (0 to 4 s): once, positional at the volcano, on the effects bus. Candidate, awaiting the owner's ear.",
+  "use": "The rumble at the start of a volcano's eruption (0 to 4 s): once, positional at the volcano, on the effects bus. Approved by the owner 2026-12-24.",
   "events": [],
   "loop": null,
   "playback": "decode",
@@ -145,7 +145,7 @@
   },
   "runtime": [
     {
-      "path": "assets-source/audio/candidates/volcano-rumble-1.webm",
+      "path": "assets/audio/ambience/volcano-rumble-1.webm",
       "sha256": "a82102dcb18e3a026493614f820e279b9a6d8449240e69e791f16671c9e92f54",
       "bytes": 33457,
       "codec": "opus",
@@ -171,10 +171,10 @@
         "interiorWindows": 93,
         "problems": []
       },
-      "command": "ffmpeg -nostdin -y -v error -i target/audio-master/ambience/volcano-rumble-1.wav -map_metadata -1 -fflags +bitexact -flags:a +bitexact -ac 1 -ar 48000 -c:a libopus -b:a 64k -vbr on -compression_level 10 -application audio -frame_duration 20 assets-source/audio/candidates/volcano-rumble-1.webm"
+      "command": "ffmpeg -nostdin -y -v error -i target/audio-master/ambience/volcano-rumble-1.wav -map_metadata -1 -fflags +bitexact -flags:a +bitexact -ac 1 -ar 48000 -c:a libopus -b:a 64k -vbr on -compression_level 10 -application audio -frame_duration 20 assets/audio/ambience/volcano-rumble-1.webm"
     },
     {
-      "path": "assets-source/audio/candidates/volcano-rumble-1.m4a",
+      "path": "assets/audio/ambience/volcano-rumble-1.m4a",
       "sha256": "9080f5f4ce2e86acaf1017efb9b7a9fdb07a8dd51c34347abcb4ca0b5da345bf",
       "bytes": 78285,
       "codec": "aac",
@@ -200,7 +200,7 @@
         "interiorWindows": 93,
         "problems": []
       },
-      "command": "ffmpeg -nostdin -y -v error -i target/audio-master/ambience/volcano-rumble-1.wav -map_metadata -1 -fflags +bitexact -flags:a +bitexact -ac 1 -ar 48000 -c:a aac -b:a 160k -movflags +faststart assets-source/audio/candidates/volcano-rumble-1.m4a"
+      "command": "ffmpeg -nostdin -y -v error -i target/audio-master/ambience/volcano-rumble-1.wav -map_metadata -1 -fflags +bitexact -flags:a +bitexact -ac 1 -ar 48000 -c:a aac -b:a 160k -movflags +faststart assets/audio/ambience/volcano-rumble-1.m4a"
     }
   ],
   "decodedBytes": 900924,
@@ -222,8 +222,8 @@
   "deviation": null,
   "approvals": {
     "technical": "make audio-check",
-    "creative": "pending owner audition (review.html)",
+    "creative": "owner audition 2026-12-24 (assets-source/audio/review.html, round 12)",
     "rights": "owner attestation, PRD D21",
-    "owner": "pending"
+    "owner": "approved (Paul Robello, 2026-12-24: \"all three volcano sounds approved\")"
   }
 }

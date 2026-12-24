@@ -3,7 +3,7 @@
   "kind": "ambience",
   "class": "sfx",
   "version": 1,
-  "use": "The burst as the vent opens (4 s into an eruption): once, positional at the volcano, on the effects bus. Candidate, awaiting the owner's ear.",
+  "use": "The burst as the vent opens (4 s into an eruption): once, positional at the volcano, on the effects bus. Approved by the owner 2026-12-24.",
   "events": [],
   "loop": null,
   "playback": "decode",
@@ -142,7 +142,7 @@
   },
   "runtime": [
     {
-      "path": "assets-source/audio/candidates/volcano-burst-1.webm",
+      "path": "assets/audio/ambience/volcano-burst-1.webm",
       "sha256": "5e6fb0b090dc17e538bdbffd23fee4ca2abb9b1315b829ea431a66b728a0db01",
       "bytes": 46082,
       "codec": "opus",
@@ -168,10 +168,10 @@
         "interiorWindows": 109,
         "problems": []
       },
-      "command": "ffmpeg -nostdin -y -v error -i target/audio-master/ambience/volcano-burst-1.wav -map_metadata -1 -fflags +bitexact -flags:a +bitexact -ac 1 -ar 48000 -c:a libopus -b:a 64k -vbr on -compression_level 10 -application audio -frame_duration 20 assets-source/audio/candidates/volcano-burst-1.webm"
+      "command": "ffmpeg -nostdin -y -v error -i target/audio-master/ambience/volcano-burst-1.wav -map_metadata -1 -fflags +bitexact -flags:a +bitexact -ac 1 -ar 48000 -c:a libopus -b:a 64k -vbr on -compression_level 10 -application audio -frame_duration 20 assets/audio/ambience/volcano-burst-1.webm"
     },
     {
-      "path": "assets-source/audio/candidates/volcano-burst-1.m4a",
+      "path": "assets/audio/ambience/volcano-burst-1.m4a",
       "sha256": "fb0b75793e2dd64dffabb93f02bc957753c9cbd78f3e88a42484309d21032419",
       "bytes": 115384,
       "codec": "aac",
@@ -197,7 +197,7 @@
         "interiorWindows": 109,
         "problems": []
       },
-      "command": "ffmpeg -nostdin -y -v error -i target/audio-master/ambience/volcano-burst-1.wav -map_metadata -1 -fflags +bitexact -flags:a +bitexact -ac 1 -ar 48000 -c:a aac -b:a 160k -movflags +faststart assets-source/audio/candidates/volcano-burst-1.m4a"
+      "command": "ffmpeg -nostdin -y -v error -i target/audio-master/ambience/volcano-burst-1.wav -map_metadata -1 -fflags +bitexact -flags:a +bitexact -ac 1 -ar 48000 -c:a aac -b:a 160k -movflags +faststart assets/audio/ambience/volcano-burst-1.m4a"
     }
   ],
   "decodedBytes": 1152000,
@@ -219,8 +219,8 @@
   "deviation": null,
   "approvals": {
     "technical": "make audio-check",
-    "creative": "pending owner audition (review.html)",
+    "creative": "owner audition 2026-12-24 (assets-source/audio/review.html, round 12)",
     "rights": "owner attestation, PRD D21",
-    "owner": "pending"
+    "owner": "approved (Paul Robello, 2026-12-24: \"all three volcano sounds approved\")"
   }
 }

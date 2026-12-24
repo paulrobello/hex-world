@@ -3,7 +3,7 @@
   "kind": "ambience",
   "class": "sfx",
   "version": 1,
-  "use": "Lava running down the channels (6 to 18 s into an eruption): positional at the volcano, on the effects bus. Candidate, awaiting the owner's ear.",
+  "use": "Lava running down the channels (6 to 18 s into an eruption): positional at the volcano, on the effects bus. Approved by the owner 2026-12-24.",
   "events": [],
   "loop": null,
   "playback": "decode",
@@ -143,7 +143,7 @@
   },
   "runtime": [
     {
-      "path": "assets-source/audio/candidates/volcano-hiss-1.webm",
+      "path": "assets/audio/ambience/volcano-hiss-1.webm",
       "sha256": "925c04e39d487c01df6afc075340577de5de3f67f3424672a74c3ce157d8e9a7",
       "bytes": 37940,
       "codec": "opus",
@@ -169,10 +169,10 @@
         "interiorWindows": 74,
         "problems": []
       },
-      "command": "ffmpeg -nostdin -y -v error -i target/audio-master/ambience/volcano-hiss-1.wav -map_metadata -1 -fflags +bitexact -flags:a +bitexact -ac 1 -ar 48000 -c:a libopus -b:a 64k -vbr on -compression_level 10 -application audio -frame_duration 20 assets-source/audio/candidates/volcano-hiss-1.webm"
+      "command": "ffmpeg -nostdin -y -v error -i target/audio-master/ambience/volcano-hiss-1.wav -map_metadata -1 -fflags +bitexact -flags:a +bitexact -ac 1 -ar 48000 -c:a libopus -b:a 64k -vbr on -compression_level 10 -application audio -frame_duration 20 assets/audio/ambience/volcano-hiss-1.webm"
     },
     {
-      "path": "assets-source/audio/candidates/volcano-hiss-1.m4a",
+      "path": "assets/audio/ambience/volcano-hiss-1.m4a",
       "sha256": "3019a1a557b0202a529228e9da1d8b2c8b831cd3aeb8ff51ffe2d19ff0b87ad7",
       "bytes": 97468,
       "codec": "aac",
@@ -198,7 +198,7 @@
         "interiorWindows": 74,
         "problems": []
       },
-      "command": "ffmpeg -nostdin -y -v error -i target/audio-master/ambience/volcano-hiss-1.wav -map_metadata -1 -fflags +bitexact -flags:a +bitexact -ac 1 -ar 48000 -c:a aac -b:a 160k -movflags +faststart assets-source/audio/candidates/volcano-hiss-1.m4a"
+      "command": "ffmpeg -nostdin -y -v error -i target/audio-master/ambience/volcano-hiss-1.wav -map_metadata -1 -fflags +bitexact -flags:a +bitexact -ac 1 -ar 48000 -c:a aac -b:a 160k -movflags +faststart assets/audio/ambience/volcano-hiss-1.m4a"
     }
   ],
   "decodedBytes": 960000,
@@ -220,8 +220,8 @@
   "deviation": null,
   "approvals": {
     "technical": "make audio-check",
-    "creative": "pending owner audition (review.html)",
+    "creative": "owner audition 2026-12-24 (assets-source/audio/review.html, round 12)",
     "rights": "owner attestation, PRD D21",
-    "owner": "pending"
+    "owner": "approved (Paul Robello, 2026-12-24: \"all three volcano sounds approved\")"
   }
 }

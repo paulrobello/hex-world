@@ -28,47 +28,86 @@ button { font:inherit; font-size:13px; padding:6px 10px; border-radius:6px; bord
 measured on the WebM by <code>make audio-master</code>. Loop cues have a gapless Web Audio player that loops at the
 manifest loop points, as the game will; the plain player's <code>loop</code> attribute can gap between repeats in some browsers.
 Serve the repo root over http (<code>python3 -m http.server</code>) for the gapless player.</p>
-<p class=lead>Generation attempts logged: 117 of 117. Owner approval pending: volcano-rumble-1, volcano-burst-1, volcano-hiss-1.</p>
-<h2>Round 12: candidates to audition</h2><p class=lead>Volcano eruption, 2026-12-24 (docs/superpowers/specs/2026-12-23-volcano-design.md), under the owner&#x27;s standing approval for new sounds (2026-10-19): one rumble as the ground shakes, one burst as the vent opens and one hiss as the lava runs. All three are candidates: none ships or plays in the game until the owner approves it by ear. At most two ElevenLabs attempts per cue.</p><h2>Candidates for volcano-burst</h2><p class=lead>Pick one. Until then the game's <code>volcano-burst</code> masters <b>None</b> (cues.json <code>sourceCue</code>). Candidates are not shipped or loaded by the game.</p><div class=grid><div class=card><h3>volcano-burst-1</h3>
+<p class=lead>Generation attempts logged: 120 of 120. Owner approval pending: shop-bell-4, shop-bell-5, shop-bell-6.</p>
+<h2>Round 13: candidates to audition</h2><p class=lead>Owner, 2026-12-24, after listening again: &quot;shop-bell-1 sounds like more of a digital beeping&quot; and &quot;shop-bell-2 has a weird reverb&quot; (read as shop-bell-3, the second bell on this page). Three replacement takes of a real, dry, hand-sized brass bell. Candidates only: the two old bells play until the owner approves replacements by ear, then they are retired.</p><h2>Candidates for shop-bell</h2><p class=lead>A new take for the <code>shop-bell</code> pool. Until the owner approves it, the pool plays only its approved variants (shop-bell-1, shop-bell-3). Candidates are not shipped or loaded by the game.</p><div class=grid><div class=card><h3>shop-bell-4</h3>
 <p class=meta>ambience · 1 ch · decode · events: none (continuous emitter or bed)</p>
-<audio controls preload=none><source src="../../assets-source/audio/candidates/volcano-burst-1.webm" type="audio/webm; codecs=opus"><source src="../../assets-source/audio/candidates/volcano-burst-1.m4a" type="audio/mp4"></audio>
+<audio controls preload=none><source src="../../assets-source/audio/candidates/shop-bell-4.webm" type="audio/webm; codecs=opus"><source src="../../assets-source/audio/candidates/shop-bell-4.m4a" type="audio/mp4"></audio>
 
-<div class=nums><span>length <b>6.00 s</b></span>
-<span>WebM <b>-16.0 LUFS</b> / <b>-1.2 dBTP</b></span>
+<div class=nums><span>length <b>2.48 s</b></span>
+<span>WebM <b>-16.0 LUFS</b> / <b>-4.0 dBTP</b></span>
+<span>m4a <b>-16.0</b> / <b>-3.4</b></span>
+<span>source <b>-13.3 LUFS</b></span>
+<span>runtime <b>72 KB</b></span></div>
+<p class=meta>linear</p><div class=nums><span>webm floor <b>54.6 dB</b> under peak (pass), &lt;1.5k 17.0% · 1.5–9k 83.0% · &gt;9k 0.0%</span><span>m4a floor <b>54.5 dB</b> under peak (pass), &lt;1.5k 16.9% · 1.5–9k 83.1% · &gt;9k 0.0%</span></div><div class=nums><span>300 Hz–8 kHz <b>86.3%</b></span><span>&lt;300 Hz <b>0.2%</b></span><span>&gt;8 kHz <b>13.5%</b></span><span>1–6 kHz vs full <b>-2.4 dB</b></span><span>deepest dip <b>26.2 dB</b> (spread 30.8)</span><span>200 Hz series <b>+16.8 dB</b>, other tones 1664 Hz +35.1, 1863 Hz +17.0, 1711 Hz +13.9, 2900 Hz +12.9, 3334 Hz +12.3</span><span>birds <b>yes</b> (4 chirp events)</span><span>raw floor <b>54.1 dB</b> under peak</span></div><p class=meta>Screened on the raw provider source (scripts/audio/screen.py); on the mastered candidate WebM: three strikes; 80% of its power in its five strongest tones; 20 dB down 0.31 s after the last strike. For comparison, shop-bell-1: 92% in five tones, 0.22 s; shop-bell-3: 67%, 1.2 s after its one strike. Filter: high-pass 250 Hz, two stages.</p><p class=meta>Use: One small shop-door bell of the shop-bell pool: positional at the parking spot when a car finishes parking at a bakery (a carParked whose cell holds a bakery tile), shortly after its door closes, within 3 hex steps of the camera focus, on the ambience bus, or on demand (hexWorld.audio.play). Candidate, awaiting the owner&#x27;s ear.</p>
+<details><summary>Prompt and generation</summary><p>Real shop doorbell foley, close microphone, completely dry: a small old brass bell on a springy steel strip above a wooden door gets knocked as the door opens. An uneven, clattery jingle of five or six quick strikes from a loose metal clapper, each slightly different, quickly slowing and dying out. Rough, metallic and acoustic. No echo, no reverb, no electronic tone, no melody.</p><p>prompt influence 0.7</p>
+<p>ElevenLabs · eleven_text_to_sound_v2 · attempt 118 ·
+id <code>fee097da2caf352906d7dab52890db81</code> · <a href="ambience/shop-bell-4/shop-bell-4.mp3">source</a></p></details>
+</div><div class=card><h3>shop-bell-5</h3>
+<p class=meta>ambience · 1 ch · decode · events: none (continuous emitter or bed)</p>
+<audio controls preload=none><source src="../../assets-source/audio/candidates/shop-bell-5.webm" type="audio/webm; codecs=opus"><source src="../../assets-source/audio/candidates/shop-bell-5.m4a" type="audio/mp4"></audio>
+
+<div class=nums><span>length <b>2.48 s</b></span>
+<span>WebM <b>-16.4 LUFS</b> / <b>-2.0 dBTP</b></span>
+<span>m4a <b>-16.4</b> / <b>-2.7</b></span>
+<span>source <b>-24.3 LUFS</b></span>
+<span>runtime <b>69 KB</b></span></div>
+<p class=meta>limited 7.3 dB on 2.4% of 20 ms windows</p><div class=nums><span>webm floor <b>58.7 dB</b> under peak (pass), &lt;1.5k 49.1% · 1.5–9k 43.2% · &gt;9k 7.7%</span><span>m4a floor <b>58.7 dB</b> under peak (pass), &lt;1.5k 48.5% · 1.5–9k 44.2% · &gt;9k 7.3%</span></div><div class=nums><span>300 Hz–8 kHz <b>90.2%</b></span><span>&lt;300 Hz <b>3.0%</b></span><span>&gt;8 kHz <b>6.8%</b></span><span>1–6 kHz vs full <b>-3.8 dB</b></span><span>deepest dip <b>25.5 dB</b> (spread 28.4)</span><span>200 Hz series <b>+14.2 dB</b>, other tones 727 Hz +13.9, 7951 Hz +12.8, 545 Hz +12.5, 4852 Hz +11.0, 3498 Hz +11.0</span><span>birds <b>no</b> (2 chirp events)</span><span>raw floor <b>52.4 dB</b> under peak</span></div><p class=meta>Screened on the raw provider source (scripts/audio/screen.py); on the mastered candidate WebM: latch and rattle, nine strikes; 13%; 0.14 s. For comparison, shop-bell-1: 92% in five tones, 0.22 s; shop-bell-3: 67%, 1.2 s after its one strike. Filter: high-pass 250 Hz, two stages.</p><p class=meta>Use: One small shop-door bell of the shop-bell pool: positional at the parking spot when a car finishes parking at a bakery (a carParked whose cell holds a bakery tile), shortly after its door closes, within 3 hex steps of the camera focus, on the ambience bus, or on demand (hexWorld.audio.play). Candidate, awaiting the owner&#x27;s ear.</p>
+<details><summary>Prompt and generation</summary><p>Foley recording, dry and close: a wooden shop door is pushed open with a soft creak of the latch and bumps a little hanging brass bell, which rattles with a few irregular dings from its loose clapper and is quickly still. Natural, imperfect, handmade metal sound. Tiny quiet room, no echo, no reverb tail, no electronic beep, no chime melody.</p><p>prompt influence 0.7</p>
+<p>ElevenLabs · eleven_text_to_sound_v2 · attempt 119 ·
+id <code>abb69a12e7a54633a85f743f9bbd7e60</code> · <a href="ambience/shop-bell-5/shop-bell-5.mp3">source</a></p></details>
+</div><div class=card><h3>shop-bell-6</h3>
+<p class=meta>ambience · 1 ch · decode · events: none (continuous emitter or bed)</p>
+<audio controls preload=none><source src="../../assets-source/audio/candidates/shop-bell-6.webm" type="audio/webm; codecs=opus"><source src="../../assets-source/audio/candidates/shop-bell-6.m4a" type="audio/mp4"></audio>
+
+<div class=nums><span>length <b>2.48 s</b></span>
+<span>WebM <b>-16.0 LUFS</b> / <b>-2.1 dBTP</b></span>
 <span>m4a <b>-16.0</b> / <b>-2.3</b></span>
-<span>source <b>-39.5 LUFS</b></span>
-<span>runtime <b>158 KB</b></span></div>
-<p class=meta>limited 5.5 dB on 7.0% of 20 ms windows</p><div class=nums><span>webm floor <b>58.4 dB</b> under peak (pass), &lt;1.5k 100.2% · 1.5–9k 0.0% · &gt;9k 0.0%</span><span>m4a floor <b>58.6 dB</b> under peak (pass), &lt;1.5k 100.1% · 1.5–9k 0.0% · &gt;9k 0.0%</span></div><p class=meta>Use: The burst as the vent opens (4 s into an eruption): once, positional at the volcano, on the effects bus. Candidate, awaiting the owner&#x27;s ear.</p>
-<details><summary>Prompt and generation</summary><p>A volcano erupting, heard from a few hundred metres away: one deep, soft-edged booming blast of ash and rock, a short roar behind it, a light patter of small stones falling on the slope, then a steady decay into complete silence. Big and natural, not a bomb or a gunshot, no distortion, no music, no voices. Studio-quiet background, with silence after.</p><p>prompt influence 0.6</p>
-<p>ElevenLabs · eleven_text_to_sound_v2 · attempt 115 ·
-id <code>0617201868aeb7b0488aa1e9f20f759d</code> · <a href="ambience/volcano-burst-1/volcano-burst-1.mp3">source</a></p></details>
-</div></div><h2>Candidates for volcano-hiss</h2><p class=lead>Pick one. Until then the game's <code>volcano-hiss</code> masters <b>None</b> (cues.json <code>sourceCue</code>). Candidates are not shipped or loaded by the game.</p><div class=grid><div class=card><h3>volcano-hiss-1</h3>
+<span>source <b>-15.6 LUFS</b></span>
+<span>runtime <b>73 KB</b></span></div>
+<p class=meta>limited 1.1 dB on 5.6% of 20 ms windows</p><div class=nums><span>webm floor <b>44.2 dB</b> under peak (pass), &lt;1.5k 61.4% · 1.5–9k 38.6% · &gt;9k 0.0%</span><span>m4a floor <b>44.2 dB</b> under peak (pass), &lt;1.5k 61.4% · 1.5–9k 38.6% · &gt;9k 0.0%</span></div><div class=nums><span>300 Hz–8 kHz <b>87.7%</b></span><span>&lt;300 Hz <b>0.1%</b></span><span>&gt;8 kHz <b>12.1%</b></span><span>1–6 kHz vs full <b>-0.9 dB</b></span><span>deepest dip <b>19.1 dB</b> (spread 24.0)</span><span>200 Hz series <b>+18.6 dB</b>, other tones 1090 Hz +33.9, 2818 Hz +33.3, 2221 Hz +14.5, 1043 Hz +12.2, 4699 Hz +11.9</span><span>birds <b>yes</b> (8 chirp events)</span><span>raw floor <b>45.3 dB</b> under peak</span></div><p class=meta>Screened on the raw provider source (scripts/audio/screen.py); on the mastered candidate WebM: thirteen quick strikes; 68%; 0.39 s. For comparison, shop-bell-1: 92% in five tones, 0.22 s; shop-bell-3: 67%, 1.2 s after its one strike. Filter: high-pass 250 Hz, two stages.</p><p class=meta>Use: One small shop-door bell of the shop-bell pool: positional at the parking spot when a car finishes parking at a bakery (a carParked whose cell holds a bakery tile), shortly after its door closes, within 3 hex steps of the camera focus, on the ambience bus, or on demand (hexWorld.audio.play). Candidate, awaiting the owner&#x27;s ear.</p>
+<details><summary>Prompt and generation</summary><p>A hand-sized antique brass bell shaken twice by hand, recorded very close in a small carpeted room: clattering clapper strikes with a warm, slightly dull metallic body and a short natural decay. Uneven timing, real metal on metal. Completely dry, no echo, no reverb, not a synthesizer, not a phone or a beep.</p><p>prompt influence 0.7</p>
+<p>ElevenLabs · eleven_text_to_sound_v2 · attempt 120 ·
+id <code>1ce6dd7af196e748edefab0ad2db2def</code> · <a href="ambience/shop-bell-6/shop-bell-6.mp3">source</a></p></details>
+</div></div><h2>Earlier one-shot pools</h2><h2>One-shot pool: volcano-rumble (1 variants)</h2><p class=lead> The floor numbers are the owner's 2026-10-14 criterion: the quietest interior 50 ms windows at least 40 dB under the loudest, and not a hiss.</p><p><button onclick="randomVariant(this, 'volcano-rumble')">Play a random variant</button> <span class=meta data-now='volcano-rumble'></span></p><div class=grid data-pool='volcano-rumble'><div class=card><h3>volcano-rumble-1</h3>
 <p class=meta>ambience · 1 ch · decode · events: none (continuous emitter or bed)</p>
-<audio controls preload=none><source src="../../assets-source/audio/candidates/volcano-hiss-1.webm" type="audio/webm; codecs=opus"><source src="../../assets-source/audio/candidates/volcano-hiss-1.m4a" type="audio/mp4"></audio>
-
-<div class=nums><span>length <b>5.00 s</b></span>
-<span>WebM <b>-16.0 LUFS</b> / <b>-2.0 dBTP</b></span>
-<span>m4a <b>-16.1</b> / <b>-2.4</b></span>
-<span>source <b>-13.5 LUFS</b></span>
-<span>runtime <b>132 KB</b></span></div>
-<p class=meta>limited 0.0 dB on 0.4% of 20 ms windows</p><div class=nums><span>webm floor <b>57.7 dB</b> under peak (pass), &lt;1.5k 0.3% · 1.5–9k 64.4% · &gt;9k 35.2%</span><span>m4a floor <b>57.9 dB</b> under peak (pass), &lt;1.5k 0.4% · 1.5–9k 64.6% · &gt;9k 35.0%</span></div><p class=meta>Use: Lava running down the channels (6 to 18 s into an eruption): positional at the volcano, on the effects bus. Candidate, awaiting the owner&#x27;s ear.</p>
-<details><summary>Prompt and generation</summary><p>Loud, close recording of hot lava sizzling as it pushes over rock: a strong, crisp sizzle with clear crackles and sharp glassy pops of breaking crust, and two thick, heavy bubbles, for about four seconds, then it dies away quickly to complete silence. Natural and textured, not a steady steam jet, not white noise, no wind, no music, no voices. Studio-quiet background, with silence before and after.</p><p>prompt influence 0.7</p>
-<p>ElevenLabs · eleven_text_to_sound_v2 · attempt 117 ·
-id <code>a51115568fdbe660c8e4e6af49073c0d</code> · <a href="ambience/volcano-hiss-1/volcano-hiss-1.mp3">source</a></p></details>
-</div></div><h2>Candidates for volcano-rumble</h2><p class=lead>Pick one. Until then the game's <code>volcano-rumble</code> masters <b>None</b> (cues.json <code>sourceCue</code>). Candidates are not shipped or loaded by the game.</p><div class=grid><div class=card><h3>volcano-rumble-1</h3>
-<p class=meta>ambience · 1 ch · decode · events: none (continuous emitter or bed)</p>
-<audio controls preload=none><source src="../../assets-source/audio/candidates/volcano-rumble-1.webm" type="audio/webm; codecs=opus"><source src="../../assets-source/audio/candidates/volcano-rumble-1.m4a" type="audio/mp4"></audio>
+<audio controls preload=none><source src="../../assets/audio/ambience/volcano-rumble-1.webm" type="audio/webm; codecs=opus"><source src="../../assets/audio/ambience/volcano-rumble-1.m4a" type="audio/mp4"></audio>
 
 <div class=nums><span>length <b>4.69 s</b></span>
 <span>WebM <b>-16.0 LUFS</b> / <b>-2.0 dBTP</b></span>
 <span>m4a <b>-16.0</b> / <b>-2.3</b></span>
 <span>source <b>-18.2 LUFS</b></span>
 <span>runtime <b>109 KB</b></span></div>
-<p class=meta>limited 3.3 dB on 5.1% of 20 ms windows</p><div class=nums><span>webm floor <b>85.7 dB</b> under peak (pass), &lt;1.5k 100.0% · 1.5–9k 0.0% · &gt;9k 0.0%</span><span>m4a floor <b>85.6 dB</b> under peak (pass), &lt;1.5k 100.0% · 1.5–9k 0.0% · &gt;9k 0.0%</span></div><p class=meta>Use: The rumble at the start of a volcano&#x27;s eruption (0 to 4 s): once, positional at the volcano, on the effects bus. Candidate, awaiting the owner&#x27;s ear.</p>
+<p class=meta>limited 3.3 dB on 5.1% of 20 ms windows</p><div class=nums><span>webm floor <b>85.7 dB</b> under peak (pass), &lt;1.5k 100.0% · 1.5–9k 0.0% · &gt;9k 0.0%</span><span>m4a floor <b>85.6 dB</b> under peak (pass), &lt;1.5k 100.0% · 1.5–9k 0.0% · &gt;9k 0.0%</span></div><p class=meta>Use: The rumble at the start of a volcano&#x27;s eruption (0 to 4 s): once, positional at the volcano, on the effects bus. Approved by the owner 2026-12-24.</p>
 <details><summary>Prompt and generation</summary><p>Deep underground rumble of a volcano waking up: a low earthy tremor that fades in gently from silence, swells for about three seconds with a few dull shifts of heavy rock, then fades smoothly to complete silence. Heavy and close to the ground, no explosion, no sharp attack, no music, no voices. Studio-quiet background, with silence after.</p><p>prompt influence 0.6</p>
 <p>ElevenLabs · eleven_text_to_sound_v2 · attempt 114 ·
 id <code>a33dbca44a7e2f97028bf698c085e9a9</code> · <a href="ambience/volcano-rumble-1/volcano-rumble-1.mp3">source</a></p></details>
-</div></div><h2>Earlier one-shot pools</h2><h2>One-shot pool: shop-bell (2 variants)</h2><p class=lead>A small shop-door bell, one ElevenLabs take each, high-passed at 250 Hz. shop-bell-2 was retired by the owner 2026-12-22 (see its retiredNote); shop-bell-3 is its retake, approved 2026-12-22. Not on a timer: the game rings one 1.2 s after a car parks at a bakery (its door closes first), at the spot, within 3 hex steps of the focus, at level 0.35. The floor numbers are the owner's 2026-10-14 criterion: the quietest interior 50 ms windows at least 40 dB under the loudest, and not a hiss.</p><p><button onclick="randomVariant(this, 'shop-bell')">Play a random variant</button> <span class=meta data-now='shop-bell'></span></p><div class=grid data-pool='shop-bell'><div class=card><h3>shop-bell-1</h3>
+</div></div><h2>One-shot pool: volcano-burst (1 variants)</h2><p class=lead> The floor numbers are the owner's 2026-10-14 criterion: the quietest interior 50 ms windows at least 40 dB under the loudest, and not a hiss.</p><p><button onclick="randomVariant(this, 'volcano-burst')">Play a random variant</button> <span class=meta data-now='volcano-burst'></span></p><div class=grid data-pool='volcano-burst'><div class=card><h3>volcano-burst-1</h3>
+<p class=meta>ambience · 1 ch · decode · events: none (continuous emitter or bed)</p>
+<audio controls preload=none><source src="../../assets/audio/ambience/volcano-burst-1.webm" type="audio/webm; codecs=opus"><source src="../../assets/audio/ambience/volcano-burst-1.m4a" type="audio/mp4"></audio>
+
+<div class=nums><span>length <b>6.00 s</b></span>
+<span>WebM <b>-16.0 LUFS</b> / <b>-1.2 dBTP</b></span>
+<span>m4a <b>-16.0</b> / <b>-2.3</b></span>
+<span>source <b>-39.5 LUFS</b></span>
+<span>runtime <b>158 KB</b></span></div>
+<p class=meta>limited 5.5 dB on 7.0% of 20 ms windows</p><div class=nums><span>webm floor <b>58.4 dB</b> under peak (pass), &lt;1.5k 100.2% · 1.5–9k 0.0% · &gt;9k 0.0%</span><span>m4a floor <b>58.6 dB</b> under peak (pass), &lt;1.5k 100.1% · 1.5–9k 0.0% · &gt;9k 0.0%</span></div><p class=meta>Use: The burst as the vent opens (4 s into an eruption): once, positional at the volcano, on the effects bus. Approved by the owner 2026-12-24.</p>
+<details><summary>Prompt and generation</summary><p>A volcano erupting, heard from a few hundred metres away: one deep, soft-edged booming blast of ash and rock, a short roar behind it, a light patter of small stones falling on the slope, then a steady decay into complete silence. Big and natural, not a bomb or a gunshot, no distortion, no music, no voices. Studio-quiet background, with silence after.</p><p>prompt influence 0.6</p>
+<p>ElevenLabs · eleven_text_to_sound_v2 · attempt 115 ·
+id <code>0617201868aeb7b0488aa1e9f20f759d</code> · <a href="ambience/volcano-burst-1/volcano-burst-1.mp3">source</a></p></details>
+</div></div><h2>One-shot pool: volcano-hiss (1 variants)</h2><p class=lead> The floor numbers are the owner's 2026-10-14 criterion: the quietest interior 50 ms windows at least 40 dB under the loudest, and not a hiss.</p><p><button onclick="randomVariant(this, 'volcano-hiss')">Play a random variant</button> <span class=meta data-now='volcano-hiss'></span></p><div class=grid data-pool='volcano-hiss'><div class=card><h3>volcano-hiss-1</h3>
+<p class=meta>ambience · 1 ch · decode · events: none (continuous emitter or bed)</p>
+<audio controls preload=none><source src="../../assets/audio/ambience/volcano-hiss-1.webm" type="audio/webm; codecs=opus"><source src="../../assets/audio/ambience/volcano-hiss-1.m4a" type="audio/mp4"></audio>
+
+<div class=nums><span>length <b>5.00 s</b></span>
+<span>WebM <b>-16.0 LUFS</b> / <b>-2.0 dBTP</b></span>
+<span>m4a <b>-16.1</b> / <b>-2.4</b></span>
+<span>source <b>-13.5 LUFS</b></span>
+<span>runtime <b>132 KB</b></span></div>
+<p class=meta>limited 0.0 dB on 0.4% of 20 ms windows</p><div class=nums><span>webm floor <b>57.7 dB</b> under peak (pass), &lt;1.5k 0.3% · 1.5–9k 64.4% · &gt;9k 35.2%</span><span>m4a floor <b>57.9 dB</b> under peak (pass), &lt;1.5k 0.4% · 1.5–9k 64.6% · &gt;9k 35.0%</span></div><p class=meta>Use: Lava running down the channels (6 to 18 s into an eruption): positional at the volcano, on the effects bus. Approved by the owner 2026-12-24.</p>
+<details><summary>Prompt and generation</summary><p>Loud, close recording of hot lava sizzling as it pushes over rock: a strong, crisp sizzle with clear crackles and sharp glassy pops of breaking crust, and two thick, heavy bubbles, for about four seconds, then it dies away quickly to complete silence. Natural and textured, not a steady steam jet, not white noise, no wind, no music, no voices. Studio-quiet background, with silence before and after.</p><p>prompt influence 0.7</p>
+<p>ElevenLabs · eleven_text_to_sound_v2 · attempt 117 ·
+id <code>a51115568fdbe660c8e4e6af49073c0d</code> · <a href="ambience/volcano-hiss-1/volcano-hiss-1.mp3">source</a></p></details>
+</div></div><h2>One-shot pool: shop-bell (2 variants)</h2><p class=lead>A small shop-door bell, one ElevenLabs take each, high-passed at 250 Hz. shop-bell-2 was retired by the owner 2026-12-22 (see its retiredNote); shop-bell-3 is its retake, approved 2026-12-22. Not on a timer: the game rings one 1.2 s after a car parks at a bakery (its door closes first), at the spot, within 3 hex steps of the focus, at level 0.35. The floor numbers are the owner's 2026-10-14 criterion: the quietest interior 50 ms windows at least 40 dB under the loudest, and not a hiss.</p><p><button onclick="randomVariant(this, 'shop-bell')">Play a random variant</button> <span class=meta data-now='shop-bell'></span></p><div class=grid data-pool='shop-bell'><div class=card><h3>shop-bell-1</h3>
 <p class=meta>ambience · 1 ch · decode · events: none (continuous emitter or bed)</p>
 <audio controls preload=none><source src="../../assets/audio/ambience/shop-bell-1.webm" type="audio/webm; codecs=opus"><source src="../../assets/audio/ambience/shop-bell-1.m4a" type="audio/mp4"></audio>
 
