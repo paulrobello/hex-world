@@ -375,3 +375,4 @@ Page https://artifacts.pardev.net/a/01a2a564eac177dda2fd7453afc30600, branch `fi
 
 - **THA1.** Merge the fix (pools start at the vehicle's front; the engine's lamp sits on its smokebox)? O1 merge (recommended) / O2 another pass.
 - **THQ1.** Other vehicles still throw one straight-edged pool. O1 leave it / O2 two soft pools per car like the player's, as a separate change (recommended).
+- **Owner report** (2026-12-23, on the crossing pair: "the before and after at the train crossing shows light shining from the car toward the left"): the light is a sedan's, hidden behind the engine on the far side. Two older faults: a pool passes under a vehicle in front of it, and it is a flat sheet, so the crossing's raised deck hides it (the pickup's own light too). Both are fixed on this branch before THA1 goes back to the owner. THA1 and THQ1 are not answered.
