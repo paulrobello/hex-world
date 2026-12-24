@@ -133,8 +133,8 @@ POOL_NOTE = {
     "wheat-rustle": ("A dry wheat-ears rustle in one gust, band-passed 250 Hz-12 kHz and gated so it settles to silence. "
                      "wheat-rustle-1 is the retake (attempt 53). The game plays one at a wheat field tile within 3 hex "
                      "steps of the focus every 20-60 s, at level 0.3."),
-    "shop-bell": ("A small shop-door bell, one ElevenLabs take each, high-passed at 250 Hz. shop-bell-2 was retired by the "
-                  "owner 2026-12-22 (see its retiredNote); shop-bell-3 is its retake, approved 2026-12-22. Not on a timer: the game "
+    "shop-bell": ("A small shop-door bell, one ElevenLabs take each, high-passed at 250 Hz. shop-bell-1 to -3 were retired by the "
+                  "owner (see each retiredNote); shop-bell-4 to -6 were approved 2026-12-24. Not on a timer: the game "
                   "rings one 1.2 s after a car parks at a bakery (its door closes first), at the spot, within 3 hex steps "
                   "of the focus, at level 0.35."),
     "train-whistle": ("A steam whistle, one ElevenLabs take each, high-passed at 150 Hz. Mastered, not played: there is no "

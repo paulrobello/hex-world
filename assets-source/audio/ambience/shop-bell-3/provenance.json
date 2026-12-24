@@ -212,8 +212,8 @@
   "deviation": null,
   "approvals": {
     "technical": "make audio-check",
-    "creative": "owner audition 2026-12-22 (assets-source/audio/review.html, round 11)",
+    "creative": "owner rejected 2026-12-24 (assets-source/audio/review.html): \"shop-bell-2 has a weird reverb\", read as shop-bell-3, the second bell on the page, since shop-bell-2 was already retired; retired",
     "rights": "owner attestation, PRD D21",
-    "owner": "approved (Paul Robello, 2026-12-22: \"all review items approved with recomended suggestions\")"
+    "owner": "rejected (Paul Robello, 2026-12-24: \"shop-bell-2 has a weird reverb\", read as shop-bell-3, the second bell on the page, since shop-bell-2 was already retired)"
   }
 }

@@ -1110,60 +1110,6 @@
       "provenance": "assets-source/audio/ambience/wheat-rustle-2/provenance.json"
     },
     {
-      "id": "shop-bell-1",
-      "kind": "ambience",
-      "class": "sfx",
-      "status": "mastered",
-      "pool": "shop-bell",
-      "events": [],
-      "playback": "decode",
-      "channels": 1,
-      "loop": null,
-      "durationSeconds": 2.48,
-      "decodedBytes": 476160,
-      "targetLufs": -16.0,
-      "files": {
-        "webm": {
-          "path": "ambience/shop-bell-1.webm",
-          "sha256": "247b2200ca4bd16c20dd25a297e3e15360be0f5e9d3b6e6f82d0ccebe25ca01b",
-          "bytes": 22628
-        },
-        "m4a": {
-          "path": "ambience/shop-bell-1.m4a",
-          "sha256": "526113c746e9c8f27e9d4ff8def3506a63f75c7f6ac0ce09b83e9e5c50737dca",
-          "bytes": 46031
-        }
-      },
-      "provenance": "assets-source/audio/ambience/shop-bell-1/provenance.json"
-    },
-    {
-      "id": "shop-bell-3",
-      "kind": "ambience",
-      "class": "sfx",
-      "status": "mastered",
-      "pool": "shop-bell",
-      "events": [],
-      "playback": "decode",
-      "channels": 1,
-      "loop": null,
-      "durationSeconds": 2.48,
-      "decodedBytes": 476160,
-      "targetLufs": -16.0,
-      "files": {
-        "webm": {
-          "path": "ambience/shop-bell-3.webm",
-          "sha256": "cd594c2044b932c5d1dd24bf84dcc6ba7958e95517f9714d85d8f9c5b2deb962",
-          "bytes": 23729
-        },
-        "m4a": {
-          "path": "ambience/shop-bell-3.m4a",
-          "sha256": "3d565e31d268cac41a5a7a3ef2aa44d19ce70f451e86b63c4d6fe593148c34d2",
-          "bytes": 50767
-        }
-      },
-      "provenance": "assets-source/audio/ambience/shop-bell-3/provenance.json"
-    },
-    {
       "id": "train-whistle-1",
       "kind": "ambience",
       "class": "sfx",
@@ -2210,15 +2156,12 @@
         }
       },
       "provenance": "assets-source/audio/ambience/volcano-hiss-1/provenance.json"
-    }
-  ],
-  "candidates": [
+    },
     {
       "id": "shop-bell-4",
       "kind": "ambience",
       "class": "sfx",
-      "status": "candidate",
-      "candidateFor": "shop-bell",
+      "status": "mastered",
       "pool": "shop-bell",
       "events": [],
       "playback": "decode",
@@ -2229,12 +2172,12 @@
       "targetLufs": -16.0,
       "files": {
         "webm": {
-          "path": "../../assets-source/audio/candidates/shop-bell-4.webm",
+          "path": "ambience/shop-bell-4.webm",
           "sha256": "666ca4b2de639a66fbd05a926db3ffc4e740d7c13013103cee6c9d9d89ff545d",
           "bytes": 23738
         },
         "m4a": {
-          "path": "../../assets-source/audio/candidates/shop-bell-4.m4a",
+          "path": "ambience/shop-bell-4.m4a",
           "sha256": "5b0907d97a8481f7f482f75ba2dc8ebe4cdaf01d8c8da6a9a284744115f75c2f",
           "bytes": 50490
         }
@@ -2245,8 +2188,7 @@
       "id": "shop-bell-5",
       "kind": "ambience",
       "class": "sfx",
-      "status": "candidate",
-      "candidateFor": "shop-bell",
+      "status": "mastered",
       "pool": "shop-bell",
       "events": [],
       "playback": "decode",
@@ -2257,12 +2199,12 @@
       "targetLufs": -16.0,
       "files": {
         "webm": {
-          "path": "../../assets-source/audio/candidates/shop-bell-5.webm",
+          "path": "ambience/shop-bell-5.webm",
           "sha256": "18182e945d7f5536733af70bcb4c7ac6a8d18e9519c5d3d5d36bfa25ca846dc2",
           "bytes": 20283
         },
         "m4a": {
-          "path": "../../assets-source/audio/candidates/shop-bell-5.m4a",
+          "path": "ambience/shop-bell-5.m4a",
           "sha256": "6e02a9fcd71762f14aad1fe297713b85335323309aaa73cec608bd8d00e21f63",
           "bytes": 50653
         }
@@ -2273,8 +2215,7 @@
       "id": "shop-bell-6",
       "kind": "ambience",
       "class": "sfx",
-      "status": "candidate",
-      "candidateFor": "shop-bell",
+      "status": "mastered",
       "pool": "shop-bell",
       "events": [],
       "playback": "decode",
@@ -2285,17 +2226,18 @@
       "targetLufs": -16.0,
       "files": {
         "webm": {
-          "path": "../../assets-source/audio/candidates/shop-bell-6.webm",
+          "path": "ambience/shop-bell-6.webm",
           "sha256": "5533f4b2d9de1e4207cfe0aa9881aefd38f6948c0dad8ba15f39b69ea37edce5",
           "bytes": 24160
         },
         "m4a": {
-          "path": "../../assets-source/audio/candidates/shop-bell-6.m4a",
+          "path": "ambience/shop-bell-6.m4a",
           "sha256": "378827b90049404b6211cb4b660869cf0fc62800eb61a07c98b8ac18c13fc057",
           "bytes": 50853
         }
       },
       "provenance": "assets-source/audio/ambience/shop-bell-6/provenance.json"
     }
-  ]
+  ],
+  "candidates": []
 }

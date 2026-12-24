@@ -1966,7 +1966,9 @@
           "birds": true,
           "rawFloorBelowPeakDb": 52.7
         }
-      }
+      },
+      "retired": true,
+      "retiredNote": "Owner, 2026-12-24, after listening again: \"shop-bell-1 sounds like more of a digital beeping\". Replaced by shop-bell-4 to -6 (round 13, approved 2026-12-24)."
     },
     {
       "id": "shop-bell-2",
@@ -2074,7 +2076,9 @@
           "birds": true,
           "rawFloorBelowPeakDb": 57.8
         }
-      }
+      },
+      "retired": true,
+      "retiredNote": "Owner, 2026-12-24, after listening again: \"shop-bell-2 has a weird reverb\", read as shop-bell-3, the second bell on the page, since shop-bell-2 was already retired. Replaced by shop-bell-4 to -6 (round 13, approved 2026-12-24)."
     },
     {
       "id": "train-whistle-1",
@@ -3668,8 +3672,7 @@
         "highpassHz": 250,
         "stages": 2
       },
-      "candidateFor": "shop-bell",
-      "use": "One small shop-door bell of the shop-bell pool: positional at the parking spot when a car finishes parking at a bakery (a carParked whose cell holds a bakery tile), shortly after its door closes, within 3 hex steps of the camera focus, on the ambience bus, or on demand (hexWorld.audio.play). Candidate, awaiting the owner's ear.",
+      "use": "One small shop-door bell of the shop-bell pool: positional at the parking spot when a car finishes parking at a bakery (a carParked whose cell holds a bakery tile), shortly after its door closes, within 3 hex steps of the camera focus, on the ambience bus, or on demand (hexWorld.audio.play).",
       "generation": {
         "text": "Real shop doorbell foley, close microphone, completely dry: a small old brass bell on a springy steel strip above a wooden door gets knocked as the door opens. An uneven, clattery jingle of five or six quick strikes from a loose metal clapper, each slightly different, quickly slowing and dying out. Rough, metallic and acoustic. No echo, no reverb, no electronic tone, no melody.",
         "durationSeconds": 2.5,
@@ -3678,7 +3681,7 @@
       },
       "review": {
         "round": 13,
-        "roundNote": "Owner, 2026-12-24, after listening again: \"shop-bell-1 sounds like more of a digital beeping\" and \"shop-bell-2 has a weird reverb\" (read as shop-bell-3, the second bell on this page). Three replacement takes of a real, dry, hand-sized brass bell. Candidates only: the two old bells play until the owner approves replacements by ear, then they are retired.",
+        "roundNote": "Owner, 2026-12-24, after listening again: \"shop-bell-1 sounds like more of a digital beeping\" and \"shop-bell-2 has a weird reverb\" (read as shop-bell-3, the second bell on this page). Three replacement takes of a real, dry, hand-sized brass bell. All three were approved by the owner 2026-12-24 and play in the pool; the two old bells are retired.",
         "screening": {
           "measuredOn": "raw provider source (scripts/audio/screen.py); on the mastered candidate WebM: three strikes; 80% of its power in its five strongest tones; 20 dB down 0.31 s after the last strike. For comparison, shop-bell-1: 92% in five tones, 0.22 s; shop-bell-3: 67%, 1.2 s after its one strike",
           "below300HzPct": 0.2,
@@ -3730,8 +3733,7 @@
         "highpassHz": 250,
         "stages": 2
       },
-      "candidateFor": "shop-bell",
-      "use": "One small shop-door bell of the shop-bell pool: positional at the parking spot when a car finishes parking at a bakery (a carParked whose cell holds a bakery tile), shortly after its door closes, within 3 hex steps of the camera focus, on the ambience bus, or on demand (hexWorld.audio.play). Candidate, awaiting the owner's ear.",
+      "use": "One small shop-door bell of the shop-bell pool: positional at the parking spot when a car finishes parking at a bakery (a carParked whose cell holds a bakery tile), shortly after its door closes, within 3 hex steps of the camera focus, on the ambience bus, or on demand (hexWorld.audio.play).",
       "generation": {
         "text": "Foley recording, dry and close: a wooden shop door is pushed open with a soft creak of the latch and bumps a little hanging brass bell, which rattles with a few irregular dings from its loose clapper and is quickly still. Natural, imperfect, handmade metal sound. Tiny quiet room, no echo, no reverb tail, no electronic beep, no chime melody.",
         "durationSeconds": 2.5,
@@ -3740,7 +3742,7 @@
       },
       "review": {
         "round": 13,
-        "roundNote": "Owner, 2026-12-24, after listening again: \"shop-bell-1 sounds like more of a digital beeping\" and \"shop-bell-2 has a weird reverb\" (read as shop-bell-3, the second bell on this page). Three replacement takes of a real, dry, hand-sized brass bell. Candidates only: the two old bells play until the owner approves replacements by ear, then they are retired.",
+        "roundNote": "Owner, 2026-12-24, after listening again: \"shop-bell-1 sounds like more of a digital beeping\" and \"shop-bell-2 has a weird reverb\" (read as shop-bell-3, the second bell on this page). Three replacement takes of a real, dry, hand-sized brass bell. All three were approved by the owner 2026-12-24 and play in the pool; the two old bells are retired.",
         "screening": {
           "measuredOn": "raw provider source (scripts/audio/screen.py); on the mastered candidate WebM: latch and rattle, nine strikes; 13%; 0.14 s. For comparison, shop-bell-1: 92% in five tones, 0.22 s; shop-bell-3: 67%, 1.2 s after its one strike",
           "below300HzPct": 3.0,
@@ -3792,8 +3794,7 @@
         "highpassHz": 250,
         "stages": 2
       },
-      "candidateFor": "shop-bell",
-      "use": "One small shop-door bell of the shop-bell pool: positional at the parking spot when a car finishes parking at a bakery (a carParked whose cell holds a bakery tile), shortly after its door closes, within 3 hex steps of the camera focus, on the ambience bus, or on demand (hexWorld.audio.play). Candidate, awaiting the owner's ear.",
+      "use": "One small shop-door bell of the shop-bell pool: positional at the parking spot when a car finishes parking at a bakery (a carParked whose cell holds a bakery tile), shortly after its door closes, within 3 hex steps of the camera focus, on the ambience bus, or on demand (hexWorld.audio.play).",
       "generation": {
         "text": "A hand-sized antique brass bell shaken twice by hand, recorded very close in a small carpeted room: clattering clapper strikes with a warm, slightly dull metallic body and a short natural decay. Uneven timing, real metal on metal. Completely dry, no echo, no reverb, not a synthesizer, not a phone or a beep.",
         "durationSeconds": 2.5,
@@ -3802,7 +3803,7 @@
       },
       "review": {
         "round": 13,
-        "roundNote": "Owner, 2026-12-24, after listening again: \"shop-bell-1 sounds like more of a digital beeping\" and \"shop-bell-2 has a weird reverb\" (read as shop-bell-3, the second bell on this page). Three replacement takes of a real, dry, hand-sized brass bell. Candidates only: the two old bells play until the owner approves replacements by ear, then they are retired.",
+        "roundNote": "Owner, 2026-12-24, after listening again: \"shop-bell-1 sounds like more of a digital beeping\" and \"shop-bell-2 has a weird reverb\" (read as shop-bell-3, the second bell on this page). Three replacement takes of a real, dry, hand-sized brass bell. All three were approved by the owner 2026-12-24 and play in the pool; the two old bells are retired.",
         "screening": {
           "measuredOn": "raw provider source (scripts/audio/screen.py); on the mastered candidate WebM: thirteen quick strikes; 68%; 0.39 s. For comparison, shop-bell-1: 92% in five tones, 0.22 s; shop-bell-3: 67%, 1.2 s after its one strike",
           "below300HzPct": 0.1,

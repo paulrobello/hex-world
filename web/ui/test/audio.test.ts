@@ -1598,8 +1598,8 @@ test("weather and factory cues: decoded ambience one-shots routed by the runtime
   );
   assert.deepEqual(
     manifest.cues.filter((c) => c.pool === SHOP_BELL.pool).map((c) => c.id),
-    ["shop-bell-1", "shop-bell-3"],
-    "the owner retired shop-bell-2 and approved its retake shop-bell-3 (2026-12-22)",
+    ["shop-bell-4", "shop-bell-5", "shop-bell-6"],
+    "the owner retired shop-bell-1 to -3 and approved shop-bell-4 to -6 (2026-12-24)",
   );
   assert.equal(poolGate("forest-birds", null), null, "approved pools play");
   assert.ok(!ONE_SHOTS.some((r) => r.pool === THUNDER.pool), "thunder has no timer row");

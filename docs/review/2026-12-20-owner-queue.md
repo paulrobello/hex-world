@@ -447,3 +447,4 @@ Review page: https://artifacts.pardev.net/a/01a2a8b8b902778ba94839b2967cbdba
 - **VSQ3.** `volcano-hiss-1`: approve or reject.
 - **ANSWER** (owner, 2026-12-24: "all three volcano sounds approved"): VSQ1 to VSQ3 approved.
 - **Shop bells re-opened** (owner, 2026-12-24, after listening again): "shop-bell-1 sounds like more of a digital beeping", "shop-bell-2 has a weird reverb", both to be regenerated. The page plays only shop-bell-1 and shop-bell-3 (shop-bell-2 was retired 2026-12-22 and is not on it), so the second note is read as shop-bell-3. Both keep playing until a replacement is approved. New takes: round 13, shop-bell-4 to -6.
+- **ANSWER** (owner, 2026-12-24: "new shop bells approved"): shop-bell-4, -5 and -6 approved and in the pool; shop-bell-1 and shop-bell-3 retired.

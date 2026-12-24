@@ -212,8 +212,8 @@
   "deviation": null,
   "approvals": {
     "technical": "make audio-check",
-    "creative": "owner audition 2026-10-20 (docs/review/approvals.html)",
+    "creative": "owner rejected 2026-12-24 (assets-source/audio/review.html): \"shop-bell-1 sounds like more of a digital beeping\"; retired",
     "rights": "owner attestation, PRD D21",
-    "owner": "approved (Paul Robello, 2026-10-20: \"all audio approved except train-whistle-1\")"
+    "owner": "rejected (Paul Robello, 2026-12-24: \"shop-bell-1 sounds like more of a digital beeping\")"
   }
 }
