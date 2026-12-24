@@ -758,13 +758,25 @@ impl WalkGround {
     pub fn ride_car(&self, p: Vec2, floor: f32, centre: Vec2) -> f32 {
         match self.cells.get(&cell_at(p)) {
             Some(g) if g.car_paths => g.y0 + Self::ride_on(g, p, floor),
-            _ => {
-                let level = self
-                    .bore_floor(centre)
-                    .or_else(|| self.cells.get(&cell_at(centre)).map(|c| c.y0))
-                    .unwrap_or(0.0);
-                level + floor
+            _ => self.car_level(centre) + floor,
+        }
+    }
+
+    /// The level (m) a car whose centre is at `centre` drives on.
+    fn car_level(&self, centre: Vec2) -> f32 {
+        self.bore_floor(centre)
+            .or_else(|| self.cells.get(&cell_at(centre)).map(|c| c.y0))
+            .unwrap_or(0.0)
+    }
+
+    /// Whether [`WalkGround::ride_car`] answers one height, the level of the car at `centre` plus
+    /// `floor`, all over the tile under `p`: no ramp, no raised deck and no other level.
+    pub fn rides_flat(&self, p: Vec2, floor: f32, centre: Vec2) -> bool {
+        match self.cells.get(&cell_at(p)) {
+            Some(g) if g.car_paths => {
+                g.ride_max <= floor + RIDE_FLAT && g.y0 == self.car_level(centre)
             }
+            _ => true,
         }
     }
 

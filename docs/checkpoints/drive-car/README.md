@@ -71,7 +71,7 @@ The native stills have no HUD, so the exit shown to the player is in the `drive-
 - **DCF3.** The road tunnel is open at both ends with no wall or turf across it. The ride-train notes had this seen on a rail tunnel only.
 - **DCF4, as designed in the simulation.** In a three-point turn the nose passes over the kerb and the grass (`drive-turn-1.jpg`,
   `drive-turn-2.jpg`), and at a map edge it points out over the drop. The road is too narrow to turn inside the kerbs.
-- **DCF5, not fixed.** The light on the road from every other car starts about 2 m ahead of its bumper, and the engine's about 4.5 m
+- **DCF5, fixed after the merge** (card `01a2a4d210c4`, `docs/checkpoints/traffic-headlights/`). The light on the road from every other car starts about 2 m ahead of its bumper, and the engine's about 4.5 m
   ahead, because the distance to the front is added twice (`headlights.rs`: once in `beam_mesh`, once in `spawn_rig`). It was there
   before this work. The player's car is right. Left alone because the fix changes how all traffic looks at night.
 
