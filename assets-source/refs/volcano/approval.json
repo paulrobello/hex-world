@@ -1,0 +1,11 @@
+{
+  "who": "Paul Robello (owner)",
+  "when": "2026-12-24",
+  "gate": "reference",
+  "approved": [
+    "assets-source/refs/volcano/ref-1.jpg",
+    "assets-source/refs/volcano/ref-2.jpg",
+    "assets-source/refs/volcano/ref-3.jpg"
+  ],
+  "notes": "VQ1 O1: \"approved use all recomendations\" in chat, after the review page. ref-1 (tile at rest) is the modeling reference. ref-2 is for crater rock and crust detail only (its crater is wider and it sits on a bare black hexagon). ref-3 is the eruption look only: in the game the lava runs from the crater lip, not from halfway down."
+}

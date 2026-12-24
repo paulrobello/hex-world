@@ -1,6 +1,6 @@
 # Desert, tundra and swamp (P6): design note
 
-Status: **draft, waiting for the owner** (BQ1 to BQ4 in `docs/review/2026-12-20-owner-queue.md`). The owner asked for this note before any reference images for the three (PQ15 O1, 2026-12-21). Nothing is built.
+Status: **approved** (owner, 2026-12-24: BQ1 to BQ4, all O1, desert first; `docs/review/2026-12-20-owner-queue.md`). The owner asked for this note before any reference images for the three (PQ15 O1, 2026-12-21). Nothing is built.
 
 ## The problem
 

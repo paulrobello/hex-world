@@ -414,6 +414,7 @@ Page https://artifacts.pardev.net/a/01a2a6c2fd4b700d82d7f19b8469aaad. Note `docs
 - **BQ2.** Roads, rails and rivers there. O1 the grass versions for now (recommended) / O2 matching road tiles in the first round.
 - **BQ3.** Which first. O1 desert (recommended) / O2 swamp / O3 tundra.
 - **BQ4.** Tundra snow in summer. O1 old patches stay all year (recommended) / O2 winter only.
+- **ANSWER** (owner, 2026-12-24: "approved use all recomendations"): BQ1 O1 grass rim hidden between tiles of the same ground; BQ2 O1 grass road, rail and river tiles for now; BQ3 O1 desert first; BQ4 O1 old snow patches stay all year.
 
 ## Volcano: references and eruption (2026-12-23, card `01a2a6bf30de`)
 
@@ -424,3 +425,4 @@ Page https://artifacts.pardev.net/a/01a2a6c2fd4b700d82d7f19b8469aaad. Spec `docs
 - **VQ3.** At rest. O1 a thin smoke wisp and a faint glow in the crater (recommended) / O2 fully dormant / O3 a visible lava lake.
 - **VQ4.** How far lava runs. O1 down the three channels, inside the tile (recommended) / O2 stays in the crater / O3 into neighbouring tiles.
 - **VQ5.** Ground at the rim. O1 green meadow (recommended) / O2 ash and black sand.
+- **ANSWER** (owner, 2026-12-24: "approved use all recomendations"): VQ1 O1 all three references; VQ2 O1 erupts when placed, then every 5 to 10 minutes; VQ3 O1 thin smoke wisp and faint glow; VQ4 O1 down the three channels, inside the tile; VQ5 O1 green meadow.

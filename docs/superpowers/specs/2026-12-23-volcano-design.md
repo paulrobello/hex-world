@@ -1,6 +1,6 @@
 # Volcano (P6): tile and eruption
 
-Status: **draft, waiting for the owner** (VQ1 to VQ5 in `docs/review/2026-12-20-owner-queue.md`). Nothing is modelled or built until the references and these answers are in. Source: PRD §15 P6, "volcano (with an eruption signature moment)"; the owner chose it as the next work on 2026-12-23 ("merge and continue").
+Status: **approved** (owner, 2026-12-24: VQ1 to VQ5, all O1; `docs/review/2026-12-20-owner-queue.md`). Source: PRD §15 P6, "volcano (with an eruption signature moment)"; the owner chose it as the next work on 2026-12-23 ("merge and continue").
 
 ## The tile
 
