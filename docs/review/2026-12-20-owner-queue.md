@@ -408,7 +408,7 @@ Page https://artifacts.pardev.net/a/01a2a68056497028b8e1c978ef0b1f7a, branch `tw
 
 ## Desert, tundra and swamp (2026-12-23, design note asked for in PQ15 O1)
 
-Note `docs/superpowers/specs/2026-12-23-new-biomes-design.md`. References wait for these answers.
+Page https://artifacts.pardev.net/a/01a2a6c2fd4b700d82d7f19b8469aaad. Note `docs/superpowers/specs/2026-12-23-new-biomes-design.md`. References wait for these answers.
 
 - **BQ1.** How a new ground meets grass. O1 a grass rim on each tile, hidden between tiles of the same ground, as forest does (recommended) / O2 separate border tiles, as the beach has.
 - **BQ2.** Roads, rails and rivers there. O1 the grass versions for now (recommended) / O2 matching road tiles in the first round.
@@ -417,7 +417,7 @@ Note `docs/superpowers/specs/2026-12-23-new-biomes-design.md`. References wait f
 
 ## Volcano: references and eruption (2026-12-23, card `01a2a6bf30de`)
 
-Spec `docs/superpowers/specs/2026-12-23-volcano-design.md`, references `assets-source/refs/volcano/` (ref-1 the tile at rest, ref-2 the crater close up, ref-3 the eruption look). ref-1 and ref-3 were re-rolled once for a taller cone. Known differences from the build: in ref-3 the lava starts halfway down, and in the game it runs from the crater lip; ref-2 sits on a bare black hexagon with a wider crater, and is for rock and crust detail only.
+Page https://artifacts.pardev.net/a/01a2a6c2fd4b700d82d7f19b8469aaad. Spec `docs/superpowers/specs/2026-12-23-volcano-design.md`, references `assets-source/refs/volcano/` (ref-1 the tile at rest, ref-2 the crater close up, ref-3 the eruption look). ref-1 and ref-3 were re-rolled once for a taller cone. Known differences from the build: in ref-3 the lava starts halfway down, and in the game it runs from the crater lip; ref-2 sits on a bare black hexagon with a wider crater, and is for rock and crust detail only.
 
 - **VQ1.** References. O1 approve all three (recommended) / O2 approve with changes / O3 re-roll.
 - **VQ2.** When it erupts. O1 when its tile finishes rising, then on its own every 5 to 10 minutes (recommended) / O2 only when placed / O3 only when the player triggers it.
