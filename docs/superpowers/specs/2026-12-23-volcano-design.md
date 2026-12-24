@@ -21,6 +21,16 @@ Status: **approved** (owner, 2026-12-24: VQ1 to VQ5, all O1; `docs/review/2026-1
 - **Weather.** Snow and wetness stay off the lava part and, by the masks, out of the crater. The cone takes snow and rain like any rock.
 - **Thumbnails** show the volcano at rest, with no smoke, so they stay byte-reproducible.
 
+## Contract between the piece and the eruption
+
+The kit piece and the runtime are built side by side against these values. Heights are above the tile's level, in the runtime frame. A change to any of them goes to the other side before it is built.
+
+- **Vent.** The crater's axis is the tile pivot. Lip about 28 m up and 6.5 m in radius; crater floor about 21 m up. The final measured values become Rust constants, checked against the GLB by a test.
+- **Channels.** Three, 120 degrees apart, each running from a notch in the lip toward the centre of an alternate ring cell (that is where the rim is farthest, about 41 m; between cells it is only 32 m). The black tongues end within 35 m of the pivot.
+- **Lava part.** Nodes `volcano_lava_lod<n>` (`hex_assets::part_mesh_name("volcano", "lava", n)`), on the piece's pivot: one crater disc and three ribbons that follow the channel beds and spread over the tongues. The surface lies 5 to 10 cm over the baked rock at every LOD, so it never fights it for depth, and stays inside the channel walls.
+- **Lava UVs.** `UV_0.y` is the flow coordinate `s`: 0 at the crater's centre, 0.2 at the lip notch, 1 at a tongue's end, rising evenly with distance along each run. `UV_0.x` runs 0 to 1 across a ribbon, with 0.5 on its centre line. Vertices are dense enough along the run for a flow front to look smooth (about 1 m at LOD0).
+- **At rest the baked rock is complete without the lava part.** The runtime hides the part whenever nothing on it glows. It is never baked into the maps, never a collider and casts no shadow. Its material belongs to the runtime.
+
 ## The eruption (about 25 s)
 
 1. **Rumble (0 to 4 s).** A low sound, a slight camera shake (the tile-rise shake), and the crater glow brightens.
