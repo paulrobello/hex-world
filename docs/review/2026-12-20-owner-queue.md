@@ -471,3 +471,4 @@ Branch `worktree-agent-a04aeee88d09c02f1` (ground, edges, clay and all ten props
 - **DEQ3.** The dry shrubs flicker at play distance (0.12 to 0.18 of their contrast against 0.02 to 0.05, camera still at 60 m). O1 accept if the video is fine (recommended) / O2 fix before merging.
 - **DEQ4.** Large sandstone simpler than ref-3, near-black in shade. O1 accept (recommended) / O2 add chips and broken edges.
 - **DEQ5.** Clay patches small and greyish. O1 accept (recommended) / O2 larger and warmer.
+- **ANSWER** (owner, 2026-12-24: "approved, use recomendations"): DER1 O1 merge; DEQ1 O1 merge now, a small straw-tuft piece as a follow-up; DEQ2 O1 one dune layout for now; DEQ3 O1 shrub flicker accepted; DEQ4 O1 sandstone accepted; DEQ5 O1 clay accepted.
