@@ -379,7 +379,7 @@ Page https://artifacts.pardev.net/a/01a2a564eac177dda2fd7453afc30600, branch `fi
 
 ## Tunnel arch joints (2026-12-23, card `01a2a48b3dbf`)
 
-Page https://artifacts.pardev.net/a/, branch `worktree-agent-a3bba5b464162b1f0` (`f3ff51b`), evidence `docs/checkpoints/tunnel-arch-joints/` on that branch. checkall-ci passes (1,684 tests).
+Page https://artifacts.pardev.net/a/01a2a57e2c4070a4a09277783fbe0bc8, branch `worktree-agent-a3bba5b464162b1f0` (`f3ff51b`), evidence `docs/checkpoints/tunnel-arch-joints/` on that branch. checkall-ci passes (1,684 tests).
 
 - **TJQ1.** Merge the closed joints, including how faint they are in shade? O1 merge (recommended) / O2 another pass.
 - **TJQ2.** The joints get fainter when LOD1 takes over at 150 m. O1 leave it (recommended) / O2 real grooves at LOD1.
