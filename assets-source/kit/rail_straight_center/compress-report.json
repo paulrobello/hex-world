@@ -1,15 +1,17 @@
 {
   "name": "rail_straight_center",
-  "date": "2026-10-19T23:55:13.586Z",
+  "date": "2026-12-24T02:47:44.168Z",
   "toolVersions": {
-    "gltfTransform": "4.3.0",
-    "meshoptimizer": "0.25.0",
+    "gltfTransform": "4.5.1",
+    "meshoptimizer": "1.3.0",
     "ktxSoftware": "ktx version: v4.4.2",
-    "node": "v24.18.0"
+    "node": "v26.15.1"
   },
   "settings": {
     "meshopt": "EXT_meshopt_compression QUANTIZE (FLOAT attributes)",
     "uastcQuality": 4,
+    "uastcThreads": 1,
+    "uastcAslrOff": true,
     "zstd": 18,
     "rdo": {
       "albedo": {
@@ -48,8 +50,8 @@
       "transfer": "linear",
       "vkFormat": 145,
       "levels": 10,
-      "bytes": 5190,
-      "sha256": "62a4d2e0b732b76948879ccfe834d1f9dc243a9967d7f5cd07a0c533d72099de"
+      "bytes": 5154,
+      "sha256": "77e5989be05343f0a9d26ef1e4655dee515a9484cc56bf55fa2b738c22db55eb"
     },
     {
       "channel": "masks",
@@ -59,8 +61,8 @@
       "transfer": "linear",
       "vkFormat": 157,
       "levels": 10,
-      "bytes": 4812,
-      "sha256": "5f435e91b25dabcc6f52a6e509aba8e3ae6f0e48c912f2f5a65297a1c1511a29"
+      "bytes": 4817,
+      "sha256": "3868b3d9a5d300d6bc4cd6e6541e4eece6f450439fdc53825a9107e2d96002f8"
     },
     {
       "channel": "masks",
@@ -76,13 +78,13 @@
     "class": "piece",
     "ktxMax": 1500000,
     "ktxBytes": {
-      "bc7": 5190,
-      "astc": 4812
+      "bc7": 5154,
+      "astc": 4817
     },
-    "glbBytes": 47600
+    "glbBytes": 58360
   },
   "glb": {
-    "bytes": 47600,
-    "sha256": "37f08a9bd9aad91aad907c59604fa3d2d29aac3254b6b2dd68ac99b4559dc615"
+    "bytes": 58360,
+    "sha256": "abd4e076c11b4760e5fcda6c0af69915fdd101580f4d79fb67d009c944271431"
   }
 }

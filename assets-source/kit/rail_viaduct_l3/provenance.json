@@ -17,11 +17,11 @@
     },
     {
       "path": "scripts/blender/kit/_rail.py",
-      "sha256": "91f6d2f909039bc83e5c7e3bc2c0266c97f8ebe8caa976bbef2959f34baaa6d1"
+      "sha256": "7dc5620ec42556f954bf0af2439e744c1931c68e3252791ed38a5c400d99b60b"
     },
     {
       "path": "scripts/blender/kit/_rail_viaduct.py",
-      "sha256": "6eb1607f8bf3cf7352035f6329e9a5514ee0b153a8a52d5dbbc17227f2912a20"
+      "sha256": "dc1a538baa8d04a4e06877aa7fd2f1c28069606e709c62d70a3eba8e3b24abea"
     },
     {
       "path": "scripts/blender/kit/_rock.py",
@@ -29,7 +29,7 @@
     },
     {
       "path": "scripts/blender/kit/_tunnel_portal.py",
-      "sha256": "bf17880cffebb3a8dce893323580a9d06245b51ce94c22417dc671cd3a5ce18e"
+      "sha256": "dafe134d54654b44be97f277c89fcc471fe869f53a5289fcf5e759225de4dfab"
     }
   ],
   "authoringAgent": {
@@ -39,9 +39,9 @@
   "blender": "5.2.2 LTS",
   "toolVersions": {
     "gltfTransform": "4.5.1",
-    "meshoptimizer": "0.25.0",
+    "meshoptimizer": "1.3.0",
     "ktxSoftware": "ktx version: v4.4.2",
-    "node": "v26.14.0"
+    "node": "v26.15.1"
   },
   "bake": {
     "aoDistanceM": 0.12,
@@ -349,13 +349,11 @@
         55
       ]
     },
-    "lod2Drops": {
-      "viaduct_sleeper": "sleepers 0.26 m wide: under a pixel at 400 m (0.31 m), as on rail_straight_center, whose LOD2 has none"
-    },
+    "lod2Drops": {},
     "lodTris": [
       3838,
-      1822,
-      458
+      1918,
+      518
     ],
     "marginPx": 8,
     "maxRayDistanceM": 0.12,
@@ -496,13 +494,13 @@
     },
     {
       "lod": 1,
-      "tris": 1822,
-      "ratio": 0.4747264200104221
+      "tris": 1918,
+      "ratio": 0.49973944762897343
     },
     {
       "lod": 2,
-      "tris": 458,
-      "ratio": 0.11933298593017197
+      "tris": 518,
+      "ratio": 0.13496612819176654
     }
   ],
   "collider": {
@@ -566,15 +564,15 @@
         "bc7": 0,
         "astc": 0
       },
-      "glbBytes": 258448
+      "glbBytes": 268556
     },
     "textureEncodes": []
   },
   "derivedFiles": [
     {
       "path": "assets/kit/p1/rail_viaduct_l3/rail_viaduct_l3.glb",
-      "sha256": "daebb550b7efefd14f42ec0844409b33276126e1bcabe58ffe4544260b04f117",
-      "bytes": 258448
+      "sha256": "05bfe93c57d56f759f189f4191aafa0a5a09feff54a7d0dc3725de8f54112d65",
+      "bytes": 268556
     },
     {
       "path": "assets/kit/p1/rail_viaduct_l1/rail_viaduct_l1.albedo.bc7.ktx2",
@@ -678,7 +676,7 @@
   "license": "MIT (original work, Hex World repo)",
   "validation": {
     "pass": true,
-    "date": "2026-12-04T03:21:58.331Z",
+    "date": "2026-12-24T04:09:49.315Z",
     "checks": [
       "kit_gate geometry",
       "kit_gate textures",
@@ -722,6 +720,20 @@
       "status": "pending",
       "requested": "2026-12-03",
       "notes": "Pending owner review; not an approval. VD-Q1 final content, after the owner's reviews of 2026-12-03 (first pass: ferns approved as they are; drips to be softer. Soft pass: option O1, remove every drip card). The approved ferns are unchanged: 11 coping clumps and 5 inner-foot clumps on the alpha-tested slot rail_viaduct_l3_fern, at the first pass's texel density. There are no drip cards under the coping or over the piers and abutments. Drip staining is only painted into the stone: the soft-pass streaks in the course under the coping and on the string course front (14 wider, darker runs over a light wash under the drip edge), baked into the shared albedo after the bake. LOD tris 3902/1886/458 (first pass) -> 3838/1822/458 (growth 236/64/12, the 64 drip-card tris gone at LOD0 and LOD1). VD-Q4 applied: this piece borrows rail_viaduct_l1's map set (same bake receiver signature) and ships only its GLB. Review first: docs/checkpoints/rail_viaduct/vdq1-final-l2-coping.jpg, vdq1-final-l2-pier.jpg, vdq1-final-l3-pier.jpg and vdq1-final-l2-deck.jpg (soft pass | final), then sheet.jpg and heights.jpg. The controller records the owner's decision."
+    },
+    {
+      "who": "Paul Robello (owner)",
+      "when": "2026-12-03",
+      "gate": "piece",
+      "status": "approved",
+      "notes": "Approved in chat (\"approved\") on 2026-12-03: VD-Q1 final (approved ferns, painted coping-course streaks, drip cards dropped per O1) with the VD-Q4 shared map set, reviewed from docs/checkpoints/rail_viaduct/vdq1-final-*.jpg, sheet.jpg and heights.jpg."
+    },
+    {
+      "gate": "piece",
+      "status": "pending",
+      "revision": "track-lods",
+      "requested": "2026-12-23",
+      "notes": "Pending owner review; not an approval. The track no longer turns from brown to grey as LOD1 takes over at 150 m: LOD1 draws each sleeper's top and long sides (was the top alone) and LOD2 one wide sleeper per four (was none). LOD0 is unchanged. 13 of the 40 LOD1 sleepers are two-slope ridges, and the LOD1 track loses one straight cut, to stay in the budget. Triangles: LOD0 3,838 (unchanged), LOD1 1,918 (was 1,822), LOD2 518 (was 458), inside the existing budgets. Stills to review: docs/checkpoints/rail-lod-and-tunnel-ring/rail-150m.jpg, docs/checkpoints/rail-lod-and-tunnel-ring/rail-150m-pieces.jpg and docs/checkpoints/rail-lod-and-tunnel-ring/rail-400m.jpg. The controller records the owner's decision."
     }
   ]
 }

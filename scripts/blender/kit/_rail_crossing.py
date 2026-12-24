@@ -348,7 +348,7 @@ def sleepers():
 
 def lod_mesh(lod, rail_segments, arm_rows_n):
     m = Mesh()
-    rail = _rail.track(_rail.straight_frames(rail_segments), sleepers() if lod < 2 else None, top_only=lod == 1)
+    rail = _rail.track(_rail.straight_frames(rail_segments), sleepers(), lod, ridges=1 if lod == 1 else 0)
     m.extend(rail, 0, slot_map={_rail.SLOT_INDEX[s]: SLOT_INDEX[s] for s in _rail.SLOTS})
     half = Mesh()
     half.extend(arm(arm_rows_n))

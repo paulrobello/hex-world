@@ -2,22 +2,22 @@
   "blender": "5.2.2 LTS",
   "generator": {
     "path": "scripts/blender/kit/rail_junction_center.py",
-    "sha256": "63e844ac6fc0783e4691fc089fab0fa2593e6bb12bc9ed3e19bc82eb8b7d5fe7"
+    "sha256": "6c57eb57c997834a78e90677b32ee76d948746ce5ad62562d2097158b9af3667"
   },
   "generatorDeps": [
     {
       "path": "scripts/blender/kit/_rail.py",
-      "sha256": "58dd9b13349d931609b92a82f76220d959600b0f9d18339144aab6114dec93e7"
+      "sha256": "7dc5620ec42556f954bf0af2439e744c1931c68e3252791ed38a5c400d99b60b"
     },
     {
       "path": "scripts/blender/kit/_rail_junction.py",
-      "sha256": "d58bd698a0ce1d1331a5f408eb89da71b2e79d0271320959ec5b79f2cfb55974"
+      "sha256": "74c4ae4060c91e0497ee705826137dbaa737356b20c5e833f0d627f0e88cab79"
     }
   ],
   "lodTris": {
     "rail_junction_center_lod0": 2720,
-    "rail_junction_center_lod1": 1104,
-    "rail_junction_center_lod2": 235
+    "rail_junction_center_lod1": 1320,
+    "rail_junction_center_lod2": 319
   },
   "nodes": [
     "rail_junction_center",

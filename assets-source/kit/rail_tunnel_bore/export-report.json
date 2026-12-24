@@ -15,11 +15,11 @@
     },
     {
       "path": "scripts/blender/kit/_rail.py",
-      "sha256": "91f6d2f909039bc83e5c7e3bc2c0266c97f8ebe8caa976bbef2959f34baaa6d1"
+      "sha256": "7dc5620ec42556f954bf0af2439e744c1931c68e3252791ed38a5c400d99b60b"
     },
     {
       "path": "scripts/blender/kit/_rail_tunnel_bore.py",
-      "sha256": "536f1e02bc00ce33b59dd416f9d26c9f05d70fbd88a703c5d8882dbc38fd53bc"
+      "sha256": "65fb7f8ae7b2fb472d2c976d9e9e14002ad2362642733a6d29804a4e9541e1bb"
     },
     {
       "path": "scripts/blender/kit/_rock.py",
@@ -36,8 +36,8 @@
   ],
   "lodTris": {
     "rail_tunnel_bore_lod0": 1454,
-    "rail_tunnel_bore_lod1": 462,
-    "rail_tunnel_bore_lod2": 110
+    "rail_tunnel_bore_lod1": 622,
+    "rail_tunnel_bore_lod2": 170
   },
   "nodes": [
     "rail_tunnel_bore",

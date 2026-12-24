@@ -47,6 +47,15 @@ LANE_WIDTH = 2 * SHOULDER_T  # the socket `width`: the ballast top between the s
 SLEEPER_HALF_L, SLEEPER_HALF_W = 1.3, 0.13
 SLEEPER_BOTTOM, SLEEPER_TOP = 0.18, 0.30
 SLEEPER_PITCH = 0.7
+# The far sleepers. A sleeper's sides hide the ballast between it and the next from a low camera (0.08 m tall
+# over a 0.44 m gap: all of it below 10 degrees), so a top alone turned the track from brown to grey at the change
+# of LOD. LOD1 keeps each sleeper's top and long sides (6 tris). LOD2 has the same for every FAR_GROUP sleepers as
+# one, FAR_HALF_W wide a side (they are 0.52 m together) and FAR_RISE tall, which its wider gap needs (it stays
+# under the rail heads). Where a budget has no room for that, a sleeper is a ridge (4 tris): two slopes meeting
+# RIDGE_RISE[lod] over the ballast, RIDGE_HALF_W[lod] wide a side for each sleeper it stands for. Its slopes take
+# more sun than upright sides, so it is a little lighter from a low camera.
+FAR_GROUP, FAR_HALF_W, FAR_RISE = 4, 0.58, 0.22
+RIDGE_RISE, RIDGE_HALF_W = {1: 0.10, 2: 0.22}, {1: 0.17, 2: 1 / 6}
 RAIL_TOP = SLEEPER_TOP + 0.16
 WEB_HALF = 0.022
 BEND_R = 8.0
@@ -121,20 +130,37 @@ class Mesh:
                 self.face((rows[s][i], rows[s + 1][i], rows[s + 1][i + 1], rows[s][i + 1]),
                           slot_of(prof[i], prof[i + 1]), want)
 
-    def sleeper(self, origin, lateral, tangent, top_only):
+    def ridge(self, origin, lateral, tangent, lod, group=1):
+        """`group` far sleepers as one: two slopes along its length, from the ballast to a ridge."""
         o, l, d = origin, lateral, tangent
+        half_b, rise = RIDGE_HALF_W[lod] * group, RIDGE_RISE[lod]
 
         def at(a, b, z):
-            return self.add((o[0] + a * SLEEPER_HALF_L * l[0] + b * SLEEPER_HALF_W * d[0],
-                             o[1] + a * SLEEPER_HALF_L * l[1] + b * SLEEPER_HALF_W * d[1], z))
+            return self.add((o[0] + a * SLEEPER_HALF_L * l[0] + b * half_b * d[0],
+                             o[1] + a * SLEEPER_HALF_L * l[1] + b * half_b * d[1], z))
 
-        top = {(a, b): at(a, b, SLEEPER_TOP) for a in (-1, 1) for b in (-1, 1)}
+        crest = [at(a, 0, BALLAST_TOP + rise) for a in (-1, 1)]
+        for b in (-1, 1):
+            foot = [at(a, b, BALLAST_TOP) for a in (-1, 1)]
+            self.face((foot[0], foot[1], crest[1], crest[0]), SLEEPER, (b * rise * d[0], b * rise * d[1], half_b))
+
+    def sleeper(self, origin, lateral, tangent, ends=True, group=1, half_l=SLEEPER_HALF_L):
+        """A sleeper, or `group` far ones as one."""
+        o, l, d = origin, lateral, tangent
+        half_w, z0, z1 = ((SLEEPER_HALF_W, SLEEPER_BOTTOM, SLEEPER_TOP) if group == 1
+                          else (FAR_HALF_W, BALLAST_TOP, BALLAST_TOP + FAR_RISE))
+
+        def at(a, b, z):
+            return self.add((o[0] + a * half_l * l[0] + b * half_w * d[0],
+                             o[1] + a * half_l * l[1] + b * half_w * d[1], z))
+
+        top = {(a, b): at(a, b, z1) for a in (-1, 1) for b in (-1, 1)}
         self.face((top[-1, -1], top[1, -1], top[1, 1], top[-1, 1]), SLEEPER, (0, 0, 1))
-        if top_only:
-            return
-        bot = {(a, b): at(a, b, SLEEPER_BOTTOM) for a in (-1, 1) for b in (-1, 1)}
-        for (a0, b0), (a1, b1), w in (((-1, -1), (-1, 1), (-l[0], -l[1], 0)), ((1, -1), (1, 1), (l[0], l[1], 0)),
-                                       ((-1, -1), (1, -1), (-d[0], -d[1], 0)), ((-1, 1), (1, 1), (d[0], d[1], 0))):
+        bot = {(a, b): at(a, b, z0) for a in (-1, 1) for b in (-1, 1)}
+        sides = [((-1, -1), (1, -1), (-d[0], -d[1], 0)), ((-1, 1), (1, 1), (d[0], d[1], 0))]
+        if ends:
+            sides = [((-1, -1), (-1, 1), (-l[0], -l[1], 0)), ((1, -1), (1, 1), (l[0], l[1], 0))] + sides
+        for (a0, b0), (a1, b1), w in sides:
             self.face((bot[a0, b0], bot[a1, b1], top[a1, b1], top[a0, b0]), SLEEPER, w)
 
     def obj(self, name, mats):
@@ -156,14 +182,27 @@ def rail_slot(a, b):
     return HEAD if a[1] == b[1] == RAIL_TOP else STEEL
 
 
-def track(frames, sleepers, top_only):
-    """Ballast, both rails along `frames`, and a sleeper at each (origin, lateral, tangent)."""
+def every(items, n):
+    """One item from the middle of each of the even runs of about n that `items` part into."""
+    runs = max(1, round(len(items) / n))
+    return [items[int((k + 0.5) * len(items) / runs)] for k in range(runs)]
+
+
+def track(frames, sleepers, lod, ridges=0):
+    """Ballast, both rails along `frames`, and a sleeper at each (origin, lateral, tangent): whole in LOD0, without
+    its ends in LOD1, one per FAR_GROUP in LOD2. `ridges` of them, spread evenly, are ridges to fit a budget."""
     m = Mesh()
     m.sweep(frames, BALLAST_PROFILE, lambda a, b: BALLAST)
     for side in (-1, 1):
         m.sweep(frames, rail_profile(side), rail_slot)
-    for o, l, d in sleepers or ():
-        m.sleeper(o, l, d, top_only)
+    group = FAR_GROUP if lod == 2 else 1
+    sleepers = every(sleepers, group)
+    low = {int((k + 0.5) * len(sleepers) / ridges) for k in range(ridges)}
+    for i, (o, l, d) in enumerate(sleepers):
+        if i in low:
+            m.ridge(o, l, d, lod, group)
+        else:
+            m.sleeper(o, l, d, lod == 0, group)
     return m
 
 
@@ -295,7 +334,7 @@ def lifted_uv(obj):
 
 def build_piece(piece, kind, segments, generator):
     """kind "straight" (lanes 0, 3) or "bend" (lanes 0, 1). Three LODs from `segments` path
-    segments: LOD0 full sleepers, LOD1 sleeper tops only, LOD2 no sleepers. Analytic masks, box
+    segments: LOD0 full sleepers, LOD1 without their ends, LOD2 one per four. Analytic masks, box
     collider, lane sockets, GLB and reports."""
     out = pathlib.Path(sys.argv[sys.argv.index("--") + 1])
     out.mkdir(parents=True, exist_ok=True)
@@ -311,7 +350,7 @@ def build_piece(piece, kind, segments, generator):
                                   else (bend_frames, bend_sleepers(), (0, 1)))
     lods = []
     for i, n in enumerate(segments):
-        m = track(frames_fn(n), sleepers if i < 2 else None, top_only=i == 1)
+        m = track(frames_fn(n), sleepers, i)
         o = m.obj(f"{piece}_lod{i}", mats)
         lifted_uv(o)
         o.data.shade_smooth()

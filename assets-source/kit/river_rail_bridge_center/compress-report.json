@@ -1,16 +1,17 @@
 {
   "name": "river_rail_bridge_center",
-  "date": "2026-10-26T16:21:11.591Z",
+  "date": "2026-12-24T02:47:53.844Z",
   "toolVersions": {
-    "gltfTransform": "4.3.0",
-    "meshoptimizer": "0.25.0",
+    "gltfTransform": "4.5.1",
+    "meshoptimizer": "1.3.0",
     "ktxSoftware": "ktx version: v4.4.2",
-    "node": "v24.18.0"
+    "node": "v26.15.1"
   },
   "settings": {
     "meshopt": "EXT_meshopt_compression QUANTIZE (FLOAT attributes)",
     "uastcQuality": 4,
     "uastcThreads": 1,
+    "uastcAslrOff": true,
     "zstd": 18,
     "rdo": {
       "albedo": {
@@ -80,10 +81,10 @@
       "bc7": 19463,
       "astc": 19025
     },
-    "glbBytes": 74496
+    "glbBytes": 88132
   },
   "glb": {
-    "bytes": 74496,
-    "sha256": "a9c9d3b923f611a9730496799a109be00d5e9c44ee72de4e57b9aa37d5cc9ac7"
+    "bytes": 88132,
+    "sha256": "855041671124dca91af37ae5531187195c30eb3ec714133377635efda8b92b92"
   }
 }

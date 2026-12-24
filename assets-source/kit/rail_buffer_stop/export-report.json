@@ -2,7 +2,7 @@
   "blender": "5.2.2 LTS",
   "generator": {
     "path": "scripts/blender/kit/rail_buffer_stop.py",
-    "sha256": "b9f7b1fedd7b300155d418b62fb66651fd73d86f1878eba03037797492689e40"
+    "sha256": "a93b93ab9397eea6e19ce167cde3d5c1939e558859edd144021820c65ff33347"
   },
   "generatorDeps": [
     {
@@ -11,7 +11,7 @@
     },
     {
       "path": "scripts/blender/kit/_rail.py",
-      "sha256": "58dd9b13349d931609b92a82f76220d959600b0f9d18339144aab6114dec93e7"
+      "sha256": "7dc5620ec42556f954bf0af2439e744c1931c68e3252791ed38a5c400d99b60b"
     }
   ],
   "lodTris": {

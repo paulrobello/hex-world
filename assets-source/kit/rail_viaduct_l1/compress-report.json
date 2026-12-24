@@ -1,11 +1,11 @@
 {
   "name": "rail_viaduct_l1",
-  "date": "2026-12-04T03:08:21.971Z",
+  "date": "2026-12-24T02:50:07.765Z",
   "toolVersions": {
     "gltfTransform": "4.5.1",
-    "meshoptimizer": "0.25.0",
+    "meshoptimizer": "1.3.0",
     "ktxSoftware": "ktx version: v4.4.2",
-    "node": "v26.14.0"
+    "node": "v26.15.1"
   },
   "settings": {
     "meshopt": "EXT_meshopt_compression QUANTIZE (FLOAT attributes)",
@@ -178,10 +178,10 @@
       "bc7": 1018211,
       "astc": 1016409
     },
-    "glbBytes": 213644
+    "glbBytes": 224216
   },
   "glb": {
-    "bytes": 213644,
-    "sha256": "aec757f775af35f8bba593b024376836d3177578687d805c584bfbe404666e49"
+    "bytes": 224216,
+    "sha256": "d5e8521c5bfdc84b872bca3636e772c8955441a703d16efa1c4e6760f0c0537b"
   }
 }

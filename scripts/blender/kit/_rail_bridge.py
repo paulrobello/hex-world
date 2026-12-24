@@ -60,7 +60,7 @@ _river_bridge.PILLAR_TOP = PILLAR_TOP
 assert abs(_river_bridge.DECK_Z - (_rail.SINK_Z - 0.01)) < 1e-9, (_river_bridge.DECK_Z, _rail.SINK_Z)
 assert PARAPET_T[0] > SWEPT and (PARAPET_T[0] + PARAPET_T[1]) / 2 - PILLAR > SWEPT
 
-RAIL_SEGMENTS = (8, 2, 1)  # = rail_straight_center
+RAIL_SEGMENTS = (8, 1, 1)  # rail_straight_center's, less a cut across LOD1's straight track
 ARCH_SEGMENTS = _river_bridge.ARCH_SEGMENTS
 LANES = (1, 4)
 STONE_SLOT = _river_bridge.STONE_SLOT
@@ -71,8 +71,7 @@ MASK_SIZE = _rail.MASK_SIZE
 
 def rail(name, lod, mats):
     """rail_straight_center's LOD `lod` turned by one edge step (lanes 0, 3 -> 1, 4)."""
-    m = _rail.track(_rail.straight_frames(RAIL_SEGMENTS[lod]), _rail.straight_sleepers() if lod < 2 else None,
-                    top_only=lod == 1)
+    m = _rail.track(_rail.straight_frames(RAIL_SEGMENTS[lod]), _rail.straight_sleepers(), lod)
     m.verts = [(*hexgeo.rotate_xy((x, y), 1), z) for x, y, z in m.verts]
     o = m.obj(name, mats)
     for s in SLOTS[len(_rail.SLOTS):]:

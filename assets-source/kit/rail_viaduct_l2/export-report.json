@@ -15,11 +15,11 @@
     },
     {
       "path": "scripts/blender/kit/_rail.py",
-      "sha256": "91f6d2f909039bc83e5c7e3bc2c0266c97f8ebe8caa976bbef2959f34baaa6d1"
+      "sha256": "7dc5620ec42556f954bf0af2439e744c1931c68e3252791ed38a5c400d99b60b"
     },
     {
       "path": "scripts/blender/kit/_rail_viaduct.py",
-      "sha256": "6eb1607f8bf3cf7352035f6329e9a5514ee0b153a8a52d5dbbc17227f2912a20"
+      "sha256": "dc1a538baa8d04a4e06877aa7fd2f1c28069606e709c62d70a3eba8e3b24abea"
     },
     {
       "path": "scripts/blender/kit/_rock.py",
@@ -27,13 +27,13 @@
     },
     {
       "path": "scripts/blender/kit/_tunnel_portal.py",
-      "sha256": "bf17880cffebb3a8dce893323580a9d06245b51ce94c22417dc671cd3a5ce18e"
+      "sha256": "dafe134d54654b44be97f277c89fcc471fe869f53a5289fcf5e759225de4dfab"
     }
   ],
   "lodTris": {
     "rail_viaduct_l2_lod0": 3460,
-    "rail_viaduct_l2_lod1": 1462,
-    "rail_viaduct_l2_lod2": 420
+    "rail_viaduct_l2_lod1": 1622,
+    "rail_viaduct_l2_lod2": 480
   },
   "nodes": [
     "rail_viaduct_l2",

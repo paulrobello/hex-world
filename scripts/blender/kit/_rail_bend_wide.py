@@ -77,7 +77,7 @@ def tile_points():
 
 
 def build_piece(piece, segments, generator):
-    """Three LODs from `segments` arc segments (LOD0 full sleepers, LOD1 sleeper tops, LOD2 none),
+    """Three LODs from `segments` arc segments (LOD0 full sleepers, LOD1 without their ends, LOD2 a ridge per four),
     as `_rail.build_piece` builds a bend, on lanes 0 and 2."""
     out = pathlib.Path(sys.argv[sys.argv.index("--") + 1])
     out.mkdir(parents=True, exist_ok=True)
@@ -92,7 +92,7 @@ def build_piece(piece, segments, generator):
     sl = sleepers()
     lods = []
     for i, n in enumerate(segments):
-        m = _rail.track(frames(n), sl if i < 2 else None, top_only=i == 1)
+        m = _rail.track(frames(n), sl, i, ridges=SLEEPERS // _rail.FAR_GROUP if i == 2 else 0)
         o = m.obj(f"{piece}_lod{i}", mats)
         _rail.lifted_uv(o)
         o.data.shade_smooth()

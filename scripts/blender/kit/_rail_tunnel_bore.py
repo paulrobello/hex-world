@@ -45,10 +45,10 @@ CROWN = J + A
 assert abs(CROWN - 5.0) < 1e-9 and abs(A - 2.6) < 1e-9 and abs(J - 2.4) < 1e-9, "the rail portal's opening"
 ATLAS = tp.ATLAS
 EMISSIVE_SIZE = 256
-# Per LOD: lining cells along the bore (each one panel width of u, 1.73 m at LOD0), the sleepers, and
-# whether the lamps keep their iron.
+# Per LOD: lining cells along the bore (each one panel width of u, 1.73 m at LOD0), and whether the
+# lamps keep their iron.
 CELLS = (16, 8, 1)
-LOD = [{"sleepers": "full", "iron": True}, {"sleepers": "top", "iron": True}, {"sleepers": None, "iron": False}]
+LOD = [{"iron": True, "lod": 0}, {"iron": True, "lod": 1}, {"iron": False, "lod": 2}]
 # Lamps: a glass box on an iron arm, LAMP_Z0..LAMP_Z1 over the tunnel level, LAMP_OUT off the wall.
 LAMPS = 4
 LAMP_HW, LAMP_Z0, LAMP_Z1, LAMP_OUT, ARM_Z = 0.085, 2.0, 2.28, 0.32, 2.5
@@ -102,8 +102,7 @@ def lamps(b, isl, d):
 def track(b, isl, d):
     """`_rail.track` on the straight from edge 3 to edge 0, its UVs planar into the lining block (the
     rail slots are colour-only or world-space tiled, so UV0 addresses the masks only)."""
-    m = _rail.track(_rail.straight_frames(1), _rail.straight_sleepers() if d["sleepers"] else None,
-                    top_only=d["sleepers"] == "top")
+    m = _rail.track(_rail.straight_frames(1), _rail.straight_sleepers(), d["lod"])
     pk = isl["lining"]
     for idx, slot in m.faces:
         pts = [m.verts[i] for i in idx]
@@ -331,9 +330,8 @@ def build_piece(spec, generator):
                   "orm": {"size": tp.ORM_SIZE, "colorspace": "linear"}, "masks": {"size": tp.MASK_SIZE, "colorspace": "linear"},
                   "emissive": {"size": EMISSIVE_SIZE, "colorspace": "srgb"}},
         texelDensityPxPerM=density, bakeStats=stats, lodTris=tris,
-        lod2Drops={_rail.SLEEPER: "under a pixel at 400 m: a sleeper is 0.26 m wide (0.8 px at 0.31 m/px), inside the bore",
-                   f"{piece}_iron": "under a pixel at 400 m: the lamp iron is 0.03 m bars and a 0.21 m cap "
-                                    "(0.1 to 0.7 px at 0.31 m/px), inside the bore"},
+        lod2Drops={f"{piece}_iron": "under a pixel at 400 m: the lamp iron is 0.03 m bars and a 0.21 m cap "
+                                "(0.1 to 0.7 px at 0.31 m/px), inside the bore"},
         islands={k: [v.x0, v.y0, v.pw, v.ph] for k, v in sorted(isl.items())},
         bore={"lengthM": round(L, 4), "halfSpanM": A, "springingM": J, "crownM": CROWN, "cells": list(CELLS),
               "ringPoints": [len(tpr.open_ring(k)) for k in range(3)], "aroundPeriods": list(tpr.OPEN_AROUND),

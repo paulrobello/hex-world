@@ -12,8 +12,8 @@ import _rail_bend_wide
 
 PIECE = "rail_bend_120_center"
 # Arc segments per LOD (2.5 degrees at LOD0: 6 mm chord sag on the outer toe, as the 60-degree bend).
-# 38 tris per segment plus 36 sleepers (10 tris at LOD0, 2 at LOD1, none at LOD2):
-# 1272 / 528 / 152 tris (42%, 12%; ceilings 50% and 15%).
-SEGMENTS = (24, 12, 4)
+# 38 tris per segment plus 36 sleepers (10 tris each at LOD0, 6 each at LOD1, a 4-tri ridge per four at
+# LOD2, whose ceiling has no room for their sides): 1272 / 634 / 188 tris (49.8%, 14.8%; ceilings 50% and 15%).
+SEGMENTS = (24, 11, 4)
 
 _rail_bend_wide.build_piece(PIECE, SEGMENTS, __file__)

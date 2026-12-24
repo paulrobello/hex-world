@@ -1,11 +1,11 @@
 {
   "name": "rail_viaduct_l3",
-  "date": "2026-12-04T03:09:45.702Z",
+  "date": "2026-12-24T02:51:19.642Z",
   "toolVersions": {
     "gltfTransform": "4.5.1",
-    "meshoptimizer": "0.25.0",
+    "meshoptimizer": "1.3.0",
     "ktxSoftware": "ktx version: v4.4.2",
-    "node": "v26.14.0"
+    "node": "v26.15.1"
   },
   "settings": {
     "meshopt": "EXT_meshopt_compression QUANTIZE (FLOAT attributes)",
@@ -52,11 +52,11 @@
       "bc7": 0,
       "astc": 0
     },
-    "glbBytes": 258448
+    "glbBytes": 268556
   },
   "glb": {
-    "bytes": 258448,
-    "sha256": "daebb550b7efefd14f42ec0844409b33276126e1bcabe58ffe4544260b04f117"
+    "bytes": 268556,
+    "sha256": "05bfe93c57d56f759f189f4191aafa0a5a09feff54a7d0dc3725de8f54112d65"
   },
   "sharedMapsFrom": "rail_viaduct_l1"
 }

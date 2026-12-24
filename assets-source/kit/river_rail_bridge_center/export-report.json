@@ -2,16 +2,16 @@
   "blender": "5.2.2 LTS",
   "generator": {
     "path": "scripts/blender/kit/river_rail_bridge_center.py",
-    "sha256": "ebc6579d092cf1ae8e7b3a2e454b3c1eeda9925ee62acf23c27493743afe13cb"
+    "sha256": "021c63cf1d93bcc08c3222f8ca9ccd10ca0d960257e26b5aeec8ed42b85dd1a3"
   },
   "generatorDeps": [
     {
       "path": "scripts/blender/kit/_rail.py",
-      "sha256": "58dd9b13349d931609b92a82f76220d959600b0f9d18339144aab6114dec93e7"
+      "sha256": "7dc5620ec42556f954bf0af2439e744c1931c68e3252791ed38a5c400d99b60b"
     },
     {
       "path": "scripts/blender/kit/_rail_bridge.py",
-      "sha256": "a784221f1f9d34c52baaee071158dab7e57fcc9402a27641bed2f855e12e283e"
+      "sha256": "17ab39b727efbfa17a3e0e770e1954b105d64e682676bcdcceab5ec2a0b5b183"
     },
     {
       "path": "scripts/blender/kit/_river.py",
@@ -23,7 +23,7 @@
     },
     {
       "path": "scripts/blender/kit/_river_dress.py",
-      "sha256": "3761223a50d85b8cdfb1cb1bce63902d91e82278ebf608f2185e3de35981deb5"
+      "sha256": "7fc84fbebebd93e0ac38c7e68787050c6f4b4e124d7227ad1d75bf1a9eed6774"
     },
     {
       "path": "scripts/blender/kit/_road.py",
@@ -32,8 +32,8 @@
   ],
   "lodTris": {
     "river_rail_bridge_center_lod0": 842,
-    "river_rail_bridge_center_lod1": 262,
-    "river_rail_bridge_center_lod2": 64
+    "river_rail_bridge_center_lod1": 384,
+    "river_rail_bridge_center_lod2": 124
   },
   "nodes": [
     "river_rail_bridge_center",

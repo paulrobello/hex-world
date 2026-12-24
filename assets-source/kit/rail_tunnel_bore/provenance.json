@@ -17,11 +17,11 @@
     },
     {
       "path": "scripts/blender/kit/_rail.py",
-      "sha256": "91f6d2f909039bc83e5c7e3bc2c0266c97f8ebe8caa976bbef2959f34baaa6d1"
+      "sha256": "7dc5620ec42556f954bf0af2439e744c1931c68e3252791ed38a5c400d99b60b"
     },
     {
       "path": "scripts/blender/kit/_rail_tunnel_bore.py",
-      "sha256": "536f1e02bc00ce33b59dd416f9d26c9f05d70fbd88a703c5d8882dbc38fd53bc"
+      "sha256": "65fb7f8ae7b2fb472d2c976d9e9e14002ad2362642733a6d29804a4e9541e1bb"
     },
     {
       "path": "scripts/blender/kit/_rock.py",
@@ -256,7 +256,7 @@
           "iron": 64,
           "rail_ballast": 10,
           "rail_head": 4,
-          "rail_sleeper": 80,
+          "rail_sleeper": 240,
           "rail_steel": 24,
           "stone": 224,
           "turf": 24
@@ -265,6 +265,7 @@
           "glass": 32,
           "rail_ballast": 10,
           "rail_head": 4,
+          "rail_sleeper": 60,
           "rail_steel": 24,
           "stone": 16,
           "turf": 24
@@ -520,13 +521,12 @@
       ]
     },
     "lod2Drops": {
-      "rail_sleeper": "under a pixel at 400 m: a sleeper is 0.26 m wide (0.8 px at 0.31 m/px), inside the bore",
       "rail_tunnel_bore_iron": "under a pixel at 400 m: the lamp iron is 0.03 m bars and a 0.21 m cap (0.1 to 0.7 px at 0.31 m/px), inside the bore"
     },
     "lodTris": [
       1454,
-      462,
-      110
+      622,
+      170
     ],
     "marginPx": 8,
     "maxRayDistanceM": 0.12,
@@ -556,13 +556,13 @@
     },
     {
       "lod": 1,
-      "tris": 462,
-      "ratio": 0.3177441540577717
+      "tris": 622,
+      "ratio": 0.42778541953232463
     },
     {
       "lod": 2,
-      "tris": 110,
-      "ratio": 0.07565337001375516
+      "tris": 170,
+      "ratio": 0.11691884456671252
     }
   ],
   "collider": {
@@ -593,7 +593,7 @@
         "bc7": 1070924,
         "astc": 1069605
       },
-      "glbBytes": 113236
+      "glbBytes": 120816
     },
     "textureEncodes": [
       {
@@ -757,8 +757,8 @@
   "derivedFiles": [
     {
       "path": "assets/kit/p1/rail_tunnel_bore/rail_tunnel_bore.glb",
-      "sha256": "77581d99867cba2836a17971ced285fdf4b41876cc0b1f0a6f71f3b19f682468",
-      "bytes": 113236
+      "sha256": "ba0005681c0fc04934ec221d6731742d56914e4c9f9094987d0508c18991f7c2",
+      "bytes": 120816
     },
     {
       "path": "assets/kit/p1/rail_tunnel_bore/rail_tunnel_bore.albedo.bc7.ktx2",
@@ -877,7 +877,7 @@
   "license": "MIT (original work, Hex World repo)",
   "validation": {
     "pass": true,
-    "date": "2026-12-24T00:26:46.514Z",
+    "date": "2026-12-24T04:09:24.938Z",
     "checks": [
       "kit_gate geometry",
       "kit_gate textures",
@@ -910,6 +910,13 @@
       "gate": "piece",
       "status": "approved",
       "notes": "Approved in chat (\"the rest are approved\") from docs/review/approvals.html, generated 2026-12-03."
+    },
+    {
+      "gate": "piece",
+      "status": "pending",
+      "revision": "track-lods",
+      "requested": "2026-12-23",
+      "notes": "Pending owner review; not an approval. The track no longer turns from brown to grey as LOD1 takes over at 150 m: LOD1 draws each sleeper's top and long sides (was the top alone) and LOD2 one wide sleeper per four (was none). LOD0 is unchanged. Triangles: LOD0 1,454 (unchanged), LOD1 622 (was 462), LOD2 170 (was 110), inside the existing budgets. Stills to review: docs/checkpoints/rail-lod-and-tunnel-ring/rail-150m.jpg, docs/checkpoints/rail-lod-and-tunnel-ring/rail-150m-pieces.jpg and docs/checkpoints/rail-lod-and-tunnel-ring/rail-400m.jpg. The controller records the owner's decision."
     }
   ]
 }

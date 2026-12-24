@@ -30,5 +30,12 @@
     "gate": "piece",
     "status": "approved",
     "notes": "Approved in chat (\"approved\") on 2026-12-03: VD-Q1 final (approved ferns, painted coping-course streaks, drip cards dropped per O1) with the VD-Q4 shared map set, reviewed from docs/checkpoints/rail_viaduct/vdq1-final-*.jpg, sheet.jpg and heights.jpg."
+  },
+  {
+    "gate": "piece",
+    "status": "pending",
+    "revision": "track-lods",
+    "requested": "2026-12-23",
+    "notes": "Pending owner review; not an approval. The track no longer turns from brown to grey as LOD1 takes over at 150 m: LOD1 draws each sleeper's top and long sides (was the top alone) and LOD2 one wide sleeper per four (was none). LOD0 is unchanged. Triangles: LOD0 3,214 (unchanged), LOD1 1,444 (was 1,284), LOD2 420 (was 360), inside the existing budgets. Stills to review: docs/checkpoints/rail-lod-and-tunnel-ring/rail-150m.jpg, docs/checkpoints/rail-lod-and-tunnel-ring/rail-150m-pieces.jpg and docs/checkpoints/rail-lod-and-tunnel-ring/rail-400m.jpg. The controller records the owner's decision."
   }
 ]

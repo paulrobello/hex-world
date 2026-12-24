@@ -2,16 +2,16 @@
   "blender": "5.2.2 LTS",
   "generator": {
     "path": "scripts/blender/kit/rail_road_crossing_center.py",
-    "sha256": "01ff0d858f7d38966709517e32e9878c3bcd3b1476fab0a432ffe3c2aa5c3801"
+    "sha256": "6e026ae3c64898c647058f0e6cb8182c6531807f0e91136a79f264b497eeb448"
   },
   "generatorDeps": [
     {
       "path": "scripts/blender/kit/_rail.py",
-      "sha256": "58dd9b13349d931609b92a82f76220d959600b0f9d18339144aab6114dec93e7"
+      "sha256": "7dc5620ec42556f954bf0af2439e744c1931c68e3252791ed38a5c400d99b60b"
     },
     {
       "path": "scripts/blender/kit/_rail_crossing.py",
-      "sha256": "8e87321c51b873dcad9ba3e9242c4845637c50bb653c440658de9524bf62c06c"
+      "sha256": "76c2af471f560f7e181e376fdaf9acadfe290e33230c586eb1a67638904cadff"
     },
     {
       "path": "scripts/blender/kit/_road.py",
@@ -24,8 +24,8 @@
   ],
   "lodTris": {
     "rail_road_crossing_center_lod0": 1640,
-    "rail_road_crossing_center_lod1": 732,
-    "rail_road_crossing_center_lod2": 186
+    "rail_road_crossing_center_lod1": 820,
+    "rail_road_crossing_center_lod2": 234
   },
   "nodes": [
     "rail_road_crossing_center",

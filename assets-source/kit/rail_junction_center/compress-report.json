@@ -1,15 +1,17 @@
 {
   "name": "rail_junction_center",
-  "date": "2026-10-20T04:24:07.599Z",
+  "date": "2026-12-24T02:47:49.521Z",
   "toolVersions": {
-    "gltfTransform": "4.3.0",
-    "meshoptimizer": "0.25.0",
+    "gltfTransform": "4.5.1",
+    "meshoptimizer": "1.3.0",
     "ktxSoftware": "ktx version: v4.4.2",
-    "node": "v24.18.0"
+    "node": "v26.15.1"
   },
   "settings": {
     "meshopt": "EXT_meshopt_compression QUANTIZE (FLOAT attributes)",
     "uastcQuality": 4,
+    "uastcThreads": 1,
+    "uastcAslrOff": true,
     "zstd": 18,
     "rdo": {
       "albedo": {
@@ -48,8 +50,8 @@
       "transfer": "linear",
       "vkFormat": 145,
       "levels": 10,
-      "bytes": 14570,
-      "sha256": "ac7944c652ffd774977128a91e7e2faf39fcb588ee2b9d661473e0d15fbc1021"
+      "bytes": 14554,
+      "sha256": "8c440f411dc6fc7815481e2885e58d724e825a186cba6692930de15034878ad1"
     },
     {
       "channel": "masks",
@@ -59,8 +61,8 @@
       "transfer": "linear",
       "vkFormat": 157,
       "levels": 10,
-      "bytes": 13486,
-      "sha256": "86342a1d34e1502484eb8fef4f450f56cde260b5d4097432ffd26fc390cc0ad9"
+      "bytes": 13453,
+      "sha256": "e6e86d3f92fef36fcadc59ea4a66e3cbae73f93380b490c3a54f241b1838d257"
     },
     {
       "channel": "masks",
@@ -76,13 +78,13 @@
     "class": "piece",
     "ktxMax": 1500000,
     "ktxBytes": {
-      "bc7": 14570,
-      "astc": 13486
+      "bc7": 14554,
+      "astc": 13453
     },
-    "glbBytes": 147656
+    "glbBytes": 163172
   },
   "glb": {
-    "bytes": 147656,
-    "sha256": "01da58bf86d3c88f0bbf4bf4a0f678cd8910d2f0d9fc7b0fbe45027e8d63ddbf"
+    "bytes": 163172,
+    "sha256": "835825eef5cb703d2f97737a6094a06386da8dc2aa56b731efc16989edf9c2cc"
   }
 }

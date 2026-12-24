@@ -39,7 +39,7 @@
         "v": 0.015041881240904331
       }
     },
-    "shared": false
+    "shared": true
   },
   "blender": "5.2.2 LTS",
   "cageExtrusionM": 0.05,
@@ -304,13 +304,11 @@
       55
     ]
   },
-  "lod2Drops": {
-    "viaduct_sleeper": "sleepers 0.26 m wide: under a pixel at 400 m (0.31 m), as on rail_straight_center, whose LOD2 has none"
-  },
+  "lod2Drops": {},
   "lodTris": [
     3214,
-    1284,
-    360
+    1444,
+    420
   ],
   "marginPx": 8,
   "maxRayDistanceM": 0.12,

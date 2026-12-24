@@ -207,7 +207,7 @@
         "iron": 64,
         "rail_ballast": 10,
         "rail_head": 4,
-        "rail_sleeper": 80,
+        "rail_sleeper": 240,
         "rail_steel": 24,
         "stone": 224,
         "turf": 24
@@ -216,6 +216,7 @@
         "glass": 32,
         "rail_ballast": 10,
         "rail_head": 4,
+        "rail_sleeper": 60,
         "rail_steel": 24,
         "stone": 16,
         "turf": 24
@@ -471,13 +472,12 @@
     ]
   },
   "lod2Drops": {
-    "rail_sleeper": "under a pixel at 400 m: a sleeper is 0.26 m wide (0.8 px at 0.31 m/px), inside the bore",
     "rail_tunnel_bore_iron": "under a pixel at 400 m: the lamp iron is 0.03 m bars and a 0.21 m cap (0.1 to 0.7 px at 0.31 m/px), inside the bore"
   },
   "lodTris": [
     1454,
-    462,
-    110
+    622,
+    170
   ],
   "marginPx": 8,
   "maxRayDistanceM": 0.12,

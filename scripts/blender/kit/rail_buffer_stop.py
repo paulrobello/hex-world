@@ -398,7 +398,7 @@ def track_occluder():
     pitch = 2 * hexgeo.APOTHEM / round(2 * hexgeo.APOTHEM / _rail.SLEEPER_PITCH)
     frames = [((x, 0.0), (0.0, 1.0)) for x in (-4.0, STOP_U)]
     sleepers = [((STOP_U - (k + 0.5) * pitch, 0.0), (0.0, 1.0), (1.0, 0.0)) for k in range(11)]
-    m = _rail.track(frames, sleepers, top_only=False)
+    m = _rail.track(frames, sleepers, 0)
     mat = materials.pbr_material(f"{PIECE}_occluder", (0.5, 0.5, 0.5, 1.0), 0.9)
     return m.obj(f"{PIECE}_track_occ", {s: mat for s in _rail.SLOTS})
 

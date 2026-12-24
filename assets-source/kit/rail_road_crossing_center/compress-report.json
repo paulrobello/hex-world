@@ -1,15 +1,17 @@
 {
   "name": "rail_road_crossing_center",
-  "date": "2026-10-20T02:50:41.474Z",
+  "date": "2026-12-24T02:47:51.652Z",
   "toolVersions": {
-    "gltfTransform": "4.3.0",
-    "meshoptimizer": "0.25.0",
+    "gltfTransform": "4.5.1",
+    "meshoptimizer": "1.3.0",
     "ktxSoftware": "ktx version: v4.4.2",
-    "node": "v24.18.0"
+    "node": "v26.15.1"
   },
   "settings": {
     "meshopt": "EXT_meshopt_compression QUANTIZE (FLOAT attributes)",
     "uastcQuality": 4,
+    "uastcThreads": 1,
+    "uastcAslrOff": true,
     "zstd": 18,
     "rdo": {
       "albedo": {
@@ -48,8 +50,8 @@
       "transfer": "linear",
       "vkFormat": 145,
       "levels": 10,
-      "bytes": 12692,
-      "sha256": "533830cd544bb3cf40767c3a142c3a5f919ebf1ca97acba6fcace3e5f3dd128d"
+      "bytes": 12667,
+      "sha256": "a0fa9204b544e63d168db3afc3e780b434ec355988ff5e9b119d57921d988168"
     },
     {
       "channel": "masks",
@@ -59,8 +61,8 @@
       "transfer": "linear",
       "vkFormat": 157,
       "levels": 10,
-      "bytes": 12149,
-      "sha256": "ab5e53cc52dff3c9f879c40fa599a33e19c5890438f4be709ad94b5e96d517ad"
+      "bytes": 12125,
+      "sha256": "64c9a908c1799de2f2863612a18c915115c9f37fd3a638459eff38518bb5bb0a"
     },
     {
       "channel": "masks",
@@ -76,13 +78,13 @@
     "class": "piece",
     "ktxMax": 1500000,
     "ktxBytes": {
-      "bc7": 12692,
-      "astc": 12149
+      "bc7": 12667,
+      "astc": 12125
     },
-    "glbBytes": 133728
+    "glbBytes": 141660
   },
   "glb": {
-    "bytes": 133728,
-    "sha256": "a3db9d3dabd53d4e3567cce58f4d29ce16ec34a61afda646bab4fdb4f5b13279"
+    "bytes": 141660,
+    "sha256": "5fdce05d914f63f3aa5e21ce755817dcc7777533f267828416e88100c764760d"
   }
 }

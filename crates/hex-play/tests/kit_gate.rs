@@ -5803,13 +5803,8 @@ fn orphan_kit_artifacts_names_each_kind() {
 /// (2026-10-25) and record no reason. Shrink only: a rebuild records its reason in the bake
 /// report's `lod2Drops` and leaves this list (`lod_slot_errors`).
 const LOD2_DROPS_BEFORE_RULE: &[(&str, &str)] = &[
-    ("rail_straight_center", "rail_sleeper"),
-    ("rail_bend_60_center", "rail_sleeper"),
-    ("rail_bend_120_center", "rail_sleeper"),
     ("rail_junction_center", "rail_lever"),
-    ("rail_junction_center", "rail_sleeper"),
     ("rail_road_crossing_center", "rail_crossing_gate"),
-    ("rail_road_crossing_center", "rail_sleeper"),
     ("house_pad", "house_pad_edging"),
     ("bakery_pad", "bakery_pad_edging"),
     ("house_cottage", "house_cottage_frame"),
@@ -5845,7 +5840,6 @@ const LOD2_DROPS_BEFORE_RULE: &[(&str, &str)] = &[
     ("rail_station_shelter", "rail_station_timber"),
     ("boat_rowing", "boat_rowing_bronze"),
     ("boat_sail", "boat_sail_wicker"),
-    ("river_rail_bridge_center", "rail_sleeper"),
     ("river_spring_center", "river_lily"),
 ];
 

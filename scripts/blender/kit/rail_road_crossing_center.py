@@ -12,8 +12,8 @@ import _rail_crossing
 
 PIECE = "rail_road_crossing_center"
 # Rail path segments and road-ramp rows per LOD (LOD0, LOD1, LOD2). LOD1 keeps two gate bars and no
-# keep posts; LOD2 has no gates, no sleepers and a one-slab deck.
-RAIL_SEGMENTS = (8, 2, 1)
+# keep posts; LOD2 has no gates and a one-slab deck.
+RAIL_SEGMENTS = (8, 1, 1)
 ARM_ROWS = (8, 3, 1)
 
 _rail_crossing.build_piece(PIECE, RAIL_SEGMENTS, ARM_ROWS, __file__)

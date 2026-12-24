@@ -4,16 +4,16 @@
   "route": "scripted",
   "generator": {
     "path": "scripts/blender/kit/river_rail_bridge_center.py",
-    "sha256": "ebc6579d092cf1ae8e7b3a2e454b3c1eeda9925ee62acf23c27493743afe13cb"
+    "sha256": "021c63cf1d93bcc08c3222f8ca9ccd10ca0d960257e26b5aeec8ed42b85dd1a3"
   },
   "generatorDeps": [
     {
       "path": "scripts/blender/kit/_rail.py",
-      "sha256": "58dd9b13349d931609b92a82f76220d959600b0f9d18339144aab6114dec93e7"
+      "sha256": "7dc5620ec42556f954bf0af2439e744c1931c68e3252791ed38a5c400d99b60b"
     },
     {
       "path": "scripts/blender/kit/_rail_bridge.py",
-      "sha256": "a784221f1f9d34c52baaee071158dab7e57fcc9402a27641bed2f855e12e283e"
+      "sha256": "17ab39b727efbfa17a3e0e770e1954b105d64e682676bcdcceab5ec2a0b5b183"
     },
     {
       "path": "scripts/blender/kit/_river.py",
@@ -25,7 +25,7 @@
     },
     {
       "path": "scripts/blender/kit/_river_dress.py",
-      "sha256": "3761223a50d85b8cdfb1cb1bce63902d91e82278ebf608f2185e3de35981deb5"
+      "sha256": "7fc84fbebebd93e0ac38c7e68787050c6f4b4e124d7227ad1d75bf1a9eed6774"
     },
     {
       "path": "scripts/blender/kit/_road.py",
@@ -38,10 +38,10 @@
   },
   "blender": "5.2.2 LTS",
   "toolVersions": {
-    "gltfTransform": "4.3.0",
-    "meshoptimizer": "0.25.0",
+    "gltfTransform": "4.5.1",
+    "meshoptimizer": "1.3.0",
     "ktxSoftware": "ktx version: v4.4.2",
-    "node": "v24.18.0"
+    "node": "v26.15.1"
   },
   "bake": {
     "blender": "5.2.2 LTS",
@@ -88,8 +88,8 @@
     "lod2Drops": {},
     "lodTris": [
       842,
-      262,
-      64
+      384,
+      124
     ],
     "marginPx": 0,
     "masks": {
@@ -137,13 +137,13 @@
     },
     {
       "lod": 1,
-      "tris": 262,
-      "ratio": 0.31116389548693585
+      "tris": 384,
+      "ratio": 0.45605700712589076
     },
     {
       "lod": 2,
-      "tris": 64,
-      "ratio": 0.07600950118764846
+      "tris": 124,
+      "ratio": 0.14726840855106887
     }
   ],
   "collider": {
@@ -196,7 +196,7 @@
         "bc7": 19463,
         "astc": 19025
       },
-      "glbBytes": 74496
+      "glbBytes": 88132
     },
     "textureEncodes": [
       {
@@ -235,8 +235,8 @@
   "derivedFiles": [
     {
       "path": "assets/kit/p1/river_rail_bridge_center/river_rail_bridge_center.glb",
-      "sha256": "a9c9d3b923f611a9730496799a109be00d5e9c44ee72de4e57b9aa37d5cc9ac7",
-      "bytes": 74496
+      "sha256": "855041671124dca91af37ae5531187195c30eb3ec714133377635efda8b92b92",
+      "bytes": 88132
     },
     {
       "path": "assets/kit/p1/river_rail_bridge_center/river_rail_bridge_center.masks.bc7.ktx2",
@@ -286,7 +286,7 @@
   "license": "MIT (original work, Hex World repo)",
   "validation": {
     "pass": true,
-    "date": "2026-10-26T16:22:26.575Z",
+    "date": "2026-12-24T04:09:16.789Z",
     "checks": [
       "kit_gate geometry",
       "kit_gate textures",
@@ -360,6 +360,13 @@
       "gate": "piece",
       "status": "approved",
       "notes": "Approved in chat (\"all approved with your recomendations\", 2026-10-26, from the open-questions page and docs/review/approvals.html): A22, review sheet docs/checkpoints/riverbank-scatter/sheet.jpg."
+    },
+    {
+      "gate": "piece",
+      "status": "pending",
+      "revision": "track-lods",
+      "requested": "2026-12-23",
+      "notes": "Pending owner review; not an approval. The track no longer turns from brown to grey as LOD1 takes over at 150 m: LOD1 draws each sleeper's top and long sides (was the top alone) and LOD2 one wide sleeper per four (was none). LOD0 is unchanged. The LOD1 track loses one straight cut to stay in the budget. Triangles: LOD0 842 (unchanged), LOD1 384 (was 262), LOD2 124 (was 64), inside the existing budgets. Stills to review: docs/checkpoints/rail-lod-and-tunnel-ring/rail-150m.jpg, docs/checkpoints/rail-lod-and-tunnel-ring/rail-150m-pieces.jpg and docs/checkpoints/rail-lod-and-tunnel-ring/rail-400m.jpg. The controller records the owner's decision."
     }
   ]
 }

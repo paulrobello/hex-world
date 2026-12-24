@@ -572,17 +572,23 @@ def branch_rects():
     return [r for r, _ in BRANCH]
 
 
-def add_sleeper(m, r, top_only):
+def add_sleeper(m, r, ends):
     c, d, ha, hc = r
     ax = ((d[0], d[1], 0.0), (-d[1], d[0], 0.0), (0.0, 0.0, 1.0))
     zc = (_rail.SLEEPER_TOP + _rail.SLEEPER_BOTTOM) / 2
     hz = (_rail.SLEEPER_TOP - _rail.SLEEPER_BOTTOM) / 2
-    if top_only:
-        p = [(c[0] + i * ha * d[0] - j * hc * d[1], c[1] + i * ha * d[1] + j * hc * d[0])
-             for i, j in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
-        m.face([m.add((x, y, _rail.SLEEPER_TOP)) for x, y in p], _rail.SLEEPER, (0, 0, 1))
-        return
-    m.obox((c[0], c[1], zc), ax, (ha, hc, hz), _rail.SLEEPER, skip=((2, -1),))
+    m.obox((c[0], c[1], zc), ax, (ha, hc, hz), _rail.SLEEPER, skip=((2, -1),) if ends else ((2, -1), (1, -1), (1, 1)))
+
+
+def add_sleepers(m, lod):
+    """Every timber and sleeper, as `_rail.track` draws them: whole in LOD0, without their ends in LOD1, one per four in LOD2."""
+    for rects in (timbers(), straight_rects(), branch_rects()):
+        if lod < 2:
+            for r in rects:
+                add_sleeper(m, r, lod == 0)
+        else:
+            for c, d, _, hc in _rail.every(rects, _rail.FAR_GROUP):
+                _rail.Mesh.sleeper(m, c, (-d[1], d[0]), d, False, _rail.FAR_GROUP, hc)
 
 
 # --- ground frame, rodding and stretcher bar ----------------------------------------------------
@@ -628,6 +634,7 @@ def lod_mesh(lod):
         add_rail(m, [main_xy(BLADE_TIP + BLADE_LEN, -RT), main_xy(FROG_S - THROAT, -RT)], caps=False)
         ths = [math.degrees(math.atan2(arc_y_at_s(R_OUT, s) - CY, -s)) for s in (1.4, FROG_S - THROAT)]
         add_rail(m, [arc_xy(R_OUT, th) for th in ths], caps=False)
+        add_sleepers(m, lod)
         return m
     pa = a_before(lod)
     nb = len(blade_s((0.1, 0.3, 0.6)[lod], BLADE_TIP + BLADE_LEN))
@@ -641,12 +648,7 @@ def lod_mesh(lod):
             mid = pts[len(pts) // 2]
             ref = (mid[0] - c[0], mid[1] - c[1])
         add_rail(m, pts, ref=ref)
-    for r in timbers():
-        add_sleeper(m, r, lod == 1)
-    for r in straight_rects():
-        add_sleeper(m, r, lod == 1)
-    for r in branch_rects():
-        add_sleeper(m, r, lod == 1)
+    add_sleepers(m, lod)
     lever_parts(m, lod)
     return m
 

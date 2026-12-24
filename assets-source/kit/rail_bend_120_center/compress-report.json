@@ -1,15 +1,17 @@
 {
   "name": "rail_bend_120_center",
-  "date": "2026-10-21T00:13:12.250Z",
+  "date": "2026-12-24T02:47:47.600Z",
   "toolVersions": {
-    "gltfTransform": "4.3.0",
-    "meshoptimizer": "0.25.0",
+    "gltfTransform": "4.5.1",
+    "meshoptimizer": "1.3.0",
     "ktxSoftware": "ktx version: v4.4.2",
-    "node": "v24.18.0"
+    "node": "v26.15.1"
   },
   "settings": {
     "meshopt": "EXT_meshopt_compression QUANTIZE (FLOAT attributes)",
     "uastcQuality": 4,
+    "uastcThreads": 1,
+    "uastcAslrOff": true,
     "zstd": 18,
     "rdo": {
       "albedo": {
@@ -48,8 +50,8 @@
       "transfer": "linear",
       "vkFormat": 145,
       "levels": 10,
-      "bytes": 15387,
-      "sha256": "c64f6eecca5eefd9a264f2ee503ef7ebad945ad388462b7dc601ecb8852eb1ed"
+      "bytes": 15231,
+      "sha256": "a993136fb210c4ac21934eadc3bac2e660d4979810a94ebb07701583035f9273"
     },
     {
       "channel": "masks",
@@ -59,8 +61,8 @@
       "transfer": "linear",
       "vkFormat": 157,
       "levels": 10,
-      "bytes": 14224,
-      "sha256": "1c8a93469effedb96280007d794dd699477cf37d6be4c24a169bfbd4ecd78b38"
+      "bytes": 14085,
+      "sha256": "0f925f26358211cded32d24f1b40f091cbbc7303bd326ef12652609628abae8b"
     },
     {
       "channel": "masks",
@@ -76,13 +78,13 @@
     "class": "piece",
     "ktxMax": 1500000,
     "ktxBytes": {
-      "bc7": 15387,
-      "astc": 14224
+      "bc7": 15231,
+      "astc": 14085
     },
-    "glbBytes": 86756
+    "glbBytes": 98536
   },
   "glb": {
-    "bytes": 86756,
-    "sha256": "0ab467a7e5fdcb3dac491898aadb17afe925d2cd79ebb72a1445e73735e4b5ba"
+    "bytes": 98536,
+    "sha256": "5e6200e9faa61e800c0d003d316d78f97570c373f0cdb7e87f4fb951e331bc18"
   }
 }

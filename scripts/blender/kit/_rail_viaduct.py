@@ -11,7 +11,7 @@ Frame: Blender x runs along the track (edge 3 at -x, edge 0 at +x), y across it,
 (x, y, z) = Blender (x, z, -y). The pivot is the hex centre on the tile's ground.
 
 - Track: `_rail.track` along `_rail.straight_frames` exactly as rail_straight_center builds it (8, 2, 2
-  segments; full sleepers, sleeper tops, none), checked unlifted against `_rail.section()` and
+  segments, l3 one cut fewer at LOD1; full sleepers, no ends, one per four), checked unlifted against `_rail.section()` and
   `_rail.interior_errors`, then lifted by the deck height, so its section at both lane borders is the
   rail section raised by N x LEVEL_STEP. Its slots are renamed (`viaduct_*`), so runtime ground rules
   can tell the deck from rail on the ground.
@@ -78,17 +78,17 @@ TRACK_PX_PER_M = 24  # atlas px per metre on the track masks island (12 masks px
 TRACK_T = _rail.SINK_T + 0.1
 
 # Per LOD: voussoirs per arch, map scale of the big stone faces, coping segments, track segments,
-# sleepers ("full", "top", None), whether the rings (and the string course) are drawn.
+# whether the rings (and the string course) are drawn.
 # "scale" maps the faces and the parapets' outer faces, "minor" the barrels, the pier sides and the
 # parapets' inner faces (cells span scale x the panel); "string" draws the string course (an 8 cm
 # ledge, two pixels at LOD1's 150 m), "under" the undersides of the coping and the string course
 # (seen only from below the deck).
 LOD = [
-    {"vous": 11, "scale": 1.0, "minor": 1.0, "cop": 28, "track": 8, "sleepers": "full", "ring": True, "string": True,
+    {"vous": 11, "scale": 1.0, "minor": 1.0, "cop": 28, "track": 8, "ring": True, "string": True,
      "under": True},
-    {"vous": 7, "scale": 1.0, "minor": 2.0, "cop": 4, "track": 2, "sleepers": "top", "ring": True, "string": False,
+    {"vous": 7, "scale": 1.0, "minor": 2.0, "cop": 4, "track": 2, "ring": True, "string": False,
      "under": False},
-    {"vous": 5, "scale": 2.5, "minor": 5.0, "cop": 1, "track": 2, "sleepers": None, "ring": False, "string": False,
+    {"vous": 5, "scale": 2.5, "minor": 5.0, "cop": 1, "track": 2, "ring": False, "string": False,
      "under": False},
 ]
 TRACK_SLOTS = {_rail.BALLAST: "viaduct_ballast", _rail.SLEEPER: "viaduct_sleeper", _rail.STEEL: "viaduct_steel",
@@ -459,9 +459,8 @@ def build_stone(name, n, lod, isl, mats):
 def build_track(name, n, lod, isl, mats):
     """rail_straight_center's track at this LOD, checked at ground height, then lifted to the deck."""
     d = LOD[lod]
-    sl = d["sleepers"]
-    m = _rail.track(_rail.straight_frames(d["track"]), _rail.straight_sleepers() if sl else None,
-                    top_only=sl == "top")
+    tall = lod == 1 and n == 3  # its LOD1 is at the ceiling
+    m = _rail.track(_rail.straight_frames(1 if tall else d["track"]), _rail.straight_sleepers(), lod, ridges=13 if tall else 0)
     o = m.obj(name, {k: mats[v] for k, v in TRACK_SLOTS.items()})
     errs = _rail.border_section_errors(o, (0, 3)) + _rail.interior_errors(o, (0, 3))
     assert not errs, "\n".join(errs)
@@ -833,8 +832,7 @@ def build_piece(n, generator):
                   "orm": {"size": tp.ORM_SIZE, "colorspace": "linear"},
                   "masks": {"size": tp.MASK_SIZE, "colorspace": "linear"}},
         texelDensityPxPerM={"stone": density, "fern": gdens}, bakeStats=stats, lodTris=tris,
-        lod2Drops={"viaduct_sleeper": "sleepers 0.26 m wide: under a pixel at 400 m (0.31 m), as on "
-                                      "rail_straight_center, whose LOD2 has none"},
+        lod2Drops={},
         islands={k: [v.x0, v.y0, v.pw, v.ph] for k, v in sorted(isl.items())},
         viaduct={"deckLevel": n, "deckM": hh["H"], "railTopOverTileM": round(hh["H"] + _rail.RAIL_TOP, 4),
                  "ballastTopOverTileM": round(hh["H"] + _rail.BALLAST_TOP, 4), "springingM": round(hh["S"], 4),

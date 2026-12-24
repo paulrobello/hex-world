@@ -4,16 +4,16 @@
   "route": "scripted",
   "generator": {
     "path": "scripts/blender/kit/rail_junction_center.py",
-    "sha256": "63e844ac6fc0783e4691fc089fab0fa2593e6bb12bc9ed3e19bc82eb8b7d5fe7"
+    "sha256": "6c57eb57c997834a78e90677b32ee76d948746ce5ad62562d2097158b9af3667"
   },
   "generatorDeps": [
     {
       "path": "scripts/blender/kit/_rail.py",
-      "sha256": "58dd9b13349d931609b92a82f76220d959600b0f9d18339144aab6114dec93e7"
+      "sha256": "7dc5620ec42556f954bf0af2439e744c1931c68e3252791ed38a5c400d99b60b"
     },
     {
       "path": "scripts/blender/kit/_rail_junction.py",
-      "sha256": "d58bd698a0ce1d1331a5f408eb89da71b2e79d0271320959ec5b79f2cfb55974"
+      "sha256": "74c4ae4060c91e0497ee705826137dbaa737356b20c5e833f0d627f0e88cab79"
     }
   ],
   "authoringAgent": {
@@ -22,10 +22,10 @@
   },
   "blender": "5.2.2 LTS",
   "toolVersions": {
-    "gltfTransform": "4.3.0",
-    "meshoptimizer": "0.25.0",
+    "gltfTransform": "4.5.1",
+    "meshoptimizer": "1.3.0",
     "ktxSoftware": "ktx version: v4.4.2",
-    "node": "v24.18.0"
+    "node": "v26.15.1"
   },
   "bake": {
     "blender": "5.2.2 LTS",
@@ -38,8 +38,8 @@
     "device": "none",
     "lodTris": [
       2720,
-      1104,
-      235
+      1320,
+      319
     ],
     "marginPx": 0,
     "masks": {
@@ -125,13 +125,13 @@
     },
     {
       "lod": 1,
-      "tris": 1104,
-      "ratio": 0.40588235294117647
+      "tris": 1320,
+      "ratio": 0.4852941176470588
     },
     {
       "lod": 2,
-      "tris": 235,
-      "ratio": 0.08639705882352941
+      "tris": 319,
+      "ratio": 0.11727941176470588
     }
   ],
   "collider": {
@@ -196,10 +196,10 @@
       "class": "piece",
       "ktxMax": 1500000,
       "ktxBytes": {
-        "bc7": 14570,
-        "astc": 13486
+        "bc7": 14554,
+        "astc": 13453
       },
-      "glbBytes": 147656
+      "glbBytes": 163172
     },
     "textureEncodes": [
       {
@@ -210,8 +210,8 @@
         "transfer": "linear",
         "vkFormat": 145,
         "levels": 10,
-        "bytes": 14570,
-        "sha256": "ac7944c652ffd774977128a91e7e2faf39fcb588ee2b9d661473e0d15fbc1021"
+        "bytes": 14554,
+        "sha256": "8c440f411dc6fc7815481e2885e58d724e825a186cba6692930de15034878ad1"
       },
       {
         "channel": "masks",
@@ -221,8 +221,8 @@
         "transfer": "linear",
         "vkFormat": 157,
         "levels": 10,
-        "bytes": 13486,
-        "sha256": "86342a1d34e1502484eb8fef4f450f56cde260b5d4097432ffd26fc390cc0ad9"
+        "bytes": 13453,
+        "sha256": "e6e86d3f92fef36fcadc59ea4a66e3cbae73f93380b490c3a54f241b1838d257"
       },
       {
         "channel": "masks",
@@ -238,18 +238,18 @@
   "derivedFiles": [
     {
       "path": "assets/kit/p1/rail_junction_center/rail_junction_center.glb",
-      "sha256": "01da58bf86d3c88f0bbf4bf4a0f678cd8910d2f0d9fc7b0fbe45027e8d63ddbf",
-      "bytes": 147656
+      "sha256": "835825eef5cb703d2f97737a6094a06386da8dc2aa56b731efc16989edf9c2cc",
+      "bytes": 163172
     },
     {
       "path": "assets/kit/p1/rail_junction_center/rail_junction_center.masks.bc7.ktx2",
-      "sha256": "ac7944c652ffd774977128a91e7e2faf39fcb588ee2b9d661473e0d15fbc1021",
-      "bytes": 14570
+      "sha256": "8c440f411dc6fc7815481e2885e58d724e825a186cba6692930de15034878ad1",
+      "bytes": 14554
     },
     {
       "path": "assets/kit/p1/rail_junction_center/rail_junction_center.masks.astc.ktx2",
-      "sha256": "86342a1d34e1502484eb8fef4f450f56cde260b5d4097432ffd26fc390cc0ad9",
-      "bytes": 13486
+      "sha256": "e6e86d3f92fef36fcadc59ea4a66e3cbae73f93380b490c3a54f241b1838d257",
+      "bytes": 13453
     },
     {
       "path": "assets/kit/p1/rail_junction_center/rail_junction_center.masks.png",
@@ -289,7 +289,7 @@
   "license": "MIT (original work, Hex World repo)",
   "validation": {
     "pass": true,
-    "date": "2026-10-20T04:25:04.002Z",
+    "date": "2026-12-24T04:09:00.735Z",
     "checks": [
       "kit_gate geometry",
       "kit_gate textures",
@@ -322,6 +322,13 @@
       "gate": "piece",
       "status": "approved",
       "notes": "Approved in chat (\"all models approved\") from docs/review/approvals.html, generated 2026-10-20."
+    },
+    {
+      "gate": "piece",
+      "status": "pending",
+      "revision": "track-lods",
+      "requested": "2026-12-23",
+      "notes": "Pending owner review; not an approval. The track no longer turns from brown to grey as LOD1 takes over at 150 m: LOD1 draws each sleeper's top and long sides (was the top alone) and LOD2 one wide sleeper per four (was none). LOD0 is unchanged. Triangles: LOD0 2,720 (unchanged), LOD1 1,320 (was 1,104), LOD2 319 (was 235), inside the existing budgets. Stills to review: docs/checkpoints/rail-lod-and-tunnel-ring/rail-150m.jpg, docs/checkpoints/rail-lod-and-tunnel-ring/rail-150m-pieces.jpg and docs/checkpoints/rail-lod-and-tunnel-ring/rail-400m.jpg. The controller records the owner's decision."
     }
   ]
 }

@@ -9,8 +9,8 @@
   "device": "none",
   "lodTris": [
     1272,
-    528,
-    152
+    634,
+    188
   ],
   "marginPx": 0,
   "masks": {
@@ -77,7 +77,7 @@
     "radiusM": 23.999999999999996,
     "segments": [
       24,
-      12,
+      11,
       4
     ],
     "tilePointStepDeg": 2.5,

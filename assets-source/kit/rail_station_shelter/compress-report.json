@@ -1,16 +1,17 @@
 {
   "name": "rail_station_shelter",
-  "date": "2026-10-26T06:33:04.727Z",
+  "date": "2026-12-24T03:01:33.122Z",
   "toolVersions": {
-    "gltfTransform": "4.3.0",
-    "meshoptimizer": "0.25.0",
+    "gltfTransform": "4.5.1",
+    "meshoptimizer": "1.3.0",
     "ktxSoftware": "ktx version: v4.4.2",
-    "node": "v24.18.0"
+    "node": "v26.15.1"
   },
   "settings": {
     "meshopt": "EXT_meshopt_compression QUANTIZE (FLOAT attributes)",
     "uastcQuality": 4,
     "uastcThreads": 1,
+    "uastcAslrOff": true,
     "zstd": 18,
     "rdo": {
       "albedo": {
@@ -84,6 +85,6 @@
   },
   "glb": {
     "bytes": 71060,
-    "sha256": "cd2f516a6d79f4661ba8a28a2af0b48ed1a6e9c20e0033da8d486db6e4d8764f"
+    "sha256": "437ffbd29766c006dc8f9b841c526b908fdad30045070cf7ae96c180a911d729"
   }
 }

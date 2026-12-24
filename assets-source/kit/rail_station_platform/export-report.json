@@ -2,7 +2,7 @@
   "blender": "5.2.2 LTS",
   "generator": {
     "path": "scripts/blender/kit/rail_station_platform.py",
-    "sha256": "d4caac7409e13c72777f1923b9817423d0ffc0a80b721547dfd090eeaab1c0f3"
+    "sha256": "3bf1353d745c6c467d2bc58ecfaecbb8fa9b6d755bd703abed2c2de8d91ba7ec"
   },
   "generatorDeps": [
     {
@@ -15,11 +15,11 @@
     },
     {
       "path": "scripts/blender/kit/_rail.py",
-      "sha256": "58dd9b13349d931609b92a82f76220d959600b0f9d18339144aab6114dec93e7"
+      "sha256": "7dc5620ec42556f954bf0af2439e744c1931c68e3252791ed38a5c400d99b60b"
     },
     {
       "path": "scripts/blender/kit/_station.py",
-      "sha256": "209e332552e597ee14783740d3f103734b1e63c721053d7972443875399b9ed0"
+      "sha256": "d17d11175cf3b6e39f1c5e1f298fe64b8afe4519ab379167b53c3e372ea66ebb"
     }
   ],
   "lodTris": {
