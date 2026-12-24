@@ -1,6 +1,6 @@
 # Rail track at a distance, and the dark ring in the road tunnel
 
-Status: waiting for the owner. Two fixes approved on 2026-12-23 (TJQ3 O1 and TJQ4 O1 of `../tunnel-arch-joints/`):
+Status: owner approved 2026-12-23 (RGQ1, RLQ1 and RLQ2, all O1, "o1 to all"), merged. Two fixes the owner asked for the same day (TJQ3 O1 and TJQ4 O1 of `../tunnel-arch-joints/`):
 
 - **Rail track:** it no longer turns from brown to grey 150 m from the camera, where the game changes to LOD1.
 - **Road tunnel:** the dark ring where the portal meets the bore is gone while the tunnel is complete.
@@ -106,7 +106,7 @@ scripts. Their triangles are identical. The harbor draws no track.
 
 Stills cannot show flicker in motion.
 
-## Questions for the owner
+## Questions for the owner (all answered O1, 2026-12-23)
 
 - **RLQ1.** Does the track look right at both changes of LOD? Recommended: accept, from `rail-150m.jpg` and `rail-play.jpg`.
 - **RLQ2.** Is the remaining change at 400 m acceptable (RLF3)? From a low camera two views still change colour, and from

@@ -42,5 +42,14 @@
     "revision": "tunnel-ring",
     "requested": "2026-12-23",
     "notes": "Pending owner review; not an approval. The faded barrel and the dark lining behind the ring moved to their own slots, road_tunnel_portal_barrel_back and road_tunnel_portal_lining_back, which the runtime hides while the tunnel is complete. Every triangle, UV and baked map is as before, so a portal alone or in an unfinished tunnel looks the same. Triangles: LOD0 1,478, LOD1 668, LOD2 206 (unchanged). Stills to review: docs/checkpoints/rail-lod-and-tunnel-ring/ring-outside.jpg and docs/checkpoints/rail-lod-and-tunnel-ring/portal-unchanged.jpg. The controller records the owner's decision."
+  },
+  {
+    "who": "Paul Robello (owner)",
+    "when": "2026-12-23",
+    "gate": "piece",
+    "status": "approved",
+    "revision": "tunnel-ring",
+    "requested": "2026-12-23",
+    "notes": "Approved in chat (\"o1 to all\") on 2026-12-23: RGQ1 O1: the road tunnel without its dark ring, reviewed from in-engine stills (docs/checkpoints/rail-lod-and-tunnel-ring/)."
   }
 ]

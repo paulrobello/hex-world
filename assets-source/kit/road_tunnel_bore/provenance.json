@@ -605,6 +605,15 @@
       "revision": "tunnel-ring",
       "requested": "2026-12-23",
       "notes": "Pending owner review; not an approval. The bore's stone runs on past each end through the portal to the back of the arch, where the portal's dark lining stood, so no dark ring shows in a complete tunnel. It is drawn only at an end that meets a portal, and its occlusion lightens toward the open air. The bore itself is unchanged; the atlas is packed anew for two more islands. Triangles: LOD0 1,256 (was 984), LOD1 362 (was 230), LOD2 150 (was 114), inside the prop budget. Stills to review: docs/checkpoints/rail-lod-and-tunnel-ring/ring-outside.jpg, docs/checkpoints/rail-lod-and-tunnel-ring/ring-inside.jpg and docs/checkpoints/rail-lod-and-tunnel-ring/ring-lods.jpg. The controller records the owner's decision."
+    },
+    {
+      "who": "Paul Robello (owner)",
+      "when": "2026-12-23",
+      "gate": "piece",
+      "status": "approved",
+      "revision": "tunnel-ring",
+      "requested": "2026-12-23",
+      "notes": "Approved in chat (\"o1 to all\") on 2026-12-23: RGQ1 O1: the road tunnel without its dark ring, reviewed from in-engine stills (docs/checkpoints/rail-lod-and-tunnel-ring/)."
     }
   ]
 }
