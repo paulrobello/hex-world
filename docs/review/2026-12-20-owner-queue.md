@@ -376,7 +376,7 @@ Page https://artifacts.pardev.net/a/01a2a564eac177dda2fd7453afc30600, branch `fi
 - **THA1.** Merge the fix (pools start at the vehicle's front; the engine's lamp sits on its smokebox)? O1 merge (recommended) / O2 another pass.
 - **THQ1.** Other vehicles still throw one straight-edged pool. O1 leave it / O2 two soft pools per car like the player's, as a separate change (recommended).
 - **Owner report** (2026-12-23, on the crossing pair: "the before and after at the train crossing shows light shining from the car toward the left"): the light is a sedan's, hidden behind the engine on the far side. Two older faults: a pool passes under a vehicle in front of it, and it is a flat sheet, so the crossing's raised deck hides it (the pickup's own light too). Both are fixed on this branch before THA1 goes back to the owner. THA1 and THQ1 are not answered.
-- **Second pass** (2026-12-23, `820ec63`, code `1ddac4d`): pools end at the vehicle ahead and follow raised road, on the same page (v3). checkall-ci passes (1,689 tests). In the reported view a strip of the far sedan's light still passes in front of the engine, which has not yet covered that lane. Open: THA1.
+- **Second pass** (2026-12-23, `820ec63`, code `1ddac4d`): pools end at the vehicle ahead and follow raised road, on the same page (v3). checkall-ci passes (1,689 tests). In the reported view a strip of the far sedan's light still passes in front of the engine, which has not yet covered that lane. THA1 answered O1 (owner, 2026-12-23: "o1 to all").
 
 ## Tunnel arch joints (2026-12-23, card `01a2a48b3dbf`)
 
@@ -396,3 +396,4 @@ Page https://artifacts.pardev.net/a/01a2a65b690b72a09e342659e8148564, branch `wo
 - **RGQ1.** Merge the road tunnel without its dark ring? O1 merge (recommended) / O2 another pass.
 - **RLQ1.** Merge the rail track fix at 150 m? O1 merge (recommended) / O2 another pass.
 - **RLQ2.** Accept what is left at 400 m: two low views still change colour, more than before the fix (22 and 24 of 255, were 19 and 14), and from above the wide far sleepers look like blocks. Both were seen only zoomed in. O1 accept (recommended) / O2 spend more LOD2 triangles.
+- **ANSWER** (owner, 2026-12-23: "o1 to all"): RGQ1 O1 merge; RLQ1 O1 merge; RLQ2 O1 accept the rest at 400 m. The same answer covers THA1 O1, merge the headlight fix, listed with them.
