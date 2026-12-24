@@ -695,6 +695,50 @@ for (const query of ["?scenario=water_kit&kit_src=fixture_tiled&post=full", "?sc
   });
 }
 
+// 8a2. A volcano erupting in play (P6, crates/hex-play/src/volcano.rs): the lava and the smoke are drawn, so
+// both pipelines compile in the browser (WGSL uniformity is not checked natively) and fit WebGPU's default
+// 16. `erupt` holds the flow, its state and phases are read back, and no WebGPU error is raised.
+{
+  const clamp = WEBGPU_DEFAULT_SAMPLED;
+  const query = "?scenario=play&post=full&tier_warm=off";
+  await withPage(gpuArgs(), async (page) => {
+    await page.addInitScript(clampSampledTextures, clamp);
+    await page.addInitScript(countSampledTextures);
+    await page.goto(base + pinHigh(query));
+    const tag = `volcano ${query} (clamped ${clamp})`;
+    if (!(await page.waitForFunction(() => window.hexWorld?.ready() === true, null, { timeout: 90_000 }).then(() => true, () => false))) {
+      fail(`${tag}: never ready; sampled textures per stage max ${(await page.evaluate(() => window.__sampledTextures))?.max}`);
+      return;
+    }
+    await page.evaluate(() => {
+      const h = window.hexWorld;
+      h.selectTile("meadow"); h.placeTile(0, 1);
+      h.selectTile("volcano"); h.placeTile(0, 3);
+      h.cmd({ cmd: "camera", pos: [54, 62, 190], look_at: [41.6, 26, 72] });
+    });
+    const volcano = () => page.evaluate(() => window.hexWorld.state().play?.volcanoes?.[0]);
+    const risen = Date.now() + 90_000;
+    while (Date.now() < risen && !((await volcano())?.next_in > 0)) await page.waitForTimeout(200);
+    const own = await volcano();
+    if (!own || own.phase === "rest") fail(`${tag}: a placed volcano does not erupt once it has risen: ${JSON.stringify(own)}`);
+    await page.evaluate(() => window.hexWorld.cmd({ cmd: "erupt", q: 0, r: 3, at: 11, hold: true }));
+    const drawn = Date.now() + 60_000;
+    while (Date.now() < drawn && !(await page.evaluate(() =>
+      ["lava", "plume"].every((p) => (window.__sampledTextures?.volcano ?? []).some((k) => k.pass === p)))))
+      await page.waitForTimeout(200);
+    await frames(page, 120);
+    const held = await volcano();
+    const { sampled, limit } = await page.evaluate(() => ({ sampled: window.__sampledTextures, limit: window.__deviceSampledLimit }));
+    console.log(`${tag}: ${JSON.stringify(held)}; pipelines ${JSON.stringify(sampled?.volcano)}`);
+    if (held?.phase !== "flow" || held.t !== 11 || held.held !== true) fail(`${tag}: erupt did not hold the flow: ${JSON.stringify(held)}`);
+    for (const pass of ["lava", "plume"])
+      if (!(sampled?.volcano ?? []).some((k) => k.pass === pass)) fail(`${tag}: no ${pass} pipeline was created`);
+    if (limit !== clamp) fail(`${tag}: device limit ${limit}, expected ${clamp}`);
+    if (!(sampled?.max <= clamp)) fail(`${tag}: a pipeline layout uses ${sampled?.max} sampled textures`);
+    await page.locator("canvas#hex-world").screenshot({ path: "e2e/test-results/smoke-volcano.png" });
+  });
+}
+
 // 8b. Quality warm-up in play (crates/hex-play/src/tier/warm.rs, PRD §9.2): with the device clamped to
 // 16, the same water world at High warms Medium's pipelines once idle. They must fit the clamp (the
 // kit forward without SSAO and the normal prepass samples 14), and a change to Medium afterwards

@@ -260,6 +260,14 @@
       "mountain-r4.webp",
       "mountain-r5.webp"
     ],
+    "volcano": [
+      "volcano-r0.webp",
+      "volcano-r1.webp",
+      "volcano-r2.webp",
+      "volcano-r3.webp",
+      "volcano-r4.webp",
+      "volcano-r5.webp"
+    ],
     "crater_pool": [
       "crater_pool-r0.webp",
       "crater_pool-r1.webp",
@@ -503,6 +511,14 @@
       ]
     },
     "mountain": {
+      "distance_m": 320.0,
+      "look_at": [
+        0.0,
+        12.0,
+        10.0
+      ]
+    },
+    "volcano": {
       "distance_m": 320.0,
       "look_at": [
         0.0,

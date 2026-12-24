@@ -180,13 +180,32 @@ fn ring_scatter_matches_meadow_density() {
 /// meadow-like cap. The mountain's (P6) likewise in [`MOUNTAIN_PINE_BAND`] on its own cap.
 #[test]
 fn massif_pines_stand_on_the_lower_slopes() {
-    footprint_pines_stand_on_the_lower_slopes("massif_granite", PINE_BAND, MASSIF_CAP);
-    footprint_pines_stand_on_the_lower_slopes("mountain", MOUNTAIN_PINE_BAND, MOUNTAIN_CAP);
+    for (id, band, cap) in [
+        ("massif_granite", PINE_BAND, MASSIF_CAP),
+        ("mountain", MOUNTAIN_PINE_BAND, MOUNTAIN_CAP),
+    ] {
+        let (n, raised) = footprint_pines_stand_in_their_band(id, band, cap);
+        assert!(
+            2 * raised > n,
+            "{id}: {raised} of {n} pines stand over 2 m up the flanks"
+        );
+    }
     let c = catalog();
     assert!(ring_band(c.get("forest").unwrap(), "tree_forest").is_none());
 }
 
-fn footprint_pines_stand_on_the_lower_slopes(id: &str, band: (f32, f32), cap: &str) {
+/// The volcano's spruce (P6) stand in [`VOLCANO_PINE_BAND`] on its own cap, round the foot of a cone
+/// that rises straight from flat meadow (spec 2026-12-23), so none is up a flank.
+#[test]
+fn volcano_pines_stand_round_its_foot() {
+    let (_, raised) =
+        footprint_pines_stand_in_their_band("volcano", VOLCANO_PINE_BAND, VOLCANO_CAP);
+    assert_eq!(raised, 0);
+}
+
+/// A footprint tile's pines over 16 seeds: all on `cap` in `band`, on the ground, with some in every
+/// ring cell. Returns how many there are and how many stand over 2 m up.
+fn footprint_pines_stand_in_their_band(id: &str, band: (f32, f32), cap: &str) -> (usize, usize) {
     let c = catalog();
     let def = c.get(id).unwrap();
     let g = prepared(def).unwrap();
@@ -229,10 +248,7 @@ fn footprint_pines_stand_on_the_lower_slopes(id: &str, band: (f32, f32), cap: &s
         }
     }
     assert_eq!(cells.len(), 6, "{id}: {n} pines over {cells:?}");
-    assert!(
-        2 * raised > n,
-        "{id}: {raised} of {n} pines stand over 2 m up the flanks"
-    );
+    (n, raised)
 }
 
 /// Spec 2026-11-13 D9: the single-tile hill and peak scatter Meadow's rules (theirs lead with

@@ -48,7 +48,7 @@ fn manifest_piece_ids() -> BTreeSet<String> {
 /// farm, the wheat field, the bakery and the rail tiles ahead of P3 (PRD §5.4), the massif (A52) and the
 /// single-tile hill and peak (spec 2026-11-13):
 /// edges 0..5 for each inventory tile (the centre's, for a footprint tile).
-const F1: [(&str, [SocketKind; 6]); 58] = [
+const F1: [(&str, [SocketKind; 6]); 59] = [
     ("meadow", [Grass, Grass, Grass, Grass, Grass, Grass]),
     ("forest", [Forest, Forest, Forest, Forest, Forest, Forest]),
     ("oak", [Forest, Forest, Forest, Forest, Forest, Forest]),
@@ -115,6 +115,7 @@ const F1: [(&str, [SocketKind; 6]); 58] = [
     ("peak_granite", [Grass, Grass, Grass, Grass, Grass, Grass]),
     ("crater", [Grass, Grass, Grass, Grass, Grass, Grass]),
     ("mountain", [Grass, Grass, Grass, Grass, Grass, Grass]),
+    ("volcano", [Grass, Grass, Grass, Grass, Grass, Grass]),
     ("crater_pool", [Grass, Grass, Grass, Grass, Grass, Grass]),
     ("road_ramp", [Road, Grass, Grass, Road, Grass, Grass]),
     (
@@ -276,7 +277,7 @@ fn footprint_tiles_have_eighteen_plain_outer_edges() {
     let mega: Vec<&TileDef> = c.tiles().iter().filter(|t| t.is_mega()).collect();
     assert_eq!(
         mega.iter().map(|t| t.id.as_str()).collect::<Vec<_>>(),
-        ["massif_granite", "mountain"]
+        ["massif_granite", "mountain", "volcano"]
     );
     for t in mega {
         let outer = &t.footprint.as_ref().unwrap().outer;

@@ -643,6 +643,9 @@ fn block_landforms(v: &mut Vec<Placement>) {
     // its ring stays two clear cells from the massif's and from the rest of the layout, out of the
     // massif's shadow (which falls to -x/-z).
     v.push(place("mountain", -7, 2, 0));
+    // The volcano (P6, the third footprint tile) at rotation 0, anchored on (-8, 7), two clear cells
+    // south of the mountain's ring and out of its shadow. Its lava part is not drawn here.
+    v.push(place("volcano", -8, 7, 0));
     // The crater's pool variant (owner CR5 O1) on (-3, -5), two cells west of it and of the
     // massif's ring.
     v.push(place("crater_pool", -3, -5, 0));
@@ -1187,6 +1190,10 @@ pub fn finish_kit(
                 let Some(part) = part_of(p.piece, lod, name) else {
                     continue;
                 };
+                // The volcano at rest is complete without its lava, whose material is play's.
+                if p.piece == crate::volcano::PIECE && part == crate::volcano::LAVA_PART {
+                    continue;
+                }
                 if let Some(node) = gltf_nodes.get(h)
                     && let Some(pm) = node.mesh.as_ref().and_then(|h| gltf_meshes.get(h))
                 {
@@ -1289,8 +1296,8 @@ mod tests {
     use super::*;
     use hex_assets::parse_manifest;
 
-    const PINNED_LEN: usize = 300;
-    const PINNED_HASH: u64 = 0x3146_6129_0c93_7802;
+    const PINNED_LEN: usize = 301;
+    const PINNED_HASH: u64 = 0x59c8_aa50_88f2_5e32;
 
     /// Every prop, tree and hero piece of the manifest is placed by [`kit_layout`] or has a
     /// `data/pieces.ron` `showcase: NotShowcased(reason)`, and no such piece is placed, so a new

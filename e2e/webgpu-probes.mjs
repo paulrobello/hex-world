@@ -33,7 +33,9 @@ export function clampSampledTextures(lim) {
 // assets/shaders/boid_material.wesl). `precip` lists `{ sampled, ibl, transmission }` for each render
 // pipeline whose fragment module is the precipitation particles' (it declares `snow_alpha`,
 // assets/shaders/precip.wesl). `sky` lists `{ sampled, transmission }` for each render pipeline whose
-// fragment module is the sky layer (it declares `cloud_target`, assets/shaders/sky.wesl). `created`
+// fragment module is the sky layer (it declares `cloud_target`, assets/shaders/sky.wesl). `volcano`
+// lists `{ pass, sampled }` for the volcano's pipelines, `pass` being "lava" (it declares `crust_ride`,
+// assets/shaders/lava.wesl) or "plume" (`billow_octaves`, assets/shaders/plume.wesl). `created`
 // counts every render pipeline created, and `labels` lists their labels in order.
 export function countSampledTextures() {
   const FRAGMENT = 2;
@@ -48,7 +50,8 @@ export function countSampledTextures() {
   const grassModules = new WeakMap();
   const precipModules = new WeakMap();
   const skyModules = new WeakSet();
-  const stats = { max: 0, layouts: [], kit: [], tilt: [], water: [], boid: [], grass: [], precip: [], sky: [], created: 0, labels: [] };
+  const volcanoModules = new WeakMap();
+  const stats = { max: 0, layouts: [], kit: [], tilt: [], water: [], boid: [], grass: [], precip: [], sky: [], volcano: [], created: 0, labels: [] };
   window.__sampledTextures = stats;
   const csm = GPUDevice.prototype.createShaderModule;
   GPUDevice.prototype.createShaderModule = function (desc) {
@@ -56,6 +59,8 @@ export function countSampledTextures() {
     const code = typeof desc?.code === "string" ? desc.code : "";
     // `ibl`: the module was composed with ENVIRONMENT_MAP (Bevy declares the env-map bindings only then),
     // so a pipeline specialized before the IBL cubemaps loaded is distinguishable from the final one.
+    if (/\bcrust_ride\b/.test(code)) volcanoModules.set(mod, "lava");
+    if (/\bbillow_octaves\b/.test(code)) volcanoModules.set(mod, "plume");
     if (/\btile_inv_m\b/.test(code))
       kitModules.set(mod, { pass: /\bmasks_texture\b/.test(code) ? "forward" : "prepass", ibl: /diffuse_environment_map/.test(code) });
     // Water scenario (crates/hex-render/src/water.rs): the water surface declares `wave_count`, the
@@ -135,6 +140,11 @@ export function countSampledTextures() {
       const sampled = perLayout.get(desc.layout) ?? null;
       const transmission = ((perLayoutGroups.get(desc.layout) ?? [])[0] ?? []).includes(24);
       if (!stats.sky.some((k) => k.sampled === sampled && k.transmission === transmission)) stats.sky.push({ sampled, transmission });
+    }
+    const vp = desc?.fragment?.module && volcanoModules.get(desc.fragment.module);
+    if (vp) {
+      const sampled = perLayout.get(desc.layout) ?? null;
+      if (!stats.volcano.some((k) => k.pass === vp && k.sampled === sampled)) stats.volcano.push({ pass: vp, sampled });
     }
     const mod = desc?.fragment?.module && kitModules.get(desc.fragment.module);
     if (!mod) return;

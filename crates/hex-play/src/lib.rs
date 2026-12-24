@@ -20,6 +20,7 @@ pub mod precip;
 pub mod ride;
 pub mod tier;
 pub mod trains;
+pub mod volcano;
 pub mod walk;
 pub mod water;
 /// Installs play presentation after `HexRenderPlugin`, before the first schedule runs.
@@ -39,6 +40,7 @@ impl Plugin for HexPlayPlugin {
                 headlights::HeadlightsPlugin,
                 farm::FarmPlugin,
                 boats::BoatsPlugin,
+                volcano::VolcanoPlugin,
                 boids::BoidsPlugin {
                     budget: boids::BoidBudget::for_tier(config.tier),
                 },

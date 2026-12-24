@@ -4,11 +4,11 @@ Start here in a fresh session (Claude Code or Claude Desktop). Then read `CLAUDE
 
 ## State
 
-- 2026-12-24 (9:05 AM PST): **Volcano and desert are being built; nothing waits on Paul.** Local `main` holds unpushed commits after `7d2def5`; `make checkall-ci` has not run on them. They go out with the next push once it is green.
-  - **Volcano** (card `01a2a6bf30de`): two agents in their own worktrees, one on the kit piece and its registration, one on the eruption runtime. The interface between them is the contract section of the volcano spec (`crates/hex-render/src/volcano.rs`). Next: merge the two together, time the eruption on MiniMac under the load guard (proposed limit 0.75 ms at p95), run web-smoke, thumbs and checkall-ci, then show Paul stills at rest and erupting, noon and night, before the merge.
+- 2026-12-24 (9:05 AM PST): **The volcano is merged and the desert is being built; nothing waits on Paul.** `kit-check`, `checkall-ci`, `web-smoke` and `thumbs` passed on MiniMac for the merged code.
+  - **Volcano merged** (card `01a2a6bf30de`; owner VER1 and VEQ1 to VEQ5, all O1): the tile, its eruption and its sounds. One eruption adds 0.33 to 0.40 ms at p95 at High on MiniMac (limit 0.75). Evidence `docs/checkpoints/volcano/` and `docs/checkpoints/volcano-eruption/README.md`. Not measured: other tiers, night, several volcanoes at once, browser timing, Safari.
   - **Desert** (card `01a2a8b49ae0`): references approved (DSQ1 to DSQ3 all O1). Two agents: ground, edges and engine support, and the seven scatter props. The ground agent merges the props branch. Paul sees in-engine stills before the merge.
-  - **Expect a rebase:** both branches edit the tile catalog, the kit manifest, `data/pieces.ron`, the kit scene and `AWAITING_THUMBNAILS`.
-  - **Sounds:** volcano rumble, burst and hiss approved and shipped, silent until the eruption runtime plays them (0, 4 and 6 s). shop-bell-4 to -6 replace shop-bell-1 and -3.
+  - **Expect a rebase of the desert onto the volcano:** both edit the tile catalog, the kit manifest, `data/pieces.ron`, the kit scene and `AWAITING_THUMBNAILS`.
+  - **Sounds:** volcano rumble, burst and hiss approved and shipped; the eruption plays them at 0, 4 and 6 s. shop-bell-4 to -6 replace shop-bell-1 and -3.
   - **Provenance:** `make kit-provenance` and `make kit-material-provenance` now require `MODEL=<model id>` (`a32c7bf`); 16 rail and tunnel records were corrected to Opus 5.6.
   - **MiniMac:** heavy hex-world jobs take turns through `~/scratch/hexw-turn.sh <label> <command>`. Remove it, `~/scratch/.hexw-turn` and the `hexw-*` scratch trees when the four agents are done, and release the booking (ends 1:00 PM PST; another project has the host from 1:02 PM to 3:02 PM).
 

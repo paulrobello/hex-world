@@ -194,7 +194,7 @@ fn ring_errors(id: &str, rings: &[Vec<[f32; 2]>], base: bool) -> Vec<String> {
 /// ring cells, kind `hero`, whose cap border is the footprint's 18-edge flower outline at the grass
 /// level, so each outer edge meets a level-equal `meadow_base` the way two meadows meet. Kind `hero`
 /// runs none of the single-hex ring checks, so `footprint_base_errors` carries all of them.
-const FOOTPRINT_BASES: &[&str] = &["massif_granite", "mountain"];
+const FOOTPRINT_BASES: &[&str] = &["massif_granite", "mountain", "volcano"];
 
 /// Runtime corner `i` of the cell centred at `c`, at 30° + 60°·i in XZ (hexgeo `corner`).
 fn cell_corner(c: [f32; 2], i: usize) -> [f32; 2] {
@@ -570,6 +570,11 @@ const MASSIF_TEXEL_MIN_PX_PER_M: f32 = 20.0;
 /// (docs/checkpoints/mountain/integration.md).
 const MOUNTAIN_TEXEL_MIN_PX_PER_M: f32 = 15.0;
 
+/// The volcano's unique rock and ash (P6, scoped as A54): about 4,300 m² of cone and crater and
+/// 240 m² of ash on one 2048² atlas measure a 20.1 px/m median at LOD0, the massif's floor
+/// (docs/checkpoints/volcano/integration.md).
+const VOLCANO_TEXEL_MIN_PX_PER_M: f32 = 20.0;
+
 /// The single-tile landforms' unique rock and scree (spec 2026-11-13 D8, scoped as A54): each piece's
 /// measured LOD0 density on its 1024² atlas rounded down to a multiple of 5 px/m, never under the
 /// massif's 20. hill_meadow's slabs measure 54.7 px/m, peak_granite's 18 m of granite 24.5 px/m,
@@ -594,7 +599,7 @@ const WATERFALL_TEXEL_MIN_PX_PER_M: &[(&str, f32)] = &[
 
 /// A piece's texel-density floor: `BOULDER_TEXEL_MIN_PX_PER_M` for the B1 set,
 /// `MASSIF_TEXEL_MIN_PX_PER_M` for massif_granite, `MOUNTAIN_TEXEL_MIN_PX_PER_M` for the mountain,
-/// `LANDFORM_TEXEL_MIN_PX_PER_M` for the
+/// `VOLCANO_TEXEL_MIN_PX_PER_M` for the volcano, `LANDFORM_TEXEL_MIN_PX_PER_M` for the
 /// single-tile landforms, `WATERFALL_TEXEL_MIN_PX_PER_M` for the fall faces, else
 /// `TEXEL_MIN_PX_PER_M`.
 fn texel_min(id: &str) -> f32 {
@@ -610,6 +615,8 @@ fn texel_min(id: &str) -> f32 {
         MASSIF_TEXEL_MIN_PX_PER_M
     } else if id == "mountain" {
         MOUNTAIN_TEXEL_MIN_PX_PER_M
+    } else if id == "volcano" {
+        VOLCANO_TEXEL_MIN_PX_PER_M
     } else {
         TEXEL_MIN_PX_PER_M
     }
@@ -6707,4 +6714,317 @@ fn still_pool_bases_hold_the_engine_basin() {
     }
     assert!(seen > 0, "no tile has a still pool");
     fail(e);
+}
+
+// ---------------------------------------------------------------------------------------------
+// The volcano's lava part and vent (P6, docs/superpowers/specs/2026-12-23-volcano-design.md, "Contract
+// between the piece and the eruption").
+
+/// How far over that LOD's rock the lava surface lies (m), square to the rock triangle each lava
+/// triangle covers, with 2 mm for float rounding.
+const LAVA_CLEARANCE: (f32, f32) = (0.05, 0.10);
+/// The tongues, and the lava on them, end within this of the pivot (m).
+const LAVA_REACH_MAX: f32 = 35.0;
+/// Longest step between LOD0's ribbon rows along the bed (m), so a flow front moves smoothly.
+const LAVA_LOD0_STEP_MAX: f32 = 1.3;
+
+/// A triangle's corners, each a position and its UV0.
+type UvTri = [([f32; 3], [f32; 2]); 3];
+
+fn uv_tris(
+    m: &gltf::Mesh,
+    buffers: &[gltf::buffer::Data],
+    keep: impl Fn(&str) -> bool,
+) -> Vec<UvTri> {
+    let mut out = vec![];
+    for prim in m
+        .primitives()
+        .filter(|p| keep(p.material().name().unwrap_or_default()))
+    {
+        let r = prim.reader(|b| Some(&buffers[b.index()]));
+        let pos: Vec<[f32; 3]> = r.read_positions().unwrap().collect();
+        let uv: Vec<[f32; 2]> = r.read_tex_coords(0).unwrap().into_f32().collect();
+        let idx: Vec<u32> = r.read_indices().unwrap().into_u32().collect();
+        out.extend(
+            idx.as_chunks::<3>()
+                .0
+                .iter()
+                .map(|t| t.map(|i| (pos[i as usize], uv[i as usize]))),
+        );
+    }
+    out
+}
+
+/// The height of the highest triangle over (x, z), if any.
+fn height_over(tris: &[[Vec3; 3]], x: f32, z: f32) -> Option<f32> {
+    tris.iter()
+        .filter_map(|[a, b, c]| {
+            let d = (b.z - c.z) * (a.x - c.x) + (c.x - b.x) * (a.z - c.z);
+            if d.abs() < 1e-9 {
+                return None;
+            }
+            let l0 = ((b.z - c.z) * (x - c.x) + (c.x - b.x) * (z - c.z)) / d;
+            let l1 = ((c.z - a.z) * (x - c.x) + (a.x - c.x) * (z - c.z)) / d;
+            let l2 = 1.0 - l0 - l1;
+            (l0 >= -1e-5 && l1 >= -1e-5 && l2 >= -1e-5).then_some(l0 * a.y + l1 * b.y + l2 * c.y)
+        })
+        .reduce(f32::max)
+}
+
+/// The lava contract's errors for one LOD: over the rock by `LAVA_CLEARANCE` everywhere, within
+/// `LAVA_REACH_MAX`, UV0 in [0, 1], s (UV0.y) 0 at the vent's axis, 0.2 at the lip and 1 at the end of each
+/// of the three channels (bearings 0, 120 and 240 degrees), rising evenly along each ribbon's centre
+/// line (u = 0.5), in steps of at most `LAVA_LOD0_STEP_MAX` at LOD0.
+fn lava_errors(lod: usize, lava: &[UvTri], rock: &[[Vec3; 3]]) -> Vec<String> {
+    let mut e = vec![];
+    let v3 = |p: [f32; 3]| Vec3::from(p);
+    let (mut lo, mut hi, mut under) = (f32::MAX, f32::MIN, 0);
+    for t in lava {
+        let [a, b, c] = t.map(|(p, _)| v3(p));
+        let (mid, n) = ((a + b + c) / 3.0, (b - a).cross(c - a).normalize());
+        // The rock triangle it covers: the one whose centre is nearest under its own.
+        let at = mid - n * 0.075;
+        let below = rock
+            .iter()
+            .min_by(|x, y| {
+                let d = |t: &[Vec3; 3]| ((t[0] + t[1] + t[2]) / 3.0).distance_squared(at);
+                d(x).total_cmp(&d(y))
+            })
+            .unwrap();
+        let up = (below[1] - below[0]).cross(below[2] - below[0]).normalize();
+        for p in [a, b, c] {
+            let d = (p - below[0]).dot(up);
+            (lo, hi) = (lo.min(d), hi.max(d));
+        }
+        let near: Vec<[Vec3; 3]> = rock
+            .iter()
+            .filter(|r| {
+                let x = |t: &[Vec3; 3], f: fn(f32, f32) -> f32| {
+                    t[1..]
+                        .iter()
+                        .fold(t[0], |m, p| Vec3::new(f(m.x, p.x), 0.0, f(m.z, p.z)))
+                };
+                let (rl, rh, tl, th) = (
+                    x(r, f32::min),
+                    x(r, f32::max),
+                    x(&[a, b, c], f32::min),
+                    x(&[a, b, c], f32::max),
+                );
+                rl.x <= th.x && rh.x >= tl.x && rl.z <= th.z && rh.z >= tl.z
+            })
+            .copied()
+            .collect();
+        for i in 0..=4 {
+            for j in 0..=4 - i {
+                let (u, v) = (i as f32 / 4.0, j as f32 / 4.0);
+                let p = a + (b - a) * u + (c - a) * v;
+                under += usize::from(height_over(&near, p.x, p.z).is_some_and(|y| y > p.y));
+            }
+        }
+    }
+    if lo < LAVA_CLEARANCE.0 - 0.002 || hi > LAVA_CLEARANCE.1 + 0.002 {
+        e.push(format!(
+            "LOD{lod}: the lava lies {lo:.3} to {hi:.3} m off the rock, not {LAVA_CLEARANCE:?}"
+        ));
+    }
+    if under > 0 {
+        e.push(format!("LOD{lod}: {under} lava samples lie under the rock"));
+    }
+    let verts: Vec<(Vec3, [f32; 2])> = lava.iter().flatten().map(|(p, uv)| (v3(*p), *uv)).collect();
+    let r = |p: Vec3| p.xz().length();
+    let reach = verts.iter().map(|(p, _)| r(*p)).fold(0.0, f32::max);
+    if reach > LAVA_REACH_MAX {
+        e.push(format!("LOD{lod}: the lava reaches {reach:.2} m"));
+    }
+    if verts
+        .iter()
+        .any(|(_, uv)| uv.iter().any(|c| !(-1e-4..=1.0001).contains(c)))
+    {
+        e.push(format!("LOD{lod}: a lava UV leaves [0, 1]"));
+    }
+    if !verts
+        .iter()
+        .any(|(p, uv)| r(*p) < 0.1 && uv[1].abs() < 0.01)
+    {
+        e.push(format!("LOD{lod}: no vertex on the axis at s = 0"));
+    }
+    for k in 0..3 {
+        let axis = Vec2::from_angle((120.0 * k as f32).to_radians());
+        let mut line: Vec<(f32, Vec3)> = verts
+            .iter()
+            .filter(|(p, uv)| {
+                (uv[0] - 0.5).abs() < 1e-3
+                    && p.xz().normalize_or_zero().dot(axis) > 0.9
+                    && r(*p) > 6.3
+            })
+            .map(|(p, uv)| (uv[1], *p))
+            .collect();
+        // A one-quad ribbon has no centre row: take the middle of its edges.
+        if line.is_empty() {
+            let edge = |u: f32| {
+                let mut v: Vec<(f32, Vec3)> = verts
+                    .iter()
+                    .filter(|(p, uv)| {
+                        (uv[0] - u).abs() < 1e-3
+                            && p.xz().normalize_or_zero().dot(axis) > 0.9
+                            && r(*p) > 6.3
+                    })
+                    .map(|(p, uv)| (uv[1], *p))
+                    .collect();
+                v.sort_by(|a, b| a.0.total_cmp(&b.0));
+                v.dedup_by(|a, b| (a.0 - b.0).abs() < 1e-4);
+                v
+            };
+            line = edge(0.0)
+                .into_iter()
+                .zip(edge(1.0))
+                .map(|((s, a), (_, b))| (s, (a + b) / 2.0))
+                .collect();
+        }
+        line.sort_by(|a, b| a.0.total_cmp(&b.0));
+        line.dedup_by(|a, b| (a.0 - b.0).abs() < 1e-4);
+        let (Some(first), Some(last)) = (line.first(), line.last()) else {
+            e.push(format!("LOD{lod} channel {k}: no ribbon"));
+            continue;
+        };
+        if (first.0 - 0.2).abs() > 0.01 || (r(first.1) - 6.5).abs() > 0.15 {
+            e.push(format!(
+                "LOD{lod} channel {k}: s {:.3} at {:.2} m, not 0.2 at the lip",
+                first.0,
+                r(first.1)
+            ));
+        }
+        if (last.0 - 1.0).abs() > 0.001 {
+            e.push(format!("LOD{lod} channel {k}: s ends at {:.3}", last.0));
+        }
+        let steps: Vec<f32> = line.windows(2).map(|w| w[1].1.distance(w[0].1)).collect();
+        let whole: f32 = steps.iter().sum();
+        // LOD2's few long chords cut the bed's curve, so evenness is read where the rows are close.
+        if lod < 2 {
+            for (w, d) in line.windows(2).zip(&steps) {
+                let rate = (w[1].0 - w[0].0) / 0.8 / (d / whole);
+                if !(0.7..=1.3).contains(&rate) {
+                    e.push(format!(
+                        "LOD{lod} channel {k}: s runs at {rate:.2} of its mean rate near s {:.2}",
+                        w[0].0
+                    ));
+                }
+            }
+        }
+        let longest = steps.iter().copied().fold(0.0, f32::max);
+        if lod == 0 && longest > LAVA_LOD0_STEP_MAX {
+            e.push(format!(
+                "LOD0 channel {k}: a {longest:.2} m step along the ribbon"
+            ));
+        }
+    }
+    e
+}
+
+/// The volcano's rock triangles in LOD `lod`, and its lava's.
+fn volcano_lod(lod: usize) -> (Vec<[Vec3; 3]>, Vec<UvTri>) {
+    let k = kits().pop().unwrap();
+    let p = k
+        .manifest
+        .pieces
+        .iter()
+        .find(|p| p.id == hex_render::volcano::PIECE)
+        .expect("the runtime kit holds the volcano");
+    let (doc, buffers, _) = plain(&k, p).unwrap();
+    let name = part_mesh_name(&p.id, hex_render::volcano::LAVA_PART, lod);
+    let node = doc
+        .nodes()
+        .find(|n| n.name() == Some(name.as_str()))
+        .unwrap_or_else(|| panic!("{name} missing"));
+    let (t, q, s) = node.transform().decomposed();
+    assert!(
+        Vec3::from(t).length() < 1e-4
+            && Quat::from_array(q).angle_between(Quat::IDENTITY) < 1e-4
+            && s == [1.0; 3],
+        "{name} stands off the pivot"
+    );
+    let body = mesh_named(&doc, &lod_mesh_name(&p.id, lod)).unwrap();
+    let rock = uv_tris(&body, &buffers, |m| m == "volcano_rock")
+        .iter()
+        .map(|t| t.map(|(p, _)| Vec3::from(p)))
+        .collect();
+    let lava = uv_tris(&mesh_named(&doc, &name).unwrap(), &buffers, |_| true);
+    (rock, lava)
+}
+
+#[test]
+fn volcano_lava_keeps_the_eruption_contract() {
+    fail(
+        (0..3)
+            .flat_map(|lod| {
+                let (rock, lava) = volcano_lod(lod);
+                lava_errors(lod, &lava, &rock)
+            })
+            .collect(),
+    );
+}
+
+/// The lava gate fails a part that touches the rock, floats off it, or runs its flow backwards.
+#[test]
+fn gate_catches_lava_off_its_contract() {
+    let (rock, lava) = volcano_lod(1);
+    assert_eq!(lava_errors(1, &lava, &rock), Vec::<String>::new());
+    let moved = |dy: f32| -> Vec<UvTri> {
+        lava.iter()
+            .map(|t| t.map(|(p, uv)| ([p[0], p[1] + dy, p[2]], uv)))
+            .collect()
+    };
+    for dy in [-0.1, 0.1] {
+        let e = lava_errors(1, &moved(dy), &rock);
+        assert!(e.iter().any(|m| m.contains("off the rock")), "{dy}: {e:?}");
+    }
+    let flipped: Vec<UvTri> = lava
+        .iter()
+        .map(|t| t.map(|(p, uv)| (p, [uv[0], 1.0 - uv[1]])))
+        .collect();
+    let e = lava_errors(1, &flipped, &rock);
+    assert!(e.iter().any(|m| m.contains("s = 0")), "{e:?}");
+}
+
+/// `hex_render::volcano`'s vent constants are the GLB's: the mean height and radius of the lip's crest
+/// between the three notches, and the mean height of the crater floor, on LOD0's rock.
+#[test]
+fn volcano_vent_constants_match_the_glb() {
+    use hex_render::volcano::{CRATER_FLOOR, LIP_HEIGHT, LIP_RADIUS};
+    let (rock, _) = volcano_lod(0);
+    let near: Vec<[Vec3; 3]> = rock
+        .iter()
+        .filter(|t| t.iter().any(|p| p.xz().length() < 9.0))
+        .copied()
+        .collect();
+    let at = |deg: f32, r: f32| {
+        let d = Vec2::from_angle(deg.to_radians()) * r;
+        height_over(&near, d.x, d.y).unwrap()
+    };
+    let (mut h, mut rad, mut n) = (0.0, 0.0, 0.0);
+    for deg in (0..360)
+        .step_by(4)
+        .filter(|d| (28..=92).contains(&(d % 120)))
+    {
+        let (y, r) = (0..=60)
+            .map(|i| 5.0 + 0.05 * i as f32)
+            .map(|r| (at(deg as f32, r), r))
+            .max_by(|a, b| a.0.total_cmp(&b.0))
+            .unwrap();
+        (h, rad, n) = (h + y, rad + r, n + 1.0);
+    }
+    let (mut floor, mut m) = (0.0, 0.0);
+    for deg in (0..360).step_by(15) {
+        for r in [0.5, 1.5, 2.5, 3.4] {
+            (floor, m) = (floor + at(deg as f32, r), m + 1.0);
+        }
+    }
+    let got = [h / n, rad / n, floor / m];
+    for (name, got, want) in [
+        ("LIP_HEIGHT", got[0], LIP_HEIGHT),
+        ("LIP_RADIUS", got[1], LIP_RADIUS),
+        ("CRATER_FLOOR", got[2], CRATER_FLOOR),
+    ] {
+        assert!((got - want).abs() < 0.1, "{name} {want}, the GLB's {got}");
+    }
 }

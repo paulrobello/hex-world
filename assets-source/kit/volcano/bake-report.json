@@ -1,0 +1,271 @@
+{
+  "aoDistanceM": 1.4,
+  "bakeStats": {
+    "groundAO": {
+      "mean": 0.936,
+      "min": 0.0,
+      "p01": 0.0627,
+      "p05": 0.3247,
+      "texels": 83208
+    },
+    "normalMissFraction": 0.0,
+    "rockAO": {
+      "mean": 0.9075,
+      "min": 0.0,
+      "p01": 0.251,
+      "p05": 0.5608,
+      "texels": 1732963
+    },
+    "rockAlbedoLuma": {
+      "mean": 0.2466,
+      "min": 0.0,
+      "p01": 0.0902,
+      "p05": 0.1556,
+      "texels": 1732963
+    },
+    "rockFaceAO": {
+      "areaMean": 0.895,
+      "areaUnder0.1": 0.0014
+    },
+    "rockRoughness": {
+      "mean": 0.9104,
+      "min": 0.0,
+      "p01": 0.8,
+      "p05": 0.8,
+      "texels": 1732963
+    }
+  },
+  "blender": "5.2.2 LTS",
+  "cageExtrusionM": 0.5,
+  "channels": {
+    "albedo": {
+      "colorspace": "srgb",
+      "size": 2048
+    },
+    "masks": {
+      "colorspace": "linear",
+      "size": 1024
+    },
+    "normal": {
+      "colorspace": "linear",
+      "size": 2048
+    },
+    "orm": {
+      "colorspace": "linear",
+      "size": 512
+    }
+  },
+  "device": "CPU",
+  "groundStats": {
+    "lod0": {
+      "capTris": 1334,
+      "capTrisUnderRock": 1156,
+      "groundMaxErrorAt": [
+        3.42,
+        24.52,
+        0.88
+      ],
+      "groundMaxHeightErrorM": 0.21,
+      "trisPerSlot": {
+        "cap": 886,
+        "scree": 448
+      }
+    },
+    "lod1": {
+      "capTris": 765,
+      "capTrisUnderRock": 491,
+      "groundMaxErrorAt": [
+        1.0,
+        27.99,
+        0.25
+      ],
+      "groundMaxHeightErrorM": 0.274,
+      "trisPerSlot": {
+        "cap": 557,
+        "scree": 208
+      }
+    },
+    "lod2": {
+      "capTris": 380,
+      "capTrisUnderRock": 46,
+      "groundMaxErrorAt": [
+        -0.29,
+        28.77,
+        0.5
+      ],
+      "groundMaxHeightErrorM": 0.511,
+      "trisPerSlot": {
+        "cap": 342,
+        "scree": 38
+      }
+    }
+  },
+  "lod2Drops": {},
+  "marginPx": 8,
+  "masksDensityPxPerM": {
+    "lod0_cap": {
+      "areaM2": 2401.3,
+      "faces": 886,
+      "max": 2.95,
+      "median": 2.95,
+      "min": 2.62
+    }
+  },
+  "maxRayDistanceM": 1.0,
+  "receiverSignature": "3ab3a23424e1938aaee42a733c841bc922fdfa2820a23ff475e8605a2ed209a1",
+  "rockReachM": 34.988,
+  "rockStats": {
+    "lod0": {
+      "highToLodM": [
+        0.801,
+        0.375
+      ],
+      "rockTris": 8703,
+      "toHighM": [
+        2.173,
+        0.286
+      ]
+    },
+    "lod1": {
+      "highToLodM": [
+        1.115,
+        0.464
+      ],
+      "rockTris": 3899,
+      "toHighM": [
+        3.264,
+        0.415
+      ]
+    },
+    "lod2": {
+      "highToLodM": [
+        1.323,
+        0.658
+      ],
+      "rockTris": 620,
+      "toHighM": [
+        5.778,
+        2.503
+      ]
+    }
+  },
+  "samples": 32,
+  "screeRoute": "unique",
+  "skipped": false,
+  "texelDensityPxPerM": {
+    "lod0_rock": {
+      "areaM2": 4429.2,
+      "faces": 8703,
+      "max": 32.73,
+      "median": 20.18,
+      "min": 9.37
+    },
+    "lod0_scree": {
+      "areaM2": 261.4,
+      "faces": 448,
+      "max": 23.3,
+      "median": 23.07,
+      "min": 20.1
+    },
+    "lod1_rock": {
+      "areaM2": 4539.4,
+      "faces": 3899,
+      "max": 27.77,
+      "median": 20.16,
+      "min": 8.76
+    },
+    "lod1_scree": {
+      "areaM2": 276.4,
+      "faces": 208,
+      "max": 19.27,
+      "median": 19.08,
+      "min": 17.45
+    },
+    "lod2_rock": {
+      "areaM2": 4512.5,
+      "faces": 620,
+      "max": 6.19,
+      "median": 4.79,
+      "min": 2.31
+    },
+    "lod2_scree": {
+      "areaM2": 226.2,
+      "faces": 38,
+      "max": 5.47,
+      "median": 5.42,
+      "min": 5.33
+    }
+  },
+  "topM": 28.15,
+  "volcano": {
+    "contract": {
+      "channelBearingsRuntimeDeg": [
+        -0.0,
+        120.0,
+        -120.0
+      ],
+      "craterFloorM": 20.999,
+      "flowLengthM": [
+        51.01,
+        50.66,
+        51.37
+      ],
+      "lipHeightM": 28.009,
+      "lipHeightRangeM": [
+        27.798,
+        28.152
+      ],
+      "lipRadiusM": 6.495,
+      "notchHeightM": 26.289,
+      "topM": 28.15
+    },
+    "lava": {
+      "lod0": {
+        "areaM2": 389.8,
+        "clearanceM": [
+          0.061,
+          0.0844
+        ],
+        "coveredRockMovedM": 0.0,
+        "nearestRockM": 0.0181,
+        "reachM": 32.439,
+        "samplesUnderRock": 0,
+        "tris": 1222
+      },
+      "lod1": {
+        "areaM2": 377.6,
+        "clearanceM": [
+          0.0693,
+          0.0804
+        ],
+        "coveredRockMovedM": 0.0,
+        "nearestRockM": 0.0097,
+        "reachM": 32.441,
+        "samplesUnderRock": 0,
+        "tris": 304
+      },
+      "lod2": {
+        "areaM2": 360.3,
+        "clearanceM": [
+          0.074,
+          0.0761
+        ],
+        "coveredRockMovedM": 0.0,
+        "nearestRockM": 0.027,
+        "reachM": 32.416,
+        "samplesUnderRock": 0,
+        "tris": 57
+      }
+    },
+    "lodTris": [
+      11835,
+      5544,
+      1633
+    ],
+    "plan": {
+      "rockFromRimM": 4.51,
+      "rockPlanM2": 2314.7,
+      "rockReachM": 34.37
+    }
+  }
+}

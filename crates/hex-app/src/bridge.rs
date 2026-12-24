@@ -383,6 +383,7 @@ mod schema {
         r#"{"cmd":"set_weather","cover":0.6,"offset":[120,-75],"wind":[0,0],"rain":0.6,"snow":0.5,"fog":0.3,"storm":1,"wetness":0.4,"snow_lying":0.5,"lightning":false}"#,
         r#"{"cmd":"set_season","season":"winter"}"#,
         r#"{"cmd":"set_season_look","snow_cover":0.6,"grass_press":0.5,"tint":1.2}"#,
+        r#"{"cmd":"erupt","q":0,"r":3,"at":5,"hold":true}"#,
         r#"{"cmd":"exit"}"#,
         r#"{"cmd":"select_tile","id":"meadow"}"#,
         r#"{"cmd":"hover","q":1,"r":0}"#,
@@ -436,6 +437,7 @@ mod schema {
             Command::SetWeather { .. } => "set_weather",
             Command::SetSeason { .. } => "set_season",
             Command::SetSeasonLook { .. } => "set_season_look",
+            Command::Erupt { .. } => "erupt",
             Command::Exit => "exit",
             Command::SelectTile { .. } => "select_tile",
             Command::Hover { .. } => "hover",
@@ -631,8 +633,15 @@ mod schema {
                 z: 8.0,
             },
             GameEvent::Thunder { storm: 0.8 },
+            GameEvent::Eruption {
+                q: 0,
+                r: -3,
+                x: -41.57,
+                z: -72.0,
+                phase: "burst",
+            },
         ];
-        let mut seen = [false; 29];
+        let mut seen = [false; 30];
         for e in &samples {
             let i = match e {
                 GameEvent::TilePlaced { .. } => 0,
@@ -664,6 +673,7 @@ mod schema {
                 GameEvent::BoatStroke { .. } => 26,
                 GameEvent::SailFlap { .. } => 27,
                 GameEvent::Thunder { .. } => 28,
+                GameEvent::Eruption { .. } => 29,
             };
             seen[i] = true;
         }
@@ -746,6 +756,7 @@ mod schema {
             crate::control::weather_json(None, None, None),
         );
         crate::control::extend_play_orbit(&mut place, Some(&view));
+        place["volcanoes"] = hex_play::volcano::Volcanoes::sample().state_json();
         g.apply(Action::SetTool(Tool::Bulldoze));
         g.apply(Action::Hover(Some(Axial::new(1, 0))));
         let bulldoze = g.state_json();
@@ -803,6 +814,7 @@ mod schema {
             "orbit": keys(&place["orbit"]),
             "time_of_day": keys(&place["time_of_day"]),
             "weather": keys(&place["weather"]),
+            "volcano": keys(&place["volcanoes"][0]),
             "cell": keys(&place["hovered"]),
             "hovered_kind": ["empty", "slot", "tile"],
             "photo": keys(&photo),

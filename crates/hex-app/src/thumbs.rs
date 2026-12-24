@@ -262,6 +262,7 @@ impl Plugin for ThumbsPlugin {
             .insert_resource(hex_play::play::NoBufferStops)
             .insert_resource(hex_play::play::NoBoundaries)
             .insert_resource(hex_play::play::NoFalls)
+            .insert_resource(hex_play::volcano::NoEruptions)
             .insert_resource(hex_play::boats::NoBoats)
             .insert_resource(hex_play::tier::NoSeasonWarm)
             .insert_resource(ThumbRun::new(&catalog))
@@ -536,6 +537,7 @@ mod tests {
             ("peak_granite", 6),
             ("crater", 6),
             ("mountain", 6),
+            ("volcano", 6),
             ("crater_pool", 6),
             ("road_ramp", 6),
             ("road_tunnel_portal", 6),
@@ -568,7 +570,7 @@ mod tests {
         for (id, n) in want {
             assert_eq!(distinct(id), n, "{id}");
         }
-        assert_eq!(ThumbRun::new(&c).stages.len(), 58 + 285);
+        assert_eq!(ThumbRun::new(&c).stages.len(), 59 + 291);
     }
 
     #[test]
@@ -778,7 +780,7 @@ mod tests {
         }
         assert_eq!(
             forced,
-            2 * (1 + 6),
+            3 * (1 + 6),
             "each footprint tile's warm-up and its six rotations"
         );
         run.stage = run.stages.len();

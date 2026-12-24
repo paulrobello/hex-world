@@ -96,6 +96,11 @@ import {
   trainIdle,
   trainInRange,
   trainStep,
+  VOLCANO_BUS,
+  VOLCANO_CUES,
+  volcanoIdle,
+  volcanoStep,
+  carriedGain,
 } from "../src/audio-mix.ts";
 import schema from "../src/bridge-schema.json" with { type: "json" };
 
@@ -1100,6 +1105,7 @@ test("placement stingers: every catalog tile has a family whose stinger is a mas
     peak_granite: "meadow",
     crater: "meadow",
     mountain: "meadow",
+    volcano: "meadow",
     crater_pool: "meadow",
     road_ramp: "road",
     road_tunnel_portal: "road",
@@ -1182,7 +1188,7 @@ test("placement: a water tile selects the slosh pool and a land tile does not", 
   const land = ["meadow", "forest", "oak", "farm", "windmill", "wheat_field", "house_cluster", "bakery", "factory"];
   land.push("road_straight", "road_bend_120", "road_bend_60", "road_junction", "road_ramp", "road_tunnel_portal");
   land.push(...pats.map((p) => `hillside_${p}`));
-  land.push("massif_granite", "hill_meadow", "peak_granite", "crater", "mountain", "crater_pool");
+  land.push("massif_granite", "hill_meadow", "peak_granite", "crater", "mountain", "volcano", "crater_pool");
   land.push(
     "rail_straight",
     "rail_bend_60",
@@ -1576,6 +1582,66 @@ test("thunder: plays only after a thunder event, one variant at the flash, loude
   assert.deepEqual([none.play, none.state.gatedBy], [null, "not-loaded"]);
   const gated = thunderStep(idle, 1, 1, "muted", THUNDER_VARIANTS, () => 0);
   assert.deepEqual([gated.play, gated.state.gatedBy, gated.state.events], [null, "muted", 1], "dropped, counted");
+});
+
+// ---------- Volcano (P6) ----------
+const erupt = (phase: "rumble" | "burst" | "flow" | "cool", x = 0, z = 0) => ({ q: 0, r: 0, x, z, phase });
+const volcanoPool = (pool: string) => [`${pool}-1`];
+
+test("volcano: each phase plays its own cue once at the vent, and the cooling none", () => {
+  let st = volcanoIdle();
+  const cues: (string | null)[] = [];
+  for (const phase of ["rumble", "burst", "flow", "cool"] as const) {
+    const r = volcanoStep(st, 5, erupt(phase, 12, -8), carView, null, volcanoPool, () => 0);
+    if (r.play) assert.deepEqual([r.play.x, r.play.z], [12, -8]);
+    cues.push(r.play?.cue ?? null);
+    st = r.state;
+  }
+  assert.deepEqual(cues, ["volcano-rumble-1", "volcano-burst-1", "volcano-hiss-1", null]);
+  assert.deepEqual([st.events, st.plays, st.gatedBy], [4, 3, null]);
+});
+
+test("volcano: the burst carries furthest, everything falls with distance, and far off it is silent", () => {
+  const { rumble, burst, flow } = VOLCANO_CUES;
+  assert.ok(burst!.level > rumble!.level && rumble!.level > flow!.level);
+  assert.ok(burst!.carry > rumble!.carry && rumble!.carry > flow!.carry);
+  close(carriedGain(30, 10, carView, 1), emitterGain(30, 10, carView));
+  let prev = Number.POSITIVE_INFINITY;
+  for (const x of [0, 60, 120, 240, 480]) {
+    const g = carriedGain(x, 0, carView, burst!.carry);
+    assert.ok(g < prev, `${g} at ${x} m`);
+    assert.ok(g >= emitterGain(x, 0, carView), "never quieter than a plain emitter");
+    prev = g;
+  }
+  const gainAt = (x: number) => volcanoStep(volcanoIdle(), 0, erupt("burst", x), carView, null, volcanoPool, () => 0);
+  assert.ok(gainAt(150).play!.gain > 10 * SHOP_BELL.level * emitterGain(150, 0, carView), "past a shop bell's reach");
+  const far = gainAt(5000);
+  assert.deepEqual([far.play, far.state.gatedBy], [null, "out-of-range"]);
+});
+
+test("volcano: a muted or unloaded cue is dropped, not queued; the shipped pools are effects one-shots", () => {
+  const muted = volcanoStep(volcanoIdle(), 0, erupt("burst"), carView, "muted", volcanoPool, () => 0);
+  assert.deepEqual([muted.play, muted.state.gatedBy, muted.state.events], [null, "muted", 1]);
+  const none = volcanoStep(
+    volcanoIdle(),
+    0,
+    erupt("burst"),
+    carView,
+    null,
+    () => [],
+    () => 0,
+  );
+  assert.deepEqual([none.play, none.state.gatedBy], [null, "not-loaded"]);
+  for (const { pool } of Object.values(VOLCANO_CUES)) {
+    const variants = manifest.cues.filter((c) => c.pool === pool);
+    assert.equal(variants.length, 1, pool);
+    for (const c of variants) {
+      assert.ok(c.status === "mastered" && !c.loop && c.playback === "decode", `${c.id} is a decoded one-shot`);
+      assert.deepEqual(c.events, [], `${c.id} is routed by the runtime`);
+    }
+    assert.ok(!ONE_SHOTS.some((r) => r.pool === pool), `${pool} has no timer row`);
+  }
+  assert.equal(VOLCANO_BUS, "effects");
 });
 
 test("weather and factory cues: decoded ambience one-shots routed by the runtime, approved by the owner's ear", () => {

@@ -10,6 +10,7 @@ use hex_play::play::{
     packs::PlayPacks,
     rise::{PlayRises, ReducedMotion},
 };
+use hex_play::volcano::{EruptRequest, Volcanoes};
 use hex_render::{
     ActiveScenario, Grade, Scenario, SceneEntity,
     hooks::{DaySpeed, TimeOfDay},
@@ -234,6 +235,17 @@ pub enum Command {
         snow_cover: Option<f32>,
         grass_press: Option<f32>,
         tint: Option<f32>,
+    },
+    /// Makes a volcano erupt now (`hex_play::volcano`): the one whose footprint covers `(q, r)`, or
+    /// every volcano when the cell is omitted. `at` starts it that many seconds in (default 0; past
+    /// the end it is at rest) without the cues before it, and `hold` stays at that second until the
+    /// next `erupt`, so a capture replays. Its next own eruption is a full interval later. Refused
+    /// with a warning where no volcano stands risen.
+    Erupt {
+        q: Option<i32>,
+        r: Option<i32>,
+        at: Option<f32>,
+        hold: Option<bool>,
     },
     Exit,
     // Play-scenario commands: each enqueues the same `Action` its key or mouse binding does.
@@ -553,6 +565,7 @@ pub struct CommandSettings<'w> {
     walk: ResMut<'w, WalkSession>,
     debug: ResMut<'w, hex_play::debug::DebugOverlays>,
     car_cap: Option<ResMut<'w, crate::sim::CarCapOverride>>,
+    volcanoes: ResMut<'w, Volcanoes>,
     frame_cap: ResMut<'w, crate::frame_cap::FrameCap>,
     tod: ResMut<'w, TimeOfDay>,
     weather: ResMut<'w, WeatherFrame>,
@@ -601,6 +614,7 @@ pub fn run_commands(
         mut walk,
         mut debug,
         mut car_cap,
+        mut volcanoes,
         mut frame_cap,
         mut tod,
         mut weather,
@@ -711,6 +725,7 @@ pub fn run_commands(
             focus_at,
         ),
         Command::PhotoExport { scale, name } => exports.push(scale, name),
+        Command::Erupt { q, r, at, hold } => cmd_erupt(&mut volcanoes, q.zip(r), at, hold),
         Command::Exit => exit.0 = true,
         c @ (Command::Save { .. } | Command::Load { .. } | Command::NewWorld) => {
             persist.0.push_back(c)
@@ -900,6 +915,24 @@ fn cmd_set_car_cap(car_cap: Option<&mut crate::sim::CarCapOverride>, cap: Option
         Some(o) => o.0 = cap,
         None => warn!("set_car_cap command: no car simulation, skipped"),
     }
+}
+
+fn cmd_erupt(
+    volcanoes: &mut Volcanoes,
+    cell: Option<(i32, i32)>,
+    at: Option<f32>,
+    hold: Option<bool>,
+) {
+    let at = at.unwrap_or(0.0);
+    if !at.is_finite() {
+        warn!("erupt command: at {at} is not a number, skipped");
+        return;
+    }
+    volcanoes.request(EruptRequest {
+        cell: cell.map(|(q, r)| Axial::new(q, r)),
+        at,
+        hold: hold.unwrap_or(false),
+    });
 }
 
 fn cmd_set_frame_cap(frame_cap: &mut ResMut<crate::frame_cap::FrameCap>, fps: Option<u32>) {
@@ -1312,6 +1345,7 @@ pub struct PresentationSnapshot<'w> {
     debug_report: Res<'w, hex_play::debug::DebugReport>,
     farm: Option<Res<'w, hex_play::farm::FarmHerds>>,
     boats: Option<Res<'w, hex_play::boats::Boats>>,
+    volcanoes: Res<'w, Volcanoes>,
     tod: Res<'w, TimeOfDay>,
     season: SeasonSnapshot<'w>,
     weather: (
@@ -1401,6 +1435,7 @@ pub fn publish_state(
         debug_report,
         farm,
         boats,
+        volcanoes,
         tod,
         season,
         weather: (precip, frame),
@@ -1465,6 +1500,7 @@ pub fn publish_state(
         if let Some(boats) = &boats {
             p["boats"] = boats.state_json();
         }
+        p["volcanoes"] = volcanoes.state_json();
         let orbit = walk
             .orbit()
             .or(session.saved.map(|s| s.transform))

@@ -139,6 +139,11 @@ export type Command =
   /** The season the wind follows: strength, gust frequency and direction ease to it on game time. Not saved; the HUD does not send it yet. */
   | { cmd: "set_season"; season: Season }
   | { cmd: "set_season_look"; snow_cover?: number | null; grass_press?: number | null; tint?: number | null }
+  /**
+   * A volcano erupts now: the one covering `(q, r)`, or every one with the cell omitted. `at` starts it that many
+   * seconds in without the earlier cues; `hold` stays there until the next `erupt` (captures). The HUD never sends it.
+   */
+  | { cmd: "erupt"; q?: number | null; r?: number | null; at?: number | null; hold?: boolean | null }
   | { cmd: "exit" }
   | { cmd: "select_tile"; id: string }
   | { cmd: "hover"; q: number; r: number }
@@ -274,6 +279,8 @@ export type GameEvent =
   | { type: "sailFlap"; id: number; x: number; z: number }
   /** A storm's lightning pulse began (P5): the audio layer's distant thunder, at the storm's intensity. */
   | { type: "thunder"; storm: number }
+  /** A phase of a volcano's eruption started, at its cell and its vent's world XZ (m). Sent under reduced motion too. */
+  | { type: "eruption"; q: number; r: number; x: number; z: number; phase: Exclude<EruptionPhase, "rest"> }
   | { type: "photoExported"; name: string; width: number; height: number }
   | { type: "photoExportFailed"; name: string; reason: string }
   | { type: "saved"; tag: string | null; tiles: number; bytes: number }
@@ -541,6 +548,24 @@ export interface PlayState {
   time_of_day: TimeOfDayState;
   /** The weather: all 0 with lightning allowed under the default clear sky. */
   weather: WeatherState;
+  /** Every placed volcano, sorted by cell. */
+  volcanoes: VolcanoState[];
+}
+
+/** What a volcano is doing. */
+export type EruptionPhase = "rest" | "rumble" | "burst" | "flow" | "cool";
+
+/** A volcano in `play.volcanoes`. */
+export interface VolcanoState {
+  q: number;
+  r: number;
+  phase: EruptionPhase;
+  /** Seconds into its eruption, null at rest. */
+  t: number | null;
+  /** Whole seconds until it erupts by itself; null before its tile has risen and while held. */
+  next_in: number | null;
+  /** An `erupt` with `hold` pins it at `t`. */
+  held: boolean;
 }
 
 /** `play.weather`: the cloud cover, the precipitation (0..1 each), whether a storm may flash, and the surface it left. */
@@ -1027,6 +1052,7 @@ export const COMMAND_FIELDS: { [K in Command["cmd"]]: string[] } = {
   }),
   set_season: keys<CommandOf<"set_season">>({ season: true }),
   set_season_look: keys<CommandOf<"set_season_look">>({ snow_cover: true, grass_press: true, tint: true }),
+  erupt: keys<CommandOf<"erupt">>({ q: true, r: true, at: true, hold: true }),
   exit: keys<CommandOf<"exit">>({}),
   select_tile: keys<CommandOf<"select_tile">>({ id: true }),
   hover: keys<CommandOf<"hover">>({ q: true, r: true }),
@@ -1124,6 +1150,7 @@ export const EVENT_FIELDS: { [K in GameEvent["type"]]: string[] } = {
   boatStroke: keys<EventOf<"boatStroke">>({ id: true, x: true, z: true }),
   sailFlap: keys<EventOf<"sailFlap">>({ id: true, x: true, z: true }),
   thunder: keys<EventOf<"thunder">>({ storm: true }),
+  eruption: keys<EventOf<"eruption">>({ q: true, r: true, x: true, z: true, phase: true }),
   photoExported: keys<EventOf<"photoExported">>({ name: true, width: true, height: true }),
   photoExportFailed: keys<EventOf<"photoExportFailed">>({ name: true, reason: true }),
   saved: keys<EventOf<"saved">>({ tag: true, tiles: true, bytes: true }),
@@ -1195,7 +1222,9 @@ export const STATE_FIELDS = {
     orbit: true,
     time_of_day: true,
     weather: true,
+    volcanoes: true,
   }),
+  volcano: keys<VolcanoState>({ q: true, r: true, phase: true, t: true, next_in: true, held: true }),
   time_of_day: keys<TimeOfDayState>({ hour: true, auto: true, speed: true }),
   weather: keys<WeatherState>({
     cover: true,

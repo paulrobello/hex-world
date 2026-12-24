@@ -1,0 +1,137 @@
+{
+  "blender": "5.2.2 LTS",
+  "budgetClass": "hero",
+  "generator": {
+    "path": "scripts/blender/kit/volcano.py",
+    "sha256": "3e4ef84bf971b0984d575628f1fe85f005b4b648307e419d68ea6ad60f24009d"
+  },
+  "generatorDeps": [
+    {
+      "path": "scripts/blender/kit/_boulder.py",
+      "sha256": "5680b8a899bc98640c174d850712fd43a90e6a218243db7c56b41f0359f47956"
+    },
+    {
+      "path": "scripts/blender/kit/_massif.py",
+      "sha256": "6e065adea76940bd9ccdad5ee5b0e332d4d9fcce695c7671f8a51e81ac25ce1c"
+    },
+    {
+      "path": "scripts/blender/kit/_rock.py",
+      "sha256": "dc59c395fc033ceb0c4cb15e7b2f789024287da231e9a370ce32a868a88d8481"
+    },
+    {
+      "path": "scripts/blender/kit/_terrain.py",
+      "sha256": "59a6fcc557ff5cb832206542af54288784ddf5e6e95aeadbc2ab4929d543841f"
+    },
+    {
+      "path": "scripts/blender/kit/_volcano.py",
+      "sha256": "d17c2d0caecb096b2da6eb508eeff603a5a186a32f5e4b364ad3e05330367326"
+    }
+  ],
+  "lodTris": {
+    "volcano_lod0": 11835,
+    "volcano_lod1": 5544,
+    "volcano_lod2": 1633
+  },
+  "nodes": [
+    "anchor-prop-0",
+    "anchor-prop-1",
+    "anchor-prop-2",
+    "anchor-prop-3",
+    "anchor-prop-4",
+    "anchor-prop-5",
+    "volcano",
+    "volcano_collider",
+    "volcano_lava_lod0",
+    "volcano_lava_lod1",
+    "volcano_lava_lod2",
+    "volcano_lod0",
+    "volcano_lod1",
+    "volcano_lod2"
+  ],
+  "partTris": {
+    "volcano_lava_lod0": 1222,
+    "volcano_lava_lod1": 304,
+    "volcano_lava_lod2": 57
+  },
+  "pieceId": "volcano",
+  "sockets": [
+    {
+      "extras": {
+        "kind": "prop",
+        "radius": 2.0
+      },
+      "name": "anchor-prop-0",
+      "position": [
+        32.406837463378906,
+        -0.09398660063743591,
+        -9.292510986328125
+      ],
+      "yaw": 0.0
+    },
+    {
+      "extras": {
+        "kind": "prop",
+        "radius": 2.0
+      },
+      "name": "anchor-prop-1",
+      "position": [
+        16.856407165527344,
+        0.0,
+        29.196151733398438
+      ],
+      "yaw": 0.0
+    },
+    {
+      "extras": {
+        "kind": "prop",
+        "radius": 2.0
+      },
+      "name": "anchor-prop-2",
+      "position": [
+        -16.856407165527344,
+        0.0,
+        29.196151733398438
+      ],
+      "yaw": 0.0
+    },
+    {
+      "extras": {
+        "kind": "prop",
+        "radius": 2.0
+      },
+      "name": "anchor-prop-3",
+      "position": [
+        -33.71281433105469,
+        -0.00032380790798924863,
+        4.1286287438141184e-15
+      ],
+      "yaw": 0.0
+    },
+    {
+      "extras": {
+        "kind": "prop",
+        "radius": 2.0
+      },
+      "name": "anchor-prop-4",
+      "position": [
+        -24.25096893310547,
+        -0.04925947263836861,
+        -23.418886184692383
+      ],
+      "yaw": 0.0
+    },
+    {
+      "extras": {
+        "kind": "prop",
+        "radius": 2.0
+      },
+      "name": "anchor-prop-5",
+      "position": [
+        16.856407165527344,
+        -0.009519907645881176,
+        -29.196151733398438
+      ],
+      "yaw": 0.0
+    }
+  ]
+}

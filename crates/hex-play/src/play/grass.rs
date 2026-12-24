@@ -1505,7 +1505,8 @@ mod tests {
                 "rail_tunnel_portal_turf_open",
                 "river_grass",
                 "road_tunnel_portal_turf",
-                "road_verge"
+                "road_verge",
+                "volcano_cap"
             ]
         );
         let c = TileCatalog::builtin().unwrap();

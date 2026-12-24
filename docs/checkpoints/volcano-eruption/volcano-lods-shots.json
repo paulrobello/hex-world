@@ -1,0 +1,102 @@
+{
+  "command": [
+    "target/release/hex-world",
+    "--script",
+    "target/volcano-lods.json",
+    "--size",
+    "1600x1000",
+    "--seed",
+    "1",
+    "--fps",
+    "off",
+    "--tilt",
+    "off",
+    "--scenario",
+    "play",
+    "--clock",
+    "fixed",
+    "--water_clock",
+    "fixed"
+  ],
+  "env": {},
+  "attempts": [
+    {
+      "load_before": [
+        3.96,
+        3.86,
+        4.98
+      ],
+      "exit": 0,
+      "timed_out": false,
+      "seconds": 34.8,
+      "load_after": [
+        3.65,
+        3.77,
+        4.9
+      ],
+      "frames": {
+        "volcano-lod0-flow": {
+          "mean": 0.2155,
+          "luma": 0.2407,
+          "contrast": 0.1188,
+          "problem": null
+        },
+        "volcano-lod0-cool": {
+          "mean": 0.2146,
+          "luma": 0.2397,
+          "contrast": 0.1152,
+          "problem": null
+        },
+        "volcano-fade-flow": {
+          "mean": 0.2214,
+          "luma": 0.2483,
+          "contrast": 0.1177,
+          "problem": null
+        },
+        "volcano-fade-cool": {
+          "mean": 0.2201,
+          "luma": 0.2468,
+          "contrast": 0.1145,
+          "problem": null
+        },
+        "volcano-lod1-flow": {
+          "mean": 0.2293,
+          "luma": 0.2585,
+          "contrast": 0.1163,
+          "problem": null
+        },
+        "volcano-lod1-cool": {
+          "mean": 0.2273,
+          "luma": 0.2563,
+          "contrast": 0.1131,
+          "problem": null
+        },
+        "volcano-lod2-flow": {
+          "mean": 0.1519,
+          "luma": 0.1682,
+          "contrast": 0.128,
+          "problem": null
+        },
+        "volcano-lod2-cool": {
+          "mean": 0.1438,
+          "luma": 0.1602,
+          "contrast": 0.1254,
+          "problem": null
+        },
+        "volcano-bank-along": {
+          "mean": 0.2073,
+          "luma": 0.2082,
+          "contrast": 0.0831,
+          "problem": null
+        },
+        "volcano-bank-across": {
+          "mean": 0.2212,
+          "luma": 0.2269,
+          "contrast": 0.0865,
+          "problem": null
+        }
+      },
+      "problems": []
+    }
+  ]
+}

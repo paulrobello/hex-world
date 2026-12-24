@@ -23,6 +23,7 @@ use hex_render::{
     lighthouse::LighthouseLamp,
     scene::{Lod, LodCover, lod_cover_range, lod_range},
     season::kit_index,
+    volcano::VolcanoLava,
     wind::Season,
 };
 
@@ -469,7 +470,7 @@ pub(super) fn settle(
     >,
     hierarchy: Query<(&Transform, Option<&ChildOf>)>,
     children: Query<&Children>,
-    rotors: Query<(), Or<(With<KitRotor>, With<LighthouseLamp>)>>,
+    rotors: Query<(), Or<(With<KitRotor>, With<LighthouseLamp>, With<VolcanoLava>)>>,
     (groups, scatter, mut late): (
         Query<(), Added<super::scatter::ScatterGroup>>,
         Option<Res<super::scatter::PlayScatter>>,
@@ -1577,6 +1578,32 @@ mod tests {
         assert!(!merged.contains(&body) && !merged.contains(&lamp));
         assert!(app.world().entity(lamp).contains::<Mesh3d>());
         assert!(app.world().entity(body).contains::<Mesh3d>());
+    }
+
+    /// A volcano's hidden lava, and the body it hangs from, stay out of the static chunk: an instance
+    /// has no visibility, and a merged body would take its lava with it.
+    #[test]
+    fn the_volcano_lava_and_its_body_stay_per_entity() {
+        let (mut app, _, body) = app();
+        let mesh = app.world().entity(body).get::<Mesh3d>().unwrap().0.clone();
+        let lava = app
+            .world_mut()
+            .spawn((
+                Mesh3d(mesh),
+                Transform::IDENTITY,
+                Lod(0),
+                VolcanoLava,
+                Visibility::Hidden,
+                ChildOf(body),
+            ))
+            .id();
+        app.add_systems(Update, settle);
+        app.update();
+        let merged = app.world().resource::<PlayChunks>().tiles.values();
+        assert_eq!(merged.map(|t| t.parts.len()).sum::<usize>(), 49);
+        for e in [body, lava] {
+            assert!(app.world().entity(e).contains::<Mesh3d>());
+        }
     }
 
     #[test]

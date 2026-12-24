@@ -1,0 +1,16 @@
+[
+  {
+    "gate": "piece",
+    "status": "pending",
+    "requested": "2026-12-24",
+    "notes": "Pending owner merge review; not an approval. The volcano at rest (P6, references approved by the owner 2026-12-24, VQ1 O1: assets-source/refs/volcano/ref-1.jpg, ref-2.jpg and ref-3.jpg): the third 7-cell footprint tile, built on the massif's pipeline (scripts/blender/kit/_volcano.py over _massif.py). A dark basalt and ash cone with erosion gullies, an open crater with a cracked crust floor, rust and ochre scoria round the lip, and three channels ending in black lava tongues, on flat Meadow at every outer edge. The lava part (volcano_lava_lod0..2) follows the contract in docs/superpowers/specs/2026-12-23-volcano-design.md and stays hidden until the eruption runtime dresses it. Spruce at the foot are a runtime scatter rule (scatter::VOLCANO_PINE_BAND). kind hero. Review: docs/checkpoints/volcano/integration.md and docs/checkpoints/volcano/sheet.jpg. The controller records the owner's decision."
+  },
+  {
+    "who": "Paul Robello (owner)",
+    "when": "2026-12-24",
+    "gate": "piece",
+    "status": "approved",
+    "requested": "2026-12-24",
+    "notes": "Approved in chat (\"approve all with recomendations\") on 2026-12-24, after the in-engine review page (stills at rest and erupting, noon and night, and two clips): VER1 O1 merge once the gates are green, VEQ1 O1 the near-black shaded side stays, VEQ2 O1 4.5 m of flat meadow at the lava tongues is accepted. Evidence: docs/checkpoints/volcano/sheet.jpg and docs/checkpoints/volcano-eruption/."
+  }
+]

@@ -45,8 +45,10 @@ impl Plugin for SimPlugin {
             )
             .add_systems(
                 Update,
-                crate::game::publish_rise_events
-                    .after(PlaySystems)
+                (
+                    crate::game::publish_rise_events.after(PlaySystems),
+                    crate::game::publish_eruptions.after(hex_play::volcano::run),
+                )
                     .before(crate::control::publish_state),
             );
     }

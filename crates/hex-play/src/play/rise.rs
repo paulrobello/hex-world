@@ -1177,12 +1177,13 @@ pub fn unshake(
 }
 
 /// PostUpdate, before transform propagation: a small decaying jitter of the camera while any
-/// column is pushing up. Off under reduced motion.
+/// column is pushing up or a volcano erupts. Off under reduced motion.
 pub fn shake(
     time: Res<Time>,
     active: Res<ActiveScenario>,
     reduced: Res<ReducedMotion>,
     rises: Res<PlayRises>,
+    volcanoes: Option<Res<crate::volcano::Volcanoes>>,
     mut shake: ResMut<CameraShake>,
     mut cams: Query<(Entity, &mut Transform), hex_render::post::GameCamera>,
 ) {
@@ -1199,6 +1200,9 @@ pub fn shake(
             let [x, z] = cell.to_world(HEX_RADIUS);
             amp = amp.max(w * t.translation.distance(Vec3::new(x, 0.0, z)) * SHAKE);
         }
+    }
+    if let Some(v) = volcanoes {
+        amp = amp.max(v.shake(t.translation) * SHAKE);
     }
     if amp <= 0.0 {
         return;

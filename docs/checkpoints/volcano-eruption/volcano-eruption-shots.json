@@ -1,0 +1,222 @@
+{
+  "command": [
+    "target/release/hex-world",
+    "--script",
+    "docs/checkpoints/volcano-eruption/volcano-eruption.json",
+    "--size",
+    "1600x1000",
+    "--seed",
+    "1",
+    "--fps",
+    "off",
+    "--tilt",
+    "off",
+    "--scenario",
+    "play",
+    "--clock",
+    "fixed",
+    "--water_clock",
+    "fixed"
+  ],
+  "env": {},
+  "attempts": [
+    {
+      "load_before": [
+        3.49,
+        4.07,
+        6.27
+      ],
+      "exit": 0,
+      "timed_out": false,
+      "seconds": 68.3,
+      "load_after": [
+        2.8,
+        3.78,
+        6.0
+      ],
+      "frames": {
+        "volcano-rest-noon": {
+          "mean": 0.1211,
+          "luma": 0.1333,
+          "contrast": 0.1524,
+          "problem": null
+        },
+        "volcano-rumble-noon": {
+          "mean": 0.121,
+          "luma": 0.1332,
+          "contrast": 0.1517,
+          "problem": null
+        },
+        "volcano-burst-noon": {
+          "mean": 0.1209,
+          "luma": 0.1332,
+          "contrast": 0.1582,
+          "problem": null
+        },
+        "volcano-flow-noon": {
+          "mean": 0.1279,
+          "luma": 0.1402,
+          "contrast": 0.1646,
+          "problem": null
+        },
+        "volcano-cool-noon": {
+          "mean": 0.1223,
+          "luma": 0.1344,
+          "contrast": 0.1526,
+          "problem": null
+        },
+        "volcano-ember-noon": {
+          "mean": 0.1209,
+          "luma": 0.1331,
+          "contrast": 0.1517,
+          "problem": null
+        },
+        "volcano-rest-close-noon": {
+          "mean": 0.2049,
+          "luma": 0.2215,
+          "contrast": 0.1263,
+          "problem": null
+        },
+        "volcano-burst-close-noon": {
+          "mean": 0.2085,
+          "luma": 0.2256,
+          "contrast": 0.1289,
+          "problem": null
+        },
+        "volcano-flow-close-noon": {
+          "mean": 0.2112,
+          "luma": 0.2285,
+          "contrast": 0.1463,
+          "problem": null
+        },
+        "volcano-cool-close-noon": {
+          "mean": 0.2064,
+          "luma": 0.223,
+          "contrast": 0.1347,
+          "problem": null
+        },
+        "volcano-rest-crater-noon": {
+          "mean": 0.2709,
+          "luma": 0.2986,
+          "contrast": 0.1288,
+          "problem": null
+        },
+        "volcano-rumble-crater-noon": {
+          "mean": 0.2745,
+          "luma": 0.3025,
+          "contrast": 0.1331,
+          "problem": null
+        },
+        "volcano-flow-crater-noon": {
+          "mean": 0.2649,
+          "luma": 0.2911,
+          "contrast": 0.1448,
+          "problem": null
+        },
+        "volcano-cool-crater-noon": {
+          "mean": 0.2767,
+          "luma": 0.3041,
+          "contrast": 0.1399,
+          "problem": null
+        },
+        "volcano-rest-night": {
+          "mean": 0.0651,
+          "luma": 0.0667,
+          "contrast": 0.0866,
+          "problem": null
+        },
+        "volcano-rumble-night": {
+          "mean": 0.0651,
+          "luma": 0.0667,
+          "contrast": 0.0869,
+          "problem": null
+        },
+        "volcano-burst-night": {
+          "mean": 0.0657,
+          "luma": 0.0674,
+          "contrast": 0.1043,
+          "problem": null
+        },
+        "volcano-flow-night": {
+          "mean": 0.0668,
+          "luma": 0.0684,
+          "contrast": 0.1273,
+          "problem": null
+        },
+        "volcano-cool-night": {
+          "mean": 0.0656,
+          "luma": 0.0672,
+          "contrast": 0.1098,
+          "problem": null
+        },
+        "volcano-ember-night": {
+          "mean": 0.0651,
+          "luma": 0.0667,
+          "contrast": 0.0889,
+          "problem": null
+        },
+        "volcano-rest-close-night": {
+          "mean": 0.0684,
+          "luma": 0.0693,
+          "contrast": 0.0793,
+          "problem": null
+        },
+        "volcano-burst-close-night": {
+          "mean": 0.0746,
+          "luma": 0.0762,
+          "contrast": 0.096,
+          "problem": null
+        },
+        "volcano-flow-close-night": {
+          "mean": 0.0791,
+          "luma": 0.0811,
+          "contrast": 0.174,
+          "problem": null
+        },
+        "volcano-cool-close-night": {
+          "mean": 0.0714,
+          "luma": 0.0724,
+          "contrast": 0.1442,
+          "problem": null
+        },
+        "volcano-rest-crater-night": {
+          "mean": 0.0793,
+          "luma": 0.0819,
+          "contrast": 0.0735,
+          "problem": null
+        },
+        "volcano-rumble-crater-night": {
+          "mean": 0.0843,
+          "luma": 0.0874,
+          "contrast": 0.0816,
+          "problem": null
+        },
+        "volcano-flow-crater-night": {
+          "mean": 0.0982,
+          "luma": 0.1031,
+          "contrast": 0.146,
+          "problem": null
+        },
+        "volcano-cool-crater-night": {
+          "mean": 0.0866,
+          "luma": 0.0892,
+          "contrast": 0.1244,
+          "problem": null
+        },
+        "volcano-play-distance": {
+          "mean": 0.1037,
+          "luma": 0.1127,
+          "contrast": 0.1719,
+          "problem": null
+        },
+        "volcano-reduced-motion": {
+          "mean": 0.1212,
+          "luma": 0.1334,
+          "contrast": 0.1535,
+          "problem": null
+        }
+      },
+      "problems": []
+    }
+  ]
+}

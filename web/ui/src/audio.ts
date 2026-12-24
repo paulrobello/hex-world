@@ -99,6 +99,11 @@ import {
   trainIdle,
   trainInRange,
   trainStep,
+  VOLCANO_BUS,
+  VOLCANO_CUES,
+  type VolcanoState,
+  volcanoIdle,
+  volcanoStep,
 } from "./audio-mix.ts";
 import type { CarInfo, GameEvent, PlayState, State, TrainInfo } from "./bridge.ts";
 import schema from "./bridge-schema.json" with { type: "json" };
@@ -322,6 +327,11 @@ export interface AudioDebug {
     thunder: ThunderState & { pool: string; variants: string[] };
   };
   /**
+   * The volcano's rumble, burst and hiss, one per `eruption` event: events received, plays, the last cue, its audio
+   * time, cell and gain, why the last one was dropped, and each pool's variants.
+   */
+  volcano: VolcanoState & { pools: Record<string, string[]> };
+  /**
    * The per-family placement stinger played with the thunk: its level as a share of the thunk's, each family's
    * cue and whether it decoded, plays so far, and the last stinger's cue, family, cell and audio time.
    */
@@ -417,6 +427,9 @@ export class GameAudio {
   private thunder: ThunderState = thunderIdle();
   /** The thunder pool's variants from the manifest, in manifest order. */
   private thunderVariants: string[] = [];
+  private volcano: VolcanoState = volcanoIdle();
+  /** Per volcano pool, its variants from the manifest, in manifest order. */
+  private volcanoPools = new Map<string, string[]>();
   /** The rain falling now (`rainNow` of `play.weather`), read each update. */
   private rain = 0;
   /** Parks drained since the last update, for the shop bell. */
@@ -527,6 +540,8 @@ export class GameAudio {
       this.bellVariants = resolveOneShot(SHOP_BELL.pool, m.cues, [])?.variants ?? [];
       this.sloshVariants = resolveOneShot(PLACE_SLOSH.pool, m.cues, [])?.variants ?? [];
       this.thunderVariants = resolveOneShot(THUNDER.pool, m.cues, [])?.variants ?? [];
+      for (const { pool } of Object.values(VOLCANO_CUES))
+        this.volcanoPools.set(pool, resolveOneShot(pool, m.cues, [])?.variants ?? []);
       const probe = document.createElement("audio");
       this.format = pickFormat(m.formats, (mime) => probe.canPlayType(mime));
       if (!this.format) throw new Error("no playable audio format");
@@ -639,6 +654,10 @@ export class GameAudio {
         this.onThunder(ctx, e.storm);
         continue;
       }
+      if (e.type === "eruption") {
+        this.onEruption(ctx, e);
+        continue;
+      }
       const at = "q" in e && "r" in e ? { q: e.q, r: e.r } : null;
       for (const id of this.byEvent.get(e.type) ?? []) {
         const wait = WAIT_FOR_STAGE[id];
@@ -671,6 +690,17 @@ export class GameAudio {
     const step = thunderStep(this.thunder, ctx.currentTime, storm, gate, variants, Math.random);
     this.thunder = step.state;
     if (step.play) this.play(step.play.cue, "thunder", null, 1, step.play.gain, false);
+  }
+
+  /** An eruption's phase sounds at the vent as it starts. */
+  private onEruption(ctx: AudioContext, e: Extract<GameEvent, { type: "eruption" }>): void {
+    if (!this.view) return;
+    const { muted, volumes } = this.settings;
+    const gate: OneShotGate = muted || volumes.master <= 0 ? "muted" : null;
+    const loaded = (pool: string) => (this.volcanoPools.get(pool) ?? []).filter((id) => this.buffers.has(id));
+    const step = volcanoStep(this.volcano, ctx.currentTime, e, this.view, gate, loaded, Math.random);
+    this.volcano = step.state;
+    if (step.play) this.playAt(step.play.cue, step.play.x, step.play.z, step.play.gain, 1, VOLCANO_BUS);
   }
 
   private onRise(q: number, r: number, stage: string): void {
@@ -1183,8 +1213,8 @@ export class GameAudio {
     for (const p of step.play) this.playAt(p.cue, p.x, p.z, p.gain);
   }
 
-  /** A one-shot at a world point (a parking spot or a boat rather than a tile centre), on its cue's bus. */
-  private playAt(id: string, x: number, z: number, gain: number, rate = 1): void {
+  /** A one-shot at a world point (a parking spot or a boat rather than a tile centre), on its cue's bus or `bus`. */
+  private playAt(id: string, x: number, z: number, gain: number, rate = 1, bus?: Bus): void {
     const ctx = this.ctx;
     const buf = this.buffers.get(id);
     const cue = this.cues.get(id);
@@ -1203,7 +1233,7 @@ export class GameAudio {
     src
       .connect(g)
       .connect(pan)
-      .connect(this.buses.get(busOf(cue))!);
+      .connect(this.buses.get(bus ?? busOf(cue))!);
     src.start(t);
     src.onended = () => {
       g.disconnect();
@@ -1335,6 +1365,7 @@ export class GameAudio {
     this.bell = bellIdle();
     this.parks = [];
     this.thunder = thunderIdle();
+    this.volcano = volcanoIdle();
     this.rain = 0;
   }
 
@@ -1490,6 +1521,12 @@ export class GameAudio {
           pool: THUNDER.pool,
           variants: [...this.thunderVariants],
         },
+      },
+      volcano: {
+        ...this.volcano,
+        lastAt: at(this.volcano.lastAt),
+        lastTile: this.volcano.lastTile && { ...this.volcano.lastTile },
+        pools: Object.fromEntries(this.volcanoPools),
       },
       placeStinger: {
         level: PLACE_STINGER.level,

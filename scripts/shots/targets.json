@@ -144,6 +144,18 @@
     ]
   },
   {
+    "name": "volcano",
+    "about": "Volcano review shots (P6): the volcano at rest ringed by Meadow and forest, beside houses and the mountain",
+    "doc": "Volcano review shots (P6, at rest): runs `docs/checkpoints/volcano/volcano-shots.json` (written by `make_shots.py`) natively under `caffeinate -d -u` with `--clock fixed --water_clock fixed`. The world is a volcano at (0, 3), joined to the start meadow and ringed by Meadow and forest, with a house cluster at (2, 3) and the mountain at (5, 1) for scale. Frames: `volcano-play` (the play camera), `volcano-ref1` (ref-1's view), `volcano-high`, `volcano-low`, `volcano-back` (the shaded side), `volcano-crater`, `volcano-tongue`, `volcano-channel`, `volcano-seam-low` (along the ring-to-Meadow seam), `volcano-scale-houses`, `volcano-scale-mountain`, `volcano-walk-foot` (walk mode at the foot, with a state dump), `volcano-winter-low` and `volcano-winter-crater`, plus `volcano-world-state`. Booked load-sensitive window only",
+    "runs": [
+      {
+        "script": "docs/checkpoints/volcano/volcano-shots.json",
+        "out": "docs/checkpoints/volcano",
+        "args": "--scenario play --clock fixed --water_clock fixed"
+      }
+    ]
+  },
+  {
     "name": "open-tunnels",
     "about": "Open tunnels review shots (P4): the rail tunnel down q = 1 and the elevation world's road tunnel, two scripts",
     "doc": "Open tunnels review shots (P4): runs `docs/checkpoints/open_tunnels/rail-tunnel-shots.json` and `road-tunnel-shots.json` (written by `make_shots.py`) through `scripts/shots/piece.py` under `caffeinate -d -u` with fixed clocks: a rail tunnel down q = 1 and the elevation smoke world's road tunnel, shot as overview, mouth, ridge, the bore from inside with vehicles passing, and a walk view inside it. Writes `docs/checkpoints/open_tunnels/`. Booked load-sensitive window only",
@@ -512,5 +524,22 @@
       }
     ],
     "check": "docs/checkpoints/drive-car/check.mjs"
+  },
+  {
+    "name": "volcano-eruption",
+    "about": "Volcano eruption review shots (P6): rest, rumble, burst, flow and cooling at noon and night, and reduced motion",
+    "doc": "Volcano eruption review shots (P6): runs `docs/checkpoints/volcano-eruption/volcano-eruption.json` (written by `volcano-eruption.py`) natively under `caffeinate -d -u` with `--clock fixed --water_clock fixed`: a volcano at (0, 3) ringed by Meadow, held with `erupt` at fixed seconds. Per hour (`-noon`, `-night`): the whole tile at rest, rumble, burst, flow, cool and ember (`volcano-<phase>-<hour>`), the cone up close (`volcano-<phase>-close-<hour>`) and the crater from above (`volcano-<phase>-crater-<hour>`); then `volcano-play-distance`, `volcano-reduced-motion` and the state dump. The second script, `volcano-lods.json` (`volcano-lods.py`), shows the lava on each LOD through a long lens (`volcano-lod0`, `-fade`, `-lod1` and `-lod2`, each `-flow` and `-cool`) and a channel's banks from close by (`volcano-bank-along`, `-across`). The eruption is held in every frame, so it replays; two runs of the same build on 2026-12-24 wrote 16 of the first script's 30 frames byte for byte, and its 14 noon frames differed by at most 9/255 in scattered pixels. Booked load-sensitive window only",
+    "runs": [
+      {
+        "script": "docs/checkpoints/volcano-eruption/volcano-eruption.json",
+        "out": "docs/checkpoints/volcano-eruption",
+        "args": "--scenario play --clock fixed --water_clock fixed"
+      },
+      {
+        "script": "docs/checkpoints/volcano-eruption/volcano-lods.json",
+        "out": "docs/checkpoints/volcano-eruption",
+        "args": "--scenario play --clock fixed --water_clock fixed"
+      }
+    ]
   }
 ]

@@ -10,6 +10,7 @@ use hex_core::{
     TileCatalog, TileDef, World, opposite_edge,
 };
 use hex_play::play::{PlayGhost, PlayTile, PlayView, rise::RiseMessage};
+use hex_play::volcano::EruptionCue;
 use hex_render::{ActiveScenario, Scenario};
 use serde::Serialize;
 use serde_json::{Value, json};
@@ -174,6 +175,16 @@ pub enum GameEvent {
     /// hides the flash, so the storm still sounds. Not kept in `recent_events`.
     Thunder {
         storm: f32,
+    },
+    /// A phase of a volcano's eruption starts (P6, `hex_play::volcano`): `rumble`, `burst`, `flow`
+    /// then `cool`, at the volcano's cell and its vent's world XZ in metres; the audio layer's
+    /// rumble, burst and hiss. Sent under reduced motion too. Not kept in `recent_events`.
+    Eruption {
+        q: i32,
+        r: i32,
+        x: f32,
+        z: f32,
+        phase: &'static str,
     },
     /// A `save` command encoded the world (PRD §12.2). On the web the bytes wait for
     /// `hexWorld.takeSave(tag)`; natively a `path` was written. `tag` echoes the command's.
@@ -1756,6 +1767,19 @@ pub fn publish_rise_events(mut cues: MessageReader<RiseMessage>) {
             tile: m.tile.clone(),
             stage: m.cue.name(),
             skipped: m.skipped,
+        });
+    }
+}
+
+/// Publishes the volcanoes' phase cues as `eruption` events (after `hex_play::volcano::run`).
+pub fn publish_eruptions(mut cues: MessageReader<EruptionCue>) {
+    for c in cues.read() {
+        publish_event(&GameEvent::Eruption {
+            q: c.cell.q,
+            r: c.cell.r,
+            x: c.pos.x,
+            z: c.pos.y,
+            phase: c.phase.name(),
         });
     }
 }

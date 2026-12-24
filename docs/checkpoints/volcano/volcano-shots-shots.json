@@ -1,0 +1,126 @@
+{
+  "command": [
+    "target/release/hex-world",
+    "--script",
+    "docs/checkpoints/volcano/volcano-shots.json",
+    "--size",
+    "1600x1000",
+    "--seed",
+    "1",
+    "--fps",
+    "off",
+    "--tilt",
+    "off",
+    "--scenario",
+    "play",
+    "--clock",
+    "fixed",
+    "--water_clock",
+    "fixed"
+  ],
+  "env": {},
+  "attempts": [
+    {
+      "load_before": [
+        8.51,
+        6.32,
+        7.23
+      ],
+      "exit": 0,
+      "timed_out": false,
+      "seconds": 43.4,
+      "load_after": [
+        5.57,
+        5.85,
+        7.01
+      ],
+      "frames": {
+        "volcano-play": {
+          "mean": 0.1519,
+          "luma": 0.1682,
+          "contrast": 0.3777,
+          "problem": null
+        },
+        "volcano-ref1": {
+          "mean": 0.2329,
+          "luma": 0.2666,
+          "contrast": 0.1873,
+          "problem": null
+        },
+        "volcano-high": {
+          "mean": 0.0958,
+          "luma": 0.1009,
+          "contrast": 0.6597,
+          "problem": null
+        },
+        "volcano-low": {
+          "mean": 0.1718,
+          "luma": 0.1891,
+          "contrast": 0.2091,
+          "problem": null
+        },
+        "volcano-back": {
+          "mean": 0.1593,
+          "luma": 0.1778,
+          "contrast": 0.2977,
+          "problem": null
+        },
+        "volcano-crater": {
+          "mean": 0.2213,
+          "luma": 0.2439,
+          "contrast": 0.1719,
+          "problem": null
+        },
+        "volcano-tongue": {
+          "mean": 0.2758,
+          "luma": 0.3083,
+          "contrast": 0.1888,
+          "problem": null
+        },
+        "volcano-channel": {
+          "mean": 0.2288,
+          "luma": 0.2363,
+          "contrast": 0.1299,
+          "problem": null
+        },
+        "volcano-seam-low": {
+          "mean": 0.2704,
+          "luma": 0.3003,
+          "contrast": 0.1792,
+          "problem": null
+        },
+        "volcano-scale-houses": {
+          "mean": 0.1545,
+          "luma": 0.1677,
+          "contrast": 0.2485,
+          "problem": null
+        },
+        "volcano-scale-mountain": {
+          "mean": 0.1253,
+          "luma": 0.1342,
+          "contrast": 0.43,
+          "problem": null
+        },
+        "volcano-walk-foot": {
+          "mean": 0.2028,
+          "luma": 0.2145,
+          "contrast": 0.1613,
+          "problem": null
+        },
+        "volcano-winter-low": {
+          "mean": 0.2893,
+          "luma": 0.2898,
+          "contrast": 0.169,
+          "problem": null
+        },
+        "volcano-winter-crater": {
+          "mean": 0.4054,
+          "luma": 0.4068,
+          "contrast": 0.139,
+          "problem": null
+        }
+      },
+      "problems": []
+    }
+  ]
+}

@@ -110,6 +110,7 @@ pub const BUILTIN_TILES: &[(&str, &str)] = &[
     ),
     ("crater", include_str!("../../../data/tiles/crater.ron")),
     ("mountain", include_str!("../../../data/tiles/mountain.ron")),
+    ("volcano", include_str!("../../../data/tiles/volcano.ron")),
     (
         "crater_pool",
         include_str!("../../../data/tiles/crater_pool.ron"),
@@ -690,6 +691,18 @@ mod tests {
         assert_eq!(c.siblings("mountain").len(), 1);
         assert!(c.get("mountain").unwrap().is_mega());
         assert!(i >= 9, "past the number-keyed rows");
+    }
+
+    /// P6 (spec 2026-12-23): the volcano, the third footprint tile, is a lone Tiles sheet entry right
+    /// after the mountain.
+    #[test]
+    fn picker_lists_the_volcano_alone_after_the_mountain() {
+        let c = TileCatalog::builtin().unwrap();
+        let p = c.picker();
+        let i = p.iter().position(|e| e.id == "mountain").unwrap();
+        assert_eq!(p[i + 1].tiles, ["volcano"]);
+        assert_eq!(c.siblings("volcano").len(), 1);
+        assert!(c.get("volcano").unwrap().is_mega());
     }
 
     #[test]

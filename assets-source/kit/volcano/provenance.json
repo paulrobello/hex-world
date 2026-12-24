@@ -1,0 +1,731 @@
+{
+  "pieceId": "volcano",
+  "version": 1,
+  "route": "scripted",
+  "generator": {
+    "path": "scripts/blender/kit/volcano.py",
+    "sha256": "3e4ef84bf971b0984d575628f1fe85f005b4b648307e419d68ea6ad60f24009d"
+  },
+  "generatorDeps": [
+    {
+      "path": "scripts/blender/kit/_boulder.py",
+      "sha256": "5680b8a899bc98640c174d850712fd43a90e6a218243db7c56b41f0359f47956"
+    },
+    {
+      "path": "scripts/blender/kit/_massif.py",
+      "sha256": "6e065adea76940bd9ccdad5ee5b0e332d4d9fcce695c7671f8a51e81ac25ce1c"
+    },
+    {
+      "path": "scripts/blender/kit/_rock.py",
+      "sha256": "dc59c395fc033ceb0c4cb15e7b2f789024287da231e9a370ce32a868a88d8481"
+    },
+    {
+      "path": "scripts/blender/kit/_terrain.py",
+      "sha256": "59a6fcc557ff5cb832206542af54288784ddf5e6e95aeadbc2ab4929d543841f"
+    },
+    {
+      "path": "scripts/blender/kit/_volcano.py",
+      "sha256": "d17c2d0caecb096b2da6eb508eeff603a5a186a32f5e4b364ad3e05330367326"
+    }
+  ],
+  "authoringAgent": {
+    "harness": "claude-code",
+    "model": "claude-opus-5-6"
+  },
+  "blender": "5.2.2 LTS",
+  "toolVersions": {
+    "gltfTransform": "4.5.1",
+    "meshoptimizer": "1.3.0",
+    "ktxSoftware": "ktx version: v4.4.2",
+    "node": "v26.15.1"
+  },
+  "bake": {
+    "aoDistanceM": 1.4,
+    "bakeStats": {
+      "groundAO": {
+        "mean": 0.936,
+        "min": 0,
+        "p01": 0.0627,
+        "p05": 0.3247,
+        "texels": 83208
+      },
+      "normalMissFraction": 0,
+      "rockAO": {
+        "mean": 0.9075,
+        "min": 0,
+        "p01": 0.251,
+        "p05": 0.5608,
+        "texels": 1732963
+      },
+      "rockAlbedoLuma": {
+        "mean": 0.2466,
+        "min": 0,
+        "p01": 0.0902,
+        "p05": 0.1556,
+        "texels": 1732963
+      },
+      "rockFaceAO": {
+        "areaMean": 0.895,
+        "areaUnder0.1": 0.0014
+      },
+      "rockRoughness": {
+        "mean": 0.9104,
+        "min": 0,
+        "p01": 0.8,
+        "p05": 0.8,
+        "texels": 1732963
+      }
+    },
+    "blender": "5.2.2 LTS",
+    "cageExtrusionM": 0.5,
+    "channels": {
+      "albedo": {
+        "colorspace": "srgb",
+        "size": 2048
+      },
+      "masks": {
+        "colorspace": "linear",
+        "size": 1024
+      },
+      "normal": {
+        "colorspace": "linear",
+        "size": 2048
+      },
+      "orm": {
+        "colorspace": "linear",
+        "size": 512
+      }
+    },
+    "device": "CPU",
+    "groundStats": {
+      "lod0": {
+        "capTris": 1334,
+        "capTrisUnderRock": 1156,
+        "groundMaxErrorAt": [
+          3.42,
+          24.52,
+          0.88
+        ],
+        "groundMaxHeightErrorM": 0.21,
+        "trisPerSlot": {
+          "cap": 886,
+          "scree": 448
+        }
+      },
+      "lod1": {
+        "capTris": 765,
+        "capTrisUnderRock": 491,
+        "groundMaxErrorAt": [
+          1,
+          27.99,
+          0.25
+        ],
+        "groundMaxHeightErrorM": 0.274,
+        "trisPerSlot": {
+          "cap": 557,
+          "scree": 208
+        }
+      },
+      "lod2": {
+        "capTris": 380,
+        "capTrisUnderRock": 46,
+        "groundMaxErrorAt": [
+          -0.29,
+          28.77,
+          0.5
+        ],
+        "groundMaxHeightErrorM": 0.511,
+        "trisPerSlot": {
+          "cap": 342,
+          "scree": 38
+        }
+      }
+    },
+    "lod2Drops": {},
+    "marginPx": 8,
+    "masksDensityPxPerM": {
+      "lod0_cap": {
+        "areaM2": 2401.3,
+        "faces": 886,
+        "max": 2.95,
+        "median": 2.95,
+        "min": 2.62
+      }
+    },
+    "maxRayDistanceM": 1,
+    "receiverSignature": "3ab3a23424e1938aaee42a733c841bc922fdfa2820a23ff475e8605a2ed209a1",
+    "rockReachM": 34.988,
+    "rockStats": {
+      "lod0": {
+        "highToLodM": [
+          0.801,
+          0.375
+        ],
+        "rockTris": 8703,
+        "toHighM": [
+          2.173,
+          0.286
+        ]
+      },
+      "lod1": {
+        "highToLodM": [
+          1.115,
+          0.464
+        ],
+        "rockTris": 3899,
+        "toHighM": [
+          3.264,
+          0.415
+        ]
+      },
+      "lod2": {
+        "highToLodM": [
+          1.323,
+          0.658
+        ],
+        "rockTris": 620,
+        "toHighM": [
+          5.778,
+          2.503
+        ]
+      }
+    },
+    "samples": 32,
+    "screeRoute": "unique",
+    "skipped": false,
+    "texelDensityPxPerM": {
+      "lod0_rock": {
+        "areaM2": 4429.2,
+        "faces": 8703,
+        "max": 32.73,
+        "median": 20.18,
+        "min": 9.37
+      },
+      "lod0_scree": {
+        "areaM2": 261.4,
+        "faces": 448,
+        "max": 23.3,
+        "median": 23.07,
+        "min": 20.1
+      },
+      "lod1_rock": {
+        "areaM2": 4539.4,
+        "faces": 3899,
+        "max": 27.77,
+        "median": 20.16,
+        "min": 8.76
+      },
+      "lod1_scree": {
+        "areaM2": 276.4,
+        "faces": 208,
+        "max": 19.27,
+        "median": 19.08,
+        "min": 17.45
+      },
+      "lod2_rock": {
+        "areaM2": 4512.5,
+        "faces": 620,
+        "max": 6.19,
+        "median": 4.79,
+        "min": 2.31
+      },
+      "lod2_scree": {
+        "areaM2": 226.2,
+        "faces": 38,
+        "max": 5.47,
+        "median": 5.42,
+        "min": 5.33
+      }
+    },
+    "topM": 28.15,
+    "volcano": {
+      "contract": {
+        "channelBearingsRuntimeDeg": [
+          0,
+          120,
+          -120
+        ],
+        "craterFloorM": 20.999,
+        "flowLengthM": [
+          51.01,
+          50.66,
+          51.37
+        ],
+        "lipHeightM": 28.009,
+        "lipHeightRangeM": [
+          27.798,
+          28.152
+        ],
+        "lipRadiusM": 6.495,
+        "notchHeightM": 26.289,
+        "topM": 28.15
+      },
+      "lava": {
+        "lod0": {
+          "areaM2": 389.8,
+          "clearanceM": [
+            0.061,
+            0.0844
+          ],
+          "coveredRockMovedM": 0,
+          "nearestRockM": 0.0181,
+          "reachM": 32.439,
+          "samplesUnderRock": 0,
+          "tris": 1222
+        },
+        "lod1": {
+          "areaM2": 377.6,
+          "clearanceM": [
+            0.0693,
+            0.0804
+          ],
+          "coveredRockMovedM": 0,
+          "nearestRockM": 0.0097,
+          "reachM": 32.441,
+          "samplesUnderRock": 0,
+          "tris": 304
+        },
+        "lod2": {
+          "areaM2": 360.3,
+          "clearanceM": [
+            0.074,
+            0.0761
+          ],
+          "coveredRockMovedM": 0,
+          "nearestRockM": 0.027,
+          "reachM": 32.416,
+          "samplesUnderRock": 0,
+          "tris": 57
+        }
+      },
+      "lodTris": [
+        11835,
+        5544,
+        1633
+      ],
+      "plan": {
+        "rockFromRimM": 4.51,
+        "rockPlanM2": 2314.7,
+        "rockReachM": 34.37
+      }
+    }
+  },
+  "lods": [
+    {
+      "lod": 0,
+      "tris": 11835,
+      "ratio": 1
+    },
+    {
+      "lod": 1,
+      "tris": 5544,
+      "ratio": 0.46844106463878327
+    },
+    {
+      "lod": 2,
+      "tris": 1633,
+      "ratio": 0.13798056611744824
+    }
+  ],
+  "collider": {
+    "node": "volcano_collider"
+  },
+  "sockets": [
+    {
+      "extras": {
+        "kind": "prop",
+        "radius": 2
+      },
+      "name": "anchor-prop-0",
+      "position": [
+        32.406837463378906,
+        -0.09398660063743591,
+        -9.292510986328125
+      ],
+      "yaw": 0
+    },
+    {
+      "extras": {
+        "kind": "prop",
+        "radius": 2
+      },
+      "name": "anchor-prop-1",
+      "position": [
+        16.856407165527344,
+        0,
+        29.196151733398438
+      ],
+      "yaw": 0
+    },
+    {
+      "extras": {
+        "kind": "prop",
+        "radius": 2
+      },
+      "name": "anchor-prop-2",
+      "position": [
+        -16.856407165527344,
+        0,
+        29.196151733398438
+      ],
+      "yaw": 0
+    },
+    {
+      "extras": {
+        "kind": "prop",
+        "radius": 2
+      },
+      "name": "anchor-prop-3",
+      "position": [
+        -33.71281433105469,
+        -0.00032380790798924863,
+        4.1286287438141184e-15
+      ],
+      "yaw": 0
+    },
+    {
+      "extras": {
+        "kind": "prop",
+        "radius": 2
+      },
+      "name": "anchor-prop-4",
+      "position": [
+        -24.25096893310547,
+        -0.04925947263836861,
+        -23.418886184692383
+      ],
+      "yaw": 0
+    },
+    {
+      "extras": {
+        "kind": "prop",
+        "radius": 2
+      },
+      "name": "anchor-prop-5",
+      "position": [
+        16.856407165527344,
+        -0.009519907645881176,
+        -29.196151733398438
+      ],
+      "yaw": 0
+    }
+  ],
+  "pivot": "hex_center",
+  "texelDensityPxPerM": {
+    "lod0_rock": {
+      "areaM2": 4429.2,
+      "faces": 8703,
+      "max": 32.73,
+      "median": 20.18,
+      "min": 9.37
+    },
+    "lod0_scree": {
+      "areaM2": 261.4,
+      "faces": 448,
+      "max": 23.3,
+      "median": 23.07,
+      "min": 20.1
+    },
+    "lod1_rock": {
+      "areaM2": 4539.4,
+      "faces": 3899,
+      "max": 27.77,
+      "median": 20.16,
+      "min": 8.76
+    },
+    "lod1_scree": {
+      "areaM2": 276.4,
+      "faces": 208,
+      "max": 19.27,
+      "median": 19.08,
+      "min": 17.45
+    },
+    "lod2_rock": {
+      "areaM2": 4512.5,
+      "faces": 620,
+      "max": 6.19,
+      "median": 4.79,
+      "min": 2.31
+    },
+    "lod2_scree": {
+      "areaM2": 226.2,
+      "faces": 38,
+      "max": 5.47,
+      "median": 5.42,
+      "min": 5.33
+    }
+  },
+  "compression": {
+    "meshopt": "EXT_meshopt_compression QUANTIZE (FLOAT attributes)",
+    "budgets": {
+      "class": "hero",
+      "ktxMax": 11500000,
+      "ktxBytes": {
+        "bc7": 4082947,
+        "astc": 4226266
+      },
+      "glbBytes": 417616
+    },
+    "textureEncodes": [
+      {
+        "channel": "albedo",
+        "family": "bc7",
+        "path": "assets/kit/p1/volcano/volcano.albedo.bc7.ktx2",
+        "format": "BC7_SRGB",
+        "transfer": "srgb",
+        "vkFormat": 146,
+        "levels": 12,
+        "bytes": 1779832,
+        "sha256": "7013265115ace1cb4ce6e8b71c33e6fd1d0e289d76aca4dc634376fcfeb6ef78"
+      },
+      {
+        "channel": "albedo",
+        "family": "astc",
+        "path": "assets/kit/p1/volcano/volcano.albedo.astc.ktx2",
+        "format": "ASTC_SRGB",
+        "transfer": "srgb",
+        "vkFormat": 158,
+        "levels": 12,
+        "bytes": 1845990,
+        "sha256": "9bcada778680620db2bb9055f8bf3a3106140f950e12bbd9e4db8163fa33dea1"
+      },
+      {
+        "channel": "albedo",
+        "family": "png",
+        "path": "assets/kit/p1/volcano/volcano.albedo.png",
+        "format": "PNG",
+        "transfer": "srgb",
+        "bytes": 3203576,
+        "sha256": "d74bfbf77ff19190b8c46fda4274e3b021ce41bf6bef837944cf72938df533c4"
+      },
+      {
+        "channel": "masks",
+        "family": "bc7",
+        "path": "assets/kit/p1/volcano/volcano.masks.bc7.ktx2",
+        "format": "BC7_UNORM",
+        "transfer": "linear",
+        "vkFormat": 145,
+        "levels": 11,
+        "bytes": 67619,
+        "sha256": "00576581d3790cdd3334185b2d6dc0fa25dfa199c9b9100b3c6e271e548223d3"
+      },
+      {
+        "channel": "masks",
+        "family": "astc",
+        "path": "assets/kit/p1/volcano/volcano.masks.astc.ktx2",
+        "format": "ASTC_UNORM",
+        "transfer": "linear",
+        "vkFormat": 157,
+        "levels": 11,
+        "bytes": 67297,
+        "sha256": "1574768d8f4755df42c84f6c1b6453f3bd4b4fb61acfe1322944e837be5afe97"
+      },
+      {
+        "channel": "masks",
+        "family": "png",
+        "path": "assets/kit/p1/volcano/volcano.masks.png",
+        "format": "PNG",
+        "transfer": "linear",
+        "bytes": 104136,
+        "sha256": "9b6af536b20d97e3acd2629268c20f10d265a510bcc244186de9f7fe86560fa1"
+      },
+      {
+        "channel": "normal",
+        "family": "bc7",
+        "path": "assets/kit/p1/volcano/volcano.normal.bc7.ktx2",
+        "format": "BC7_UNORM",
+        "transfer": "linear",
+        "vkFormat": 145,
+        "levels": 12,
+        "bytes": 2111005,
+        "sha256": "2f5297702f54b622fadd29582f9118614d5cc831d7decd307193ee27d337296a"
+      },
+      {
+        "channel": "normal",
+        "family": "astc",
+        "path": "assets/kit/p1/volcano/volcano.normal.astc.ktx2",
+        "format": "ASTC_UNORM",
+        "transfer": "linear",
+        "vkFormat": 157,
+        "levels": 12,
+        "bytes": 2190342,
+        "sha256": "90a560bb5e2c54bb8ee3e02c3684518bb66e9f18a905c5316f2a244125c71676"
+      },
+      {
+        "channel": "normal",
+        "family": "png",
+        "path": "assets/kit/p1/volcano/volcano.normal.png",
+        "format": "PNG",
+        "transfer": "linear",
+        "bytes": 3825541,
+        "sha256": "c683a21afec5becbe4ea2ca59b1ffa2385b7e6a6a539e830d515fb5428f1edb2"
+      },
+      {
+        "channel": "orm",
+        "family": "bc7",
+        "path": "assets/kit/p1/volcano/volcano.orm.bc7.ktx2",
+        "format": "BC7_UNORM",
+        "transfer": "linear",
+        "vkFormat": 145,
+        "levels": 10,
+        "bytes": 124491,
+        "sha256": "8dc1d25b5df09c374733c19683276855c5bda9c381ad2a413fe94b0d62b196dd"
+      },
+      {
+        "channel": "orm",
+        "family": "astc",
+        "path": "assets/kit/p1/volcano/volcano.orm.astc.ktx2",
+        "format": "ASTC_UNORM",
+        "transfer": "linear",
+        "vkFormat": 157,
+        "levels": 10,
+        "bytes": 122637,
+        "sha256": "84b73e07188cff61ea63169af7b6ead3133d4b20f8c7b10e0af53bf206ae3264"
+      },
+      {
+        "channel": "orm",
+        "family": "png",
+        "path": "assets/kit/p1/volcano/volcano.orm.png",
+        "format": "PNG",
+        "transfer": "linear",
+        "bytes": 184981,
+        "sha256": "dafce704cac61b707b9fc0db48dc2f104a4f816dc9a283ba9c34db0cf9eb6451"
+      }
+    ]
+  },
+  "derivedFiles": [
+    {
+      "path": "assets/kit/p1/volcano/volcano.glb",
+      "sha256": "b68c5c307b27f0cb1440e7fcc293730ce47767d1e618ad4aff576893f8f393f5",
+      "bytes": 417616
+    },
+    {
+      "path": "assets/kit/p1/volcano/volcano.albedo.bc7.ktx2",
+      "sha256": "7013265115ace1cb4ce6e8b71c33e6fd1d0e289d76aca4dc634376fcfeb6ef78",
+      "bytes": 1779832
+    },
+    {
+      "path": "assets/kit/p1/volcano/volcano.albedo.astc.ktx2",
+      "sha256": "9bcada778680620db2bb9055f8bf3a3106140f950e12bbd9e4db8163fa33dea1",
+      "bytes": 1845990
+    },
+    {
+      "path": "assets/kit/p1/volcano/volcano.albedo.png",
+      "sha256": "d74bfbf77ff19190b8c46fda4274e3b021ce41bf6bef837944cf72938df533c4",
+      "bytes": 3203576
+    },
+    {
+      "path": "assets/kit/p1/volcano/volcano.masks.bc7.ktx2",
+      "sha256": "00576581d3790cdd3334185b2d6dc0fa25dfa199c9b9100b3c6e271e548223d3",
+      "bytes": 67619
+    },
+    {
+      "path": "assets/kit/p1/volcano/volcano.masks.astc.ktx2",
+      "sha256": "1574768d8f4755df42c84f6c1b6453f3bd4b4fb61acfe1322944e837be5afe97",
+      "bytes": 67297
+    },
+    {
+      "path": "assets/kit/p1/volcano/volcano.masks.png",
+      "sha256": "9b6af536b20d97e3acd2629268c20f10d265a510bcc244186de9f7fe86560fa1",
+      "bytes": 104136
+    },
+    {
+      "path": "assets/kit/p1/volcano/volcano.normal.bc7.ktx2",
+      "sha256": "2f5297702f54b622fadd29582f9118614d5cc831d7decd307193ee27d337296a",
+      "bytes": 2111005
+    },
+    {
+      "path": "assets/kit/p1/volcano/volcano.normal.astc.ktx2",
+      "sha256": "90a560bb5e2c54bb8ee3e02c3684518bb66e9f18a905c5316f2a244125c71676",
+      "bytes": 2190342
+    },
+    {
+      "path": "assets/kit/p1/volcano/volcano.normal.png",
+      "sha256": "c683a21afec5becbe4ea2ca59b1ffa2385b7e6a6a539e830d515fb5428f1edb2",
+      "bytes": 3825541
+    },
+    {
+      "path": "assets/kit/p1/volcano/volcano.orm.bc7.ktx2",
+      "sha256": "8dc1d25b5df09c374733c19683276855c5bda9c381ad2a413fe94b0d62b196dd",
+      "bytes": 124491
+    },
+    {
+      "path": "assets/kit/p1/volcano/volcano.orm.astc.ktx2",
+      "sha256": "84b73e07188cff61ea63169af7b6ead3133d4b20f8c7b10e0af53bf206ae3264",
+      "bytes": 122637
+    },
+    {
+      "path": "assets/kit/p1/volcano/volcano.orm.png",
+      "sha256": "dafce704cac61b707b9fc0db48dc2f104a4f816dc9a283ba9c34db0cf9eb6451",
+      "bytes": 184981
+    }
+  ],
+  "references": [
+    {
+      "path": "assets-source/refs/volcano/ref-1.jpg",
+      "sha256": "bf00eff6b970ec9e1b2f0e4fd64c96226f9875c8e5f97ada8aa46f828239417f",
+      "sourceSha256": "376feb15194f202bbb55606338fe38ff7fcc1b9855850eb07e5c74c200b2d8e1",
+      "provider": "higgsfield",
+      "model": "nano_banana_pro",
+      "jobId": "55eb50da-671b-47b0-974f-5c810dd81923",
+      "prompt": "Volcano tile: one single solid diorama tile shaped like seven regular hexagons fused together into a honeycomb cluster, seven hexagons, a centre and six around it, the outer border an 18-sided zig-zag outline of eighteen straight flat sides each 16 m long, with twelve outward-pointing corners and six inward notches, not a plain hexagon and not a circle, about 84 m across, the whole tile centred in frame with plain grey margin all round. The top is one continuous landscape with no grid lines, grooves, gaps or seams between the seven hexagons, so the hexagons show only in the zig-zag outline, and the hexagon side walls show a thin grass lip over dark root-filled topsoil that darkens softly downward into a near-black foot, one continuous dark earth, the same shallow depth all the way round, with no rock in the side walls. Over the central hexagon rises one tall steep dark volcano, the classic picture-book volcano shape, about 28 m high and about 54 m across at its foot, so its height is half the width of its foot and it towers over the trees, its concave slopes flaring gently at the bottom and growing steeper toward a narrow top, where one small round open crater sits, only about a quarter as wide as the foot. The cone is matte charcoal-grey basalt and dark volcanic ash with fine erosion gullies, a band of rust-red and dark ochre cinder round the crater lip, and three shallow lava channels, one running down the front left slope, one down the front right slope and one down the far side out of view, each ending in a broad lumpy tongue of old solid black lava rock on the lower slopes well inside the rim. Only two black lava tongues are in view, one at the front left and one at the front right. The volcano is quiet, its channels empty and dark, the crater floor dark rock, the air above it clear. Below the black rock the lowest slopes turn to grass with a few small groups of dark spruce, and the whole top round the volcano is one continuous lush dense long clumpy meadow of fresh green grass with a few small wildflowers, one single even colour and texture from the rim right up to the rock, with no stripes, rings, borders, frames or lines of different grass anywhere and no raised lip along the rim. Toward the rim the slopes ease out into flat ground, so all the way round the rim the meadow lies flat and level with it, and the rock, black lava and trees stay well inside the rim. The whole tile is a clean photoreal 3D computer graphics render, stylized-real diorama miniature, real PBR materials, slightly exaggerated proportions, soft noon sun, neutral grey studio background, high camera looking down at about 65 degrees elevation so the whole zig-zag outline of the seven hexagons reads clearly, the dark earth side walls visible along the front"
+    },
+    {
+      "path": "assets-source/refs/volcano/ref-2.jpg",
+      "sha256": "10a72a99b6dc8573731d688d7f96f9a055d952ea56b50e4f7b8ae269160001d2",
+      "sourceSha256": "e92e62df5952692a1769c220d3397cccc3cea74889c05b620d4b4df887b5cec3",
+      "provider": "higgsfield",
+      "model": "nano_banana_pro",
+      "jobId": "822fad70-6679-471d-ae11-b6d7c8e0ffee",
+      "prompt": "A close view of the top of a volcano on a diorama tile, seen from above at about 45 degrees so the camera looks into the crater. Over the central hexagon rises one broad dark volcano about 32 m high and about 54 m across at its foot, a wide even cone with gently concave slopes that is much wider than it is tall, its top cut off flat by one large open round crater about 16 m across with steep inner walls, not a pointed peak. The cone is matte charcoal-grey basalt and dark volcanic ash with fine erosion gullies, a band of rust-red and dark ochre cinder round the crater lip, and three shallow lava channels running from low notches in the crater lip down the slopes, each ending in a broad lumpy tongue of old solid black lava rock on the lower slopes well inside the rim. The volcano is quiet: the crater floor is a dark cracked crust of cooled lava with a faint dull orange glow showing through a few thin cracks, one thin wisp of pale smoke rising from it, and the channels are empty troughs of dark rough rock with raised edges. The crater and the upper halves of two channels fill most of the frame, a clean photoreal 3D computer graphics render, stylized-real diorama miniature, real PBR materials, slightly exaggerated proportions, soft noon sun, neutral grey studio background"
+    },
+    {
+      "path": "assets-source/refs/volcano/ref-3.jpg",
+      "sha256": "1488294b05501bedc7636f7ba6d42e23466f18c4e1db09547e6b5d912b0d8936",
+      "sourceSha256": "388730db8c6d81476a1c56f4bd5411aa82b425851e0eef59620425839d94f66a",
+      "provider": "higgsfield",
+      "model": "nano_banana_pro",
+      "jobId": "bb53fb29-ddb4-4acb-9083-2129cbf9890c",
+      "prompt": "Volcano tile: one single solid diorama tile shaped like seven regular hexagons fused together into a honeycomb cluster, seven hexagons, a centre and six around it, the outer border an 18-sided zig-zag outline of eighteen straight flat sides each 16 m long, with twelve outward-pointing corners and six inward notches, not a plain hexagon and not a circle, about 84 m across, the whole tile centred in frame with plain grey margin all round. The top is one continuous landscape with no grid lines, grooves, gaps or seams between the seven hexagons, so the hexagons show only in the zig-zag outline, and the hexagon side walls show a thin grass lip over dark root-filled topsoil that darkens softly downward into a near-black foot, one continuous dark earth, the same shallow depth all the way round, with no rock in the side walls. Over the central hexagon rises one tall steep dark volcano, the classic picture-book volcano shape, about 28 m high and about 54 m across at its foot, so its height is half the width of its foot and it towers over the trees, its concave slopes flaring gently at the bottom and growing steeper toward a narrow top, where one small round open crater sits, only about a quarter as wide as the foot. The cone is matte charcoal-grey basalt and dark volcanic ash with fine erosion gullies, a band of rust-red and dark ochre cinder round the crater lip, and three shallow lava channels, one running down the front left slope, one down the front right slope and one down the far side out of view, each ending in a broad lumpy tongue of old solid black lava rock on the lower slopes well inside the rim. Only two black lava tongues are in view, one at the front left and one at the front right. The volcano is erupting: bright orange lava fills the crater and runs down the channels as narrow glowing streams that end on the black lava tongues well inside the rim, glowing embers arc out of the crater, and one tall billowing column of dark grey ash smoke climbs high above the crater and leans gently to one side. Below the black rock the lowest slopes turn to grass with a few small groups of dark spruce, and the whole top round the volcano is one continuous lush dense long clumpy meadow of fresh green grass with a few small wildflowers, one single even colour and texture from the rim right up to the rock, with no stripes, rings, borders, frames or lines of different grass anywhere and no raised lip along the rim. Toward the rim the slopes ease out into flat ground, so all the way round the rim the meadow lies flat and level with it, and the rock, black lava and trees stay well inside the rim. The whole tile is a clean photoreal 3D computer graphics render, stylized-real diorama miniature, real PBR materials, slightly exaggerated proportions, soft noon sun, neutral grey studio background, seen from a low camera beyond the front rim at about 25 degrees above the horizon, the tile in the lower half of the frame with plenty of plain grey backdrop above for the whole smoke column"
+    }
+  ],
+  "license": "MIT (original work, Hex World repo)",
+  "validation": {
+    "pass": true,
+    "date": "2026-12-24T17:36:33.232Z",
+    "checks": [
+      "kit_gate geometry",
+      "kit_gate textures",
+      "kit_gate bevy reimport",
+      "blender reimport sockets",
+      "six-view render"
+    ]
+  },
+  "approvals": [
+    {
+      "who": "Paul Robello (owner)",
+      "when": "2026-12-24",
+      "gate": "reference",
+      "approved": [
+        "assets-source/refs/volcano/ref-1.jpg",
+        "assets-source/refs/volcano/ref-2.jpg",
+        "assets-source/refs/volcano/ref-3.jpg"
+      ],
+      "notes": "VQ1 O1: \"approved use all recomendations\" in chat, after the review page. ref-1 (tile at rest) is the modeling reference. ref-2 is for crater rock and crust detail only (its crater is wider and it sits on a bare black hexagon). ref-3 is the eruption look only: in the game the lava runs from the crater lip, not from halfway down."
+    },
+    {
+      "gate": "piece",
+      "status": "pending",
+      "requested": "2026-12-24",
+      "notes": "Pending owner merge review; not an approval. The volcano at rest (P6, references approved by the owner 2026-12-24, VQ1 O1: assets-source/refs/volcano/ref-1.jpg, ref-2.jpg and ref-3.jpg): the third 7-cell footprint tile, built on the massif's pipeline (scripts/blender/kit/_volcano.py over _massif.py). A dark basalt and ash cone with erosion gullies, an open crater with a cracked crust floor, rust and ochre scoria round the lip, and three channels ending in black lava tongues, on flat Meadow at every outer edge. The lava part (volcano_lava_lod0..2) follows the contract in docs/superpowers/specs/2026-12-23-volcano-design.md and stays hidden until the eruption runtime dresses it. Spruce at the foot are a runtime scatter rule (scatter::VOLCANO_PINE_BAND). kind hero. Review: docs/checkpoints/volcano/integration.md and docs/checkpoints/volcano/sheet.jpg. The controller records the owner's decision."
+    },
+    {
+      "who": "Paul Robello (owner)",
+      "when": "2026-12-24",
+      "gate": "piece",
+      "status": "approved",
+      "requested": "2026-12-24",
+      "notes": "Approved in chat (\"approve all with recomendations\") on 2026-12-24, after the in-engine review page (stills at rest and erupting, noon and night, and two clips): VER1 O1 merge once the gates are green, VEQ1 O1 the near-black shaded side stays, VEQ2 O1 4.5 m of flat meadow at the lava tongues is accepted. Evidence: docs/checkpoints/volcano/sheet.jpg and docs/checkpoints/volcano-eruption/."
+    }
+  ]
+}

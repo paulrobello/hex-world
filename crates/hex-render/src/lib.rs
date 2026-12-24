@@ -30,6 +30,7 @@ pub mod sky;
 pub mod sky_cloud_pass;
 pub mod surface_weather;
 pub mod tilt_shift;
+pub mod volcano;
 pub mod water;
 pub mod weather;
 pub mod wind;
@@ -249,7 +250,7 @@ mod tests {
         // The showcase's newest blocks each bring their own cell: the tunnel bores at (4, 1) and
         // (5, 1), the hero-oak variants at (2, 2) and (3, 2), the wheat field at (0, 6) and the
         // river spring at (-4, 4), the fall faces' river pairs from (3, -6) to (6, -10), and the
-        // mountain's anchor at (-7, 2). Pin
+        // mountain's and the volcano's anchors at (-7, 2) and (-8, 7). Pin
         // them so a dropped block cannot go unnoticed here either.
         let layout_cells: std::collections::BTreeSet<_> = cells.iter().copied().collect();
         for cell in [
@@ -266,6 +267,7 @@ mod tests {
             (5, -10),
             (6, -10),
             (-7, 2),
+            (-8, 7),
         ] {
             assert!(
                 layout_cells.contains(&cell),

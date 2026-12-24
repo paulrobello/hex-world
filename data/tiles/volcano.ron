@@ -1,0 +1,57 @@
+// The volcano (P6 mega tile, docs/superpowers/specs/2026-12-23-volcano-design.md): one piece, the
+// Meadow-matched ground ring and a dark 28 m cone with an open crater and three cooled lava tongues,
+// covering the centre cell and its six-cell ring, as the massif and the mountain. Its 18 outer edges are
+// plain Grass at its own level, listed in outer-index order (hex-core `footprint::outer_edge`). The
+// centre's six edges face members only. Without `look_period: Some(6)` the all-Grass sockets would
+// fold its six turns into one.
+(
+    id: "volcano",
+    biome: Grass,
+    base: "volcano",
+    edges: (
+        (kind: Grass),
+        (kind: Grass),
+        (kind: Grass),
+        (kind: Grass),
+        (kind: Grass),
+        (kind: Grass),
+    ),
+    footprint: Some((
+        outer: [
+            (kind: Grass),
+            (kind: Grass),
+            (kind: Grass),
+            (kind: Grass),
+            (kind: Grass),
+            (kind: Grass),
+            (kind: Grass),
+            (kind: Grass),
+            (kind: Grass),
+            (kind: Grass),
+            (kind: Grass),
+            (kind: Grass),
+            (kind: Grass),
+            (kind: Grass),
+            (kind: Grass),
+            (kind: Grass),
+            (kind: Grass),
+            (kind: Grass),
+        ],
+    )),
+    // Each ring cell scatters as a meadow (meadow's five rules, in its order), then the spruce in small
+    // groups round the cone's foot within `scatter::VOLCANO_PINE_BAND` (ref-1). Nothing stands on the
+    // rock, the ash or the black lava. A runtime rule, never baked.
+    props: (
+        scatter: [
+            (piece: "outcrop_granite", density: 0.03),
+            (piece: "boulder_granite", density: 0.06),
+            (piece: "wildflower_clump", density: 4.0, drift: true),
+            (piece: "rock_small", density: 0.3),
+            (piece: "wildflower_single", density: 6.0, vary: 0.8),
+            (piece: "tree_forest", density: 0.35, drift: true),
+            (piece: "sapling_spruce", density: 0.35, drift: true),
+        ],
+    ),
+    look_period: Some(6),
+    raisable: true,
+)

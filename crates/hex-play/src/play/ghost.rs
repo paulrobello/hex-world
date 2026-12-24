@@ -865,14 +865,20 @@ fn spawn(
     let mut pairs = HashSet::new();
     let parts = pieces.iter().flat_map(|&(piece, t, role)| {
         let ground = matches!(role, Role::Base(_) | Role::Lane(_) | Role::Centre);
-        kit[piece].iter().filter(|p| p.lod == 0).map(move |p| {
-            let role = slot_tint
-                .then(|| slot_role(&p.slot))
-                .flatten()
-                .filter(|_| ground)
-                .unwrap_or(role);
-            (p.mesh.clone(), t * p.rotor.unwrap_or_default(), role)
-        })
+        // A volcano's lava belongs to its eruption, not to the piece's shape.
+        let lava = move |p: &&KitPart| piece == hex_render::volcano::PIECE && p.rotor.is_some();
+        kit[piece]
+            .iter()
+            .filter(|p| p.lod == 0)
+            .filter(move |p| !lava(p))
+            .map(move |p| {
+                let role = slot_tint
+                    .then(|| slot_role(&p.slot))
+                    .flatten()
+                    .filter(|_| ground)
+                    .unwrap_or(role);
+                (p.mesh.clone(), t * p.rotor.unwrap_or_default(), role)
+            })
     });
     for (mesh, t, role) in parts.chain(extra) {
         let material = material(role);

@@ -92,6 +92,14 @@ const MASKS_EXEMPT: &[(&str, &str)] = &[
         "tile skirt: the O4 cutaway cross-section, not a world surface",
     ),
     (
+        "volcano_skirt",
+        "tile skirt: the O4 cutaway cross-section, not a world surface",
+    ),
+    (
+        "volcano_lava",
+        "molten rock: snow and rain never lie on it, and its glow is the runtime's heat, not the night hook",
+    ),
+    (
         "hill_meadow_skirt",
         "tile skirt: the O4 cutaway cross-section, not a world surface",
     ),
@@ -816,6 +824,8 @@ const HOOKED: &[(&str, &[Need])] = &[
     ),
     ("assets/shaders/fall_mist.wesl", &[Need::TimeOfDay]),
     ("assets/shaders/precip.wesl", &[Need::TimeOfDay]),
+    ("assets/shaders/lava.wesl", &[Need::TimeOfDay]),
+    ("assets/shaders/plume.wesl", &[Need::TimeOfDay]),
     ("crates/hex-render/src/hooks.wesl", &[Need::Library]),
 ];
 

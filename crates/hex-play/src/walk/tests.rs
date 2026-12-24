@@ -2439,6 +2439,48 @@ fn walker_walks_around_a_massif() {
     }
 }
 
+/// The volcano (P6): the walker crosses its flat meadow and ash and stops at the cone's foot and at the
+/// front of each lava tongue, never climbing the rock or reaching the crater, in every rotation.
+#[test]
+fn walker_stops_at_the_volcanos_foot() {
+    let c = bare_massif_catalog();
+    for k in 0..6u8 {
+        let g = world_at(&c, &[(0, 0, "volcano", k, 1)]);
+        for bearing in (0..360).step_by(15) {
+            let dir = Vec2::from_angle((bearing as f32).to_radians());
+            let start = dir * 36.5;
+            // The rim's notches are 32 m from the pivot, so some bearings start outside the tile.
+            let Ok(y) = g.ground(start) else { continue };
+            let mut pos = Vec3::new(start.x, y, start.y);
+            let mut met = None;
+            for _ in 0..600 {
+                let s = g.step(pos, -dir * 0.05);
+                assert_ne!(s.blocked, Some(Blocked::Steep), "k{k} {bearing}: at {pos}");
+                pos = s.pos;
+                if s.blocked.is_some() {
+                    met = s.blocked;
+                    break;
+                }
+            }
+            assert_eq!(
+                met,
+                Some(Blocked::Obstacle("volcano".into())),
+                "k{k} {bearing}: at {pos}"
+            );
+            let r = pos.xz().length();
+            assert!(
+                (24.0..36.0).contains(&r),
+                "k{k} {bearing}: stopped {r} m out"
+            );
+            assert!(pos.y - LEVEL_STEP < 1.2, "k{k} {bearing}: climbed to {pos}");
+        }
+        assert_eq!(
+            g.stand(Vec2::ZERO),
+            Err(Blocked::Obstacle("volcano".into()))
+        );
+    }
+}
+
 /// Form pass 3 (A55 Q1 O1): the massif's grass flanks rise from the rim to a rock foot 7-11 m
 /// up within a ring cell's depth, and the walker climbs them. The steepest grass or scree
 /// triangle stays under the walker's limit, a [`MAX_STEP`] rise per [`SUBSTEP`] stride

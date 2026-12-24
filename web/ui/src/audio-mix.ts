@@ -2,7 +2,7 @@
 // each emitter is for the current camera, the biome mix in view that drives the global bed and the
 // music, and the equal-power crossfade between music cues. No DOM or Web Audio here (node --test).
 
-import type { PlayFall } from "./bridge.ts";
+import type { EruptionPhase, PlayFall } from "./bridge.ts";
 
 export type Biome = "meadow" | "forest" | "river" | "coast" | "town";
 export const BIOMES: readonly Biome[] = ["meadow", "forest", "river", "coast", "town"];
@@ -519,6 +519,96 @@ export function thunderStep(
   return {
     state: { ...seen, plays: st.plays + 1, lastCue: cue, lastAt: now, gatedBy: null },
     play: { cue, gain: THUNDER.level * (0.5 + 0.5 * s) },
+  };
+}
+
+// ---------- Volcano (P6) ----------
+
+/** An eruption cue: its pool, its level at the volcano, and how many times further it carries than other emitters. */
+export interface VolcanoCue {
+  pool: string;
+  level: number;
+  carry: number;
+}
+
+/**
+ * The cue each phase of an eruption plays as it starts (`eruption` events); `cool` has none. The burst is the
+ * loudest and carries furthest, so it is heard across the map; the hiss belongs to the slopes and carries as any
+ * other emitter does.
+ */
+export const VOLCANO_CUES: Partial<Record<EruptionPhase, VolcanoCue>> = {
+  rumble: { pool: "volcano-rumble", level: 0.7, carry: 2 },
+  burst: { pool: "volcano-burst", level: 0.9, carry: 4 },
+  flow: { pool: "volcano-hiss", level: 0.5, carry: 1.5 },
+};
+
+/** `emitterGain` for a sound that carries `carry` times as far: both its reference distance and its focus spread grow. */
+export function carriedGain(x: number, z: number, v: View, carry: number): number {
+  const d = Math.hypot(x - v.camera[0], v.camera[1], z - v.camera[2]);
+  const f = Math.hypot(x - v.focus[0], z - v.focus[2]);
+  return attenuation(d, REF_DISTANCE * carry) * focusWeight(f / carry, v.zoom, v.radius);
+}
+
+/**
+ * The bus they play on: an eruption is an event at a tile, not ambience, though the manifest files its cues under
+ * the `ambience` kind, which `busOf` would send to the ambience bus.
+ */
+export const VOLCANO_BUS = "effects" as const;
+
+export interface VolcanoState {
+  /** `eruption` events received so far, `cool` included. */
+  events: number;
+  plays: number;
+  lastCue: string | null;
+  lastAt: number | null;
+  lastTile: { q: number; r: number } | null;
+  lastGain: number | null;
+  /** Why the last cue was dropped, or null when it played. */
+  gatedBy: OneShotGate | "out-of-range" | null;
+}
+
+export const volcanoIdle = (): VolcanoState => ({
+  events: 0,
+  plays: 0,
+  lastCue: null,
+  lastAt: null,
+  lastTile: null,
+  lastGain: null,
+  gatedBy: null,
+});
+
+/**
+ * The sound for one `eruption` event at audio time `now`: one variant of its phase's pool, at once and at the vent,
+ * or nothing when gated, too far to hear or (`cool`) without a cue. A dropped event is not queued.
+ */
+export function volcanoStep(
+  st: VolcanoState,
+  now: number,
+  e: { q: number; r: number; x: number; z: number; phase: EruptionPhase },
+  v: View,
+  gate: OneShotGate,
+  variants: (pool: string) => readonly string[],
+  rand: () => number,
+): { state: VolcanoState; play: { cue: string; x: number; z: number; gain: number } | null } {
+  const seen = { ...st, events: st.events + 1 };
+  const row = VOLCANO_CUES[e.phase];
+  if (!row) return { state: seen, play: null };
+  if (gate) return { state: { ...seen, gatedBy: gate }, play: null };
+  const gain = row.level * carriedGain(e.x, e.z, v, row.carry);
+  if (gain < MIN_EMITTER_GAIN) return { state: { ...seen, gatedBy: "out-of-range" }, play: null };
+  const cue = pickVariant(variants(row.pool), st.lastCue, rand);
+  if (!cue) return { state: { ...seen, gatedBy: "not-loaded" }, play: null };
+  return {
+    state: {
+      ...seen,
+      plays: st.plays + 1,
+      lastCue: cue,
+      lastAt: now,
+      lastTile: { q: e.q, r: e.r },
+      lastGain: gain,
+      gatedBy: null,
+    },
+    play: { cue, x: e.x, z: e.z, gain },
   };
 }
 

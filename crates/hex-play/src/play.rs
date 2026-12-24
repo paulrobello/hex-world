@@ -51,6 +51,7 @@ use hex_render::{
     kit_runtime::{KitRotor, MANIFEST, piece_rotation, rotor_phase},
     lighthouse::{LAMP_PART, LighthouseLamp, is_lighthouse},
     scene::{Lod, LodCover, lod_cover, lod_cover_range, lod_range},
+    volcano::{self, VolcanoLava},
 };
 
 const APOTHEM: f32 = HEX_RADIUS * 0.866_025_4;
@@ -105,10 +106,17 @@ pub const MASSIF_PEAK: f32 = 34.57;
 /// The snow-capped mountain's summit over its cap (its LOD0 top; P6, owner PQ17 O1).
 pub const MOUNTAIN_PEAK: f32 = 61.48;
 
+/// The highest point of the volcano's crater lip over its cap (its LOD0 top; P6). The lip's mean
+/// height is `hex_render::volcano::LIP_HEIGHT`.
+pub const VOLCANO_PEAK: f32 = 28.15;
+
 /// The footprint (mega) tiles' peaks over their cap (m): each piece's LOD0 top, which pointer
 /// picking, the orbit pivot and the boids' sky band stand on.
-pub const MEGA_PEAKS: &[(&str, f32)] =
-    &[("massif_granite", MASSIF_PEAK), ("mountain", MOUNTAIN_PEAK)];
+pub const MEGA_PEAKS: &[(&str, f32)] = &[
+    ("massif_granite", MASSIF_PEAK),
+    ("mountain", MOUNTAIN_PEAK),
+    ("volcano", VOLCANO_PEAK),
+];
 
 /// The highest of [`MEGA_PEAKS`].
 pub const MAX_MEGA_PEAK: f32 = MOUNTAIN_PEAK;
@@ -384,7 +392,9 @@ pub fn finish_kit(
 
 /// One loaded piece's parts by LOD, with a material per manifest slot, and each LOD's rotor (the
 /// node lookup of `kit_scene::finish_kit`) after its body. A lighthouse's lamp part
-/// (`<id>_lamp_lod<n>`) rides the rotor channel: it draws at its node under its LOD's body.
+/// (`<id>_lamp_lod<n>`) rides the rotor channel: it draws at its node under its LOD's body. So does
+/// a volcano's lava (`volcano_lava_lod<n>`), whose material is the eruption's (`crate::volcano`): it
+/// takes none here.
 fn build_piece(
     id: &str,
     packs: &PlayPacks,
@@ -428,12 +438,13 @@ fn build_piece(
                 let rm = node.mesh.as_ref().and_then(|h| gltf_meshes.get(h))?;
                 Some((rm, node.transform))
             });
-        let lamp = is_lighthouse(id)
-            .then(|| {
-                g.named_nodes
-                    .get(part_mesh_name(id, LAMP_PART, lod).as_str())
-            })
-            .flatten()
+        let runtime_part = if is_lighthouse(id) {
+            Some(LAMP_PART)
+        } else {
+            (id == volcano::PIECE).then_some(volcano::LAVA_PART)
+        };
+        let lamp = runtime_part
+            .and_then(|part| g.named_nodes.get(part_mesh_name(id, part, lod).as_str()))
             .and_then(|h| gltf_nodes.get(h))
             .and_then(|node| {
                 let lm = node.mesh.as_ref().and_then(|h| gltf_meshes.get(h))?;
@@ -455,6 +466,16 @@ fn build_piece(
                         .map(|(k, _)| k.to_string())
                 })
                 .unwrap_or_default();
+            if id == volcano::PIECE && rotor.is_some() {
+                parts.push(KitPart {
+                    lod,
+                    mesh: prim.mesh.clone(),
+                    material: Handle::default(),
+                    slot: slot_name,
+                    rotor,
+                });
+                continue;
+            }
             let Some(slot) = entry.slots.get(&slot_name) else {
                 continue;
             };
@@ -517,7 +538,9 @@ fn spawn_kit(
 /// the hero's placement and rise (scale and visibility) and [`hex_render::kit_runtime::spin_rotors`] turns
 /// it in its parent's frame. Its phase comes from the cell and where its hub stands on the tile.
 /// A lighthouse's rotor-channel parts are its lamp: they take a [`LighthouseLamp`] instead, which
-/// `hex_render::lighthouse::spin_lamps` turns, and the first LOD0 one carries the beam.
+/// `hex_render::lighthouse::spin_lamps` turns, and the first LOD0 one carries the beam. A volcano's
+/// are its lava: they take a [`VolcanoLava`] and no material, hidden until
+/// `crate::volcano::draw` dresses them.
 fn spawn_kit_parts(
     p: &mut ChildSpawnerCommands,
     kit: &HashMap<String, Vec<KitPart>>,
@@ -551,13 +574,22 @@ fn spawn_kit_parts_with(
             let hub = Vec3::new(x, 0.0, z) + (t * rest).translation;
             let mut e = p.commands_mut().spawn((
                 Mesh3d(mesh(part)),
-                MeshMaterial3d(part.material.clone()),
                 rest,
                 lod_range(part.lod),
                 Lod(part.lod as u8),
                 SceneEntity,
                 ChildOf(body),
             ));
+            if piece == volcano::PIECE {
+                e.insert((
+                    VolcanoLava,
+                    Visibility::Hidden,
+                    bevy::light::NotShadowCaster,
+                ));
+                out.push(e.id());
+                continue;
+            }
+            e.insert(MeshMaterial3d(part.material.clone()));
             if lighthouse {
                 e.insert(LighthouseLamp {
                     base: rest,
@@ -1798,6 +1830,50 @@ pub(crate) mod tests {
         assert_eq!(world.query::<&LighthouseLamp>().iter(&world).count(), 3);
     }
 
+    /// The volcano's lava spawns under its LOD's body, tagged, hidden and casting no shadow, with no
+    /// material and no [`KitRotor`]: the tile stands at rest until the eruption dresses it.
+    #[test]
+    fn the_volcano_lava_spawns_hidden_under_its_lod_body() {
+        let part = |lod: usize, lava: Option<Transform>| KitPart {
+            lod,
+            mesh: Handle::default(),
+            material: Handle::default(),
+            slot: "volcano_rock".into(),
+            rotor: lava,
+        };
+        let rest = Some(Transform::IDENTITY);
+        let kit = HashMap::from([(
+            volcano::PIECE.to_owned(),
+            (0..3)
+                .flat_map(|lod| [part(lod, None), part(lod, rest)])
+                .collect(),
+        )]);
+        let mut world = World::new();
+        let root = world.spawn_empty().id();
+        world.commands().entity(root).with_children(|p| {
+            spawn_kit_parts(p, &kit, volcano::PIECE, Transform::IDENTITY, None).unwrap();
+        });
+        world.flush();
+        let mut lava = world.query_filtered::<(
+            &Visibility,
+            &Lod,
+            &ChildOf,
+            Has<KitRotor>,
+            Has<MeshMaterial3d<KitMaterial>>,
+            Has<bevy::light::NotShadowCaster>,
+        ), With<VolcanoLava>>();
+        let found: Vec<_> = lava
+            .iter(&world)
+            .map(|(v, lod, c, rotor, mat, still)| (*v, lod.0, c.parent(), rotor, mat, still))
+            .collect();
+        assert_eq!(found.len(), 3);
+        for (v, lod, body, rotor, mat, no_shadow) in found {
+            assert_eq!(v, Visibility::Hidden);
+            assert!(!rotor && !mat && no_shadow);
+            assert_eq!(world.entity(body).get::<Lod>().unwrap().0, lod);
+        }
+    }
+
     /// A slot with no LOD1 mesh (the windmill's iron straps) keeps its LOD0 part drawing through
     /// the LOD1 range, so it does not vanish past 150 m (owner A2 Q4); a slot with a full chain
     /// keeps each LOD's own range.
@@ -2098,7 +2174,7 @@ pub(crate) mod tests {
     #[test]
     fn every_mvp_tile_resolves_and_biomes_index() {
         let c = PlayCatalog::default();
-        assert_eq!(c.0.tiles().len(), 58);
+        assert_eq!(c.0.tiles().len(), 59);
         let biomes: std::collections::BTreeSet<_> =
             c.0.tiles().iter().map(|t| biome_index(t.biome)).collect();
         assert_eq!(biomes.len(), 4);
