@@ -480,3 +480,4 @@ Branch `worktree-agent-a04aeee88d09c02f1` (ground, edges, clay and all ten props
 - **TUQ1.** Use the three references. O1 approve all (recommended) / O2 redo some.
 - **TUQ2.** Birch height (the images show about twice the hiker's height). O1 about 1 m (recommended) / O2 as in the images / O3 about 0.5 m.
 - **TUQ3.** Scatter pieces in the first round. O1 all six (recommended) / O2 three: large boulder, one birch, stone heap.
+- **ANSWER** (owner, 2026-12-24: "approved use recomendations"): TUQ1 O1 all three references; TUQ2 O1 birches about 1 m; TUQ3 O1 all six scatter pieces.

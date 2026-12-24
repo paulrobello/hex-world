@@ -1,0 +1,11 @@
+{
+  "who": "Paul Robello (owner)",
+  "when": "2026-12-24",
+  "gate": "reference",
+  "approved": [
+    "assets-source/refs/tundra/ref-1.jpg",
+    "assets-source/refs/tundra/ref-2.jpg",
+    "assets-source/refs/tundra/ref-3.jpg"
+  ],
+  "notes": "TUQ1 to TUQ3 O1: \"approved use recomendations\" in chat, after the review page. ref-1 is the modeling reference for the ground: moss, lichen, low hummocks, old snow in the hollows and a grass rim thinning through olive tufts. ref-2 shows the rim disappearing between tundra tiles. ref-3 is the runtime scatter set, all six pieces, never baked into the tile. The birches are about 1 m tall, not the height drawn in ref-1 and ref-2 (TUQ2 O1)."
+}

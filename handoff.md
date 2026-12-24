@@ -4,10 +4,10 @@ Start here in a fresh session (Claude Code or Claude Desktop). Then read `CLAUDE
 
 ## State
 
-- 2026-12-24 (12:15 PM PST): **The volcano is live and the desert is merged; the tundra references wait on Paul.** `kit-check`, `checkall-ci`, `web-smoke` and `thumbs` passed on MiniMac for the merged code.
+- 2026-12-24 (12:15 PM PST): **The volcano is live and the desert is merged; nothing waits on Paul.** `kit-check`, `checkall-ci`, `web-smoke` and `thumbs` passed on MiniMac for the merged code.
   - **Volcano merged and live** (`b8a717d`, CI 51656313659 green, live site verified, `dist/` updated from the pages artifact, card `01a2a6bf30de` done; owner VER1 and VEQ1 to VEQ5, all O1): the tile, its eruption and its sounds. One eruption adds 0.33 to 0.40 ms at p95 at High on MiniMac (limit 0.75). Evidence `docs/checkpoints/volcano/` and `docs/checkpoints/volcano-eruption/README.md`. Not measured: other tiers, night, several volcanoes at once, browser timing, Safari.
   - **Desert merged** (card `01a2a8b49ae0`; owner DER1 and DEQ1 to DEQ5, all O1): the ground, its edges, clay and ten props, in a pack of their own. Evidence and frame times `docs/checkpoints/desert/README.md`. Follow-up: a small straw-tuft piece for the rim (DEQ1). Not measured or tested: other tiers, browser timing, phones, walking into the props, `e2e/ui.mjs`.
-  - **Tundra** (card `01a2aa10a18e`): references made, **waits on Paul:** TUQ1 to TUQ3, page https://artifacts.pardev.net/a/01a2aa154f85730597597b73ec2af261. Follow the desert for ids, socket, pack and edge pieces. Desert straw tufts: card `01a2aa10a023`.
+  - **Tundra** (card `01a2aa10a18e`): references approved (TUQ1 to TUQ3, all O1: six scatter pieces, birches about 1 m); modelling may start. Follow the desert for ids, socket, pack and edge pieces. Desert straw tufts: card `01a2aa10a023`.
   - **Sounds:** volcano rumble, burst and hiss approved and shipped; the eruption plays them at 0, 4 and 6 s. shop-bell-4 to -6 replace shop-bell-1 and -3.
   - **Provenance:** `make kit-provenance` and `make kit-material-provenance` now require `MODEL=<model id>` (`a32c7bf`); 16 rail and tunnel records were corrected to Opus 5.6.
   - **MiniMac:** cleaned up and the booking released at 12:50 PM PST. Book again before any capture, bake or full gate.
