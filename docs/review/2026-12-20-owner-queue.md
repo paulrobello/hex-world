@@ -436,3 +436,4 @@ Review page: https://artifacts.pardev.net/a/01a2a8b8b902778ba94839b2967cbdba
 - **DSQ1.** References. O1 approve all three (recommended) / O2 approve with changes / O3 re-roll.
 - **DSQ2.** Scatter pieces in the first round. O1 all seven (recommended) / O2 three: tall cactus, dry shrub, large rock.
 - **DSQ3.** Cracked clay patches. O1 on some tiles only (recommended) / O2 none.
+- **ANSWER** (owner, 2026-12-24: "approved use all recomendations", after the desert page): DSQ1 O1 all three references; DSQ2 O1 all seven scatter pieces; DSQ3 O1 clay patches on some tiles only.

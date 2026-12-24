@@ -1,0 +1,11 @@
+{
+  "who": "Paul Robello (owner)",
+  "when": "2026-12-24",
+  "gate": "reference",
+  "approved": [
+    "assets-source/refs/desert/ref-1.jpg",
+    "assets-source/refs/desert/ref-2.jpg",
+    "assets-source/refs/desert/ref-3.jpg"
+  ],
+  "notes": "DSQ1 to DSQ3 O1: \"approved use all recomendations\" in chat, after the review page. ref-1 is the modeling reference for the ground: rounded low dunes, ripples, and a grass rim thinning through dry tufts. ref-2 shows how the rim disappears between desert tiles and stays round the outside; its dug-out dunes are not to be copied. ref-3 is the runtime scatter set, all seven pieces, never baked into the tile. Cracked clay appears on some tiles only."
+}
