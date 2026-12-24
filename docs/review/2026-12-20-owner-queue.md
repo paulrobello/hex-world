@@ -472,3 +472,11 @@ Branch `worktree-agent-a04aeee88d09c02f1` (ground, edges, clay and all ten props
 - **DEQ4.** Large sandstone simpler than ref-3, near-black in shade. O1 accept (recommended) / O2 add chips and broken edges.
 - **DEQ5.** Clay patches small and greyish. O1 accept (recommended) / O2 larger and warmer.
 - **ANSWER** (owner, 2026-12-24: "approved, use recomendations"): DER1 O1 merge; DEQ1 O1 merge now, a small straw-tuft piece as a follow-up; DEQ2 O1 one dune layout for now; DEQ3 O1 shrub flicker accepted; DEQ4 O1 sandstone accepted; DEQ5 O1 clay accepted.
+
+## Tundra references (2026-12-24)
+
+`assets-source/refs/tundra/` (ref-1 one tile, ref-2 a group beside meadow, ref-3 the scatter pieces), page https://artifacts.pardev.net/a/01a2aa154f85730597597b73ec2af261. Tundra before swamp is the orchestrator's choice; the owner fixed only desert as first (BQ3). No modelling before approval.
+
+- **TUQ1.** Use the three references. O1 approve all (recommended) / O2 redo some.
+- **TUQ2.** Birch height (the images show about twice the hiker's height). O1 about 1 m (recommended) / O2 as in the images / O3 about 0.5 m.
+- **TUQ3.** Scatter pieces in the first round. O1 all six (recommended) / O2 three: large boulder, one birch, stone heap.
