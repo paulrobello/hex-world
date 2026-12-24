@@ -426,3 +426,13 @@ Page https://artifacts.pardev.net/a/01a2a6c2fd4b700d82d7f19b8469aaad. Spec `docs
 - **VQ4.** How far lava runs. O1 down the three channels, inside the tile (recommended) / O2 stays in the crater / O3 into neighbouring tiles.
 - **VQ5.** Ground at the rim. O1 green meadow (recommended) / O2 ash and black sand.
 - **ANSWER** (owner, 2026-12-24: "approved use all recomendations"): VQ1 O1 all three references; VQ2 O1 erupts when placed, then every 5 to 10 minutes; VQ3 O1 thin smoke wisp and faint glow; VQ4 O1 down the three channels, inside the tile; VQ5 O1 green meadow.
+
+## Desert references (2026-12-24, BQ3 O1)
+
+Review page: https://artifacts.pardev.net/a/01a2a8b8b902778ba94839b2967cbdba
+
+`assets-source/refs/desert/` (ref-1 the tile, ref-2 a group beside meadow, ref-3 the scatter set). Ref-2 was re-rolled once: the first drew gaps between the sand tiles and no outer grass rim.
+
+- **DSQ1.** References. O1 approve all three (recommended) / O2 approve with changes / O3 re-roll.
+- **DSQ2.** Scatter pieces in the first round. O1 all seven (recommended) / O2 three: tall cactus, dry shrub, large rock.
+- **DSQ3.** Cracked clay patches. O1 on some tiles only (recommended) / O2 none.
