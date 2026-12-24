@@ -388,3 +388,11 @@ Page https://artifacts.pardev.net/a/01a2a57e2c4070a4a09277783fbe0bc8, branch `wo
 - **TJQ4.** The rail track turns from brown to grey at 150 m, an older fault. O1 fix as a separate change (recommended) / O2 leave it.
 - **TJQ5.** The rail portal's pending `open-2` review (2026-12-23): no turf hanging into a complete tunnel's mouth, live since the train ride. O1 approve (recommended) / O2 change it.
 - **ANSWER** (owner, 2026-12-23: "approved, use all recommendations"): TJQ1 O1 merge; TJQ2 O1 leave it; TJQ3 O1 hide the dark ring, separate change; TJQ4 O1 fix the grey rail track, separate change; TJQ5 O1 approved. Read as THQ1 O2 too (two soft pools per car, separate change), which was open with that recommendation. THA1 is not answered: the owner has not seen the new crossing stills, so the headlight fix goes back first.
+
+## Rail track colour and road tunnel ring (2026-12-23, cards `01a2a580a416` and `01a2a580a1fc`)
+
+Page https://artifacts.pardev.net/a/01a2a65b690b72a09e342659e8148564, branch `worktree-agent-af62470930a8a9922` (`e729054`), evidence `docs/checkpoints/rail-lod-and-tunnel-ring/` on that branch.
+
+- **RGQ1.** Merge the road tunnel without its dark ring? O1 merge (recommended) / O2 another pass.
+- **RLQ1.** Merge the rail track fix at 150 m? O1 merge (recommended) / O2 another pass.
+- **RLQ2.** Accept what is left at 400 m: two low views still change colour, more than before the fix (22 and 24 of 255, were 19 and 14), and from above the wide far sleepers look like blocks. Both were seen only zoomed in. O1 accept (recommended) / O2 spend more LOD2 triangles.
