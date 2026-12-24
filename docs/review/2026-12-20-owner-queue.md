@@ -460,3 +460,14 @@ Branch `worktree-agent-a3f24d2dbcb9735a7` (piece, eruption and sounds together, 
 - **VEQ4.** Resting smoke under reduced motion. O1 keep it hidden (recommended) / O2 show it.
 - **VEQ5.** Sound levels: rumble 0.7, burst 0.9, hiss 0.5. O1 keep (recommended) / O2 change.
 - **ANSWER** (owner, 2026-12-24: "approve all with recomendations"): VER1 O1 merge once the gates are green; VEQ1 O1 accept the shaded side; VEQ2 O1 accept 4.5 m; VEQ3 O1 no lava light on the slopes; VEQ4 O1 resting smoke stays hidden under reduced motion; VEQ5 O1 keep the sound levels.
+
+## Desert in the game (2026-12-24)
+
+Branch `worktree-agent-a04aeee88d09c02f1` (ground, edges, clay and all ten props, with the volcano merged in), page https://artifacts.pardev.net/a/01a2a9d1076e73229423323ad36e2d6c. Not merged. `kit-check`, `thumbs`, `checkall-ci` and `web-smoke` passed on MiniMac. First load +21 KB (5.7 MiB of the budget free). Frame time against meadow in the same world, High: about 1.4 ms more from above, a little less at play distance and near the ground (`docs/checkpoints/desert/perf/`).
+
+- **DER1.** Merge the desert. O1 approve (recommended) / O2 changes needed.
+- **DEQ1.** Straw tufts at the rim read only up close. O1 merge now, add a small straw-tuft piece as a follow-up (recommended) / O2 leave the rim / O3 add them before merging.
+- **DEQ2.** One dune layout, on a regular grid seen from directly above. O1 accept for now (recommended) / O2 a second layout as a follow-up.
+- **DEQ3.** The dry shrubs flicker at play distance (0.12 to 0.18 of their contrast against 0.02 to 0.05, camera still at 60 m). O1 accept if the video is fine (recommended) / O2 fix before merging.
+- **DEQ4.** Large sandstone simpler than ref-3, near-black in shade. O1 accept (recommended) / O2 add chips and broken edges.
+- **DEQ5.** Clay patches small and greyish. O1 accept (recommended) / O2 larger and warmer.
