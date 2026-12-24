@@ -1,8 +1,8 @@
 // Assembles assets-source/kit/<id>/provenance.json from stage reports (brief §(d), PRD §11.4).
 // Usage: node scripts/assets/kit-provenance.mjs <id> [--source dir] [--runtime dir] [--route scripted|interactive]
 //        [--refs assets-source/refs/<ref-id>] [--blend path.blend [--blend-store dir]] [--stage dir]
-//        [--validated "<check list>"] [--check]
-//        node scripts/assets/kit-provenance.mjs <set> --material [--source dir] [--runtime dir] [--validated "<list>"] [--check]
+//        --model <authoring model id> [--validated "<check list>"] [--check]
+//        node scripts/assets/kit-provenance.mjs <set> --material --model <id> [--source dir] [--runtime dir] [--validated "<list>"] [--check]
 // Material mode (tileable sets) writes assets-source/kit/materials/<set>/provenance.json.
 // --check assembles and verifies everything but writes nothing; --stage refuses a missing build stage.
 // Paths resolve against the repo root, so absolute paths work too. Imports node builtins and kit-lib only.
@@ -13,6 +13,14 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import { CHANNELS, kitItemDir, sha256 } from "./kit-lib.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
+// R3: the models allowed to author kit assets; kit_gate.rs AUTHORING_MODELS holds the same list. There is no
+// default: a hard-coded one stamped claude-opus-5-5 on 16 pieces that claude-opus-5-6 had rebuilt (2026-12-23).
+export const AUTHORING_MODELS = ["claude-opus-5-5", "claude-opus-5-6"];
+function authoringAgent(id, model) {
+  if (!AUTHORING_MODELS.includes(model))
+    throw new Error(`${id}: --model must name the model that authored this build (${AUTHORING_MODELS.join(" or ")}), got ${model ?? "nothing"} (R3)`);
+  return { harness: "claude-code", model };
+}
 const read = async (p) => JSON.parse(await readFile(p, "utf8"));
 const file = async (p) => {
   const b = await readFile(p);
@@ -53,7 +61,7 @@ function checkStage(id, stage) {
 
 // A tileable set: generator and helper hashes as built, bake and compress reports, and every
 // shipped encode. The set belongs to no piece, so it carries no references or approvals.
-async function assembleMaterial({ id, source, runtime, validated, check }) {
+async function assembleMaterial({ id, source, runtime, model, validated, check }) {
   const src = resolve(ROOT, source ?? `assets-source/kit/materials/${id}`);
   const rt = resolve(ROOT, runtime ?? "assets/kit");
   if (validated && !((await read(join(rt, "manifest.json"))).materials ?? {})[id])
@@ -68,7 +76,7 @@ async function assembleMaterial({ id, source, runtime, validated, check }) {
   const prov = {
     setId: id, kind: "tileable", version: 1, route: "scripted",
     generator, generatorDeps: bk.generatorDeps,
-    authoringAgent: { harness: "claude-code", model: "claude-opus-5-5" },
+    authoringAgent: authoringAgent(id, model),
     blender: bk.blender, toolVersions: cmp.toolVersions, bake: bk,
     bakeReport: await file(join(src, "bake-report.json")),
     compressReport: await file(join(src, "compress-report.json")),
@@ -81,8 +89,8 @@ async function assembleMaterial({ id, source, runtime, validated, check }) {
 }
 
 export async function assembleProvenance({ id, material = false, source, runtime, route = "scripted", refs, blend, blendStore, validated,
-  stage, check = false }) {
-  if (material) return assembleMaterial({ id, source, runtime, validated, check });
+  model, stage, check = false }) {
+  if (material) return assembleMaterial({ id, source, runtime, model, validated, check });
   if (stage) checkStage(id, stage);
   const src = resolve(ROOT, source ?? `assets-source/kit/${id}`);
   const rt = resolve(ROOT, runtime ?? "assets/kit");
@@ -137,7 +145,7 @@ export async function assembleProvenance({ id, material = false, source, runtime
     pieceId: id, version: 1, route,
     ...(blendRef ? { blendRef } : {}),
     generator: exp.generator, generatorDeps: exp.generatorDeps,
-    authoringAgent: { harness: "claude-code", model: "claude-opus-5-5" },
+    authoringAgent: authoringAgent(id, model),
     blender: exp.blender, toolVersions: cmp.toolVersions, bake: bk,
     lods: lod.map((l) => ({ ...l, ratio: l.tris / lod[0].tris })),
     collider: { node: `${id}_collider` }, sockets: exp.sockets, pivot: "hex_center",
@@ -155,7 +163,7 @@ if (import.meta.url === pathToFileURL(process.argv[1]).href) {
   const [id, ...rest] = process.argv.slice(2);
   const opt = (k) => { const i = rest.indexOf(`--${k}`); return i >= 0 ? rest[i + 1] : undefined; };
   if (!id || id.startsWith("--")) {
-    console.error("usage: kit-provenance.mjs <id> [--material] [--source d --runtime d --route r --refs d --blend f --blend-store d --stage d --validated list --check]");
+    console.error("usage: kit-provenance.mjs <id> --model <id> [--material] [--source d --runtime d --route r --refs d --blend f --blend-store d --stage d --validated list --check]");
     process.exit(2);
   }
   const material = rest.includes("--material"), check = rest.includes("--check");
@@ -163,7 +171,7 @@ if (import.meta.url === pathToFileURL(process.argv[1]).href) {
   const out = relative(ROOT, resolve(ROOT, source, "provenance.json"));
   try {
     const prov = await assembleProvenance({ id, material, source, runtime: opt("runtime"), route: opt("route"), blendStore: opt("blend-store"),
-      refs: opt("refs"), blend: opt("blend"), stage: opt("stage"), validated: opt("validated"), check });
+      model: opt("model"), refs: opt("refs"), blend: opt("blend"), stage: opt("stage"), validated: opt("validated"), check });
     console.log(check ? `checked ${id}: ${out} not written` : `wrote ${out} (validation.pass=${prov.validation.pass})`);
   } catch (e) {
     console.error(`kit-provenance: ${e.message}`);

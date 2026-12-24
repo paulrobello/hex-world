@@ -2901,9 +2901,9 @@ fn check_provenance(kit: &Kit, p: &PieceEntry) -> Vec<String> {
     e.extend(generator_errors(&p.id, &v));
     e.extend(route_errors(&p.id, &v));
     e.extend(skipped_bake_errors(&p.id, &v));
-    if v["authoringAgent"]["model"] != "claude-opus-5-5" {
+    if !authored_by_allowed_model(&v) {
         e.push(format!(
-            "{}: authoringAgent.model must be claude-opus-5-5 (R3)",
+            "{}: authoringAgent.model must be one of {AUTHORING_MODELS:?} (R3)",
             p.id
         ));
     }
@@ -2997,6 +2997,15 @@ fn material_provenance_path(set: &str) -> PathBuf {
     repo().join(format!("assets-source/kit/materials/{set}/provenance.json"))
 }
 
+/// R3: the models allowed to author kit assets (`AUTHORING_MODELS` in scripts/assets/kit-provenance.mjs).
+const AUTHORING_MODELS: [&str; 2] = ["claude-opus-5-5", "claude-opus-5-6"];
+
+fn authored_by_allowed_model(v: &serde_json::Value) -> bool {
+    v["authoringAgent"]["model"]
+        .as_str()
+        .is_some_and(|m| AUTHORING_MODELS.contains(&m))
+}
+
 /// A set's provenance: present, complete, validated, transfers per channel (R6), and every map
 /// stem in BC7, ASTC and PNG listed in `derivedFiles` with a hash that matches the shipped file.
 /// The generator and its helpers are re-hashed as for pieces (`generator_errors`).
@@ -3032,9 +3041,9 @@ fn check_material_provenance(kit: &Kit, set: &str, path: &Path) -> Vec<String> {
         e.push(format!("{id}: provenance setId is {}", v["setId"]));
     }
     e.extend(generator_errors(&id, &v));
-    if v["authoringAgent"]["model"] != "claude-opus-5-5" {
+    if !authored_by_allowed_model(&v) {
         e.push(format!(
-            "{id}: authoringAgent.model must be claude-opus-5-5 (R3)"
+            "{id}: authoringAgent.model must be one of {AUTHORING_MODELS:?} (R3)"
         ));
     }
     if v["validation"]["pass"] != true {
@@ -5037,6 +5046,16 @@ fn gate_catches_stale_or_incomplete_material_provenance() {
         assert!(e.iter().any(|m| m.contains(want)), "want {want:?} in {e:?}");
     };
     assert_eq!(check(&good), Vec::<String>::new());
+    let mut v = good.clone();
+    v["authoringAgent"]["model"] = "claude-opus-5-6".into();
+    assert_eq!(check(&v), Vec::<String>::new());
+    for bad in [
+        serde_json::json!("claude-sonnet-5-5"),
+        serde_json::Value::Null,
+    ] {
+        v["authoringAgent"]["model"] = bad;
+        has(check(&v), "authoringAgent.model");
+    }
     let mut v = good.clone();
     v["derivedFiles"][0]["sha256"] = "00".into();
     has(check(&v), "changed since provenance (stale)");

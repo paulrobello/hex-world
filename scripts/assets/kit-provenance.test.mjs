@@ -11,7 +11,7 @@ import { sha256 } from "./kit-lib.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
 const CLI = join(dirname(fileURLToPath(import.meta.url)), "kit-provenance.mjs");
-const cli = (opts, ...args) => spawnSync(process.execPath, [CLI, opts.id, "--source", opts.source, "--runtime", opts.runtime,
+const cli = (opts, ...args) => spawnSync(process.execPath, [CLI, opts.id, "--model", opts.model, "--source", opts.source, "--runtime", opts.runtime,
   "--refs", opts.refs, ...args], { encoding: "utf8" });
 
 async function stage({ approval = true, maskTransfer = "linear", inManifest = true } = {}) {
@@ -39,7 +39,7 @@ async function stage({ approval = true, maskTransfer = "linear", inManifest = tr
   await w(join(refs, "refs.json"), [{ path: "assets-source/refs/pc/ref-1.jpg", sha256: "11", sourceSha256: "22", provider: "higgsfield", prompt: "p" }]);
   if (approval) await w(join(refs, "approval.json"), { who: "owner", when: "2026-10-13", gate: "reference", approved: ["assets-source/refs/pc/ref-1.jpg"] });
   await w(join(src, "approvals.json"), [{ who: "owner", when: "2026-10-14", gate: "lookdev" }]);
-  return { dir, gen, helper, opts: { id: "pc", source: src, runtime, refs, validated: "a,b" } };
+  return { dir, gen, helper, opts: { id: "pc", model: "claude-opus-5-5", source: src, runtime, refs, validated: "a,b" } };
 }
 
 test("reference approval reaches provenance ahead of the piece approvals (S5)", async () => {
@@ -191,7 +191,7 @@ async function stageMaterial({ inManifest = true, albedoTransfer = "srgb" } = {}
     generatorDeps: [], set: "ts", size: 1024, tileM: 2.0, device: "CPU", samples: 32, blender: "5.2.2" });
   await w(join(src, "compress-report.json"), { toolVersions: { node: "v1" }, settings: { meshopt: "-" },
     budgets: { class: "tileable", ktxMax: 3_600_000, ktxBytes: { bc7: 9, astc: 9 } }, textureEncodes: encodes });
-  return { dir, gen, opts: { id: "ts", material: true, source: src, runtime, validated: "a" } };
+  return { dir, gen, opts: { id: "ts", model: "claude-opus-5-6", material: true, source: src, runtime, validated: "a" } };
 }
 
 test("material mode hashes the generator, reports and every shipped file", async () => {
@@ -211,7 +211,9 @@ test("material mode hashes the generator, reports and every shipped file", async
     assert.deepEqual(p.derivedFiles.map((f) => f.path.split("/").pop()).sort(),
       ["ts.albedo.astc.ktx2", "ts.albedo.bc7.ktx2", "ts.albedo.png"]);
     assert.equal(p.derivedFiles.find((f) => f.path.endsWith(".png")).sha256, sha256(Buffer.from("png-bytes")));
-    assert.equal(p.authoringAgent.model, "claude-opus-5-5");
+    assert.equal(p.authoringAgent.model, "claude-opus-5-6");
+    for (const model of [undefined, "claude-sonnet-5-5"])
+      await assert.rejects(assembleProvenance({ ...opts, model }), /--model must name the model that authored this build/);
     assert.equal(p.validation.pass, true);
     const onDisk = JSON.parse(await readFile(join(opts.source, "provenance.json"), "utf8"));
     assert.deepEqual(onDisk, p);

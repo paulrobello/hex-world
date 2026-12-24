@@ -238,10 +238,11 @@ kit-check:
 # scripts/blender/lib/paths.py; HEXW_BLEND_STORE overrides). Scripted pieces get no blendRef.
 BLEND_STORE = $(shell python3 scripts/blender/lib/paths.py store)
 KIT_BLEND = $(or $(BLEND),$(if $(filter interactive,$(ROUTE)),$(shell python3 scripts/blender/lib/paths.py blend $(PIECE))))
-KIT_PROV_ARGS = $(if $(REFS),--refs $(REFS)) $(if $(KIT_BLEND),--blend $(KIT_BLEND) --blend-store $(BLEND_STORE)) $(if $(ROUTE),--route $(ROUTE))
+KIT_PROV_ARGS = --model $(MODEL) $(if $(REFS),--refs $(REFS)) $(if $(KIT_BLEND),--blend $(KIT_BLEND) --blend-store $(BLEND_STORE)) $(if $(ROUTE),--route $(ROUTE))
 kit-provenance:
-	@test -n "$(PIECE)" || { echo "usage: make kit-provenance PIECE=<id> REFS=assets-source/refs/<ref> [ROUTE=interactive [BLEND=path]]"; exit 2; }
+	@test -n "$(PIECE)" || { echo "usage: make kit-provenance PIECE=<id> REFS=assets-source/refs/<ref> MODEL=<model id> [ROUTE=interactive [BLEND=path]]"; exit 2; }
 	@test -n "$(REFS)" || { echo "kit-provenance: REFS=assets-source/refs/<ref> is required: a kit piece's provenance carries the owner's reference approval (R2)"; exit 2; }
+	@test -n "$(MODEL)" || { echo "MODEL=<id> is required: the model that authored this build, e.g. claude-opus-5-6 (R3)"; exit 2; }
 	@if [ "$(ROUTE)" = interactive ] && [ ! -f "$(KIT_BLEND)" ]; then \
 	  echo "kit-provenance: ROUTE=interactive needs the piece's .blend, got '$(KIT_BLEND)' (BLEND=, or python3 scripts/blender/lib/paths.py blend $(PIECE))"; exit 2; fi
 	node scripts/assets/kit-provenance.mjs $(PIECE) $(KIT_PROV_ARGS) --stage target/kit-stage/$(PIECE) --check
@@ -253,10 +254,11 @@ kit-provenance:
 # Provenance for a tileable set: assets-source/kit/materials/<set>/provenance.json.
 # The set must be in assets/kit/manifest.json "materials" before validation.pass is stamped.
 kit-material-provenance:
-	@test -n "$(SET)" || { echo "usage: make kit-material-provenance SET=<set>"; exit 2; }
-	node scripts/assets/kit-provenance.mjs $(SET) --material --check
+	@test -n "$(SET)" || { echo "usage: make kit-material-provenance SET=<set> MODEL=<model id>"; exit 2; }
+	@test -n "$(MODEL)" || { echo "MODEL=<id> is required: the model that authored this build, e.g. claude-opus-5-6 (R3)"; exit 2; }
+	node scripts/assets/kit-provenance.mjs $(SET) --material --model $(MODEL) --check
 	cargo test -p hex-play --test kit_gate ktx2_color_space_mips_and_budgets
-	node scripts/assets/kit-provenance.mjs $(SET) --material --validated "kit-compress tileable budget,kit_gate textures"
+	node scripts/assets/kit-provenance.mjs $(SET) --material --model $(MODEL) --validated "kit-compress tileable budget,kit_gate textures"
 
 ref-bevy:
 	@test -d target/ref/bevy || git clone --depth 1 --branch v0.20.0 https://github.com/bevyengine/bevy target/ref/bevy

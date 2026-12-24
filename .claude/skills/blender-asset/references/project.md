@@ -17,7 +17,7 @@ Where each section of the project-file contract lives for Hex World:
 ## Owner rulings (R1–R3, R9)
 - **R1.** `.blend` sources and bake intermediates stay local, in the gitignored blend store (below), referenced by SHA-256 in provenance. External storage is deferred. The look-dev HDRI is gitignored too: `make fetch-hdri` downloads it into `assets-source/hdri/` and verifies the SHA-256 in `assets-source/lookdev/lookdev.json`.
 - **R2.** Higgsfield reference images (meadow base, road straight edge/center, hero tree) are generated and owner-approved before any modeling.
-- **R3.** Authoring agents are Opus 5.5 subagents. Every provenance records `"authoringAgent": {"harness": "claude-code", "model": "claude-opus-5-5"}`. At most 3 Blender asset subagents run concurrently.
+- **R3.** Authoring agents are Opus subagents (5.5 until 2026-12-22, 5.6 from 2026-12-23). Every provenance records the model that ran: `"authoringAgent": {"harness": "claude-code", "model": "claude-opus-5-6"}` (`MODEL=`). At most 3 Blender asset subagents run concurrently.
 - **R9.** Every timing measurement runs under `e2e/perf-load.mjs` (load ≤ 15 before and after).
 - Owner checkpoints are reviewed from screenshots.
 

@@ -56,7 +56,7 @@ Decisions made during the brainstorm. Codes are stable and referenced throughout
 | D14 | Camera: orbit, pan and zoom. First-person stroll and drive come later, so assets need close-range LOD0 quality and per-tile colliders from day one. The walk shipped early at the owner's request (2026-10-14, §15 P8); riding a train and driving a car followed (owner approved 2026-12-23). |
 | D15 | Placement animation: staged assembly over about 1.5–2.5 s, skippable by placing the next tile. |
 | D16 | Scale: about 2,000 tiles at 60 fps on desktop. |
-| D17 | Asset authoring: Opus 5.5 subagents. Structural pieces come from scripted headless Blender generators, and organic hero pieces are made interactively through the Blender MCP with `.blend` sources kept. |
+| D17 | Asset authoring: Opus 5.6 (5.5 until 2026-12-22) subagents. Structural pieces come from scripted headless Blender generators, and organic hero pieces are made interactively through the Blender MCP with `.blend` sources kept. |
 | D18 | UI: an HTML/CSS overlay (TypeScript) over the game canvas, talking to Rust through wasm-bindgen. Bevy UI and egui are not used for player-facing UI. |
 | D19 | Name "Hex World". Public repo under MIT. Deployed to GitHub Pages at `hex-world.pardev.net`. |
 | D20 | Players get an undo stack and a bulldoze tool. Bulldozing is blocked if it would split the world into disconnected islands. |
@@ -498,12 +498,12 @@ Kit content streams in by biome pack after the first interaction.
 
 ## 11. Asset pipeline (D17)
 
-This adapts par-factory's pipeline (`~/Repos/par-factory/docs/specs/09-asset-pipeline.md`). Where par-factory routes modeling to a `gpt-6-astra` subagent, Hex World uses Opus 5.5 subagents.
+This adapts par-factory's pipeline (`~/Repos/par-factory/docs/specs/09-asset-pipeline.md`). Where par-factory routes modeling to a `gpt-6-astra` subagent, Hex World uses Opus 5.6 subagents.
 
 ### 11.1 Authoring routes
 
-- **Scripted (structural):** bases, edge pieces, road, rail, river and coast pieces, buildings. An Opus 5.5 subagent writes a reproducible `scripts/blender/kit/<piece-id>.py` generator and runs it headless (`blender -b -P`). Rebuilding from the script must be deterministic.
-- **Interactive (organic heroes):** animals and hero trees. An Opus 5.5 subagent sculpts through the Blender MCP in a live session. Mountains, cliffs and the volcano moved to headless procedural generators (owner A42 O1, 2026-10-27). The `.blend` source is saved to the local blend store and referenced by SHA-256 (§11.6), and the piece is exported through the same scripted bake and LOD stage.
+- **Scripted (structural):** bases, edge pieces, road, rail, river and coast pieces, buildings. An Opus 5.6 subagent writes a reproducible `scripts/blender/kit/<piece-id>.py` generator and runs it headless (`blender -b -P`). Rebuilding from the script must be deterministic.
+- **Interactive (organic heroes):** animals and hero trees. An Opus 5.6 subagent sculpts through the Blender MCP in a live session. Mountains, cliffs and the volcano moved to headless procedural generators (owner A42 O1, 2026-10-27). The `.blend` source is saved to the local blend store and referenced by SHA-256 (§11.6), and the piece is exported through the same scripted bake and LOD stage.
 - **Headless only for now (owner, 2026-10-13):** the owner paused the live route ("go headless until I say otherwise"). Blender work since then runs headless (`blender -b`), and the hero oak's later rounds replay its live steps headless from its stored `.blend` (`assets-source/kit/tree_hero_oak/friction.md`, entry 33). An organic hero piece needs a headless plan or the owner's say-so before it starts.
 
 One subagent works on one kit piece at a time. At most 3 Blender asset subagents run concurrently, to avoid exhausting the machine's resources. The owner reviews each family together.
