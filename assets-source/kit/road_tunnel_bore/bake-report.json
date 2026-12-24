@@ -97,7 +97,15 @@
     ],
     "liningAo": 0.22,
     "liningFoot": -0.3,
-    "lod2Floor": 760,
+    "lod2Floor": 1000,
+    "mouth": {
+      "depthM": [
+        1.75,
+        1.75,
+        2.24
+      ],
+      "lipM": 0.2
+    },
     "openingHalfSpan": 3.9,
     "panelSource": "road_tunnel_portal templates (_tunnel_portal.build_templates)",
     "springing": 0.6
@@ -128,22 +136,34 @@
   "device": "CPU",
   "islands": {
     "floor": [
-      636,
       0,
+      752,
       224,
       64
     ],
     "glass": [
-      876,
-      0,
+      812,
+      376,
       129,
       91
     ],
     "iron": [
-      636,
-      80,
+      812,
+      483,
       129,
       91
+    ],
+    "mouth_a": [
+      636,
+      0,
+      311,
+      360
+    ],
+    "mouth_b": [
+      636,
+      376,
+      160,
+      360
     ],
     "panel": [
       0,
@@ -152,8 +172,8 @@
       360
     ],
     "park": [
-      781,
-      80,
+      963,
+      0,
       16,
       16
     ],
@@ -166,9 +186,9 @@
   },
   "lod2Drops": {},
   "lodTris": [
-    984,
-    230,
-    114
+    1256,
+    362,
+    150
   ],
   "marginPx": 8,
   "maxRayDistanceM": 0.12,

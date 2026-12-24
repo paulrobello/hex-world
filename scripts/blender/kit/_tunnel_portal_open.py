@@ -3,9 +3,10 @@ docs/superpowers/specs/2026-11-14-open-tunnels-design.md): the lining runs from 
 cell edge X_E, where road_tunnel_bore's lining starts on the same section, and the stone back face at X_E is
 cut round the opening so the bore shows through it. The back wall stays its own slot (`<piece>_back`) at
 X_B, plus a patch of it behind the opening at X_E, so a lone portal looks as it did from the front and stays
-closed from behind; the runtime hides the `_back` slot while the tunnel is complete.
+closed from behind. The faded barrel and the dark lining are `_back` slots too: the runtime hides every `_back` slot while
+the tunnel is complete, and the bore's own stone runs on to the ring in their place (_road_tunnel_mouth.py).
 
-This file wraps two of _tunnel_portal.py's module-level names (`build_lod`, `compose_maps`), so `_tunnel_portal.build_piece` runs unchanged. The exterior is untouched:
+This file wraps three of _tunnel_portal.py's module-level names (`build_lod`, `compose_maps`, `drawn_tris`), so `_tunnel_portal.build_piece` runs unchanged under this file's. The exterior is untouched:
 face, ring, keystone, jambs, coping, turf, ferns and lanterns come out of the helper as before, and the
 lining keeps its UVs over the part in front of the back wall (its X_B end moves to X_E with v extrapolated
 along the same line).
@@ -14,9 +15,14 @@ Tris: the X_E stone face drops from panel cells over the whole wall end (56 at L
 mapped at OPEN_SCALE (the opening's N arch segments + 1, plus 3 a side) and a two-triangle back patch."""
 from __future__ import annotations
 
+import json
+import pathlib
+import sys
+
 import bmesh
 from mathutils import Vector
 
+import _road_tunnel_mouth as mouth
 import _tunnel_portal as tp
 
 # The cut back face maps the panel island at 1 / OPEN_SCALE (the opening's 7.8 m span fills the panel's
@@ -29,7 +35,11 @@ PATCH_S, PATCH_H0, PATCH_H1, PATCH_DX = tp.A + 0.05, -tp.BURY - 0.05, tp.CROWN +
 # that edge (v = 1.25 at LOD0/1), so mip and bilinear taps there read lining values, not the atlas ground.
 LINING_EXT_PX = 16
 
+BACK_SLOTS = ("lining_back", "barrel_back")
+tp.SLOTS = tp.SLOTS + BACK_SLOTS
+
 _base_build_lod = tp.build_lod
+_base_drawn_tris = tp.drawn_tris
 _base_compose_maps = tp.compose_maps
 
 
@@ -49,6 +59,35 @@ def compose_maps(isl, baked, spec):
     assert _free(isl, box) and y1 + LINING_EXT_PX <= tp.ATLAS, f"the lining's mask extension {box} overlaps an island"
     msk[y1:y1 + LINING_EXT_PX, x0:x1] = msk[y1 - 1:y1, x0:x1]
     return alb, nrm, orm, msk
+
+
+def drawn_tris(o, piece, complete):
+    """A complete tunnel's arch with the stone the bore draws in it."""
+    out = _base_drawn_tris(o, piece, complete)
+    if complete:
+        lod = int(o.name.split("_lod")[1][0])
+        out += [([Vector(p) for p in tri], "stone") for tri in mouth.portal_tris(lod)]
+    return out
+
+
+def split_back_slots(bm, isl):
+    """The dark lining, and the barrel (the stone mapped on the barrel island behind the soffit; the ring's joints
+    sample that island too), onto their `_back` slots. Returns the faces moved."""
+    lining, stone = tp.SLOTS.index("lining"), tp.SLOTS.index("stone")
+    lb, bb = (tp.SLOTS.index(n) for n in BACK_SLOTS)
+    uv = bm.loops.layers.uv["UVMap"]
+    x0, y0, x1, y1 = isl["barrel"].px_box()
+    n = {"lining": 0, "barrel": 0}
+    for f in bm.faces:
+        if f.material_index == lining:
+            f.material_index = lb
+            n["lining"] += 1
+        elif f.material_index == stone and f.calc_center_median().x > tp.X_F + tp.SOFFIT:
+            c = sum((loop[uv].uv for loop in f.loops), Vector((0.0, 0.0))) / len(f.loops)
+            if x0 <= c.x * tp.ATLAS <= x1 and y0 <= c.y * tp.ATLAS <= y1:
+                f.material_index = bb
+                n["barrel"] += 1
+    return n
 
 
 def _face(bm, uvl, pts, uvs, slot):
@@ -131,6 +170,7 @@ def build_lod(spec, lod, isl, mats):
           [cuv] * 4, "back")
 
     bmesh.ops.triangulate(bm, faces=[f for f in bm.faces if len(f.verts) > 3])
+    split = split_back_slots(bm, isl)
     tris1 = len(bm.faces)
     bm.to_mesh(o.data)
     bm.free()
@@ -138,9 +178,20 @@ def build_lod(spec, lod, isl, mats):
         p.use_smooth = False
     o.data.update()
     print(f"{spec['piece']}: open lod{lod}: lining to x {X_E:.4f} (v {v_end:.4f}), X_E face {len(back)} tris out, "
-          f"tris {tris0} -> {tris1} ({tris1 - tris0:+d})")
+          f"tris {tris0} -> {tris1} ({tris1 - tris0:+d}); split to _back {split}")
     return o
+
+
+def build_piece(spec, generator):
+    built = tp.build_piece(spec, generator)
+    path = pathlib.Path(sys.argv[sys.argv.index("--") + 1]) / "bake-report.json"
+    rep = json.loads(path.read_text())
+    rep["lod2Drops"] = {f"{spec['piece']}_barrel_back": "LOD2 draws no barrel, as approved: its lining starts at the ring's "
+                        "front (the 0.75 m barrel is 2.4 px at 400 m, inside the arch's shadow)"}
+    path.write_text(json.dumps(rep, indent=2, sort_keys=True) + "\n")
+    return built
 
 
 tp.build_lod = build_lod
 tp.compose_maps = compose_maps
+tp.drawn_tris = drawn_tris

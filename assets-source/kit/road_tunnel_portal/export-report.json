@@ -2,7 +2,7 @@
   "blender": "5.2.2 LTS",
   "generator": {
     "path": "scripts/blender/kit/road_tunnel_portal.py",
-    "sha256": "cfb092ff59f22829add2d85c935f3a2ec5aab5589db6b6ea752e2460e3d8338c"
+    "sha256": "009e871b9c64248689dcd7eb9298fce3ba776e880c3a69e0a70487bfe00230e0"
   },
   "generatorDeps": [
     {
@@ -14,6 +14,10 @@
       "sha256": "7ebdd3e64994f47c75e0c95040d3d167d623242582d58153b793642ded122d17"
     },
     {
+      "path": "scripts/blender/kit/_road_tunnel_mouth.py",
+      "sha256": "a0d29516de08d408dbb6122705303d3fd970ed3742520fec67afa29245f75365"
+    },
+    {
       "path": "scripts/blender/kit/_rock.py",
       "sha256": "dc59c395fc033ceb0c4cb15e7b2f789024287da231e9a370ce32a868a88d8481"
     },
@@ -23,7 +27,7 @@
     },
     {
       "path": "scripts/blender/kit/_tunnel_portal_open.py",
-      "sha256": "c76d90f88dae966eb0a32bc7d5983939f4176a444b5653e98432f598930660e5"
+      "sha256": "84bc0eefb2de46cb950eeda65d35242739981c524eb097f5c5c5a85000c97f98"
     }
   ],
   "lodTris": {

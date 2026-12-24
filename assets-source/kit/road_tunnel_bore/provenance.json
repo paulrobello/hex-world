@@ -4,7 +4,7 @@
   "route": "scripted",
   "generator": {
     "path": "scripts/blender/kit/road_tunnel_bore.py",
-    "sha256": "2537225aa55cafdbdd53660003b8cd0ec2b47df3c3108f9ee855819446c136c7"
+    "sha256": "f2fa96ab8a25159b17bf9cbd4f1df95359b1ed8256cb27937163f38337257fa1"
   },
   "generatorDeps": [
     {
@@ -21,7 +21,11 @@
     },
     {
       "path": "scripts/blender/kit/_road_tunnel_bore.py",
-      "sha256": "2757eaaa765faa36d94397672f9cecc3dcff0c66afedf938200488d22791a1bf"
+      "sha256": "98b5b2e023f967db7c2a6218018a9e7baf2a49d754502cf342fc9f6a943f13ac"
+    },
+    {
+      "path": "scripts/blender/kit/_road_tunnel_mouth.py",
+      "sha256": "a0d29516de08d408dbb6122705303d3fd970ed3742520fec67afa29245f75365"
     },
     {
       "path": "scripts/blender/kit/_rock.py",
@@ -29,7 +33,7 @@
     },
     {
       "path": "scripts/blender/kit/_tunnel_portal.py",
-      "sha256": "bf17880cffebb3a8dce893323580a9d06245b51ce94c22417dc671cd3a5ce18e"
+      "sha256": "dafe134d54654b44be97f277c89fcc471fe869f53a5289fcf5e759225de4dfab"
     }
   ],
   "authoringAgent": {
@@ -38,10 +42,10 @@
   },
   "blender": "5.2.2 LTS",
   "toolVersions": {
-    "gltfTransform": "4.3.0",
-    "meshoptimizer": "0.25.0",
+    "gltfTransform": "4.5.1",
+    "meshoptimizer": "1.3.0",
     "ktxSoftware": "ktx version: v4.4.2",
-    "node": "v24.18.0"
+    "node": "v26.15.1"
   },
   "bake": {
     "aoDistanceM": 0.12,
@@ -142,7 +146,15 @@
       ],
       "liningAo": 0.22,
       "liningFoot": -0.3,
-      "lod2Floor": 760,
+      "lod2Floor": 1000,
+      "mouth": {
+        "depthM": [
+          1.75,
+          1.75,
+          2.24
+        ],
+        "lipM": 0.2
+      },
       "openingHalfSpan": 3.9,
       "panelSource": "road_tunnel_portal templates (_tunnel_portal.build_templates)",
       "springing": 0.6
@@ -173,22 +185,34 @@
     "device": "CPU",
     "islands": {
       "floor": [
-        636,
         0,
+        752,
         224,
         64
       ],
       "glass": [
-        876,
-        0,
+        812,
+        376,
         129,
         91
       ],
       "iron": [
-        636,
-        80,
+        812,
+        483,
         129,
         91
+      ],
+      "mouth_a": [
+        636,
+        0,
+        311,
+        360
+      ],
+      "mouth_b": [
+        636,
+        376,
+        160,
+        360
       ],
       "panel": [
         0,
@@ -197,8 +221,8 @@
         360
       ],
       "park": [
-        781,
-        80,
+        963,
+        0,
         16,
         16
       ],
@@ -211,9 +235,9 @@
     },
     "lod2Drops": {},
     "lodTris": [
-      984,
-      230,
-      114
+      1256,
+      362,
+      150
     ],
     "marginPx": 8,
     "maxRayDistanceM": 0.12,
@@ -232,18 +256,18 @@
   "lods": [
     {
       "lod": 0,
-      "tris": 984,
+      "tris": 1256,
       "ratio": 1
     },
     {
       "lod": 1,
-      "tris": 230,
-      "ratio": 0.23373983739837398
+      "tris": 362,
+      "ratio": 0.28821656050955413
     },
     {
       "lod": 2,
-      "tris": 114,
-      "ratio": 0.11585365853658537
+      "tris": 150,
+      "ratio": 0.11942675159235669
     }
   ],
   "collider": {
@@ -265,10 +289,10 @@
       "class": "piece",
       "ktxMax": 1500000,
       "ktxBytes": {
-        "bc7": 390376,
-        "astc": 389993
+        "bc7": 575980,
+        "astc": 576598
       },
-      "glbBytes": 74556
+      "glbBytes": 102784
     },
     "textureEncodes": [
       {
@@ -279,8 +303,8 @@
         "transfer": "srgb",
         "vkFormat": 146,
         "levels": 11,
-        "bytes": 294953,
-        "sha256": "5ca99aafa2ad93311adb8ed3f97c9e70ffd5248d1368927dc58b28b62fb4eb19"
+        "bytes": 442042,
+        "sha256": "1ab2319d963d7df70a31d189cfaae7b100f208e922f3975fcfbdd45084f95a1a"
       },
       {
         "channel": "albedo",
@@ -290,8 +314,8 @@
         "transfer": "srgb",
         "vkFormat": 158,
         "levels": 11,
-        "bytes": 296738,
-        "sha256": "151f05a5b0fab62e0bd729267e826f99869aa7cd8d4ecb23572158bb1fd0054a"
+        "bytes": 446023,
+        "sha256": "550b7fcae6dad3fbeb64a93516124c2677661cb30933744f4d556030c7261afe"
       },
       {
         "channel": "albedo",
@@ -299,8 +323,8 @@
         "path": "assets/kit/p1/road_tunnel_bore/road_tunnel_bore.albedo.png",
         "format": "PNG",
         "transfer": "srgb",
-        "bytes": 284653,
-        "sha256": "ac88960a2f99364fc4a0927096148c8d0801b76a5cf721a2aac047b882a0aa8e",
+        "bytes": 347386,
+        "sha256": "9977db50d4ef71858059d3ed17b621ae6ddb2fe0268e26fdaea9077563819efa",
         "size": 512
       },
       {
@@ -311,8 +335,8 @@
         "transfer": "srgb",
         "vkFormat": 146,
         "levels": 9,
-        "bytes": 16391,
-        "sha256": "de95a243b1f0bbba10f6895adcf08a2338a25628281719f014dfbc16fcebf528"
+        "bytes": 16379,
+        "sha256": "38814299faa04d41a1c5aeb96d2d427683ba3eaa031f9daaf02d9979b65462d8"
       },
       {
         "channel": "emissive",
@@ -322,8 +346,8 @@
         "transfer": "srgb",
         "vkFormat": 158,
         "levels": 9,
-        "bytes": 16604,
-        "sha256": "35fd8129090de54fd75c989449328f0ff0a730b3baa470d3b2a477f92f6caeee"
+        "bytes": 16579,
+        "sha256": "a7941de26740b811131f549b57ee766fedcb09c8be1ab6c528624d09ce37bf1b"
       },
       {
         "channel": "emissive",
@@ -331,8 +355,8 @@
         "path": "assets/kit/p1/road_tunnel_bore/road_tunnel_bore.emissive.png",
         "format": "PNG",
         "transfer": "srgb",
-        "bytes": 26335,
-        "sha256": "c0b0b6ca4838aad7c49da4f6ff46e7c8026c2396968963cd44b8aed1c2346279"
+        "bytes": 26518,
+        "sha256": "09ec66d881d2c47a4f0862ca9fcc426a46a4eaaf0920bf18053b9df4c01abc2e"
       },
       {
         "channel": "masks",
@@ -342,8 +366,8 @@
         "transfer": "linear",
         "vkFormat": 145,
         "levels": 10,
-        "bytes": 2072,
-        "sha256": "45d7899a7097975c0eecee42429d8d633760ed6414a7f7abcc8025213879a3a8"
+        "bytes": 1731,
+        "sha256": "c2c41c4098f2443c9d2249b9af1953724a4aa3bef55671f2f5c53219b58cca53"
       },
       {
         "channel": "masks",
@@ -353,8 +377,8 @@
         "transfer": "linear",
         "vkFormat": 157,
         "levels": 10,
-        "bytes": 1986,
-        "sha256": "80e39bfdfbf02542e3e3a66ff674b22a2dbb502d4992f31a5a8a07c556ef0502"
+        "bytes": 1662,
+        "sha256": "6943fcefaee2af8f920258b89f27ea51072c64e774619f8351e9222cd66e37be"
       },
       {
         "channel": "masks",
@@ -362,8 +386,8 @@
         "path": "assets/kit/p1/road_tunnel_bore/road_tunnel_bore.masks.png",
         "format": "PNG",
         "transfer": "linear",
-        "bytes": 6099,
-        "sha256": "f9b65b9412a6eaaee4325a20f29ffec759eda805c525ac0829b672f20cd41408"
+        "bytes": 6407,
+        "sha256": "0c8c3d759a72f20cd08f3ae57a8e83f81952df62216999af7e5ba036dd6c9054"
       },
       {
         "channel": "normal",
@@ -373,8 +397,8 @@
         "transfer": "linear",
         "vkFormat": 145,
         "levels": 10,
-        "bytes": 46792,
-        "sha256": "b2e44460559624825cae06694e99ea2b498d8923af73cd328ee19a6ec9fd7e9b"
+        "bytes": 71068,
+        "sha256": "7594df313f5950719a414462dbd34d57cbd955d86ee74b86e84d7b92aa8821cb"
       },
       {
         "channel": "normal",
@@ -384,8 +408,8 @@
         "transfer": "linear",
         "vkFormat": 157,
         "levels": 10,
-        "bytes": 45682,
-        "sha256": "46db2c1c4ec7a577d65d9cb780438da56193644db6efef1c3cc2196d7058dfdd"
+        "bytes": 69601,
+        "sha256": "7fce829ae1ca2676ce06b4f8c2b1fb44e0785afdacd2e1d4d558a2aa591d06e8"
       },
       {
         "channel": "normal",
@@ -393,8 +417,8 @@
         "path": "assets/kit/p1/road_tunnel_bore/road_tunnel_bore.normal.png",
         "format": "PNG",
         "transfer": "linear",
-        "bytes": 149311,
-        "sha256": "292fc3bc611e55c2c68e23a7d3c0feb4a5014950acc7313b72f2d3b5841d1264"
+        "bytes": 186679,
+        "sha256": "2812d2ef75c292a262a65fa77c2eea6fcede9d55bf19df36ab2cf5a806fef16a"
       },
       {
         "channel": "orm",
@@ -404,8 +428,8 @@
         "transfer": "linear",
         "vkFormat": 145,
         "levels": 10,
-        "bytes": 30168,
-        "sha256": "07f1d3529221d82b529769bb47004df463a0e2dca1df48b6271bd4963bdfc080"
+        "bytes": 44760,
+        "sha256": "6024a16c6d1c3e1b37419d1f69381f7a40732f4ee9067839f69825078699acf9"
       },
       {
         "channel": "orm",
@@ -415,8 +439,8 @@
         "transfer": "linear",
         "vkFormat": 157,
         "levels": 10,
-        "bytes": 28983,
-        "sha256": "79993db1a3c86592c792d9cae3bd6f933884143737361213fd0158b8026215d0"
+        "bytes": 42733,
+        "sha256": "bb1671b5e3a0be7465af711ab59e31e4869f331793809272ef77d6b27711d30a"
       },
       {
         "channel": "orm",
@@ -424,91 +448,91 @@
         "path": "assets/kit/p1/road_tunnel_bore/road_tunnel_bore.orm.png",
         "format": "PNG",
         "transfer": "linear",
-        "bytes": 64895,
-        "sha256": "da7faf0a72e8d9fdeed60787443f55542e4659fb71f1ef7a72e978d358048224"
+        "bytes": 81107,
+        "sha256": "8d1d0d842ab8a20065a5ad5890765a42d96cb3511ac2df778c4fe8f9ede84c91"
       }
     ]
   },
   "derivedFiles": [
     {
       "path": "assets/kit/p1/road_tunnel_bore/road_tunnel_bore.glb",
-      "sha256": "d2ade888f6b9387def8c7ee48107d5582e4b1b7796eb4787277bc3af76430a28",
-      "bytes": 74556
+      "sha256": "80922c4d3e454b96f8eb92ee6842bceaa4b3ce5ac82b9a630a6c5483a7491371",
+      "bytes": 102784
     },
     {
       "path": "assets/kit/p1/road_tunnel_bore/road_tunnel_bore.albedo.bc7.ktx2",
-      "sha256": "5ca99aafa2ad93311adb8ed3f97c9e70ffd5248d1368927dc58b28b62fb4eb19",
-      "bytes": 294953
+      "sha256": "1ab2319d963d7df70a31d189cfaae7b100f208e922f3975fcfbdd45084f95a1a",
+      "bytes": 442042
     },
     {
       "path": "assets/kit/p1/road_tunnel_bore/road_tunnel_bore.albedo.astc.ktx2",
-      "sha256": "151f05a5b0fab62e0bd729267e826f99869aa7cd8d4ecb23572158bb1fd0054a",
-      "bytes": 296738
+      "sha256": "550b7fcae6dad3fbeb64a93516124c2677661cb30933744f4d556030c7261afe",
+      "bytes": 446023
     },
     {
       "path": "assets/kit/p1/road_tunnel_bore/road_tunnel_bore.albedo.png",
-      "sha256": "ac88960a2f99364fc4a0927096148c8d0801b76a5cf721a2aac047b882a0aa8e",
-      "bytes": 284653
+      "sha256": "9977db50d4ef71858059d3ed17b621ae6ddb2fe0268e26fdaea9077563819efa",
+      "bytes": 347386
     },
     {
       "path": "assets/kit/p1/road_tunnel_bore/road_tunnel_bore.emissive.bc7.ktx2",
-      "sha256": "de95a243b1f0bbba10f6895adcf08a2338a25628281719f014dfbc16fcebf528",
-      "bytes": 16391
+      "sha256": "38814299faa04d41a1c5aeb96d2d427683ba3eaa031f9daaf02d9979b65462d8",
+      "bytes": 16379
     },
     {
       "path": "assets/kit/p1/road_tunnel_bore/road_tunnel_bore.emissive.astc.ktx2",
-      "sha256": "35fd8129090de54fd75c989449328f0ff0a730b3baa470d3b2a477f92f6caeee",
-      "bytes": 16604
+      "sha256": "a7941de26740b811131f549b57ee766fedcb09c8be1ab6c528624d09ce37bf1b",
+      "bytes": 16579
     },
     {
       "path": "assets/kit/p1/road_tunnel_bore/road_tunnel_bore.emissive.png",
-      "sha256": "c0b0b6ca4838aad7c49da4f6ff46e7c8026c2396968963cd44b8aed1c2346279",
-      "bytes": 26335
+      "sha256": "09ec66d881d2c47a4f0862ca9fcc426a46a4eaaf0920bf18053b9df4c01abc2e",
+      "bytes": 26518
     },
     {
       "path": "assets/kit/p1/road_tunnel_bore/road_tunnel_bore.masks.bc7.ktx2",
-      "sha256": "45d7899a7097975c0eecee42429d8d633760ed6414a7f7abcc8025213879a3a8",
-      "bytes": 2072
+      "sha256": "c2c41c4098f2443c9d2249b9af1953724a4aa3bef55671f2f5c53219b58cca53",
+      "bytes": 1731
     },
     {
       "path": "assets/kit/p1/road_tunnel_bore/road_tunnel_bore.masks.astc.ktx2",
-      "sha256": "80e39bfdfbf02542e3e3a66ff674b22a2dbb502d4992f31a5a8a07c556ef0502",
-      "bytes": 1986
+      "sha256": "6943fcefaee2af8f920258b89f27ea51072c64e774619f8351e9222cd66e37be",
+      "bytes": 1662
     },
     {
       "path": "assets/kit/p1/road_tunnel_bore/road_tunnel_bore.masks.png",
-      "sha256": "f9b65b9412a6eaaee4325a20f29ffec759eda805c525ac0829b672f20cd41408",
-      "bytes": 6099
+      "sha256": "0c8c3d759a72f20cd08f3ae57a8e83f81952df62216999af7e5ba036dd6c9054",
+      "bytes": 6407
     },
     {
       "path": "assets/kit/p1/road_tunnel_bore/road_tunnel_bore.normal.bc7.ktx2",
-      "sha256": "b2e44460559624825cae06694e99ea2b498d8923af73cd328ee19a6ec9fd7e9b",
-      "bytes": 46792
+      "sha256": "7594df313f5950719a414462dbd34d57cbd955d86ee74b86e84d7b92aa8821cb",
+      "bytes": 71068
     },
     {
       "path": "assets/kit/p1/road_tunnel_bore/road_tunnel_bore.normal.astc.ktx2",
-      "sha256": "46db2c1c4ec7a577d65d9cb780438da56193644db6efef1c3cc2196d7058dfdd",
-      "bytes": 45682
+      "sha256": "7fce829ae1ca2676ce06b4f8c2b1fb44e0785afdacd2e1d4d558a2aa591d06e8",
+      "bytes": 69601
     },
     {
       "path": "assets/kit/p1/road_tunnel_bore/road_tunnel_bore.normal.png",
-      "sha256": "292fc3bc611e55c2c68e23a7d3c0feb4a5014950acc7313b72f2d3b5841d1264",
-      "bytes": 149311
+      "sha256": "2812d2ef75c292a262a65fa77c2eea6fcede9d55bf19df36ab2cf5a806fef16a",
+      "bytes": 186679
     },
     {
       "path": "assets/kit/p1/road_tunnel_bore/road_tunnel_bore.orm.bc7.ktx2",
-      "sha256": "07f1d3529221d82b529769bb47004df463a0e2dca1df48b6271bd4963bdfc080",
-      "bytes": 30168
+      "sha256": "6024a16c6d1c3e1b37419d1f69381f7a40732f4ee9067839f69825078699acf9",
+      "bytes": 44760
     },
     {
       "path": "assets/kit/p1/road_tunnel_bore/road_tunnel_bore.orm.astc.ktx2",
-      "sha256": "79993db1a3c86592c792d9cae3bd6f933884143737361213fd0158b8026215d0",
-      "bytes": 28983
+      "sha256": "bb1671b5e3a0be7465af711ab59e31e4869f331793809272ef77d6b27711d30a",
+      "bytes": 42733
     },
     {
       "path": "assets/kit/p1/road_tunnel_bore/road_tunnel_bore.orm.png",
-      "sha256": "da7faf0a72e8d9fdeed60787443f55542e4659fb71f1ef7a72e978d358048224",
-      "bytes": 64895
+      "sha256": "8d1d0d842ab8a20065a5ad5890765a42d96cb3511ac2df778c4fe8f9ede84c91",
+      "bytes": 81107
     }
   ],
   "references": [
@@ -543,7 +567,7 @@
   "license": "MIT (original work, Hex World repo)",
   "validation": {
     "pass": true,
-    "date": "2026-11-15T06:18:45.609Z",
+    "date": "2026-12-24T04:10:37.841Z",
     "checks": [
       "kit_gate geometry",
       "kit_gate textures",
@@ -567,6 +591,20 @@
       "status": "pending",
       "requested": "2026-11-14",
       "notes": "Pending owner review; not an approval. One cover cell of an open road tunnel (spec docs/superpowers/specs/2026-11-14-open-tunnels-design.md): the road portal's section (7.8 m wide, springing 0.6 m, crown 3.15 m) edge to edge, lined with the portal's own granite panel (assets-source/refs/road_tunnel_portal ref-2), the road_straight section on the floor, six always-lit amber wall lamps (the emissive map, not the night mask). Review sheet: docs/checkpoints/road_tunnel_bore/sheet.jpg. The controller records the owner's decision."
+    },
+    {
+      "who": "Paul Robello (owner)",
+      "when": "2026-12-03",
+      "gate": "piece",
+      "status": "approved",
+      "notes": "Approved in chat (\"the rest are approved\") from docs/review/approvals.html, generated 2026-12-03."
+    },
+    {
+      "gate": "piece",
+      "status": "pending",
+      "revision": "tunnel-ring",
+      "requested": "2026-12-23",
+      "notes": "Pending owner review; not an approval. The bore's stone runs on past each end through the portal to the back of the arch, where the portal's dark lining stood, so no dark ring shows in a complete tunnel. It is drawn only at an end that meets a portal, and its occlusion lightens toward the open air. The bore itself is unchanged; the atlas is packed anew for two more islands. Triangles: LOD0 1,256 (was 984), LOD1 362 (was 230), LOD2 150 (was 114), inside the prop budget. Stills to review: docs/checkpoints/rail-lod-and-tunnel-ring/ring-outside.jpg, docs/checkpoints/rail-lod-and-tunnel-ring/ring-inside.jpg and docs/checkpoints/rail-lod-and-tunnel-ring/ring-lods.jpg. The controller records the owner's decision."
     }
   ]
 }

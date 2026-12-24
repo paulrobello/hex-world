@@ -285,7 +285,9 @@
       127
     ]
   },
-  "lod2Drops": {},
+  "lod2Drops": {
+    "road_tunnel_portal_barrel_back": "LOD2 draws no barrel, as approved: its lining starts at the ring's front (the 0.75 m barrel is 2.4 px at 400 m, inside the arch's shadow)"
+  },
   "lodTris": [
     1478,
     668,
@@ -354,9 +356,9 @@
       "min": 175.60116631984044
     },
     "stone": {
-      "faces": 745,
+      "faces": 631,
       "max": 288.1436722996061,
-      "median": 257.9999938196703,
+      "median": 258.00000841746976,
       "min": 79.38447056318715
     }
   }

@@ -13,15 +13,15 @@ sim's `arch` node at [13.3, 0.0] (wiring W1: a ground hero at the origin of a st
 `core`, kind `prop`, KTX2 class `piece`: one unique baked set (1024² albedo, 512² normal, ORM and masks).
 
 Open tunnels (owner 2026-11-14): the lining runs on to the cell edge x 13.856, where road_tunnel_bore takes
-over, and the back wall stays its own slot at the back plane for the runtime to hide (_tunnel_portal_open.py)."""
+over. The back wall, the lining and the faded barrel in front of it are slots the runtime hides while the tunnel is
+complete, when the bore's stone runs on to the ring instead (_tunnel_portal_open.py)."""
 import pathlib
 import sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
 
-import _tunnel_portal
-import _tunnel_portal_open  # noqa: F401  (rebinds _tunnel_portal.build_lod and compose_maps)
+import _tunnel_portal_open
 
 SPEC = {
     "piece": "road_tunnel_portal",
@@ -29,8 +29,11 @@ SPEC = {
     # ferns sample the baked set; the turf the world-space grass set (its colour here is for stills).
     "colors": {"stone": (0.30, 0.29, 0.27), "fern": (0.05, 0.12, 0.03), "turf": (0.10, 0.20, 0.05),
                "lining": (0.06, 0.058, 0.055), "back": (0.012, 0.012, 0.012), "iron": (0.035, 0.035, 0.038),
-               "glass": (0.72, 0.33, 0.045)},
-    "rough": {"stone": 0.9, "fern": 0.85, "turf": 0.9, "lining": 0.95, "back": 1.0, "iron": 0.55, "glass": 0.2},
+               "glass": (0.72, 0.33, 0.045),
+               # Each takes the colour of the slot it splits from (`_tunnel_portal_open.BACK_SLOTS`).
+               "lining_back": (0.06, 0.058, 0.055), "barrel_back": (0.30, 0.29, 0.27)},
+    "rough": {"stone": 0.9, "fern": 0.85, "turf": 0.9, "lining": 0.95, "back": 1.0, "iron": 0.55, "glass": 0.2,
+              "lining_back": 0.95, "barrel_back": 0.9},
 }
 
-_tunnel_portal.build_piece(SPEC, __file__)
+_tunnel_portal_open.build_piece(SPEC, __file__)

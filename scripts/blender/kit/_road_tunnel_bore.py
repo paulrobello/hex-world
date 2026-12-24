@@ -20,13 +20,19 @@ glow in the emissive map. The lining maps one panel cell per column (2.3094 m al
 arch segments (1.3657 m round the girth) at LOD0, about 266 px/m, so the joints between cells and between
 bores fall on the panel's wrap.
 
+Mouths (owner 2026-12-23, TJQ3): past each cell edge the lining runs on through the portal to the back of its ring
+stones (_road_tunnel_mouth.py), where the portal's own dark lining is hidden, on a slot the runtime shows only at an
+end that meets a portal. It continues the lining's courses on the two
+mouth islands, the panel's pixels from the middle of a column on, whose masks grade the lining's ambient occlusion up to
+the open air's at the ring. The end at -x mirrors the one at +x, so both ends share the islands.
+
 Lamps (no new real lights): the piece's emissive map, which kit_material applies with factor 1 to every unique
 slot, independent of the P5 night mask (masks B stays 0): the lamp glass and a warm pool on the stone round
 each lamp glow at all times. The floor's pools are ambient-occlusion lift in the masks (A), since the road
 slots sample the shared tileable sets.
 
 Slots: road_tunnel_bore_stone (unique: lining, lamps, extrados) and the four road slots (road_asphalt,
-road_verge, road_kerb, road_paint, as the road pieces), each with masks on UV0. Pack `core`, kind `prop`, KTX2
+road_verge, road_kerb, road_paint, as the road pieces), and road_tunnel_bore_stone_open_a and _b (the mouths), each with masks on UV0. Pack `core`, kind `prop`, KTX2
 class `piece`."""
 from __future__ import annotations
 
@@ -41,6 +47,7 @@ import bpy
 import numpy as np
 
 import _road
+import _road_tunnel_mouth as mouth
 import _tunnel_portal as tp
 from lib import bake, budgets, collider, export, hexgeo, materials, scene
 
@@ -53,10 +60,13 @@ NORMAL_SIZE, ORM_SIZE, MASK_SIZE, EMIS_SIZE = 512, 512, 512, 256
 PNG_ALBEDO = 512  # the PNG fallback albedo, as road_tunnel_portal (owner O1)
 
 STONE = f"{PIECE}_stone"
-SLOTS = (STONE,) + _road.SLOTS
+# The mouths' stone at the bore's +x and -x ends, hidden unless a portal stands there (hex_play's tunnels.rs).
+MOUTHS = (f"{PIECE}_stone_open_a", f"{PIECE}_stone_open_b")
+SLOTS = (STONE,) + _road.SLOTS + MOUTHS
 
 # The lining's columns along x (12 per cell at LOD0, centred on x = 0) and the lamps (every fourth column).
 COL0 = 2.0 * AP / 12.0
+assert abs(COL0 - mouth.COL0) < 1e-9
 LAMP_X = (-4.0 * COL0, 0.0, 4.0 * COL0)
 LAMP_F = 5.0 / 30.0  # the lamp's girth position: arc fraction from the right springing (LOD0 vertex 5)
 # The lamp: a glass box set into the vault (half width along x, height below/above the mount, reach out of
@@ -85,11 +95,17 @@ FLOOR_PROFILE = ([(-FLOOR_T, _road.VERGE_TOP)] + [p for p in _road.PROFILE if ab
 A_LINING, A_FLOOR, A_POOL, POOL_R = 0.22, 0.30, 0.85, 2.6
 GLOW, WARM = 1.1, (1.0, 0.62, 0.30)
 GLASS_ALBEDO, GLASS_EMIT, IRON = (0.72, 0.33, 0.045), (1.0, 0.70, 0.36), (0.035, 0.035, 0.038)
+# The mouth islands: the panel's pixel columns from MOUTH_PX (the cell edge, the middle of a column) to its wrap, and
+# from its wrap to the ring.
+MOUTH_PX = math.floor(PW / 2 * TEXEL)
+MOUTH_B_PX = math.ceil((mouth.depth(0) - mouth.D_WRAP) / COL0 * PW * TEXEL)
 WET, SNOW = 0.35, 0.05  # dry under cover, a trace of snow capacity (the hooks gate wants both above 0)
 
 
 def _islands():
+    px = math.ceil(PW * TEXEL)
     return [tp.Island("panel", PW, PH), tp.Island("pool", PW, PH),
+            tp.Island("mouth_a", (px - MOUTH_PX) / TEXEL, PH), tp.Island("mouth_b", MOUTH_B_PX / TEXEL, PH),
             tp.Island("floor", 2 * AP, 2 * FLOOR_T, False, (224, 64)),
             tp.Island("glass", 0.5, 0.35), tp.Island("iron", 0.5, 0.35),
             tp.Island("park", 1.0, 1.0, False, (16, 16))]
@@ -180,6 +196,24 @@ def build_lod(lod, isl, mats):
             i = isl["pool"] if kc in lamp_cols and c in pools else isl["panel"]
             b.face([(x0, s0, h0), (x1, s0, h0), (x1, s1, h1), (x0, s1, h1)],
                    [i.uv(a0, b0), i.uv(a1, b0), i.uv(a1, b1), i.uv(a0, b1)], STONE, inward)
+    # The mouths, at both ends: the lining run on through a portal to its ring.
+    ma, mb, reach = isl["mouth_a"], isl["mouth_b"], mouth.depth(0)
+    u_ring = (reach - mouth.D_WRAP) / COL0 * PW
+    a_edge, a_wrap = PW / 2 - MOUTH_PX / TEXEL, PW - MOUTH_PX / TEXEL
+    st = mouth.stations(lod)
+    spans = [(ma, a_edge, a_wrap), (mb, 0.0, u_ring)][:len(st) - 1]
+    for end, slot in ((1.0, MOUTHS[0]), (-1.0, MOUTHS[1])):
+        for (d0, d1), (i, u0, u1) in zip(zip(st, st[1:]), spans, strict=True):
+            for p, q, _, b0, b1 in girth(lod):
+                hm, sm = (p[1] + q[1]) / 2, (p[0] + q[0]) / 2
+                b.face([(end * (AP + d), *pt) for d, pt in ((d0, p), (d1, p), (d1, q), (d0, q))],
+                       [i.uv(u0, b0), i.uv(u1, b0), i.uv(u1, b1), i.uv(u0, b1)], slot,
+                       (0.0, -sm, (J - hm) if hm > J else 0.0))
+        if lod == 1:
+            for p, q, _, b0, b1 in girth(lod):
+                b.face([(end * (AP + reach), *pt) for pt in (p, q, mouth.lip_point(*q), mouth.lip_point(*p))],
+                       [mb.uv(u_ring, b0), mb.uv(u_ring, b1), mb.uv(u_ring - mouth.LIP, b1), mb.uv(u_ring - mouth.LIP, b0)],
+                       slot, (end, 0.0, 0.0))
     # The extrados: a coarse outer shell (shadows and a solid look where the cover is cut away).
     park = isl["park"].uv(0.5, 0.5)
     ext = ([(A + EXTRADOS, -BURY)] + [tp.ring_pt(t, EXTRADOS) for t in tp.ellipse_divisions(d["extrados"])]
@@ -243,6 +277,16 @@ def compose(isl, isl_p, baked):
             nrm[y0:y1, x0:x1] = baked["normal"][sy0:sy1, sx0:sx1]
             orm[y0:y1, x0:x1, 0] = baked["ao"][sy0:sy1, sx0:sx1, 0]
             orm[y0:y1, x0:x1, 1] = baked["rough"][sy0:sy1, sx0:sx1, 0]
+    # The mouths: the panel's own pixels, gutters included, and the masks' A from the lining's to the open air's.
+    for name, src, d0 in (("mouth_a", MOUTH_PX, (MOUTH_PX / TEXEL - PW / 2) / PW * COL0), ("mouth_b", 0, mouth.D_WRAP)):
+        x0, y0, x1, y1 = isl[name].px_box()
+        a = isl["panel"]
+        cut = (slice(a.y0, a.y0 + y1 - y0), slice(a.x0 + src, a.x0 + src + x1 - x0))
+        for m in (alb, nrm, orm):
+            m[y0:y1, x0:x1] = m[cut]
+        d = d0 + (np.arange(x1 - x0) - GUT + 0.5) / TEXEL / PW * COL0
+        q = np.clip(d / mouth.depth(0), 0.0, 1.0)
+        msk[y0:y1, x0:x1, 3] = (A_LINING + (1.0 - A_LINING) * (q * q * (3 - 2 * q)))[None, :]
     # The wall glow on the pool: the stone's linear albedo x the lamp's warm light, a separable window
     # that is 1 at the lamp (the cell's centre) and 0 with zero slope on the cell's edges.
     p = isl["pool"]
@@ -333,7 +377,8 @@ def build_piece(generator):
             materials.pbr_material(_road.ASPHALT, materials.srgb("#3a3a3c"), 0.75),
             materials.pbr_material(_road.VERGE_SLOT, materials.srgb("#4f7d32"), 0.9),
             materials.pbr_material(_road.KERB, (*_road.KERB_COLOR, 1.0), 0.85),
-            materials.pbr_material(_road.PAINT, materials.srgb("#e6e2d6"), 0.6)]
+            materials.pbr_material(_road.PAINT, materials.srgb("#e6e2d6"), 0.6),
+            *(materials.pbr_material(n, (0.30, 0.29, 0.27, 1.0), 0.9) for n in MOUTHS)]
     root = scene.empty(PIECE)
     lods = [build_lod(i, isl, mats) for i in range(3)]
     tris = [len(o.data.polygons) for o in lods]
@@ -343,7 +388,7 @@ def build_piece(generator):
           f"LOD0 floor ceil({tris[2]} / 0.15) = {floor_min}), density {density}")
     budgets.check(tris, "prop", PIECE)
     assert density["stone"]["median"] >= 256.0, density
-    # The collider: the tube's box (LOD2's stone), for the kit gate; the walker's corridor comes from the
+    # The collider: the tube's box (LOD2's stone, not the mouths), for the kit gate; the walker's corridor comes from the
     # runtime's tunnel, not this box (integration.md).
     tmp = lods[2].copy()
     tmp.data = lods[2].data.copy()
@@ -375,7 +420,8 @@ def build_piece(generator):
         bore={"ends": [round(-AP, 4), round(AP, 4)], "openingHalfSpan": A, "springing": J, "crown": round(CROWN, 4),
               "liningFoot": -BURY, "floorProfile": [list(p) for p in FLOOR_PROFILE], "lampX": [round(x, 4) for x in LAMP_X],
               "lampWall": [round(sw, 4), round(hw, 4)], "liningAo": A_LINING, "floorAo": [A_FLOOR, A_POOL],
-              "glow": GLOW, "panelSource": "road_tunnel_portal templates (_tunnel_portal.build_templates)",
+              "glow": GLOW, "mouth": {"depthM": [round(mouth.depth(k), 4) for k in range(3)], "lipM": mouth.LIP},
+              "panelSource": "road_tunnel_portal templates (_tunnel_portal.build_templates)",
               "lod2Floor": floor_min},
         skipped=skip_bake)
     return root, lods

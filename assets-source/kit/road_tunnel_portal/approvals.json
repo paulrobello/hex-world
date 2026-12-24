@@ -35,5 +35,12 @@
     "status": "approved",
     "revision": "arch-joints",
     "notes": "Approved in chat (\"approved, use all recommendations\"): TJQ1 O1, from the review page https://artifacts.pardev.net/a/01a2a57e2c4070a4a09277783fbe0bc8."
+  },
+  {
+    "gate": "piece",
+    "status": "pending",
+    "revision": "tunnel-ring",
+    "requested": "2026-12-23",
+    "notes": "Pending owner review; not an approval. The faded barrel and the dark lining behind the ring moved to their own slots, road_tunnel_portal_barrel_back and road_tunnel_portal_lining_back, which the runtime hides while the tunnel is complete. Every triangle, UV and baked map is as before, so a portal alone or in an unfinished tunnel looks the same. Triangles: LOD0 1,478, LOD1 668, LOD2 206 (unchanged). Stills to review: docs/checkpoints/rail-lod-and-tunnel-ring/ring-outside.jpg and docs/checkpoints/rail-lod-and-tunnel-ring/portal-unchanged.jpg. The controller records the owner's decision."
   }
 ]

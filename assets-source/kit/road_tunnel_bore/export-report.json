@@ -2,7 +2,7 @@
   "blender": "5.2.2 LTS",
   "generator": {
     "path": "scripts/blender/kit/road_tunnel_bore.py",
-    "sha256": "2537225aa55cafdbdd53660003b8cd0ec2b47df3c3108f9ee855819446c136c7"
+    "sha256": "f2fa96ab8a25159b17bf9cbd4f1df95359b1ed8256cb27937163f38337257fa1"
   },
   "generatorDeps": [
     {
@@ -19,7 +19,11 @@
     },
     {
       "path": "scripts/blender/kit/_road_tunnel_bore.py",
-      "sha256": "2757eaaa765faa36d94397672f9cecc3dcff0c66afedf938200488d22791a1bf"
+      "sha256": "98b5b2e023f967db7c2a6218018a9e7baf2a49d754502cf342fc9f6a943f13ac"
+    },
+    {
+      "path": "scripts/blender/kit/_road_tunnel_mouth.py",
+      "sha256": "a0d29516de08d408dbb6122705303d3fd970ed3742520fec67afa29245f75365"
     },
     {
       "path": "scripts/blender/kit/_rock.py",
@@ -27,13 +31,13 @@
     },
     {
       "path": "scripts/blender/kit/_tunnel_portal.py",
-      "sha256": "bf17880cffebb3a8dce893323580a9d06245b51ce94c22417dc671cd3a5ce18e"
+      "sha256": "dafe134d54654b44be97f277c89fcc471fe869f53a5289fcf5e759225de4dfab"
     }
   ],
   "lodTris": {
-    "road_tunnel_bore_lod0": 984,
-    "road_tunnel_bore_lod1": 230,
-    "road_tunnel_bore_lod2": 114
+    "road_tunnel_bore_lod0": 1256,
+    "road_tunnel_bore_lod1": 362,
+    "road_tunnel_bore_lod2": 150
   },
   "nodes": [
     "road_tunnel_bore",

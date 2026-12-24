@@ -6,7 +6,8 @@
 //!   rebuilds them when the tunnels change or a pack arrives.
 //! - [`portal_slots`] hides a portal's `*_back` slot (the dark back wall) while its tunnel is
 //!   complete and shows its `*_open` slots (the lining and ridge that run on to the cell edge)
-//!   only then, so a lone portal looks as it was approved.
+//!   only then, so a lone portal looks as it was approved. A road portal has none: the lining of the
+//!   road bore beside it runs on through it to the arch, on a slot per end ([`mouth_shown`]).
 //! - [`cut_walls`] opens the soil walls that would plug the bore: the skirt and cliff column of
 //!   every cover cell on its two tunnel-facing sides, and the portal's skirt on its mouth side.
 //!   It also opens a rail tunnel's cover ground over the bore, whose crown stands above it.
@@ -20,7 +21,7 @@ use bevy::{
 use hex_core::{Axial, HEX_RADIUS, LEVEL_STEP, NetworkKind, Tunnel};
 use hex_play_state::{PlayCatalog, PlayTileRoot, RisePart};
 
-use super::{PlayKit, PlayView, piece_rotation, slope_ground, spawn_kit};
+use super::{PlayKit, PlayView, piece_rotation, slope_ground, spawn_kit_parts};
 use hex_render::{ActiveScenario, Scenario, SceneEntity};
 
 /// A bore entity, drawn under a cover cell.
@@ -77,6 +78,16 @@ pub fn bore_transform(tunnel: &Tunnel, cell: Axial) -> Transform {
         .with_rotation(piece_rotation(tunnel.dir))
 }
 
+/// Whether part `slot` of the bore under cover cell `i` of `n` is drawn: the stone that runs on through
+/// a portal (`*_open_a` past the bore's +x end, `*_open_b` past its -x end) only where the bore meets one.
+pub fn mouth_shown(slot: &str, i: usize, n: usize) -> bool {
+    match TunnelSlot::of(slot) {
+        None => true,
+        Some(_) if slot.ends_with("_open_a") => i + 1 == n,
+        Some(_) => i == 0,
+    }
+}
+
 /// What [`bores`] last drew.
 #[derive(Default)]
 pub struct BoreState {
@@ -115,7 +126,7 @@ pub fn bores(
             all = false;
             continue;
         }
-        for &cell in &t.cover {
+        for (i, &cell) in t.cover.iter().enumerate() {
             commands
                 .spawn((
                     Bore,
@@ -124,7 +135,12 @@ pub fn bores(
                     SceneEntity,
                 ))
                 .with_children(|p| {
-                    spawn_kit(p, pieces, piece, Transform::IDENTITY, None);
+                    let parts = spawn_kit_parts(p, pieces, piece, Transform::IDENTITY, None);
+                    for (part, e) in pieces[piece].iter().zip(parts.into_iter().flatten()) {
+                        if mouth_shown(&part.slot, i, t.cover.len()) {
+                            p.commands_mut().entity(e).insert(Visibility::Inherited);
+                        }
+                    }
                 });
         }
     }
@@ -482,6 +498,18 @@ mod tests {
         assert!(TunnelSlot::Open.shown(true) && !TunnelSlot::Open.shown(false));
     }
 
+    #[test]
+    fn a_bore_runs_into_the_portals_at_the_tunnels_ends_only() {
+        let shown = |i, n| {
+            ["stone", "stone_open_a", "stone_open_b"]
+                .map(|s| mouth_shown(&format!("road_tunnel_bore_{s}"), i, n))
+        };
+        assert_eq!(shown(0, 1), [true, true, true]);
+        assert_eq!(shown(0, 3), [true, false, true]);
+        assert_eq!(shown(1, 3), [true, false, false]);
+        assert_eq!(shown(2, 3), [true, true, false]);
+    }
+
     /// The soil walls open on the cut sides only: a hex prism wall cut on local edges 0 and 3 loses
     /// two of its six sides, and cutting nothing leaves the mesh alone.
     #[test]
@@ -587,6 +615,27 @@ mod tests {
             "the mouth side is ridge"
         );
         assert_ne!(cover.sig(), portal.sig());
+    }
+
+    /// [`mouth_shown`] takes the last cover cell for the bore's +x end, so +x must point from each
+    /// cover cell to the next, whichever way the tunnel runs.
+    #[test]
+    fn a_bores_x_axis_points_to_the_next_cover_cell() {
+        for dir in 0..6 {
+            let first = Axial::new(0, 0).neighbor(dir);
+            let next = first.neighbor(dir);
+            let t = Tunnel {
+                a: Axial::new(0, 0),
+                b: next.neighbor(dir),
+                dir,
+                cover: vec![first, next],
+                level: 0,
+                kind: NetworkKind::Road,
+            };
+            let (one, two) = (bore_transform(&t, first), bore_transform(&t, next));
+            let along = (two.translation - one.translation).normalize();
+            assert!((one.rotation * Vec3::X).dot(along) > 0.999, "edge {dir}");
+        }
     }
 
     #[test]

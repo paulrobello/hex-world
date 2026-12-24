@@ -1214,6 +1214,10 @@ pub fn finish_kit(
                             .map(|(k, _)| k.to_string())
                     })
                     .unwrap_or_default();
+                // Play draws a `*_open*` slot only in a complete tunnel (hex_play's `TunnelSlot`).
+                if slot_name.contains("_open") {
+                    continue;
+                }
                 let Some(slot) = entry.slots.get(&slot_name) else {
                     warn!("kit: {} material {slot_name} has no manifest slot", p.piece);
                     continue;

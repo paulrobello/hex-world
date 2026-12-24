@@ -4,7 +4,7 @@
   "route": "scripted",
   "generator": {
     "path": "scripts/blender/kit/road_tunnel_portal.py",
-    "sha256": "cfb092ff59f22829add2d85c935f3a2ec5aab5589db6b6ea752e2460e3d8338c"
+    "sha256": "009e871b9c64248689dcd7eb9298fce3ba776e880c3a69e0a70487bfe00230e0"
   },
   "generatorDeps": [
     {
@@ -16,6 +16,10 @@
       "sha256": "7ebdd3e64994f47c75e0c95040d3d167d623242582d58153b793642ded122d17"
     },
     {
+      "path": "scripts/blender/kit/_road_tunnel_mouth.py",
+      "sha256": "a0d29516de08d408dbb6122705303d3fd970ed3742520fec67afa29245f75365"
+    },
+    {
       "path": "scripts/blender/kit/_rock.py",
       "sha256": "dc59c395fc033ceb0c4cb15e7b2f789024287da231e9a370ce32a868a88d8481"
     },
@@ -25,7 +29,7 @@
     },
     {
       "path": "scripts/blender/kit/_tunnel_portal_open.py",
-      "sha256": "c76d90f88dae966eb0a32bc7d5983939f4176a444b5653e98432f598930660e5"
+      "sha256": "84bc0eefb2de46cb950eeda65d35242739981c524eb097f5c5c5a85000c97f98"
     }
   ],
   "authoringAgent": {
@@ -326,7 +330,9 @@
         127
       ]
     },
-    "lod2Drops": {},
+    "lod2Drops": {
+      "road_tunnel_portal_barrel_back": "LOD2 draws no barrel, as approved: its lining starts at the ring's front (the 0.75 m barrel is 2.4 px at 400 m, inside the arch's shadow)"
+    },
     "lodTris": [
       1478,
       668,
@@ -395,9 +401,9 @@
         "min": 175.60116631984044
       },
       "stone": {
-        "faces": 745,
+        "faces": 631,
         "max": 288.1436722996061,
-        "median": 257.9999938196703,
+        "median": 258.00000841746976,
         "min": 79.38447056318715
       }
     }
@@ -432,9 +438,9 @@
       "min": 175.60116631984044
     },
     "stone": {
-      "faces": 745,
+      "faces": 631,
       "max": 288.1436722996061,
-      "median": 257.9999938196703,
+      "median": 258.00000841746976,
       "min": 79.38447056318715
     }
   },
@@ -447,7 +453,7 @@
         "bc7": 1073363,
         "astc": 1071540
       },
-      "glbBytes": 132360
+      "glbBytes": 136156
     },
     "textureEncodes": [
       {
@@ -580,8 +586,8 @@
   "derivedFiles": [
     {
       "path": "assets/kit/p1/road_tunnel_portal/road_tunnel_portal.glb",
-      "sha256": "bf4aff06419474e77d52eb148892e93e80f97bc846ee13a2fb287c44b355e33a",
-      "bytes": 132360
+      "sha256": "482ea3098591273481620d5fba4db944b198a5773535356a6f47e72ff62e669d",
+      "bytes": 136156
     },
     {
       "path": "assets/kit/p1/road_tunnel_portal/road_tunnel_portal.albedo.bc7.ktx2",
@@ -676,7 +682,7 @@
   "license": "MIT (original work, Hex World repo)",
   "validation": {
     "pass": true,
-    "date": "2026-12-24T00:26:30.230Z",
+    "date": "2026-12-24T04:10:29.762Z",
     "checks": [
       "kit_gate geometry",
       "kit_gate textures",
@@ -731,6 +737,13 @@
       "status": "approved",
       "revision": "arch-joints",
       "notes": "Approved in chat (\"approved, use all recommendations\"): TJQ1 O1, from the review page https://artifacts.pardev.net/a/01a2a57e2c4070a4a09277783fbe0bc8."
+    },
+    {
+      "gate": "piece",
+      "status": "pending",
+      "revision": "tunnel-ring",
+      "requested": "2026-12-23",
+      "notes": "Pending owner review; not an approval. The faded barrel and the dark lining behind the ring moved to their own slots, road_tunnel_portal_barrel_back and road_tunnel_portal_lining_back, which the runtime hides while the tunnel is complete. Every triangle, UV and baked map is as before, so a portal alone or in an unfinished tunnel looks the same. Triangles: LOD0 1,478, LOD1 668, LOD2 206 (unchanged). Stills to review: docs/checkpoints/rail-lod-and-tunnel-ring/ring-outside.jpg and docs/checkpoints/rail-lod-and-tunnel-ring/portal-unchanged.jpg. The controller records the owner's decision."
     }
   ]
 }
