@@ -5,8 +5,8 @@
   "masterTruePeak": -2.0,
   "lufsTolerance": 1.0,
   "decodedBudgetBytes": 96000000,
-  "generationCap": 113,
-  "generationCapNote": "Owner audition retakes, 2026-12-22, under the owner's standing approval for new sounds (2026-10-19): the owner rejected thunder-3 (\"thunder3 starts with a funky clicking\") and shop-bell-2 (\"shop bell 2 has no sound\") and approved every other pending cue. The cap was raised from the 111 attempts logged by at most 4 for one replacement each (round 11 candidates thunder-4 and shop-bell-3, at most two attempts each). Two were spent (attempts 112-113, 85 credits): one first take each. thunder-4's first take had a soft onset (no click) but a long decay (floor 25.0 dB under the peak window, needs 40), saved by a gate with a 40 ms attack that keeps the onset soft rather than a retake; shop-bell-3's first take passed as it came. The cap is set to the 113 attempts logged. Before that, Rain, thunder and factory works, 2026-12-21, under the owner's standing approval for new sounds (2026-10-19), PQ7 O1 and PQ-D O1 (one-shot rain patter and thunder at the flash) and FQ5 O1 (a soft occasional works pool at the factory): the cap was raised from the 99 attempts logged by at most 18 for the rain-patter, thunder and factory-works pools (three short one-shots each, at most two attempts each). Twelve were spent (attempts 100-111, 540 credits): one first take per cue and one retake of each rain-patter variant, whose first takes had no quiet interior (floors 20.8-29.0 dB under the peak window, needs 40). rain-patter-1 and -2 were saved by gates; rain-patter-3's retake was a flat hiss and was retired, so the pool has two variants. thunder-2, factory-works-2 and factory-works-3 were saved by gates instead of retakes. The cap is set to the 111 attempts logged. Before that, Harbour, 2026-12-21, under the owner's standing approval for new sounds (2026-10-19) and the harbour integration note (an occasional gull and rope one-shot pool): the cap was raised from 94 by at most 8 for the harbor-gulls and harbor-rope pools (two short one-shots each, at most two attempts each). Five were spent (attempts 95-99, 190 credits): one first take each and one retake of harbor-rope-1, so the cap stayed at 102 with three slots unspent. Before that, Waterfall, 2026-11-23, rivers-at-levels Task 13, under the owner's standing approval for new sounds (2026-10-19): the cap was raised from 92 by at most 2 for the waterfall loop (RQ10 O1, a quiet positional loop at each fall's pool), at most two paid takes. Both were spent (attempts 93-94, 240 credits): attempt 93 held 1.6% of its power under 300 Hz against a low, broad plunge, so it was retaken and attempt 94 was kept, and the cap is set to the 94 attempts logged. Before that, Owner audition, 2026-10-27: town-murmur-2 (attempt 81, the cottage door) was rejected (\"i dont like the high pitch screetch at the start\"); the other four town-murmur variants and the eight placement stingers were approved. Under the 2026-10-19 standing approval for new sounds the cap was raised from 89 by at most 3 for round-9 retakes of town-murmur-2. All three were spent (attempts 90-92, 90 credits), and attempt 90 was kept, so the cap is set to the 92 attempts logged. Before that, Town murmur and placement stingers, 2026-10-27, under the owner's standing approval for new sounds (2026-10-19): the cap was raised from 71 by at most 24 for the town-murmur pool and the eight place-stinger-<family> cues, at most two paid takes per cue. Eighteen attempts were logged (72-89), 17 ok, 355 credits charged: one first take for each of the eight stingers and town-murmur-1 to -4 (72-83), then retakes of place-stinger-road (its first take, attempt 78, held all its energy under 300 Hz, in the thunk's band), town-murmur-1 (an unbroken murmur with no quiet floor) and town-murmur-4 (no silence before it and a -40 dB rumble tail). Attempt 84, the first road retake, was refused by the API with HTTP 400 (prompt 469 characters, over the 450 limit) and charged no credits that the response reported; the shortened prompt went out as attempt 87, whose log reason was corrected by hand because the script had already moved attempt 78 to rejected/ and logged 87 as a first take. The chatter retake failed the same way, so town-murmur-1 was retired and two new variants took its place (town-murmur-5, a call and laugh, and -6, a smithy; attempts 88-89). town-murmur-4's retake was saved by a gate instead of a third take. The cap is set to the 89 attempts logged. Before that, Stone well, 2026-10-20, under the owner's standing approval for new sounds (2026-10-19): the cap was raised from 68 by at most 4 for the well-windlass pool (two short one-shots for the stone well on every house_cluster tile, at most two attempts each). Three were spent (attempts 69-71, 120 credits): one first take per variant and one retake of well-windlass-2, whose first take (attempt 70) started mid-creak with no silence before it, had no splash at its end and cleared the floor criterion by only 0.3 dB. well-windlass-1's slow decay left its floor 35.7 dB under the peak window, so it was saved by a gate instead of a retake, and the cap is set to the 71 attempts logged. Before that, Landing, 2026-10-20: three branches each numbered their new attempts from 57 (buffer-clunk 2026-10-20T23:39-23:40, boats 23:49-23:51 and the train-whistle-1 retakes 2026-10-21T00:48-00:49), so the merged log was renumbered chronologically by requestedAt: buffer-clunk is attempts 57-59 (30 credits, unchanged), the boat-oar and boat-sail pools 60-65 (150 credits, were 57-62) and the train-whistle-1 retakes 66-68 (120 credits, were 57-59). Each of the three raised the cap from 56 under the 2026-10-19 standing approval for new sounds, and 12 attempts were spent in all, so the cap is set to the 68 attempts logged. The train-whistle-1 retakes: Owner audition, 2026-10-20: every round-3 cue was approved except train-whistle-1 (attempt 50, no reason given), so under the 2026-10-19 standing approval for new sounds the cap was raised from 56 by at most 3 for round-4 retakes of train-whistle-1. All three were spent (attempts 66-68, 120 credits), and attempt 66 was kept, so the cap was set to the 59 attempts logged on its branch. The boats: Boats, 2026-10-20, under the owner's standing approval for new sounds (2026-10-19): the cap was raised from 56 by at most 10 for the boat-oar pool (three short one-shots) and the boat-sail pool (two), at most two attempts each. Six were spent (attempts 60-65, 150 credits): one first take per variant and one retake of boat-sail-2, whose first take flapped and blew wind for the whole 3 s (floor 21.1 dB under the peak window). boat-sail-1 was saved by a gate instead of a retake, so the cap was set to the 62 attempts logged on its branch. The buffer clunk: Owner D2-Q5, 2026-10-20 (a soft buffer clunk when a train comes to rest at a line end), under the standing approval for new sounds: the cap was raised from 56 by at most 4 for the buffer-clunk pool (two short one-shots, at most two attempts each). Three were spent (attempts 57-59, 30 credits): one first take per variant and one retake of buffer-clunk-1, whose first take was a flat hiss burst, not a clunk. The retake's rumble tail was held down by a gate instead of a second retake, so the cap was set to the 59 attempts logged on its branch. Before that, Owner request, 2026-10-20 (\"a slosh sound when placing water tiles would be nice\"), under the standing approval for new sounds: the cap was raised from 53 by at most 6 for the place-slosh pool (three short one-shots, at most two attempts each). Three were spent (attempts 54-56, 60 credits), one first take per variant, all passing the floor criterion, so the cap is set to the 56 attempts logged. Before that, owner, 2026-10-19 (\"you have standing approval to generate any new sounds needed for the new items\"): the cap was raised from 39 by at most 18 for short non-loop ElevenLabs one-shots for the P3 items (farm-cow, farm-sheep, windmill-creak, wheat-rustle and shop-bell pools, and the unwired train-whistle and train-chuff). Fourteen were spent (attempts 40-53, 520 credits): one first take per cue and one retake of wheat-rustle-1, whose first take was a flat rustle with no swell. farm-sheep-2 and wheat-rustle-2 were saved by a cut and a gate instead of a retake, so the cap is set to the 53 attempts logged. Before that, owner request, 2026-10-14 (\"also add some sfx for the cars\"): the cap was raised from 30 by at most 10 for short non-loop ElevenLabs car takes (car-door, car-start and car-drive pools, and an optional rare car-horn). Nine were spent (attempts 31-39, 295 credits); the horn was not generated, so the cap is set to the 39 attempts logged. Before that, the forest and meadow loop beds were retired and the forests got one-shot pools: the cap was raised from 27 for short forest-leaves takes, three were spent (attempts 28-30, 40 credits each), and it was set to the 30 attempts logged.",
+  "generationCap": 117,
+  "generationCapNote": "Volcano eruption, 2026-12-24, under the owner's standing approval for new sounds (2026-10-19) and the volcano spec (a rumble, a burst and a lava hiss, each approved by ear): the cap was raised from the 113 attempts logged by at most 6 (three one-shots, at most two attempts each). Four were spent (attempts 114-117, 230 credits): one first take each and one retake of volcano-hiss-1, whose first take was near-silent. The cap is set to the 117 attempts logged. Before that, Owner audition retakes, 2026-12-22, under the owner's standing approval for new sounds (2026-10-19): the owner rejected thunder-3 (\"thunder3 starts with a funky clicking\") and shop-bell-2 (\"shop bell 2 has no sound\") and approved every other pending cue. The cap was raised from the 111 attempts logged by at most 4 for one replacement each (round 11 candidates thunder-4 and shop-bell-3, at most two attempts each). Two were spent (attempts 112-113, 85 credits): one first take each. thunder-4's first take had a soft onset (no click) but a long decay (floor 25.0 dB under the peak window, needs 40), saved by a gate with a 40 ms attack that keeps the onset soft rather than a retake; shop-bell-3's first take passed as it came. The cap is set to the 113 attempts logged. Before that, Rain, thunder and factory works, 2026-12-21, under the owner's standing approval for new sounds (2026-10-19), PQ7 O1 and PQ-D O1 (one-shot rain patter and thunder at the flash) and FQ5 O1 (a soft occasional works pool at the factory): the cap was raised from the 99 attempts logged by at most 18 for the rain-patter, thunder and factory-works pools (three short one-shots each, at most two attempts each). Twelve were spent (attempts 100-111, 540 credits): one first take per cue and one retake of each rain-patter variant, whose first takes had no quiet interior (floors 20.8-29.0 dB under the peak window, needs 40). rain-patter-1 and -2 were saved by gates; rain-patter-3's retake was a flat hiss and was retired, so the pool has two variants. thunder-2, factory-works-2 and factory-works-3 were saved by gates instead of retakes. The cap is set to the 111 attempts logged. Before that, Harbour, 2026-12-21, under the owner's standing approval for new sounds (2026-10-19) and the harbour integration note (an occasional gull and rope one-shot pool): the cap was raised from 94 by at most 8 for the harbor-gulls and harbor-rope pools (two short one-shots each, at most two attempts each). Five were spent (attempts 95-99, 190 credits): one first take each and one retake of harbor-rope-1, so the cap stayed at 102 with three slots unspent. Before that, Waterfall, 2026-11-23, rivers-at-levels Task 13, under the owner's standing approval for new sounds (2026-10-19): the cap was raised from 92 by at most 2 for the waterfall loop (RQ10 O1, a quiet positional loop at each fall's pool), at most two paid takes. Both were spent (attempts 93-94, 240 credits): attempt 93 held 1.6% of its power under 300 Hz against a low, broad plunge, so it was retaken and attempt 94 was kept, and the cap is set to the 94 attempts logged. Before that, Owner audition, 2026-10-27: town-murmur-2 (attempt 81, the cottage door) was rejected (\"i dont like the high pitch screetch at the start\"); the other four town-murmur variants and the eight placement stingers were approved. Under the 2026-10-19 standing approval for new sounds the cap was raised from 89 by at most 3 for round-9 retakes of town-murmur-2. All three were spent (attempts 90-92, 90 credits), and attempt 90 was kept, so the cap is set to the 92 attempts logged. Before that, Town murmur and placement stingers, 2026-10-27, under the owner's standing approval for new sounds (2026-10-19): the cap was raised from 71 by at most 24 for the town-murmur pool and the eight place-stinger-<family> cues, at most two paid takes per cue. Eighteen attempts were logged (72-89), 17 ok, 355 credits charged: one first take for each of the eight stingers and town-murmur-1 to -4 (72-83), then retakes of place-stinger-road (its first take, attempt 78, held all its energy under 300 Hz, in the thunk's band), town-murmur-1 (an unbroken murmur with no quiet floor) and town-murmur-4 (no silence before it and a -40 dB rumble tail). Attempt 84, the first road retake, was refused by the API with HTTP 400 (prompt 469 characters, over the 450 limit) and charged no credits that the response reported; the shortened prompt went out as attempt 87, whose log reason was corrected by hand because the script had already moved attempt 78 to rejected/ and logged 87 as a first take. The chatter retake failed the same way, so town-murmur-1 was retired and two new variants took its place (town-murmur-5, a call and laugh, and -6, a smithy; attempts 88-89). town-murmur-4's retake was saved by a gate instead of a third take. The cap is set to the 89 attempts logged. Before that, Stone well, 2026-10-20, under the owner's standing approval for new sounds (2026-10-19): the cap was raised from 68 by at most 4 for the well-windlass pool (two short one-shots for the stone well on every house_cluster tile, at most two attempts each). Three were spent (attempts 69-71, 120 credits): one first take per variant and one retake of well-windlass-2, whose first take (attempt 70) started mid-creak with no silence before it, had no splash at its end and cleared the floor criterion by only 0.3 dB. well-windlass-1's slow decay left its floor 35.7 dB under the peak window, so it was saved by a gate instead of a retake, and the cap is set to the 71 attempts logged. Before that, Landing, 2026-10-20: three branches each numbered their new attempts from 57 (buffer-clunk 2026-10-20T23:39-23:40, boats 23:49-23:51 and the train-whistle-1 retakes 2026-10-21T00:48-00:49), so the merged log was renumbered chronologically by requestedAt: buffer-clunk is attempts 57-59 (30 credits, unchanged), the boat-oar and boat-sail pools 60-65 (150 credits, were 57-62) and the train-whistle-1 retakes 66-68 (120 credits, were 57-59). Each of the three raised the cap from 56 under the 2026-10-19 standing approval for new sounds, and 12 attempts were spent in all, so the cap is set to the 68 attempts logged. The train-whistle-1 retakes: Owner audition, 2026-10-20: every round-3 cue was approved except train-whistle-1 (attempt 50, no reason given), so under the 2026-10-19 standing approval for new sounds the cap was raised from 56 by at most 3 for round-4 retakes of train-whistle-1. All three were spent (attempts 66-68, 120 credits), and attempt 66 was kept, so the cap was set to the 59 attempts logged on its branch. The boats: Boats, 2026-10-20, under the owner's standing approval for new sounds (2026-10-19): the cap was raised from 56 by at most 10 for the boat-oar pool (three short one-shots) and the boat-sail pool (two), at most two attempts each. Six were spent (attempts 60-65, 150 credits): one first take per variant and one retake of boat-sail-2, whose first take flapped and blew wind for the whole 3 s (floor 21.1 dB under the peak window). boat-sail-1 was saved by a gate instead of a retake, so the cap was set to the 62 attempts logged on its branch. The buffer clunk: Owner D2-Q5, 2026-10-20 (a soft buffer clunk when a train comes to rest at a line end), under the standing approval for new sounds: the cap was raised from 56 by at most 4 for the buffer-clunk pool (two short one-shots, at most two attempts each). Three were spent (attempts 57-59, 30 credits): one first take per variant and one retake of buffer-clunk-1, whose first take was a flat hiss burst, not a clunk. The retake's rumble tail was held down by a gate instead of a second retake, so the cap was set to the 59 attempts logged on its branch. Before that, Owner request, 2026-10-20 (\"a slosh sound when placing water tiles would be nice\"), under the standing approval for new sounds: the cap was raised from 53 by at most 6 for the place-slosh pool (three short one-shots, at most two attempts each). Three were spent (attempts 54-56, 60 credits), one first take per variant, all passing the floor criterion, so the cap is set to the 56 attempts logged. Before that, owner, 2026-10-19 (\"you have standing approval to generate any new sounds needed for the new items\"): the cap was raised from 39 by at most 18 for short non-loop ElevenLabs one-shots for the P3 items (farm-cow, farm-sheep, windmill-creak, wheat-rustle and shop-bell pools, and the unwired train-whistle and train-chuff). Fourteen were spent (attempts 40-53, 520 credits): one first take per cue and one retake of wheat-rustle-1, whose first take was a flat rustle with no swell. farm-sheep-2 and wheat-rustle-2 were saved by a cut and a gate instead of a retake, so the cap is set to the 53 attempts logged. Before that, owner request, 2026-10-14 (\"also add some sfx for the cars\"): the cap was raised from 30 by at most 10 for short non-loop ElevenLabs car takes (car-door, car-start and car-drive pools, and an optional rare car-horn). Nine were spent (attempts 31-39, 295 credits); the horn was not generated, so the cap is set to the 39 attempts logged. Before that, the forest and meadow loop beds were retired and the forests got one-shot pools: the cap was raised from 27 for short forest-leaves takes, three were spent (attempts 28-30, 40 credits each), and it was set to the 30 attempts logged.",
   "classes": {
     "music": {
       "lufs": -18,
@@ -810,7 +810,19 @@
         "round": 10,
         "roundNote": "Rivers at levels, 2026-11-23, under the owner's standing approval for new sounds (2026-10-19): one quiet positional loop at each waterfall's pool (RQ10 O1), auditioned against the fan-noise concern (owner 2026-10-14). If it reads as fan noise, the fallback is occasional splash one-shots (RQ10 O2, the cue's fallbackNote). At most two ElevenLabs takes; both were spent. Attempt 93 (a small waterfall, prompt influence 0.5) held 1.6% of its power under 300 Hz, a close splash rather than the low, broad plunge asked for, so it went to rejected/; attempt 94 (prompted for weight, prompt influence 0.7) holds 28.1% and was kept.",
         "filterApplied": "none: the take holds 3.8% of its power over 8 kHz (the rejected hiss bed meadow-bed-d holds 74.6% on the same screen) and no tonal hum (the 200 Hz series at most 1.4 dB over the floor), so no lowpass or notch was needed",
-        "screening": {"measuredOn": "mastered assets/audio/ambience/waterfall.webm: scripts/audio/screen.py. On the same screen the rejected attempt 93 source holds 1.6% under 300 Hz and 7.8% over 8 kHz, the approved river-babble source 0.1% and 5.6%, surf 6.9% and 4.1%, and the rejected meadow-bed-d 1.8% and 74.6%", "below300HzPct": 27.9, "band300to8kPct": 68.3, "above8kPct": 3.8, "band1to6kVsFullDb": -5.2, "levelDeepestDipDb": 1.0, "levelSpreadDb": 1.4, "tone200HzSeriesMaxDb": 1.4, "otherTonalPeaks": [], "birdChirpEvents": 0, "birds": false}
+        "screening": {
+          "measuredOn": "mastered assets/audio/ambience/waterfall.webm: scripts/audio/screen.py. On the same screen the rejected attempt 93 source holds 1.6% under 300 Hz and 7.8% over 8 kHz, the approved river-babble source 0.1% and 5.6%, surf 6.9% and 4.1%, and the rejected meadow-bed-d 1.8% and 74.6%",
+          "below300HzPct": 27.9,
+          "band300to8kPct": 68.3,
+          "above8kPct": 3.8,
+          "band1to6kVsFullDb": -5.2,
+          "levelDeepestDipDb": 1.0,
+          "levelSpreadDb": 1.4,
+          "tone200HzSeriesMaxDb": 1.4,
+          "otherTonalPeaks": [],
+          "birdChirpEvents": 0,
+          "birds": false
+        }
       }
     },
     {
@@ -3107,7 +3119,12 @@
       "channels": 2,
       "loop": false,
       "playback": "decode",
-      "cut": {"startSeconds": 0.0, "seconds": 7.5, "fadeInSeconds": 0.01, "fadeOutSeconds": 1.5},
+      "cut": {
+        "startSeconds": 0.0,
+        "seconds": 7.5,
+        "fadeInSeconds": 0.01,
+        "fadeOutSeconds": 1.5
+      },
       "use": "Recipe unlocked (P3). Short, so it is decoded rather than streamed.",
       "events": [],
       "provider": "suno",
@@ -3530,6 +3547,115 @@
       "review": {
         "round": 10,
         "roundNote": "P5 rain and thunder (PQ7 O1, PQ-D O1) and the P6 factory works (FQ5 O1), 2026-12-21, under the owner's standing approval for new sounds (2026-10-19): one-shot rain patter whose rate and gain follow the rain, distant thunder played at each lightning flash, and a soft occasional works pool at the factory tile. Every cue is held out of play until the owner approves it by ear. At most two ElevenLabs attempts per cue."
+      }
+    },
+    {
+      "id": "volcano-rumble-1",
+      "kind": "ambience",
+      "class": "sfx",
+      "channels": 1,
+      "loop": false,
+      "pool": "volcano-rumble",
+      "candidateFor": "volcano-rumble",
+      "use": "The rumble at the start of a volcano's eruption (0 to 4 s): once, positional at the volcano, on the effects bus. Candidate, awaiting the owner's ear.",
+      "events": [],
+      "provider": "elevenlabs",
+      "generation": {
+        "text": "Deep underground rumble of a volcano waking up: a low earthy tremor that fades in gently from silence, swells for about three seconds with a few dull shifts of heavy rock, then fades smoothly to complete silence. Heavy and close to the ground, no explosion, no sharp attack, no music, no voices. Studio-quiet background, with silence after.",
+        "durationSeconds": 5.0,
+        "promptInfluence": 0.6,
+        "loop": false
+      },
+      "filter": {
+        "highpassHz": 30
+      },
+      "review": {
+        "round": 12,
+        "roundNote": "Volcano eruption, 2026-12-24 (docs/superpowers/specs/2026-12-23-volcano-design.md), under the owner's standing approval for new sounds (2026-10-19): one rumble as the ground shakes, one burst as the vent opens and one hiss as the lava runs. All three are candidates: none ships or plays in the game until the owner approves it by ear. At most two ElevenLabs attempts per cue."
+      },
+      "gate": {
+        "thresholdDbBelowPeak": 18,
+        "ratio": 4,
+        "rangeDb": 50,
+        "attackMs": 40,
+        "releaseMs": 200
+      }
+    },
+    {
+      "id": "volcano-burst-1",
+      "kind": "ambience",
+      "class": "sfx",
+      "channels": 1,
+      "loop": false,
+      "pool": "volcano-burst",
+      "candidateFor": "volcano-burst",
+      "use": "The burst as the vent opens (4 s into an eruption): once, positional at the volcano, on the effects bus. Candidate, awaiting the owner's ear.",
+      "events": [],
+      "provider": "elevenlabs",
+      "generation": {
+        "text": "A volcano erupting, heard from a few hundred metres away: one deep, soft-edged booming blast of ash and rock, a short roar behind it, a light patter of small stones falling on the slope, then a steady decay into complete silence. Big and natural, not a bomb or a gunshot, no distortion, no music, no voices. Studio-quiet background, with silence after.",
+        "durationSeconds": 6.0,
+        "promptInfluence": 0.6,
+        "loop": false
+      },
+      "filter": {
+        "highpassHz": 30
+      },
+      "review": {
+        "round": 12,
+        "roundNote": "Volcano eruption, 2026-12-24 (docs/superpowers/specs/2026-12-23-volcano-design.md), under the owner's standing approval for new sounds (2026-10-19): one rumble as the ground shakes, one burst as the vent opens and one hiss as the lava runs. All three are candidates: none ships or plays in the game until the owner approves it by ear. At most two ElevenLabs attempts per cue."
+      },
+      "cut": {
+        "startSeconds": 0,
+        "seconds": 6.0,
+        "fadeInSeconds": 0.03,
+        "fadeOutSeconds": 0.5
+      },
+      "gate": {
+        "thresholdDbBelowPeak": 18,
+        "ratio": 4,
+        "rangeDb": 50,
+        "attackMs": 10,
+        "releaseMs": 250
+      }
+    },
+    {
+      "id": "volcano-hiss-1",
+      "kind": "ambience",
+      "class": "sfx",
+      "channels": 1,
+      "loop": false,
+      "pool": "volcano-hiss",
+      "candidateFor": "volcano-hiss",
+      "use": "Lava running down the channels (6 to 18 s into an eruption): positional at the volcano, on the effects bus. Candidate, awaiting the owner's ear.",
+      "events": [],
+      "provider": "elevenlabs",
+      "generation": {
+        "text": "Loud, close recording of hot lava sizzling as it pushes over rock: a strong, crisp sizzle with clear crackles and sharp glassy pops of breaking crust, and two thick, heavy bubbles, for about four seconds, then it dies away quickly to complete silence. Natural and textured, not a steady steam jet, not white noise, no wind, no music, no voices. Studio-quiet background, with silence before and after.",
+        "durationSeconds": 6.0,
+        "promptInfluence": 0.7,
+        "loop": false
+      },
+      "filter": {
+        "highpassHz": 80,
+        "stages": 2
+      },
+      "review": {
+        "round": 12,
+        "roundNote": "Volcano eruption, 2026-12-24 (docs/superpowers/specs/2026-12-23-volcano-design.md), under the owner's standing approval for new sounds (2026-10-19): one rumble as the ground shakes, one burst as the vent opens and one hiss as the lava runs. All three are candidates: none ships or plays in the game until the owner approves it by ear. At most two ElevenLabs attempts per cue."
+      },
+      "cut": {
+        "startSeconds": 0,
+        "seconds": 5.0,
+        "fadeInSeconds": 0.8,
+        "fadeOutSeconds": 0.5
+      },
+      "gate": {
+        "thresholdDbBelowPeak": 16,
+        "ratio": 4,
+        "rangeDb": 50,
+        "attackMs": 20,
+        "releaseMs": 200
       }
     }
   ]

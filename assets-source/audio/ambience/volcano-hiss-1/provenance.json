@@ -1,0 +1,227 @@
+{
+  "cueId": "volcano-hiss-1",
+  "kind": "ambience",
+  "class": "sfx",
+  "version": 1,
+  "use": "Lava running down the channels (6 to 18 s into an eruption): positional at the volcano, on the effects bus. Candidate, awaiting the owner's ear.",
+  "events": [],
+  "loop": null,
+  "playback": "decode",
+  "channels": 1,
+  "provider": {
+    "name": "ElevenLabs",
+    "endpoint": "POST /v1/sound-generation",
+    "model": "eleven_text_to_sound_v2",
+    "subscription": "ElevenLabs Starter (paid, owner account; tier from GET /v1/user/subscription)",
+    "outputFormat": "mp3_44100_128"
+  },
+  "prompt": "Loud, close recording of hot lava sizzling as it pushes over rock: a strong, crisp sizzle with clear crackles and sharp glassy pops of breaking crust, and two thick, heavy bubbles, for about four seconds, then it dies away quickly to complete silence. Natural and textured, not a steady steam jet, not white noise, no wind, no music, no voices. Studio-quiet background, with silence before and after.",
+  "promptFile": null,
+  "parameters": {
+    "text": "Loud, close recording of hot lava sizzling as it pushes over rock: a strong, crisp sizzle with clear crackles and sharp glassy pops of breaking crust, and two thick, heavy bubbles, for about four seconds, then it dies away quickly to complete silence. Natural and textured, not a steady steam jet, not white noise, no wind, no music, no voices. Studio-quiet background, with silence before and after.",
+    "model_id": "eleven_text_to_sound_v2",
+    "duration_seconds": 6.0,
+    "prompt_influence": 0.7
+  },
+  "generation": {
+    "id": "a51115568fdbe660c8e4e6af49073c0d",
+    "generatedAt": "2026-12-24T15:43:54+00:00",
+    "attempt": 117,
+    "creditsCharged": 60,
+    "record": {
+      "path": "assets-source/audio/ambience/volcano-hiss-1/generation.json",
+      "sha256": "92d899f00b64ddeb86b5d399dd68b097e55dd189a1ac65d137042f6108f3d255",
+      "bytes": 2325
+    }
+  },
+  "source": {
+    "path": "assets-source/audio/ambience/volcano-hiss-1/volcano-hiss-1.mp3",
+    "sha256": "c9ccbd921026e158bbba8437e7209bda039e17a12c32ddff23fa26843ea97ec3",
+    "bytes": 97009,
+    "codec": "mp3",
+    "sampleRate": 44100,
+    "channels": 2,
+    "durationSeconds": 6.0
+  },
+  "loudness": {
+    "targetLufs": -16.0,
+    "toleranceLu": 1.0,
+    "truePeakCeilingDb": -1.0,
+    "masterTruePeakDb": -2.0,
+    "before": {
+      "integrated": -13.5,
+      "lra": 15.5,
+      "truePeak": 0.9
+    },
+    "master": {
+      "integrated": -16.0,
+      "lra": 8.3,
+      "truePeak": -2.5
+    },
+    "after": {
+      "webm": {
+        "integrated": -16.0,
+        "lra": 8.3,
+        "truePeak": -2.0
+      },
+      "m4a": {
+        "integrated": -16.1,
+        "lra": 8.3,
+        "truePeak": -2.4
+      }
+    }
+  },
+  "processing": [
+    {
+      "step": "decode",
+      "to": "48000 Hz float, 1 ch",
+      "fold": "pan=mono|c0=0.5*c0+0.5*c1"
+    },
+    {
+      "step": "filter",
+      "spec": {
+        "highpassHz": 80,
+        "stages": 2
+      },
+      "chain": "highpass=f=80:poles=2,highpass=f=80:poles=2",
+      "circularPadFrames": 0
+    },
+    {
+      "step": "cut",
+      "startSeconds": 0,
+      "seconds": 5.0,
+      "fadeInSeconds": 0.8,
+      "fadeOutSeconds": 0.5,
+      "frames": 240000
+    },
+    {
+      "step": "gate",
+      "thresholdDbBelowPeak": 16,
+      "ratio": 4,
+      "rangeDb": 50,
+      "attackMs": 20,
+      "releaseMs": 200,
+      "peakWindowDb": -12.84,
+      "thresholdDb": -28.84,
+      "closedPct": 38.1
+    },
+    {
+      "step": "loudness",
+      "pass1": {
+        "integrated": -15.3,
+        "lra": 8.4,
+        "truePeak": -1.3
+      },
+      "targetLufs": -16.0,
+      "gainDb": -0.7,
+      "requiredPeakReductionDb": 0.0,
+      "mode": "limited",
+      "limiterInputGainDb": -0.7,
+      "limiterPasses": 1,
+      "limiterCeilingDb": -2.5,
+      "windowsOverCeilingPct": 0.4
+    },
+    {
+      "step": "settle",
+      "trimDb": 0.0
+    },
+    {
+      "step": "encode-webm",
+      "bitrate": "64k"
+    },
+    {
+      "step": "encode-m4a",
+      "bitrate": "160k"
+    }
+  ],
+  "master": {
+    "path": "target/audio-master/ambience/volcano-hiss-1.wav",
+    "sha256": "e989c562d88ea74fea9bff538c5cd9f47eb42f2f05bf9f3f33b2ff5c1ad097f8",
+    "frames": 240000,
+    "sampleRate": 48000,
+    "format": "WAV float32 (target/, not committed; rebuilt by make audio-master)"
+  },
+  "runtime": [
+    {
+      "path": "assets-source/audio/candidates/volcano-hiss-1.webm",
+      "sha256": "925c04e39d487c01df6afc075340577de5de3f67f3424672a74c3ce157d8e9a7",
+      "bytes": 37940,
+      "codec": "opus",
+      "bitrate": "64k",
+      "channels": 1,
+      "sampleRate": 48000,
+      "durationSeconds": 5.008,
+      "decodedFrames": 240000,
+      "loudness": {
+        "integrated": -16.0,
+        "lra": 8.3,
+        "truePeak": -2.0
+      },
+      "floor": {
+        "peakWindowDb": -13.6,
+        "floorDb": -71.3,
+        "floorBelowPeakDb": 57.7,
+        "floorBandPct": {
+          "below1500": 0.3,
+          "1500to9k": 64.4,
+          "above9k": 35.2
+        },
+        "interiorWindows": 74,
+        "problems": []
+      },
+      "command": "ffmpeg -nostdin -y -v error -i target/audio-master/ambience/volcano-hiss-1.wav -map_metadata -1 -fflags +bitexact -flags:a +bitexact -ac 1 -ar 48000 -c:a libopus -b:a 64k -vbr on -compression_level 10 -application audio -frame_duration 20 assets-source/audio/candidates/volcano-hiss-1.webm"
+    },
+    {
+      "path": "assets-source/audio/candidates/volcano-hiss-1.m4a",
+      "sha256": "3019a1a557b0202a529228e9da1d8b2c8b831cd3aeb8ff51ffe2d19ff0b87ad7",
+      "bytes": 97468,
+      "codec": "aac",
+      "bitrate": "160k",
+      "channels": 1,
+      "sampleRate": 48000,
+      "durationSeconds": 5.0,
+      "decodedFrames": 240000,
+      "loudness": {
+        "integrated": -16.1,
+        "lra": 8.3,
+        "truePeak": -2.4
+      },
+      "floor": {
+        "peakWindowDb": -13.7,
+        "floorDb": -71.6,
+        "floorBelowPeakDb": 57.9,
+        "floorBandPct": {
+          "below1500": 0.4,
+          "1500to9k": 64.6,
+          "above9k": 35.0
+        },
+        "interiorWindows": 74,
+        "problems": []
+      },
+      "command": "ffmpeg -nostdin -y -v error -i target/audio-master/ambience/volcano-hiss-1.wav -map_metadata -1 -fflags +bitexact -flags:a +bitexact -ac 1 -ar 48000 -c:a aac -b:a 160k -movflags +faststart assets-source/audio/candidates/volcano-hiss-1.m4a"
+    }
+  ],
+  "decodedBytes": 960000,
+  "toolVersions": {
+    "ffmpeg": "9.1",
+    "libavcodec": "63.24.100",
+    "libavformat": "63.16.100",
+    "libavfilter": "12.8.100",
+    "libopus": "1.6.1",
+    "aacEncoder": "ffmpeg native aac",
+    "python": "3.15.3",
+    "scripts": {
+      "scripts/audio/audio_lib.py": "1b2e937c201c0e7f363d058a534fc68cd7d30b1997b34adda7f6156fed9bcd6d",
+      "scripts/audio/master.py": "5d94a6bf79d3808c47a53ce1c4904d465720ea98d42d7a519d13d2a5be576bc9",
+      "scripts/audio/review.py": "0f9e87b51d80c019a0bbf7911b70f7de9354a59631ca5af4930d0e44984ee782"
+    }
+  },
+  "license": "Generated with the owner's paid ElevenLabs Starter subscription. Per PRD D21 the owner holds the rights to this audio, so it is committed to the public Hex World repository and served from hex-world.pardev.net. Rights basis: the owner's D21 attestation; the provider's current terms were not re-verified by the mastering script.",
+  "deviation": null,
+  "approvals": {
+    "technical": "make audio-check",
+    "creative": "pending owner audition (review.html)",
+    "rights": "owner attestation, PRD D21",
+    "owner": "pending"
+  }
+}

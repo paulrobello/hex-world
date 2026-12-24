@@ -1,0 +1,226 @@
+{
+  "cueId": "volcano-burst-1",
+  "kind": "ambience",
+  "class": "sfx",
+  "version": 1,
+  "use": "The burst as the vent opens (4 s into an eruption): once, positional at the volcano, on the effects bus. Candidate, awaiting the owner's ear.",
+  "events": [],
+  "loop": null,
+  "playback": "decode",
+  "channels": 1,
+  "provider": {
+    "name": "ElevenLabs",
+    "endpoint": "POST /v1/sound-generation",
+    "model": "eleven_text_to_sound_v2",
+    "subscription": "ElevenLabs Starter (paid, owner account; tier from GET /v1/user/subscription)",
+    "outputFormat": "mp3_44100_128"
+  },
+  "prompt": "A volcano erupting, heard from a few hundred metres away: one deep, soft-edged booming blast of ash and rock, a short roar behind it, a light patter of small stones falling on the slope, then a steady decay into complete silence. Big and natural, not a bomb or a gunshot, no distortion, no music, no voices. Studio-quiet background, with silence after.",
+  "promptFile": null,
+  "parameters": {
+    "text": "A volcano erupting, heard from a few hundred metres away: one deep, soft-edged booming blast of ash and rock, a short roar behind it, a light patter of small stones falling on the slope, then a steady decay into complete silence. Big and natural, not a bomb or a gunshot, no distortion, no music, no voices. Studio-quiet background, with silence after.",
+    "model_id": "eleven_text_to_sound_v2",
+    "duration_seconds": 6.0,
+    "prompt_influence": 0.6
+  },
+  "generation": {
+    "id": "0617201868aeb7b0488aa1e9f20f759d",
+    "generatedAt": "2026-12-24T15:43:20+00:00",
+    "attempt": 115,
+    "creditsCharged": 60,
+    "record": {
+      "path": "assets-source/audio/ambience/volcano-burst-1/generation.json",
+      "sha256": "b644f921199d3ece636ad5c3bf2425680ad948b61f218328adaddcc9e27ebc21",
+      "bytes": 2231
+    }
+  },
+  "source": {
+    "path": "assets-source/audio/ambience/volcano-burst-1/volcano-burst-1.mp3",
+    "sha256": "3988dc34372cc066b274060ac47ec08d9a15bbe5bd5eed6364abb77e5e6bc202",
+    "bytes": 97009,
+    "codec": "mp3",
+    "sampleRate": 44100,
+    "channels": 2,
+    "durationSeconds": 6.0
+  },
+  "loudness": {
+    "targetLufs": -16.0,
+    "toleranceLu": 1.0,
+    "truePeakCeilingDb": -1.0,
+    "masterTruePeakDb": -2.0,
+    "before": {
+      "integrated": -39.5,
+      "lra": 17.7,
+      "truePeak": -16.8
+    },
+    "master": {
+      "integrated": -16.0,
+      "lra": 20.3,
+      "truePeak": -2.3
+    },
+    "after": {
+      "webm": {
+        "integrated": -16.0,
+        "lra": 20.2,
+        "truePeak": -1.2
+      },
+      "m4a": {
+        "integrated": -16.0,
+        "lra": 20.3,
+        "truePeak": -2.3
+      }
+    }
+  },
+  "processing": [
+    {
+      "step": "decode",
+      "to": "48000 Hz float, 1 ch",
+      "fold": "pan=mono|c0=0.5*c0+0.5*c1"
+    },
+    {
+      "step": "filter",
+      "spec": {
+        "highpassHz": 30
+      },
+      "chain": "highpass=f=30:poles=2",
+      "circularPadFrames": 0
+    },
+    {
+      "step": "cut",
+      "startSeconds": 0,
+      "seconds": 6.0,
+      "fadeInSeconds": 0.03,
+      "fadeOutSeconds": 0.5,
+      "frames": 288000
+    },
+    {
+      "step": "gate",
+      "thresholdDbBelowPeak": 18,
+      "ratio": 4,
+      "rangeDb": 50,
+      "attackMs": 10,
+      "releaseMs": 250,
+      "peakWindowDb": -28.38,
+      "thresholdDb": -46.38,
+      "closedPct": 62.0
+    },
+    {
+      "step": "loudness",
+      "pass1": {
+        "integrated": -39.5,
+        "lra": 21.8,
+        "truePeak": -20.0
+      },
+      "targetLufs": -16.0,
+      "gainDb": 23.5,
+      "requiredPeakReductionDb": 5.5,
+      "mode": "limited",
+      "limiterInputGainDb": 26.2,
+      "limiterPasses": 4,
+      "limiterCeilingDb": -2.5,
+      "windowsOverCeilingPct": 7.0
+    },
+    {
+      "step": "settle",
+      "trimDb": 0.2
+    },
+    {
+      "step": "encode-webm",
+      "bitrate": "64k"
+    },
+    {
+      "step": "encode-m4a",
+      "bitrate": "160k"
+    }
+  ],
+  "master": {
+    "path": "target/audio-master/ambience/volcano-burst-1.wav",
+    "sha256": "012ec7e1938a155f9fe4ed7dca84452306f41e71b40adeb6cc7841f39fad112f",
+    "frames": 288000,
+    "sampleRate": 48000,
+    "format": "WAV float32 (target/, not committed; rebuilt by make audio-master)"
+  },
+  "runtime": [
+    {
+      "path": "assets-source/audio/candidates/volcano-burst-1.webm",
+      "sha256": "5e6fb0b090dc17e538bdbffd23fee4ca2abb9b1315b829ea431a66b728a0db01",
+      "bytes": 46082,
+      "codec": "opus",
+      "bitrate": "64k",
+      "channels": 1,
+      "sampleRate": 48000,
+      "durationSeconds": 6.008,
+      "decodedFrames": 288000,
+      "loudness": {
+        "integrated": -16.0,
+        "lra": 20.2,
+        "truePeak": -1.2
+      },
+      "floor": {
+        "peakWindowDb": -6.5,
+        "floorDb": -64.9,
+        "floorBelowPeakDb": 58.4,
+        "floorBandPct": {
+          "below1500": 100.2,
+          "1500to9k": 0.0,
+          "above9k": 0.0
+        },
+        "interiorWindows": 109,
+        "problems": []
+      },
+      "command": "ffmpeg -nostdin -y -v error -i target/audio-master/ambience/volcano-burst-1.wav -map_metadata -1 -fflags +bitexact -flags:a +bitexact -ac 1 -ar 48000 -c:a libopus -b:a 64k -vbr on -compression_level 10 -application audio -frame_duration 20 assets-source/audio/candidates/volcano-burst-1.webm"
+    },
+    {
+      "path": "assets-source/audio/candidates/volcano-burst-1.m4a",
+      "sha256": "fb0b75793e2dd64dffabb93f02bc957753c9cbd78f3e88a42484309d21032419",
+      "bytes": 115384,
+      "codec": "aac",
+      "bitrate": "160k",
+      "channels": 1,
+      "sampleRate": 48000,
+      "durationSeconds": 6.0,
+      "decodedFrames": 288000,
+      "loudness": {
+        "integrated": -16.0,
+        "lra": 20.3,
+        "truePeak": -2.3
+      },
+      "floor": {
+        "peakWindowDb": -6.4,
+        "floorDb": -65.0,
+        "floorBelowPeakDb": 58.6,
+        "floorBandPct": {
+          "below1500": 100.1,
+          "1500to9k": 0.0,
+          "above9k": 0.0
+        },
+        "interiorWindows": 109,
+        "problems": []
+      },
+      "command": "ffmpeg -nostdin -y -v error -i target/audio-master/ambience/volcano-burst-1.wav -map_metadata -1 -fflags +bitexact -flags:a +bitexact -ac 1 -ar 48000 -c:a aac -b:a 160k -movflags +faststart assets-source/audio/candidates/volcano-burst-1.m4a"
+    }
+  ],
+  "decodedBytes": 1152000,
+  "toolVersions": {
+    "ffmpeg": "9.1",
+    "libavcodec": "63.24.100",
+    "libavformat": "63.16.100",
+    "libavfilter": "12.8.100",
+    "libopus": "1.6.1",
+    "aacEncoder": "ffmpeg native aac",
+    "python": "3.15.3",
+    "scripts": {
+      "scripts/audio/audio_lib.py": "1b2e937c201c0e7f363d058a534fc68cd7d30b1997b34adda7f6156fed9bcd6d",
+      "scripts/audio/master.py": "5d94a6bf79d3808c47a53ce1c4904d465720ea98d42d7a519d13d2a5be576bc9",
+      "scripts/audio/review.py": "0f9e87b51d80c019a0bbf7911b70f7de9354a59631ca5af4930d0e44984ee782"
+    }
+  },
+  "license": "Generated with the owner's paid ElevenLabs Starter subscription. Per PRD D21 the owner holds the rights to this audio, so it is committed to the public Hex World repository and served from hex-world.pardev.net. Rights basis: the owner's D21 attestation; the provider's current terms were not re-verified by the mastering script.",
+  "deviation": null,
+  "approvals": {
+    "technical": "make audio-check",
+    "creative": "pending owner audition (review.html)",
+    "rights": "owner attestation, PRD D21",
+    "owner": "pending"
+  }
+}

@@ -1580,6 +1580,62 @@
       "creditsCharged": 25,
       "subscriptionDelta": 0,
       "file": "assets-source/audio/ambience/shop-bell-3/shop-bell-3.mp3"
+    },
+    {
+      "n": 114,
+      "cueId": "volcano-rumble-1",
+      "requestedAt": "2026-12-24T15:42:57+00:00",
+      "reason": "first take",
+      "creditsBefore": 1182,
+      "status": "ok",
+      "httpStatus": 200,
+      "generationId": "a33dbca44a7e2f97028bf698c085e9a9",
+      "creditsAfter": null,
+      "creditsCharged": 50,
+      "subscriptionDelta": null,
+      "file": "assets-source/audio/ambience/volcano-rumble-1/volcano-rumble-1.mp3"
+    },
+    {
+      "n": 115,
+      "cueId": "volcano-burst-1",
+      "requestedAt": "2026-12-24T15:43:20+00:00",
+      "reason": "first take",
+      "creditsBefore": 1182,
+      "status": "ok",
+      "httpStatus": 200,
+      "generationId": "0617201868aeb7b0488aa1e9f20f759d",
+      "creditsAfter": 1182,
+      "creditsCharged": 60,
+      "subscriptionDelta": 0,
+      "file": "assets-source/audio/ambience/volcano-burst-1/volcano-burst-1.mp3"
+    },
+    {
+      "n": 116,
+      "cueId": "volcano-hiss-1",
+      "requestedAt": "2026-12-24T15:43:24+00:00",
+      "reason": "first take",
+      "creditsBefore": 1182,
+      "status": "ok",
+      "httpStatus": 200,
+      "generationId": "2a85ff34dbeb499737a742e8250c6d5d",
+      "creditsAfter": 1182,
+      "creditsCharged": 60,
+      "subscriptionDelta": 0,
+      "file": "assets-source/audio/ambience/volcano-hiss-1/volcano-hiss-1.mp3"
+    },
+    {
+      "n": 117,
+      "cueId": "volcano-hiss-1",
+      "requestedAt": "2026-12-24T15:43:54+00:00",
+      "reason": "first take near-silent (-53.6 LUFS): mastered linear to the ceiling at -32.7 LUFS, floor only 22 dB under the peak window",
+      "creditsBefore": 1352,
+      "status": "ok",
+      "httpStatus": 200,
+      "generationId": "a51115568fdbe660c8e4e6af49073c0d",
+      "creditsAfter": 1352,
+      "creditsCharged": 60,
+      "subscriptionDelta": 0,
+      "file": "assets-source/audio/ambience/volcano-hiss-1/volcano-hiss-1.mp3"
     }
   ]
 }

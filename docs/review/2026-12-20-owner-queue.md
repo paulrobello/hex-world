@@ -437,3 +437,11 @@ Review page: https://artifacts.pardev.net/a/01a2a8b8b902778ba94839b2967cbdba
 - **DSQ2.** Scatter pieces in the first round. O1 all seven (recommended) / O2 three: tall cactus, dry shrub, large rock.
 - **DSQ3.** Cracked clay patches. O1 on some tiles only (recommended) / O2 none.
 - **ANSWER** (owner, 2026-12-24: "approved use all recomendations", after the desert page): DSQ1 O1 all three references; DSQ2 O1 all seven scatter pieces; DSQ3 O1 clay patches on some tiles only.
+
+## Volcano sounds (2026-12-24, audio round 12)
+
+`assets-source/audio/review.html`, round 12. Candidates only: none ships or plays until approved by ear. `volcano-hiss-1` is a second take (the first was near-silent). All three carry a gate so their tails settle.
+
+- **VSQ1.** `volcano-rumble-1`: approve or reject.
+- **VSQ2.** `volcano-burst-1`: approve or reject.
+- **VSQ3.** `volcano-hiss-1`: approve or reject.

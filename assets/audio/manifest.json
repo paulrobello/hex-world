@@ -2131,5 +2131,90 @@
       "provenance": "assets-source/audio/ambience/factory-works-3/provenance.json"
     }
   ],
-  "candidates": []
+  "candidates": [
+    {
+      "id": "volcano-rumble-1",
+      "kind": "ambience",
+      "class": "sfx",
+      "status": "candidate",
+      "candidateFor": "volcano-rumble",
+      "pool": "volcano-rumble",
+      "events": [],
+      "playback": "decode",
+      "channels": 1,
+      "loop": null,
+      "durationSeconds": 4.692312,
+      "decodedBytes": 900924,
+      "targetLufs": -16.0,
+      "files": {
+        "webm": {
+          "path": "../../assets-source/audio/candidates/volcano-rumble-1.webm",
+          "sha256": "a82102dcb18e3a026493614f820e279b9a6d8449240e69e791f16671c9e92f54",
+          "bytes": 33457
+        },
+        "m4a": {
+          "path": "../../assets-source/audio/candidates/volcano-rumble-1.m4a",
+          "sha256": "9080f5f4ce2e86acaf1017efb9b7a9fdb07a8dd51c34347abcb4ca0b5da345bf",
+          "bytes": 78285
+        }
+      },
+      "provenance": "assets-source/audio/ambience/volcano-rumble-1/provenance.json"
+    },
+    {
+      "id": "volcano-burst-1",
+      "kind": "ambience",
+      "class": "sfx",
+      "status": "candidate",
+      "candidateFor": "volcano-burst",
+      "pool": "volcano-burst",
+      "events": [],
+      "playback": "decode",
+      "channels": 1,
+      "loop": null,
+      "durationSeconds": 6.0,
+      "decodedBytes": 1152000,
+      "targetLufs": -16.0,
+      "files": {
+        "webm": {
+          "path": "../../assets-source/audio/candidates/volcano-burst-1.webm",
+          "sha256": "5e6fb0b090dc17e538bdbffd23fee4ca2abb9b1315b829ea431a66b728a0db01",
+          "bytes": 46082
+        },
+        "m4a": {
+          "path": "../../assets-source/audio/candidates/volcano-burst-1.m4a",
+          "sha256": "fb0b75793e2dd64dffabb93f02bc957753c9cbd78f3e88a42484309d21032419",
+          "bytes": 115384
+        }
+      },
+      "provenance": "assets-source/audio/ambience/volcano-burst-1/provenance.json"
+    },
+    {
+      "id": "volcano-hiss-1",
+      "kind": "ambience",
+      "class": "sfx",
+      "status": "candidate",
+      "candidateFor": "volcano-hiss",
+      "pool": "volcano-hiss",
+      "events": [],
+      "playback": "decode",
+      "channels": 1,
+      "loop": null,
+      "durationSeconds": 5.0,
+      "decodedBytes": 960000,
+      "targetLufs": -16.0,
+      "files": {
+        "webm": {
+          "path": "../../assets-source/audio/candidates/volcano-hiss-1.webm",
+          "sha256": "925c04e39d487c01df6afc075340577de5de3f67f3424672a74c3ce157d8e9a7",
+          "bytes": 37940
+        },
+        "m4a": {
+          "path": "../../assets-source/audio/candidates/volcano-hiss-1.m4a",
+          "sha256": "3019a1a557b0202a529228e9da1d8b2c8b831cd3aeb8ff51ffe2d19ff0b87ad7",
+          "bytes": 97468
+        }
+      },
+      "provenance": "assets-source/audio/ambience/volcano-hiss-1/provenance.json"
+    }
+  ]
 }
