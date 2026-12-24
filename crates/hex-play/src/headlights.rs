@@ -12,6 +12,7 @@
 //! laid on the ground, and where another vehicle stands in it, it ends there ([`Laid`]).
 
 use std::collections::HashMap;
+use std::sync::LazyLock;
 
 use bevy::{
     asset::{AssetEventSystems, RenderAssetUsages},
@@ -208,37 +209,26 @@ fn beam_reach(ground: &WalkGround, body: &Transform, front: f32) -> f32 {
     n as f32 * STEP
 }
 
-/// How much light (0 to about 1) the player's lamps, `lamp` metres either side of the centre line,
-/// throw on the road `x` metres ahead of the bumper and `z` to the side, where the ground runs on for
-/// `reach` metres: one pool a lamp, apart at the bumper and running together farther out.
-fn driver_light(lamp: f32, x: f32, z: f32, reach: f32) -> f32 {
-    let ease = |t: f32| {
-        let t = t.clamp(0.0, 1.0);
-        t * t * (3.0 - 2.0 * t)
-    };
+/// How much light (0 to about 1) a car's two lamps, `lamp` metres either side of the centre line,
+/// throw on the road `x` metres ahead of the bumper and `z` to the side, in a beam `length` metres
+/// long: one pool a lamp, apart at the bumper and running together farther out.
+fn twin_light(lamp: f32, length: f32, x: f32, z: f32) -> f32 {
     let (centre, spread) = (lamp + 0.035 * x, 0.2 + 0.05 * x);
     let pool = |c: f32| (-0.5 * ((z - c) / spread).powi(2)).exp();
-    let along = ease(x / 0.8) * (1.0 - ease((x - 2.0) / (DRIVER_BEAM - 2.0))).powf(1.3);
-    let rim = 1.0 - ease((z.abs() / driver_half_width(lamp, x) - 0.7) / 0.3);
-    (pool(-centre) + pool(centre)) * along * rim * ease((reach - x) / 2.0)
+    let along = ease(x / 0.8) * (1.0 - ease((x - 2.0) / (length - 2.0))).powf(1.3);
+    let rim = 1.0 - ease((z.abs() / twin_half_width(lamp, x) - 0.7) / 0.3);
+    (pool(-centre) + pool(centre)) * along * rim
 }
 
-/// Half the width (m) of the player's beam `x` metres ahead of the bumper.
-fn driver_half_width(lamp: f32, x: f32) -> f32 {
+/// 0 up to 0, 1 from 1 on, smooth between.
+fn ease(t: f32) -> f32 {
+    let t = t.clamp(0.0, 1.0);
+    t * t * (3.0 - 2.0 * t)
+}
+
+/// Half the width (m) of a car's beam `x` metres ahead of the bumper.
+fn twin_half_width(lamp: f32, x: f32) -> f32 {
     lamp + 0.65 + 0.09 * x
-}
-
-/// The beams of the car the player drives, from x = 0: from its seat the straight edges of
-/// [`beam_mesh`] read as a lit panel lying on the road, and one pool on the centre line as a single
-/// lamp, so this is a pool for each lamp, fading to nothing on every side and by `reach` metres.
-pub fn driver_beam_mesh(rig: &Rig, reach: f32) -> Mesh {
-    let pool = Pool::driver(rig);
-    pool.mesh(
-        &pool.rows,
-        &vec![pool.length; pool.across + 1],
-        |_, _, x, z| Vec3::new(x, LIFT, z),
-        |x, z| pool.light(x, z, reach),
-    )
 }
 
 /// The outline of a beam from x = 0, and its strength.
@@ -247,45 +237,116 @@ struct Pool {
     half: (f32, f32),
     length: f32,
     alpha: f32,
-    /// Its mesh's rows (m ahead of the bumper) and columns.
-    rows: Vec<f32>,
     across: usize,
-    /// The player's: how far (m) each lamp is from the centre line.
+    /// A car's: how far (m) each lamp is from the centre line. The engine has one lamp, on it.
     lamp: Option<f32>,
+    /// The rows of its mesh on flat road, and laid on the ground.
+    flat: Rows,
+    close: Rows,
+}
+
+/// The rows of a beam's mesh (m ahead of the bumper), and the light at each of their vertices, worked
+/// out once: in moving traffic most beams are made again every frame.
+#[derive(Default)]
+struct Rows {
+    at: Vec<f32>,
+    light: Vec<f32>,
+}
+
+/// The beams of the sedan, van and pickup in traffic, of the same three driven by the player, and of
+/// the engine.
+static POOLS: LazyLock<[Pool; 7]> = LazyLock::new(|| {
+    [
+        Pool::of(&SEDAN, false),
+        Pool::of(&VAN, false),
+        Pool::of(&PICKUP, false),
+        Pool::of(&SEDAN, true),
+        Pool::of(&VAN, true),
+        Pool::of(&PICKUP, true),
+        Pool::of(&ENGINE, false),
+    ]
+});
+
+/// The beam of a car body, the player's or one in traffic.
+fn car_pool(kind: CarKind, driver: bool) -> &'static Pool {
+    let i = match kind {
+        CarKind::Sedan => 0,
+        CarKind::Van => 1,
+        CarKind::Pickup => 2,
+    };
+    &POOLS[if driver { i + 3 } else { i }]
 }
 
 impl Pool {
-    /// The beam of [`beam_mesh`].
-    fn traffic(rig: &Rig) -> Self {
+    /// The beam of `rig`: a pool for each lamp of a car, longer and finer for the one the player drives,
+    /// which is seen from right behind it, and [`beam_mesh`] for the engine.
+    fn of(rig: &Rig, driver: bool) -> Self {
         let (near, far, length) = rig.beam;
-        Self {
+        let engine = Self {
             half: (near / 2.0, far / 2.0),
             length,
             alpha: rig.near_alpha,
-            rows: vec![0.0, length * PEAK, length],
             across: 16,
             lamp: None,
+            flat: Rows::default(),
+            close: Rows::default(),
+        };
+        if rig.lenses.len() < 2 {
+            return engine.with_rows(vec![0.0, length * PEAK, length]);
         }
+        let lamp = rig.lenses[0].z.abs();
+        let (length, along, across) = if driver {
+            (DRIVER_BEAM, 28, 36)
+        } else {
+            (length, 12, 20)
+        };
+        // Closer rows near the bumper, where the light changes fastest.
+        let rows = (0..=along).map(|i| length * (i as f32 / along as f32).powf(1.6));
+        Self {
+            half: (twin_half_width(lamp, 0.0), twin_half_width(lamp, length)),
+            length,
+            across,
+            lamp: Some(lamp),
+            ..engine
+        }
+        .with_rows(rows.collect())
     }
 
-    /// The beam of [`driver_beam_mesh`].
-    fn driver(rig: &Rig) -> Self {
-        const ALONG: u32 = 28;
-        let lamp = rig.lenses[0].z.abs();
-        Self {
-            half: (
-                driver_half_width(lamp, 0.0),
-                driver_half_width(lamp, DRIVER_BEAM),
-            ),
-            length: DRIVER_BEAM,
-            alpha: rig.near_alpha,
-            // Closer rows near the bumper, where the light changes fastest and is seen from nearest.
-            rows: (0..=ALONG)
-                .map(|i| DRIVER_BEAM * (i as f32 / ALONG as f32).powf(1.6))
-                .collect(),
-            across: 36,
-            lamp: Some(lamp),
+    /// Lit over `rows`, and over the same with more between them, so that none are farther apart than
+    /// `ROW`: laid on the ground, a longer step would cut under the edge of a crossing's deck.
+    fn with_rows(mut self, rows: Vec<f32>) -> Self {
+        const ROW: f32 = 0.2;
+        let mut close = vec![rows[0]];
+        for w in rows.windows(2) {
+            let n = ((w[1] - w[0]) / ROW).ceil().max(1.0) as usize;
+            close.extend((1..=n).map(|k| w[0] + (w[1] - w[0]) * k as f32 / n as f32));
         }
+        let lit = |at: Vec<f32>| {
+            let vertices = at
+                .iter()
+                .flat_map(|&x| (0..=self.across).map(move |j| (x, j)));
+            let light = vertices
+                .map(|(x, j)| self.light(x, self.side(j, x)))
+                .collect();
+            Rows { at, light }
+        };
+        (self.flat, self.close) = (lit(rows), lit(close));
+        self
+    }
+
+    /// The beam on clear, flat road, out by `reach` metres. A car's has no straight edge: from the
+    /// driver's seat one reads as a lit panel lying on the road, and a pool on the centre line as a
+    /// single lamp.
+    fn sheet(&self, rig: &Rig, reach: f32) -> Mesh {
+        if self.lamp.is_none() {
+            return beam_mesh(rig.beam, rig.near_alpha);
+        }
+        self.mesh(
+            &self.flat,
+            &vec![self.length; self.across + 1],
+            reach,
+            |_, _, x, z| Vec3::new(x, LIFT, z),
+        )
     }
 
     /// Where column `j` runs `x` metres ahead: every column is a straight ray from the bumper.
@@ -294,48 +355,45 @@ impl Pool {
         half * (2.0 * j as f32 / self.across as f32 - 1.0)
     }
 
-    /// The light's strength at `(x, z)`; the player's is out by `reach` metres.
-    fn light(&self, x: f32, z: f32, reach: f32) -> f32 {
-        let light = match self.lamp {
-            Some(lamp) => driver_light(lamp, x, z, reach).min(1.0),
+    /// The light at `(x, z)`, as a share of `alpha` before it is capped at all of it.
+    fn light(&self, x: f32, z: f32) -> f32 {
+        match self.lamp {
+            Some(lamp) => twin_light(lamp, self.length, x, z),
             None if x <= self.length * PEAK => x / (self.length * PEAK),
             None => (self.length - x) / (self.length * (1.0 - PEAK)),
-        };
-        self.alpha * light
-    }
-
-    /// The rows with more between them, so that none are farther apart than `ROW`: laid on the
-    /// ground, a longer step would cut under the edge of a crossing's deck.
-    fn close_rows(&self) -> Vec<f32> {
-        const ROW: f32 = 0.2;
-        let mut rows = vec![self.rows[0]];
-        for w in self.rows.windows(2) {
-            let n = ((w[1] - w[0]) / ROW).ceil().max(1.0) as usize;
-            rows.extend((1..=n).map(|k| w[0] + (w[1] - w[0]) * k as f32 / n as f32));
         }
-        rows
     }
 
-    /// The beam's mesh over `rows`, each column no longer than its entry in `cuts`: `place(row,
-    /// column, x, z)` puts each vertex and `light(x, z)` lights it.
+    /// The beam's mesh over `rows`, each column no longer than its entry in `cuts`, its light out by
+    /// `reach` metres: `place(row, column, x, z)` puts each vertex.
     fn mesh(
         &self,
-        rows: &[f32],
+        rows: &Rows,
         cuts: &[f32],
+        reach: f32,
         place: impl Fn(usize, usize, f32, f32) -> Vec3,
-        light: impl Fn(f32, f32) -> f32,
     ) -> Mesh {
-        let (mut positions, mut colours, mut indices) = (vec![], vec![], vec![]);
-        for (i, &x) in rows.iter().enumerate() {
+        let count = rows.light.len();
+        let (mut positions, mut colours) = (Vec::with_capacity(count), Vec::with_capacity(count));
+        let mut indices = Vec::with_capacity(count * 6);
+        // The light where each column is cut: every row past the cut is there.
+        let ends: Vec<f32> = (cuts.iter().enumerate())
+            .map(|(j, &cut)| self.light(cut, self.side(j, cut)))
+            .collect();
+        for (i, &at) in rows.at.iter().enumerate() {
             for (j, &cut) in cuts.iter().enumerate() {
-                let x = x.min(cut);
-                let z = self.side(j, x);
-                positions.push(place(i, j, x, z).to_array());
-                colours.push(warm(light(x, z)));
+                let (x, light) = if at <= cut {
+                    (at, rows.light[i * cuts.len() + j])
+                } else {
+                    (cut, ends[j])
+                };
+                positions.push(place(i, j, x, self.side(j, x)).to_array());
+                let light = (light * ease((reach - x) / 2.0)).min(1.0);
+                colours.push(warm(self.alpha * light));
             }
         }
         let row = self.across as u32 + 1;
-        for i in 0..rows.len() as u32 - 1 {
+        for i in 0..rows.at.len() as u32 - 1 {
             for j in 0..row - 1 {
                 let a = i * row + j;
                 indices.extend([a, a + row, a + 1, a + 1, a + row, a + row + 1]);
@@ -471,7 +529,7 @@ struct Throw<'a> {
 }
 
 impl Throw<'_> {
-    /// The beam grows with the lamps: ahead, and for traffic to the sides. The player's two pools only
+    /// The beam grows with the lamps: ahead, and the engine's to the sides. A car's two pools only
     /// lengthen: narrowed, they would close up into one.
     fn scale(&self) -> (f32, f32) {
         let wide = if self.pool.lamp.is_some() {
@@ -513,7 +571,7 @@ impl Throw<'_> {
         let middle = self.pool.across / 2;
         let mut last = vec![ground.ride_car(centre, ROAD_SURFACE_Y, centre); self.pool.across + 1];
         let mut all: Vec<f32> = vec![];
-        for x in self.pool.close_rows() {
+        for &x in &self.pool.close.at {
             // From the middle of the beam out to either side, each column beside the one before.
             for j in (0..=middle).rev().chain(middle + 1..=self.pool.across) {
                 let inner = match j.cmp(&middle) {
@@ -596,7 +654,7 @@ impl Throw<'_> {
             } else {
                 heights = self.heights(g);
             }
-            let rows = pool.close_rows();
+            let rows = &pool.close.at;
             for (i, row) in heights.chunks(pool.across + 1).enumerate() {
                 for (cut, y) in cuts.iter_mut().zip(row) {
                     if y.is_nan() {
@@ -621,33 +679,24 @@ impl Throw<'_> {
         let (long, wide) = self.scale();
         let into = self.body.compute_affine().inverse();
         let flat = lay.heights.is_empty();
-        let rows = if flat {
-            pool.rows.clone()
-        } else {
-            pool.close_rows()
-        };
+        let rows = if flat { &pool.flat } else { &pool.close };
         // The last row each column reaches, whose height covers the way to the next.
         let ends: Vec<usize> = (lay.cuts.iter())
-            .map(|&cut| rows.iter().rposition(|&x| x <= cut).unwrap_or(0))
+            .map(|&cut| rows.at.iter().rposition(|&x| x <= cut).unwrap_or(0))
             .collect();
-        pool.mesh(
-            &rows,
-            &lay.cuts,
-            |i, j, x, z| {
-                if flat {
-                    return Vec3::new(x * long, LIFT, z * wide);
-                }
-                let y = lay.heights[i.min(ends[j]) * (pool.across + 1) + j];
-                let y = if y.is_nan() {
-                    self.body.translation.y
-                } else {
-                    y
-                };
-                let on = self.at(x, z).with_y(y + LIFT);
-                into.transform_point3(on) - Vec3::X * self.front
-            },
-            |x, z| pool.light(x, z, reach),
-        )
+        pool.mesh(rows, &lay.cuts, reach, |i, j, x, z| {
+            if flat {
+                return Vec3::new(x * long, LIFT, z * wide);
+            }
+            let y = lay.heights[i.min(ends[j]) * (pool.across + 1) + j];
+            let y = if y.is_nan() {
+                self.body.translation.y
+            } else {
+                y
+            };
+            let on = self.at(x, z).with_y(y + LIFT);
+            into.transform_point3(on) - Vec3::X * self.front
+        })
     }
 }
 
@@ -725,11 +774,7 @@ fn attach(
         if let Some(p) = car_view.cars.iter().find(|p| p.id == car.0) {
             commands.entity(e).insert(Headlights);
             let rig = car_rig(p.kind);
-            let beam = if p.id == PLAYER_ID {
-                driver_beam_mesh(rig, DRIVER_BEAM)
-            } else {
-                beam_mesh(rig.beam, rig.near_alpha)
-            };
+            let beam = car_pool(p.kind, p.id == PLAYER_ID).sheet(rig, f32::INFINITY);
             spawn_rig(
                 &mut commands,
                 &mut meshes,
@@ -775,16 +820,19 @@ fn update(
     let hour = tod.map_or_else(|| TimeOfDay::default().hour, |t| t.hour);
     let moved = ground.as_ref().is_some_and(|g| g.is_changed());
     let ground = ground.as_deref();
-    let mut lamps: HashMap<(bool, u64), (f32, &'static Rig)> = car_view
+    let mut lamps: HashMap<(bool, u64), (f32, &'static Rig, &'static Pool)> = car_view
         .cars
         .iter()
-        .map(|c| ((true, c.id), (c.lamps, car_rig(c.kind))))
+        .map(|c| {
+            let pool = car_pool(c.kind, c.id == PLAYER_ID);
+            ((true, c.id), (c.lamps, car_rig(c.kind), pool))
+        })
         .collect();
     lamps.extend(
         train_view
             .vehicles
             .iter()
-            .filter_map(|v| Some(((false, v.id), (v.lamps, stock_rig(v.kind)?)))),
+            .filter_map(|v| Some(((false, v.id), (v.lamps, stock_rig(v.kind)?, &POOLS[6])))),
     );
     let seen = car_view.cars.iter().filter(|c| c.opacity > 0.0);
     let bodies: Vec<Body> = seen
@@ -816,9 +864,8 @@ fn update(
             let Ok((mut t, mesh, mut laid, mut reach)) = beams.get_mut(child) else {
                 continue;
             };
-            let driver = reach.is_some();
             let mut stale = false;
-            if let Some((_, rig)) = known
+            if let Some((_, rig, pool)) = known
                 && let Some(&body) = body
             {
                 if let (Some(reach), Some(g)) = (&mut reach, ground) {
@@ -828,14 +875,10 @@ fn update(
                         reach.0 = now;
                     }
                 }
-                let far = reach.as_ref().map_or(0.0, |r| r.0);
-                let pool = if driver {
-                    Pool::driver(rig)
-                } else {
-                    Pool::traffic(rig)
-                };
+                // Only the player's fades out where the ground ends.
+                let far = reach.as_ref().map_or(f32::INFINITY, |r| r.0);
                 let throw = Throw {
-                    pool: &pool,
+                    pool,
                     body,
                     front: rig.front,
                     level,
@@ -847,16 +890,15 @@ fn update(
                 {
                     *m = match &now.0 {
                         Some(lay) => throw.mesh(lay, far),
-                        None if driver => driver_beam_mesh(rig, far),
-                        None => beam_mesh(rig.beam, rig.near_alpha),
+                        None => pool.sheet(rig, far),
                     };
                     *laid = now;
                 }
             }
             t.scale = if laid.0.is_some() {
                 Vec3::ONE
-            } else if driver {
-                // The player's two pools only lengthen: narrowed, they would close up into one.
+            } else if me.0 {
+                // As in `Throw::scale`.
                 Vec3::new(level, 1.0, 1.0)
             } else {
                 Vec3::splat(level)
@@ -910,42 +952,55 @@ mod tests {
         assert_eq!((c[0][3], c[2][3], c[4][3]), (0.0, 0.3, 0.0));
     }
 
-    #[test]
-    fn the_drivers_beam_has_no_lit_edge() {
-        let m = driver_beam_mesh(&SEDAN, DRIVER_BEAM);
-        let (
-            Some(bevy::mesh::VertexAttributeValues::Float32x3(p)),
-            Some(bevy::mesh::VertexAttributeValues::Float32x4(c)),
-        ) = (
-            m.attribute(Mesh::ATTRIBUTE_POSITION),
-            m.attribute(Mesh::ATTRIBUTE_COLOR),
-        )
-        else {
-            panic!("positions and colours")
-        };
-        for (p, c) in p.iter().zip(c) {
-            let half = driver_half_width(0.62, p[0]);
-            let rim = p[0] < 0.01 || p[0] > DRIVER_BEAM - 0.01 || p[2].abs() > half - 0.01;
-            assert!(!rim || c[3] < 1e-4, "{p:?} {c:?}");
-        }
-        let peak = c.iter().map(|c| c[3]).fold(0.0, f32::max);
-        assert!((0.25..=0.3).contains(&peak), "{peak}");
+    /// The beam of every car, the player's and the traffic's, with each car's lamp offset.
+    fn car_pools() -> [(Pool, &'static Rig); 4] {
+        [
+            (Pool::of(&SEDAN, true), &SEDAN),
+            (Pool::of(&SEDAN, false), &SEDAN),
+            (Pool::of(&VAN, false), &VAN),
+            (Pool::of(&PICKUP, false), &PICKUP),
+        ]
     }
 
-    /// The road the driver sees over the bonnet (from about 1.7 m ahead of the bumper) shows a pool
-    /// in front of each lamp with a darker strip between, and the two have run together by 16 m.
     #[test]
-    fn the_drivers_beam_is_a_pool_for_each_lamp() {
-        for x in [1.7, 3.0, 5.0] {
-            let lamp = driver_light(0.62, x, 0.62 + 0.035 * x, DRIVER_BEAM);
-            let between = driver_light(0.62, x, 0.0, DRIVER_BEAM);
-            assert!(between < 0.6 * lamp, "{x} m: {between} between, {lamp}");
-            assert_eq!(lamp, driver_light(0.62, x, -0.62 - 0.035 * x, DRIVER_BEAM));
+    fn no_cars_beam_has_a_lit_edge() {
+        for (pool, rig) in car_pools() {
+            let m = pool.sheet(rig, f32::INFINITY);
+            let (
+                Some(bevy::mesh::VertexAttributeValues::Float32x3(p)),
+                Some(bevy::mesh::VertexAttributeValues::Float32x4(c)),
+            ) = (
+                m.attribute(Mesh::ATTRIBUTE_POSITION),
+                m.attribute(Mesh::ATTRIBUTE_COLOR),
+            )
+            else {
+                panic!("positions and colours")
+            };
+            for (p, c) in p.iter().zip(c) {
+                let half = twin_half_width(rig.lenses[0].z, p[0]);
+                let rim = p[0] < 0.01 || p[0] > pool.length - 0.01 || p[2].abs() > half - 0.01;
+                assert!(!rim || c[3] < 1e-4, "{p:?} {c:?}");
+            }
+            let peak = c.iter().map(|c| c[3]).fold(0.0, f32::max);
+            assert!((0.25..=0.3).contains(&peak), "{peak}");
         }
-        let (mid, lamp) = (
-            driver_light(0.62, 16.0, 0.0, DRIVER_BEAM),
-            driver_light(0.62, 16.0, 1.18, DRIVER_BEAM),
-        );
+    }
+
+    /// The road ahead of a car (the driver sees it over the bonnet from about 1.7 m) shows a pool in
+    /// front of each lamp with a darker strip between. The player's two have run together by 16 m.
+    #[test]
+    fn a_cars_beam_is_a_pool_for_each_lamp() {
+        for (pool, rig) in car_pools() {
+            for x in [1.7, 3.0, 5.0] {
+                let z = rig.lenses[0].z + 0.035 * x;
+                let lamp = pool.light(x, z);
+                let between = pool.light(x, 0.0);
+                assert!(between < 0.6 * lamp, "{x} m: {between} between, {lamp}");
+                assert_eq!(lamp, pool.light(x, -z));
+            }
+        }
+        let pool = Pool::of(&SEDAN, true);
+        let (mid, lamp) = (pool.light(16.0, 0.0), pool.light(16.0, 1.18));
         assert!(mid > 0.0 && mid >= 0.9 * lamp, "{mid} {lamp}");
     }
 
@@ -1006,12 +1061,25 @@ mod tests {
             .unwrap();
         assert_eq!(t.scale, Vec3::ONE);
         assert!(reach.0 > 5.0 && reach.0 < 12.0, "{}", reach.0);
-        assert_eq!(driver_light(0.62, 8.0, 0.9, 8.0), 0.0);
-        let (cut, whole) = (
-            driver_light(0.62, 3.0, 0.7, 8.0),
-            driver_light(0.62, 3.0, 0.7, DRIVER_BEAM),
-        );
-        assert_eq!(cut, whole);
+        // By row: how far ahead, and the light there.
+        let lit = |reach: f32| -> Vec<(f32, f32)> {
+            let m = car_pool(PLAYER_KIND, true).sheet(car_rig(PLAYER_KIND), reach);
+            let (
+                Some(bevy::mesh::VertexAttributeValues::Float32x3(p)),
+                Some(bevy::mesh::VertexAttributeValues::Float32x4(c)),
+            ) = (
+                m.attribute(Mesh::ATTRIBUTE_POSITION),
+                m.attribute(Mesh::ATTRIBUTE_COLOR),
+            )
+            else {
+                panic!("positions and colours")
+            };
+            p.iter().zip(c).map(|(p, c)| (p[0], c[3])).collect()
+        };
+        for (cut, whole) in lit(8.0).into_iter().zip(lit(DRIVER_BEAM)) {
+            assert!(cut.0 < 8.0 || cut.1 == 0.0, "{cut:?}");
+            assert!(cut.0 > 6.0 || cut == whole, "{cut:?} {whole:?}");
+        }
     }
 
     /// The light on the road starts at the front of every car kind, the player's car and the engine,
@@ -1138,12 +1206,8 @@ mod tests {
             .zip(c)
             .map(|(&p, c)| (body.transform_point(t.transform_point(p.into())), c[3]))
             .collect();
-        let across = match all.len() {
-            6 => 2,
-            _ if id == PLAYER_ID => 37,
-            _ => 17,
-        };
-        all.chunks(across).map(<[_]>::to_vec).collect()
+        let across = Pool::of(car_rig(me.kind), id == PLAYER_ID).across;
+        all.chunks(across + 1).map(<[_]>::to_vec).collect()
     }
 
     fn car_at(id: u64, kind: CarKind, pos: Vec2, dir: Vec2) -> CarPose {
@@ -1222,7 +1286,7 @@ mod tests {
         let ahead = car_at(3, CarKind::Van, Vec2::new(9.0, 1.5), Vec2::X);
         let lane = |v: &&(Vec3, f32)| (v.0.z - 1.5).abs() < 1.0;
         let rig = car_rig(CarKind::Sedan);
-        let pool = Pool::traffic(rig);
+        let pool = Pool::of(rig, false);
         let rows = thrown(&mut g, &[me, other], &[], 1, 1.0);
         let ends: Vec<f32> = rows.last().unwrap().iter().map(|v| v.0.x).collect();
         for (v, end) in rows.last().unwrap().iter().zip(&ends) {
@@ -1249,8 +1313,8 @@ mod tests {
         for tile in ["road_ramp", "rail_road_crossing"] {
             let g = crate::walk::tests::world_in(&c, &[(0, 0, tile, 0)]);
             for (name, pool) in [
-                ("traffic", Pool::traffic(&SEDAN)),
-                ("player", Pool::driver(&SEDAN)),
+                ("traffic", Pool::of(&SEDAN, false)),
+                ("player", Pool::of(&SEDAN, true)),
             ] {
                 let start = std::time::Instant::now();
                 for i in 0..200 {
@@ -1357,7 +1421,7 @@ mod tests {
         let at = Vec2::new(0.0, 1.5);
         let me = car_at(1, CarKind::Sedan, at, Vec2::X);
         let behind = car_at(2, CarKind::Van, Vec2::new(-7.0, 1.5), Vec2::X);
-        assert_eq!(thrown(&mut g, &[me, behind], &[], 1, 1.0).len(), 3);
+        assert_eq!(thrown(&mut g, &[me, behind], &[], 1, 1.0).len(), 13);
         let driver = car_at(PLAYER_ID, CarKind::Sedan, at, Vec2::X);
         assert_eq!(thrown(&mut g, &[driver], &[], PLAYER_ID, 1.0).len(), 29);
     }

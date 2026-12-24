@@ -404,3 +404,4 @@ Page https://artifacts.pardev.net/a/01a2a65b690b72a09e342659e8148564, branch `wo
 Page https://artifacts.pardev.net/a/01a2a68056497028b8e1c978ef0b1f7a, branch `twin-headlights`, evidence `docs/checkpoints/twin-headlights/` on that branch.
 
 - **THS1.** Merge the soft headlights? O1 merge (recommended) / O2 another pass.
+- **ANSWER** (owner, 2026-12-23: "merge and continue"): THS1 O1 merge. "Continue" is read as the recommended next step of N1 to N4, listed with it: N1, the volcano, references first.
