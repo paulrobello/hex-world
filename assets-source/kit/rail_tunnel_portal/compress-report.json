@@ -1,6 +1,6 @@
 {
   "name": "rail_tunnel_portal",
-  "date": "2026-12-23T18:39:03.863Z",
+  "date": "2026-12-23T23:51:31.454Z",
   "toolVersions": {
     "gltfTransform": "4.5.1",
     "meshoptimizer": "1.3.0",
@@ -178,10 +178,10 @@
       "bc7": 1103227,
       "astc": 1101720
     },
-    "glbBytes": 176012
+    "glbBytes": 180108
   },
   "glb": {
-    "bytes": 176012,
-    "sha256": "d6ecea12f7f783388c2f22e4bd98e58a297ab64f57d4b0cedcadf43471ebdd36"
+    "bytes": 180108,
+    "sha256": "97ee6d516e32d801a68e369abfe2adbaec5075243baf8bbb0238088a0d6a804c"
   }
 }

@@ -108,3 +108,15 @@
     (entries 1 and 2).
     *Proposed skill text (pitfalls):* "To change an approved piece, wrap its helper's module-level
     functions in a new `_<piece>_<change>.py` imported by the thin generator. Never edit the helper."
+13. **The arch was open between its stones (2026-12-23, owner saw sky through the joints).** Nothing stood
+    behind the 15 mm joints: LOD0's joint sides are 4 cm deep, no LOD closed the soffit's slits, and the
+    wall face stopped at the ring's outer edge. The same rays found wider holes nobody had reported: the
+    wedges between ring and wall at LOD0 and LOD1 (the face was cut along a chord per 0.4 m strip), and
+    LOD2 had no surface at all from the ring's front back to the lining, 0.49 m. Fix in `_tunnel_portal.py`:
+    LOD0's joints are V grooves closed at the wall face, coarser stones abut, the wall face runs behind the
+    ring to the opening, and LOD2's lining starts at the ring's front. `check_closed` asserts it.
+14. **Two ways a ray test for holes lies (about 20 min).** "Something must be hit within 0.3 m" flags rays
+    that cross a convex corner back into the open, so measure to the plane where the ray enters the hollow.
+    Stepping past back faces by an epsilon skips a front face at a grazing angle, so drop the back faces for
+    each eye before casting.
+    *Folded into* `references/pitfalls.md`, "Coordinate frame and export".

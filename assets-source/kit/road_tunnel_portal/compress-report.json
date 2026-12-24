@@ -1,11 +1,11 @@
 {
   "name": "road_tunnel_portal",
-  "date": "2026-11-15T05:44:47.974Z",
+  "date": "2026-12-23T23:49:15.714Z",
   "toolVersions": {
-    "gltfTransform": "4.3.0",
-    "meshoptimizer": "0.25.0",
+    "gltfTransform": "4.5.1",
+    "meshoptimizer": "1.3.0",
     "ktxSoftware": "ktx version: v4.4.2",
-    "node": "v24.18.0"
+    "node": "v26.15.1"
   },
   "settings": {
     "meshopt": "EXT_meshopt_compression QUANTIZE (FLOAT attributes)",
@@ -178,10 +178,10 @@
       "bc7": 1073363,
       "astc": 1071540
     },
-    "glbBytes": 128936
+    "glbBytes": 132360
   },
   "glb": {
-    "bytes": 128936,
-    "sha256": "87b1c67c4063eec250276490720af3997fef51f4869fd3112faa41e14812b051"
+    "bytes": 132360,
+    "sha256": "bf4aff06419474e77d52eb148892e93e80f97bc846ee13a2fb287c44b355e33a"
   }
 }

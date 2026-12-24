@@ -77,3 +77,9 @@
    Splitting along mound = ridge was dropped: LOD0's own cell lines (x 12.156, |s| 2.167) already lie at least
    0.25 m under the ridge, so LOD0 keeps its exact triangles, and a curved cut does not fit LOD2's 260.
    *Folded into* `references/pitfalls.md`, "Coordinate frame and export".
+9. **The census of item 4 saw the open joints and passed them (2026-12-23).** It "finds only the 15 mm voussoir
+   joint slits the road also has". From the train seats those slits show the sky. The fix is in the shared
+   helper (`assets-source/kit/road_tunnel_portal/friction.md`, 13). The jambs had a second cause: the 4 cm ledge
+   on top of each stone faced up and was lit, so closing the slit alone would have left a bright line. The ledge
+   now slopes back to the next stone's foot on the barrel island's dark end. `ring_top`, this file's `panel_cell`
+   and `crown_cap` went, because the shared wall face now follows the LOD's own arch.

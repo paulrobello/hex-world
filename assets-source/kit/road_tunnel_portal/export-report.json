@@ -2,7 +2,7 @@
   "blender": "5.2.2 LTS",
   "generator": {
     "path": "scripts/blender/kit/road_tunnel_portal.py",
-    "sha256": "41e289e7e484822f7886f2642c581453417122e3e39ef8043e97bb9c42048740"
+    "sha256": "cfb092ff59f22829add2d85c935f3a2ec5aab5589db6b6ea752e2460e3d8338c"
   },
   "generatorDeps": [
     {
@@ -19,17 +19,17 @@
     },
     {
       "path": "scripts/blender/kit/_tunnel_portal.py",
-      "sha256": "bf17880cffebb3a8dce893323580a9d06245b51ce94c22417dc671cd3a5ce18e"
+      "sha256": "dafe134d54654b44be97f277c89fcc471fe869f53a5289fcf5e759225de4dfab"
     },
     {
       "path": "scripts/blender/kit/_tunnel_portal_open.py",
-      "sha256": "e17b236dcb0c39b2705fc64bc8d9b4e52abd4f615da1d310a0bb69eea86196ab"
+      "sha256": "c76d90f88dae966eb0a32bc7d5983939f4176a444b5653e98432f598930660e5"
     }
   ],
   "lodTris": {
-    "road_tunnel_portal_lod0": 1474,
+    "road_tunnel_portal_lod0": 1478,
     "road_tunnel_portal_lod1": 668,
-    "road_tunnel_portal_lod2": 185
+    "road_tunnel_portal_lod2": 206
   },
   "nodes": [
     "road_tunnel_portal",

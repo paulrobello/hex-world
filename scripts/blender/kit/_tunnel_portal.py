@@ -34,8 +34,8 @@ are `_ferns.frond_tile` drawn into their own strip. The colour slots (lining, ba
 turf take masks from parked or analytic regions of the same masks map.
 
 Pack `core`, kind `prop`, KTX2 class `piece`. LODs are rebuilt from the spec at lower detail, never
-decimated: LOD1 drops the voussoir joint sides, the face strips coarsen, the coping halves, the lanterns
-lose the scroll brace; LOD2 maps the face and back at 2.5x scale (only LOD0's density is gated), keeps the
+decimated: LOD1 drops the ring's joints (its stones abut), the coping halves, the lanterns lose the scroll
+brace; LOD2 maps the face and back at 2.5x scale (only LOD0's density is gated), keeps the
 voussoir fronts, one coping segment, the lining, the back, a glass box per lantern and four ferns."""
 from __future__ import annotations
 
@@ -50,6 +50,7 @@ import bmesh
 import bpy
 import numpy as np
 from mathutils import Vector
+from mathutils.bvhtree import BVHTree
 
 import _ferns
 import _props
@@ -177,6 +178,7 @@ LOW_H, LOW_OUT, CAP_OUT, CAP_BACK = 0.12, 0.06, 0.13, 0.30
 JAMB_BURY = 0.1
 assert abs(FACE_TOP + LOW_H + 0.16 - TOP) < 1e-9
 RING_JOINT = 0.015
+JOINT_UV_D = 0.05  # the deep end of the barrel island the joints' sides sample (m)
 # The face's coursing: eight courses from the road's ground to the coping. Three shared stone strips,
 # each PW wide and wrapping along the wall: the foot band (course 0, damp and mossy at its foot), the
 # panel (courses 1-3 and 4-6, wrapping vertically too) and the top band (course 7, rain-streaked and
@@ -216,15 +218,14 @@ TEXEL = 258.0  # px per metre on every shared stone island (the gate's floor is 
 GUT = 8  # px of gutter round every island (the bake margin fills it, or the wrap does)
 SAMPLES, AO_DIST, CAGE, MAX_RAY, MARGIN = 32, 0.12, 0.05, 0.12, GUT
 
-# Per LOD: voussoirs, arch polyline segments per voussoir, face strip width near the ring (m), the
-# face and back map scale (cells span scale x the panel), coping segments, lantern detail (2 full,
+# Per LOD: voussoirs, arch polyline segments per voussoir, the face and back map scale (cells span scale x the panel), coping segments, lantern detail (2 full,
 # 1 box and bracket, 0 box), ferns kept (every k-th), voussoir joint sides, voussoir edge bands.
 LOD = [
-    {"segs": 15, "sub": 2, "strip": 0.4, "scale": 1.0, "coping": 16, "lamp": 2, "fronds": 4, "frond_segs": 2, "tufts": 1,
+    {"segs": 15, "sub": 2, "scale": 1.0, "coping": 16, "lamp": 2, "fronds": 4, "frond_segs": 2, "tufts": 1,
      "sides": True, "edges": True},
-    {"segs": 9, "sub": 1, "strip": 0.8, "scale": 1.0, "coping": 8, "lamp": 1, "fronds": 2, "frond_segs": 2, "tufts": 2,
+    {"segs": 9, "sub": 1, "scale": 1.0, "coping": 8, "lamp": 1, "fronds": 2, "frond_segs": 2, "tufts": 2,
      "sides": False, "edges": True},
-    {"segs": 7, "sub": 1, "strip": None, "scale": 2.5, "coping": 1, "lamp": 0, "fronds": 1, "frond_segs": 1, "tufts": 4,
+    {"segs": 7, "sub": 1, "scale": 2.5, "coping": 1, "lamp": 0, "fronds": 1, "frond_segs": 1, "tufts": 4,
      "sides": False, "edges": False},
 ]
 # LOD2 keeps every other fern clump (a clump is over a pixel at 400 m: 1 m fronds).
@@ -269,22 +270,23 @@ def ring_pt(t, r):
     return (s + r * n[0], h + r * n[1])
 
 
-_EXT = [ring_pt(math.pi * i / 512, RING) for i in range(513)]
 KEY_HALF = 0.41  # the keystone's half width at the crown (m, along s)
 
 
-def keepout(s):
-    """The top of the ring (the keystone included) at lateral s, -inf outside it: wall blocks stay
-    above it."""
-    if abs(s) >= A + RING:
-        return -math.inf
-    if abs(s) <= KEY_HALF:
-        return FACE_TOP
-    for (s0, h0), (s1, h1) in zip(_EXT, _EXT[1:]):
-        if s1 <= s <= s0:
-            f = (s - s0) / (s1 - s0) if s1 != s0 else 0.0
-            return h0 + f * (h1 - h0)
-    return J
+def arch_nodes(lod):
+    """The parameters of this LOD's arch vertices, `sub` per ring stone: the soffits, the wall face's edge,
+    the barrel and the lining all take these, so they meet vertex for vertex."""
+    return ellipse_divisions(LOD[lod]["segs"] * LOD[lod]["sub"])
+
+
+def arch_line(lod):
+    """This LOD's arch as (s, h) by descending s."""
+    return [intrados(t) for t in arch_nodes(lod)]
+
+
+def lining_start(lod):
+    """Where the dark lining starts: behind the barrel, or at the ring's front in LOD2, which has no soffit."""
+    return X_F + SOFFIT + BARREL if lod < 2 else X_F - V_PROUD
 
 
 # ---------------------------------------------------------------------------------------------
@@ -411,32 +413,66 @@ def blender(x, s, h):
 # ---------------------------------------------------------------------------------------------
 # Face functions shared by the receivers and the LODs. Each takes a point map P and an island map and
 # emits faces; the receivers pass straight maps, the LODs the arch, the face plane or the coping line.
-def panel_cell(b, P, isl, u0, u1, v0, v1, slot="stone", bottom=None, scale=1.0, expect=None, name="panel"):
+def panel_cell(b, P, isl, u0, u1, v0, v1, slot="stone", scale=1.0, expect=None, name="panel"):
     """One cell of a panel-mapped surface: P(u, v) -> point, (u, v) in metres on the panel (u to the
-    viewer's right, v up), mapped at 1 / scale. `bottom(u)` cuts the cell's bottom edge."""
-    if bottom is None:
-        pts = [(u0, v0), (u1, v0), (u1, v1), (u0, v1)]
-    else:
-        b0, b1 = max(v0, bottom(u0)), max(v0, bottom(u1))
-        lim = v1 - 0.04
-        if b0 >= lim and b1 >= lim:
-            return
-        if b0 >= lim:
-            um = u0 + (b0 - v1) / (b0 - b1) * (u1 - u0)
-            pts = [(um, v1), (u1, b1), (u1, v1)]
-        elif b1 >= lim:
-            um = u0 + (v1 - b0) / (b1 - b0) * (u1 - u0)
-            pts = [(u0, b0), (um, v1), (u0, v1)]
-        else:
-            pts = [(u0, b0), (u1, b1), (u1, v1), (u0, v1)]
+    viewer's right, v up), mapped at 1 / scale."""
+    pts = [(u0, v0), (u1, v0), (u1, v1), (u0, v1)]
     b.face([P(u, v) for u, v in pts], [isl[name].uv(u / scale, v / scale) for u, v in pts], slot, expect)
+
+
+def _line_at(line, s):
+    s = min(max(s, line[-1][0]), line[0][0])  # a cut at the line's end lands a rounding error outside
+    for (s0, h0), (s1, h1) in zip(line, line[1:]):
+        if s1 <= s <= s0:
+            return h0 + (h1 - h0) * ((s - s0) / (s1 - s0) if s1 != s0 else 0.0)
+    raise AssertionError(("no arch at", s))
+
+
+def face_cell(b, P, isl, u0, u1, v0, v1, arch, scale, expect, name):
+    """A cell of the head wall (P a FaceMap), cut along the opening itself: `arch`, the LOD's own arch line, over
+    |s| < A and the jambs' inner edges below it. The wall runs behind the ring stones to that edge, so
+    whatever a joint or a stone's overhang leaves open ends on the wall."""
+    sc, hc = P.s_c, P.h_c
+    cuts = sorted({u0, u1, *[sc - s for s in (A, -A) if u0 < sc - s < u1]})
+    for ua, ub in zip(cuts, cuts[1:]):
+        if abs(sc - (ua + ub) / 2) >= A:
+            panel_cell(b, P, isl, ua, ub, v0, v1, scale=scale, expect=expect, name=name)
+            continue
+        us = [ua] + sorted(sc - s for s, _ in arch if ua < sc - s < ub) + [ub]
+        line = [(u, _line_at(arch, sc - u) - hc) for u in us]
+        # The line clipped to the cell's rows: below v0 the cell's foot, above v1 no cell.
+        pts = []
+        for k, (u, v) in enumerate(line):
+            if v <= v1:
+                pts.append((u, max(v0, v)))
+            if k + 1 < len(line):
+                un, vn = line[k + 1]
+                at = [(u + (un - u) * (w - v) / (vn - v), w) for w in (v0, v1) if min(v, vn) < w < max(v, vn)]
+                pts += sorted(at)
+        # The opening can part the cell at its top row, so each run below v1 is its own polygon.
+        runs, run = [], []
+        for k, q in enumerate(pts):
+            run.append(q)
+            if q[1] >= v1 - 1e-9 and len(run) > 1:
+                runs.append(run)
+                run = [q]
+        runs.append(run)
+        for run in runs:
+            if len(run) < 2 or max(v1 - v for _, v in run) < 1e-6:
+                continue
+            poly = run + [q for q in ((run[-1][0], v1), (run[0][0], v1)) if q[1] - (run[-1] if q[0] == run[-1][0] else run[0])[1] > 1e-9]
+            if len(poly) < 3:
+                continue
+            b.face([P(u, v) for u, v in poly], [isl[name].uv(u / scale, v / scale) for u, v in poly], "stone", expect)
 
 
 def ring_stone(b, P, isl, pre, length, depth, proud, sub, sides, edges, soffit_island=None, soffit=True):
     """A ring stone in its own parameters: P(f, r, dd) -> point, f in [0, 1] along it, r radial (0 at
     the intrados, `depth` at its top), dd toward the viewer (`proud` at its front, -SOFFIT inside).
     Emits the front, the top band, the soffit (unless `soffit` is off: the keystone's template, whose
-    soffit island is v0's) and (sides) the joint sides on islands `pre`_*."""
+    soffit island is v0's) and (sides) the joint sides on islands `pre`_*. A map with a `closed` map
+    beside it (the LODs') takes the soffit from that one."""
+    inner = getattr(P, "closed", P)
     ff = [q / sub for q in range(sub + 1)]
     soff = isl[soffit_island or f"{pre}_soffit"] if soffit else None
     for fa, fb in zip(ff, ff[1:]):
@@ -449,7 +485,7 @@ def ring_stone(b, P, isl, pre, length, depth, proud, sub, sides, edges, soffit_i
                    "stone", P.out((fa + fb) / 2))
         if soffit:
             sof = [(fa, -SOFFIT), (fb, -SOFFIT), (fb, proud), (fa, proud)]
-            b.face([P(f, 0.0, dd) for f, dd in sof], [soff.uv(f * soff.w, proud - dd) for f, dd in sof], "stone",
+            b.face([inner(f, 0.0, dd) for f, dd in sof], [soff.uv(f * soff.w, proud - dd) for f, dd in sof], "stone",
                    P.inward((fa + fb) / 2))
     if sides:
         for f, k in ((0.0, 0), (1.0, 1)):
@@ -458,19 +494,60 @@ def ring_stone(b, P, isl, pre, length, depth, proud, sub, sides, edges, soffit_i
                    P.side(f))
 
 
-def jamb_stone(b, P, isl, mirror):
-    """A jamb stone: P(u, v, dd) with u across its front (0 at the outer edge), v up from -BURY."""
-    top = J + JAMB_BURY - RING_JOINT
+def joint_uvs(isl, pts):
+    """UVs of joint faces from (r, d) metres, r along the joint and d in from its mouth: the barrel island's
+    deep end, the atlas's dark stone, so a joint reads as a dark line in sun and in shade."""
+    return [isl["barrel"].uv(BARREL - JOINT_UV_D + d, r) for r, d in pts]
+
+
+def joint_sides(b, P, isl):
+    """The two sides of a ring stone's joints in LOD0 (P a RingMap): each runs from the stone's front corner back
+    to the joint's middle on the wall face, where it meets its neighbour's, so a joint is a closed V-shaped
+    groove; its floor, over the soffits' edges, comes with the stone after it."""
+    for f in (0.0, 1.0):
+        q = [(0.0, 0.0), (RING, 0.0), (RING, V_PROUD), (0.0, V_PROUD)]
+        b.face([P(f, r, dd) for r, dd in q], joint_uvs(isl, [(r, V_PROUD - dd) for r, dd in q]), "stone", P.side(f))
+
+
+def joint_floor(b, P, Q, isl):
+    """The floor of the groove between ring stones P and Q."""
+    pts = [P(1.0, 0.0, V_PROUD), Q(0.0, 0.0, V_PROUD), Q(0.0, 0.0, 0.0)]
+    b.face(pts, joint_uvs(isl, [(0.0, 0.0), (RING_JOINT, 0.0), (0.0, V_PROUD)]), "stone", Q.out(0.0))
+
+
+def key_flanks(b, P, isl):
+    """The keystone's sides where they stand clear of its neighbours: ahead of their fronts and above them."""
+    for f, k in ((0.0, 0), (1.0, 1)):
+        for r0, r1, d0, d1 in ((0.0, RING + KEY_UP, V_PROUD, KEY_PROUD), (RING, RING + KEY_UP, 0.0, V_PROUD)):
+            q = [(r0, d0), (r1, d0), (r1, d1), (r0, d1)]
+            b.face([P(f, r, dd) for r, dd in q], [isl[f"key_side{k}"].uv(r, dd) for r, dd in q], "stone", P.side(f))
+
+
+def jamb_stone(b, P, isl, mirror, joint=None, under=False):
+    """A jamb stone: P(u, v, dd) with u across its front (0 at the outer edge), v up from -BURY.
+    `joint` None is the template's stone, a flat-topped block RING_JOINT short of its course. In the LODs True
+    closes the joint over the stone: the inner face runs up to the next stone and the top slopes back to that
+    stone's foot on the wall face, `under` adding the stone's own dark underside; False (coarse LODs) leaves
+    no joint, the course full height."""
+    full = J + JAMB_BURY
+    top = full if joint is False else full - RING_JOINT
     m = (lambda u: RING - u) if mirror else (lambda u: u)
     q = [(0.0, 0.0), (RING, 0.0), (RING, top), (0.0, top)]
     b.face([P(u, v, V_PROUD) for u, v in q], [isl["jamb_front"].uv(m(u), v) for u, v in q], "stone", P.front)
-    inner = [(-SOFFIT, 0.0), (V_PROUD, 0.0), (V_PROUD, top), (-SOFFIT, top)]
+    reach = top if joint is None else full
+    inner = [(-SOFFIT, 0.0), (V_PROUD, 0.0), (V_PROUD, reach), (-SOFFIT, reach)]
     b.face([P(RING, v, dd) for dd, v in inner], [isl["jamb_inner"].uv(V_PROUD - dd, v) for dd, v in inner], "stone",
            P.inner)
     band = [(0.0, 0.0), (V_PROUD, 0.0), (V_PROUD, top), (0.0, top)]
     b.face([P(0.0, v, dd) for dd, v in band], [isl["jamb_band"].uv(dd, v) for dd, v in band], "stone", P.outer)
     tq = [(0.0, 0.0), (RING, 0.0), (RING, V_PROUD), (0.0, V_PROUD)]
-    b.face([P(u, top, dd) for u, dd in tq], [isl["jamb_top"].uv(m(u), dd) for u, dd in tq], "stone", P.up)
+    if joint is None:
+        b.face([P(u, top, dd) for u, dd in tq], [isl["jamb_top"].uv(m(u), dd) for u, dd in tq], "stone", P.up)
+    elif joint:
+        uvs = joint_uvs(isl, [(u, V_PROUD - dd) for u, dd in tq])
+        b.face([P(u, top if dd else full, dd) for u, dd in tq], uvs, "stone", P.up)
+        if under:
+            b.face([P(u, 0.0, dd) for u, dd in tq], uvs, "stone", (0.0, 0.0, -1.0))
 
 
 def coping_segment(b, P, isl, length, ends=(False, False)):
@@ -514,18 +591,29 @@ class FaceMap:
         return blender(self.x, self.s_c - u, self.h_c + v)
 
 
-class ArchMap:
-    """A ring stone from theta t0 to t1 on the arch (f along it, r radial, dd toward the viewer)."""
+class RingMap:
+    """A ring stone of an LOD between consecutive arch nodes (f along it, r radial, dd toward the viewer). Its
+    ends stand `joint` (radians each, 0 for none) back from the end nodes at the front, on the LOD's own
+    chords, and close onto them over the last V_PROUD to the wall face. `closed` is the stone without joints."""
 
-    def __init__(self, t0, t1):
-        self.t0, self.t1 = t0, t1
+    def __init__(self, nodes, joint=(0.0, 0.0)):
+        self.nodes, self.joint = nodes, joint
         self.front = (-1.0, 0.0, 0.0)
+        self.closed = RingMap(nodes) if any(joint) else self
 
     def t(self, f):
-        return self.t0 + f * (self.t1 - self.t0)
+        return self.nodes[0] + f * (self.nodes[-1] - self.nodes[0])
 
     def __call__(self, f, r, dd):
-        s, h = ring_pt(self.t(f), r)
+        n = self.nodes
+        k = round(f * (len(n) - 1))
+        s, h = ring_pt(n[k], r)
+        end = 0 if k == 0 else 1 if k == len(n) - 1 else None
+        if end is not None and self.joint[end]:
+            m = k + 1 if end == 0 else k - 1
+            e = self.joint[end] / abs(n[m] - n[k]) * min(max(dd / V_PROUD, 0.0), 1.0)
+            s1, h1 = ring_pt(n[m], r)
+            s, h = s + (s1 - s) * e, h + (h1 - h) * e
         return blender(X_F - dd, s, h)
 
     def out(self, f):
@@ -1040,7 +1128,8 @@ def build_lod(spec, lod, isl, mats):
     sc = d["scale"]
 
     # The face: panel cells in rows of PH (row -1 holds the buried strip), each row's cells shifted,
-    # cut along the ring's top near the arch.
+    # cut along the opening behind the ring.
+    arch = arch_line(lod)
     # Rows (island, h0, h1, the row's island origin hc). At true scale: the buried strip on the panel,
     # the foot band, two panel rows, the top band under the coping. LOD2 maps the panel alone at its
     # scale (only LOD0's density is gated).
@@ -1060,55 +1149,41 @@ def build_lod(spec, lod, isl, mats):
                 fm = FaceMap(s_c, hc)
                 u_lo, u_hi = s_c - sb, s_c - sa
                 v0, v1 = h0 - hc, h1 - hc
-                touches = not (sb <= -(A + RING) - 0.01 or sa >= A + RING + 0.01)
-                if not touches:
-                    panel_cell(b, fm, isl, u_lo, u_hi, v0, v1, scale=sc, expect=X, name=name)
-                elif d["strip"] is not None:
-                    k = max(1, math.ceil((u_hi - u_lo) / d["strip"]))
-                    for q in range(k):
-                        ua, ub = u_lo + (u_hi - u_lo) * q / k, u_lo + (u_hi - u_lo) * (q + 1) / k
-                        panel_cell(b, fm, isl, ua, ub, v0, v1, bottom=lambda u, fm=fm, hc=hc: keepout(fm.s_c - u) - hc,
-                                   scale=sc, expect=X, name=name)
-                else:
-                    for lo_u, hi_u in ((u_lo, min(u_hi, s_c - (A + RING))), (max(u_lo, s_c + (A + RING)), u_hi)):
-                        if hi_u > lo_u + 1e-6:
-                            panel_cell(b, fm, isl, lo_u, hi_u, v0, v1, scale=sc, expect=X, name=name)
-                    # the spandrels above the ring, one cut cell each side
-                    for a_s, b_s in ((A + RING, KEY_HALF), (-KEY_HALF, -(A + RING))):
-                        ua, ub = max(u_lo, s_c - a_s), min(u_hi, s_c - b_s)
-                        if ub > ua + 1e-6:
-                            panel_cell(b, fm, isl, ua, ub, v0, v1, bottom=lambda u, fm=fm, hc=hc: keepout(fm.s_c - u) - hc,
-                                       scale=sc, expect=X, name=name)
+                face_cell(b, fm, isl, u_lo, u_hi, v0, v1, arch, sc, X, name)
             s_c -= PW * sc
 
-    # The ring: voussoirs alternating v0 / v1, the keystone at the crown.
-    ths = ellipse_divisions(d["segs"])
-    nv = d["segs"]
-    g = RING_JOINT / 2 / math.hypot(A, B) * 2
-    for i in range(nv):
-        t0, t1 = ths[i] + (g if i else 0.0), ths[i + 1] - (g if i < nv - 1 else 0.0)
+    # The ring: voussoirs alternating v0 / v1, the keystone at the crown. LOD0 has the joints, closed
+    # V grooves; coarser LODs' stones abut (a joint is a tenth of a pixel at 150 m).
+    nodes, nv, sub = arch_nodes(lod), d["segs"], d["sub"]
+    g = RING_JOINT / 2 / math.hypot(A, B) * 2 if d["sides"] else 0.0
+    ring = [RingMap(nodes[i * sub:(i + 1) * sub + 1], (g if i else 0.0, g if i < nv - 1 else 0.0)) for i in range(nv)]
+    for i, rm in enumerate(ring):
         key = i == nv // 2
-        am = ArchMap(t0, t1)
         if key:
-            ring_stone(b, am, isl, "key", 2 * KEY_HALF, RING + KEY_UP, KEY_PROUD, d["sub"], d["sides"], d["edges"],
+            ring_stone(b, rm, isl, "key", 2 * KEY_HALF, RING + KEY_UP, KEY_PROUD, sub, False, d["edges"],
                        "v0_soffit", soffit=d["edges"])
         else:
-            ring_stone(b, am, isl, "v0" if i % 2 == 0 else "v1", 0.75, RING, V_PROUD, d["sub"], d["sides"], d["edges"],
+            ring_stone(b, rm, isl, "v0" if i % 2 == 0 else "v1", 0.75, RING, V_PROUD, sub, False, d["edges"],
                        soffit=d["edges"])
+        if key:
+            key_flanks(b, rm, isl)
+        if d["sides"]:
+            joint_sides(b, rm, isl)
+            if i:
+                joint_floor(b, ring[i - 1], rm, isl)
     # The jambs (the s < 0 one mirrored on the same island).
     for side in (1, -1):
         jm = JambMap(side)
         if d["edges"]:
-            jamb_stone(b, jm, isl, side < 0)
+            jamb_stone(b, jm, isl, side < 0, d["sides"])
         else:
-            top = J + JAMB_BURY - RING_JOINT
+            top = J + JAMB_BURY
             q = [(0.0, 0.0), (RING, 0.0), (RING, top), (0.0, top)]
             m = (lambda u: RING - u) if side < 0 else (lambda u: u)
             b.face([jm(u, v, V_PROUD) for u, v in q], [isl["jamb_front"].uv(m(u), v) for u, v in q], "stone", X)
 
-    # The lining from behind the ring stones to the back plane, and the back plane.
-    prof_t = ellipse_divisions(d["segs"] * d["sub"])
-    prof = [(A, -BURY)] + [intrados(t) for t in prof_t] + [(-A, -BURY)]
+    # The lining from behind the ring stones (from the ring's front in LOD2) to the back plane, and the back plane.
+    prof = [(A, -BURY)] + arch + [(-A, -BURY)]
     cum = [0.0]
     for (s0, h0), (s1, h1) in zip(prof, prof[1:]):
         cum.append(cum[-1] + math.hypot(s1 - s0, h1 - h0))
@@ -1116,7 +1191,7 @@ def build_lod(spec, lod, isl, mats):
     xa = X_F + SOFFIT
     # LOD0 and LOD1: BARREL m of coursed stone first (the barrel island wraps every two courses
     # round the girth, so each profile segment splits there), then the lining.
-    xl = xa + BARREL if lod < 2 else xa
+    xl = lining_start(lod)
     if lod < 2:
         bi, period = isl["barrel"], BARREL_COURSES * CH
         for k in range(len(prof) - 1):
@@ -1306,6 +1381,137 @@ def build_lod(spec, lod, isl, mats):
     return o
 
 
+# ---------------------------------------------------------------------------------------------
+# The arch is closed: no ray passes between its stones
+LEAK_TOL = 0.005  # how far past the masonry's surface a ray may still find it (m)
+
+
+def drawn_tris(o, piece, complete):
+    """The triangles of an LOD that a complete (or a lone) portal draws, cards, lamps and turf aside, as
+    (corners, slot): the runtime hides `_back` slots while the tunnel is complete and `_open` slots otherwise."""
+    me, out = o.data, []
+    names = [m.name.split(".")[0].removeprefix(f"{piece}_") for m in me.materials]
+    for p in me.polygons:
+        n = names[p.material_index]
+        hidden = (n == "back" or n.endswith("_back")) if complete else n.endswith("_open")
+        if not hidden and n.split("_")[0] not in ("fern", "iron", "glass", "turf"):
+            out.append(([o.matrix_world @ me.vertices[v].co for v in p.vertices], n))
+    return out
+
+
+def arch_targets(lod):
+    """Points all over the arch: across each ring stone's front and soffit and each jamb's front and inner face,
+    dense at the ring joints (all of the jambs' height, so whatever its courses are)."""
+    nodes, d = arch_nodes(lod), LOD[lod]
+    ts = [t + e for t in nodes[::d["sub"]] for e in (-0.0011, -0.0004, 0.0005, 0.0013) if 0.0 < t + e < math.pi]
+    ts += [math.pi * (k + 0.37) / 60 for k in range(60)]
+    out = []
+    for t in ts:
+        k = max(i for i, n in enumerate(nodes[:-1]) if n <= t)
+        f = (t - nodes[k]) / (nodes[k + 1] - nodes[k])
+
+        def pt(r, k=k, f=f):
+            a, c = ring_pt(nodes[k], r), ring_pt(nodes[k + 1], r)
+            return (a[0] + (c[0] - a[0]) * f, a[1] + (c[1] - a[1]) * f)
+        out += [(X_F - V_PROUD, *pt(r)) for r in (0.013, 0.11, 0.23, 0.34, 0.437)]
+        out += [(X_F + dx, *pt(0.0)) for dx in (-0.031, 0.05, 0.17, 0.31, 0.443)]
+    n = int(J / 0.005)
+    for h in (J * (k + 0.41) / n for k in range(n)):
+        for side in (1, -1):
+            out += [(X_F - V_PROUD, side * (A + r), h) for r in (0.013, 0.23, 0.437)]
+            out += [(X_F + dx, side * A, h) for dx in (-0.031, 0.17, 0.443)]
+    return out
+
+
+def arch_eyes():
+    """Eyes before the mouth, to its sides and above, and in the passage at a walker's and the train seats'
+    heights, looking in and out."""
+    eyes = [(X_F - dx, s, h) for dx, ss in ((2.5, (0.0, 5.0, 9.0)), (9.0, (0.0, 6.0, 14.0)), (30.0, (0.0, 30.0)))
+            for s0 in ss for s in {s0, -s0} for h in (0.4, 1.7, 9.0)]
+    heights = [h for h in (0.4, 1.7, 3.36, 3.91) if h < CROWN - 0.6]
+    return eyes + [(X_F + dx, f * A, h) for dx in (-0.8, -0.2, 0.2, 0.7, 2.0) for f in (-0.8, -0.31, 0.02, 0.33, 0.8)
+                   for h in heights if h < J or math.hypot(f, (h - J) / B) < 0.9]
+
+
+def hollow_entry(eyes, dirs, lod):
+    """The distance along each ray at which it enters the hollow behind the masonry: through the wall's face
+    plane outside the opening, or out of the passage through its arch or jambs (from the ring's front to just
+    short of the back plane). inf for a ray that never does."""
+    prof = [(A, -BURY)] + arch_line(lod) + [(-A, -BURY)]
+    with np.errstate(divide="ignore", invalid="ignore"):
+        t = (X_F - eyes[:, 0]) / dirs[:, 0]
+        s, h = (eyes[:, k] + t * dirs[:, k] for k in (1, 2))
+        inside = np.ones(len(eyes), bool)
+        for (s0, h0), (s1, h1) in zip(prof, prof[1:]):
+            inside &= (s1 - s0) * (h - h0) - (h1 - h0) * (s - s0) > 0.0
+        entry = np.where((dirs[:, 0] > 0.0) & (t > 0.0) & ~inside & (h > 0.0) & (h < FACE_TOP) & (np.abs(s) < W), t, np.inf)
+        for (s0, h0), (s1, h1) in zip(prof, prof[1:]):
+            es, eh = s1 - s0, h1 - h0
+            out = eh * dirs[:, 1] - es * dirs[:, 2]  # > 0: the ray leaves the passage over this edge
+            t = (es * (eyes[:, 2] - h0) - eh * (eyes[:, 1] - s0)) / out
+            u = ((eyes[:, 1] + t * dirs[:, 1] - s0) * es + (eyes[:, 2] + t * dirs[:, 2] - h0) * eh) / (es * es + eh * eh)
+            x = eyes[:, 0] + t * dirs[:, 0]
+            hit = (out > 0.0) & (t > 0.0) & (u >= 0.0) & (u <= 1.0) & (x > X_F - V_PROUD) & (x < X_B - 0.02)
+            entry = np.where(hit & (t < entry), t, entry)
+    return entry
+
+
+def arch_leaks(o, piece, lod, complete):
+    """The rays from `arch_eyes` through `arch_targets` that get into the hollow behind the masonry before a
+    front face stops them (the game culls back faces): each shows sky or light. Returns (rays, leaks)."""
+    tris = [(tri, (tri[1] - tri[0]).cross(tri[2] - tri[0])) for tri, _ in drawn_tris(o, piece, complete)]
+    targets = np.array(arch_targets(lod))
+    rays, leaks = 0, []
+    for eye in arch_eyes():
+        e = Vector(eye)
+        front = [tri for tri, n in tris if n.dot(e - tri[0]) > 0.0]
+        tree = BVHTree.FromPolygons([c for tri in front for c in tri],
+                                    [(i, i + 1, i + 2) for i in range(0, 3 * len(front), 3)])
+        eyes = np.tile(np.array(eye), (len(targets), 1))
+        dirs = targets - eyes
+        dirs /= np.linalg.norm(dirs, axis=1)[:, None]
+        for at, d, reach in zip(targets, dirs, hollow_entry(eyes, dirs, lod) + LEAK_TOL):
+            if math.isfinite(reach):
+                rays += 1
+                if tree.ray_cast(e, Vector(d), reach)[0] is None:
+                    leaks.append((tuple(round(c, 3) for c in eye), tuple(round(float(c), 3) for c in at)))
+    return rays, leaks
+
+
+def opening_intrusion(o, piece, lod, complete):
+    """The deepest any drawn corner stands inside the opening, against the LOD's own arch line (m)."""
+    line, worst = arch_line(lod), 0.0
+    for tri, n in drawn_tris(o, piece, complete):
+        if n == "back":
+            continue
+        for x, s, h in tri:
+            if x > X_E - 0.05 or abs(s) >= A or h < -BURY:
+                continue
+            side = A - abs(s)
+            roof = min(((s1 - s0) * (h - h0) - (h1 - h0) * (s - s0)) / math.hypot(s1 - s0, h1 - h0)
+                       for (s0, h0), (s1, h1) in zip(line, line[1:]))
+            worst = max(worst, min(side, roof))
+    return worst
+
+
+def check_closed(piece, lods):
+    """Asserts both, for a lone and a complete portal, in every LOD."""
+    out, errs = {}, []
+    for lod, o in enumerate(lods):
+        for complete in (False, True):
+            rays, leaks = arch_leaks(o, piece, lod, complete)
+            deep = opening_intrusion(o, piece, lod, complete)
+            key = f"lod{lod}.{'complete' if complete else 'lone'}"
+            out[key] = {"rays": rays, "leaks": len(leaks), "openingIntrusionM": round(deep, 4)}
+            if leaks:
+                errs.append(f"{key}: {len(leaks)} of {rays} rays pass between the arch stones, first eye, point {leaks[0]}")
+            if deep > 0.001:
+                errs.append(f"{key}: stone stands {deep:.3f} m into the opening")
+    print(f"{piece}: arch closed {json.dumps(out)}")
+    assert not errs, errs
+    return out
+
+
 def slot_density(o, slot_index):
     """Per-face px/m of one material on UV0 against the atlas, as the gate measures it."""
     me = o.data
@@ -1471,6 +1677,7 @@ def build_piece(spec, generator):
     density = {n: slot_density(lods[0], SLOTS.index(n)) for n in ("stone", "fern")}
     print(f"{piece}: tris per LOD {tris}, density {density}")
     budgets.check(tris, "prop", piece)
+    closed = check_closed(piece, lods)
     for n, v in density.items():
         assert v["median"] >= 256.0, (n, v)
     # The collider: the wall body's box (LOD2's stone faces), so lanterns and ferns stay out of it.
@@ -1503,6 +1710,6 @@ def build_piece(spec, generator):
         texelDensityPxPerM=density, bakeStats=stats, lodTris=tris, lod2Drops={},
         islands={k: [v.x0, v.y0, v.pw, v.ph] for k, v in sorted(isl.items())},
         portal={"field": "cut", "fieldCheck": field, "xFace": round(X_F, 4), "xBack": round(X_B, 4), "wallTop": TOP, "crown": round(CROWN, 4),
-                "openingHalfSpan": A, "springing": J, "colliderX": [round(min(xs), 3), round(max(xs), 3)]},
+                "openingHalfSpan": A, "springing": J, "colliderX": [round(min(xs), 3), round(max(xs), 3)], "archClosed": closed},
         skipped=skip_bake)
     return root, lods

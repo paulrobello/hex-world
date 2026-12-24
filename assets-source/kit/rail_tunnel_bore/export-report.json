@@ -2,7 +2,7 @@
   "blender": "5.2.2 LTS",
   "generator": {
     "path": "scripts/blender/kit/rail_tunnel_bore.py",
-    "sha256": "bfaa834e5aedd2f8e661956ae6b4b4a33e46e7fa749c1bc09a9d5bca643e34d1"
+    "sha256": "d35ff0b4f8309cbfb8ae8fd233cbf05bf8f028eb51390ad01dd5adab602b21b1"
   },
   "generatorDeps": [
     {
@@ -15,7 +15,7 @@
     },
     {
       "path": "scripts/blender/kit/_rail.py",
-      "sha256": "58dd9b13349d931609b92a82f76220d959600b0f9d18339144aab6114dec93e7"
+      "sha256": "91f6d2f909039bc83e5c7e3bc2c0266c97f8ebe8caa976bbef2959f34baaa6d1"
     },
     {
       "path": "scripts/blender/kit/_rail_tunnel_bore.py",
@@ -27,11 +27,11 @@
     },
     {
       "path": "scripts/blender/kit/_tunnel_portal.py",
-      "sha256": "bf17880cffebb3a8dce893323580a9d06245b51ce94c22417dc671cd3a5ce18e"
+      "sha256": "dafe134d54654b44be97f277c89fcc471fe869f53a5289fcf5e759225de4dfab"
     },
     {
       "path": "scripts/blender/kit/_tunnel_portal_rail.py",
-      "sha256": "eb4ba8803d7cf681d13228b41d4d84f06b6da5b963faaf1dc1dd0f5847d44e35"
+      "sha256": "aae348cfc1d30ddc543cbd1a63fc2a8043326cd5999199607500e2593e78eb1e"
     }
   ],
   "lodTris": {

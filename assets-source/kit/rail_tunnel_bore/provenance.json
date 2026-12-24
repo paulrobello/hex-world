@@ -4,7 +4,7 @@
   "route": "scripted",
   "generator": {
     "path": "scripts/blender/kit/rail_tunnel_bore.py",
-    "sha256": "bfaa834e5aedd2f8e661956ae6b4b4a33e46e7fa749c1bc09a9d5bca643e34d1"
+    "sha256": "d35ff0b4f8309cbfb8ae8fd233cbf05bf8f028eb51390ad01dd5adab602b21b1"
   },
   "generatorDeps": [
     {
@@ -17,7 +17,7 @@
     },
     {
       "path": "scripts/blender/kit/_rail.py",
-      "sha256": "58dd9b13349d931609b92a82f76220d959600b0f9d18339144aab6114dec93e7"
+      "sha256": "91f6d2f909039bc83e5c7e3bc2c0266c97f8ebe8caa976bbef2959f34baaa6d1"
     },
     {
       "path": "scripts/blender/kit/_rail_tunnel_bore.py",
@@ -29,11 +29,11 @@
     },
     {
       "path": "scripts/blender/kit/_tunnel_portal.py",
-      "sha256": "bf17880cffebb3a8dce893323580a9d06245b51ce94c22417dc671cd3a5ce18e"
+      "sha256": "dafe134d54654b44be97f277c89fcc471fe869f53a5289fcf5e759225de4dfab"
     },
     {
       "path": "scripts/blender/kit/_tunnel_portal_rail.py",
-      "sha256": "eb4ba8803d7cf681d13228b41d4d84f06b6da5b963faaf1dc1dd0f5847d44e35"
+      "sha256": "aae348cfc1d30ddc543cbd1a63fc2a8043326cd5999199607500e2593e78eb1e"
     }
   ],
   "authoringAgent": {
@@ -42,10 +42,10 @@
   },
   "blender": "5.2.2 LTS",
   "toolVersions": {
-    "gltfTransform": "4.3.0",
-    "meshoptimizer": "0.25.0",
+    "gltfTransform": "4.5.1",
+    "meshoptimizer": "1.3.0",
     "ktxSoftware": "ktx version: v4.4.2",
-    "node": "v24.18.0"
+    "node": "v26.15.1"
   },
   "bake": {
     "aoDistanceM": 0.12,
@@ -757,7 +757,7 @@
   "derivedFiles": [
     {
       "path": "assets/kit/p1/rail_tunnel_bore/rail_tunnel_bore.glb",
-      "sha256": "f62fe590f94a7f83dd7a7321f46455ec6fa4f61dd9b7697d495a21202dbcca9b",
+      "sha256": "77581d99867cba2836a17971ced285fdf4b41876cc0b1f0a6f71f3b19f682468",
       "bytes": 113236
     },
     {
@@ -877,7 +877,7 @@
   "license": "MIT (original work, Hex World repo)",
   "validation": {
     "pass": true,
-    "date": "2026-11-15T06:35:57.779Z",
+    "date": "2026-12-24T00:26:46.514Z",
     "checks": [
       "kit_gate geometry",
       "kit_gate textures",
@@ -903,6 +903,13 @@
       "revision": "o1-1",
       "requested": "2026-11-15",
       "notes": "Pending owner review; not an approval. The stone-lined bore a complete rail tunnel draws under each cover cell (open tunnels, owner 2026-11-14; section O1, a turf ridge over the bore, owner 2026-11-14). The rail portal's opening (5.2 m wide, springing 2.4 m, crown 5.0 m) lined in the portal's own baked granite panel (the same pixels), the rail track at both ends exactly `_rail.section()`, four always-lit amber lamps 6.93 m apart on alternating walls (0.695 m clear of the widest vehicle), and a turf ridge (crest 5.75 m, 0.73 m over the crown, easing to the 4.0 m cover by |s| = 7 m and diving 6 cm under it by 7.4 m) continuous with the portal's ridge. Meets the portal and any other bore vertex for vertex in every LOD. Review sheet: docs/checkpoints/rail_tunnel_bore/sheet.jpg (Blender renders; in-engine shots wait on the runtime wiring and a GPU booking). The controller records the owner's decision."
+    },
+    {
+      "who": "Paul Robello (owner)",
+      "when": "2026-12-03",
+      "gate": "piece",
+      "status": "approved",
+      "notes": "Approved in chat (\"the rest are approved\") from docs/review/approvals.html, generated 2026-12-03."
     }
   ]
 }

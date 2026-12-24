@@ -1,9 +1,8 @@
 """Rail tunnel portal family: rail_tunnel_portal.py over the approved road portal helper _tunnel_portal.py
 (owner-approved references assets-source/refs/rail_tunnel_portal ref-2 for the look, ref-3 for the layout,
-2026-11-13; RL-Q1 O2). The approved helper is never edited: this file sets its module globals to the rail
-dimensions at import time, re-derives the values it computed from the road numbers, and routes four of its
-module-level names (`_islands`, `build_templates`, `jamb_stone`, `build_lod`) and its `export` through
-wrappers, so `_tunnel_portal.build_piece` runs unchanged.
+2026-11-13; RL-Q1 O2). This file sets the helper's module globals to the rail dimensions at import time,
+re-derives the values it computed from the road numbers, and routes four of its module-level names
+(`_islands`, `build_templates`, `jamb_stone`, `build_lod`) and its `export` through wrappers, so `_tunnel_portal.build_piece` runs unchanged.
 
 Section (m above the tile's level): a semicircular head of radius 2.6 springing at 2.4 (crown 5.0, about
 5.2 m clear at the springing), the 0.45 m voussoir ring, the 0.12 m keystone and the 0.28 m coping put the
@@ -66,15 +65,12 @@ PW_ = tp.PW
 # top gutter with the bottom rows one rounded period apart, and at 258 the 0.22 px slip across the
 # course joints failed the v wrap (normal 0.027 > 0.02, AO 0.064 > 0.06).
 tp.TEXEL = round(tp.PH * tp.TEXEL) / tp.PH
-tp._EXT = [tp.ring_pt(math.pi * i / 512, tp.RING) for i in range(513)]
 # The keystone's half width at its top (it spans one of SEGS ring divisions of the semicircle).
 SEGS = (11, 7, 5)
 tp.KEY_HALF = (tp.A + tp.RING + tp.KEY_UP) * math.sin(math.pi / SEGS[0] / 2)
 for lod_, segs in enumerate(SEGS):
     tp.LOD[lod_]["segs"] = segs
 tp.LOD[0]["coping"], tp.LOD[1]["coping"] = 13, 6
-# One strip per face cell near the ring: panel_cell below cuts each cell along the ring's own edge.
-tp.LOD[0]["strip"] = tp.LOD[1]["strip"] = 100.0
 tp.LOD[0]["fronds"] = 3
 tp.LOD[1]["frond_segs"] = 1
 tp.LAMP_S, tp.LAMP_Z0, tp.LAMP_Z1, tp.ARM_Z = 4.3, 2.95, 3.23, 3.51
@@ -116,7 +112,7 @@ TRAINS = ("train_engine", "train_carriage", "train_carriage_b")
 RAIL_TOP = 0.46  # _rail.RAIL_TOP: the vehicles' z = 0
 CLEAR_MIN = 0.15  # radial clearance the vehicles keep from the intrados and every portal vertex
 
-_STATE = {"lod": 0, "report": {}}
+_STATE = {"report": {}}
 
 
 # ---------------------------------------------------------------------------------------------
@@ -477,13 +473,14 @@ def open_parts(b, isl, lod):
     """The portal's `_open` slots: the stone lining from X_O to edge 0 and the ridge from X_1 (buried in
     the mound there) to edge 0."""
     n, u_start = OPEN_CELLS[lod], 0.0
+    x0 = X_O if lod < 2 else tp.lining_start(lod)  # LOD2 has no soffit
     if lod == 0:
         # LOD0 at true scale (the 256 px/m floor): whole panels back from edge 0, a part panel at X_O.
         xs = [X_O] + [X_E - PW_ * k for k in range(n - 1, -1, -1)]
         u_start = PW_ - (xs[1] - xs[0])
         assert 0.0 <= u_start < PW_, ("the open lining needs another LOD0 cell", u_start)
     else:
-        xs = [X_O + (X_E - X_O) * k / n for k in range(n + 1)]
+        xs = [x0 + (X_E - x0) * k / n for k in range(n + 1)]
     xs[-1] = X_E
     open_lining(b, isl, lod, xs, "stone_open", u_start)
     buried = [(s, h, mound(X_1, s, abs(s) < W)) for s, h in ridge_profile()]
@@ -513,7 +510,7 @@ def edge0_errors(o, lod):
 
 def split_back_slots(bm, isl):
     """The approved interior that the open lining replaces, onto `_back` slots: the dark lining, and the
-    barrel (stone faces mapped on the barrel island)."""
+    barrel (stone faces mapped on the barrel island behind the soffit; the ring's joints sample it too)."""
     lining, stone = tp.SLOTS.index("lining"), tp.SLOTS.index("stone")
     lb, bb = tp.SLOTS.index("lining_back"), tp.SLOTS.index("barrel_back")
     uv = bm.loops.layers.uv["UVMap"]
@@ -523,7 +520,7 @@ def split_back_slots(bm, isl):
         if f.material_index == lining:
             f.material_index = lb
             n["lining"] += 1
-        elif f.material_index == stone:
+        elif f.material_index == stone and f.calc_center_median().x > X_O:
             c = sum((l[uv].uv for l in f.loops), Vector((0.0, 0.0))) / len(f.loops)
             if x0 <= c.x * tp.ATLAS <= x1 and y0 <= c.y * tp.ATLAS <= y1:
                 f.material_index = bb
@@ -534,7 +531,6 @@ def split_back_slots(bm, isl):
 # ---------------------------------------------------------------------------------------------
 # Wrappers over the road helper
 _orig_islands, _orig_templates, _orig_jamb, _orig_build_lod = tp._islands, tp.build_templates, tp.jamb_stone, tp.build_lod
-_orig_panel_cell = tp.panel_cell
 
 
 def _islands():
@@ -567,105 +563,17 @@ class _Shift:
         return self.P(u, v + self.dv, dd)
 
 
-def jamb_stone(b, P, isl, mirror):
+def jamb_stone(b, P, isl, mirror, joint=None, under=False):
     """The template's jamb stone as the road builds it; in the LODs a stack of N_JAMB stones on the same
     islands, mirrored stone by stone."""
-    if getattr(P, "o", None) is not None:
+    if joint is None:
         return _orig_jamb(b, P, isl, mirror)
     tp.J = J_STONE
     try:
         for k in range(N_JAMB):
-            _orig_jamb(b, _Shift(P, k * HJ), isl, mirror != (k % 2 == 1))
+            _orig_jamb(b, _Shift(P, k * HJ), isl, mirror != (k % 2 == 1), joint, joint and k > 0)
     finally:
         tp.J = J
-
-
-def ring_top(lod):
-    """The ring stones' top edges on the face for this LOD, each as (s, h) by descending s: the voussoir
-    extrados vertices at r = RING (through the keystone's foot), the keystone's top at RING + KEY_UP;
-    and the keystone's top corner |s| (the vertical step between the two)."""
-    d = tp.LOD[lod]
-    ths = tp.ellipse_divisions(d["segs"])
-    nv = d["segs"]
-    g = tp.RING_JOINT / 2 / math.hypot(tp.A, tp.B) * 2
-    vous, key = [], []
-    for i in range(nv):
-        t0, t1 = ths[i] + (g if i else 0.0), ths[i + 1] - (g if i < nv - 1 else 0.0)
-        ts = [t0 + (t1 - t0) * q / d["sub"] for q in range(d["sub"] + 1)]
-        vous += [tp.ring_pt(t, RING) for t in ts]
-        if i == nv // 2:
-            key = [tp.ring_pt(t, RING + tp.KEY_UP) for t in ts]
-    return sorted(vous, key=lambda p: -p[0]), sorted(key, key=lambda p: -p[0]), key[0][0]
-
-
-def _top_at(poly, s):
-    s = min(max(s, poly[-1][0]), poly[0][0])  # a cut at the polyline's end lands a rounding error outside
-    for (s0, h0), (s1, h1) in zip(poly, poly[1:]):
-        if s1 <= s <= s0:
-            return h0 + (h1 - h0) * ((s - s0) / (s1 - s0) if s1 != s0 else 0.0)
-    raise AssertionError(("no ring top at", s))
-
-
-def panel_cell(b, P, isl, u0, u1, v0, v1, slot="stone", bottom=None, scale=1.0, expect=None, name="panel"):
-    """The road's panel cell; a face cell cut by the ring (`bottom` given) instead follows the ring's own
-    top edges exactly: the voussoirs', the keystone's, with vertical steps at the jambs' outer edges
-    (|s| = A + RING) and the keystone's top corners. The road cuts along a chord per 0.4 m strip, which
-    opens wedges beside a 2.4 m springing."""
-    if bottom is None or not isinstance(P, tp.FaceMap):
-        return _orig_panel_cell(b, P, isl, u0, u1, v0, v1, slot, bottom, scale, expect, name)
-    vous, key, s_key = ring_top(_STATE["lod"])
-    sc, hc = P.s_c, P.h_c
-    steps = (A + RING, s_key, -s_key, -(A + RING))
-    cuts = sorted({u0, u1, *[sc - s for s in steps if u0 < sc - s < u1]})
-    for ua, ub in zip(cuts, cuts[1:]):
-        sm = sc - (ua + ub) / 2
-        if abs(sm) >= A + RING:
-            _orig_panel_cell(b, P, isl, ua, ub, v0, v1, slot, None, scale, expect, name)
-            continue
-        poly = key if abs(sm) <= s_key else vous
-        us = [ua] + sorted(sc - s for s, _ in poly if ua < sc - s < ub) + [ub]
-        raw = [(u, _top_at(poly, sc - u) - hc) for u in us]
-        bot = []
-        for k, (u, v) in enumerate(raw):
-            bot.append((u, max(v0, v)))
-            if k + 1 < len(raw):
-                un, vn = raw[k + 1]
-                if min(v, vn) < v0 < max(v, vn):
-                    bot.append((u + (un - u) * (v0 - v) / (vn - v), v0))
-        out = []
-        for k, (u, v) in enumerate(bot):
-            if v <= v1:
-                out.append((u, v))
-            if k + 1 < len(bot):
-                un, vn = bot[k + 1]
-                if (v < v1) != (vn < v1) and min(v, vn) < v1 < max(v, vn):
-                    out.append((u + (un - u) * (v1 - v) / (vn - v), v1))
-        if len(out) < 2 or max(v1 - v for _, v in out) < 0.01:
-            continue
-        pts = out + [(out[-1][0], v1), (out[0][0], v1)]
-        pts = [p for k, p in enumerate(pts) if p != pts[k - 1]]
-        if len(pts) < 3:
-            continue
-        b.face([P(u, v) for u, v in pts], [isl[name].uv(u / scale, v / scale) for u, v in pts], slot, expect)
-
-
-def crown_cap(b, isl):
-    """LOD2's face over the keystone (|s| <= KEY_HALF): the road's LOD2 leaves it to a keystone that meets
-    the coping, which this LOD's five-division keystone does not. Same cells and maps as the road's LOD2
-    face rows."""
-    sc = tp.LOD[2]["scale"]
-    step = tp.PW * sc
-    for ri, (r, h0, h1) in enumerate(tp.panel_rows(FACE_TOP, sc)):
-        hc = r * PH * sc
-        s_c = W + (0.83 * (ri + 1)) % tp.PW * sc
-        while s_c - step > W:
-            s_c -= step
-        while s_c > -W:
-            lo, hi = max(s_c - step, -W, -tp.KEY_HALF), min(s_c, W, tp.KEY_HALF)
-            if hi > lo + 1e-6:
-                panel_cell(b, tp.FaceMap(s_c, hc), isl, s_c - hi, s_c - lo, h0 - hc, h1 - hc, bottom=lambda u: 0.0,
-                           scale=sc, expect=(-1.0, 0.0, 0.0), name="panel")
-            s_c -= step
 
 
 def strip_road_parts(bm, lod, isl):
@@ -684,7 +592,7 @@ def strip_road_parts(bm, lod, isl):
             elif all(abs(x - X_E) < 1e-6 for x in xs):
                 gone.append(f)  # the road's back face
             elif lod == 2 and all(abs(x - (X_F - tp.V_PROUD)) < 1e-6 for x in xs) and \
-                    all(A - 1e-6 <= abs(y) <= A + RING + 1e-6 for y in ys) and max(zs) < J - tp.RING_JOINT / 2:
+                    all(A - 1e-6 <= abs(y) <= A + RING + 1e-6 for y in ys) and max(zs) <= J + 1e-6:
                 gone.append(f)  # LOD2's jamb fronts
     bmesh.ops.delete(bm, geom=gone, context="FACES")
     return len(gone)
@@ -692,11 +600,11 @@ def strip_road_parts(bm, lod, isl):
 
 def lod2_jambs(b, isl):
     """LOD2's jamb front, one quad a side mapped onto one stone's island height."""
-    top = J - tp.RING_JOINT
-    k = (HJ - tp.RING_JOINT) / (top + tp.JAMB_BURY)
+    top = J + tp.JAMB_BURY
+    k = HJ / top
     for side in (1, -1):
         jm = tp.JambMap(side)
-        q = [(0.0, 0.0), (RING, 0.0), (RING, top + tp.JAMB_BURY), (0.0, top + tp.JAMB_BURY)]
+        q = [(0.0, 0.0), (RING, 0.0), (RING, top), (0.0, top)]
         m = (lambda u: RING - u) if side < 0 else (lambda u: u)
         b.face([jm(u, v, tp.V_PROUD) for u, v in q], [isl["jamb_front"].uv(m(u), v * k) for u, v in q], "stone",
                (-1.0, 0.0, 0.0))
@@ -840,7 +748,6 @@ def train_clearance(trains):
 
 # ---------------------------------------------------------------------------------------------
 def build_lod(spec, lod, isl, mats):
-    _STATE["lod"] = lod
     o = _orig_build_lod(spec, lod, isl, mats)
     d = MOUND[lod]
     b = tp.Builder(tp.SLOTS)
@@ -853,7 +760,6 @@ def build_lod(spec, lod, isl, mats):
     n0 = len(b.bm.faces)
     if lod == 2:
         lod2_jambs(b, isl)
-        crown_cap(b, isl)
     cells = add_mound(b, d, isl)
     end_returns(b, isl, lod)
     back_face(b, isl, d["back"])
@@ -904,7 +810,6 @@ tp._islands = _islands
 tp.build_templates = build_templates
 tp.jamb_stone = jamb_stone
 tp.build_lod = build_lod
-tp.panel_cell = panel_cell
 
 
 class _Export:

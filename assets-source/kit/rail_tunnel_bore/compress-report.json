@@ -1,11 +1,11 @@
 {
   "name": "rail_tunnel_bore",
-  "date": "2026-11-15T06:32:19.183Z",
+  "date": "2026-12-23T23:53:44.874Z",
   "toolVersions": {
-    "gltfTransform": "4.3.0",
-    "meshoptimizer": "0.25.0",
+    "gltfTransform": "4.5.1",
+    "meshoptimizer": "1.3.0",
     "ktxSoftware": "ktx version: v4.4.2",
-    "node": "v24.18.0"
+    "node": "v26.15.1"
   },
   "settings": {
     "meshopt": "EXT_meshopt_compression QUANTIZE (FLOAT attributes)",
@@ -213,6 +213,6 @@
   },
   "glb": {
     "bytes": 113236,
-    "sha256": "f62fe590f94a7f83dd7a7321f46455ec6fa4f61dd9b7697d495a21202dbcca9b"
+    "sha256": "77581d99867cba2836a17971ced285fdf4b41876cc0b1f0a6f71f3b19f682468"
   }
 }

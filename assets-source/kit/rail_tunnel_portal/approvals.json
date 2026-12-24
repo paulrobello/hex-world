@@ -34,5 +34,28 @@
     "revision": "open-2",
     "requested": "2026-12-23",
     "notes": "Pending owner re-check; not an approval. A complete tunnel's mouth no longer has turf hanging into it: the mound's cells over the mouth (x 12.156 to edge 0, |s| under 2.167 m at LOD0) are on a new turf_back slot, hidden while the tunnel is complete. A lone or incomplete portal draws the same triangles, normals and UVs in every LOD, and the baked maps and KTX2 files are byte-identical. LOD1 is 822 tris (was 815) and LOD2 253 (was 247), LOD0 stays 1,739. Stills to review: docs/checkpoints/ride-train/ride-tunnel-end.jpg and ride-tunnel-engine-under.jpg. The controller records the owner's decision."
+  },
+  {
+    "gate": "piece",
+    "status": "pending",
+    "revision": "arch-joints",
+    "requested": "2026-12-23",
+    "notes": "Pending owner review; not an approval. The arch joints are closed at every LOD: at LOD0 each is a closed V groove 15 mm wide on the darkest stone of the existing maps, at LOD1 and LOD2 the stones touch, and the wall runs on behind the ring to the opening. The jamb joints and LOD2's missing half metre behind the ring are closed too. The generator now casts rays at the arch at every LOD, lone and complete, and fails on any that gets through. The baked maps and KTX2 files are byte-identical. Triangles: LOD0 1,765 (was 1,739), LOD1 811 (was 822), LOD2 252 (was 253). Stills to review: docs/checkpoints/tunnel-arch-joints/joints-close.jpg, docs/checkpoints/tunnel-arch-joints/joints-inside.jpg and docs/checkpoints/tunnel-arch-joints/lod-handover.jpg. The controller records the owner's decision."
+  },
+  {
+    "who": "Paul Robello (owner)",
+    "when": "2026-12-23",
+    "gate": "piece",
+    "status": "approved",
+    "revision": "open-2",
+    "notes": "Approved in chat (\"approved, use all recommendations\"): TJQ5 O1, from the review page https://artifacts.pardev.net/a/01a2a57e2c4070a4a09277783fbe0bc8."
+  },
+  {
+    "who": "Paul Robello (owner)",
+    "when": "2026-12-23",
+    "gate": "piece",
+    "status": "approved",
+    "revision": "arch-joints",
+    "notes": "Approved in chat (\"approved, use all recommendations\"): TJQ1 O1, from the review page https://artifacts.pardev.net/a/01a2a57e2c4070a4a09277783fbe0bc8."
   }
 ]

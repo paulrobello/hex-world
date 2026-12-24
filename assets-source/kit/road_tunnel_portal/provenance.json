@@ -4,7 +4,7 @@
   "route": "scripted",
   "generator": {
     "path": "scripts/blender/kit/road_tunnel_portal.py",
-    "sha256": "41e289e7e484822f7886f2642c581453417122e3e39ef8043e97bb9c42048740"
+    "sha256": "cfb092ff59f22829add2d85c935f3a2ec5aab5589db6b6ea752e2460e3d8338c"
   },
   "generatorDeps": [
     {
@@ -21,11 +21,11 @@
     },
     {
       "path": "scripts/blender/kit/_tunnel_portal.py",
-      "sha256": "bf17880cffebb3a8dce893323580a9d06245b51ce94c22417dc671cd3a5ce18e"
+      "sha256": "dafe134d54654b44be97f277c89fcc471fe869f53a5289fcf5e759225de4dfab"
     },
     {
       "path": "scripts/blender/kit/_tunnel_portal_open.py",
-      "sha256": "e17b236dcb0c39b2705fc64bc8d9b4e52abd4f615da1d310a0bb69eea86196ab"
+      "sha256": "c76d90f88dae966eb0a32bc7d5983939f4176a444b5653e98432f598930660e5"
     }
   ],
   "authoringAgent": {
@@ -34,10 +34,10 @@
   },
   "blender": "5.2.2 LTS",
   "toolVersions": {
-    "gltfTransform": "4.3.0",
-    "meshoptimizer": "0.25.0",
+    "gltfTransform": "4.5.1",
+    "meshoptimizer": "1.3.0",
     "ktxSoftware": "ktx version: v4.4.2",
-    "node": "v24.18.0"
+    "node": "v26.15.1"
   },
   "bake": {
     "aoDistanceM": 0.12,
@@ -328,13 +328,45 @@
     },
     "lod2Drops": {},
     "lodTris": [
-      1474,
+      1478,
       668,
-      185
+      206
     ],
     "marginPx": 8,
     "maxRayDistanceM": 0.12,
     "portal": {
+      "archClosed": {
+        "lod0.complete": {
+          "leaks": 0,
+          "openingIntrusionM": 0,
+          "rays": 194417
+        },
+        "lod0.lone": {
+          "leaks": 0,
+          "openingIntrusionM": 0,
+          "rays": 194417
+        },
+        "lod1.complete": {
+          "leaks": 0,
+          "openingIntrusionM": 0,
+          "rays": 176295
+        },
+        "lod1.lone": {
+          "leaks": 0,
+          "openingIntrusionM": 0,
+          "rays": 176295
+        },
+        "lod2.complete": {
+          "leaks": 0,
+          "openingIntrusionM": 0,
+          "rays": 170400
+        },
+        "lod2.lone": {
+          "leaks": 0,
+          "openingIntrusionM": 0,
+          "rays": 170400
+        }
+      },
       "colliderX": [
         11.526,
         13.856
@@ -363,9 +395,9 @@
         "min": 175.60116631984044
       },
       "stone": {
-        "faces": 741,
-        "max": 288.13015248984277,
-        "median": 258.00002235172883,
+        "faces": 745,
+        "max": 288.1436722996061,
+        "median": 257.9999938196703,
         "min": 79.38447056318715
       }
     }
@@ -373,18 +405,18 @@
   "lods": [
     {
       "lod": 0,
-      "tris": 1474,
+      "tris": 1478,
       "ratio": 1
     },
     {
       "lod": 1,
       "tris": 668,
-      "ratio": 0.4531886024423338
+      "ratio": 0.4519621109607578
     },
     {
       "lod": 2,
-      "tris": 185,
-      "ratio": 0.1255088195386703
+      "tris": 206,
+      "ratio": 0.13937753721244925
     }
   ],
   "collider": {
@@ -400,9 +432,9 @@
       "min": 175.60116631984044
     },
     "stone": {
-      "faces": 741,
-      "max": 288.13015248984277,
-      "median": 258.00002235172883,
+      "faces": 745,
+      "max": 288.1436722996061,
+      "median": 257.9999938196703,
       "min": 79.38447056318715
     }
   },
@@ -415,7 +447,7 @@
         "bc7": 1073363,
         "astc": 1071540
       },
-      "glbBytes": 128936
+      "glbBytes": 132360
     },
     "textureEncodes": [
       {
@@ -548,8 +580,8 @@
   "derivedFiles": [
     {
       "path": "assets/kit/p1/road_tunnel_portal/road_tunnel_portal.glb",
-      "sha256": "87b1c67c4063eec250276490720af3997fef51f4869fd3112faa41e14812b051",
-      "bytes": 128936
+      "sha256": "bf4aff06419474e77d52eb148892e93e80f97bc846ee13a2fb287c44b355e33a",
+      "bytes": 132360
     },
     {
       "path": "assets/kit/p1/road_tunnel_portal/road_tunnel_portal.albedo.bc7.ktx2",
@@ -644,7 +676,7 @@
   "license": "MIT (original work, Hex World repo)",
   "validation": {
     "pass": true,
-    "date": "2026-11-15T05:56:51.630Z",
+    "date": "2026-12-24T00:26:30.230Z",
     "checks": [
       "kit_gate geometry",
       "kit_gate textures",
@@ -677,6 +709,28 @@
       "status": "pending",
       "requested": "2026-11-14",
       "notes": "Pending owner review; not an approval. Open tunnels (owner 2026-11-14): exterior unchanged, interior extension: owner re-check. The lining runs on from the back plane x 13.656 to the cell edge x 13.856 (its UVs unchanged in front of the back wall), the back wall stays the road_tunnel_portal_back slot at x 13.656 for the runtime to hide while the tunnel is complete, and the stone back face at x 13.856 is cut round the opening with a back-slot patch behind it (_tunnel_portal_open.py; _tunnel_portal.py unchanged). The albedo, normal and ORM maps are byte-identical; the masks differ only in 16 unused rows above the lining island. Review sheet: docs/checkpoints/road_tunnel_bore/sheet.jpg. The controller records the owner's decision."
+    },
+    {
+      "who": "Paul Robello (owner)",
+      "when": "2026-12-03",
+      "gate": "piece",
+      "status": "approved",
+      "notes": "Approved in chat (\"the rest are approved\") from docs/review/approvals.html, generated 2026-12-03."
+    },
+    {
+      "gate": "piece",
+      "status": "pending",
+      "revision": "arch-joints",
+      "requested": "2026-12-23",
+      "notes": "Pending owner review; not an approval. The arch joints are closed at every LOD: at LOD0 each is a closed V groove 15 mm wide on the darkest stone of the existing maps, at LOD1 and LOD2 the stones touch, and the wall runs on behind the ring to the opening. The open wedges between ring and wall, and LOD2's missing half metre behind the ring, are closed too. The generator now casts rays at the arch at every LOD, lone and complete, and fails on any that gets through. The baked maps and KTX2 files are byte-identical. Triangles: LOD0 1,478 (was 1,474), LOD1 668 (unchanged), LOD2 206 (was 185). Stills to review: docs/checkpoints/tunnel-arch-joints/joints-close.jpg, docs/checkpoints/tunnel-arch-joints/joints-inside.jpg and docs/checkpoints/tunnel-arch-joints/lod-handover.jpg. The controller records the owner's decision."
+    },
+    {
+      "who": "Paul Robello (owner)",
+      "when": "2026-12-23",
+      "gate": "piece",
+      "status": "approved",
+      "revision": "arch-joints",
+      "notes": "Approved in chat (\"approved, use all recommendations\"): TJQ1 O1, from the review page https://artifacts.pardev.net/a/01a2a57e2c4070a4a09277783fbe0bc8."
     }
   ]
 }

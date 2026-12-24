@@ -5,8 +5,7 @@ cut round the opening so the bore shows through it. The back wall stays its own 
 X_B, plus a patch of it behind the opening at X_E, so a lone portal looks as it did from the front and stays
 closed from behind; the runtime hides the `_back` slot while the tunnel is complete.
 
-The approved helper _tunnel_portal.py is never edited: this file wraps two of its module-level names
-(`build_lod`, `compose_maps`), so `_tunnel_portal.build_piece` runs unchanged. The exterior is untouched:
+This file wraps two of _tunnel_portal.py's module-level names (`build_lod`, `compose_maps`), so `_tunnel_portal.build_piece` runs unchanged. The exterior is untouched:
 face, ring, keystone, jambs, coping, turf, ferns and lanterns come out of the helper as before, and the
 lining keeps its UVs over the part in front of the back wall (its X_B end moves to X_E with v extrapolated
 along the same line).
@@ -66,9 +65,8 @@ def _face(bm, uvl, pts, uvs, slot):
 
 def build_lod(spec, lod, isl, mats):
     o = _base_build_lod(spec, lod, isl, mats)
-    d = tp.LOD[lod]
     X_B, X_E, A, J, W, TOP, BURY = tp.X_B, tp.X_E, tp.A, tp.J, tp.W, tp.TOP, tp.BURY
-    xl = tp.X_F + tp.SOFFIT + (tp.BARREL if lod < 2 else 0.0)
+    xl = tp.lining_start(lod)
     v_end = (X_E - xl) / (X_B - xl)
     li, pi_ = isl["lining"], isl["panel"]
     i_lin, i_stone = tp.SLOTS.index("lining"), tp.SLOTS.index("stone")
@@ -112,7 +110,7 @@ def build_lod(spec, lod, isl, mats):
         spring, low = (side * A, J), (side * A, -BURY)
         for tri in ((low, foot, spring), (foot, top, spring), (top, edge, spring)):
             stone(list(tri), a0)
-    pts = [tp.intrados(t) for t in tp.ellipse_divisions(d["segs"] * d["sub"])]
+    pts = tp.arch_line(lod)
     right = [p for p in pts if p[0] > 1e-9]
     mid = [(0.0, p[1]) for p in pts if abs(p[0]) <= 1e-9]
     left = [p for p in pts if p[0] < -1e-9]

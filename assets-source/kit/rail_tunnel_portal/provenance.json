@@ -21,11 +21,11 @@
     },
     {
       "path": "scripts/blender/kit/_tunnel_portal.py",
-      "sha256": "bf17880cffebb3a8dce893323580a9d06245b51ce94c22417dc671cd3a5ce18e"
+      "sha256": "dafe134d54654b44be97f277c89fcc471fe869f53a5289fcf5e759225de4dfab"
     },
     {
       "path": "scripts/blender/kit/_tunnel_portal_rail.py",
-      "sha256": "9c1676cc3842f9662355c1ee2c6557920a99136ec5db9508269b5f13b86b31d4"
+      "sha256": "aae348cfc1d30ddc543cbd1a63fc2a8043326cd5999199607500e2593e78eb1e"
     }
   ],
   "authoringAgent": {
@@ -77,7 +77,7 @@
         },
         "panel.normal": {
           "u": 0.0009648822597227991,
-          "v": 0.00006586148083442822
+          "v": 6.586148083442822e-05
         }
       }
     },
@@ -330,13 +330,45 @@
       "rail_tunnel_portal_barrel_back": "LOD2 draws no barrel, as approved: its lining starts at the soffit (the 0.75 m barrel is 2.4 px at 400 m, inside the arch's shadow)"
     },
     "lodTris": [
-      1739,
-      822,
-      253
+      1765,
+      811,
+      252
     ],
     "marginPx": 8,
     "maxRayDistanceM": 0.12,
     "portal": {
+      "archClosed": {
+        "lod0.complete": {
+          "leaks": 0,
+          "openingIntrusionM": 0,
+          "rays": 834923
+        },
+        "lod0.lone": {
+          "leaks": 0,
+          "openingIntrusionM": 0,
+          "rays": 834923
+        },
+        "lod1.complete": {
+          "leaks": 0,
+          "openingIntrusionM": 0,
+          "rays": 815061
+        },
+        "lod1.lone": {
+          "leaks": 0,
+          "openingIntrusionM": 0,
+          "rays": 815061
+        },
+        "lod2.complete": {
+          "leaks": 0,
+          "openingIntrusionM": 0,
+          "rays": 805288
+        },
+        "lod2.lone": {
+          "leaks": 0,
+          "openingIntrusionM": 0,
+          "rays": 805288
+        }
+      },
       "archNode": [
         11.1,
         0
@@ -368,7 +400,7 @@
               "glass": 16,
               "iron": 328,
               "lining_back": 48,
-              "stone": 572,
+              "stone": 598,
               "stone_back": 18,
               "stone_open": 224,
               "turf": 148,
@@ -397,7 +429,7 @@
               "glass": 16,
               "iron": 120,
               "lining_back": 18,
-              "stone": 335,
+              "stone": 324,
               "stone_back": 18,
               "stone_open": 56,
               "turf": 52,
@@ -409,7 +441,7 @@
           "lod2": {
             "moundCells": 14,
             "portalSweepAt": [
-              8.306,
+              7.816,
               0,
               4.873,
               "stone_open"
@@ -425,7 +457,7 @@
               "glass": 16,
               "iron": 24,
               "lining_back": 14,
-              "stone": 81,
+              "stone": 80,
               "stone_back": 8,
               "stone_open": 16,
               "turf": 24,
@@ -614,28 +646,28 @@
         "min": 175.66704949893384
       },
       "stone": {
-        "faces": 570,
-        "max": 289.1198572071695,
-        "median": 258.0969412781493,
-        "min": 241.31557517095465
+        "faces": 598,
+        "max": 289.1476226550065,
+        "median": 258.09693855584254,
+        "min": 217.38170031728373
       }
     }
   },
   "lods": [
     {
       "lod": 0,
-      "tris": 1739,
+      "tris": 1765,
       "ratio": 1
     },
     {
       "lod": 1,
-      "tris": 822,
-      "ratio": 0.47268545140885565
+      "tris": 811,
+      "ratio": 0.4594900849858357
     },
     {
       "lod": 2,
-      "tris": 253,
-      "ratio": 0.14548591144335826
+      "tris": 252,
+      "ratio": 0.14277620396600565
     }
   ],
   "collider": {
@@ -651,10 +683,10 @@
       "min": 175.66704949893384
     },
     "stone": {
-      "faces": 570,
-      "max": 289.1198572071695,
-      "median": 258.0969412781493,
-      "min": 241.31557517095465
+      "faces": 598,
+      "max": 289.1476226550065,
+      "median": 258.09693855584254,
+      "min": 217.38170031728373
     }
   },
   "compression": {
@@ -666,7 +698,7 @@
         "bc7": 1103227,
         "astc": 1101720
       },
-      "glbBytes": 176012
+      "glbBytes": 180108
     },
     "textureEncodes": [
       {
@@ -799,8 +831,8 @@
   "derivedFiles": [
     {
       "path": "assets/kit/p1/rail_tunnel_portal/rail_tunnel_portal.glb",
-      "sha256": "d6ecea12f7f783388c2f22e4bd98e58a297ab64f57d4b0cedcadf43471ebdd36",
-      "bytes": 176012
+      "sha256": "97ee6d516e32d801a68e369abfe2adbaec5075243baf8bbb0238088a0d6a804c",
+      "bytes": 180108
     },
     {
       "path": "assets/kit/p1/rail_tunnel_portal/rail_tunnel_portal.albedo.bc7.ktx2",
@@ -904,7 +936,7 @@
   "license": "MIT (original work, Hex World repo)",
   "validation": {
     "pass": true,
-    "date": "2026-12-23T18:50:30.423Z",
+    "date": "2026-12-24T00:26:38.349Z",
     "checks": [
       "kit_gate geometry",
       "kit_gate textures",
@@ -959,6 +991,29 @@
       "revision": "open-2",
       "requested": "2026-12-23",
       "notes": "Pending owner re-check; not an approval. A complete tunnel's mouth no longer has turf hanging into it: the mound's cells over the mouth (x 12.156 to edge 0, |s| under 2.167 m at LOD0) are on a new turf_back slot, hidden while the tunnel is complete. A lone or incomplete portal draws the same triangles, normals and UVs in every LOD, and the baked maps and KTX2 files are byte-identical. LOD1 is 822 tris (was 815) and LOD2 253 (was 247), LOD0 stays 1,739. Stills to review: docs/checkpoints/ride-train/ride-tunnel-end.jpg and ride-tunnel-engine-under.jpg. The controller records the owner's decision."
+    },
+    {
+      "gate": "piece",
+      "status": "pending",
+      "revision": "arch-joints",
+      "requested": "2026-12-23",
+      "notes": "Pending owner review; not an approval. The arch joints are closed at every LOD: at LOD0 each is a closed V groove 15 mm wide on the darkest stone of the existing maps, at LOD1 and LOD2 the stones touch, and the wall runs on behind the ring to the opening. The jamb joints and LOD2's missing half metre behind the ring are closed too. The generator now casts rays at the arch at every LOD, lone and complete, and fails on any that gets through. The baked maps and KTX2 files are byte-identical. Triangles: LOD0 1,765 (was 1,739), LOD1 811 (was 822), LOD2 252 (was 253). Stills to review: docs/checkpoints/tunnel-arch-joints/joints-close.jpg, docs/checkpoints/tunnel-arch-joints/joints-inside.jpg and docs/checkpoints/tunnel-arch-joints/lod-handover.jpg. The controller records the owner's decision."
+    },
+    {
+      "who": "Paul Robello (owner)",
+      "when": "2026-12-23",
+      "gate": "piece",
+      "status": "approved",
+      "revision": "open-2",
+      "notes": "Approved in chat (\"approved, use all recommendations\"): TJQ5 O1, from the review page https://artifacts.pardev.net/a/01a2a57e2c4070a4a09277783fbe0bc8."
+    },
+    {
+      "who": "Paul Robello (owner)",
+      "when": "2026-12-23",
+      "gate": "piece",
+      "status": "approved",
+      "revision": "arch-joints",
+      "notes": "Approved in chat (\"approved, use all recommendations\"): TJQ1 O1, from the review page https://artifacts.pardev.net/a/01a2a57e2c4070a4a09277783fbe0bc8."
     }
   ]
 }

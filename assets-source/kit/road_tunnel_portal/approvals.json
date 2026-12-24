@@ -20,5 +20,20 @@
     "gate": "piece",
     "status": "approved",
     "notes": "Approved in chat (\"the rest are approved\") from docs/review/approvals.html, generated 2026-12-03."
+  },
+  {
+    "gate": "piece",
+    "status": "pending",
+    "revision": "arch-joints",
+    "requested": "2026-12-23",
+    "notes": "Pending owner review; not an approval. The arch joints are closed at every LOD: at LOD0 each is a closed V groove 15 mm wide on the darkest stone of the existing maps, at LOD1 and LOD2 the stones touch, and the wall runs on behind the ring to the opening. The open wedges between ring and wall, and LOD2's missing half metre behind the ring, are closed too. The generator now casts rays at the arch at every LOD, lone and complete, and fails on any that gets through. The baked maps and KTX2 files are byte-identical. Triangles: LOD0 1,478 (was 1,474), LOD1 668 (unchanged), LOD2 206 (was 185). Stills to review: docs/checkpoints/tunnel-arch-joints/joints-close.jpg, docs/checkpoints/tunnel-arch-joints/joints-inside.jpg and docs/checkpoints/tunnel-arch-joints/lod-handover.jpg. The controller records the owner's decision."
+  },
+  {
+    "who": "Paul Robello (owner)",
+    "when": "2026-12-23",
+    "gate": "piece",
+    "status": "approved",
+    "revision": "arch-joints",
+    "notes": "Approved in chat (\"approved, use all recommendations\"): TJQ1 O1, from the review page https://artifacts.pardev.net/a/01a2a57e2c4070a4a09277783fbe0bc8."
   }
 ]

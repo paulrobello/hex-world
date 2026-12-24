@@ -289,13 +289,45 @@
     "rail_tunnel_portal_barrel_back": "LOD2 draws no barrel, as approved: its lining starts at the soffit (the 0.75 m barrel is 2.4 px at 400 m, inside the arch's shadow)"
   },
   "lodTris": [
-    1739,
-    822,
-    253
+    1765,
+    811,
+    252
   ],
   "marginPx": 8,
   "maxRayDistanceM": 0.12,
   "portal": {
+    "archClosed": {
+      "lod0.complete": {
+        "leaks": 0,
+        "openingIntrusionM": 0.0,
+        "rays": 834923
+      },
+      "lod0.lone": {
+        "leaks": 0,
+        "openingIntrusionM": 0.0,
+        "rays": 834923
+      },
+      "lod1.complete": {
+        "leaks": 0,
+        "openingIntrusionM": 0.0,
+        "rays": 815061
+      },
+      "lod1.lone": {
+        "leaks": 0,
+        "openingIntrusionM": 0.0,
+        "rays": 815061
+      },
+      "lod2.complete": {
+        "leaks": 0,
+        "openingIntrusionM": 0.0,
+        "rays": 805288
+      },
+      "lod2.lone": {
+        "leaks": 0,
+        "openingIntrusionM": 0.0,
+        "rays": 805288
+      }
+    },
     "archNode": [
       11.1,
       0.0
@@ -327,7 +359,7 @@
             "glass": 16,
             "iron": 328,
             "lining_back": 48,
-            "stone": 572,
+            "stone": 598,
             "stone_back": 18,
             "stone_open": 224,
             "turf": 148,
@@ -356,7 +388,7 @@
             "glass": 16,
             "iron": 120,
             "lining_back": 18,
-            "stone": 335,
+            "stone": 324,
             "stone_back": 18,
             "stone_open": 56,
             "turf": 52,
@@ -368,7 +400,7 @@
         "lod2": {
           "moundCells": 14,
           "portalSweepAt": [
-            8.306,
+            7.816,
             0.0,
             4.873,
             "stone_open"
@@ -384,7 +416,7 @@
             "glass": 16,
             "iron": 24,
             "lining_back": 14,
-            "stone": 81,
+            "stone": 80,
             "stone_back": 8,
             "stone_open": 16,
             "turf": 24,
@@ -573,10 +605,10 @@
       "min": 175.66704949893384
     },
     "stone": {
-      "faces": 570,
-      "max": 289.1198572071695,
-      "median": 258.0969412781493,
-      "min": 241.31557517095465
+      "faces": 598,
+      "max": 289.1476226550065,
+      "median": 258.09693855584254,
+      "min": 217.38170031728373
     }
   }
 }

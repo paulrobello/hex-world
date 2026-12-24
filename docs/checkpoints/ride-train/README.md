@@ -56,7 +56,7 @@ Numbers: boarding reach 3.0 m from the vehicle's side; trains run at 6 m/s.
 - **RTF1, tunnels were walled at both ends.** A complete tunnel hides its portals' back walls, but once a tile settled the
   walls were drawn by the instanced path, which ignores visibility. Trains ran through a stone wall. Riding made it obvious; it
   showed in plain walk mode too. Fixed in `hex-play` (`chunks.rs`, `coalesce.rs`) with two tests.
-  Seen fixed on a rail tunnel only: the road portal's back wall takes the same path, but no road tunnel was looked at.
+  Seen fixed on a rail tunnel first, and since then on road tunnels too (`docs/checkpoints/tunnel-arch-joints/`, TJF7).
   The same fault drew the open-tunnel ridge on a lone portal, so the six `rail_tunnel_portal` thumbnails were rendered again
   (`make thumbs` on the reference host changed nothing else).
 - **RTF2, turf in the tunnel, fixed.** Three separate faults, seen on complete rail tunnels:
@@ -67,12 +67,14 @@ Numbers: boarding reach 3.0 m from the vehicle's side; trains run at 6 m/s.
     3.80 m, under the engine seat's 3.91 m eye, so their tops showed. The ground now opens over the bore.
   - A tunnel completed after its cover had settled kept that cover's soil walls and flowers inside the bore. The ride scripts
     place everything at once, so they never showed it. Before and after: `tunnel-before-after.jpg`. The soil walls of a road
-    tunnel take the same path and the same fix, but no road tunnel was looked at.
+    tunnel take the same path and the same fix, since seen in `docs/checkpoints/tunnel-arch-joints/` (TJF7).
   - Left as it is: beyond 400 m the coarse cover ground still crosses the top of the mouth, seen from outside and above 4 m.
 
-- **RTF3, not fixed.** The 15 mm joints between the portal's arch stones are open, so the sky shows through one for a moment as the
-  engine seat goes under (top right of `arch-joint-sky.jpg`, taken 0.7 m further out than `ride-tunnel-engine-under.jpg`). The
-  approved portal has always had them, and the road portal has them too.
+- **RTF3, fixed separately.** The 15 mm joints between the portal's arch stones were open, so the sky showed through one for a moment
+  as the engine seat went under (top right of `arch-joint-sky.jpg`, taken 0.7 m further out than `ride-tunnel-engine-under.jpg`, and
+  kept as the record of the fault). The road portal had them too. Both are closed and await the owner's look:
+  `docs/checkpoints/tunnel-arch-joints/`. `ride-tunnel-mouth.jpg`, `ride-tunnel-end.jpg` and `ride-tunnel-engine-mouth.jpg`
+  were taken again with the closed joints.
 
 ## Questions for the owner
 
