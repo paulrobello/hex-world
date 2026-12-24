@@ -376,3 +376,13 @@ Page https://artifacts.pardev.net/a/01a2a564eac177dda2fd7453afc30600, branch `fi
 - **THA1.** Merge the fix (pools start at the vehicle's front; the engine's lamp sits on its smokebox)? O1 merge (recommended) / O2 another pass.
 - **THQ1.** Other vehicles still throw one straight-edged pool. O1 leave it / O2 two soft pools per car like the player's, as a separate change (recommended).
 - **Owner report** (2026-12-23, on the crossing pair: "the before and after at the train crossing shows light shining from the car toward the left"): the light is a sedan's, hidden behind the engine on the far side. Two older faults: a pool passes under a vehicle in front of it, and it is a flat sheet, so the crossing's raised deck hides it (the pickup's own light too). Both are fixed on this branch before THA1 goes back to the owner. THA1 and THQ1 are not answered.
+
+## Tunnel arch joints (2026-12-23, card `01a2a48b3dbf`)
+
+Page https://artifacts.pardev.net/a/, branch `worktree-agent-a3bba5b464162b1f0` (`f3ff51b`), evidence `docs/checkpoints/tunnel-arch-joints/` on that branch. checkall-ci passes (1,684 tests).
+
+- **TJQ1.** Merge the closed joints, including how faint they are in shade? O1 merge (recommended) / O2 another pass.
+- **TJQ2.** The joints get fainter when LOD1 takes over at 150 m. O1 leave it (recommended) / O2 real grooves at LOD1.
+- **TJQ3.** Hide the dark ring where the road portal meets the bore (asked as RT-Q2, 2026-11-14)? O1 yes, as a separate change (recommended) / O2 leave it.
+- **TJQ4.** The rail track turns from brown to grey at 150 m, an older fault. O1 fix as a separate change (recommended) / O2 leave it.
+- **TJQ5.** The rail portal's pending `open-2` review (2026-12-23): no turf hanging into a complete tunnel's mouth, live since the train ride. O1 approve (recommended) / O2 change it.
