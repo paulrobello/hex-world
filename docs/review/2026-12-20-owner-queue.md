@@ -368,3 +368,10 @@ Branch `p8-drive-candidate` (`2a71da9`), page https://artifacts.pardev.net/a/01a
 - **ANSWER** (owner, 2026-12-23: "driving view headlights are not right looks like a single beam from center of car"; then "DCQ1 o1, DCQ2 o2, DCQ3 o2, DCQ4 o2, DCQ6 o2, DCQ7 o1"): keep the fade; a lower seat by the windscreen; a choice of paint; E brakes the car, then lets you out; fix the white bonnet patches before merging; fix the other vehicles' headlight offset separately. The player's headlights must read as two lamps. DCA1 was not answered, so driving is not approved: these changes go back to the owner in new shots first.
 - **Second pass** (2026-12-23, `37446c2`): the changes above are built and on the same page (v2). Open: DCA1, approve driving for merge? O1 approve (recommended) / O2 another pass.
 - **ANSWER** (owner, 2026-12-23: "approve driving for merge"): DCA1 O1. Merges once checkall-ci, web-smoke and ui-e2e pass on `37446c2`.
+
+## Traffic and train headlights (2026-12-23, card `01a2a4d210c4`)
+
+Page https://artifacts.pardev.net/a/01a2a564eac177dda2fd7453afc30600, branch `fix-traffic-headlights`, evidence `docs/checkpoints/traffic-headlights/`. checkall-ci passes.
+
+- **THA1.** Merge the fix (pools start at the vehicle's front; the engine's lamp sits on its smokebox)? O1 merge (recommended) / O2 another pass.
+- **THQ1.** Other vehicles still throw one straight-edged pool. O1 leave it / O2 two soft pools per car like the player's, as a separate change (recommended).
