@@ -405,3 +405,12 @@ Page https://artifacts.pardev.net/a/01a2a68056497028b8e1c978ef0b1f7a, branch `tw
 
 - **THS1.** Merge the soft headlights? O1 merge (recommended) / O2 another pass.
 - **ANSWER** (owner, 2026-12-23: "merge and continue"): THS1 O1 merge. "Continue" is read as the recommended next step of N1 to N4, listed with it: N1, the volcano, references first.
+
+## Desert, tundra and swamp (2026-12-23, design note asked for in PQ15 O1)
+
+Note `docs/superpowers/specs/2026-12-23-new-biomes-design.md`. References wait for these answers.
+
+- **BQ1.** How a new ground meets grass. O1 a grass rim on each tile, hidden between tiles of the same ground, as forest does (recommended) / O2 separate border tiles, as the beach has.
+- **BQ2.** Roads, rails and rivers there. O1 the grass versions for now (recommended) / O2 matching road tiles in the first round.
+- **BQ3.** Which first. O1 desert (recommended) / O2 swamp / O3 tundra.
+- **BQ4.** Tundra snow in summer. O1 old patches stay all year (recommended) / O2 winter only.
