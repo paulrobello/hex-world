@@ -459,3 +459,4 @@ Branch `worktree-agent-a3f24d2dbcb9735a7` (piece, eruption and sounds together, 
 - **VEQ3.** Lava light on the slopes at night. O1 leave it out (recommended) / O2 try a cheap painted glow, shown before and after.
 - **VEQ4.** Resting smoke under reduced motion. O1 keep it hidden (recommended) / O2 show it.
 - **VEQ5.** Sound levels: rumble 0.7, burst 0.9, hiss 0.5. O1 keep (recommended) / O2 change.
+- **ANSWER** (owner, 2026-12-24: "approve all with recomendations"): VER1 O1 merge once the gates are green; VEQ1 O1 accept the shaded side; VEQ2 O1 accept 4.5 m; VEQ3 O1 no lava light on the slopes; VEQ4 O1 resting smoke stays hidden under reduced motion; VEQ5 O1 keep the sound levels.
