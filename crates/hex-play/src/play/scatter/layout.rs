@@ -11,10 +11,10 @@ use super::super::APOTHEM;
 use crate::water::tiles::Coastline;
 
 use super::bands::{
-    BANK_REACH, BeachBand, DRIFT_YAW_JITTER, SEABED_BORDER, SEABED_Y, WATER_REST, beach_keep,
-    coast_band, dressing_cap, floor_ok, floor_slots, keep_dressing, keep_water, lily,
-    off_beach_band, off_pool_band, off_water, pool_band, pool_dry, ring_band, river_band, seabed,
-    spring_nodes, verge_band, water_prop, water_stand,
+    BANK_REACH, BeachBand, DRIFT_YAW_JITTER, SAND_BORDER, SEABED_BORDER, SEABED_Y, WATER_REST,
+    beach_keep, coast_band, desert, dressing_cap, floor_ok, floor_slots, keep_dressing, keep_water,
+    level_within, lily, off_beach_band, off_pool_band, off_water, pool_band, pool_dry, ring_band,
+    river_band, seabed, spring_nodes, verge_band, water_prop, water_stand,
 };
 use super::surface::{Surface, Tri, member_tris};
 use super::tables::{
@@ -103,7 +103,7 @@ pub(super) fn contour(surface: &Surface, p: Vec2) -> Option<Vec2> {
 /// `y.atan2(x)` from `+ - * /` alone (a degree-11 odd polynomial on [0, 1], max error
 /// about 2.4e-5 rad), so native and wasm lay a beach out bit for bit: libm's `atan2` may differ by an
 /// ulp between targets, which changes the layout fingerprint.
-pub(super) fn portable_atan2(y: f32, x: f32) -> f32 {
+pub(crate) fn portable_atan2(y: f32, x: f32) -> f32 {
     use std::f32::consts::{FRAC_PI_2, PI};
     let (ax, ay) = (x.abs(), y.abs());
     if ax == 0.0 && ay == 0.0 {
@@ -366,12 +366,15 @@ fn mask(
     };
     let band = verge_band(piece);
     // At its largest scale, from anywhere in its cell (a dart lands up to half a cell diagonal off).
-    let seabed_border = seabed(piece).then_some(
+    let inset = seabed(piece)
+        .then_some(SEABED_BORDER)
+        .or(desert(piece).then_some(SAND_BORDER));
+    let inset_border = inset.map(|inset| {
         APOTHEM
-            - SEABED_BORDER
+            - inset
             - fp.ground * (1.0 + scale_jitter(fp))
-            - RASTER * std::f32::consts::FRAC_1_SQRT_2,
-    );
+            - RASTER * std::f32::consts::FRAC_1_SQRT_2
+    });
     // A dart lands up to half a cell diagonal off its cell's centre.
     let slop = RASTER * std::f32::consts::FRAC_1_SQRT_2;
     let runs = DiscRuns::new(&disc, |k| on_floor(k) && wet(k));
@@ -393,7 +396,7 @@ fn mask(
                     raster[k].is_none_or(|(h, _)| off_pool_band(def, b, p, h, slop))
                 })
                 || off_water_cell(k, p)
-                || seabed_border.is_some_and(|r| hex_reach(p) > r)
+                || inset_border.is_some_and(|r| hex_reach(p) > r)
                 || ring
                     .is_some_and(|(lo, hi)| !(lo + slop..=hi - slop).contains(&(p + at).length()))
             {
@@ -959,6 +962,21 @@ pub(super) fn every_dart(def: &TileDef, seed: u64, ground: &Prepared) -> Layout 
             let Some(y) = stand(&ground.surface, p, floors, reach, level) else {
                 continue;
             };
+            if let Some(tol) = level_within(piece) {
+                let r = reach * (1.0 + jitter);
+                let level = |q: Vec2| {
+                    ground
+                        .surface
+                        .at(q.x, q.y)
+                        .is_some_and(|(h, _)| (h - y).abs() <= tol)
+                };
+                if !ring16()
+                    .iter()
+                    .all(|d| level(p + r * *d) && level(p + 0.5 * r * *d))
+                {
+                    continue;
+                }
+            }
             // The mask checks the band at its cell centres; the dart, off-centre, exactly.
             if bank.is_some_and(|(low, high)| y < low || y > high) {
                 continue;

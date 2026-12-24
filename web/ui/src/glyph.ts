@@ -16,6 +16,7 @@ export const KIND_CLASS: Record<SocketKind, string> = {
   Beach: "k-B",
   Ocean: "k-O",
   Rail: "k-T",
+  Sand: "k-S",
 };
 
 const R = 40;
@@ -35,6 +36,7 @@ export const hexPoints = (r = R): string =>
 
 function fillKind(def: TileDef): SocketKind {
   if (def.edges.every((e) => e === "Ocean")) return "Ocean";
+  if (def.edges.includes("Sand")) return "Sand";
   return def.edges.includes("Forest") ? "Forest" : "Grass";
 }
 

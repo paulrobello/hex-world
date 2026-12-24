@@ -4,9 +4,9 @@ Start here in a fresh session (Claude Code or Claude Desktop). Then read `CLAUDE
 
 ## State
 
-- 2026-12-24 (12:15 PM PST): **The volcano is live and the desert waits on Paul's review.** `kit-check`, `checkall-ci`, `web-smoke` and `thumbs` passed on MiniMac for the merged code.
+- 2026-12-24 (12:15 PM PST): **The volcano is live and the desert is merged; nothing waits on Paul.** `kit-check`, `checkall-ci`, `web-smoke` and `thumbs` passed on MiniMac for the merged code.
   - **Volcano merged and live** (`b8a717d`, CI 51656313659 green, live site verified, `dist/` updated from the pages artifact, card `01a2a6bf30de` done; owner VER1 and VEQ1 to VEQ5, all O1): the tile, its eruption and its sounds. One eruption adds 0.33 to 0.40 ms at p95 at High on MiniMac (limit 0.75). Evidence `docs/checkpoints/volcano/` and `docs/checkpoints/volcano-eruption/README.md`. Not measured: other tiers, night, several volcanoes at once, browser timing, Safari.
-  - **Desert** (card `01a2a8b49ae0`, DSQ1 to DSQ3 all O1): the ten props are final (`d5f1796`, branch `worktree-agent-a7fef5c2514badc54`) and merged into the ground branch `worktree-agent-a04aeee88d09c02f1`, which also has `main` with the volcano (`7e77535`). `kit-check`, `thumbs`, `checkall-ci` and `web-smoke` passed. **Waits on Paul:** DER1 and DEQ1 to DEQ5, page https://artifacts.pardev.net/a/01a2a9d1076e73229423323ad36e2d6c. Squash-merge only after approval (the branch history holds 5.5 MB of deleted encoder leftovers), then add `desert` to the pack list in `CLAUDE.md`.
+  - **Desert merged** (card `01a2a8b49ae0`; owner DER1 and DEQ1 to DEQ5, all O1): the ground, its edges, clay and ten props, in a pack of their own. Evidence and frame times `docs/checkpoints/desert/README.md`. Follow-up: a small straw-tuft piece for the rim (DEQ1). Not measured or tested: other tiers, browser timing, phones, walking into the props, `e2e/ui.mjs`.
   - **Sounds:** volcano rumble, burst and hiss approved and shipped; the eruption plays them at 0, 4 and 6 s. shop-bell-4 to -6 replace shop-bell-1 and -3.
   - **Provenance:** `make kit-provenance` and `make kit-material-provenance` now require `MODEL=<model id>` (`a32c7bf`); 16 rail and tunnel records were corrected to Opus 5.6.
   - **MiniMac:** cleaned up and the booking released at 12:50 PM PST. Book again before any capture, bake or full gate.

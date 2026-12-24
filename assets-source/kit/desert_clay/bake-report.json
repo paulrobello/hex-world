@@ -1,0 +1,20 @@
+{
+  "blender": "5.2.2 LTS",
+  "channels": {
+    "masks": {
+      "colorspace": "linear",
+      "size": 64
+    }
+  },
+  "device": "none",
+  "marginPx": 0,
+  "reason": "analytic masks: a flat patch has no occlusion to bake",
+  "receiverSignature": "41de7f1c7617435b31b9678e84c4c4a389011663e882bf15eb442ca4dfc79f06",
+  "samples": 0,
+  "skipped": true,
+  "texelDensityPxPerM": {
+    "max": 16.00030642374484,
+    "median": 15.999982137766619,
+    "min": 6.4692034910725384
+  }
+}

@@ -1,0 +1,77 @@
+{
+  "bakeStats": {
+    "buryM": 0.25,
+    "finCoverageByMip": [
+      0.14,
+      0.14,
+      0.133,
+      0.07,
+      0.081,
+      0.0
+    ],
+    "flowerCoverageByMip": [
+      0.522,
+      0.533,
+      0.528,
+      0.535,
+      0.528,
+      0.444
+    ],
+    "ribs": 12
+  },
+  "blender": "5.2.2 LTS",
+  "channels": {
+    "albedo": {
+      "colorspace": "srgb",
+      "size": 1024
+    },
+    "masks": {
+      "colorspace": "linear",
+      "size": 256
+    },
+    "normal": {
+      "colorspace": "linear",
+      "size": 512
+    },
+    "orm": {
+      "colorspace": "linear",
+      "size": 512
+    }
+  },
+  "device": "none (numpy-drawn atlas, no Cycles bake)",
+  "lod2Drops": {
+    "cactus_saguaro_b_spines": "the spines and flowers are at most 0.1 m, a third of a pixel at 400 m (0.31 m a pixel, 45 degree vertical field of view, 1080 rows)"
+  },
+  "marginPx": 0,
+  "receiverSignature": "734ab55dd92ac1506a8c1f91183f4e1a0d09e6f350eeb90efa4648a85a5e5be0",
+  "samples": 0,
+  "shape": {
+    "colliderReach": 0.35,
+    "reach": 1.09,
+    "x": [
+      -0.993,
+      0.939
+    ],
+    "y": [
+      -0.421,
+      0.726
+    ],
+    "z": [
+      -0.259,
+      4.22
+    ]
+  },
+  "skipped": false,
+  "texelDensityPxPerM": {
+    "cactus_saguaro_b_skin": {
+      "max": 804.2,
+      "median": 537.4,
+      "min": 387.8
+    },
+    "cactus_saguaro_b_spines": {
+      "max": 788.2,
+      "median": 539.5,
+      "min": 469.9
+    }
+  }
+}

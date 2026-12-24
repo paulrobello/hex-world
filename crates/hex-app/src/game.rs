@@ -511,8 +511,11 @@ impl GameState {
         (0..n).map(|i| members[(start + i) % n]).find_map(|d| {
             let at = self.anchor_for(cell, d);
             let legal = self.legal_at(at, d);
-            self.pick(at, d, &legal, self.chosen_orientation.get(&d.id).copied())
-                .map(|k| (d.id.clone(), k))
+            let turned = self.chosen_orientation.get(&d.id).copied().or_else(|| {
+                let level = legal.first()?.level;
+                Some(Orientation::new(d.turn_for(at)?, level))
+            });
+            self.pick(at, d, &legal, turned).map(|k| (d.id.clone(), k))
         })
     }
 

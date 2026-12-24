@@ -1,0 +1,26 @@
+{
+  "blender": "5.2.2 LTS",
+  "device": "numpy",
+  "generator": "scripts/blender/kit/mat_sand.py",
+  "generatorDeps": [],
+  "generatorSha256": "2028e917ecb9ddf44b1fdb2647d5bb3e1ff710502282b17c61136f5bd5ee87dd",
+  "method": "numpy-drawn",
+  "samples": 0,
+  "set": "sand",
+  "size": 1024,
+  "stats": {
+    "albedoMeanLinear": [
+      0.8492,
+      0.5596,
+      0.2232
+    ],
+    "lumStdOverMean": 0.0975,
+    "mirrorCorrelation": {
+      "flipU": 0.0076,
+      "flipV": -0.0007
+    },
+    "roughMean": 0.885,
+    "slopeP95": 0.16
+  },
+  "tileM": 4.0
+}

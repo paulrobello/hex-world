@@ -15,6 +15,7 @@ export const TILE_NAMES: Record<string, string> = {
   house_cluster: "House cluster",
   bakery: "Bakery",
   factory: "Factory",
+  desert: "Desert",
   road_straight: "Road straight",
   road_bend_120: "Road bend 120°",
   road_bend_60: "Road bend 60°",
@@ -132,8 +133,11 @@ export function bulldozeRefusal(reason: string | null, cut: readonly PlayTile[])
 }
 
 /** Socket kinds in hex-core declaration order (the order `enums.refusal` lists kind codes in). */
-const KINDS: SocketKind[] = ["Grass", "Forest", "Road", "River", "Beach", "Ocean", "Rail"];
+const KINDS: SocketKind[] = ["Grass", "Forest", "Road", "River", "Beach", "Ocean", "Rail", "Sand"];
 const COMPAT = schema.catalog.compatible as Record<SocketKind, SocketKind[]>;
+/** The word a sentence uses for a kind: the player knows a Sand edge as desert. */
+const word = (k: SocketKind): string => (k === "Sand" ? "desert" : k.toLowerCase());
+const Word = (k: SocketKind): string => word(k).charAt(0).toUpperCase() + word(k).slice(1);
 
 /** What may meet a need, the needed kind first ("Ocean or beach") — rules.ts's `accepting`. */
 const accepting = (n: SocketKind): SocketKind[] => [n, ...COMPAT[n].filter((k) => k !== n)];
@@ -141,30 +145,30 @@ const accepting = (n: SocketKind): SocketKind[] => [n, ...COMPAT[n].filter((k) =
 /** Why a tile cannot meet a socket kind at all — rules.ts's `missing`, verbatim. */
 const missingWord = (n: SocketKind): string => {
   if (n === "River" || n === "Road" || n === "Rail" || n === "Beach")
-    return `Needs a ${n.toLowerCase()} edge to meet the ${n.toLowerCase()}.`;
-  const all = accepting(n).map((k) => k.toLowerCase());
+    return `Needs a ${word(n)} edge to meet the ${word(n)}.`;
+  const all = accepting(n).map(word);
   const phrase = all.length === 1 ? all[0]! : `${all.slice(0, -1).join(", ")} or ${all.at(-1)}`;
-  return `Needs ${phrase} to meet the ${n === "Ocean" ? "sea" : n.toLowerCase()}.`;
+  return `Needs ${phrase} to meet the ${n === "Ocean" ? "sea" : word(n)}.`;
 };
 
 /** Where a beach would end: "the sea" for ocean, else the kind — rules.ts's `end`. */
-const end = (k: SocketKind): string => (k === "Ocean" ? "the sea" : `the ${k.toLowerCase()}`);
+const end = (k: SocketKind): string => (k === "Ocean" ? "the sea" : `the ${word(k)}`);
 
 /** Why a tile's edge kind cannot meet the placed edge it faces — rules.ts's `clashPhrase`, verbatim. */
 const clashWord = (mine: SocketKind, theirs: SocketKind): string => {
-  if (mine === "Road") return `Its road would dead-end into the ${theirs.toLowerCase()}.`;
-  if (mine === "River") return `Its river would run into the ${theirs.toLowerCase()}.`;
-  if (mine === "Rail") return `Its railway would dead-end into the ${theirs.toLowerCase()}.`;
-  if (theirs === "Road") return `The road here would dead-end into its ${mine.toLowerCase()}.`;
-  if (theirs === "River") return `The river here would run into its ${mine.toLowerCase()}.`;
-  if (theirs === "Rail") return `The railway here would dead-end into its ${mine.toLowerCase()}.`;
+  if (mine === "Road") return `Its road would dead-end into the ${word(theirs)}.`;
+  if (mine === "River") return `Its river would run into the ${word(theirs)}.`;
+  if (mine === "Rail") return `Its railway would dead-end into the ${word(theirs)}.`;
+  if (theirs === "Road") return `The road here would dead-end into its ${word(mine)}.`;
+  if (theirs === "River") return `The river here would run into its ${word(mine)}.`;
+  if (theirs === "Rail") return `The railway here would dead-end into its ${word(mine)}.`;
   // Beach meets only beach, with the land on opposite sides (owner O1): beach on beach is a side clash.
   if (mine === "Beach" && theirs === "Beach") return "The coast here runs the other way.";
   if (mine === "Beach") return `Its beach would end at ${end(theirs)}.`;
-  if (theirs === "Beach") return `The beach here would end at its ${mine === "Ocean" ? "sea" : mine.toLowerCase()}.`;
-  if (mine === "Ocean") return `Ocean can't meet ${theirs.toLowerCase()}. Coasts need a beach.`;
-  if (theirs === "Ocean") return `${mine} can't meet the ocean. Coasts need a beach.`;
-  return `${mine} can't meet ${theirs.toLowerCase()}.`;
+  if (theirs === "Beach") return `The beach here would end at its ${mine === "Ocean" ? "sea" : word(mine)}.`;
+  if (mine === "Ocean") return `Ocean can't meet ${word(theirs)}. Coasts need a beach.`;
+  if (theirs === "Ocean") return `${Word(mine)} can't meet the ocean. Coasts need a beach.`;
+  return `${Word(mine)} can't meet ${word(theirs)}.`;
 };
 
 /**

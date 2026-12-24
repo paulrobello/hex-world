@@ -12,6 +12,11 @@
 //!   `road_`, `river_` and `beach_` slot and every rim and edge band, which are exactly the verges,
 //!   banks and dune grass that should carry blades. Roads, sand, river beds and pads are not grass
 //!   slots, so they never do.
+//! - **Desert.** `desert_base`'s ground turns from meadow grass through dry straw to sand within one
+//!   colour field (`scripts/blender/kit/_desert_ground.py`), and its rim is covered where the neighbour is
+//!   desert too, so its blades follow [`SandRim`], not the slots: green and full at the border,
+//!   shorter, drier and thinner toward the sand, a few straw tufts at its foot, none past it, and
+//!   none under an overlay piece.
 //! - **Exclusions.** Scatter's footprints: no blade within a hero prop's ground footprint (a
 //!   rectangular building's collider box turned by its yaw plus [`WALL_GAP`], so blades grow
 //!   along its long walls; a disc for the windmill's tower, the oak's trunk, bales and animals;
@@ -71,7 +76,7 @@ use bevy::{
 };
 use bytemuck::{Pod, Zeroable};
 use hex_assets::KitManifest;
-use hex_core::{Axial, HEX_RADIUS, LEVEL_STEP, TileCatalog, TileDef, cell_seed};
+use hex_core::{Axial, Biome, HEX_RADIUS, KitRef, LEVEL_STEP, TileCatalog, TileDef, cell_seed};
 
 use super::{
     APOTHEM, PlayCatalog, PlayKit, PlaySpawned, PlayView,
@@ -569,6 +574,93 @@ pub fn boundary_clears(fences: &[hex_core::boundary::Seg]) -> Vec<Clear> {
         .collect()
 }
 
+/// The local edges of a tile whose rim a desert overlay covers, one bit each.
+pub fn covered_edges(pairs: Option<&[Option<KitRef>; 6]>) -> u8 {
+    pairs
+        .into_iter()
+        .flatten()
+        .enumerate()
+        .fold(0, |m, (e, p)| {
+            let over = p
+                .as_ref()
+                .is_some_and(|p| p.as_str().starts_with(DESERT_EDGE));
+            m | u8::from(over) << e
+        })
+}
+
+/// The overlay between two desert tiles (`data/sockets.ron` `pair_edge_pieces`), and its variants.
+pub const DESERT_EDGE: &str = "desert_desert_edge";
+/// `_desert_ground.py` `STRAW`: the ground's linear colour where the grass and sand sets meet.
+const STRAW: [f32; 3] = [0.47, 0.35, 0.125];
+/// `_desert_ground.py` `RIM`, `BAND`, `FADE` (m).
+const SAND_RIM: [f32; 3] = [1.45, 0.95, 0.65];
+
+/// A desert tile's grass rim as its ground draws it (`scripts/blender/kit/_desert_ground.py`: `contours` on
+/// the base, `taper_contours` on the overlay of a [`covered`](Self::covered) edge; keep both files
+/// together, `sand_rim_matches_the_kit`).
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+pub struct SandRim {
+    pub covered: u8,
+}
+
+impl SandRim {
+    /// Where the grass ends, the sets change and the open sand starts (m from the border) on the
+    /// ray through the tile-local point `p`.
+    pub fn contours(self, p: Vec2) -> [f32; 3] {
+        // Runtime +z is Blender -y, so the generator's angle runs the other way.
+        let turn = scatter::portable_atan2(p.y, p.x).to_degrees();
+        let edge = (turn / 60.0).round();
+        let ang = turn - 60.0 * edge;
+        let e = (edge as i32).rem_euclid(6) as u32;
+        let on = |k: u32| self.covered >> (k % 6) & 1 == 1;
+        let [rim, band, fade] = SAND_RIM;
+        if on(e) {
+            let mut w = 0.0f32;
+            if !on(e + 5) {
+                w = w.max(smooth(2.0, 30.0, -ang));
+            }
+            if !on(e + 1) {
+                w = w.max(smooth(2.0, 30.0, ang));
+            }
+            let shift = (rim + band + fade) * (1.0 - w);
+            return [rim, rim + band, rim + band + fade].map(|c| c - shift);
+        }
+        let w = 1.0 - smooth(16.0, 27.0, ang.abs());
+        let sin = |k: f32, a: f32| cos_sin_deg(a.to_degrees() - k * turn).y;
+        let rim = rim + w * (0.34 * sin(5.0, 1.3) + 0.20 * sin(11.0, 0.4) + 0.12 * sin(23.0, 2.1));
+        let change = rim + band + 0.2 * w * sin(7.0, 0.7);
+        [rim, change, change + fade]
+    }
+
+    /// How blades grow at `p` and their base colour; `None` on open sand.
+    fn style(self, seed: u64, p: Vec2) -> Option<(Style, [f32; 3])> {
+        let d = APOTHEM - scatter::hex_reach(p);
+        let [rim, change, sand] = self.contours(p);
+        if d >= sand {
+            return None;
+        }
+        let (dry, bare) = (smooth(rim, change, d), smooth(change, sand, d));
+        // Tufts about half a metre across: they thicken the straw and stand alone at its foot.
+        let tuft = smooth(0.45, 0.62, scatter::drift_noise(seed, p * 9.0));
+        let thin = 1.0 - dry * (0.7 - 0.9 * tuft);
+        let meadow = style("meadow_base_cap");
+        let tall = 1.0 - 0.45 * dry + 0.75 * dry * tuft;
+        Some((
+            Style {
+                density: (meadow.density * thin * (1.0 - bare)).min(1.0),
+                height: meadow.height.map(|h| h * tall),
+                width: meadow.width.map(|w| w * (1.0 - 0.5 * dry)),
+            },
+            [0, 1, 2].map(|k| lerp([GRASS_ALBEDO_MEAN[k], STRAW[k]], dry)),
+        ))
+    }
+}
+
+fn smooth(a: f32, b: f32, x: f32) -> f32 {
+    let t = ((x - a) / (b - a)).clamp(0.0, 1.0);
+    t * t * (3.0 - 2.0 * t)
+}
+
 fn lerp(r: [f32; 2], t: f32) -> f32 {
     r[0] + (r[1] - r[0]) * t
 }
@@ -580,7 +672,7 @@ pub fn layout(
     slots: &HashMap<String, [f32; 3]>,
     excluded: &[Clear],
 ) -> GrassLayout {
-    layout_at(seed, surface, slots, excluded, None)
+    layout_at(seed, surface, slots, excluded, None, None)
 }
 
 /// The Lush blades of a tile on its prepared ground: a footprint tile's on each of its seven cells,
@@ -626,19 +718,21 @@ pub fn unit_layout(
                 slots,
                 excluded,
                 Some(*at),
+                None,
             )
         }
     }
 }
 
 /// [`layout`] on a footprint member's ground, `at` from the tile's centre: the clears and the blades
-/// are in the tile frame.
+/// are in the tile frame. `rim` lays a desert's blades by its [`SandRim`].
 fn layout_at(
     seed: u64,
     surface: &Surface,
     slots: &HashMap<String, [f32; 3]>,
     excluded: &[Clear],
     at: Option<Vec2>,
+    rim: Option<SandRim>,
 ) -> GrassLayout {
     // `None` keeps a single tile's points exactly as they are (no `+ 0.0` turning a -0 into a 0).
     let tile = |p: Vec2| at.map_or(p, |a| p + a);
@@ -654,6 +748,10 @@ fn layout_at(
         .slots()
         .iter()
         .map(|name| {
+            if rim.is_some() && name == scatter::SAND_FLOOR {
+                // The straw tufts at the sand's foot; the rim gives their colour.
+                return Some((style(name), Hsl::new(GRASS_ALBEDO_MEAN)));
+            }
             let tint = slots.get(name)?;
             let base = [0, 1, 2].map(|k| tint[k] * GRASS_ALBEDO_MEAN[k]);
             Some((style(name), Hsl::new(base)))
@@ -702,11 +800,17 @@ fn layout_at(
             let Some((y, slot)) = surface.top(p.x, p.y) else {
                 continue;
             };
-            let Some((st, hsl)) = grass[usize::from(slot)] else {
+            let Some((mut st, mut hsl)) = grass[usize::from(slot)] else {
                 continue;
             };
             if y < water {
                 continue;
+            }
+            if let Some(rim) = rim {
+                let Some((desert, base)) = rim.style(seed, p) else {
+                    continue;
+                };
+                (st, hsl) = (desert, Hsl::new(base));
             }
             ground += 1;
             if r(2) >= st.density {
@@ -903,6 +1007,8 @@ struct Key {
     seed: u64,
     /// The field boundaries on the tile's edges (`scatter::TileScatter::cut`).
     cut: u64,
+    /// The local edges a desert overlay piece covers ([`SandRim`]), one bit each.
+    covered: u8,
 }
 
 struct Built {
@@ -1161,6 +1267,7 @@ pub fn sync(
                 tile: t.tile.clone(),
                 seed: cell_seed(view.world_seed, *c),
                 cut: layouts.tiles.get(c).map_or(0, |s| s.cut),
+                covered: covered_edges(spawned.pairs.get(*c)),
             };
             (*root, (*c, key))
         })
@@ -1282,13 +1389,21 @@ pub fn sync(
         let mut unit = tile;
         while !b.whole() {
             let started = bevy::platform::time::Instant::now();
-            let l = Arc::new(unit_layout(
-                key.seed,
-                &prepared,
-                &slots,
-                &excluded,
-                b.parts.len(),
-            ));
+            let l = Arc::new(if def.biome == Biome::Desert {
+                let rim = SandRim {
+                    covered: key.covered,
+                };
+                layout_at(
+                    key.seed,
+                    &prepared.surface,
+                    &slots,
+                    &excluded,
+                    None,
+                    Some(rim),
+                )
+            } else {
+                unit_layout(key.seed, &prepared, &slots, &excluded, b.parts.len())
+            });
             let (group, blades) = spawn_group(&mut commands, root, &l, density);
             let ms = started.elapsed().as_secs_f32() * 1000.0;
             slowest = Some(slowest.map_or(ms, |m: f32| m.max(ms)));
@@ -1491,6 +1606,9 @@ mod tests {
                 "beach_grass",
                 "crater_cap",
                 "crater_pool_cap",
+                "desert_base_edge",
+                "desert_base_rim",
+                "desert_desert_edge_grass",
                 "forest_base_edge",
                 "forest_base_rim",
                 "harbor_turf",
@@ -1513,6 +1631,79 @@ mod tests {
         let meadow = grass_slots(&m, c.get("meadow").unwrap(), &c);
         assert_eq!(meadow.len(), 1);
         assert_eq!(meadow.get("meadow_base_cap"), Some(&[1.0, 1.0, 1.0]));
+    }
+
+    /// The desert's blades follow the ground its generator drew: the rim contour in [`SandRim`] parts
+    /// the base's grass slots from its sand, and an overlay's from its own, at every LOD0 face a hand
+    /// clear of the line.
+    #[test]
+    fn sand_rim_matches_the_kit() {
+        let mut seen = [0usize; 2];
+        for (id, covered) in [
+            ("desert_base", 0u8),
+            ("desert_desert_edge", 0b10_0011),
+            ("desert_desert_edge_t00", 0b00_0001),
+            ("desert_desert_edge_t01", 0b00_0011),
+            ("desert_desert_edge_t10", 0b10_0001),
+        ] {
+            let rim = SandRim { covered };
+            for (t, slot) in crate::walk::tests::mesh_tris(id, "lod0").unwrap() {
+                if slot.ends_with("_skirt") {
+                    continue;
+                }
+                let p = Vec2::new(
+                    (t[0][0] + t[1][0] + t[2][0]) / 3.0,
+                    (t[0][2] + t[1][2] + t[2][2]) / 3.0,
+                );
+                let gap = APOTHEM - scatter::hex_reach(p) - rim.contours(p)[1];
+                if gap.abs() > 0.05 {
+                    let sand = slot.ends_with("_sand");
+                    assert_eq!(gap > 0.0, sand, "{id} {slot} at {p}: {gap}");
+                    seen[usize::from(sand)] += 1;
+                }
+            }
+        }
+        assert!(seen.iter().all(|&n| n > 300), "{seen:?}");
+    }
+
+    /// Blades grow on the desert's rim only, dry toward the sand, and none under an overlay: a tile
+    /// with desert all round grows none at all.
+    #[test]
+    fn desert_grass_keeps_to_the_open_rim() {
+        let c = TileCatalog::builtin().unwrap();
+        let m = parse_manifest(MANIFEST).unwrap();
+        let def = c.get("desert").unwrap();
+        let tris = |id: &str| crate::walk::tests::mesh_tris(id, "lod0");
+        let g = scatter::prepare(def, &c, &mut |id| tris(id)).unwrap();
+        let slots = grass_slots(&m, def, &c);
+        let grow = |covered| layout_at(3, &g.surface, &slots, &[], None, Some(SandRim { covered }));
+        let open = grow(0);
+        assert!(open.blades.len() > 1000, "{}", open.blades.len());
+        let depth = |b: &Blade| APOTHEM - scatter::hex_reach(b.root.xz());
+        assert!(open.blades.iter().all(|b| depth(b) < scatter::SAND_BORDER));
+        let red = |lo: f32, hi: f32| {
+            let of: Vec<f32> = open
+                .blades
+                .iter()
+                .filter(|b| (lo..hi).contains(&depth(b)))
+                .map(|b| b.color[0] / b.color[1])
+                .collect();
+            of.iter().sum::<f32>() / of.len() as f32
+        };
+        assert!(red(0.0, 0.5) < 0.6 && red(2.2, 3.5) > 1.0);
+        assert!(grow(0b11_1111).blades.is_empty());
+        // Edge 0 with its neighbours covered too: its whole wedge is sand to the border.
+        let wedge = |l: &GrassLayout| {
+            l.blades
+                .iter()
+                .filter(|b| b.root.z.abs() < b.root.x * 29f32.to_radians().tan())
+                .count()
+        };
+        assert!(wedge(&open) > 100);
+        assert_eq!(wedge(&grow(0b10_0011)), 0);
+        // Alone, its corners taper into the rim that runs on round the outside.
+        let one = wedge(&grow(0b00_0001));
+        assert!(0 < one && one < wedge(&open), "{one}");
     }
 
     #[test]

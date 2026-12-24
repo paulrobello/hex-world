@@ -1,0 +1,31 @@
+{
+  "blender": "5.2.2 LTS",
+  "generator": {
+    "path": "scripts/blender/kit/cactus_saguaro_b.py",
+    "sha256": "3b27b3c5cec6e7a68972a8d5ede737c03198d14df50aaa87fdc4cbce5ba509ba"
+  },
+  "generatorDeps": [
+    {
+      "path": "scripts/blender/kit/_cactus.py",
+      "sha256": "7d7b3a899fbdbb2b6e1ba3733eff14052ab50ed1664302252e38e79ac18250a3"
+    },
+    {
+      "path": "scripts/blender/kit/_desert.py",
+      "sha256": "ed3ce62a7c7ef9fec0356108ada20d597a3b1798af9c129ca47b60a50a6ba1ce"
+    }
+  ],
+  "lodTris": {
+    "cactus_saguaro_b_lod0": 1356,
+    "cactus_saguaro_b_lod1": 604,
+    "cactus_saguaro_b_lod2": 70
+  },
+  "nodes": [
+    "cactus_saguaro_b",
+    "cactus_saguaro_b_collider",
+    "cactus_saguaro_b_lod0",
+    "cactus_saguaro_b_lod1",
+    "cactus_saguaro_b_lod2"
+  ],
+  "pieceId": "cactus_saguaro_b",
+  "sockets": []
+}

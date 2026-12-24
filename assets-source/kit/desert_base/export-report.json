@@ -1,0 +1,116 @@
+{
+  "blender": "5.2.2 LTS",
+  "generator": {
+    "path": "scripts/blender/kit/desert_base.py",
+    "sha256": "38570e9122960b26fb4fdb03a6ffdf8e14b5ee6fc7fac973b585d0bc73768471"
+  },
+  "generatorDeps": [
+    {
+      "path": "scripts/blender/kit/_desert_ground.py",
+      "sha256": "984e426d6e61f20b629e7bc10f40ec835c83636ba82c47c4b259e69968cf7ef0"
+    },
+    {
+      "path": "scripts/blender/kit/_terrain.py",
+      "sha256": "59a6fcc557ff5cb832206542af54288784ddf5e6e95aeadbc2ab4929d543841f"
+    }
+  ],
+  "lodTris": {
+    "desert_base_lod0": 3624,
+    "desert_base_lod1": 1310,
+    "desert_base_lod2": 498
+  },
+  "nodes": [
+    "anchor-prop-0",
+    "anchor-prop-1",
+    "anchor-prop-2",
+    "anchor-prop-3",
+    "anchor-prop-4",
+    "anchor-prop-5",
+    "desert_base",
+    "desert_base_collider",
+    "desert_base_lod0",
+    "desert_base_lod1",
+    "desert_base_lod2"
+  ],
+  "pieceId": "desert_base",
+  "sockets": [
+    {
+      "extras": {
+        "kind": "prop",
+        "radius": 2.0
+      },
+      "name": "anchor-prop-0",
+      "position": [
+        7.42291784286499,
+        0.00722130062058568,
+        -4.40298318862915
+      ],
+      "yaw": 0.0
+    },
+    {
+      "extras": {
+        "kind": "prop",
+        "radius": 2.0
+      },
+      "name": "anchor-prop-1",
+      "position": [
+        -0.5856225490570068,
+        0.697248637676239,
+        -5.19844388961792
+      ],
+      "yaw": 0.0
+    },
+    {
+      "extras": {
+        "kind": "prop",
+        "radius": 2.0
+      },
+      "name": "anchor-prop-2",
+      "position": [
+        -6.834548473358154,
+        0.13920597732067108,
+        -3.9521431922912598
+      ],
+      "yaw": 0.0
+    },
+    {
+      "extras": {
+        "kind": "prop",
+        "radius": 2.0
+      },
+      "name": "anchor-prop-3",
+      "position": [
+        -4.619403839111328,
+        0.0,
+        3.233370780944824
+      ],
+      "yaw": 0.0
+    },
+    {
+      "extras": {
+        "kind": "prop",
+        "radius": 2.0
+      },
+      "name": "anchor-prop-4",
+      "position": [
+        0.5501049160957336,
+        0.0,
+        9.14599895477295
+      ],
+      "yaw": 0.0
+    },
+    {
+      "extras": {
+        "kind": "prop",
+        "radius": 2.0
+      },
+      "name": "anchor-prop-5",
+      "position": [
+        4.740847110748291,
+        0.06368032097816467,
+        3.395134925842285
+      ],
+      "yaw": 0.0
+    }
+  ]
+}

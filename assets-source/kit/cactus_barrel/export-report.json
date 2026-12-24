@@ -1,0 +1,31 @@
+{
+  "blender": "5.2.2 LTS",
+  "generator": {
+    "path": "scripts/blender/kit/cactus_barrel.py",
+    "sha256": "e0ffc36d6f50cac266a17d8622dad46c7d25f732b6be93194b080f467731a4bb"
+  },
+  "generatorDeps": [
+    {
+      "path": "scripts/blender/kit/_cactus.py",
+      "sha256": "7d7b3a899fbdbb2b6e1ba3733eff14052ab50ed1664302252e38e79ac18250a3"
+    },
+    {
+      "path": "scripts/blender/kit/_desert.py",
+      "sha256": "ed3ce62a7c7ef9fec0356108ada20d597a3b1798af9c129ca47b60a50a6ba1ce"
+    }
+  ],
+  "lodTris": {
+    "cactus_barrel_lod0": 1144,
+    "cactus_barrel_lod1": 482,
+    "cactus_barrel_lod2": 70
+  },
+  "nodes": [
+    "cactus_barrel",
+    "cactus_barrel_collider",
+    "cactus_barrel_lod0",
+    "cactus_barrel_lod1",
+    "cactus_barrel_lod2"
+  ],
+  "pieceId": "cactus_barrel",
+  "sockets": []
+}

@@ -1,0 +1,174 @@
+{
+  "command": [
+    "target/release/hex-world",
+    "--script",
+    "docs/checkpoints/desert/desert.json",
+    "--size",
+    "1600x1000",
+    "--seed",
+    "1",
+    "--fps",
+    "off",
+    "--tilt",
+    "off",
+    "--scenario",
+    "play",
+    "--clock",
+    "fixed",
+    "--water_clock",
+    "fixed"
+  ],
+  "env": {},
+  "attempts": [
+    {
+      "load_before": [
+        6.5,
+        3.85,
+        4.57
+      ],
+      "exit": 0,
+      "timed_out": false,
+      "seconds": 83.4,
+      "load_after": [
+        3.42,
+        3.49,
+        4.36
+      ],
+      "frames": {
+        "desert-one": {
+          "mean": 0.3597,
+          "luma": 0.4157,
+          "contrast": 0.061,
+          "problem": null
+        },
+        "desert-group": {
+          "mean": 0.4056,
+          "luma": 0.4366,
+          "contrast": 0.0804,
+          "problem": null
+        },
+        "desert-group-top": {
+          "mean": 0.4273,
+          "luma": 0.463,
+          "contrast": 0.0701,
+          "problem": null
+        },
+        "desert-seam-close": {
+          "mean": 0.7019,
+          "luma": 0.7411,
+          "contrast": 0.0246,
+          "problem": null
+        },
+        "desert-seam-low": {
+          "mean": 0.433,
+          "luma": 0.4538,
+          "contrast": 0.0528,
+          "problem": null
+        },
+        "desert-meadow-seam": {
+          "mean": 0.463,
+          "luma": 0.5145,
+          "contrast": 0.1078,
+          "problem": null
+        },
+        "desert-forest-seam": {
+          "mean": 0.4254,
+          "luma": 0.4632,
+          "contrast": 0.1749,
+          "problem": null
+        },
+        "desert-road": {
+          "mean": 0.4789,
+          "luma": 0.5213,
+          "contrast": 0.0794,
+          "problem": null
+        },
+        "desert-props-play": {
+          "mean": 0.5186,
+          "luma": 0.5519,
+          "contrast": 0.047,
+          "problem": null
+        },
+        "desert-props-slope": {
+          "mean": 0.4898,
+          "luma": 0.5183,
+          "contrast": 0.0473,
+          "problem": null
+        },
+        "desert-props-slope-cactus": {
+          "mean": 0.4577,
+          "luma": 0.4837,
+          "contrast": 0.1355,
+          "problem": null
+        },
+        "desert-sandstone-close": {
+          "mean": 0.5272,
+          "luma": 0.556,
+          "contrast": 0.0665,
+          "problem": null
+        },
+        "desert-sandstone-close-back": {
+          "mean": 0.37,
+          "luma": 0.3891,
+          "contrast": 0.0985,
+          "problem": null
+        },
+        "desert-props-autumn": {
+          "mean": 0.5172,
+          "luma": 0.5506,
+          "contrast": 0.0473,
+          "problem": null
+        },
+        "desert-winter": {
+          "mean": 0.5514,
+          "luma": 0.5579,
+          "contrast": 0.0572,
+          "problem": null
+        },
+        "desert-props-winter": {
+          "mean": 0.619,
+          "luma": 0.6272,
+          "contrast": 0.0367,
+          "problem": null
+        },
+        "desert-wet": {
+          "mean": 0.3733,
+          "luma": 0.4025,
+          "contrast": 0.1001,
+          "problem": null
+        },
+        "desert-night": {
+          "mean": 0.1518,
+          "luma": 0.1565,
+          "contrast": 0.0572,
+          "problem": null
+        },
+        "desert-lod2-far": {
+          "mean": 0.152,
+          "luma": 0.163,
+          "contrast": 0.1469,
+          "problem": null
+        },
+        "desert-eye": {
+          "mean": 0.4842,
+          "luma": 0.5025,
+          "contrast": 0.0578,
+          "problem": null
+        },
+        "desert-eye-rim": {
+          "mean": 0.472,
+          "luma": 0.492,
+          "contrast": 0.0696,
+          "problem": null
+        },
+        "desert-props-eye": {
+          "mean": 0.4491,
+          "luma": 0.4696,
+          "contrast": 0.0499,
+          "problem": null
+        }
+      },
+      "problems": []
+    }
+  ]
+}

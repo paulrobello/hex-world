@@ -8,7 +8,11 @@ export type Biome = "meadow" | "forest" | "river" | "coast" | "town";
 export const BIOMES: readonly Biome[] = ["meadow", "forest", "river", "coast", "town"];
 export type Mix = Record<Biome, number>;
 
-/** A tile's biome from its catalog definition: houses are town, then river, coast and forest edges. */
+/**
+ * A tile's biome from its catalog definition: houses are town, then river, coast and forest edges. Desert (Sand
+ * edges) counts as meadow: the meadow music, no loop, no bed, and no one-shot row matches it. Its own wind gusts
+ * belong in ONE_SHOTS (a `desert-wind` row, `isTileId("desert")`) once approved by ear.
+ */
 export function biomeOf(id: string, edges: readonly string[]): Biome {
   if (id.startsWith("house")) return "town";
   if (edges.includes("River")) return "river";
@@ -1088,7 +1092,7 @@ const TOWN_TILES = new Set(["house_cluster", "bakery", "factory"]);
 /**
  * A tile def's stinger family, first match: any River edge is water (bridges and river mouths included, as they
  * slosh), then Ocean or Beach is coast, then farm and town by id, then Rail (the crossing and the station), Road,
- * Forest, and meadow for the rest.
+ * Forest, and meadow for the rest (desert included, until it has its own).
  */
 export function stingerFamily(id: string, edges: readonly string[]): StingerFamily {
   if (edges.includes("River")) return "water";

@@ -139,6 +139,8 @@ fn every_obstacle_reports_its_own_kind() {
         ("rock_*", "rock"),
         ("river_stones*", "rock"),
         ("boulder_granite*", "rock"),
+        ("sandstone_*", "rock"),
+        ("cactus_*", "tree"),
         ("outcrop_granite*", "rock"),
         ("waterfall_l*", "waterfall"),
     ];
@@ -184,6 +186,7 @@ fn every_collider_piece_has_a_label() {
             || piece.starts_with("river_stones")
             || piece.starts_with("boulder_granite")
             || piece.starts_with("outcrop_granite")
+            || piece.starts_with("sandstone_")
             || piece == VIADUCT_PIER
             || footprint_obstacles().iter().any(|o| o.part == piece);
         assert_eq!(label == PropLabel::Rock, is_rock, "{piece} is {label:?}");
@@ -2573,6 +2576,49 @@ fn every_single_tile_landform_is_listed() {
     let mut found = landforms.clone();
     found.sort_unstable();
     assert_eq!(found, listed);
+}
+
+/// The desert (P6): the walker stands on the sand its base draws, dunes included, and crosses two tiles
+/// over their seam with no refused step (without their scatter, whose cacti would stop it).
+#[test]
+fn walker_crosses_the_desert_dunes() {
+    let base = catalog();
+    let tiles = base.tiles().iter().cloned().map(|mut t| {
+        if t.id == "desert" {
+            t.props.scatter.clear();
+        }
+        t
+    });
+    let c = TileCatalog::new(base.sockets().clone(), tiles.collect()).unwrap();
+    let tris = mesh_tris("desert_base", "lod0").unwrap();
+    for k in 0..6u8 {
+        let g = world_at(&c, &[(0, 0, "desert", k, 0), (1, 0, "desert", 0, 0)]);
+        let mut top = 0.0f32;
+        for b in 0..12 {
+            let dir = Vec2::from_angle(b as f32 * std::f32::consts::FRAC_PI_6);
+            for r in [0.0, 2.0, 4.0, 6.0, 8.0, 10.0, 12.0] {
+                let (got, want) = (
+                    g.ground(dir * r).unwrap(),
+                    massif_ground(&tris, k, dir * r) - LEVEL_STEP,
+                );
+                assert!(
+                    (got - want).abs() < 0.02,
+                    "k{k} at {}: {got}, {want}",
+                    dir * r
+                );
+                top = top.max(got);
+            }
+        }
+        assert!((0.8..1.4).contains(&top), "k{k}: the dunes' top {top}");
+        for z in [-5.0, 0.0, 5.0] {
+            let mut pos = Vec3::new(-10.0, g.ground(Vec2::new(-10.0, z)).unwrap(), z);
+            while pos.x < 36.0 {
+                let s = g.step(pos, Vec2::new(0.05, 0.0));
+                assert_eq!(s.blocked, None, "k{k} at {pos}");
+                pos = s.pos;
+            }
+        }
+    }
 }
 
 /// Spec 2026-11-13 D13: a landform at level 1 ringed by level-1 meadows is ground across its hex

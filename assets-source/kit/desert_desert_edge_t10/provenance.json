@@ -1,0 +1,243 @@
+{
+  "pieceId": "desert_desert_edge_t10",
+  "version": 1,
+  "route": "scripted",
+  "generator": {
+    "path": "scripts/blender/kit/desert_desert_edge_t10.py",
+    "sha256": "d2e253b7f9dda9163c44f2d44b0d89706d6dfd2bbc3da16b1726f841da03c4c1"
+  },
+  "generatorDeps": [
+    {
+      "path": "scripts/blender/kit/_desert_ground.py",
+      "sha256": "984e426d6e61f20b629e7bc10f40ec835c83636ba82c47c4b259e69968cf7ef0"
+    }
+  ],
+  "authoringAgent": {
+    "harness": "claude-code",
+    "model": "claude-opus-5-6"
+  },
+  "blender": "5.2.2 LTS",
+  "toolVersions": {
+    "gltfTransform": "4.5.1",
+    "meshoptimizer": "1.3.0",
+    "ktxSoftware": "ktx version: v4.4.2",
+    "node": "v26.15.1"
+  },
+  "bake": {
+    "blender": "5.2.2 LTS",
+    "channels": {
+      "masks": {
+        "colorspace": "linear",
+        "size": 256
+      }
+    },
+    "depthM": 3.95,
+    "device": "none",
+    "epsM": 0.02,
+    "facesPerSlot": [
+      [
+        479,
+        83
+      ],
+      [
+        115,
+        18
+      ],
+      [
+        34,
+        7
+      ]
+    ],
+    "marginPx": 0,
+    "reason": "analytic masks: a flat overlay has no occlusion to bake",
+    "receiverSignature": "125c64a5928e572510935c88453a198c832720635afc7f818fbd147a515b9d89",
+    "samples": 0,
+    "skipped": true,
+    "texelDensityPxPerM": {
+      "max": 32.20192680840571,
+      "median": 32.20189373968739,
+      "min": 31.887675145111015
+    }
+  },
+  "lods": [
+    {
+      "lod": 0,
+      "tris": 562,
+      "ratio": 1
+    },
+    {
+      "lod": 1,
+      "tris": 133,
+      "ratio": 0.23665480427046262
+    },
+    {
+      "lod": 2,
+      "tris": 41,
+      "ratio": 0.07295373665480427
+    }
+  ],
+  "collider": {
+    "node": "desert_desert_edge_t10_collider"
+  },
+  "sockets": [
+    {
+      "extras": {
+        "edge": 0,
+        "kind": "sand",
+        "offset": 0
+      },
+      "name": "socket-lane-0",
+      "position": [
+        13.856406211853027,
+        0,
+        0
+      ],
+      "yaw": 0
+    }
+  ],
+  "pivot": "hex_center",
+  "texelDensityPxPerM": {
+    "max": 32.20192680840571,
+    "median": 32.20189373968739,
+    "min": 31.887675145111015
+  },
+  "compression": {
+    "meshopt": "EXT_meshopt_compression QUANTIZE (FLOAT attributes)",
+    "budgets": {
+      "class": "piece",
+      "ktxMax": 1500000,
+      "ktxBytes": {
+        "bc7": 6670,
+        "astc": 6928
+      },
+      "glbBytes": 24436
+    },
+    "textureEncodes": [
+      {
+        "channel": "masks",
+        "family": "bc7",
+        "path": "assets/kit/p1/desert_desert_edge_t10/desert_desert_edge_t10.masks.bc7.ktx2",
+        "format": "BC7_UNORM",
+        "transfer": "linear",
+        "vkFormat": 145,
+        "levels": 9,
+        "bytes": 6670,
+        "sha256": "e3f8eaff1050cabd49f144c23d3552cd1f033306c10c3279f89c783c0ef90bed"
+      },
+      {
+        "channel": "masks",
+        "family": "astc",
+        "path": "assets/kit/p1/desert_desert_edge_t10/desert_desert_edge_t10.masks.astc.ktx2",
+        "format": "ASTC_UNORM",
+        "transfer": "linear",
+        "vkFormat": 157,
+        "levels": 9,
+        "bytes": 6928,
+        "sha256": "939e17e0554d72b96ff2e2df8e354d702bf776c67d25cd6f938d291439bc5947"
+      },
+      {
+        "channel": "masks",
+        "family": "png",
+        "path": "assets/kit/p1/desert_desert_edge_t10/desert_desert_edge_t10.masks.png",
+        "format": "PNG",
+        "transfer": "linear",
+        "bytes": 11760,
+        "sha256": "01ed7fb91efe67e45ff6fb64f474e48eabafc9ca9bee67b91853a14e708e2f63"
+      }
+    ]
+  },
+  "derivedFiles": [
+    {
+      "path": "assets/kit/p1/desert_desert_edge_t10/desert_desert_edge_t10.glb",
+      "sha256": "63006e99aff02813f93164f57e5cbde6ab05b76cb9e0827c8887d6b4e67251da",
+      "bytes": 24436
+    },
+    {
+      "path": "assets/kit/p1/desert_desert_edge_t10/desert_desert_edge_t10.masks.bc7.ktx2",
+      "sha256": "e3f8eaff1050cabd49f144c23d3552cd1f033306c10c3279f89c783c0ef90bed",
+      "bytes": 6670
+    },
+    {
+      "path": "assets/kit/p1/desert_desert_edge_t10/desert_desert_edge_t10.masks.astc.ktx2",
+      "sha256": "939e17e0554d72b96ff2e2df8e354d702bf776c67d25cd6f938d291439bc5947",
+      "bytes": 6928
+    },
+    {
+      "path": "assets/kit/p1/desert_desert_edge_t10/desert_desert_edge_t10.masks.png",
+      "sha256": "01ed7fb91efe67e45ff6fb64f474e48eabafc9ca9bee67b91853a14e708e2f63",
+      "bytes": 11760
+    }
+  ],
+  "references": [
+    {
+      "path": "assets-source/refs/desert/ref-1.jpg",
+      "sha256": "06c6f2187fe36cd54bcfb1e27bbd7907021690ee122e857c6c81038596471120",
+      "sourceSha256": "acbec9e79455f067e5a018c9e89b35c83ae45052c030dc439ec18056c7f8f4d4",
+      "provider": "higgsfield",
+      "model": "nano_banana_pro",
+      "jobId": "439b8589-eb63-4d9c-8f27-f3d11a5be5f3",
+      "prompt": "A single regular hexagonal diorama tile with exactly six straight flat edges, centred in frame, 32 m across, flat-topped so one flat side faces the camera along the bottom of the frame. The whole middle of the tile is warm pale golden desert sand, fine and dry, combed into soft wind ripples, swelling into two or three very low rounded dunes no taller than a person, with a few small patches of cracked pale clay and a light sprinkle of small sandstone pebbles. A narrow irregular band of lush green meadow grass, between one and three metres wide, runs all the way round the tile along all six edges, and where it meets the sand the grass thins into dry straw-coloured tufts and scattered blades, so the change is soft and ragged with no hard line, kerb or lip. The ground lies flat and level at all six edges. On the sand stand a few tall green columnar cacti with one or two upturned arms, low round barrel cacti, small grey-green dry shrubs and a few weathered layered orange-tan sandstone rocks, spread out with plenty of open sand between them. Under the ground, the hexagon side walls show a thin grass lip over dark root-filled topsoil that darkens softly downward into a near-black foot, one continuous dark earth. One small hiker figure about 1.7 m tall in a green jacket stands on the sand for scale. The whole tile is a clean photoreal 3D computer graphics render, stylized-real diorama miniature, real PBR materials, slightly exaggerated proportions, soft noon sun, neutral grey studio background, high camera looking down at about 65 degrees elevation so all six hexagon edges read clearly, soil strata visible on the front side walls"
+    },
+    {
+      "path": "assets-source/refs/desert/ref-2.jpg",
+      "sha256": "5e8bb03704b5327fbf3669ae752468e2582cb66c57d54b218f390cddb15957fb",
+      "sourceSha256": "eecf7f649159eae2a13ed66d9b3c9961fb3a82a4f3862a09bbbefb40d189ac42",
+      "provider": "higgsfield",
+      "model": "nano_banana_pro",
+      "jobId": "03ef5448-a108-4ef0-84c7-60b389db7c18",
+      "prompt": "One single solid diorama shaped like seven regular hexagons fused together into a honeycomb cluster, a centre and six around it, its outer border an 18-sided zig-zag outline of straight flat sides. The top is one continuous landscape with no grid lines, grooves, gaps, cracks or seams anywhere, so the hexagons show only in the zig-zag outline. The right two thirds of the top is one unbroken desert: warm pale golden desert sand, fine and dry, combed into soft wind ripples, swelling into two or three very low rounded dunes no taller than a person, with a few small patches of cracked pale clay and a light sprinkle of small sandstone pebbles, running on without a break. The left third is lush green meadow with a few wildflowers. A narrow irregular band of the same green meadow grass, one to three metres wide, also runs along the whole outer border of the desert on the right, so every outer side of the diorama is topped with green grass and sand never reaches the outer border. Wherever grass meets sand, it thins over a short distance into dry straw-coloured tufts and scattered blades, a soft ragged natural change. On the sand stand a few tall green columnar cacti with one or two upturned arms, low round barrel cacti, small grey-green dry shrubs and a few weathered layered orange-tan sandstone rocks, spread out with plenty of open sand between them. The outer side walls show the hexagon side walls show a thin grass lip over dark root-filled topsoil that darkens softly downward into a near-black foot, one continuous dark earth. A clean photoreal 3D computer graphics render, stylized-real diorama miniature, real PBR materials, slightly exaggerated proportions, soft noon sun, neutral grey studio background, high camera looking down at about 60 degrees so the whole zig-zag outline reads clearly"
+    },
+    {
+      "path": "assets-source/refs/desert/ref-3.jpg",
+      "sha256": "3545e3e6dd887410d40a221c57f3e7e002eeb3538da10388e4b8b0657f7f0e16",
+      "sourceSha256": "af4766fbc91d24ad29c698e865ff7d48e307e0026c6a8a3292f947bb04dd0ee1",
+      "provider": "higgsfield",
+      "model": "nano_banana_pro",
+      "jobId": "84b0f492-7a28-480e-9365-63bb866d7ea0",
+      "prompt": "Seven separate desert objects stand well apart in two loose rows on the plain grey studio floor, each with a soft contact shadow and nothing else around them. Back row: a tall green columnar cactus about 5 m high with deep vertical ribs, short pale spines and two upturned arms; a smaller single-stem columnar cactus about 2.5 m high; and a broad weathered sandstone rock about 3 m across in flat orange-tan layers with rounded wind-worn edges. Front row: a round ribbed barrel cactus under 1 m high with a small ring of yellow flowers on top; a low prickly pear cactus of flat oval pads about 1 m high; a sparse grey-green dry shrub about 1 m across; and a small layered sandstone rock about 1 m across. Each has smooth sculpted forms like a quality scale model with a bold readable silhouette, the whole group centred in frame and seen from the front-left from a high three-quarter angle. The picture shows only the seven objects on the plain backdrop, a clean photoreal 3D computer graphics render, stylized-real diorama miniature, real PBR materials, slightly exaggerated proportions, soft noon sun, neutral grey studio background"
+    }
+  ],
+  "license": "MIT (original work, Hex World repo)",
+  "validation": {
+    "pass": true,
+    "date": "2026-12-24T19:34:25.661Z",
+    "checks": [
+      "kit_gate geometry",
+      "kit_gate textures",
+      "kit_gate bevy reimport",
+      "blender reimport sockets",
+      "six-view render"
+    ]
+  },
+  "approvals": [
+    {
+      "who": "Paul Robello (owner)",
+      "when": "2026-12-24",
+      "gate": "reference",
+      "approved": [
+        "assets-source/refs/desert/ref-1.jpg",
+        "assets-source/refs/desert/ref-2.jpg",
+        "assets-source/refs/desert/ref-3.jpg"
+      ],
+      "notes": "DSQ1 to DSQ3 O1: \"approved use all recomendations\" in chat, after the review page. ref-1 is the modeling reference for the ground: rounded low dunes, ripples, and a grass rim thinning through dry tufts. ref-2 shows how the rim disappears between desert tiles and stays round the outside; its dug-out dunes are not to be copied. ref-3 is the runtime scatter set, all seven pieces, never baked into the tile. Cracked clay appears on some tiles only."
+    },
+    {
+      "who": "pending (owner)",
+      "when": null,
+      "gate": "piece",
+      "status": "pending",
+      "revision": "desert ground, first build",
+      "requested": "2026-12-24",
+      "notes": "Pending owner review; not an approval. The overlay with its second corner open. Refs assets-source/refs/desert (approved 2026-12-24). Review docs/checkpoints/desert/sheet.jpg and the six-view renders in assets-source/kit/desert_desert_edge_t10/renders/."
+    },
+    {
+      "who": "Paul Robello (owner)",
+      "when": "2026-12-24",
+      "gate": "piece",
+      "status": "approved",
+      "revision": "desert ground, first build",
+      "requested": "2026-12-24",
+      "notes": "Approved in chat (\"approved, use recomendations\") on 2026-12-24, after the in-engine review page (stills and a play-distance clip): DER1 O1 merge, DEQ1 O1 the rim as built, with a straw-tuft piece as a follow-up. Evidence: docs/checkpoints/desert/sheet.jpg."
+    }
+  ]
+}

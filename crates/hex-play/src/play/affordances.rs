@@ -81,6 +81,8 @@ pub fn socket_rgb(k: SocketKind) -> [u8; 3] {
         SocketKind::Ocean => [45, 111, 176],
         // `socket-rail` (`--k-T`, .impeccable/design.json): a violet clear of the pick magenta.
         SocketKind::Rail => [152, 128, 214],
+        // `socket-sand` (`--k-S`): an ochre between the beach's pale sand and the road's orange.
+        SocketKind::Sand => [206, 148, 66],
     }
 }
 

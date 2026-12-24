@@ -76,6 +76,8 @@ pub const FLAG_WILDFLOWER: u32 = 16384;
 /// the straw index (`crate::season::kit_index`), and `kit_material.wesl` moves it 0.75 of the way
 /// to its luminance before that tint, so the wheat stays gold (owner SQ3 O1).
 pub const FLAG_STRAW: u32 = 32768;
+/// A tileable set projected straight down (`TileSet::planar`): world x and z are its UV on any slope.
+pub const FLAG_PLANAR: u32 = 65536;
 
 /// The tunnel bore pieces: their interior slots and the road or rail surface they carry are
 /// sheltered from the weather.
@@ -181,6 +183,8 @@ pub struct SlotRequests {
     pub masks: Option<MapRequest>,
     /// Tileable albedo, normal, orm and 1 / tile_m.
     pub tile: Option<([MapRequest; 3], f32)>,
+    /// The tileable set is projected straight down (`TileSet::planar`).
+    pub planar: bool,
     /// The tile is mapped on UV0 scaled by this factor, not in world space (`Slot::tile_uv_scale`).
     pub tile_uv_scale: Option<f32>,
     pub unique: Vec<(Channel, MapRequest)>,
@@ -263,6 +267,7 @@ pub fn slot_requests(
             1.0 / set.tile_m,
         ));
         out.tile_uv_scale = slot.tile_uv_scale;
+        out.planar = set.planar;
     }
     if slot.unique {
         for ch in [
@@ -310,6 +315,9 @@ pub fn params_for(r: &SlotRequests, hooks: KitHooks) -> KitParams {
     let mut flags = 0;
     if r.tile.is_some() && r.tile_uv_scale.is_none() {
         flags |= FLAG_TILEABLE;
+        if r.planar {
+            flags |= FLAG_PLANAR;
+        }
     }
     if r.masks.is_some() {
         flags |= FLAG_MASKS;
@@ -612,6 +620,22 @@ mod tests {
             FLAG_TILEABLE | FLAG_MASKS
         );
         assert_eq!(params_for(&r, KitHooks::Snow).snow, 1.0);
+    }
+
+    /// Only a `planar` set is projected straight down, and the shader reads the same bit.
+    #[test]
+    fn planar_set_flag() {
+        let flags = |json: &str| {
+            let m = parse_manifest(json).unwrap();
+            let p = &m.pieces[0];
+            let r = slot_requests(&m, p, &p.slots["b_cap"], TextureFamily::Bc7).unwrap();
+            params_for(&r, KitHooks::None).flags
+        };
+        assert_eq!(flags(M) & FLAG_PLANAR, 0);
+        let planar = M.replace(r#""tileM":2.0"#, r#""tileM":2.0,"planar":true"#);
+        assert_eq!(flags(&planar) & FLAG_PLANAR, FLAG_PLANAR);
+        let common = include_str!("kit_common.wesl");
+        assert!(common.contains(&format!("const FLAG_PLANAR: u32 = {FLAG_PLANAR}u;")));
     }
 
     /// A `wetBand` slot takes the live band with the swash amplitude and its tint's wetness; every

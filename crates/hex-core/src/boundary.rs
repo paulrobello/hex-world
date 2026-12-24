@@ -30,9 +30,10 @@ use crate::{Axial, HEX_RADIUS, SocketKind, TileDef, cell_seed};
 
 /// Tiles boundaries enclose.
 pub const FIELD_TILES: [&str; 2] = ["farm", "wheat_field"];
-/// The grass land tiles a field is fenced from (every tile with only grass or forest edges and no
-/// network, less the fields themselves).
-pub const LAND_TILES: [&str; 4] = ["meadow", "forest", "oak", "windmill"];
+/// The land tiles a field is fenced from (every tile with only grass, forest or sand edges and no
+/// network, less the fields themselves). The desert's edge is a grass rim, so a wall or hedge stands
+/// on grass there as beside a meadow.
+pub const LAND_TILES: [&str; 5] = ["meadow", "forest", "oak", "windmill", "desert"];
 /// The tile that takes one gate edge.
 pub const GATE_TILE: &str = "farm";
 /// The hedgerow oak a `hedge_oak` run carries at its centre (`data/pieces.ron` `hedgerow_oak`).
@@ -221,7 +222,11 @@ where
         let b = a.neighbor(e);
         let ((da, ra), (db, rb)) = ((self.at)(a)?, (self.at)(b)?);
         let open = |s: &crate::EdgeSocket| {
-            s.lane.is_none() && matches!(s.kind, SocketKind::Grass | SocketKind::Forest)
+            s.lane.is_none()
+                && matches!(
+                    s.kind,
+                    SocketKind::Grass | SocketKind::Forest | SocketKind::Sand
+                )
         };
         if !open(da.edge(e % 6, ra)) || !open(db.edge((e + 3) % 6, rb)) {
             return None;

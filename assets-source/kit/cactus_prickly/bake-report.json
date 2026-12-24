@@ -1,0 +1,69 @@
+{
+  "bakeStats": {
+    "finCoverageByMip": [
+      0.14,
+      0.14,
+      0.133,
+      0.07,
+      0.081,
+      0.0
+    ],
+    "flowerCoverageByMip": [
+      0.522,
+      0.533,
+      0.528,
+      0.535,
+      0.528,
+      0.444
+    ],
+    "pads": 11
+  },
+  "blender": "5.2.2 LTS",
+  "channels": {
+    "albedo": {
+      "colorspace": "srgb",
+      "size": 1024
+    },
+    "masks": {
+      "colorspace": "linear",
+      "size": 256
+    },
+    "normal": {
+      "colorspace": "linear",
+      "size": 512
+    },
+    "orm": {
+      "colorspace": "linear",
+      "size": 512
+    }
+  },
+  "device": "none (numpy-drawn atlas, no Cycles bake)",
+  "lod2Drops": {},
+  "marginPx": 0,
+  "receiverSignature": "734ab55dd92ac1506a8c1f91183f4e1a0d09e6f350eeb90efa4648a85a5e5be0",
+  "samples": 0,
+  "shape": {
+    "colliderReach": 0.3,
+    "reach": 0.646,
+    "x": [
+      -0.643,
+      0.591
+    ],
+    "y": [
+      -0.056,
+      0.219
+    ],
+    "z": [
+      -0.103,
+      0.953
+    ]
+  },
+  "skipped": false,
+  "texelDensityPxPerM": {
+    "cactus_prickly_skin": {
+      "max": 1075.2,
+      "median": 680.9,
+      "min": 481.8
+    }
+  }
+}

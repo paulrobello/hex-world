@@ -1,0 +1,36 @@
+{
+  "blender": "5.2.2 LTS",
+  "channels": {
+    "masks": {
+      "colorspace": "linear",
+      "size": 256
+    }
+  },
+  "depthM": 3.95,
+  "device": "none",
+  "epsM": 0.02,
+  "facesPerSlot": [
+    [
+      396,
+      166
+    ],
+    [
+      97,
+      36
+    ],
+    [
+      27,
+      14
+    ]
+  ],
+  "marginPx": 0,
+  "reason": "analytic masks: a flat overlay has no occlusion to bake",
+  "receiverSignature": "a6a27bca4d21c666f309cae9e6b3675f1dcee958210f0b2b32f0d8f7aac81eb0",
+  "samples": 0,
+  "skipped": true,
+  "texelDensityPxPerM": {
+    "max": 32.20192680840571,
+    "median": 32.201893019859874,
+    "min": 31.887675145111015
+  }
+}

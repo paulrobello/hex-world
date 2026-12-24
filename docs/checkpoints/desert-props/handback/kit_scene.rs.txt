@@ -1,0 +1,26 @@
+fn block_desert_props(v: &mut Vec<Placement>) {
+    // The desert scatter set (refs approved 2026-12-24) in ref-3's two rows on its own ground at
+    // (6, 1), east of the tunnel bores.
+    v.push(place("meadow_base", 6, 1, 0));
+    for &(piece, at, yaw_deg, y) in DESERT_PROPS {
+        v.push(Placement {
+            y,
+            ..hero(piece, 6, 1, at, yaw_deg)
+        });
+    }
+}
+
+/// (piece, at, yaw, height) of the desert props at (6, 1).
+const DESERT_PROPS: &[(&str, [f32; 2], f32, f32)] = &[
+    ("cactus_saguaro", [-5.5, -3.0], 0.0, -0.002),
+    ("cactus_saguaro_b", [-7.5, 4.6], 0.0, 0.0),
+    ("cactus_column", [-1.6, -3.4], 0.0, -0.002),
+    ("cactus_barrel", [-4.6, 1.8], 0.0, 0.0),
+    ("cactus_prickly", [-1.8, 2.0], 0.0, -0.097),
+    ("shrub_desert", [1.4, 2.2], 0.0, -0.056),
+    ("shrub_desert_b", [0.4, 5.6], 0.0, 0.0),
+    ("sandstone_large", [3.4, -2.8], 0.0, -0.093),
+    ("sandstone_small", [4.6, 2.2], 0.0, 0.0),
+    ("sandstone_small_b", [4.0, 5.8], 0.0, 0.0),
+];
+

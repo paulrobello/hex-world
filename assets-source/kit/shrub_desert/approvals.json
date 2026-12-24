@@ -1,0 +1,20 @@
+[
+  {
+    "who": "pending (owner)",
+    "when": null,
+    "gate": "piece",
+    "status": "pending",
+    "revision": "desert scatter props, first build",
+    "requested": "2026-12-24",
+    "notes": "Pending owner review; not an approval. The dry shrub of ref-3, leafier toward ref-1. Runtime scatter prop, refs assets-source/refs/desert (approved 2026-12-24). Review the sheet docs/checkpoints/desert-props/sheet.jpg and the six-view renders in assets-source/kit/shrub_desert/renders/."
+  },
+  {
+    "who": "Paul Robello (owner)",
+    "when": "2026-12-24",
+    "gate": "piece",
+    "status": "approved",
+    "revision": "desert scatter props, first build",
+    "requested": "2026-12-24",
+    "notes": "Approved in chat (\"approved, use recomendations\") on 2026-12-24, after the in-engine review page (stills and a play-distance clip): DER1 O1 merge, DEQ3 O1 the flicker at play distance is accepted. Evidence: docs/checkpoints/desert/sheet.jpg."
+  }
+]

@@ -100,6 +100,7 @@ pub fn kit_layout() -> Vec<Placement> {
     block_tunnel_bore(&mut v);
     block_hero_oak_variants(&mut v);
     block_waterfalls(&mut v);
+    block_desert_props(&mut v);
     v
 }
 
@@ -687,6 +688,32 @@ fn block_hero_oak_variants(v: &mut Vec<Placement>) {
 /// faces side by side. The kit scenario draws no water and no cliff column, so the upper tiles
 /// stand in the air over their faces; play draws both.
 pub const WATERFALL_BLOCK: [(u8, i32, i32); 3] = [(1, 3, -6), (2, 4, -8), (3, 5, -10)];
+
+fn block_desert_props(v: &mut Vec<Placement>) {
+    // The desert scatter set (refs approved 2026-12-24) in ref-3's two rows on its own ground at
+    // (6, 1), east of the tunnel bores.
+    v.push(place("desert_base", 6, 1, 0));
+    for &(piece, at, yaw_deg, y) in DESERT_PROPS {
+        v.push(Placement {
+            y,
+            ..hero(piece, 6, 1, at, yaw_deg)
+        });
+    }
+}
+
+/// (piece, at, yaw, height) of the desert props at (6, 1).
+const DESERT_PROPS: &[(&str, [f32; 2], f32, f32)] = &[
+    ("cactus_saguaro", [-5.5, -3.0], 0.0, 0.521),
+    ("cactus_saguaro_b", [-7.5, 4.6], 0.0, 0.0),
+    ("cactus_column", [-1.6, -3.4], 0.0, 1.151),
+    ("cactus_barrel", [-4.6, 1.8], 0.0, 0.0),
+    ("cactus_prickly", [-1.8, 2.0], 0.0, 0.0),
+    ("shrub_desert", [1.4, 2.2], 0.0, 0.006),
+    ("shrub_desert_b", [0.4, 5.6], 0.0, 0.675),
+    ("sandstone_large", [3.4, -2.8], 0.0, 0.238),
+    ("sandstone_small", [4.6, 2.2], 0.0, 0.0),
+    ("sandstone_small_b", [4.0, 5.8], 0.0, 0.546),
+];
 
 fn block_waterfalls(v: &mut Vec<Placement>) {
     for (drop, q, r) in WATERFALL_BLOCK {
@@ -1296,8 +1323,8 @@ mod tests {
     use super::*;
     use hex_assets::parse_manifest;
 
-    const PINNED_LEN: usize = 301;
-    const PINNED_HASH: u64 = 0x59c8_aa50_88f2_5e32;
+    const PINNED_LEN: usize = 312;
+    const PINNED_HASH: u64 = 0x6223_e38a_1eaa_f2f7;
 
     /// Every prop, tree and hero piece of the manifest is placed by [`kit_layout`] or has a
     /// `data/pieces.ron` `showcase: NotShowcased(reason)`, and no such piece is placed, so a new

@@ -8,6 +8,7 @@ use std::ops::RangeInclusive;
 
 use serde::{Deserialize, Serialize};
 
+use crate::axial::Axial;
 use crate::footprint;
 use crate::socket::{EdgeProfile, EdgeSocket, SocketKind, SocketTable};
 
@@ -58,6 +59,7 @@ pub enum Biome {
     Forest,
     Beach,
     Ocean,
+    Desert,
 }
 
 /// Edge pieces of a tile: derived from its sockets (`data/sockets.ron` `edge_pieces`) unless listed.
@@ -514,6 +516,17 @@ impl TileDef {
         self.look_period
             .filter(|p| matches!(p, 1 | 2 | 3 | 6))
             .unwrap_or(1)
+    }
+
+    /// The turn an unturned ghost of this tile starts at on `cell`, or `None` for the first legal one.
+    /// The desert's dunes turn with it and its sockets are all alike, so without this every tile of
+    /// a group would show the same dunes the same way round. A turn the player picks (R) wins.
+    pub fn turn_for(&self, cell: Axial) -> Option<u8> {
+        (self.biome == Biome::Desert).then(|| {
+            // Two neighbours never share a turn (`neighbouring_deserts_start_at_different_turns`).
+            let blocks = cell.q.div_euclid(3) + cell.r.div_euclid(4);
+            (5 * cell.q + 4 * cell.r + 4 * blocks).rem_euclid(6) as u8
+        })
     }
 
     /// Edge pieces by local edge, resolving [`EdgePieces::Derived`] through the socket table.
@@ -1236,6 +1249,30 @@ mod tests {
             footprint: None,
             pool: None,
         }
+    }
+
+    /// A group of deserts placed without turning any shows no two neighbours alike; every other tile
+    /// keeps starting at its first legal turn.
+    #[test]
+    fn neighbouring_deserts_start_at_different_turns() {
+        let c = crate::TileCatalog::builtin().unwrap();
+        let desert = c.get("desert").unwrap();
+        for q in -13..13 {
+            for r in -13..13 {
+                let cell = Axial::new(q, r);
+                let turn = desert.turn_for(cell).unwrap();
+                assert!(turn < 6);
+                for e in 0..6 {
+                    assert_ne!(
+                        Some(turn),
+                        desert.turn_for(cell.neighbor(e)),
+                        "{cell:?} {e}"
+                    );
+                }
+            }
+        }
+        assert_eq!(c.get("meadow").unwrap().turn_for(Axial::ORIGIN), None);
+        assert_eq!(c.get("wheat_field").unwrap().turn_for(Axial::ORIGIN), None);
     }
 
     /// A one-house cluster: road on edge 0 into node "home", one spot and a car cap of 1.

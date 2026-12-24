@@ -1,0 +1,54 @@
+{
+  "bakeStats": {
+    "albedoLuma": 0.63,
+    "buryM": 0.2
+  },
+  "blender": "5.2.2 LTS",
+  "channels": {
+    "albedo": {
+      "colorspace": "srgb",
+      "size": 1024
+    },
+    "masks": {
+      "colorspace": "linear",
+      "size": 256
+    },
+    "normal": {
+      "colorspace": "linear",
+      "size": 512
+    },
+    "orm": {
+      "colorspace": "linear",
+      "size": 512
+    }
+  },
+  "device": "none (numpy-drawn atlas, no Cycles bake)",
+  "lod2Drops": {},
+  "marginPx": 0,
+  "receiverSignature": "1d0aa83a5b1ac7e8c9e5a806d151906b47eb231630d780ceb2200552105370d5",
+  "samples": 0,
+  "shape": {
+    "colliderReach": 0.65,
+    "reach": 0.65,
+    "x": [
+      -0.638,
+      0.605
+    ],
+    "y": [
+      -0.413,
+      0.465
+    ],
+    "z": [
+      -0.2,
+      0.435
+    ]
+  },
+  "skipped": false,
+  "texelDensityPxPerM": {
+    "sandstone_small_b_rock": {
+      "max": 4752.5,
+      "median": 315.9,
+      "min": 229.4
+    }
+  }
+}

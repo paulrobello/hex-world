@@ -1,0 +1,32 @@
+{
+ "shrub_desert": {
+  "held-60m": 0.124,
+  "drift-60m": 0.165,
+  "held-110m": 0.222,
+  "drift-110m": 0.311
+ },
+ "shrub_desert_b": {
+  "held-60m": 0.176,
+  "drift-60m": 0.151,
+  "held-110m": 0.116,
+  "drift-110m": 0.202
+ },
+ "cactus_barrel": {
+  "held-60m": 0.023,
+  "drift-60m": 0.083,
+  "held-110m": 0.041,
+  "drift-110m": 0.228
+ },
+ "sandstone_small": {
+  "held-60m": 0.046,
+  "drift-60m": 0.116,
+  "held-110m": 0.041,
+  "drift-110m": 0.157
+ },
+ "sandstone_small_b": {
+  "held-60m": 0.043,
+  "drift-60m": 0.123,
+  "held-110m": 0.051,
+  "drift-110m": 0.136
+ }
+}

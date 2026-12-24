@@ -250,12 +250,14 @@ mod tests {
         // The showcase's newest blocks each bring their own cell: the tunnel bores at (4, 1) and
         // (5, 1), the hero-oak variants at (2, 2) and (3, 2), the wheat field at (0, 6) and the
         // river spring at (-4, 4), the fall faces' river pairs from (3, -6) to (6, -10), and the
-        // mountain's and the volcano's anchors at (-7, 2) and (-8, 7). Pin
+        // mountain's and the volcano's anchors at (-7, 2) and (-8, 7), and the desert props at
+        // (6, 1). Pin
         // them so a dropped block cannot go unnoticed here either.
         let layout_cells: std::collections::BTreeSet<_> = cells.iter().copied().collect();
         for cell in [
             (4, 1),
             (5, 1),
+            (6, 1),
             (2, 2),
             (3, 2),
             (0, 6),

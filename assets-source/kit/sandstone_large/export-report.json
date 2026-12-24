@@ -1,0 +1,31 @@
+{
+  "blender": "5.2.2 LTS",
+  "generator": {
+    "path": "scripts/blender/kit/sandstone_large.py",
+    "sha256": "1351bf5e8c7a5af880180f5057c26014cead187341053a157c9ac534e9ec856b"
+  },
+  "generatorDeps": [
+    {
+      "path": "scripts/blender/kit/_desert.py",
+      "sha256": "ed3ce62a7c7ef9fec0356108ada20d597a3b1798af9c129ca47b60a50a6ba1ce"
+    },
+    {
+      "path": "scripts/blender/kit/_sandstone.py",
+      "sha256": "35ad875250dd40b8fb9ba519b360264352faf69c7355ff86520d3d725108cf54"
+    }
+  ],
+  "lodTris": {
+    "sandstone_large_lod0": 1350,
+    "sandstone_large_lod1": 495,
+    "sandstone_large_lod2": 77
+  },
+  "nodes": [
+    "sandstone_large",
+    "sandstone_large_collider",
+    "sandstone_large_lod0",
+    "sandstone_large_lod1",
+    "sandstone_large_lod2"
+  ],
+  "pieceId": "sandstone_large",
+  "sockets": []
+}

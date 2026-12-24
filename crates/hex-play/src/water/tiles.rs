@@ -564,8 +564,8 @@ pub enum Coastline {
 }
 
 impl Coastline {
-    /// The coastline of `def` placed at `rotation`: two beach edges, one with land (grass, forest
-    /// or a river mouth's River) on the next edge clockwise, where the coast leaves with the land on its right, and
+    /// The coastline of `def` placed at `rotation`: two beach edges, one with land (grass, forest,
+    /// desert sand or a river mouth's River) on the next edge clockwise, where the coast leaves with the land on its right, and
     /// one with land on the edge before it, 3 edges apart (straight), 2 (land between them: a
     /// headland) or 4 (sea between them: a bay). `None` for any other edge layout.
     pub fn of(def: &TileDef, rotation: u8) -> Option<Coastline> {
@@ -573,7 +573,7 @@ impl Coastline {
         let land = |w: u8| {
             matches!(
                 kind(w),
-                SocketKind::Grass | SocketKind::Forest | SocketKind::River
+                SocketKind::Grass | SocketKind::Forest | SocketKind::Sand | SocketKind::River
             )
         };
         let beach: Vec<u8> = (0..6).filter(|&w| kind(w) == SocketKind::Beach).collect();

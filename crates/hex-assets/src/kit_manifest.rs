@@ -19,7 +19,9 @@ pub const CORE_PACK: &str = "core";
 /// Every pack id, `core` first; the other packs stream after the first interaction in this order
 /// (PRD §10 "Kit content streams in by biome pack"). A pack id outside this list is a manifest
 /// error, so a typo cannot start a pack of its own.
-pub const PACKS: [&str; 6] = [CORE_PACK, "props", "forest", "hero", "village", "water"];
+pub const PACKS: [&str; 7] = [
+    CORE_PACK, "props", "forest", "hero", "village", "water", "desert",
+];
 /// LOD1's triangle count as a fraction of LOD0's, at most (PRD §10 "LOD1 / LOD2"). Mirrors
 /// `scripts/blender/lib/budgets.py`, which `kit_gate` checks.
 pub const LOD1_MAX_RATIO: f32 = 0.5;
@@ -179,6 +181,10 @@ pub struct TileSet {
     /// Streaming pack (one of [`PACKS`]); `None` is [`CORE_PACK`].
     #[serde(default)]
     pub pack: Option<String>,
+    /// Projected straight down (UV = world x, z) on every slope, for a set with a direction on
+    /// curved ground (the desert's ripples). The others turn with the surface.
+    #[serde(default)]
+    pub planar: bool,
 }
 
 impl TileSet {

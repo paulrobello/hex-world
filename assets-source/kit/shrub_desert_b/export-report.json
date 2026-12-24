@@ -1,0 +1,31 @@
+{
+  "blender": "5.2.2 LTS",
+  "generator": {
+    "path": "scripts/blender/kit/shrub_desert_b.py",
+    "sha256": "e129cafd856a3c766b5348854d43e8605e27677d0006ad191b41163405a5bfc5"
+  },
+  "generatorDeps": [
+    {
+      "path": "scripts/blender/kit/_desert.py",
+      "sha256": "ed3ce62a7c7ef9fec0356108ada20d597a3b1798af9c129ca47b60a50a6ba1ce"
+    },
+    {
+      "path": "scripts/blender/kit/_shrub_desert.py",
+      "sha256": "2eae54e89f9b5059d6107646be4fc991d5c96aed3a78b824444b5053ea45d6ad"
+    }
+  ],
+  "lodTris": {
+    "shrub_desert_b_lod0": 784,
+    "shrub_desert_b_lod1": 225,
+    "shrub_desert_b_lod2": 43
+  },
+  "nodes": [
+    "shrub_desert_b",
+    "shrub_desert_b_collider",
+    "shrub_desert_b_lod0",
+    "shrub_desert_b_lod1",
+    "shrub_desert_b_lod2"
+  ],
+  "pieceId": "shrub_desert_b",
+  "sockets": []
+}

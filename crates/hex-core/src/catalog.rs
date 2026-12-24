@@ -48,6 +48,7 @@ pub const BUILTIN_TILES: &[(&str, &str)] = &[
         include_str!("../../../data/tiles/road_junction.ron"),
     ),
     ("factory", include_str!("../../../data/tiles/factory.ron")),
+    ("desert", include_str!("../../../data/tiles/desert.ron")),
     (
         "hillside_000001",
         include_str!("../../../data/tiles/hillside_000001.ron"),

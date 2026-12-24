@@ -96,6 +96,46 @@ fn prepared(def: &TileDef) -> Option<Prepared> {
     prepare(def, &catalog(), &mut |id| lod0(id))
 }
 
+/// Desert dressing stands on open sand with its whole footprint [`SAND_BORDER`] inside the border,
+/// clear of the rim and of every overlay; the clay lies level, on some tiles and not on others.
+#[test]
+fn desert_dressing_keeps_to_open_sand() {
+    let c = catalog();
+    let def = c.get("desert").unwrap();
+    let g = prepared(def).unwrap();
+    let (mut with_clay, tiles) = (0, 128);
+    for q in 0..tiles {
+        let l = layout(def, cell_seed(1, Axial::new(q, 3 * q)), &g);
+        let mut clay = false;
+        for i in &l.instances {
+            let piece = i.piece(def.props.scatter[i.rule as usize].piece.as_str());
+            assert!(desert(piece), "{piece}");
+            let reach = footprint(piece).ground * i.scale;
+            assert!(
+                hex_reach(i.pos.xz()) + reach <= APOTHEM - SAND_BORDER + 1e-3,
+                "{piece} at {}",
+                i.pos
+            );
+            for d in ring16() {
+                let q = i.pos.xz() + reach * d;
+                let (h, slot) = g.surface.at(q.x, q.y).unwrap();
+                assert_eq!(slot, SAND_FLOOR);
+                if let Some(tol) = level_within(piece) {
+                    assert!(
+                        (h - i.pos.y).abs() <= 2.0 * tol,
+                        "{piece}: {h} at {}",
+                        i.pos
+                    );
+                }
+            }
+            clay |= family(piece) == "desert_clay";
+        }
+        with_clay += usize::from(clay);
+    }
+    let share = with_clay as f32 / tiles as f32;
+    assert!((0.2..0.6).contains(&share), "clay on {share} of the tiles");
+}
+
 /// The massif scatters each ring cell as a meadow (its first rules are meadow's): over 64 seeds,
 /// each rule places as many instances per m² of its mask (`Layout::area`) on a ring cell as on a
 /// meadow with the same seeds, within three standard errors of the per-tile rounding on both
@@ -3377,4 +3417,49 @@ fn pool_shore_dressing_stands_on_the_dry_margin() {
             }
         }
     }
+}
+
+/// No desert piece hangs over a dune's flank: all round its foot (the directions in which it reaches
+/// under the sand on level ground), some point of its underside is in the sand where it stands.
+#[test]
+fn desert_dressing_is_seated_on_the_dunes() {
+    let c = catalog();
+    let def = c.get("desert").unwrap();
+    let g = prepared(def).unwrap();
+    let mut placed: BTreeMap<String, usize> = BTreeMap::new();
+    for q in 0..128 {
+        for i in &layout(def, cell_seed(1, Axial::new(q, 3 * q)), &g).instances {
+            let piece = i.piece(def.props.scatter[i.rule as usize].piece.as_str());
+            let (sin, cos) = i.yaw.sin_cos();
+            // Per direction (0.4 rad): the piece's lowest point, and its lowest point over the sand.
+            let mut foot: BTreeMap<i32, (f32, f32)> = BTreeMap::new();
+            for (t, _) in &lod0(piece).unwrap() {
+                let [a, b, d] = t.map(Vec3::from);
+                for (u, v) in (0..=8).flat_map(|u| (0..=8 - u).map(move |v| (u, v))) {
+                    let p = i.scale * (a + (b - a) * (u as f32 / 8.0) + (d - a) * (v as f32 / 8.0));
+                    let at = i.pos.xz() + Vec2::new(p.x * cos + p.z * sin, p.z * cos - p.x * sin);
+                    let Some((h, _)) = g.surface.at(at.x, at.y) else {
+                        continue;
+                    };
+                    let e = foot
+                        .entry((p.z.atan2(p.x) / 0.4).round() as i32)
+                        .or_insert((f32::MAX, f32::MAX));
+                    *e = (e.0.min(p.y), e.1.min(i.pos.y + p.y - h));
+                }
+            }
+            for (low, gap) in foot.values() {
+                assert!(
+                    *low >= 0.0 || *gap <= 0.0,
+                    "{piece} hangs {gap} m at {}",
+                    i.pos
+                );
+            }
+            *placed.entry(piece.to_owned()).or_default() += 1;
+        }
+    }
+    assert_eq!(
+        placed.len(),
+        11,
+        "every piece and variant stands somewhere: {placed:?}"
+    );
 }

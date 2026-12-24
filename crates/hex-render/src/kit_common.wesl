@@ -65,6 +65,8 @@ const FLAG_WILDFLOWER: u32 = 16384u;
 // straw index tints the texel after it moves 0.75 of the way to its luminance (kit_material.wesl,
 // owner SQ3 O1).
 const FLAG_STRAW: u32 = 32768u;
+// A tileable set projected straight down (`TileSet::planar`): see `tile_frame`.
+const FLAG_PLANAR: u32 = 65536u;
 
 // Whether COLOR_0 is a coalesced group's slot colour rather than the mouth fan's detail weight.
 fn slot_colors() -> bool {
@@ -100,7 +102,9 @@ fn kit_normal_basis(m: mat3x3<f32>) -> mat3x3<f32> {
 // Constraints: AO comes from masks.A, never the tile ORM's R; there is no back-face normal flip
 // (tileable slots must be single-sided and opaque, enforced by `slot_requests`); the basis switches
 // hard at |N.y| = 0.5, so slopes near 60 degrees show a UV/normal seam. The planned caps and sides
-// avoid all three.
+// avoid all three. `uv` turns with N about the world origin, so on curved ground a directional set
+// bends into rings, more the farther from the origin; a FLAG_PLANAR set (the desert's sand ripples)
+// takes plain world x and z instead, the same on level ground.
 struct TileFrame {
     T: vec3<f32>,
     B: vec3<f32>,
@@ -116,8 +120,9 @@ fn tile_frame(world_normal: vec3<f32>, world_position: vec3<f32>) -> TileFrame {
     }
     let B = normalize(up - N * dot(N, up));
     let T = cross(B, N);
-    let uv = vec2(dot(world_position, T), -dot(world_position, B)) * kit.tile_inv_m;
-    return TileFrame(T, B, N, uv);
+    let turned = vec2(dot(world_position, T), -dot(world_position, B));
+    let uv = select(turned, world_position.xz, (kit.flags & FLAG_PLANAR) != 0u);
+    return TileFrame(T, B, N, uv * kit.tile_inv_m);
 }
 
 // The tile normal map applied in the frame. Call only under `tileable()` (uniform control flow).

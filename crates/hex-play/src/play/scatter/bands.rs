@@ -464,6 +464,33 @@ fn keep_among(out: &mut Layout, mut rng: Rng, cap: usize, among: impl Fn(&Instan
 }
 
 // ---------------------------------------------------------------------------------------------
+// Desert dressing (P6, owner DSQ1-DSQ3 O1): cacti, shrubs, sandstone and cracked clay on open sand
+
+/// The desert base's open sand, the one slot desert dressing stands on.
+pub const SAND_FLOOR: &str = "desert_base_sand";
+
+/// Desert dressing keeps its whole ground footprint this far (m) inside the hex border: past the
+/// grass rim and its straw, and past the reach (`_desert_ground.py` `D_END`) of the desert_desert_edge
+/// pieces, so nothing stands on either and a neighbour placed later moves nothing.
+pub const SAND_BORDER: f32 = 4.0;
+
+/// Whether `piece` is desert dressing: it stands on the desert's sand alone.
+pub fn desert(piece: &str) -> bool {
+    floor_slots(piece) == [SAND_FLOOR]
+}
+
+/// The most the sand may rise or fall under a desert piece's footprint (m), or `None` for no limit:
+/// the clay is a flat patch 18 mm thick, so it lies on the level pans between the dunes, and the large
+/// sandstone reaches 0.4 m into the sand, so on a steeper flank its downhill side would hang in the air.
+pub fn level_within(piece: &str) -> Option<f32> {
+    match family(piece) {
+        "desert_clay" => Some(0.012),
+        "sandstone_large" => Some(0.25),
+        _ => None,
+    }
+}
+
+// ---------------------------------------------------------------------------------------------
 // Water props (owner A26, 2026-10-27): lily pad clusters floating on the river and spring water,
 // and reed beds standing in it, a seeded 0 to [`WATER_MAX`] per tile of their own, so the bank
 // props' 0 to [`RIVER_MAX`] keep exactly the draw and the places they had.

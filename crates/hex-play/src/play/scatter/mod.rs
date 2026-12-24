@@ -46,6 +46,10 @@
 //!   floor ([`SEABED_FLOOR`]) at the bed's contract level ([`SEABED_Y`], under the floor's relief)
 //!   and keep [`SEABED_BORDER`] inside the border, so the floor stays within its
 //!   [`SEABED_ALLOWANCE`] (water contract §4).
+//! - **Desert.** Cacti, shrubs, sandstone and clay ([`desert`], P6) stand on the open sand
+//!   ([`SAND_FLOOR`]) with their whole footprint [`SAND_BORDER`] inside the border, clear of the
+//!   grass rim and of the overlay pieces between desert tiles; the clay lies only on level sand
+//!   ([`level_within`]).
 //! - **Ground.** An instance stands only on its piece's floor slots ([`floor_slots`]) of the topmost
 //!   LOD0 surface of the tile's base, centre and lane edge pieces, sampled the way the kit gate's
 //!   `surface_at` does: trees on `forest_base_floor` (the litter), rocks and wildflowers on either
@@ -85,12 +89,12 @@ mod tests;
 pub use bands::{
     BANK_FLOORS, BANK_REACH, BEACH_BORDER, BEACH_FLOOR, BEACH_MAX, BeachBand, DAMP_TOP_S,
     DRIFT_YAW_JITTER, FLOOR_EXEMPT, LILY_Y, MASSIF_CAP, MOUNTAIN_CAP, MOUNTAIN_PINE_BAND, PEAK_CAP,
-    PEAK_PINE_BAND, PINE_BAND, POOL_FLOORS, POOL_REACH, REED_BED_BAND, RIVER_MAX, SEABED_ALLOWANCE,
-    SEABED_BORDER, SEABED_FLOOR, SEABED_Y, SPRING_REACH, VERGE_BAND, VOLCANO_CAP,
-    VOLCANO_PINE_BAND, WATER_BORDER, WATER_FLOOR, WATER_MAX, WATER_REST, bank_band, beach_band,
-    beach_count, beach_family, coast_band, dressing_cap, excluded_slot, floor_ok, floor_slots,
-    pool_band, ring_band, river_band, river_count, river_family, seabed, spring_nodes, verge_band,
-    water_count, water_prop,
+    PEAK_PINE_BAND, PINE_BAND, POOL_FLOORS, POOL_REACH, REED_BED_BAND, RIVER_MAX, SAND_BORDER,
+    SAND_FLOOR, SEABED_ALLOWANCE, SEABED_BORDER, SEABED_FLOOR, SEABED_Y, SPRING_REACH, VERGE_BAND,
+    VOLCANO_CAP, VOLCANO_PINE_BAND, WATER_BORDER, WATER_FLOOR, WATER_MAX, WATER_REST, bank_band,
+    beach_band, beach_count, beach_family, coast_band, desert, dressing_cap, excluded_slot,
+    floor_ok, floor_slots, level_within, pool_band, ring_band, river_band, river_count,
+    river_family, seabed, spring_nodes, verge_band, water_count, water_prop,
 };
 pub use falls::{
     FALL_CLEAR, FALL_ROCK_RING, FALL_ROCKS_MAX, FallSeam, fall_rocks, fall_seams, seams_sig,
@@ -103,7 +107,7 @@ pub use layout::{
     border_reach, drift_noise, fence_clearance, hero_clearance, hero_footprint, hex_dir, hex_reach,
     lane_clearance, lanes, layout, prepare, ring_seed, turn, vary_noise,
 };
-pub(crate) use layout::{Rng, polyline_distance};
+pub(crate) use layout::{Rng, polyline_distance, portable_atan2};
 pub use surface::{Surface, Tri, ground_pieces, member_tris};
 pub(crate) use surface::{ground_tris, kit_tris};
 pub(crate) use sync::Ground;

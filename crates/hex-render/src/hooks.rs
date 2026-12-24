@@ -342,7 +342,14 @@ pub fn is_foliage(p: &PieceEntry, slot: &Slot) -> bool {
 }
 
 /// Conifers: the forest pines and spruce saplings, whose needles stay on through the winter.
-pub const EVERGREEN_PIECES: [&str; 2] = ["tree_forest", "sapling_spruce"];
+pub const EVERGREEN_PIECES: [&str; 6] = [
+    "tree_forest",
+    "sapling_spruce",
+    "shrub_desert",
+    "cactus_saguaro",
+    "cactus_column",
+    "cactus_barrel",
+];
 
 /// A piece whose foliage is evergreen: a conifer of [`EVERGREEN_PIECES`] or one of its variants
 /// (`tree_forest_b`, `sapling_spruce_c`).

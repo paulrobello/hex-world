@@ -1,0 +1,298 @@
+{
+  "pieceId": "shrub_desert_b",
+  "version": 1,
+  "route": "scripted",
+  "generator": {
+    "path": "scripts/blender/kit/shrub_desert_b.py",
+    "sha256": "e129cafd856a3c766b5348854d43e8605e27677d0006ad191b41163405a5bfc5"
+  },
+  "generatorDeps": [
+    {
+      "path": "scripts/blender/kit/_desert.py",
+      "sha256": "ed3ce62a7c7ef9fec0356108ada20d597a3b1798af9c129ca47b60a50a6ba1ce"
+    },
+    {
+      "path": "scripts/blender/kit/_shrub_desert.py",
+      "sha256": "2eae54e89f9b5059d6107646be4fc991d5c96aed3a78b824444b5053ea45d6ad"
+    }
+  ],
+  "authoringAgent": {
+    "harness": "claude-code",
+    "model": "claude-opus-5-6"
+  },
+  "blender": "5.2.2 LTS",
+  "toolVersions": {
+    "gltfTransform": "4.5.1",
+    "meshoptimizer": "1.3.0",
+    "ktxSoftware": "ktx version: v4.4.2",
+    "node": "v26.15.1"
+  },
+  "bake": {
+    "bakeStats": {
+      "alphaCoverageByMip": {
+        "tile_0": [
+          0.217,
+          0.231,
+          0.227,
+          0.228,
+          0.236,
+          0.286
+        ],
+        "tile_1": [
+          0.215,
+          0.226,
+          0.223,
+          0.222,
+          0.249,
+          0.265
+        ],
+        "tile_2": [
+          0.207,
+          0.219,
+          0.213,
+          0.218,
+          0.218,
+          0.245
+        ],
+        "tile_3": [
+          0.208,
+          0.22,
+          0.219,
+          0.218,
+          0.222,
+          0.204
+        ]
+      },
+      "branches": 14
+    },
+    "blender": "5.2.2 LTS",
+    "channels": {
+      "albedo": {
+        "colorspace": "srgb",
+        "size": 512
+      },
+      "masks": {
+        "colorspace": "linear",
+        "size": 256
+      },
+      "normal": {
+        "colorspace": "linear",
+        "size": 512
+      },
+      "orm": {
+        "colorspace": "linear",
+        "size": 256
+      }
+    },
+    "device": "none (numpy-drawn atlas, no Cycles bake)",
+    "lod2Drops": {},
+    "marginPx": 0,
+    "receiverSignature": "e49375a71bfb71ccbeffc07f3284d07451bf349cc8405f94ef1488d36ebdd7f2",
+    "samples": 0,
+    "shape": {
+      "colliderReach": 0.3,
+      "reach": 0.794,
+      "x": [
+        -0.621,
+        0.638
+      ],
+      "y": [
+        -0.546,
+        0.516
+      ],
+      "z": [
+        -0.089,
+        0.546
+      ]
+    },
+    "skipped": false,
+    "texelDensityPxPerM": {
+      "shrub_desert_b_leaves": {
+        "max": 1116.2,
+        "median": 866.9,
+        "min": 559.8
+      }
+    }
+  },
+  "lods": [
+    {
+      "lod": 0,
+      "tris": 784,
+      "ratio": 1
+    },
+    {
+      "lod": 1,
+      "tris": 225,
+      "ratio": 0.2869897959183674
+    },
+    {
+      "lod": 2,
+      "tris": 43,
+      "ratio": 0.0548469387755102
+    }
+  ],
+  "collider": {
+    "node": "shrub_desert_b_collider"
+  },
+  "sockets": [],
+  "pivot": "hex_center",
+  "texelDensityPxPerM": {
+    "shrub_desert_b_leaves": {
+      "max": 1116.2,
+      "median": 866.9,
+      "min": 559.8
+    }
+  },
+  "compression": {
+    "meshopt": "EXT_meshopt_compression QUANTIZE (FLOAT attributes)",
+    "budgets": {
+      "class": "piece",
+      "ktxMax": 1500000,
+      "ktxBytes": {
+        "bc7": 0,
+        "astc": 0
+      },
+      "glbBytes": 60372
+    },
+    "textureEncodes": []
+  },
+  "derivedFiles": [
+    {
+      "path": "assets/kit/p1/shrub_desert_b/shrub_desert_b.glb",
+      "sha256": "51bb2c899c4f4e2717080f0676b8c5bdfe3232735a7fd5a41c96bd8b1be2d866",
+      "bytes": 60372
+    },
+    {
+      "path": "assets/kit/p1/shrub_desert/shrub_desert.albedo.bc7.ktx2",
+      "sha256": "4d33b5ad8f59dc216880141f6ddf61da94c659b4fc03f378220833682a5f2b87",
+      "bytes": 116825
+    },
+    {
+      "path": "assets/kit/p1/shrub_desert/shrub_desert.albedo.astc.ktx2",
+      "sha256": "8246abf2d615513056902115a3b24efe941674aca139a32e20111445725909ae",
+      "bytes": 114028
+    },
+    {
+      "path": "assets/kit/p1/shrub_desert/shrub_desert.albedo.png",
+      "sha256": "623d22b32dba101bb6ffa188e8d0b4720adedaa01e3f587d795dbdc6e95b2413",
+      "bytes": 123864
+    },
+    {
+      "path": "assets/kit/p1/shrub_desert/shrub_desert.masks.bc7.ktx2",
+      "sha256": "e46158be92671fd29e3871811579c98d501777eee1e813ae62eaefe4fdc17295",
+      "bytes": 699
+    },
+    {
+      "path": "assets/kit/p1/shrub_desert/shrub_desert.masks.astc.ktx2",
+      "sha256": "938a50f2c335109a24533cbb5710fe882289d4e985dd07d251b7fd7cc3e56f7b",
+      "bytes": 699
+    },
+    {
+      "path": "assets/kit/p1/shrub_desert/shrub_desert.masks.png",
+      "sha256": "716051a6ce41fe7fc06b926f0a993a37b76050274932dc3f618a875a0a72cdd5",
+      "bytes": 1854
+    },
+    {
+      "path": "assets/kit/p1/shrub_desert/shrub_desert.normal.bc7.ktx2",
+      "sha256": "2a272df1c97b441964efcd3f258da2a38f5ee1c1e93cbc14a5311680040a185e",
+      "bytes": 97947
+    },
+    {
+      "path": "assets/kit/p1/shrub_desert/shrub_desert.normal.astc.ktx2",
+      "sha256": "50ab4e28bc64c036dfb5c0b774f3e36c06d2066eca339dfa6149421642581cbe",
+      "bytes": 93520
+    },
+    {
+      "path": "assets/kit/p1/shrub_desert/shrub_desert.normal.png",
+      "sha256": "b775e0f829630e2e39b15373f47623324f0f80bbd16412137e88268209de070c",
+      "bytes": 92292
+    },
+    {
+      "path": "assets/kit/p1/shrub_desert/shrub_desert.orm.bc7.ktx2",
+      "sha256": "49c882fdcf3176a5e91c9021417b6066cd71f08f21012954a3040c7a2a75fe7e",
+      "bytes": 20277
+    },
+    {
+      "path": "assets/kit/p1/shrub_desert/shrub_desert.orm.astc.ktx2",
+      "sha256": "31361355aefa3d7f557bb30215a425a6e833306009f95178fce46f19ed50f98b",
+      "bytes": 20010
+    },
+    {
+      "path": "assets/kit/p1/shrub_desert/shrub_desert.orm.png",
+      "sha256": "73a5fce2434fb2f4f060b0aa12266904ffd62ed358a633345a9c2e7adad07114",
+      "bytes": 26076
+    }
+  ],
+  "references": [
+    {
+      "path": "assets-source/refs/desert/ref-1.jpg",
+      "sha256": "06c6f2187fe36cd54bcfb1e27bbd7907021690ee122e857c6c81038596471120",
+      "sourceSha256": "acbec9e79455f067e5a018c9e89b35c83ae45052c030dc439ec18056c7f8f4d4",
+      "provider": "higgsfield",
+      "model": "nano_banana_pro",
+      "jobId": "439b8589-eb63-4d9c-8f27-f3d11a5be5f3",
+      "prompt": "A single regular hexagonal diorama tile with exactly six straight flat edges, centred in frame, 32 m across, flat-topped so one flat side faces the camera along the bottom of the frame. The whole middle of the tile is warm pale golden desert sand, fine and dry, combed into soft wind ripples, swelling into two or three very low rounded dunes no taller than a person, with a few small patches of cracked pale clay and a light sprinkle of small sandstone pebbles. A narrow irregular band of lush green meadow grass, between one and three metres wide, runs all the way round the tile along all six edges, and where it meets the sand the grass thins into dry straw-coloured tufts and scattered blades, so the change is soft and ragged with no hard line, kerb or lip. The ground lies flat and level at all six edges. On the sand stand a few tall green columnar cacti with one or two upturned arms, low round barrel cacti, small grey-green dry shrubs and a few weathered layered orange-tan sandstone rocks, spread out with plenty of open sand between them. Under the ground, the hexagon side walls show a thin grass lip over dark root-filled topsoil that darkens softly downward into a near-black foot, one continuous dark earth. One small hiker figure about 1.7 m tall in a green jacket stands on the sand for scale. The whole tile is a clean photoreal 3D computer graphics render, stylized-real diorama miniature, real PBR materials, slightly exaggerated proportions, soft noon sun, neutral grey studio background, high camera looking down at about 65 degrees elevation so all six hexagon edges read clearly, soil strata visible on the front side walls"
+    },
+    {
+      "path": "assets-source/refs/desert/ref-2.jpg",
+      "sha256": "5e8bb03704b5327fbf3669ae752468e2582cb66c57d54b218f390cddb15957fb",
+      "sourceSha256": "eecf7f649159eae2a13ed66d9b3c9961fb3a82a4f3862a09bbbefb40d189ac42",
+      "provider": "higgsfield",
+      "model": "nano_banana_pro",
+      "jobId": "03ef5448-a108-4ef0-84c7-60b389db7c18",
+      "prompt": "One single solid diorama shaped like seven regular hexagons fused together into a honeycomb cluster, a centre and six around it, its outer border an 18-sided zig-zag outline of straight flat sides. The top is one continuous landscape with no grid lines, grooves, gaps, cracks or seams anywhere, so the hexagons show only in the zig-zag outline. The right two thirds of the top is one unbroken desert: warm pale golden desert sand, fine and dry, combed into soft wind ripples, swelling into two or three very low rounded dunes no taller than a person, with a few small patches of cracked pale clay and a light sprinkle of small sandstone pebbles, running on without a break. The left third is lush green meadow with a few wildflowers. A narrow irregular band of the same green meadow grass, one to three metres wide, also runs along the whole outer border of the desert on the right, so every outer side of the diorama is topped with green grass and sand never reaches the outer border. Wherever grass meets sand, it thins over a short distance into dry straw-coloured tufts and scattered blades, a soft ragged natural change. On the sand stand a few tall green columnar cacti with one or two upturned arms, low round barrel cacti, small grey-green dry shrubs and a few weathered layered orange-tan sandstone rocks, spread out with plenty of open sand between them. The outer side walls show the hexagon side walls show a thin grass lip over dark root-filled topsoil that darkens softly downward into a near-black foot, one continuous dark earth. A clean photoreal 3D computer graphics render, stylized-real diorama miniature, real PBR materials, slightly exaggerated proportions, soft noon sun, neutral grey studio background, high camera looking down at about 60 degrees so the whole zig-zag outline reads clearly"
+    },
+    {
+      "path": "assets-source/refs/desert/ref-3.jpg",
+      "sha256": "3545e3e6dd887410d40a221c57f3e7e002eeb3538da10388e4b8b0657f7f0e16",
+      "sourceSha256": "af4766fbc91d24ad29c698e865ff7d48e307e0026c6a8a3292f947bb04dd0ee1",
+      "provider": "higgsfield",
+      "model": "nano_banana_pro",
+      "jobId": "84b0f492-7a28-480e-9365-63bb866d7ea0",
+      "prompt": "Seven separate desert objects stand well apart in two loose rows on the plain grey studio floor, each with a soft contact shadow and nothing else around them. Back row: a tall green columnar cactus about 5 m high with deep vertical ribs, short pale spines and two upturned arms; a smaller single-stem columnar cactus about 2.5 m high; and a broad weathered sandstone rock about 3 m across in flat orange-tan layers with rounded wind-worn edges. Front row: a round ribbed barrel cactus under 1 m high with a small ring of yellow flowers on top; a low prickly pear cactus of flat oval pads about 1 m high; a sparse grey-green dry shrub about 1 m across; and a small layered sandstone rock about 1 m across. Each has smooth sculpted forms like a quality scale model with a bold readable silhouette, the whole group centred in frame and seen from the front-left from a high three-quarter angle. The picture shows only the seven objects on the plain backdrop, a clean photoreal 3D computer graphics render, stylized-real diorama miniature, real PBR materials, slightly exaggerated proportions, soft noon sun, neutral grey studio background"
+    }
+  ],
+  "license": "MIT (original work, Hex World repo)",
+  "validation": {
+    "pass": true,
+    "date": "2026-12-24T19:47:59.119Z",
+    "checks": [
+      "kit_gate geometry",
+      "kit_gate textures",
+      "kit_gate bevy reimport",
+      "blender reimport sockets",
+      "six-view render"
+    ]
+  },
+  "approvals": [
+    {
+      "who": "Paul Robello (owner)",
+      "when": "2026-12-24",
+      "gate": "reference",
+      "approved": [
+        "assets-source/refs/desert/ref-1.jpg",
+        "assets-source/refs/desert/ref-2.jpg",
+        "assets-source/refs/desert/ref-3.jpg"
+      ],
+      "notes": "DSQ1 to DSQ3 O1: \"approved use all recomendations\" in chat, after the review page. ref-1 is the modeling reference for the ground: rounded low dunes, ripples, and a grass rim thinning through dry tufts. ref-2 shows how the rim disappears between desert tiles and stays round the outside; its dug-out dunes are not to be copied. ref-3 is the runtime scatter set, all seven pieces, never baked into the tile. Cracked clay appears on some tiles only."
+    },
+    {
+      "who": "pending (owner)",
+      "when": null,
+      "gate": "piece",
+      "status": "pending",
+      "revision": "desert scatter props, first build",
+      "requested": "2026-12-24",
+      "notes": "Pending owner review; not an approval. Scatter variant of shrub_desert, refs assets-source/refs/desert (approved 2026-12-24). Review the sheet docs/checkpoints/desert-props/sheet.jpg and the six-view renders in assets-source/kit/shrub_desert_b/renders/."
+    },
+    {
+      "who": "Paul Robello (owner)",
+      "when": "2026-12-24",
+      "gate": "piece",
+      "status": "approved",
+      "revision": "desert scatter props, first build",
+      "requested": "2026-12-24",
+      "notes": "Approved in chat (\"approved, use recomendations\") on 2026-12-24, after the in-engine review page (stills and a play-distance clip): DER1 O1 merge, DEQ3 O1 the flicker at play distance is accepted. Evidence: docs/checkpoints/desert/sheet.jpg."
+    }
+  ]
+}

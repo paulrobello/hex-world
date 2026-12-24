@@ -1,0 +1,183 @@
+{
+  "name": "shrub_desert",
+  "date": "2026-12-24T19:27:11.896Z",
+  "toolVersions": {
+    "gltfTransform": "4.5.1",
+    "meshoptimizer": "1.3.0",
+    "ktxSoftware": "ktx version: v4.4.2",
+    "node": "v26.15.1"
+  },
+  "settings": {
+    "meshopt": "EXT_meshopt_compression QUANTIZE (FLOAT attributes)",
+    "uastcQuality": 4,
+    "uastcThreads": 1,
+    "uastcAslrOff": true,
+    "zstd": 18,
+    "rdo": {
+      "albedo": {
+        "srgb": true,
+        "rdo": 0.5,
+        "normalize": false
+      },
+      "emissive": {
+        "srgb": true,
+        "rdo": 0.5,
+        "normalize": false
+      },
+      "normal": {
+        "srgb": false,
+        "rdo": 0.25,
+        "normalize": true
+      },
+      "orm": {
+        "srgb": false,
+        "rdo": 0.5,
+        "normalize": false
+      },
+      "masks": {
+        "srgb": false,
+        "rdo": 0.5,
+        "normalize": false
+      }
+    }
+  },
+  "textureEncodes": [
+    {
+      "channel": "albedo",
+      "family": "bc7",
+      "path": "assets/kit/p1/shrub_desert/shrub_desert.albedo.bc7.ktx2",
+      "format": "BC7_SRGB",
+      "transfer": "srgb",
+      "vkFormat": 146,
+      "levels": 10,
+      "bytes": 116825,
+      "sha256": "4d33b5ad8f59dc216880141f6ddf61da94c659b4fc03f378220833682a5f2b87"
+    },
+    {
+      "channel": "albedo",
+      "family": "astc",
+      "path": "assets/kit/p1/shrub_desert/shrub_desert.albedo.astc.ktx2",
+      "format": "ASTC_SRGB",
+      "transfer": "srgb",
+      "vkFormat": 158,
+      "levels": 10,
+      "bytes": 114028,
+      "sha256": "8246abf2d615513056902115a3b24efe941674aca139a32e20111445725909ae"
+    },
+    {
+      "channel": "albedo",
+      "family": "png",
+      "path": "assets/kit/p1/shrub_desert/shrub_desert.albedo.png",
+      "format": "PNG",
+      "transfer": "srgb",
+      "bytes": 123864,
+      "sha256": "623d22b32dba101bb6ffa188e8d0b4720adedaa01e3f587d795dbdc6e95b2413"
+    },
+    {
+      "channel": "masks",
+      "family": "bc7",
+      "path": "assets/kit/p1/shrub_desert/shrub_desert.masks.bc7.ktx2",
+      "format": "BC7_UNORM",
+      "transfer": "linear",
+      "vkFormat": 145,
+      "levels": 9,
+      "bytes": 699,
+      "sha256": "e46158be92671fd29e3871811579c98d501777eee1e813ae62eaefe4fdc17295"
+    },
+    {
+      "channel": "masks",
+      "family": "astc",
+      "path": "assets/kit/p1/shrub_desert/shrub_desert.masks.astc.ktx2",
+      "format": "ASTC_UNORM",
+      "transfer": "linear",
+      "vkFormat": 157,
+      "levels": 9,
+      "bytes": 699,
+      "sha256": "938a50f2c335109a24533cbb5710fe882289d4e985dd07d251b7fd7cc3e56f7b"
+    },
+    {
+      "channel": "masks",
+      "family": "png",
+      "path": "assets/kit/p1/shrub_desert/shrub_desert.masks.png",
+      "format": "PNG",
+      "transfer": "linear",
+      "bytes": 1854,
+      "sha256": "716051a6ce41fe7fc06b926f0a993a37b76050274932dc3f618a875a0a72cdd5"
+    },
+    {
+      "channel": "normal",
+      "family": "bc7",
+      "path": "assets/kit/p1/shrub_desert/shrub_desert.normal.bc7.ktx2",
+      "format": "BC7_UNORM",
+      "transfer": "linear",
+      "vkFormat": 145,
+      "levels": 10,
+      "bytes": 97947,
+      "sha256": "2a272df1c97b441964efcd3f258da2a38f5ee1c1e93cbc14a5311680040a185e"
+    },
+    {
+      "channel": "normal",
+      "family": "astc",
+      "path": "assets/kit/p1/shrub_desert/shrub_desert.normal.astc.ktx2",
+      "format": "ASTC_UNORM",
+      "transfer": "linear",
+      "vkFormat": 157,
+      "levels": 10,
+      "bytes": 93520,
+      "sha256": "50ab4e28bc64c036dfb5c0b774f3e36c06d2066eca339dfa6149421642581cbe"
+    },
+    {
+      "channel": "normal",
+      "family": "png",
+      "path": "assets/kit/p1/shrub_desert/shrub_desert.normal.png",
+      "format": "PNG",
+      "transfer": "linear",
+      "bytes": 92292,
+      "sha256": "b775e0f829630e2e39b15373f47623324f0f80bbd16412137e88268209de070c"
+    },
+    {
+      "channel": "orm",
+      "family": "bc7",
+      "path": "assets/kit/p1/shrub_desert/shrub_desert.orm.bc7.ktx2",
+      "format": "BC7_UNORM",
+      "transfer": "linear",
+      "vkFormat": 145,
+      "levels": 9,
+      "bytes": 20277,
+      "sha256": "49c882fdcf3176a5e91c9021417b6066cd71f08f21012954a3040c7a2a75fe7e"
+    },
+    {
+      "channel": "orm",
+      "family": "astc",
+      "path": "assets/kit/p1/shrub_desert/shrub_desert.orm.astc.ktx2",
+      "format": "ASTC_UNORM",
+      "transfer": "linear",
+      "vkFormat": 157,
+      "levels": 9,
+      "bytes": 20010,
+      "sha256": "31361355aefa3d7f557bb30215a425a6e833306009f95178fce46f19ed50f98b"
+    },
+    {
+      "channel": "orm",
+      "family": "png",
+      "path": "assets/kit/p1/shrub_desert/shrub_desert.orm.png",
+      "format": "PNG",
+      "transfer": "linear",
+      "bytes": 26076,
+      "sha256": "73a5fce2434fb2f4f060b0aa12266904ffd62ed358a633345a9c2e7adad07114"
+    }
+  ],
+  "budgets": {
+    "class": "piece",
+    "ktxMax": 1500000,
+    "ktxBytes": {
+      "bc7": 235748,
+      "astc": 228257
+    },
+    "glbBytes": 70708
+  },
+  "glb": {
+    "bytes": 70708,
+    "sha256": "13e3e66614a3563cd0130989ac3471dacfc66aed2f4f3a49c9c7f07fa4816a9f"
+  }
+}

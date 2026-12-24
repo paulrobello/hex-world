@@ -1,0 +1,34 @@
+// The desert (P6, owner BQ1-BQ3 O1, DSQ1-DSQ3 O1): pale rippled sand and three low dunes on a base that
+// keeps a grass rim, so it joins meadow and forest without a joint. Where two desert tiles touch, the
+// desert_desert_edge pieces lay sand over the rim (`data/sockets.ron`), so a group reads as one desert.
+// The dunes turn with the tile: `look_period: Some(6)` gives R its six turns, and an unturned ghost
+// starts at a turn drawn from its cell (`TileDef::turn_for`), so a group does not repeat.
+(
+    id: "desert",
+    biome: Desert,
+    base: "desert_base",
+    look_period: Some(6),
+    edges: (
+        (kind: Sand),
+        (kind: Sand),
+        (kind: Sand),
+        (kind: Sand),
+        (kind: Sand),
+        (kind: Sand),
+    ),
+    props: (
+        scatter: [
+            // The approved scatter set (ref-3), sparse: about eight pieces a tile, most of it open sand.
+            (piece: "sandstone_large", density: 0.08),
+            (piece: "cactus_saguaro", density: 0.13),
+            (piece: "cactus_column", density: 0.10),
+            // Cracked clay on some tiles only (DSQ3 O1): about two tiles in five.
+            (piece: "desert_clay", density: 0.06),
+            (piece: "sandstone_small", density: 0.25),
+            (piece: "cactus_barrel", density: 0.16),
+            (piece: "cactus_prickly", density: 0.10),
+            (piece: "shrub_desert", density: 0.38),
+        ],
+    ),
+    raisable: true,
+)

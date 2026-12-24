@@ -7,7 +7,8 @@ use serde::{Deserialize, Serialize};
 
 use crate::tile::KitRef;
 
-/// Terrain or feature type at a tile edge (PRD §5.2): the MVP set plus `Rail` (P3).
+/// Terrain or feature type at a tile edge (PRD §5.2): the MVP set plus `Rail` (P3) and `Sand` (P6,
+/// the desert). A new kind goes at the end: the order is the refusal codes' and the UI key's.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, Serialize, Deserialize)]
 pub enum SocketKind {
     Grass,
@@ -17,11 +18,12 @@ pub enum SocketKind {
     Beach,
     Ocean,
     Rail,
+    Sand,
 }
 
 impl SocketKind {
     /// Every socket kind, in declaration order.
-    pub const ALL: [SocketKind; 7] = [
+    pub const ALL: [SocketKind; 8] = [
         SocketKind::Grass,
         SocketKind::Forest,
         SocketKind::Road,
@@ -29,6 +31,7 @@ impl SocketKind {
         SocketKind::Beach,
         SocketKind::Ocean,
         SocketKind::Rail,
+        SocketKind::Sand,
     ];
 }
 
@@ -490,8 +493,9 @@ mod tests {
     use super::*;
 
     /// Plan F2 with owner O1 (beach never meets grass or ocean) and P3 rail (rail meets only rail,
-    /// as a road does: a line never dead-ends into an edge), as unordered pairs.
-    const F2_LEGAL: [(SocketKind, SocketKind); 8] = [
+    /// as a road does: a line never dead-ends into an edge) and P6 sand (the desert joins grass and
+    /// forest by its grass rim), as unordered pairs.
+    const F2_LEGAL: [(SocketKind, SocketKind); 11] = [
         (Grass, Grass),
         (Grass, Forest),
         (Forest, Forest),
@@ -500,6 +504,9 @@ mod tests {
         (Beach, Beach),
         (Ocean, Ocean),
         (Rail, Rail),
+        (Sand, Sand),
+        (Sand, Grass),
+        (Sand, Forest),
     ];
 
     fn table() -> SocketTable {
@@ -525,7 +532,7 @@ mod tests {
     }
 
     #[test]
-    fn builtin_table_matches_f2_for_all_36_ordered_pairs() {
+    fn builtin_table_matches_f2_for_every_ordered_pair() {
         let t = table();
         for a in SocketKind::ALL {
             for b in SocketKind::ALL {
@@ -906,7 +913,24 @@ mod tests {
         }
         assert_eq!(t.pair_edge_piece(Forest, Grass, 0, true, true), None);
         assert_eq!(t.pair_edge_piece(Grass, Forest, 0, true, true), None);
-        assert_eq!(t.pair_piece_names().len(), 6);
+        // The desert's overlay is one piece for every edge, with a variant per open corner.
+        for k in 0..6u8 {
+            for (prev, next, id) in [
+                (true, true, "desert_desert_edge"),
+                (false, true, "desert_desert_edge_t01"),
+                (true, false, "desert_desert_edge_t10"),
+                (false, false, "desert_desert_edge_t00"),
+            ] {
+                assert_eq!(
+                    t.pair_edge_piece(Sand, Sand, k, prev, next),
+                    Some(KitRef(id.into()))
+                );
+            }
+        }
+        assert_eq!(t.pair_edge_piece(Sand, Grass, 0, true, true), None);
+        assert_eq!(t.pair_edge_piece(Sand, Forest, 0, true, true), None);
+        assert_eq!(t.pair_edge_piece(Forest, Sand, 0, true, true), None);
+        assert_eq!(t.pair_piece_names().len(), 10);
     }
 
     #[test]

@@ -1,0 +1,183 @@
+{
+  "name": "cactus_saguaro",
+  "date": "2026-12-24T18:29:59.799Z",
+  "toolVersions": {
+    "gltfTransform": "4.5.1",
+    "meshoptimizer": "1.3.0",
+    "ktxSoftware": "ktx version: v4.4.2",
+    "node": "v26.15.1"
+  },
+  "settings": {
+    "meshopt": "EXT_meshopt_compression QUANTIZE (FLOAT attributes)",
+    "uastcQuality": 4,
+    "uastcThreads": 1,
+    "uastcAslrOff": true,
+    "zstd": 18,
+    "rdo": {
+      "albedo": {
+        "srgb": true,
+        "rdo": 0.5,
+        "normalize": false
+      },
+      "emissive": {
+        "srgb": true,
+        "rdo": 0.5,
+        "normalize": false
+      },
+      "normal": {
+        "srgb": false,
+        "rdo": 0.25,
+        "normalize": true
+      },
+      "orm": {
+        "srgb": false,
+        "rdo": 0.5,
+        "normalize": false
+      },
+      "masks": {
+        "srgb": false,
+        "rdo": 0.5,
+        "normalize": false
+      }
+    }
+  },
+  "textureEncodes": [
+    {
+      "channel": "albedo",
+      "family": "bc7",
+      "path": "assets/kit/p1/cactus_saguaro/cactus_saguaro.albedo.bc7.ktx2",
+      "format": "BC7_SRGB",
+      "transfer": "srgb",
+      "vkFormat": 146,
+      "levels": 11,
+      "bytes": 550987,
+      "sha256": "203c2b9c16431ceab88088fa5a7563aed7cad21953e9cd4bcdfff6b3d63f28ae"
+    },
+    {
+      "channel": "albedo",
+      "family": "astc",
+      "path": "assets/kit/p1/cactus_saguaro/cactus_saguaro.albedo.astc.ktx2",
+      "format": "ASTC_SRGB",
+      "transfer": "srgb",
+      "vkFormat": 158,
+      "levels": 11,
+      "bytes": 569846,
+      "sha256": "f4f5b95c9b9ea1da6e0eb2e1bd42fd79a416f96871628f76752a8eeefa5d57c4"
+    },
+    {
+      "channel": "albedo",
+      "family": "png",
+      "path": "assets/kit/p1/cactus_saguaro/cactus_saguaro.albedo.png",
+      "format": "PNG",
+      "transfer": "srgb",
+      "bytes": 1065568,
+      "sha256": "42f29b38a2ad071780bb2f9651db3b5ae15f7581efac02b556e444c1e3c55773"
+    },
+    {
+      "channel": "masks",
+      "family": "bc7",
+      "path": "assets/kit/p1/cactus_saguaro/cactus_saguaro.masks.bc7.ktx2",
+      "format": "BC7_UNORM",
+      "transfer": "linear",
+      "vkFormat": 145,
+      "levels": 9,
+      "bytes": 1469,
+      "sha256": "d2c5ce80bf9f6081403c478e0a16726a5cd2fb8f8fc5b23f5a0620e41ca07199"
+    },
+    {
+      "channel": "masks",
+      "family": "astc",
+      "path": "assets/kit/p1/cactus_saguaro/cactus_saguaro.masks.astc.ktx2",
+      "format": "ASTC_UNORM",
+      "transfer": "linear",
+      "vkFormat": 157,
+      "levels": 9,
+      "bytes": 1400,
+      "sha256": "7c7d4d1e9b219a36500246d840d9a942f2242a227898824e35167bc8824a8c9e"
+    },
+    {
+      "channel": "masks",
+      "family": "png",
+      "path": "assets/kit/p1/cactus_saguaro/cactus_saguaro.masks.png",
+      "format": "PNG",
+      "transfer": "linear",
+      "bytes": 2362,
+      "sha256": "4d245ee4ceb840f34f767cae534aeaab2dde88ac3e483c0198e02869490a0ab6"
+    },
+    {
+      "channel": "normal",
+      "family": "bc7",
+      "path": "assets/kit/p1/cactus_saguaro/cactus_saguaro.normal.bc7.ktx2",
+      "format": "BC7_UNORM",
+      "transfer": "linear",
+      "vkFormat": 145,
+      "levels": 10,
+      "bytes": 157426,
+      "sha256": "21280925a09fd7644fdc1751ed71d24aa7eb13956b744718fd7883eb7e61efdf"
+    },
+    {
+      "channel": "normal",
+      "family": "astc",
+      "path": "assets/kit/p1/cactus_saguaro/cactus_saguaro.normal.astc.ktx2",
+      "format": "ASTC_UNORM",
+      "transfer": "linear",
+      "vkFormat": 157,
+      "levels": 10,
+      "bytes": 165548,
+      "sha256": "dab9f09d92c7665bb6a75af3025579a00e3dbb99b099d8e455cacc80bb6b6041"
+    },
+    {
+      "channel": "normal",
+      "family": "png",
+      "path": "assets/kit/p1/cactus_saguaro/cactus_saguaro.normal.png",
+      "format": "PNG",
+      "transfer": "linear",
+      "bytes": 319794,
+      "sha256": "4d708c38b8d6cf2ba675205b6ef4ee5aeaf427bf5ca11ecd346d39852f0c7a8c"
+    },
+    {
+      "channel": "orm",
+      "family": "bc7",
+      "path": "assets/kit/p1/cactus_saguaro/cactus_saguaro.orm.bc7.ktx2",
+      "format": "BC7_UNORM",
+      "transfer": "linear",
+      "vkFormat": 145,
+      "levels": 10,
+      "bytes": 35471,
+      "sha256": "d3bca5dbfb057a0dcbfaf5880128483e4cf646d32ea5b5159b7eeda5a464f33f"
+    },
+    {
+      "channel": "orm",
+      "family": "astc",
+      "path": "assets/kit/p1/cactus_saguaro/cactus_saguaro.orm.astc.ktx2",
+      "format": "ASTC_UNORM",
+      "transfer": "linear",
+      "vkFormat": 157,
+      "levels": 10,
+      "bytes": 35697,
+      "sha256": "ccf52d938f54b2b747ade57abbb43595efdf6f5f8e70b79533e1e690c2f53832"
+    },
+    {
+      "channel": "orm",
+      "family": "png",
+      "path": "assets/kit/p1/cactus_saguaro/cactus_saguaro.orm.png",
+      "format": "PNG",
+      "transfer": "linear",
+      "bytes": 49095,
+      "sha256": "b9b0808d3f2cee8937a0f128f11810c39cabe10952ed159d921ea8f51fd271b9"
+    }
+  ],
+  "budgets": {
+    "class": "piece",
+    "ktxMax": 1500000,
+    "ktxBytes": {
+      "bc7": 745353,
+      "astc": 772491
+    },
+    "glbBytes": 80212
+  },
+  "glb": {
+    "bytes": 80212,
+    "sha256": "d7023d7b14fbed73a269dd9919888ba8420198efe3bcb935048b73dd5a0da2c5"
+  }
+}

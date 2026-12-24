@@ -1,0 +1,265 @@
+{
+  "pieceId": "sandstone_small",
+  "version": 1,
+  "route": "scripted",
+  "generator": {
+    "path": "scripts/blender/kit/sandstone_small.py",
+    "sha256": "287696b62a07820428f0207e3da5f5494de6263baa49ed515e4e6e7b5daa0d0c"
+  },
+  "generatorDeps": [
+    {
+      "path": "scripts/blender/kit/_desert.py",
+      "sha256": "ed3ce62a7c7ef9fec0356108ada20d597a3b1798af9c129ca47b60a50a6ba1ce"
+    },
+    {
+      "path": "scripts/blender/kit/_sandstone.py",
+      "sha256": "35ad875250dd40b8fb9ba519b360264352faf69c7355ff86520d3d725108cf54"
+    }
+  ],
+  "authoringAgent": {
+    "harness": "claude-code",
+    "model": "claude-opus-5-6"
+  },
+  "blender": "5.2.2 LTS",
+  "toolVersions": {
+    "gltfTransform": "4.5.1",
+    "meshoptimizer": "1.3.0",
+    "ktxSoftware": "ktx version: v4.4.2",
+    "node": "v26.15.1"
+  },
+  "bake": {
+    "bakeStats": {
+      "albedoLuma": 0.63,
+      "buryM": 0.2
+    },
+    "blender": "5.2.2 LTS",
+    "channels": {
+      "albedo": {
+        "colorspace": "srgb",
+        "size": 1024
+      },
+      "masks": {
+        "colorspace": "linear",
+        "size": 256
+      },
+      "normal": {
+        "colorspace": "linear",
+        "size": 512
+      },
+      "orm": {
+        "colorspace": "linear",
+        "size": 512
+      }
+    },
+    "device": "none (numpy-drawn atlas, no Cycles bake)",
+    "lod2Drops": {},
+    "marginPx": 0,
+    "receiverSignature": "1d0aa83a5b1ac7e8c9e5a806d151906b47eb231630d780ceb2200552105370d5",
+    "samples": 0,
+    "shape": {
+      "colliderReach": 0.654,
+      "reach": 0.654,
+      "x": [
+        -0.603,
+        0.654
+      ],
+      "y": [
+        -0.414,
+        0.438
+      ],
+      "z": [
+        -0.2,
+        0.562
+      ]
+    },
+    "skipped": false,
+    "texelDensityPxPerM": {
+      "sandstone_small_rock": {
+        "max": 1604.8,
+        "median": 342.6,
+        "min": 166.8
+      }
+    }
+  },
+  "lods": [
+    {
+      "lod": 0,
+      "tris": 858,
+      "ratio": 1
+    },
+    {
+      "lod": 1,
+      "tris": 363,
+      "ratio": 0.4230769230769231
+    },
+    {
+      "lod": 2,
+      "tris": 55,
+      "ratio": 0.0641025641025641
+    }
+  ],
+  "collider": {
+    "node": "sandstone_small_collider"
+  },
+  "sockets": [],
+  "pivot": "hex_center",
+  "texelDensityPxPerM": {
+    "sandstone_small_rock": {
+      "max": 1604.8,
+      "median": 342.6,
+      "min": 166.8
+    }
+  },
+  "compression": {
+    "meshopt": "EXT_meshopt_compression QUANTIZE (FLOAT attributes)",
+    "budgets": {
+      "class": "piece",
+      "ktxMax": 1500000,
+      "ktxBytes": {
+        "bc7": 0,
+        "astc": 0
+      },
+      "glbBytes": 74592
+    },
+    "textureEncodes": []
+  },
+  "derivedFiles": [
+    {
+      "path": "assets/kit/p1/sandstone_small/sandstone_small.glb",
+      "sha256": "3707b4882c7de81febecba8a9d9cf910edd3cec3538c878d25c858caa8778187",
+      "bytes": 74592
+    },
+    {
+      "path": "assets/kit/p1/sandstone_large/sandstone_large.albedo.bc7.ktx2",
+      "sha256": "4934a06c119d01ddd149dce3679149249e5b2c641e5ad4d605697b0482bbf9d0",
+      "bytes": 750409
+    },
+    {
+      "path": "assets/kit/p1/sandstone_large/sandstone_large.albedo.astc.ktx2",
+      "sha256": "418b0a42591f28131880fe7eb4de2949bc5fc66e40f030532e6ce241ecfdada3",
+      "bytes": 813873
+    },
+    {
+      "path": "assets/kit/p1/sandstone_large/sandstone_large.albedo.png",
+      "sha256": "26815ed0d5f39ed96b51044ec1584127e45ed3e474b38280111ba3e54e1702b6",
+      "bytes": 1316244
+    },
+    {
+      "path": "assets/kit/p1/sandstone_large/sandstone_large.masks.bc7.ktx2",
+      "sha256": "467b46511d77022bc1e7b3b5839cd06a72e7f847c5356d4bb4f13dc765bf7d0b",
+      "bytes": 699
+    },
+    {
+      "path": "assets/kit/p1/sandstone_large/sandstone_large.masks.astc.ktx2",
+      "sha256": "6768e05577d45472f5c9bccc5609b49f6067bfe4cf0f2fa4d85e0cd0667d2d04",
+      "bytes": 699
+    },
+    {
+      "path": "assets/kit/p1/sandstone_large/sandstone_large.masks.png",
+      "sha256": "c8cc3877fbc97a03efa6f27b9b351e90b37964764c69a9f06cb68a869c12978f",
+      "bytes": 1854
+    },
+    {
+      "path": "assets/kit/p1/sandstone_large/sandstone_large.normal.bc7.ktx2",
+      "sha256": "0d356683096d07eb8b5750e5992e6f096d8fac7d235dc291eeb8a275de1e2b07",
+      "bytes": 259493
+    },
+    {
+      "path": "assets/kit/p1/sandstone_large/sandstone_large.normal.astc.ktx2",
+      "sha256": "a5bdfc07e1506953caf44a6805f65bd1e1abb14d8753d762437e5a86722ef7e1",
+      "bytes": 261082
+    },
+    {
+      "path": "assets/kit/p1/sandstone_large/sandstone_large.normal.png",
+      "sha256": "88bdecc6839e9382669f7a9df78a51c2dec53e89ded4786cf25bee3847611e66",
+      "bytes": 403656
+    },
+    {
+      "path": "assets/kit/p1/sandstone_large/sandstone_large.orm.bc7.ktx2",
+      "sha256": "789a21ffb77c9838307a3b0259269edbcb608713176a2ada1ce1b8be62cdd8b2",
+      "bytes": 172964
+    },
+    {
+      "path": "assets/kit/p1/sandstone_large/sandstone_large.orm.astc.ktx2",
+      "sha256": "be1d79fb7987ef7109cb04c967e9556caefaa2c11b055c9cd718699ad04f4b48",
+      "bytes": 180547
+    },
+    {
+      "path": "assets/kit/p1/sandstone_large/sandstone_large.orm.png",
+      "sha256": "7c2e7552fca18e206e99cb72de8facab5dbfee2e0c73355edfc104bcceb23155",
+      "bytes": 263583
+    }
+  ],
+  "references": [
+    {
+      "path": "assets-source/refs/desert/ref-1.jpg",
+      "sha256": "06c6f2187fe36cd54bcfb1e27bbd7907021690ee122e857c6c81038596471120",
+      "sourceSha256": "acbec9e79455f067e5a018c9e89b35c83ae45052c030dc439ec18056c7f8f4d4",
+      "provider": "higgsfield",
+      "model": "nano_banana_pro",
+      "jobId": "439b8589-eb63-4d9c-8f27-f3d11a5be5f3",
+      "prompt": "A single regular hexagonal diorama tile with exactly six straight flat edges, centred in frame, 32 m across, flat-topped so one flat side faces the camera along the bottom of the frame. The whole middle of the tile is warm pale golden desert sand, fine and dry, combed into soft wind ripples, swelling into two or three very low rounded dunes no taller than a person, with a few small patches of cracked pale clay and a light sprinkle of small sandstone pebbles. A narrow irregular band of lush green meadow grass, between one and three metres wide, runs all the way round the tile along all six edges, and where it meets the sand the grass thins into dry straw-coloured tufts and scattered blades, so the change is soft and ragged with no hard line, kerb or lip. The ground lies flat and level at all six edges. On the sand stand a few tall green columnar cacti with one or two upturned arms, low round barrel cacti, small grey-green dry shrubs and a few weathered layered orange-tan sandstone rocks, spread out with plenty of open sand between them. Under the ground, the hexagon side walls show a thin grass lip over dark root-filled topsoil that darkens softly downward into a near-black foot, one continuous dark earth. One small hiker figure about 1.7 m tall in a green jacket stands on the sand for scale. The whole tile is a clean photoreal 3D computer graphics render, stylized-real diorama miniature, real PBR materials, slightly exaggerated proportions, soft noon sun, neutral grey studio background, high camera looking down at about 65 degrees elevation so all six hexagon edges read clearly, soil strata visible on the front side walls"
+    },
+    {
+      "path": "assets-source/refs/desert/ref-2.jpg",
+      "sha256": "5e8bb03704b5327fbf3669ae752468e2582cb66c57d54b218f390cddb15957fb",
+      "sourceSha256": "eecf7f649159eae2a13ed66d9b3c9961fb3a82a4f3862a09bbbefb40d189ac42",
+      "provider": "higgsfield",
+      "model": "nano_banana_pro",
+      "jobId": "03ef5448-a108-4ef0-84c7-60b389db7c18",
+      "prompt": "One single solid diorama shaped like seven regular hexagons fused together into a honeycomb cluster, a centre and six around it, its outer border an 18-sided zig-zag outline of straight flat sides. The top is one continuous landscape with no grid lines, grooves, gaps, cracks or seams anywhere, so the hexagons show only in the zig-zag outline. The right two thirds of the top is one unbroken desert: warm pale golden desert sand, fine and dry, combed into soft wind ripples, swelling into two or three very low rounded dunes no taller than a person, with a few small patches of cracked pale clay and a light sprinkle of small sandstone pebbles, running on without a break. The left third is lush green meadow with a few wildflowers. A narrow irregular band of the same green meadow grass, one to three metres wide, also runs along the whole outer border of the desert on the right, so every outer side of the diorama is topped with green grass and sand never reaches the outer border. Wherever grass meets sand, it thins over a short distance into dry straw-coloured tufts and scattered blades, a soft ragged natural change. On the sand stand a few tall green columnar cacti with one or two upturned arms, low round barrel cacti, small grey-green dry shrubs and a few weathered layered orange-tan sandstone rocks, spread out with plenty of open sand between them. The outer side walls show the hexagon side walls show a thin grass lip over dark root-filled topsoil that darkens softly downward into a near-black foot, one continuous dark earth. A clean photoreal 3D computer graphics render, stylized-real diorama miniature, real PBR materials, slightly exaggerated proportions, soft noon sun, neutral grey studio background, high camera looking down at about 60 degrees so the whole zig-zag outline reads clearly"
+    },
+    {
+      "path": "assets-source/refs/desert/ref-3.jpg",
+      "sha256": "3545e3e6dd887410d40a221c57f3e7e002eeb3538da10388e4b8b0657f7f0e16",
+      "sourceSha256": "af4766fbc91d24ad29c698e865ff7d48e307e0026c6a8a3292f947bb04dd0ee1",
+      "provider": "higgsfield",
+      "model": "nano_banana_pro",
+      "jobId": "84b0f492-7a28-480e-9365-63bb866d7ea0",
+      "prompt": "Seven separate desert objects stand well apart in two loose rows on the plain grey studio floor, each with a soft contact shadow and nothing else around them. Back row: a tall green columnar cactus about 5 m high with deep vertical ribs, short pale spines and two upturned arms; a smaller single-stem columnar cactus about 2.5 m high; and a broad weathered sandstone rock about 3 m across in flat orange-tan layers with rounded wind-worn edges. Front row: a round ribbed barrel cactus under 1 m high with a small ring of yellow flowers on top; a low prickly pear cactus of flat oval pads about 1 m high; a sparse grey-green dry shrub about 1 m across; and a small layered sandstone rock about 1 m across. Each has smooth sculpted forms like a quality scale model with a bold readable silhouette, the whole group centred in frame and seen from the front-left from a high three-quarter angle. The picture shows only the seven objects on the plain backdrop, a clean photoreal 3D computer graphics render, stylized-real diorama miniature, real PBR materials, slightly exaggerated proportions, soft noon sun, neutral grey studio background"
+    }
+  ],
+  "license": "MIT (original work, Hex World repo)",
+  "validation": {
+    "pass": true,
+    "date": "2026-12-24T18:34:24.629Z",
+    "checks": [
+      "kit_gate geometry",
+      "kit_gate textures",
+      "kit_gate bevy reimport",
+      "blender reimport sockets",
+      "six-view render"
+    ]
+  },
+  "approvals": [
+    {
+      "who": "Paul Robello (owner)",
+      "when": "2026-12-24",
+      "gate": "reference",
+      "approved": [
+        "assets-source/refs/desert/ref-1.jpg",
+        "assets-source/refs/desert/ref-2.jpg",
+        "assets-source/refs/desert/ref-3.jpg"
+      ],
+      "notes": "DSQ1 to DSQ3 O1: \"approved use all recomendations\" in chat, after the review page. ref-1 is the modeling reference for the ground: rounded low dunes, ripples, and a grass rim thinning through dry tufts. ref-2 shows how the rim disappears between desert tiles and stays round the outside; its dug-out dunes are not to be copied. ref-3 is the runtime scatter set, all seven pieces, never baked into the tile. Cracked clay appears on some tiles only."
+    },
+    {
+      "who": "pending (owner)",
+      "when": null,
+      "gate": "piece",
+      "status": "pending",
+      "revision": "desert scatter props, first build",
+      "requested": "2026-12-24",
+      "notes": "Pending owner review; not an approval. The small layered sandstone of ref-3, on sandstone_large's atlas. Runtime scatter prop, refs assets-source/refs/desert (approved 2026-12-24). Review the sheet docs/checkpoints/desert-props/sheet.jpg and the six-view renders in assets-source/kit/sandstone_small/renders/."
+    },
+    {
+      "who": "Paul Robello (owner)",
+      "when": "2026-12-24",
+      "gate": "piece",
+      "status": "approved",
+      "revision": "desert scatter props, first build",
+      "requested": "2026-12-24",
+      "notes": "Approved in chat (\"approved, use recomendations\") on 2026-12-24, after the in-engine review page (stills and a play-distance clip): DER1 O1 merge. Evidence: docs/checkpoints/desert/sheet.jpg."
+    }
+  ]
+}

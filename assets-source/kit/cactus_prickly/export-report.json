@@ -1,0 +1,31 @@
+{
+  "blender": "5.2.2 LTS",
+  "generator": {
+    "path": "scripts/blender/kit/cactus_prickly.py",
+    "sha256": "aec3079a9d10c92742894bf137b8c46c823f13e3fb33238438f9501540e5debd"
+  },
+  "generatorDeps": [
+    {
+      "path": "scripts/blender/kit/_cactus.py",
+      "sha256": "7d7b3a899fbdbb2b6e1ba3733eff14052ab50ed1664302252e38e79ac18250a3"
+    },
+    {
+      "path": "scripts/blender/kit/_desert.py",
+      "sha256": "ed3ce62a7c7ef9fec0356108ada20d597a3b1798af9c129ca47b60a50a6ba1ce"
+    }
+  ],
+  "lodTris": {
+    "cactus_prickly_lod0": 1320,
+    "cactus_prickly_lod1": 594,
+    "cactus_prickly_lod2": 44
+  },
+  "nodes": [
+    "cactus_prickly",
+    "cactus_prickly_collider",
+    "cactus_prickly_lod0",
+    "cactus_prickly_lod1",
+    "cactus_prickly_lod2"
+  ],
+  "pieceId": "cactus_prickly",
+  "sockets": []
+}

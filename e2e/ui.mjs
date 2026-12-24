@@ -124,7 +124,7 @@ try {
   // S3.3 slot hovered: the filter and the slot key.
   await pointAt(1, 0);
   await waitFor(async () => (await text(".key__title")) === "This slot needs", "slot key prints what the slot needs");
-  check((await text(".key__list")).includes("Grass or forest on one edge"), "key lists the grass edge");
+  check((await text(".key__list")).includes("Grass, forest or desert on one edge"), "key lists the grass edge");
   check((await text(".group--off")).includes("Doesn't fit here"), "Doesn't fit here group present");
   check(await page.locator(".list--off .row[data-tile=ocean]").count() === 1, "ocean listed under Doesn't fit here");
   check((await text(".list--off .row[data-tile=ocean] .row__meta")).includes("grass"), "ocean row states its reason");

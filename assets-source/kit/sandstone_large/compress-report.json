@@ -1,0 +1,183 @@
+{
+  "name": "sandstone_large",
+  "date": "2026-12-24T18:31:01.087Z",
+  "toolVersions": {
+    "gltfTransform": "4.5.1",
+    "meshoptimizer": "1.3.0",
+    "ktxSoftware": "ktx version: v4.4.2",
+    "node": "v26.15.1"
+  },
+  "settings": {
+    "meshopt": "EXT_meshopt_compression QUANTIZE (FLOAT attributes)",
+    "uastcQuality": 4,
+    "uastcThreads": 1,
+    "uastcAslrOff": true,
+    "zstd": 18,
+    "rdo": {
+      "albedo": {
+        "srgb": true,
+        "rdo": 0.5,
+        "normalize": false
+      },
+      "emissive": {
+        "srgb": true,
+        "rdo": 0.5,
+        "normalize": false
+      },
+      "normal": {
+        "srgb": false,
+        "rdo": 0.25,
+        "normalize": true
+      },
+      "orm": {
+        "srgb": false,
+        "rdo": 0.5,
+        "normalize": false
+      },
+      "masks": {
+        "srgb": false,
+        "rdo": 0.5,
+        "normalize": false
+      }
+    }
+  },
+  "textureEncodes": [
+    {
+      "channel": "albedo",
+      "family": "bc7",
+      "path": "assets/kit/p1/sandstone_large/sandstone_large.albedo.bc7.ktx2",
+      "format": "BC7_SRGB",
+      "transfer": "srgb",
+      "vkFormat": 146,
+      "levels": 11,
+      "bytes": 750409,
+      "sha256": "4934a06c119d01ddd149dce3679149249e5b2c641e5ad4d605697b0482bbf9d0"
+    },
+    {
+      "channel": "albedo",
+      "family": "astc",
+      "path": "assets/kit/p1/sandstone_large/sandstone_large.albedo.astc.ktx2",
+      "format": "ASTC_SRGB",
+      "transfer": "srgb",
+      "vkFormat": 158,
+      "levels": 11,
+      "bytes": 813873,
+      "sha256": "418b0a42591f28131880fe7eb4de2949bc5fc66e40f030532e6ce241ecfdada3"
+    },
+    {
+      "channel": "albedo",
+      "family": "png",
+      "path": "assets/kit/p1/sandstone_large/sandstone_large.albedo.png",
+      "format": "PNG",
+      "transfer": "srgb",
+      "bytes": 1316244,
+      "sha256": "26815ed0d5f39ed96b51044ec1584127e45ed3e474b38280111ba3e54e1702b6"
+    },
+    {
+      "channel": "masks",
+      "family": "bc7",
+      "path": "assets/kit/p1/sandstone_large/sandstone_large.masks.bc7.ktx2",
+      "format": "BC7_UNORM",
+      "transfer": "linear",
+      "vkFormat": 145,
+      "levels": 9,
+      "bytes": 699,
+      "sha256": "467b46511d77022bc1e7b3b5839cd06a72e7f847c5356d4bb4f13dc765bf7d0b"
+    },
+    {
+      "channel": "masks",
+      "family": "astc",
+      "path": "assets/kit/p1/sandstone_large/sandstone_large.masks.astc.ktx2",
+      "format": "ASTC_UNORM",
+      "transfer": "linear",
+      "vkFormat": 157,
+      "levels": 9,
+      "bytes": 699,
+      "sha256": "6768e05577d45472f5c9bccc5609b49f6067bfe4cf0f2fa4d85e0cd0667d2d04"
+    },
+    {
+      "channel": "masks",
+      "family": "png",
+      "path": "assets/kit/p1/sandstone_large/sandstone_large.masks.png",
+      "format": "PNG",
+      "transfer": "linear",
+      "bytes": 1854,
+      "sha256": "c8cc3877fbc97a03efa6f27b9b351e90b37964764c69a9f06cb68a869c12978f"
+    },
+    {
+      "channel": "normal",
+      "family": "bc7",
+      "path": "assets/kit/p1/sandstone_large/sandstone_large.normal.bc7.ktx2",
+      "format": "BC7_UNORM",
+      "transfer": "linear",
+      "vkFormat": 145,
+      "levels": 10,
+      "bytes": 259493,
+      "sha256": "0d356683096d07eb8b5750e5992e6f096d8fac7d235dc291eeb8a275de1e2b07"
+    },
+    {
+      "channel": "normal",
+      "family": "astc",
+      "path": "assets/kit/p1/sandstone_large/sandstone_large.normal.astc.ktx2",
+      "format": "ASTC_UNORM",
+      "transfer": "linear",
+      "vkFormat": 157,
+      "levels": 10,
+      "bytes": 261082,
+      "sha256": "a5bdfc07e1506953caf44a6805f65bd1e1abb14d8753d762437e5a86722ef7e1"
+    },
+    {
+      "channel": "normal",
+      "family": "png",
+      "path": "assets/kit/p1/sandstone_large/sandstone_large.normal.png",
+      "format": "PNG",
+      "transfer": "linear",
+      "bytes": 403656,
+      "sha256": "88bdecc6839e9382669f7a9df78a51c2dec53e89ded4786cf25bee3847611e66"
+    },
+    {
+      "channel": "orm",
+      "family": "bc7",
+      "path": "assets/kit/p1/sandstone_large/sandstone_large.orm.bc7.ktx2",
+      "format": "BC7_UNORM",
+      "transfer": "linear",
+      "vkFormat": 145,
+      "levels": 10,
+      "bytes": 172964,
+      "sha256": "789a21ffb77c9838307a3b0259269edbcb608713176a2ada1ce1b8be62cdd8b2"
+    },
+    {
+      "channel": "orm",
+      "family": "astc",
+      "path": "assets/kit/p1/sandstone_large/sandstone_large.orm.astc.ktx2",
+      "format": "ASTC_UNORM",
+      "transfer": "linear",
+      "vkFormat": 157,
+      "levels": 10,
+      "bytes": 180547,
+      "sha256": "be1d79fb7987ef7109cb04c967e9556caefaa2c11b055c9cd718699ad04f4b48"
+    },
+    {
+      "channel": "orm",
+      "family": "png",
+      "path": "assets/kit/p1/sandstone_large/sandstone_large.orm.png",
+      "format": "PNG",
+      "transfer": "linear",
+      "bytes": 263583,
+      "sha256": "7c2e7552fca18e206e99cb72de8facab5dbfee2e0c73355edfc104bcceb23155"
+    }
+  ],
+  "budgets": {
+    "class": "piece",
+    "ktxMax": 1500000,
+    "ktxBytes": {
+      "bc7": 1183565,
+      "astc": 1256201
+    },
+    "glbBytes": 107128
+  },
+  "glb": {
+    "bytes": 107128,
+    "sha256": "5bb9bccf3e15c863a6dcf667168c0774f60d4d7f1009aef4aa049654feefdf22"
+  }
+}

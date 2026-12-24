@@ -1,0 +1,293 @@
+{
+  "pieceId": "cactus_saguaro_b",
+  "version": 1,
+  "route": "scripted",
+  "generator": {
+    "path": "scripts/blender/kit/cactus_saguaro_b.py",
+    "sha256": "3b27b3c5cec6e7a68972a8d5ede737c03198d14df50aaa87fdc4cbce5ba509ba"
+  },
+  "generatorDeps": [
+    {
+      "path": "scripts/blender/kit/_cactus.py",
+      "sha256": "7d7b3a899fbdbb2b6e1ba3733eff14052ab50ed1664302252e38e79ac18250a3"
+    },
+    {
+      "path": "scripts/blender/kit/_desert.py",
+      "sha256": "ed3ce62a7c7ef9fec0356108ada20d597a3b1798af9c129ca47b60a50a6ba1ce"
+    }
+  ],
+  "authoringAgent": {
+    "harness": "claude-code",
+    "model": "claude-opus-5-6"
+  },
+  "blender": "5.2.2 LTS",
+  "toolVersions": {
+    "gltfTransform": "4.5.1",
+    "meshoptimizer": "1.3.0",
+    "ktxSoftware": "ktx version: v4.4.2",
+    "node": "v26.15.1"
+  },
+  "bake": {
+    "bakeStats": {
+      "buryM": 0.25,
+      "finCoverageByMip": [
+        0.14,
+        0.14,
+        0.133,
+        0.07,
+        0.081,
+        0
+      ],
+      "flowerCoverageByMip": [
+        0.522,
+        0.533,
+        0.528,
+        0.535,
+        0.528,
+        0.444
+      ],
+      "ribs": 12
+    },
+    "blender": "5.2.2 LTS",
+    "channels": {
+      "albedo": {
+        "colorspace": "srgb",
+        "size": 1024
+      },
+      "masks": {
+        "colorspace": "linear",
+        "size": 256
+      },
+      "normal": {
+        "colorspace": "linear",
+        "size": 512
+      },
+      "orm": {
+        "colorspace": "linear",
+        "size": 512
+      }
+    },
+    "device": "none (numpy-drawn atlas, no Cycles bake)",
+    "lod2Drops": {
+      "cactus_saguaro_b_spines": "the spines and flowers are at most 0.1 m, a third of a pixel at 400 m (0.31 m a pixel, 45 degree vertical field of view, 1080 rows)"
+    },
+    "marginPx": 0,
+    "receiverSignature": "734ab55dd92ac1506a8c1f91183f4e1a0d09e6f350eeb90efa4648a85a5e5be0",
+    "samples": 0,
+    "shape": {
+      "colliderReach": 0.35,
+      "reach": 1.09,
+      "x": [
+        -0.993,
+        0.939
+      ],
+      "y": [
+        -0.421,
+        0.726
+      ],
+      "z": [
+        -0.259,
+        4.22
+      ]
+    },
+    "skipped": false,
+    "texelDensityPxPerM": {
+      "cactus_saguaro_b_skin": {
+        "max": 804.2,
+        "median": 537.4,
+        "min": 387.8
+      },
+      "cactus_saguaro_b_spines": {
+        "max": 788.2,
+        "median": 539.5,
+        "min": 469.9
+      }
+    }
+  },
+  "lods": [
+    {
+      "lod": 0,
+      "tris": 1356,
+      "ratio": 1
+    },
+    {
+      "lod": 1,
+      "tris": 604,
+      "ratio": 0.44542772861356933
+    },
+    {
+      "lod": 2,
+      "tris": 70,
+      "ratio": 0.051622418879056046
+    }
+  ],
+  "collider": {
+    "node": "cactus_saguaro_b_collider"
+  },
+  "sockets": [],
+  "pivot": "hex_center",
+  "texelDensityPxPerM": {
+    "cactus_saguaro_b_skin": {
+      "max": 804.2,
+      "median": 537.4,
+      "min": 387.8
+    },
+    "cactus_saguaro_b_spines": {
+      "max": 788.2,
+      "median": 539.5,
+      "min": 469.9
+    }
+  },
+  "compression": {
+    "meshopt": "EXT_meshopt_compression QUANTIZE (FLOAT attributes)",
+    "budgets": {
+      "class": "piece",
+      "ktxMax": 1500000,
+      "ktxBytes": {
+        "bc7": 0,
+        "astc": 0
+      },
+      "glbBytes": 73464
+    },
+    "textureEncodes": []
+  },
+  "derivedFiles": [
+    {
+      "path": "assets/kit/p1/cactus_saguaro_b/cactus_saguaro_b.glb",
+      "sha256": "b6bbf1f0d720cbe4ce7027d30e396ed863a64028889ed406ff36b32bd681f140",
+      "bytes": 73464
+    },
+    {
+      "path": "assets/kit/p1/cactus_saguaro/cactus_saguaro.albedo.bc7.ktx2",
+      "sha256": "203c2b9c16431ceab88088fa5a7563aed7cad21953e9cd4bcdfff6b3d63f28ae",
+      "bytes": 550987
+    },
+    {
+      "path": "assets/kit/p1/cactus_saguaro/cactus_saguaro.albedo.astc.ktx2",
+      "sha256": "f4f5b95c9b9ea1da6e0eb2e1bd42fd79a416f96871628f76752a8eeefa5d57c4",
+      "bytes": 569846
+    },
+    {
+      "path": "assets/kit/p1/cactus_saguaro/cactus_saguaro.albedo.png",
+      "sha256": "42f29b38a2ad071780bb2f9651db3b5ae15f7581efac02b556e444c1e3c55773",
+      "bytes": 1065568
+    },
+    {
+      "path": "assets/kit/p1/cactus_saguaro/cactus_saguaro.masks.bc7.ktx2",
+      "sha256": "d2c5ce80bf9f6081403c478e0a16726a5cd2fb8f8fc5b23f5a0620e41ca07199",
+      "bytes": 1469
+    },
+    {
+      "path": "assets/kit/p1/cactus_saguaro/cactus_saguaro.masks.astc.ktx2",
+      "sha256": "7c7d4d1e9b219a36500246d840d9a942f2242a227898824e35167bc8824a8c9e",
+      "bytes": 1400
+    },
+    {
+      "path": "assets/kit/p1/cactus_saguaro/cactus_saguaro.masks.png",
+      "sha256": "4d245ee4ceb840f34f767cae534aeaab2dde88ac3e483c0198e02869490a0ab6",
+      "bytes": 2362
+    },
+    {
+      "path": "assets/kit/p1/cactus_saguaro/cactus_saguaro.normal.bc7.ktx2",
+      "sha256": "21280925a09fd7644fdc1751ed71d24aa7eb13956b744718fd7883eb7e61efdf",
+      "bytes": 157426
+    },
+    {
+      "path": "assets/kit/p1/cactus_saguaro/cactus_saguaro.normal.astc.ktx2",
+      "sha256": "dab9f09d92c7665bb6a75af3025579a00e3dbb99b099d8e455cacc80bb6b6041",
+      "bytes": 165548
+    },
+    {
+      "path": "assets/kit/p1/cactus_saguaro/cactus_saguaro.normal.png",
+      "sha256": "4d708c38b8d6cf2ba675205b6ef4ee5aeaf427bf5ca11ecd346d39852f0c7a8c",
+      "bytes": 319794
+    },
+    {
+      "path": "assets/kit/p1/cactus_saguaro/cactus_saguaro.orm.bc7.ktx2",
+      "sha256": "d3bca5dbfb057a0dcbfaf5880128483e4cf646d32ea5b5159b7eeda5a464f33f",
+      "bytes": 35471
+    },
+    {
+      "path": "assets/kit/p1/cactus_saguaro/cactus_saguaro.orm.astc.ktx2",
+      "sha256": "ccf52d938f54b2b747ade57abbb43595efdf6f5f8e70b79533e1e690c2f53832",
+      "bytes": 35697
+    },
+    {
+      "path": "assets/kit/p1/cactus_saguaro/cactus_saguaro.orm.png",
+      "sha256": "b9b0808d3f2cee8937a0f128f11810c39cabe10952ed159d921ea8f51fd271b9",
+      "bytes": 49095
+    }
+  ],
+  "references": [
+    {
+      "path": "assets-source/refs/desert/ref-1.jpg",
+      "sha256": "06c6f2187fe36cd54bcfb1e27bbd7907021690ee122e857c6c81038596471120",
+      "sourceSha256": "acbec9e79455f067e5a018c9e89b35c83ae45052c030dc439ec18056c7f8f4d4",
+      "provider": "higgsfield",
+      "model": "nano_banana_pro",
+      "jobId": "439b8589-eb63-4d9c-8f27-f3d11a5be5f3",
+      "prompt": "A single regular hexagonal diorama tile with exactly six straight flat edges, centred in frame, 32 m across, flat-topped so one flat side faces the camera along the bottom of the frame. The whole middle of the tile is warm pale golden desert sand, fine and dry, combed into soft wind ripples, swelling into two or three very low rounded dunes no taller than a person, with a few small patches of cracked pale clay and a light sprinkle of small sandstone pebbles. A narrow irregular band of lush green meadow grass, between one and three metres wide, runs all the way round the tile along all six edges, and where it meets the sand the grass thins into dry straw-coloured tufts and scattered blades, so the change is soft and ragged with no hard line, kerb or lip. The ground lies flat and level at all six edges. On the sand stand a few tall green columnar cacti with one or two upturned arms, low round barrel cacti, small grey-green dry shrubs and a few weathered layered orange-tan sandstone rocks, spread out with plenty of open sand between them. Under the ground, the hexagon side walls show a thin grass lip over dark root-filled topsoil that darkens softly downward into a near-black foot, one continuous dark earth. One small hiker figure about 1.7 m tall in a green jacket stands on the sand for scale. The whole tile is a clean photoreal 3D computer graphics render, stylized-real diorama miniature, real PBR materials, slightly exaggerated proportions, soft noon sun, neutral grey studio background, high camera looking down at about 65 degrees elevation so all six hexagon edges read clearly, soil strata visible on the front side walls"
+    },
+    {
+      "path": "assets-source/refs/desert/ref-2.jpg",
+      "sha256": "5e8bb03704b5327fbf3669ae752468e2582cb66c57d54b218f390cddb15957fb",
+      "sourceSha256": "eecf7f649159eae2a13ed66d9b3c9961fb3a82a4f3862a09bbbefb40d189ac42",
+      "provider": "higgsfield",
+      "model": "nano_banana_pro",
+      "jobId": "03ef5448-a108-4ef0-84c7-60b389db7c18",
+      "prompt": "One single solid diorama shaped like seven regular hexagons fused together into a honeycomb cluster, a centre and six around it, its outer border an 18-sided zig-zag outline of straight flat sides. The top is one continuous landscape with no grid lines, grooves, gaps, cracks or seams anywhere, so the hexagons show only in the zig-zag outline. The right two thirds of the top is one unbroken desert: warm pale golden desert sand, fine and dry, combed into soft wind ripples, swelling into two or three very low rounded dunes no taller than a person, with a few small patches of cracked pale clay and a light sprinkle of small sandstone pebbles, running on without a break. The left third is lush green meadow with a few wildflowers. A narrow irregular band of the same green meadow grass, one to three metres wide, also runs along the whole outer border of the desert on the right, so every outer side of the diorama is topped with green grass and sand never reaches the outer border. Wherever grass meets sand, it thins over a short distance into dry straw-coloured tufts and scattered blades, a soft ragged natural change. On the sand stand a few tall green columnar cacti with one or two upturned arms, low round barrel cacti, small grey-green dry shrubs and a few weathered layered orange-tan sandstone rocks, spread out with plenty of open sand between them. The outer side walls show the hexagon side walls show a thin grass lip over dark root-filled topsoil that darkens softly downward into a near-black foot, one continuous dark earth. A clean photoreal 3D computer graphics render, stylized-real diorama miniature, real PBR materials, slightly exaggerated proportions, soft noon sun, neutral grey studio background, high camera looking down at about 60 degrees so the whole zig-zag outline reads clearly"
+    },
+    {
+      "path": "assets-source/refs/desert/ref-3.jpg",
+      "sha256": "3545e3e6dd887410d40a221c57f3e7e002eeb3538da10388e4b8b0657f7f0e16",
+      "sourceSha256": "af4766fbc91d24ad29c698e865ff7d48e307e0026c6a8a3292f947bb04dd0ee1",
+      "provider": "higgsfield",
+      "model": "nano_banana_pro",
+      "jobId": "84b0f492-7a28-480e-9365-63bb866d7ea0",
+      "prompt": "Seven separate desert objects stand well apart in two loose rows on the plain grey studio floor, each with a soft contact shadow and nothing else around them. Back row: a tall green columnar cactus about 5 m high with deep vertical ribs, short pale spines and two upturned arms; a smaller single-stem columnar cactus about 2.5 m high; and a broad weathered sandstone rock about 3 m across in flat orange-tan layers with rounded wind-worn edges. Front row: a round ribbed barrel cactus under 1 m high with a small ring of yellow flowers on top; a low prickly pear cactus of flat oval pads about 1 m high; a sparse grey-green dry shrub about 1 m across; and a small layered sandstone rock about 1 m across. Each has smooth sculpted forms like a quality scale model with a bold readable silhouette, the whole group centred in frame and seen from the front-left from a high three-quarter angle. The picture shows only the seven objects on the plain backdrop, a clean photoreal 3D computer graphics render, stylized-real diorama miniature, real PBR materials, slightly exaggerated proportions, soft noon sun, neutral grey studio background"
+    }
+  ],
+  "license": "MIT (original work, Hex World repo)",
+  "validation": {
+    "pass": true,
+    "date": "2026-12-24T18:34:33.150Z",
+    "checks": [
+      "kit_gate geometry",
+      "kit_gate textures",
+      "kit_gate bevy reimport",
+      "blender reimport sockets",
+      "six-view render"
+    ]
+  },
+  "approvals": [
+    {
+      "who": "Paul Robello (owner)",
+      "when": "2026-12-24",
+      "gate": "reference",
+      "approved": [
+        "assets-source/refs/desert/ref-1.jpg",
+        "assets-source/refs/desert/ref-2.jpg",
+        "assets-source/refs/desert/ref-3.jpg"
+      ],
+      "notes": "DSQ1 to DSQ3 O1: \"approved use all recomendations\" in chat, after the review page. ref-1 is the modeling reference for the ground: rounded low dunes, ripples, and a grass rim thinning through dry tufts. ref-2 shows how the rim disappears between desert tiles and stays round the outside; its dug-out dunes are not to be copied. ref-3 is the runtime scatter set, all seven pieces, never baked into the tile. Cracked clay appears on some tiles only."
+    },
+    {
+      "who": "pending (owner)",
+      "when": null,
+      "gate": "piece",
+      "status": "pending",
+      "revision": "desert scatter props, first build",
+      "requested": "2026-12-24",
+      "notes": "Pending owner review; not an approval. Scatter variant of cactus_saguaro, refs assets-source/refs/desert (approved 2026-12-24). Review the sheet docs/checkpoints/desert-props/sheet.jpg and the six-view renders in assets-source/kit/cactus_saguaro_b/renders/."
+    },
+    {
+      "who": "Paul Robello (owner)",
+      "when": "2026-12-24",
+      "gate": "piece",
+      "status": "approved",
+      "revision": "desert scatter props, first build",
+      "requested": "2026-12-24",
+      "notes": "Approved in chat (\"approved, use recomendations\") on 2026-12-24, after the in-engine review page (stills and a play-distance clip): DER1 O1 merge. Evidence: docs/checkpoints/desert/sheet.jpg."
+    }
+  ]
+}

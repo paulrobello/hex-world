@@ -1,0 +1,43 @@
+{
+  "blender": "5.2.2 LTS",
+  "generator": {
+    "path": "scripts/blender/kit/desert_desert_edge_t01.py",
+    "sha256": "96567499d5e4c3f9873e76f7214637307cfc0bb711685fb50ebcc1ba2df1a9c4"
+  },
+  "generatorDeps": [
+    {
+      "path": "scripts/blender/kit/_desert_ground.py",
+      "sha256": "984e426d6e61f20b629e7bc10f40ec835c83636ba82c47c4b259e69968cf7ef0"
+    }
+  ],
+  "lodTris": {
+    "desert_desert_edge_t01_lod0": 562,
+    "desert_desert_edge_t01_lod1": 133,
+    "desert_desert_edge_t01_lod2": 41
+  },
+  "nodes": [
+    "desert_desert_edge_t01",
+    "desert_desert_edge_t01_collider",
+    "desert_desert_edge_t01_lod0",
+    "desert_desert_edge_t01_lod1",
+    "desert_desert_edge_t01_lod2",
+    "socket-lane-0"
+  ],
+  "pieceId": "desert_desert_edge_t01",
+  "sockets": [
+    {
+      "extras": {
+        "edge": 0,
+        "kind": "sand",
+        "offset": 0.0
+      },
+      "name": "socket-lane-0",
+      "position": [
+        13.856406211853027,
+        0.0,
+        -0.0
+      ],
+      "yaw": 0.0
+    }
+  ]
+}

@@ -406,6 +406,22 @@
           "#ece6f9"
         ]
       },
+      "socket-sand": {
+        "role": "tertiary",
+        "displayName": "Sand",
+        "canonical": "rgb(206 148 66)",
+        "cssVar": "--k-S",
+        "tonalRamp": [
+          "#2e1f0a",
+          "#4d3411",
+          "#6e4b19",
+          "#936422",
+          "#ce9442",
+          "#dcb074",
+          "#eacfa8",
+          "#f7ecdc"
+        ]
+      },
       "lod-0": {
         "role": "tertiary",
         "displayName": "LOD 0",

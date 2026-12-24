@@ -7,11 +7,13 @@
       ],
       "Forest": [
         "Grass",
-        "Forest"
+        "Forest",
+        "Sand"
       ],
       "Grass": [
         "Grass",
-        "Forest"
+        "Forest",
+        "Sand"
       ],
       "Ocean": [
         "Ocean"
@@ -24,6 +26,11 @@
       ],
       "Road": [
         "Road"
+      ],
+      "Sand": [
+        "Grass",
+        "Forest",
+        "Sand"
       ]
     },
     "directional": [
@@ -183,6 +190,12 @@
         "id": "factory",
         "tiles": [
           "factory"
+        ]
+      },
+      {
+        "id": "desert",
+        "tiles": [
+          "desert"
         ]
       },
       {
@@ -1369,6 +1382,84 @@
         "rail": false,
         "raisable": true,
         "scatter": [],
+        "stopped": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false
+        ],
+        "top": 0,
+        "tunnel": null
+      },
+      {
+        "edges": [
+          "Sand",
+          "Sand",
+          "Sand",
+          "Sand",
+          "Sand",
+          "Sand"
+        ],
+        "footprint": false,
+        "heights": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ]
+        ],
+        "id": "desert",
+        "land": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "lanes": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "outer": null,
+        "period": 6,
+        "rail": false,
+        "raisable": true,
+        "scatter": [
+          "sandstone_large",
+          "cactus_saguaro",
+          "cactus_column",
+          "desert_clay",
+          "sandstone_small",
+          "cactus_barrel",
+          "cactus_prickly",
+          "shrub_desert"
+        ],
         "stopped": [
           false,
           false,
@@ -5491,6 +5582,7 @@
       "missing_beach",
       "missing_ocean",
       "missing_rail",
+      "missing_sand",
       "clash_grass_grass",
       "clash_grass_forest",
       "clash_grass_road",
@@ -5498,6 +5590,7 @@
       "clash_grass_beach",
       "clash_grass_ocean",
       "clash_grass_rail",
+      "clash_grass_sand",
       "clash_forest_grass",
       "clash_forest_forest",
       "clash_forest_road",
@@ -5505,6 +5598,7 @@
       "clash_forest_beach",
       "clash_forest_ocean",
       "clash_forest_rail",
+      "clash_forest_sand",
       "clash_road_grass",
       "clash_road_forest",
       "clash_road_road",
@@ -5512,6 +5606,7 @@
       "clash_road_beach",
       "clash_road_ocean",
       "clash_road_rail",
+      "clash_road_sand",
       "clash_river_grass",
       "clash_river_forest",
       "clash_river_road",
@@ -5519,6 +5614,7 @@
       "clash_river_beach",
       "clash_river_ocean",
       "clash_river_rail",
+      "clash_river_sand",
       "clash_beach_grass",
       "clash_beach_forest",
       "clash_beach_road",
@@ -5526,6 +5622,7 @@
       "clash_beach_beach",
       "clash_beach_ocean",
       "clash_beach_rail",
+      "clash_beach_sand",
       "clash_ocean_grass",
       "clash_ocean_forest",
       "clash_ocean_road",
@@ -5533,6 +5630,7 @@
       "clash_ocean_beach",
       "clash_ocean_ocean",
       "clash_ocean_rail",
+      "clash_ocean_sand",
       "clash_rail_grass",
       "clash_rail_forest",
       "clash_rail_road",
@@ -5540,6 +5638,15 @@
       "clash_rail_beach",
       "clash_rail_ocean",
       "clash_rail_rail",
+      "clash_rail_sand",
+      "clash_sand_grass",
+      "clash_sand_forest",
+      "clash_sand_road",
+      "clash_sand_river",
+      "clash_sand_beach",
+      "clash_sand_ocean",
+      "clash_sand_rail",
+      "clash_sand_sand",
       "slope_grass",
       "slope_forest",
       "slope_road",
@@ -5547,6 +5654,7 @@
       "slope_beach",
       "slope_ocean",
       "slope_rail",
+      "slope_sand",
       "own_slope"
     ],
     "season": [

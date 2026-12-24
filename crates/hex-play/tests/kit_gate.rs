@@ -5500,6 +5500,79 @@ fn forest_edge_covers_the_base_rim() {
     assert_eq!(check_center_edge_joint(&k), Vec::<String>::new());
 }
 
+/// desert_desert_edge and its open-corner variants over desert_base (scripts/blender/kit/_desert_ground.py):
+/// the base's outer band is level all round, so one overlay fits every edge. In every LOD it lies 2 to
+/// 30 mm over that wedge up to its inner dive, with no hole; past the dive the base shows open sand,
+/// never rim; and every variant has the same level border section, so any two meet across a seam.
+/// Beside an open corner's ray it may sink up to 3.5 mm into the cap (`overlay_lod`).
+#[test]
+fn desert_edge_covers_the_base_rim() {
+    let k = kits().pop().unwrap();
+    let find = |id: &str| k.manifest.pieces.iter().find(|p| p.id == id).unwrap();
+    let base = find("desert_base");
+    let (bd, bb, _) = plain(&k, base).unwrap();
+    let tan30 = 30f32.to_radians().tan();
+    let mut e = vec![];
+    let mut first: Option<Vec<(i64, i64)>> = None;
+    // Each variant with its open sides (previous edge at -z, next at +z).
+    for (id, open) in [
+        ("desert_desert_edge", [false, false]),
+        ("desert_desert_edge_t00", [true, true]),
+        ("desert_desert_edge_t01", [true, false]),
+        ("desert_desert_edge_t10", [false, true]),
+    ] {
+        let p = find(id);
+        assert_eq!(edge_kind(&k, p).as_deref(), Some("sand"), "{id}");
+        let (ed, eb, _) = plain(&k, p).unwrap();
+        for lod in 0..3 {
+            let et = triangles_with_slot(&mesh_named(&ed, &format!("{id}_lod{lod}")).unwrap(), &eb);
+            let bm = mesh_named(&bd, &format!("desert_base_lod{lod}")).unwrap();
+            let bt = triangles_with_slot(&bm, &bb);
+            for i in 0..60 {
+                let x = APOTHEM - 0.05 - 0.1 * i as f32;
+                for z in (-80..=80).map(|j| 0.1 * j as f32) {
+                    if z.abs() > x * tan30 - 0.02 {
+                        continue;
+                    }
+                    let Some((h, slot)) = surface_at(&bt, x, z) else {
+                        e.push(format!("desert_base LOD{lod}: hole at ({x}, {z})"));
+                        continue;
+                    };
+                    let depth = APOTHEM - x;
+                    if depth > 3.5 {
+                        if slot != "desert_base_sand" {
+                            e.push(format!(
+                                "{id} LOD{lod}: {slot} past the overlay at ({x}, {z})"
+                            ));
+                        }
+                        continue;
+                    }
+                    // Beside an open corner's ray it sinks into the cap, both drawing one colour.
+                    let ray = (x * tan30 - z.abs()) * 30f32.to_radians().cos();
+                    let sinks = open[usize::from(z > 0.0)] && ray < 0.7;
+                    let low = if sinks { -0.0035 } else { 0.002 };
+                    match surface_at(&et, x, z) {
+                        None => e.push(format!("{id} LOD{lod}: hole at ({x}, {z})")),
+                        Some((over, _)) if !(low..=0.03).contains(&(over - h)) => e.push(format!(
+                            "{id} LOD{lod}: {:.4} m over the base at ({x}, {z})",
+                            over - h
+                        )),
+                        _ => {}
+                    }
+                }
+            }
+        }
+        for sec in lod_sections(&k, p, APOTHEM) {
+            assert!(sec.iter().all(|&(y, _)| y == sec[0].0), "{id} {sec:?}");
+            let ends = |s: &[(i64, i64)]| vec![s[0], s[s.len() - 1]];
+            let want = first.get_or_insert_with(|| ends(&sec));
+            assert!(same_section(&ends(&sec), want), "{id}: border section");
+        }
+    }
+    e.truncate(20);
+    fail(e);
+}
+
 /// Farm animal motion contract (`hex_render::animal`, `_animals.py` `Motion`) on the shipped,
 /// compressed GLBs: every animal piece has a rig, its slots take `FLAG_ANIMAL` and never
 /// `FLAG_FOLIAGE` (its `MeshTag` is the motion word, not a season index), and every primitive of

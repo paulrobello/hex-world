@@ -69,8 +69,8 @@ pub struct PlainAssets {
     hub: Handle<Mesh>,
     pad: Handle<Mesh>,
     block: Handle<Mesh>,
-    biome: [Handle<StandardMaterial>; 4],
-    socket: [Handle<StandardMaterial>; 7],
+    biome: [Handle<StandardMaterial>; 5],
+    socket: [Handle<StandardMaterial>; 8],
     block_mat: Handle<StandardMaterial>,
 }
 
@@ -80,6 +80,7 @@ fn biome_index(b: Biome) -> usize {
         Biome::Forest => 1,
         Biome::Beach => 2,
         Biome::Ocean => 3,
+        Biome::Desert => 4,
     }
 }
 
@@ -201,6 +202,7 @@ impl PlainAssets {
                 Color::srgb(0.17, 0.36, 0.15),
                 Color::srgb(0.86, 0.79, 0.58),
                 Color::srgb(0.10, 0.33, 0.58),
+                Color::srgb(0.88, 0.76, 0.57),
             ]
             .map(|c| m(lit(c))),
             socket: [
@@ -211,6 +213,7 @@ impl PlainAssets {
                 Color::srgb(0.96, 0.86, 0.56),
                 Color::srgb(0.04, 0.18, 0.55),
                 Color::srgb(0.60, 0.50, 0.84),
+                Color::srgb(0.81, 0.58, 0.26),
             ]
             .map(|c| m(flat(c))),
             block_mat: m(lit(Color::srgb(0.80, 0.72, 0.60))),
@@ -2054,7 +2057,7 @@ pub(crate) mod tests {
         assert!(centres_of(&world, root, &column).is_empty());
     }
 
-    /// The placeholder meshes and materials (6 meshes, 12 materials) are all allocated up front:
+    /// The placeholder meshes and materials (6 meshes, 14 materials) are all allocated up front:
     /// spawning every flat single tile or an unloaded massif adds none, so no later asset id
     /// shifts.
     #[test]
@@ -2063,7 +2066,7 @@ pub(crate) mod tests {
         let mut meshes = Assets::<Mesh>::default();
         let mut mats = Assets::<StandardMaterial>::default();
         let plain = PlainAssets::new(&mut meshes, &mut mats);
-        assert_eq!((meshes.len(), mats.len()), (6, 12));
+        assert_eq!((meshes.len(), mats.len()), (6, 14));
         let catalog = TileCatalog::builtin().unwrap();
         let mut cache = SlopeMeshes::default();
         let mut spawn = |tile: &str, q: i32, meshes: &mut Assets<Mesh>| {
@@ -2091,9 +2094,9 @@ pub(crate) mod tests {
                 spawn(&d.id, i as i32 * 3, &mut meshes);
             }
         }
-        assert_eq!((meshes.len(), mats.len()), (6, 12), "flat single tiles");
+        assert_eq!((meshes.len(), mats.len()), (6, 14), "flat single tiles");
         spawn("massif_granite", 200, &mut meshes);
-        assert_eq!((meshes.len(), mats.len()), (6, 12), "an unloaded massif");
+        assert_eq!((meshes.len(), mats.len()), (6, 14), "an unloaded massif");
     }
 
     /// The play view's pair pieces beside a massif's ring cell read the massif's outer socket,
@@ -2174,10 +2177,10 @@ pub(crate) mod tests {
     #[test]
     fn every_mvp_tile_resolves_and_biomes_index() {
         let c = PlayCatalog::default();
-        assert_eq!(c.0.tiles().len(), 59);
+        assert_eq!(c.0.tiles().len(), 60);
         let biomes: std::collections::BTreeSet<_> =
             c.0.tiles().iter().map(|t| biome_index(t.biome)).collect();
-        assert_eq!(biomes.len(), 4);
+        assert_eq!(biomes.len(), 5);
     }
 
     /// `MEGA_PEAKS` lists every footprint tile, each its piece's LOD0 top (its GLB) within 5 cm,

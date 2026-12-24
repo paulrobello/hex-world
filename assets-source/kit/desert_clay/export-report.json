@@ -1,0 +1,27 @@
+{
+  "blender": "5.2.2 LTS",
+  "generator": {
+    "path": "scripts/blender/kit/desert_clay.py",
+    "sha256": "8959b8b31ac4e84775bf87c48d666b0a0e3d393818880aadb4d830caf188fce9"
+  },
+  "generatorDeps": [
+    {
+      "path": "scripts/blender/kit/_desert_ground.py",
+      "sha256": "984e426d6e61f20b629e7bc10f40ec835c83636ba82c47c4b259e69968cf7ef0"
+    }
+  ],
+  "lodTris": {
+    "desert_clay_lod0": 612,
+    "desert_clay_lod1": 285,
+    "desert_clay_lod2": 73
+  },
+  "nodes": [
+    "desert_clay",
+    "desert_clay_collider",
+    "desert_clay_lod0",
+    "desert_clay_lod1",
+    "desert_clay_lod2"
+  ],
+  "pieceId": "desert_clay",
+  "sockets": []
+}

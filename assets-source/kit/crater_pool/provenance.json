@@ -667,6 +667,14 @@
       "status": "pending",
       "requested": "2026-12-22",
       "notes": "Pending owner review; not an approval. crater_pool (P6, owner CR5 O1 2026-12-21: the ref-2 floor pool as a new engine water kind, its own variant of the crater), built against the approved references assets-source/refs/crater/ (owner PQ16; ref-2 the floor pool): the approved crater's bowl and eight ledges (scripts/blender/kit/_crater_pool.py drives _crater without editing it) with its floor 2.7 m down and a dished basin, radius 3.8 m, 0.5 m deep at its centre, waterline 3.0 m under the meadow, whose water the engine draws (WaterKind::Pool, water contract 3c). The basin is the engine's bed exactly (kit_gate still_pool_bases_hold_the_engine_basin: 198 LOD0 vertices, 0.000 m); its bed under the water bakes as dark wet granite gravel, its wet margin scree. Kind base, pack hero, LOD0/1/2 3615/1725/477 tris, a unique 1024 atlas at 42.6 px/m on the rock (scoped floor 40 px/m, below the crater's 45), runtime grass on the cap, Meadow's scatter. In-engine shots: make shots-crater-pool (docs/checkpoints/crater-pool/). Owner questions in docs/checkpoints/crater-pool/README.md. The controller records the owner's decision."
+    },
+    {
+      "who": "Paul Robello (owner)",
+      "when": "2026-12-22",
+      "gate": "piece",
+      "status": "approved",
+      "requested": "2026-12-22",
+      "notes": "Approved in chat (\"approved\") on 2026-12-22: CPR1 for merge after the teal bed rebake (CPQ1 b). Recorded here 2026-12-24 from docs/review/2026-12-20-owner-queue.md; the entry was missed at the merge (df3c5b1)."
     }
   ]
 }

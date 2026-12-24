@@ -3,8 +3,11 @@
 // Changing a lane width means changing every tile that carries that lane in the same commit.
 (
     compatible: {
-        Grass: [Grass, Forest],
-        Forest: [Grass, Forest],
+        Grass: [Grass, Forest, Sand],
+        Forest: [Grass, Forest, Sand],
+        // Desert sand (P6): the base keeps a grass rim, so it joins grass and forest as they join
+        // each other. A stopped rail end meets it too, as grass (below).
+        Sand: [Grass, Forest, Sand],
         Road: [Road],
         River: [River],
         // A coast never steps against grass or ocean: beach edges meet only beach edges.
@@ -38,6 +41,10 @@
     // pending) would add `_t<p><n>` variants wherever an adjacent edge is not the same pair.
     pair_edge_pieces: [
         (own: Forest, neighbour: Forest, piece: "forest_forest_edge", per_base_edge: true, corners: Straight),
+        // desert_base is flat under its rim, with the same rim at all six corners, so one overlay fits
+        // every edge. `Taper` keeps the rim running round the outside of a group: `_t<prev><next>`
+        // where the next edge round a corner is not desert on both sides (0 = not).
+        (own: Sand, neighbour: Sand, piece: "desert_desert_edge", corners: Taper),
     ],
     // Owner O1: a beach edge's ground runs from grass height at its land end to the seabed at its
     // sea end. Each beach edge names its land side, looking out across the edge from its own tile

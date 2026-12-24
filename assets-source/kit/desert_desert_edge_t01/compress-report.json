@@ -1,0 +1,90 @@
+{
+  "name": "desert_desert_edge_t01",
+  "date": "2026-12-24T19:28:03.130Z",
+  "toolVersions": {
+    "gltfTransform": "4.5.1",
+    "meshoptimizer": "1.3.0",
+    "ktxSoftware": "ktx version: v4.4.2",
+    "node": "v26.15.1"
+  },
+  "settings": {
+    "meshopt": "EXT_meshopt_compression QUANTIZE (FLOAT attributes)",
+    "uastcQuality": 4,
+    "uastcThreads": 1,
+    "uastcAslrOff": true,
+    "zstd": 18,
+    "rdo": {
+      "albedo": {
+        "srgb": true,
+        "rdo": 0.5,
+        "normalize": false
+      },
+      "emissive": {
+        "srgb": true,
+        "rdo": 0.5,
+        "normalize": false
+      },
+      "normal": {
+        "srgb": false,
+        "rdo": 0.25,
+        "normalize": true
+      },
+      "orm": {
+        "srgb": false,
+        "rdo": 0.5,
+        "normalize": false
+      },
+      "masks": {
+        "srgb": false,
+        "rdo": 0.5,
+        "normalize": false
+      }
+    }
+  },
+  "textureEncodes": [
+    {
+      "channel": "masks",
+      "family": "bc7",
+      "path": "assets/kit/p1/desert_desert_edge_t01/desert_desert_edge_t01.masks.bc7.ktx2",
+      "format": "BC7_UNORM",
+      "transfer": "linear",
+      "vkFormat": 145,
+      "levels": 9,
+      "bytes": 6897,
+      "sha256": "c1ae9eeedf22ba58cb379240107421b9e5c8838b6890d605a8e610d8014054c8"
+    },
+    {
+      "channel": "masks",
+      "family": "astc",
+      "path": "assets/kit/p1/desert_desert_edge_t01/desert_desert_edge_t01.masks.astc.ktx2",
+      "format": "ASTC_UNORM",
+      "transfer": "linear",
+      "vkFormat": 157,
+      "levels": 9,
+      "bytes": 7165,
+      "sha256": "55166bb613cb5e1161b864a3abed6bdd70cdfb767866891fe5593d3554298319"
+    },
+    {
+      "channel": "masks",
+      "family": "png",
+      "path": "assets/kit/p1/desert_desert_edge_t01/desert_desert_edge_t01.masks.png",
+      "format": "PNG",
+      "transfer": "linear",
+      "bytes": 12693,
+      "sha256": "0a52715aa889fb5459e3c0ce3513cb9c29c3cea401439055be89785c49abb445"
+    }
+  ],
+  "budgets": {
+    "class": "piece",
+    "ktxMax": 1500000,
+    "ktxBytes": {
+      "bc7": 6897,
+      "astc": 7165
+    },
+    "glbBytes": 24688
+  },
+  "glb": {
+    "bytes": 24688,
+    "sha256": "292c4abfce5a86e49cbf733eef77f5069ddd7156575a02f0f299ce588fbfe16f"
+  }
+}

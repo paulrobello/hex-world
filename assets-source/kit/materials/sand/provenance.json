@@ -1,0 +1,219 @@
+{
+  "setId": "sand",
+  "kind": "tileable",
+  "version": 1,
+  "route": "scripted",
+  "generator": {
+    "path": "scripts/blender/kit/mat_sand.py",
+    "sha256": "2028e917ecb9ddf44b1fdb2647d5bb3e1ff710502282b17c61136f5bd5ee87dd"
+  },
+  "generatorDeps": [],
+  "authoringAgent": {
+    "harness": "claude-code",
+    "model": "claude-opus-5-6"
+  },
+  "blender": "5.2.2 LTS",
+  "toolVersions": {
+    "gltfTransform": "4.5.1",
+    "meshoptimizer": "1.3.0",
+    "ktxSoftware": "ktx version: v4.4.2",
+    "node": "v26.15.1"
+  },
+  "bake": {
+    "blender": "5.2.2 LTS",
+    "device": "numpy",
+    "generator": "scripts/blender/kit/mat_sand.py",
+    "generatorDeps": [],
+    "generatorSha256": "2028e917ecb9ddf44b1fdb2647d5bb3e1ff710502282b17c61136f5bd5ee87dd",
+    "method": "numpy-drawn",
+    "samples": 0,
+    "set": "sand",
+    "size": 1024,
+    "stats": {
+      "albedoMeanLinear": [
+        0.8492,
+        0.5596,
+        0.2232
+      ],
+      "lumStdOverMean": 0.0975,
+      "mirrorCorrelation": {
+        "flipU": 0.0076,
+        "flipV": -0.0007
+      },
+      "roughMean": 0.885,
+      "slopeP95": 0.16
+    },
+    "tileM": 4
+  },
+  "bakeReport": {
+    "path": "assets-source/kit/materials/sand/bake-report.json",
+    "sha256": "ca89883d9489a127fc32652f139c0c43dfb1285b1f14976ac2ab89ce25c078fb",
+    "bytes": 551
+  },
+  "compressReport": {
+    "path": "assets-source/kit/materials/sand/compress-report.json",
+    "sha256": "a0e1a4abb538bfd9b940c411401950b086a8e31e9f161f4d85627b23ba826ba0",
+    "bytes": 3898
+  },
+  "compression": {
+    "budgets": {
+      "class": "tileable",
+      "ktxMax": 3600000,
+      "ktxBytes": {
+        "bc7": 2360758,
+        "astc": 2410313
+      }
+    },
+    "textureEncodes": [
+      {
+        "channel": "albedo",
+        "family": "bc7",
+        "path": "assets/kit/p1/materials/sand/sand.albedo.bc7.ktx2",
+        "format": "BC7_SRGB",
+        "transfer": "srgb",
+        "vkFormat": 146,
+        "levels": 11,
+        "bytes": 945195,
+        "sha256": "e75552a79742047b07043cc51c107b4d61fec378b315784e224d81d5bf6236a1"
+      },
+      {
+        "channel": "albedo",
+        "family": "astc",
+        "path": "assets/kit/p1/materials/sand/sand.albedo.astc.ktx2",
+        "format": "ASTC_SRGB",
+        "transfer": "srgb",
+        "vkFormat": 158,
+        "levels": 11,
+        "bytes": 971129,
+        "sha256": "9e0d9748b48c4ae18169c07f6197dd756a7c9e4b966486b8707d6ceb6cd8072f"
+      },
+      {
+        "channel": "albedo",
+        "family": "png",
+        "path": "assets/kit/p1/materials/sand/sand.albedo.png",
+        "format": "PNG",
+        "transfer": "srgb",
+        "bytes": 1746931,
+        "sha256": "224494dbbfdaffb8f64d9b130512e5c0bc19736639a969af56c0e2ce1e8bef7a"
+      },
+      {
+        "channel": "normal",
+        "family": "bc7",
+        "path": "assets/kit/p1/materials/sand/sand.normal.bc7.ktx2",
+        "format": "BC7_UNORM",
+        "transfer": "linear",
+        "vkFormat": 145,
+        "levels": 11,
+        "bytes": 1005208,
+        "sha256": "b71f2c3d9e28d0db16a1feb8f2132c22ece9a471d50855e1106aaf544bd3340e"
+      },
+      {
+        "channel": "normal",
+        "family": "astc",
+        "path": "assets/kit/p1/materials/sand/sand.normal.astc.ktx2",
+        "format": "ASTC_UNORM",
+        "transfer": "linear",
+        "vkFormat": 157,
+        "levels": 11,
+        "bytes": 1010564,
+        "sha256": "e2ed6b3cf48bfb924d9fc06ffcfa1602c2195826be29b5e9ec21c8258c054cfc"
+      },
+      {
+        "channel": "normal",
+        "family": "png",
+        "path": "assets/kit/p1/materials/sand/sand.normal.png",
+        "format": "PNG",
+        "transfer": "linear",
+        "bytes": 1909559,
+        "sha256": "cf389bbf2330123eec05d6ae1ae43616a418572d5776616796f2794a72445cbc"
+      },
+      {
+        "channel": "orm",
+        "family": "bc7",
+        "path": "assets/kit/p1/materials/sand/sand.orm.bc7.ktx2",
+        "format": "BC7_UNORM",
+        "transfer": "linear",
+        "vkFormat": 145,
+        "levels": 11,
+        "bytes": 410355,
+        "sha256": "67cfbad866edc07287e0850216083e71dbfc4caf778e7a87d1c37139c1f161ad"
+      },
+      {
+        "channel": "orm",
+        "family": "astc",
+        "path": "assets/kit/p1/materials/sand/sand.orm.astc.ktx2",
+        "format": "ASTC_UNORM",
+        "transfer": "linear",
+        "vkFormat": 157,
+        "levels": 11,
+        "bytes": 428620,
+        "sha256": "f17d54eda0835a19df28cd936d5e73e46cd1cc042dfa3c9b88ff931b993011ee"
+      },
+      {
+        "channel": "orm",
+        "family": "png",
+        "path": "assets/kit/p1/materials/sand/sand.orm.png",
+        "format": "PNG",
+        "transfer": "linear",
+        "bytes": 987599,
+        "sha256": "cf0ced4600bdde55d6c186aebc584ca9145a4cd3c5a00d370c02f1fa755aabc8"
+      }
+    ]
+  },
+  "derivedFiles": [
+    {
+      "path": "assets/kit/p1/materials/sand/sand.albedo.bc7.ktx2",
+      "sha256": "e75552a79742047b07043cc51c107b4d61fec378b315784e224d81d5bf6236a1",
+      "bytes": 945195
+    },
+    {
+      "path": "assets/kit/p1/materials/sand/sand.albedo.astc.ktx2",
+      "sha256": "9e0d9748b48c4ae18169c07f6197dd756a7c9e4b966486b8707d6ceb6cd8072f",
+      "bytes": 971129
+    },
+    {
+      "path": "assets/kit/p1/materials/sand/sand.albedo.png",
+      "sha256": "224494dbbfdaffb8f64d9b130512e5c0bc19736639a969af56c0e2ce1e8bef7a",
+      "bytes": 1746931
+    },
+    {
+      "path": "assets/kit/p1/materials/sand/sand.normal.bc7.ktx2",
+      "sha256": "b71f2c3d9e28d0db16a1feb8f2132c22ece9a471d50855e1106aaf544bd3340e",
+      "bytes": 1005208
+    },
+    {
+      "path": "assets/kit/p1/materials/sand/sand.normal.astc.ktx2",
+      "sha256": "e2ed6b3cf48bfb924d9fc06ffcfa1602c2195826be29b5e9ec21c8258c054cfc",
+      "bytes": 1010564
+    },
+    {
+      "path": "assets/kit/p1/materials/sand/sand.normal.png",
+      "sha256": "cf389bbf2330123eec05d6ae1ae43616a418572d5776616796f2794a72445cbc",
+      "bytes": 1909559
+    },
+    {
+      "path": "assets/kit/p1/materials/sand/sand.orm.bc7.ktx2",
+      "sha256": "67cfbad866edc07287e0850216083e71dbfc4caf778e7a87d1c37139c1f161ad",
+      "bytes": 410355
+    },
+    {
+      "path": "assets/kit/p1/materials/sand/sand.orm.astc.ktx2",
+      "sha256": "f17d54eda0835a19df28cd936d5e73e46cd1cc042dfa3c9b88ff931b993011ee",
+      "bytes": 428620
+    },
+    {
+      "path": "assets/kit/p1/materials/sand/sand.orm.png",
+      "sha256": "cf0ced4600bdde55d6c186aebc584ca9145a4cd3c5a00d370c02f1fa755aabc8",
+      "bytes": 987599
+    }
+  ],
+  "license": "MIT (original work, Hex World repo)",
+  "validation": {
+    "pass": true,
+    "date": "2026-12-24T19:33:45.872Z",
+    "checks": [
+      "kit-compress tileable budget",
+      "kit_gate textures"
+    ]
+  }
+}
