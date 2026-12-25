@@ -503,3 +503,12 @@ Branch `worktree-agent-a1b39c91fe6c6e89c` (ground, edges, old snow and all six p
 - **TUQ8.** Large boulder simpler than ref-3, flat lichen, near-black in shade. O1 accept (recommended) / O2 finer cracks and raised lichen.
 - **TUQ9.** 2.2 to 2.6 ms more in the high view. O1 merge now, look for the cause as a follow-up (recommended) / O2 bring it down before merging.
 - **ANSWER** (owner, 2026-12-24: "Approve with all recommendations."): TUR1 O1 merge; TUQ4 O1 merge now, olive rim tufts as a follow-up; TUQ5 O1 keep the snow patches; TUQ6 O1 birches keep their leaves in winter; TUQ7 O1 birch flicker accepted; TUQ8 O1 boulders accepted; TUQ9 O1 merge now, look for the cause of the high view's cost as a follow-up.
+
+## Swamp references (2026-12-24)
+
+`assets-source/refs/swamp/` (ref-1 one tile, ref-2 a group beside meadow, ref-3 the new scatter pieces), page https://artifacts.pardev.net/a/01a2aaf3e509745c871cc074bbcb7ebc. No modelling before approval. A tile has one base and one fixed pool layout, so a pool cannot run across tiles as in ref-2.
+
+- **SWQ1.** Use the three references. O1 approve all (recommended) / O2 redo some.
+- **SWQ2.** Pools. O1 two inventory tiles, with and without pools, as the crater has (recommended) / O2 one tile, always the same pools / O3 no pools in the first round.
+- **SWQ3.** Dead tree height (the images show about 9 m). O1 about 6 m, the broken one 3 m (recommended) / O2 about 9 m.
+- **SWQ4.** Scatter pieces in the first round. O1 all six (recommended) / O2 four, without the stump and the roots.
