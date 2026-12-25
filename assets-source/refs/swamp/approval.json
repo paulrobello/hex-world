@@ -1,0 +1,11 @@
+{
+  "who": "Paul Robello (owner)",
+  "when": "2026-12-24",
+  "gate": "reference",
+  "approved": [
+    "assets-source/refs/swamp/ref-1.jpg",
+    "assets-source/refs/swamp/ref-2.jpg",
+    "assets-source/refs/swamp/ref-3.jpg"
+  ],
+  "notes": "SWQ1 to SWQ4 O1: \"o1 for all\" in chat, after the review page and a plain-language list of the questions. ref-1 is the modeling reference for the ground: wet dark peat, moss, still tea-dark pools with mossy banks and a grass rim that grows taller and darker toward the peat. ref-2 shows the rim disappearing between swamp tiles; its pool that runs across tiles is not to be copied, a pool stays inside its tile. Two inventory tiles, one with pools and one without (SWQ2 O1). ref-3 is the runtime scatter set, all six pieces, never baked into the tile. The tall dead tree is about 6 m and the broken one about 3 m, not the height drawn in ref-1 and ref-2 (SWQ3 O1)."
+}

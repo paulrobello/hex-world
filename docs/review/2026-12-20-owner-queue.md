@@ -512,3 +512,4 @@ Branch `worktree-agent-a1b39c91fe6c6e89c` (ground, edges, old snow and all six p
 - **SWQ2.** Pools. O1 two inventory tiles, with and without pools, as the crater has (recommended) / O2 one tile, always the same pools / O3 no pools in the first round.
 - **SWQ3.** Dead tree height (the images show about 9 m). O1 about 6 m, the broken one 3 m (recommended) / O2 about 9 m.
 - **SWQ4.** Scatter pieces in the first round. O1 all six (recommended) / O2 four, without the stump and the roots.
+- **ANSWER** (owner, 2026-12-24: "o1 for all"): SWQ1 O1 all three references; SWQ2 O1 two inventory tiles, with and without pools; SWQ3 O1 tall dead tree about 6 m, the broken one about 3 m; SWQ4 O1 all six scatter pieces.
