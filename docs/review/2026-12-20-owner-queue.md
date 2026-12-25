@@ -513,3 +513,11 @@ Branch `worktree-agent-a1b39c91fe6c6e89c` (ground, edges, old snow and all six p
 - **SWQ3.** Dead tree height (the images show about 9 m). O1 about 6 m, the broken one 3 m (recommended) / O2 about 9 m.
 - **SWQ4.** Scatter pieces in the first round. O1 all six (recommended) / O2 four, without the stump and the roots.
 - **ANSWER** (owner, 2026-12-24: "o1 for all"): SWQ1 O1 all three references; SWQ2 O1 two inventory tiles, with and without pools; SWQ3 O1 tall dead tree about 6 m, the broken one about 3 m; SWQ4 O1 all six scatter pieces.
+
+## Tundra olive tufts in the game (2026-12-25)
+
+Branch `worktree-agent-a7062cc33769a2f23` (the TUQ4 follow-up, with the one-sample moss swell from the TUQ9 follow-up), page https://artifacts.pardev.net/a/01a2af34903e75548aa6ba65964e2e16. Not merged. All four gates passed on the tufts at `6a5293e` and run again on `a65c778` with the moss change. Frame time, 21 tundra tiles from the high play camera: 11.45 to 11.80 ms at 1440p, 18.6 to 19.1 ms at 4K.
+
+- **TTR1.** Merge the tufts. O1 approve (recommended) / O2 changes needed.
+- **TTQ1.** Tone. O1 keep the lighter one, the rim shows from the play camera (recommended) / O2 the darker, truer olive, a short rebuild.
+- **TTQ2.** Light winter snow on the tufts. O1 keep, as with the straw (recommended) / O2 more snow.
