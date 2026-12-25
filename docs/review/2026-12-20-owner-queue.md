@@ -502,3 +502,4 @@ Branch `worktree-agent-a1b39c91fe6c6e89c` (ground, edges, old snow and all six p
 - **TUQ7.** Birch flicker at play distance (0.08 to 0.16 held, up to 0.22 drifting), and the smaller birch nearly vanishes at 420 m. O1 accept if the video is fine (recommended) / O2 fix before merging.
 - **TUQ8.** Large boulder simpler than ref-3, flat lichen, near-black in shade. O1 accept (recommended) / O2 finer cracks and raised lichen.
 - **TUQ9.** 2.2 to 2.6 ms more in the high view. O1 merge now, look for the cause as a follow-up (recommended) / O2 bring it down before merging.
+- **ANSWER** (owner, 2026-12-24: "Approve with all recommendations."): TUR1 O1 merge; TUQ4 O1 merge now, olive rim tufts as a follow-up; TUQ5 O1 keep the snow patches; TUQ6 O1 birches keep their leaves in winter; TUQ7 O1 birch flicker accepted; TUQ8 O1 boulders accepted; TUQ9 O1 merge now, look for the cause of the high view's cost as a follow-up.
