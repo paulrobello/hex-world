@@ -1,0 +1,183 @@
+{
+  "name": "sedge_tuft",
+  "date": "2026-12-25T06:27:13.002Z",
+  "toolVersions": {
+    "gltfTransform": "4.5.1",
+    "meshoptimizer": "1.3.0",
+    "ktxSoftware": "ktx version: v4.4.2",
+    "node": "v26.15.1"
+  },
+  "settings": {
+    "meshopt": "EXT_meshopt_compression QUANTIZE (FLOAT attributes)",
+    "uastcQuality": 4,
+    "uastcThreads": 1,
+    "uastcAslrOff": true,
+    "zstd": 18,
+    "rdo": {
+      "albedo": {
+        "srgb": true,
+        "rdo": 0.5,
+        "normalize": false
+      },
+      "emissive": {
+        "srgb": true,
+        "rdo": 0.5,
+        "normalize": false
+      },
+      "normal": {
+        "srgb": false,
+        "rdo": 0.25,
+        "normalize": true
+      },
+      "orm": {
+        "srgb": false,
+        "rdo": 0.5,
+        "normalize": false
+      },
+      "masks": {
+        "srgb": false,
+        "rdo": 0.5,
+        "normalize": false
+      }
+    }
+  },
+  "textureEncodes": [
+    {
+      "channel": "albedo",
+      "family": "bc7",
+      "path": "assets/kit/p1/sedge_tuft/sedge_tuft.albedo.bc7.ktx2",
+      "format": "BC7_SRGB",
+      "transfer": "srgb",
+      "vkFormat": 146,
+      "levels": 10,
+      "bytes": 186649,
+      "sha256": "40aff432322271ab6e75e37d16cb4525bd7aa29f5a2da651e23a6a817f5bcb35"
+    },
+    {
+      "channel": "albedo",
+      "family": "astc",
+      "path": "assets/kit/p1/sedge_tuft/sedge_tuft.albedo.astc.ktx2",
+      "format": "ASTC_SRGB",
+      "transfer": "srgb",
+      "vkFormat": 158,
+      "levels": 10,
+      "bytes": 185288,
+      "sha256": "ad73d2bd988f54dbc9a38f28fdfbb21eb2c0c61150b5c3fb11c74777de529ba1"
+    },
+    {
+      "channel": "albedo",
+      "family": "png",
+      "path": "assets/kit/p1/sedge_tuft/sedge_tuft.albedo.png",
+      "format": "PNG",
+      "transfer": "srgb",
+      "bytes": 167925,
+      "sha256": "78cabbca3ee2d190cbf3348a18e9767e3f3f7c9ae373d693a88589cdf11808c7"
+    },
+    {
+      "channel": "masks",
+      "family": "bc7",
+      "path": "assets/kit/p1/sedge_tuft/sedge_tuft.masks.bc7.ktx2",
+      "format": "BC7_UNORM",
+      "transfer": "linear",
+      "vkFormat": 145,
+      "levels": 9,
+      "bytes": 699,
+      "sha256": "83967d7e42bea1998a725485547971b7d241717553690ce751f4b7ad1a3f7c8a"
+    },
+    {
+      "channel": "masks",
+      "family": "astc",
+      "path": "assets/kit/p1/sedge_tuft/sedge_tuft.masks.astc.ktx2",
+      "format": "ASTC_UNORM",
+      "transfer": "linear",
+      "vkFormat": 157,
+      "levels": 9,
+      "bytes": 699,
+      "sha256": "703fb69485a73054b48ee97cf15b2e34bf6e8ac1ccc42fb52129224ccd556137"
+    },
+    {
+      "channel": "masks",
+      "family": "png",
+      "path": "assets/kit/p1/sedge_tuft/sedge_tuft.masks.png",
+      "format": "PNG",
+      "transfer": "linear",
+      "bytes": 1854,
+      "sha256": "b9e45ffb7ead3c925b7f45717ceda4356ab85249b345eeeb2841af133962dfa6"
+    },
+    {
+      "channel": "normal",
+      "family": "bc7",
+      "path": "assets/kit/p1/sedge_tuft/sedge_tuft.normal.bc7.ktx2",
+      "format": "BC7_UNORM",
+      "transfer": "linear",
+      "vkFormat": 145,
+      "levels": 10,
+      "bytes": 144544,
+      "sha256": "58d19659b79964f7b8c2cea21066a3046d51854e4a24a6cb1af83bf1b39c0aa7"
+    },
+    {
+      "channel": "normal",
+      "family": "astc",
+      "path": "assets/kit/p1/sedge_tuft/sedge_tuft.normal.astc.ktx2",
+      "format": "ASTC_UNORM",
+      "transfer": "linear",
+      "vkFormat": 157,
+      "levels": 10,
+      "bytes": 150623,
+      "sha256": "395a2038ed0674f43c7da93c6c2c2990711a35e81ca14e047f08f48dd92851c2"
+    },
+    {
+      "channel": "normal",
+      "family": "png",
+      "path": "assets/kit/p1/sedge_tuft/sedge_tuft.normal.png",
+      "format": "PNG",
+      "transfer": "linear",
+      "bytes": 114711,
+      "sha256": "8dcd66537a5d37326122a92f0c9ba482525f06b5d86c39c8d8a03b14b2f9d5c1"
+    },
+    {
+      "channel": "orm",
+      "family": "bc7",
+      "path": "assets/kit/p1/sedge_tuft/sedge_tuft.orm.bc7.ktx2",
+      "format": "BC7_UNORM",
+      "transfer": "linear",
+      "vkFormat": 145,
+      "levels": 9,
+      "bytes": 7853,
+      "sha256": "58d082b0d3e0d2a9d40f02a5683232fe5ee02872710f2ab222329c23f414bae1"
+    },
+    {
+      "channel": "orm",
+      "family": "astc",
+      "path": "assets/kit/p1/sedge_tuft/sedge_tuft.orm.astc.ktx2",
+      "format": "ASTC_UNORM",
+      "transfer": "linear",
+      "vkFormat": 157,
+      "levels": 9,
+      "bytes": 7665,
+      "sha256": "aa8b0fc9d9e9c88cdd0c072f5772c87987b85ab883d0d6097531989520caf751"
+    },
+    {
+      "channel": "orm",
+      "family": "png",
+      "path": "assets/kit/p1/sedge_tuft/sedge_tuft.orm.png",
+      "format": "PNG",
+      "transfer": "linear",
+      "bytes": 9354,
+      "sha256": "f445225cdbfe63cd94cda304bfa0d36520fb19c2ad6f8308c29002e7389b29a4"
+    }
+  ],
+  "budgets": {
+    "class": "piece",
+    "ktxMax": 1500000,
+    "ktxBytes": {
+      "bc7": 339745,
+      "astc": 344275
+    },
+    "glbBytes": 32164
+  },
+  "glb": {
+    "bytes": 32164,
+    "sha256": "ed799c0e340df7a66c4b2cc836c02083fca377d703a7918af58e49ff144c1f60"
+  }
+}

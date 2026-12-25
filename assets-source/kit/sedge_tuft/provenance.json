@@ -1,0 +1,411 @@
+{
+  "pieceId": "sedge_tuft",
+  "version": 1,
+  "route": "scripted",
+  "generator": {
+    "path": "scripts/blender/kit/sedge_tuft.py",
+    "sha256": "e0501d3c78a084c097aa52c57ba683da2623c3ff029816f64d5b6b6655f4a2bc"
+  },
+  "generatorDeps": [
+    {
+      "path": "scripts/blender/kit/_desert.py",
+      "sha256": "ed3ce62a7c7ef9fec0356108ada20d597a3b1798af9c129ca47b60a50a6ba1ce"
+    },
+    {
+      "path": "scripts/blender/kit/_sedge_tuft.py",
+      "sha256": "454f2538dc4952009b66c4b26dd76694cd4e0ac638ab7d839b57de339d295507"
+    },
+    {
+      "path": "scripts/blender/kit/_straw_tuft.py",
+      "sha256": "037dd9e845e17bf7cecd04c0bfea8559adbded6f113f5a7c00e7e33ebd38b38f"
+    }
+  ],
+  "authoringAgent": {
+    "harness": "claude-code",
+    "model": "claude-opus-5-6"
+  },
+  "blender": "5.2.2 LTS",
+  "toolVersions": {
+    "gltfTransform": "4.5.1",
+    "meshoptimizer": "1.3.0",
+    "ktxSoftware": "ktx version: v4.4.2",
+    "node": "v26.15.1"
+  },
+  "bake": {
+    "bakeStats": {
+      "alphaCoverageByMip": {
+        "fan_0": [
+          0.511,
+          0.524,
+          0.52,
+          0.525,
+          0.536,
+          0.518
+        ],
+        "fan_1": [
+          0.503,
+          0.518,
+          0.516,
+          0.516,
+          0.509,
+          0.536
+        ]
+      },
+      "tufts": 4
+    },
+    "blender": "5.2.2 LTS",
+    "channels": {
+      "albedo": {
+        "colorspace": "srgb",
+        "size": 512
+      },
+      "masks": {
+        "colorspace": "linear",
+        "size": 256
+      },
+      "normal": {
+        "colorspace": "linear",
+        "size": 512
+      },
+      "orm": {
+        "colorspace": "linear",
+        "size": 256
+      }
+    },
+    "device": "none (numpy-drawn atlas, no Cycles bake)",
+    "lod2Drops": {},
+    "marginPx": 0,
+    "receiverSignature": "ca061e891392e98559de07ff5540e20d5066db8b6990d6b2e6d102d05f7a81bd",
+    "samples": 0,
+    "shape": {
+      "colliderReach": 0.62,
+      "reach": 1.177,
+      "x": [
+        -1.083,
+        1.043
+      ],
+      "y": [
+        -1.011,
+        0.836
+      ],
+      "z": [
+        -0.04,
+        0.455
+      ]
+    },
+    "skipped": false,
+    "texelDensityPxPerM": {
+      "sedge_tuft_blades": {
+        "max": 1346.9,
+        "median": 784.8,
+        "min": 191
+      }
+    }
+  },
+  "lods": [
+    {
+      "lod": 0,
+      "tris": 216,
+      "ratio": 1
+    },
+    {
+      "lod": 1,
+      "tris": 92,
+      "ratio": 0.42592592592592593
+    },
+    {
+      "lod": 2,
+      "tris": 20,
+      "ratio": 0.09259259259259259
+    }
+  ],
+  "collider": {
+    "node": "sedge_tuft_collider"
+  },
+  "sockets": [],
+  "pivot": "hex_center",
+  "texelDensityPxPerM": {
+    "sedge_tuft_blades": {
+      "max": 1346.9,
+      "median": 784.8,
+      "min": 191
+    }
+  },
+  "compression": {
+    "meshopt": "EXT_meshopt_compression QUANTIZE (FLOAT attributes)",
+    "budgets": {
+      "class": "piece",
+      "ktxMax": 1500000,
+      "ktxBytes": {
+        "bc7": 339745,
+        "astc": 344275
+      },
+      "glbBytes": 32164
+    },
+    "textureEncodes": [
+      {
+        "channel": "albedo",
+        "family": "bc7",
+        "path": "assets/kit/p1/sedge_tuft/sedge_tuft.albedo.bc7.ktx2",
+        "format": "BC7_SRGB",
+        "transfer": "srgb",
+        "vkFormat": 146,
+        "levels": 10,
+        "bytes": 186649,
+        "sha256": "40aff432322271ab6e75e37d16cb4525bd7aa29f5a2da651e23a6a817f5bcb35"
+      },
+      {
+        "channel": "albedo",
+        "family": "astc",
+        "path": "assets/kit/p1/sedge_tuft/sedge_tuft.albedo.astc.ktx2",
+        "format": "ASTC_SRGB",
+        "transfer": "srgb",
+        "vkFormat": 158,
+        "levels": 10,
+        "bytes": 185288,
+        "sha256": "ad73d2bd988f54dbc9a38f28fdfbb21eb2c0c61150b5c3fb11c74777de529ba1"
+      },
+      {
+        "channel": "albedo",
+        "family": "png",
+        "path": "assets/kit/p1/sedge_tuft/sedge_tuft.albedo.png",
+        "format": "PNG",
+        "transfer": "srgb",
+        "bytes": 167925,
+        "sha256": "78cabbca3ee2d190cbf3348a18e9767e3f3f7c9ae373d693a88589cdf11808c7"
+      },
+      {
+        "channel": "masks",
+        "family": "bc7",
+        "path": "assets/kit/p1/sedge_tuft/sedge_tuft.masks.bc7.ktx2",
+        "format": "BC7_UNORM",
+        "transfer": "linear",
+        "vkFormat": 145,
+        "levels": 9,
+        "bytes": 699,
+        "sha256": "83967d7e42bea1998a725485547971b7d241717553690ce751f4b7ad1a3f7c8a"
+      },
+      {
+        "channel": "masks",
+        "family": "astc",
+        "path": "assets/kit/p1/sedge_tuft/sedge_tuft.masks.astc.ktx2",
+        "format": "ASTC_UNORM",
+        "transfer": "linear",
+        "vkFormat": 157,
+        "levels": 9,
+        "bytes": 699,
+        "sha256": "703fb69485a73054b48ee97cf15b2e34bf6e8ac1ccc42fb52129224ccd556137"
+      },
+      {
+        "channel": "masks",
+        "family": "png",
+        "path": "assets/kit/p1/sedge_tuft/sedge_tuft.masks.png",
+        "format": "PNG",
+        "transfer": "linear",
+        "bytes": 1854,
+        "sha256": "b9e45ffb7ead3c925b7f45717ceda4356ab85249b345eeeb2841af133962dfa6"
+      },
+      {
+        "channel": "normal",
+        "family": "bc7",
+        "path": "assets/kit/p1/sedge_tuft/sedge_tuft.normal.bc7.ktx2",
+        "format": "BC7_UNORM",
+        "transfer": "linear",
+        "vkFormat": 145,
+        "levels": 10,
+        "bytes": 144544,
+        "sha256": "58d19659b79964f7b8c2cea21066a3046d51854e4a24a6cb1af83bf1b39c0aa7"
+      },
+      {
+        "channel": "normal",
+        "family": "astc",
+        "path": "assets/kit/p1/sedge_tuft/sedge_tuft.normal.astc.ktx2",
+        "format": "ASTC_UNORM",
+        "transfer": "linear",
+        "vkFormat": 157,
+        "levels": 10,
+        "bytes": 150623,
+        "sha256": "395a2038ed0674f43c7da93c6c2c2990711a35e81ca14e047f08f48dd92851c2"
+      },
+      {
+        "channel": "normal",
+        "family": "png",
+        "path": "assets/kit/p1/sedge_tuft/sedge_tuft.normal.png",
+        "format": "PNG",
+        "transfer": "linear",
+        "bytes": 114711,
+        "sha256": "8dcd66537a5d37326122a92f0c9ba482525f06b5d86c39c8d8a03b14b2f9d5c1"
+      },
+      {
+        "channel": "orm",
+        "family": "bc7",
+        "path": "assets/kit/p1/sedge_tuft/sedge_tuft.orm.bc7.ktx2",
+        "format": "BC7_UNORM",
+        "transfer": "linear",
+        "vkFormat": 145,
+        "levels": 9,
+        "bytes": 7853,
+        "sha256": "58d082b0d3e0d2a9d40f02a5683232fe5ee02872710f2ab222329c23f414bae1"
+      },
+      {
+        "channel": "orm",
+        "family": "astc",
+        "path": "assets/kit/p1/sedge_tuft/sedge_tuft.orm.astc.ktx2",
+        "format": "ASTC_UNORM",
+        "transfer": "linear",
+        "vkFormat": 157,
+        "levels": 9,
+        "bytes": 7665,
+        "sha256": "aa8b0fc9d9e9c88cdd0c072f5772c87987b85ab883d0d6097531989520caf751"
+      },
+      {
+        "channel": "orm",
+        "family": "png",
+        "path": "assets/kit/p1/sedge_tuft/sedge_tuft.orm.png",
+        "format": "PNG",
+        "transfer": "linear",
+        "bytes": 9354,
+        "sha256": "f445225cdbfe63cd94cda304bfa0d36520fb19c2ad6f8308c29002e7389b29a4"
+      }
+    ]
+  },
+  "derivedFiles": [
+    {
+      "path": "assets/kit/p1/sedge_tuft/sedge_tuft.glb",
+      "sha256": "ed799c0e340df7a66c4b2cc836c02083fca377d703a7918af58e49ff144c1f60",
+      "bytes": 32164
+    },
+    {
+      "path": "assets/kit/p1/sedge_tuft/sedge_tuft.albedo.bc7.ktx2",
+      "sha256": "40aff432322271ab6e75e37d16cb4525bd7aa29f5a2da651e23a6a817f5bcb35",
+      "bytes": 186649
+    },
+    {
+      "path": "assets/kit/p1/sedge_tuft/sedge_tuft.albedo.astc.ktx2",
+      "sha256": "ad73d2bd988f54dbc9a38f28fdfbb21eb2c0c61150b5c3fb11c74777de529ba1",
+      "bytes": 185288
+    },
+    {
+      "path": "assets/kit/p1/sedge_tuft/sedge_tuft.albedo.png",
+      "sha256": "78cabbca3ee2d190cbf3348a18e9767e3f3f7c9ae373d693a88589cdf11808c7",
+      "bytes": 167925
+    },
+    {
+      "path": "assets/kit/p1/sedge_tuft/sedge_tuft.masks.bc7.ktx2",
+      "sha256": "83967d7e42bea1998a725485547971b7d241717553690ce751f4b7ad1a3f7c8a",
+      "bytes": 699
+    },
+    {
+      "path": "assets/kit/p1/sedge_tuft/sedge_tuft.masks.astc.ktx2",
+      "sha256": "703fb69485a73054b48ee97cf15b2e34bf6e8ac1ccc42fb52129224ccd556137",
+      "bytes": 699
+    },
+    {
+      "path": "assets/kit/p1/sedge_tuft/sedge_tuft.masks.png",
+      "sha256": "b9e45ffb7ead3c925b7f45717ceda4356ab85249b345eeeb2841af133962dfa6",
+      "bytes": 1854
+    },
+    {
+      "path": "assets/kit/p1/sedge_tuft/sedge_tuft.normal.bc7.ktx2",
+      "sha256": "58d19659b79964f7b8c2cea21066a3046d51854e4a24a6cb1af83bf1b39c0aa7",
+      "bytes": 144544
+    },
+    {
+      "path": "assets/kit/p1/sedge_tuft/sedge_tuft.normal.astc.ktx2",
+      "sha256": "395a2038ed0674f43c7da93c6c2c2990711a35e81ca14e047f08f48dd92851c2",
+      "bytes": 150623
+    },
+    {
+      "path": "assets/kit/p1/sedge_tuft/sedge_tuft.normal.png",
+      "sha256": "8dcd66537a5d37326122a92f0c9ba482525f06b5d86c39c8d8a03b14b2f9d5c1",
+      "bytes": 114711
+    },
+    {
+      "path": "assets/kit/p1/sedge_tuft/sedge_tuft.orm.bc7.ktx2",
+      "sha256": "58d082b0d3e0d2a9d40f02a5683232fe5ee02872710f2ab222329c23f414bae1",
+      "bytes": 7853
+    },
+    {
+      "path": "assets/kit/p1/sedge_tuft/sedge_tuft.orm.astc.ktx2",
+      "sha256": "aa8b0fc9d9e9c88cdd0c072f5772c87987b85ab883d0d6097531989520caf751",
+      "bytes": 7665
+    },
+    {
+      "path": "assets/kit/p1/sedge_tuft/sedge_tuft.orm.png",
+      "sha256": "f445225cdbfe63cd94cda304bfa0d36520fb19c2ad6f8308c29002e7389b29a4",
+      "bytes": 9354
+    }
+  ],
+  "references": [
+    {
+      "path": "assets-source/refs/tundra/ref-1.jpg",
+      "sha256": "67e605440426591b034cf757f9a34cd370e3b8ea7af80f7ab0de10f4701e613b",
+      "sourceSha256": "6e63a1e58cfc65714a29f20816a64f8815a70e1d296c54caa5f658f71618c908",
+      "provider": "higgsfield",
+      "model": "nano_banana_pro",
+      "jobId": "fd2251fd-e04c-42c2-b15e-5bb5d927540b",
+      "prompt": "A single regular hexagonal diorama tile with exactly six straight flat edges, centred in frame, 32 m across, flat-topped so one flat side faces the camera along the bottom of the frame. The whole middle of the tile is low arctic tundra ground, a close springy carpet of short brown-green and olive moss mottled with pale grey-green lichen and small rusty-red patches, gently hummocky with rises no higher than a person's knee, and a few thin irregular patches of old, slightly grey snow lying in the shallow hollows with soft melted edges. A narrow irregular band of lush green meadow grass, between one and three metres wide, runs all the way round the tile along all six edges, and where it meets the moss the grass grows shorter and sparser and turns to dull olive tufts, so the change is soft and ragged with no hard line, kerb or lip. The ground lies flat and level at all six edges and no snow touches the edges. On the moss stand a few knee-high dwarf birch shrubs with thin dark twigs and small round green leaves, and several grey granite boulders split by frost into blocks with sharp clean cracks and pale lichen spots, spread out with plenty of open moss between them. Under the ground, the hexagon side walls show a thin grass lip over dark root-filled topsoil that darkens softly downward into a near-black foot, one continuous dark earth. One small hiker figure about 1.7 m tall in a red jacket stands on the moss for scale. The whole tile is a clean photoreal 3D computer graphics render, stylized-real diorama miniature, real PBR materials, slightly exaggerated proportions, soft noon sun, neutral grey studio background, high camera looking down at about 65 degrees elevation so all six hexagon edges read clearly, soil strata visible on the front side walls"
+    },
+    {
+      "path": "assets-source/refs/tundra/ref-2.jpg",
+      "sha256": "97da4e81883ce55c8babe7aef8f2e69d2515490dd4a77d7b8ea57553fb78a586",
+      "sourceSha256": "c6cf2cfccdf539138e98ba47bfff904eb34fa78886aa979861e42e760955b4b8",
+      "provider": "higgsfield",
+      "model": "nano_banana_pro",
+      "jobId": "2cdaadf7-3895-4363-a982-1f5383f24e02",
+      "prompt": "One single solid diorama shaped like seven regular hexagons fused together into a honeycomb cluster, a centre and six around it, its outer border an 18-sided zig-zag outline of straight flat sides. The top is one continuous landscape with no grid lines, grooves, gaps, cracks or seams anywhere, so the hexagons show only in the zig-zag outline. The right two thirds of the top is one unbroken tundra: low arctic tundra ground, a close springy carpet of short brown-green and olive moss mottled with pale grey-green lichen and small rusty-red patches, gently hummocky with rises no higher than a person's knee, and a few thin irregular patches of old, slightly grey snow lying in the shallow hollows with soft melted edges, running on without a break. The left third is lush green meadow with a few wildflowers. A narrow irregular band of the same green meadow grass, one to three metres wide, also runs along the whole outer border of the tundra on the right, so every outer side of the diorama is topped with green grass and moss never reaches the outer border. Wherever grass meets moss, it grows shorter and sparser over a short distance and turns to dull olive tufts, a soft ragged natural change. On the moss stand a few knee-high dwarf birch shrubs with thin dark twigs and small round green leaves, and several grey granite boulders split by frost into blocks with sharp clean cracks and pale lichen spots, spread out with plenty of open moss between them. The outer side walls show the hexagon side walls show a thin grass lip over dark root-filled topsoil that darkens softly downward into a near-black foot, one continuous dark earth. A clean photoreal 3D computer graphics render, stylized-real diorama miniature, real PBR materials, slightly exaggerated proportions, soft noon sun, neutral grey studio background, high camera looking down at about 60 degrees so the whole zig-zag outline reads clearly"
+    },
+    {
+      "path": "assets-source/refs/tundra/ref-3.jpg",
+      "sha256": "476ea986e01da9f507df3ca34ae41009af9f91dfd10ffe33fbafabed51f24b6d",
+      "sourceSha256": "1f86fb3a629ced4b5ae2ab25dbc045081da4c5731f0fe848d74f2e06cb49e327",
+      "provider": "higgsfield",
+      "model": "nano_banana_pro",
+      "jobId": "36cf9053-d119-4e3d-a2a6-7ef221a00e62",
+      "prompt": "Six separate tundra objects stand well apart in two loose rows on the plain grey studio floor, each with a soft contact shadow and nothing else around them. Back row: a broad grey granite boulder split by frost into three large angular blocks that still stand close together, with sharp clean cracks between them and pale lichen spots; a dwarf birch shrub, wide and low, with thin dark twisting twigs and small round toothed green leaves; and a second dwarf birch, smaller and lopsided. Front row: a small frost-cracked granite boulder split in two; a small low heap of flat angular frost-shattered stones; and a low rounded cushion of olive moss with grey-green lichen. The large boulder is much the biggest object and the birches stand about half as high as it. Each has smooth sculpted forms like a quality scale model with a bold readable silhouette, the whole group centred in frame and seen from the front-left from a high three-quarter angle. The picture shows only the six objects on the plain backdrop, a clean photoreal 3D computer graphics render, stylized-real diorama miniature, real PBR materials, slightly exaggerated proportions, soft noon sun, neutral grey studio background"
+    }
+  ],
+  "license": "MIT (original work, Hex World repo)",
+  "validation": {
+    "pass": true,
+    "date": "2026-12-25T06:27:50.758Z",
+    "checks": [
+      "kit_gate geometry",
+      "kit_gate textures",
+      "kit_gate bevy reimport",
+      "blender reimport sockets",
+      "six-view render"
+    ]
+  },
+  "approvals": [
+    {
+      "who": "Paul Robello (owner)",
+      "when": "2026-12-24",
+      "gate": "reference",
+      "approved": [
+        "assets-source/refs/tundra/ref-1.jpg",
+        "assets-source/refs/tundra/ref-2.jpg",
+        "assets-source/refs/tundra/ref-3.jpg"
+      ],
+      "notes": "TUQ1 to TUQ3 O1: \"approved use recomendations\" in chat, after the review page. ref-1 is the modeling reference for the ground: moss, lichen, low hummocks, old snow in the hollows and a grass rim thinning through olive tufts. ref-2 shows the rim disappearing between tundra tiles. ref-3 is the runtime scatter set, all six pieces, never baked into the tile. The birches are about 1 m tall, not the height drawn in ref-1 and ref-2 (TUQ2 O1)."
+    },
+    {
+      "who": "pending (owner)",
+      "when": null,
+      "gate": "piece",
+      "status": "pending",
+      "revision": "tundra rim sedge tufts, first build",
+      "requested": "2026-12-24",
+      "notes": "Pending owner review; not an approval. A low clump of four olive sedge tufts for the rim where the tundra's moss meets the grass (ref-1). Follow-up the owner asked for with TUQ4 O1 (2026-12-24). Runtime scatter prop, refs assets-source/refs/tundra. Review the sheet docs/checkpoints/tundra-tufts/sheet.jpg and the six-view renders in assets-source/kit/sedge_tuft/renders/."
+    },
+    {
+      "who": "Paul Robello (owner)",
+      "when": "2026-12-25",
+      "gate": "piece",
+      "status": "approved",
+      "revision": "tundra rim sedge tufts, first build",
+      "requested": "2026-12-24",
+      "notes": "Approved in chat (\"approved, merge the tufts with all recommendations\") on 2026-12-25, after the in-engine review page (before and after stills, both tones): TTR1 O1 merge, TTQ1 O1 keep the lighter tone, TTQ2 O1 the light winter snow is accepted. Evidence: docs/checkpoints/tundra-tufts/sheet.jpg."
+    }
+  ]
+}

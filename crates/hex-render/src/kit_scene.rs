@@ -738,6 +738,8 @@ const TUNDRA_PROPS: &[(&str, [f32; 2], f32, f32)] = &[
     ("birch_dwarf_b", [3.2, -1.8], 0.0, 0.139),
     ("scree_frost", [0.1, 2.2], 0.0, -0.072),
     ("moss_cushion", [2.8, 2.2], 0.0, -0.090),
+    ("sedge_tuft", [-11.7, 0.2], 0.0, 0.0),
+    ("sedge_tuft_b", [-11.5, 2.4], 0.0, 0.0),
 ];
 
 fn block_waterfalls(v: &mut Vec<Placement>) {
@@ -1348,8 +1350,8 @@ mod tests {
     use super::*;
     use hex_assets::parse_manifest;
 
-    const PINNED_LEN: usize = 321;
-    const PINNED_HASH: u64 = 0x52c2_15ab_b65d_edf6;
+    const PINNED_LEN: usize = 323;
+    const PINNED_HASH: u64 = 0x3f2d_4fb1_9888_ad71;
 
     /// Every prop, tree and hero piece of the manifest is placed by [`kit_layout`] or has a
     /// `data/pieces.ron` `showcase: NotShowcased(reason)`, and no such piece is placed, so a new

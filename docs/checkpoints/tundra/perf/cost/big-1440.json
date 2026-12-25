@@ -1,0 +1,68 @@
+[
+ {
+  "round": 0,
+  "ground": "meadow",
+  "arm": "all",
+  "mean": 10.02,
+  "p50": 9.98,
+  "p95": 10.47,
+  "draws": 148,
+  "load_before": 2.13818359375,
+  "load_after": 2.0703125
+ },
+ {
+  "round": 0,
+  "ground": "desert",
+  "arm": "all",
+  "mean": 9.71,
+  "p50": 9.45,
+  "p95": 11.32,
+  "draws": 255,
+  "load_before": 2.0703125,
+  "load_after": 2.2509765625
+ },
+ {
+  "round": 0,
+  "ground": "tundra",
+  "arm": "all",
+  "mean": 10.78,
+  "p50": 10.66,
+  "p95": 11.65,
+  "draws": 200,
+  "load_before": 2.23046875,
+  "load_after": 1.8037109375
+ },
+ {
+  "round": 1,
+  "ground": "desert",
+  "arm": "all",
+  "mean": 9.5,
+  "p50": 9.35,
+  "p95": 10.44,
+  "draws": 255,
+  "load_before": 1.8037109375,
+  "load_after": 2.19091796875
+ },
+ {
+  "round": 1,
+  "ground": "tundra",
+  "arm": "all",
+  "mean": 10.71,
+  "p50": 10.62,
+  "p95": 11.53,
+  "draws": 200,
+  "load_before": 2.19091796875,
+  "load_after": 2.67138671875
+ },
+ {
+  "round": 1,
+  "ground": "meadow",
+  "arm": "all",
+  "mean": 10.04,
+  "p50": 9.99,
+  "p95": 10.53,
+  "draws": 148,
+  "load_before": 2.67138671875,
+  "load_after": 2.521484375
+ }
+]

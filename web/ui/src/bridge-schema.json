@@ -1551,7 +1551,8 @@
           "boulder_frost_small",
           "birch_dwarf",
           "scree_frost",
-          "moss_cushion"
+          "moss_cushion",
+          "sedge_tuft"
         ],
         "stopped": [
           false,

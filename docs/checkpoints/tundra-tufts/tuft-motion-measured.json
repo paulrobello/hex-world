@@ -1,0 +1,44 @@
+{
+ "sedge_tuft (single)": {
+  "held-60m": 0.114,
+  "drift-60m": 0.198,
+  "held-110m": 0.106,
+  "drift-110m": 0.221
+ },
+ "sedge_tuft (clump)": {
+  "held-60m": 0.103,
+  "drift-60m": 0.192,
+  "held-110m": 0.099,
+  "drift-110m": 0.2
+ },
+ "sedge_tuft_b (single)": {
+  "held-60m": 0.098,
+  "drift-60m": 0.173,
+  "held-110m": 0.109,
+  "drift-110m": 0.215
+ },
+ "sedge_tuft_b (second)": {
+  "held-60m": 0.1,
+  "drift-60m": 0.216,
+  "held-110m": 0.098,
+  "drift-110m": 0.231
+ },
+ "birch_dwarf": {
+  "held-60m": 0.102,
+  "drift-60m": 0.16,
+  "held-110m": 0.113,
+  "drift-110m": 0.191
+ },
+ "boulder_frost_large": {
+  "held-60m": 0.034,
+  "drift-60m": 0.079,
+  "held-110m": 0.056,
+  "drift-110m": 0.098
+ },
+ "boulder_frost_small": {
+  "held-60m": 0.054,
+  "drift-60m": 0.129,
+  "held-110m": 0.074,
+  "drift-110m": 0.153
+ }
+}

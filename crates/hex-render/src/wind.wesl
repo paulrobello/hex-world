@@ -76,6 +76,20 @@ fn value_noise(p: vec2<f32>, seed: u32) -> f32 {
     return mix(mix(a, b, u.x), mix(d, e, u.x), u.y);
 }
 
+// The slope of `value_noise` at `p`, exact, from the same four lattice points one sample reads.
+fn value_noise_slope(p: vec2<f32>, seed: u32) -> vec2<f32> {
+    let c = floor(p);
+    let f = p - c;
+    let u = f * f * (3.0 - 2.0 * f);
+    let du = 6.0 * f * (1.0 - f);
+    let i = vec2<i32>(c);
+    let a = lattice(i, seed);
+    let b = lattice(i + vec2(1, 0), seed);
+    let d = lattice(i + vec2(0, 1), seed);
+    let e = lattice(i + vec2(1, 1), seed);
+    return du * vec2(mix(b - a, e - d, u.y), mix(d - a, e - b, u.x));
+}
+
 fn sample(p: vec2<f32>, t: f32, w: WindParams) -> Wind {
     let prevailing = w.a.xy;
     let drift = w.a.zw + w.b.xy * t;

@@ -1,0 +1,222 @@
+[
+ {
+  "round": 0,
+  "ground": "meadow",
+  "arm": "all",
+  "mean": 8.98,
+  "p50": 8.97,
+  "p95": 9.51,
+  "draws": 479,
+  "load_before": 2.98876953125,
+  "load_after": 2.7626953125
+ },
+ {
+  "round": 0,
+  "ground": "desert",
+  "arm": "all",
+  "mean": 10.96,
+  "p50": 10.94,
+  "p95": 11.41,
+  "draws": 481,
+  "load_before": 2.7626953125,
+  "load_after": 2.359375
+ },
+ {
+  "round": 0,
+  "ground": "tundra",
+  "arm": "all",
+  "mean": 11.57,
+  "p50": 11.53,
+  "p95": 12,
+  "draws": 593,
+  "load_before": 2.359375,
+  "load_after": 2.67919921875
+ },
+ {
+  "round": 0,
+  "ground": "meadow",
+  "arm": "noshadow",
+  "mean": 7.8,
+  "p50": 7.73,
+  "p95": 8.31,
+  "draws": 260,
+  "load_before": 2.67919921875,
+  "load_after": 3.5029296875
+ },
+ {
+  "round": 0,
+  "ground": "desert",
+  "arm": "noshadow",
+  "mean": 9.44,
+  "p50": 9.43,
+  "p95": 9.85,
+  "draws": 260,
+  "load_before": 3.5029296875,
+  "load_after": 3.59326171875
+ },
+ {
+  "round": 0,
+  "ground": "tundra",
+  "arm": "noshadow",
+  "mean": 10.06,
+  "p50": 10.04,
+  "p95": 10.47,
+  "draws": 332,
+  "load_before": 3.59326171875,
+  "load_after": 3.66796875
+ },
+ {
+  "round": 0,
+  "ground": "meadow",
+  "arm": "noprops",
+  "mean": 9.81,
+  "p50": 9.79,
+  "p95": 10.31,
+  "draws": 296,
+  "load_before": 3.66796875,
+  "load_after": 3.37158203125
+ },
+ {
+  "round": 0,
+  "ground": "desert",
+  "arm": "noprops",
+  "mean": 8.28,
+  "p50": 8.22,
+  "p95": 8.92,
+  "draws": 302,
+  "load_before": 3.37158203125,
+  "load_after": 3.0869140625
+ },
+ {
+  "round": 0,
+  "ground": "tundra",
+  "arm": "noprops",
+  "mean": 10.9,
+  "p50": 10.86,
+  "p95": 11.38,
+  "draws": 354,
+  "load_before": 3.0869140625,
+  "load_after": 3.59033203125
+ },
+ {
+  "round": 0,
+  "ground": "meadow",
+  "arm": "noedge",
+  "mean": 9.56,
+  "p50": 9.54,
+  "p95": 9.99,
+  "draws": 427,
+  "load_before": 3.59033203125,
+  "load_after": 3.45849609375
+ },
+ {
+  "round": 0,
+  "ground": "desert",
+  "arm": "noedge",
+  "mean": 11.04,
+  "p50": 11.01,
+  "p95": 11.65,
+  "draws": 431,
+  "load_before": 3.45849609375,
+  "load_after": 4.25439453125
+ },
+ {
+  "round": 0,
+  "ground": "tundra",
+  "arm": "noedge",
+  "mean": 11.22,
+  "p50": 11.19,
+  "p95": 11.69,
+  "draws": 507,
+  "load_before": 4.25439453125,
+  "load_after": 4.068359375
+ },
+ {
+  "round": 0,
+  "ground": "tundra",
+  "arm": "nomottle",
+  "mean": 11.19,
+  "p50": 11.16,
+  "p95": 11.58,
+  "draws": 593,
+  "load_before": 4.068359375,
+  "load_after": 3.3818359375
+ },
+ {
+  "round": 0,
+  "ground": "tundra",
+  "arm": "-snow",
+  "mean": 11.54,
+  "p50": 11.5,
+  "p95": 11.92,
+  "draws": 581,
+  "load_before": 3.3818359375,
+  "load_after": 3.08740234375
+ },
+ {
+  "round": 0,
+  "ground": "tundra",
+  "arm": "-boulder",
+  "mean": 11.54,
+  "p50": 11.51,
+  "p95": 11.99,
+  "draws": 581,
+  "load_before": 3.08740234375,
+  "load_after": 2.759765625
+ },
+ {
+  "round": 0,
+  "ground": "tundra",
+  "arm": "-birch",
+  "mean": 11.44,
+  "p50": 11.41,
+  "p95": 11.89,
+  "draws": 566,
+  "load_before": 2.759765625,
+  "load_after": 2.880859375
+ },
+ {
+  "round": 0,
+  "ground": "tundra",
+  "arm": "-small",
+  "mean": 11.51,
+  "p50": 11.49,
+  "p95": 11.98,
+  "draws": 581,
+  "load_before": 2.880859375,
+  "load_after": 3.115234375
+ },
+ {
+  "round": 0,
+  "ground": "desert",
+  "arm": "-straw",
+  "mean": 10.89,
+  "p50": 10.87,
+  "p95": 11.36,
+  "draws": 467,
+  "load_before": 3.115234375,
+  "load_after": 3.0341796875
+ },
+ {
+  "round": 0,
+  "ground": "desert",
+  "arm": "-cactus",
+  "mean": 8.94,
+  "p50": 8.71,
+  "p95": 10.29,
+  "draws": 425,
+  "load_before": 3.0341796875,
+  "load_after": 3.0283203125
+ },
+ {
+  "round": 0,
+  "ground": "desert",
+  "arm": "-shrub",
+  "mean": 10.85,
+  "p50": 10.83,
+  "p95": 11.34,
+  "draws": 439,
+  "load_before": 3.0283203125,
+  "load_after": 3.08203125
+ }
+]

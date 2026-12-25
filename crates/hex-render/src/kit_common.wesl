@@ -172,8 +172,8 @@ fn mottle(albedo: vec3<f32>, p: vec2<f32>) -> vec3<f32> {
 // border has no relief of its own, which under snow would draw the hexagons as smooth strips.
 fn swell(p: vec2<f32>) -> vec2<f32> {
     let q = vec2(0.77 * p.x + 0.64 * p.y, 0.77 * p.y - 0.64 * p.x) / 3.4;
-    let h = wind::value_noise(q, 0x3c77u);
-    let g = 0.36 / 3.4 / 0.2 * vec2(wind::value_noise(q + vec2(0.2, 0.0), 0x3c77u) - h, wind::value_noise(q + vec2(0.0, 0.2), 0x3c77u) - h);
+    // The approved look took differences 0.2 ahead of `q`: the exact slope 0.07 ahead is closest to it (mean 0.4 degrees).
+    let g = 0.36 / 3.4 * wind::value_noise_slope(q + 0.07, 0x3c77u);
     return vec2(0.77 * g.x - 0.64 * g.y, 0.64 * g.x + 0.77 * g.y);
 }
 

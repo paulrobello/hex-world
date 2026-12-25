@@ -1,0 +1,20 @@
+[
+  {
+    "who": "pending (owner)",
+    "when": null,
+    "gate": "piece",
+    "status": "pending",
+    "revision": "tundra rim sedge tufts, first build",
+    "requested": "2026-12-24",
+    "notes": "Pending owner review; not an approval. A pair of olive sedge tufts, the scatter variant of sedge_tuft on its atlas (ref-1). Follow-up the owner asked for with TUQ4 O1 (2026-12-24). Runtime scatter prop, refs assets-source/refs/tundra. Review the sheet docs/checkpoints/tundra-tufts/sheet.jpg and the six-view renders in assets-source/kit/sedge_tuft_b/renders/."
+  },
+  {
+    "who": "Paul Robello (owner)",
+    "when": "2026-12-25",
+    "gate": "piece",
+    "status": "approved",
+    "revision": "tundra rim sedge tufts, first build",
+    "requested": "2026-12-24",
+    "notes": "Approved in chat (\"approved, merge the tufts with all recommendations\") on 2026-12-25, after the in-engine review page (before and after stills, both tones): TTR1 O1 merge, TTQ1 O1 keep the lighter tone, TTQ2 O1 the light winter snow is accepted. Evidence: docs/checkpoints/tundra-tufts/sheet.jpg."
+  }
+]

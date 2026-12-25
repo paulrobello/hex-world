@@ -50,9 +50,9 @@
 //!   ([`SAND_FLOOR`]) with their whole footprint [`SAND_BORDER`] inside the border, clear of the
 //!   grass rim and of the overlay pieces between desert tiles; the clay lies only on level sand
 //!   ([`level_within`]).
-//! - **Rim.** Dry straw tufts ([`rim_band`], owner DEQ1 O1) stand in clumps along the line where a
-//!   tile's grass thins into its open ground ([`rim_line`]). They are the one dressing a neighbour
-//!   changes: a tuft on an edge under a pair edge piece, or reaching round its corner, is left out
+//! - **Rim.** Dry straw and olive sedge tufts ([`rim_band`], owner DEQ1 O1, TUQ4 O1) stand in
+//!   clumps along the line where a tile's grass thins into its open ground ([`rim_line`]). They are the
+//!   one dressing a neighbour changes: a tuft on an edge under a pair edge piece, or reaching round its corner, is left out
 //!   ([`keep_open_rim`]) after the darts, so nothing else moves when a neighbour comes or goes.
 //! - **Tundra.** Old snow, boulders, birches and cushions ([`tundra`], P6) stand on the open moss
 //!   ([`MOSS_FLOOR`]) with their whole footprint [`MOSS_BORDER`] inside the border; old snow lies in the
@@ -105,8 +105,8 @@ pub use bands::{
     verge_band, water_count, water_prop,
 };
 pub use bands::{
-    RIM_FLOORS, RIM_PACK, covered_rim, keep_open_rim, on_covered_rim, rim_band, rim_family,
-    rim_line,
+    RIM_FLOORS, RIM_PACK, RimBand, covered_rim, keep_open_rim, on_covered_rim, rim_band,
+    rim_family, rim_line,
 };
 pub use falls::{
     FALL_CLEAR, FALL_ROCK_RING, FALL_ROCKS_MAX, FallSeam, fall_rocks, fall_seams, seams_sig,

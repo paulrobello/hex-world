@@ -1,0 +1,222 @@
+[
+ {
+  "round": 0,
+  "ground": "meadow",
+  "arm": "all",
+  "mean": 8.99,
+  "p50": 8.99,
+  "p95": 9.59,
+  "load_before": 10.0556640625,
+  "load_after": 7.619140625
+ },
+ {
+  "round": 0,
+  "ground": "desert",
+  "arm": "all",
+  "mean": 10.97,
+  "p50": 10.94,
+  "p95": 11.38,
+  "load_before": 7.619140625,
+  "load_after": 6.86669921875
+ },
+ {
+  "round": 0,
+  "ground": "tundra",
+  "arm": "all",
+  "mean": 11.57,
+  "p50": 11.54,
+  "p95": 12.04,
+  "load_before": 6.86669921875,
+  "load_after": 5.7939453125
+ },
+ {
+  "round": 0,
+  "ground": "meadow",
+  "arm": "nograss",
+  "mean": 8.99,
+  "p50": 8.97,
+  "p95": 9.59,
+  "load_before": 5.7939453125,
+  "load_after": 5.1298828125
+ },
+ {
+  "round": 0,
+  "ground": "desert",
+  "arm": "nograss",
+  "mean": 10.97,
+  "p50": 10.96,
+  "p95": 11.41,
+  "load_before": 5.1298828125,
+  "load_after": 4.90283203125
+ },
+ {
+  "round": 0,
+  "ground": "tundra",
+  "arm": "nograss",
+  "mean": 11.6,
+  "p50": 11.56,
+  "p95": 11.97,
+  "load_before": 4.90283203125,
+  "load_after": 4.54150390625
+ },
+ {
+  "round": 0,
+  "ground": "meadow",
+  "arm": "noshadow",
+  "mean": 7.78,
+  "p50": 7.74,
+  "p95": 8.23,
+  "load_before": 4.54150390625,
+  "load_after": 4.60546875
+ },
+ {
+  "round": 0,
+  "ground": "desert",
+  "arm": "noshadow",
+  "mean": 7.84,
+  "p50": 7.79,
+  "p95": 8.25,
+  "load_before": 4.60546875,
+  "load_after": 4.736328125
+ },
+ {
+  "round": 0,
+  "ground": "tundra",
+  "arm": "noshadow",
+  "mean": 10.1,
+  "p50": 10.09,
+  "p95": 10.57,
+  "load_before": 4.736328125,
+  "load_after": 4.40185546875
+ },
+ {
+  "round": 0,
+  "ground": "meadow",
+  "arm": "nopost",
+  "mean": 4.79,
+  "p50": 4.64,
+  "p95": 6.18,
+  "load_before": 4.40185546875,
+  "load_after": 3.80126953125
+ },
+ {
+  "round": 0,
+  "ground": "desert",
+  "arm": "nopost",
+  "mean": 5.92,
+  "p50": 5.9,
+  "p95": 6.15,
+  "load_before": 3.80126953125,
+  "load_after": 3.6103515625
+ },
+ {
+  "round": 0,
+  "ground": "tundra",
+  "arm": "nopost",
+  "mean": 6.41,
+  "p50": 6.39,
+  "p95": 6.64,
+  "load_before": 3.6103515625,
+  "load_after": 3.76904296875
+ },
+ {
+  "round": 0,
+  "ground": "meadow",
+  "arm": "noprops",
+  "mean": 9.84,
+  "p50": 9.81,
+  "p95": 10.35,
+  "load_before": 3.76904296875,
+  "load_after": 4.115234375
+ },
+ {
+  "round": 0,
+  "ground": "desert",
+  "arm": "noprops",
+  "mean": 8.54,
+  "p50": 8.47,
+  "p95": 9.2,
+  "load_before": 4.115234375,
+  "load_after": 3.703125
+ },
+ {
+  "round": 0,
+  "ground": "tundra",
+  "arm": "noprops",
+  "mean": 9.23,
+  "p50": 9.17,
+  "p95": 9.89,
+  "load_before": 3.703125,
+  "load_after": 3.35400390625
+ },
+ {
+  "round": 0,
+  "ground": "meadow",
+  "arm": "noedge",
+  "mean": 9.65,
+  "p50": 9.63,
+  "p95": 10.17,
+  "load_before": 3.35400390625,
+  "load_after": 3.25537109375
+ },
+ {
+  "round": 0,
+  "ground": "desert",
+  "arm": "noedge",
+  "mean": 11.06,
+  "p50": 11.03,
+  "p95": 11.55,
+  "load_before": 3.25537109375,
+  "load_after": 3.48828125
+ },
+ {
+  "round": 0,
+  "ground": "tundra",
+  "arm": "noedge",
+  "mean": 11.25,
+  "p50": 11.22,
+  "p95": 11.74,
+  "load_before": 3.48828125,
+  "load_after": 3.77392578125
+ },
+ {
+  "round": 0,
+  "ground": "tundra",
+  "arm": "nomottle",
+  "mean": 11.21,
+  "p50": 11.18,
+  "p95": 11.59,
+  "load_before": 3.77392578125,
+  "load_after": 3.43603515625
+ },
+ {
+  "round": 0,
+  "ground": "meadow",
+  "arm": "bare",
+  "mean": 9.77,
+  "p50": 9.74,
+  "p95": 10.27,
+  "load_before": 3.43603515625,
+  "load_after": 5.09423828125
+ },
+ {
+  "round": 0,
+  "ground": "desert",
+  "arm": "bare",
+  "mean": 7.91,
+  "p50": 7.85,
+  "p95": 8.56,
+  "load_before": 5.09423828125,
+  "load_after": 4.78466796875
+ },
+ {
+  "round": 0,
+  "ground": "tundra",
+  "arm": "bare",
+  "mean": 7.94,
+  "p50": 7.88,
+  "p95": 8.61,
+  "load_before": 4.78466796875,
+  "load_after": 4.12255859375
+ }
+]

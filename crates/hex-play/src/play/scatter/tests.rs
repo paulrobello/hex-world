@@ -3480,7 +3480,7 @@ fn tundra_dressing_is_seated_on_the_hummocks() {
     let placed = seated("tundra");
     assert_eq!(
         placed.len(),
-        8,
+        10,
         "every piece and variant stands somewhere: {placed:?}"
     );
 }
@@ -3501,6 +3501,9 @@ fn tundra_dressing_keeps_to_open_moss_and_snow_to_the_hollows() {
         let mut snow = vec![];
         for i in &l.instances {
             let piece = i.piece(def.props.scatter[i.rule as usize].piece.as_str());
+            if rim_band(piece).is_some() {
+                continue;
+            }
             assert!(tundra(piece), "{piece}");
             let reach = footprint(piece).ground * i.scale;
             assert!(
@@ -3533,12 +3536,11 @@ fn tundra_dressing_keeps_to_open_moss_and_snow_to_the_hollows() {
     assert!(share > 0.7 && (1.2..4.0).contains(&mean), "{share} {mean}");
 }
 
-/// Where the desert's props stood before the rim's straw tufts joined its rules (`ce8632d`): the
-/// rule, piece, place, turn and size of every other instance over 256 tiles.
-#[test]
-fn straw_tufts_move_no_desert_prop() {
+/// The count and hash of the instances of `tile` over 256 tiles whose piece `keep` takes: the piece,
+/// place, turn and size of each.
+fn layout_hash(tile: &str, keep: impl Fn(&str) -> bool) -> (usize, String) {
     let c = catalog();
-    let def = c.get("desert").unwrap();
+    let def = c.get(tile).unwrap();
     let g = prepared(def).unwrap();
     let mut n = 0;
     let mut h: u64 = 0xCBF2_9CE4_8422_2325;
@@ -3546,7 +3548,7 @@ fn straw_tufts_move_no_desert_prop() {
         let l = layout(def, cell_seed(1, Axial::new(q, 3 * q)), &g);
         for i in &l.instances {
             let piece = i.piece(def.props.scatter[i.rule as usize].piece.as_str());
-            if rim_band(piece).is_some() {
+            if !keep(piece) {
                 continue;
             }
             n += 1;
@@ -3559,18 +3561,40 @@ fn straw_tufts_move_no_desert_prop() {
             }
         }
     }
+    (n, format!("{h:016x}"))
+}
+
+/// Where the props of the desert and the tundra stood before rim tufts joined their rules
+/// (`ce8632d`, `1e7ac72`), and where the desert's approved straw stands: a later rim piece or a
+/// change to the shared rim rule moves none of them.
+#[test]
+fn rim_tufts_move_no_other_prop() {
+    for (tile, n, hash) in [
+        ("desert", 2129, "91ada9248318a315"),
+        ("tundra", 3082, "50ac9e7ebdf41a26"),
+    ] {
+        let got = layout_hash(tile, |p| rim_band(p).is_none());
+        assert_eq!((got.0, got.1.as_str()), (n, hash), "{tile}");
+    }
+    let straw = layout_hash("desert", |p| rim_band(p).is_some());
     assert_eq!(
-        (n, format!("{h:016x}").as_str()),
-        (2129, "91ada9248318a315")
+        (straw.0, straw.1.as_str()),
+        (9188, "b1b9e290b90d7738"),
+        "the straw"
     );
 }
 
-/// The desert's rim tufts under `covered` edges on 64 tiles against the same tiles alone: the open
+/// A tile's rim tufts under `covered` edges on 64 tiles against the same tiles alone: the open
 /// layout less exactly the tufts on a covered edge or round its corner, and nothing else moved.
 #[test]
-fn no_straw_tuft_stands_on_a_covered_edge() {
+fn no_rim_tuft_stands_on_a_covered_edge() {
+    no_tuft_on_a_covered_edge("desert");
+    no_tuft_on_a_covered_edge("tundra");
+}
+
+fn no_tuft_on_a_covered_edge(tile: &str) {
     let c = catalog();
-    let def = c.get("desert").unwrap();
+    let def = c.get(tile).unwrap();
     let g = prepared(def).unwrap();
     let (mut kept, mut dropped, mut sides) = (0, 0, [0usize; 6]);
     for q in 0..64 {
@@ -3616,7 +3640,7 @@ fn no_straw_tuft_stands_on_a_covered_edge() {
                         def.props.scatter[i.rule as usize].piece.as_str()
                     )
                     .is_none()),
-                    "no tuft between deserts"
+                    "no tuft between two of {tile}"
                 );
             }
         }
@@ -3628,12 +3652,25 @@ fn no_straw_tuft_stands_on_a_covered_edge() {
     );
 }
 
-/// Tufts stand whole on the rim and the sand at its foot, clear of the border and of every other
-/// piece's ground, and only a tile with a [`rim_line`] has any.
+/// Tufts stand whole on the rim and the open ground at its foot, clear of the border and of every other
+/// piece's ground, and only a tile with a [`rim_line`] has any. The tundra's rim is the fuller one.
 #[test]
-fn straw_tufts_stand_on_the_rim_in_clumps() {
+fn rim_tufts_stand_on_the_rim_in_clumps() {
+    tufts_in_clumps("desert", "straw_tuft", 0.25..0.7);
+    tufts_in_clumps("tundra", "sedge_tuft", 0.12..0.35);
     let c = catalog();
-    let def = c.get("desert").unwrap();
+    for other in c.tiles().iter().filter(|d| rim_family(d)) {
+        assert!(
+            rim_line(other, Vec2::X).is_some(),
+            "{} has no rim",
+            other.id
+        );
+    }
+}
+
+fn tufts_in_clumps(tile: &str, tuft: &str, gaps: std::ops::Range<f32>) {
+    let c = catalog();
+    let def = c.get(tile).unwrap();
     let g = prepared(def).unwrap();
     let (mut n, mut near, tiles) = (0, 0, 128);
     let (mut planned, mut bare) = (0, 0);
@@ -3644,12 +3681,12 @@ fn straw_tufts_stand_on_the_rim_in_clumps() {
             .iter()
             .filter(|i| rim_band(def.props.scatter[i.rule as usize].piece.as_str()).is_some())
             .collect();
-        planned += l.planned[usize::from(rule_of(def, "straw_tuft"))] as usize;
+        planned += l.planned[usize::from(rule_of(def, tuft))] as usize;
         for i in &tufts {
             let p = i.pos.xz();
-            let reach = footprint(i.piece("straw_tuft")).ground;
+            let reach = footprint(i.piece(tuft)).ground;
             let past = APOTHEM - hex_reach(p) - rim_line(def, p).unwrap();
-            let (out, inner) = rim_band("straw_tuft").unwrap();
+            let RimBand { out, inner, .. } = rim_band(tuft).unwrap();
             assert!(
                 (-out..=inner).contains(&past),
                 "{past} past the line at {p}"
@@ -3658,14 +3695,15 @@ fn straw_tufts_stand_on_the_rim_in_clumps() {
             for d in ring16() {
                 let q = p + reach * d;
                 let (h, slot) = g.surface.at(q.x, q.y).unwrap();
-                assert!(floor_slots("straw_tuft").contains(&slot), "{slot}");
+                assert!(floor_slots(tuft).contains(&slot), "{slot}");
                 assert!((h - i.pos.y).abs() < 0.1, "level ground");
             }
             n += 1;
-            near +=
-                usize::from(tufts.iter().any(|j| {
-                    *j != *i && j.pos.distance(i.pos) < 2.2 * footprint("straw_tuft").ground
-                }));
+            near += usize::from(
+                tufts
+                    .iter()
+                    .any(|j| *j != *i && j.pos.distance(i.pos) < 2.2 * footprint(tuft).ground),
+            );
         }
         // Gaps: of 36 points round the rim, those with no tuft within 1.5 m.
         bare += (0..36)
@@ -3678,34 +3716,29 @@ fn straw_tufts_stand_on_the_rim_in_clumps() {
     }
     let bare = bare as f32 / (36 * tiles) as f32;
     println!(
-        "{n} of {planned} tufts on {tiles} tiles, {near} beside another, {bare} of the rim bare"
+        "{tile}: {n} of {planned} tufts on {tiles} tiles, {near} beside another, {bare} of the rim bare"
     );
     assert!(n * 10 >= planned * 9, "placed {n} of {planned}");
     assert!(near * 10 >= n * 6, "in clumps: {near} of {n}");
-    assert!(
-        (0.25..0.7).contains(&bare),
-        "with gaps: {bare} of the rim bare"
-    );
-    for other in c.tiles().iter().filter(|d| rim_family(d)) {
-        assert!(
-            rim_line(other, Vec2::X).is_some(),
-            "{} has no rim",
-            other.id
-        );
-    }
+    assert!(gaps.contains(&bare), "with gaps: {bare} of the rim bare");
 }
 
-/// Through the play system itself: a desert's rim tufts beside the edge go when a desert is placed
+/// Through the play system itself: a tile's rim tufts beside the edge go when its like is placed
 /// there and come back, the same ones, when it is taken away; its other props never move, and a
 /// forest, whose pair pieces change the same way, keeps its layout untouched.
 #[test]
 fn rim_tufts_follow_a_neighbour_placed_and_removed() {
+    tufts_follow_a_neighbour("desert");
+    tufts_follow_a_neighbour("tundra");
+}
+
+fn tufts_follow_a_neighbour(tile: &str) {
     use super::super::{PlayCatalog, PlayKit, PlaySpawned, PlayTile, PlayView, packs::PlayPacks};
     use hex_render::{ActiveScenario, Scenario};
     let c = catalog();
     let mut state = PlayScatter::default();
     let mut kit: HashMap<String, Vec<KitPart>> = HashMap::new();
-    for id in ["desert", "forest"] {
+    for id in [tile, "forest"] {
         let def = c.get(id).unwrap();
         kit.extend(
             ground_pieces(def, &c)
@@ -3734,7 +3767,7 @@ fn rim_tufts_follow_a_neighbour_placed_and_removed() {
         .init_resource::<Assets<bevy::gltf::GltfMesh>>()
         .init_resource::<Assets<Mesh>>()
         .add_systems(Update, sync);
-    // The desert at the origin, turned by 1, and two forests apart from it.
+    // The tile at the origin, turned by 1, and two forests apart from it.
     let (home, east) = (Axial::ORIGIN, Axial::new(1, 0));
     let (wood, wood_east) = (Axial::new(9, 0), Axial::new(10, 0));
     let show = |app: &mut App, tiles: &[(Axial, &str, u8)]| {
@@ -3764,17 +3797,17 @@ fn rim_tufts_follow_a_neighbour_placed_and_removed() {
         let l = app.world().resource::<ScatterLayouts>();
         [home, wood].map(|cell| l.tiles[&cell].layout.instances.clone())
     };
-    let alone = [(home, "desert", 1), (wood, "forest", 0)];
+    let alone = [(home, tile, 1), (wood, "forest", 0)];
     let [open, trees] = show(&mut app, &alone);
     let beside = [
         alone[0],
         alone[1],
-        (east, "desert", 4),
+        (east, tile, 4),
         (wood_east, "forest", 0),
     ];
     let [closed, trees_beside] = show(&mut app, &beside);
     let [again, _] = show(&mut app, &alone);
-    let def = c.get("desert").unwrap();
+    let def = c.get(tile).unwrap();
     let mut want = Layout {
         instances: open.clone(),
         ..default()

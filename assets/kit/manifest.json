@@ -1309,4 +1309,12 @@
     { "id": "moss_cushion", "pack": "tundra", "kind": "prop", "glb": "p1/moss_cushion/moss_cushion.glb",
       "provenance": "assets-source/kit/moss_cushion/provenance.json",
       "slots": { "moss_cushion_moss": { "unique": true, "masks": true } },
-      "maps": { "albedo": "p1/boulder_frost_large/boulder_frost_large.albedo", "normal": "p1/boulder_frost_large/boulder_frost_large.normal", "orm": "p1/boulder_frost_large/boulder_frost_large.orm", "masks": "p1/boulder_frost_large/boulder_frost_large.masks" } } ] }
+      "maps": { "albedo": "p1/boulder_frost_large/boulder_frost_large.albedo", "normal": "p1/boulder_frost_large/boulder_frost_large.normal", "orm": "p1/boulder_frost_large/boulder_frost_large.orm", "masks": "p1/boulder_frost_large/boulder_frost_large.masks" } },
+    { "id": "sedge_tuft", "pack": "tundra", "kind": "prop", "glb": "p1/sedge_tuft/sedge_tuft.glb",
+      "provenance": "assets-source/kit/sedge_tuft/provenance.json",
+      "slots": { "sedge_tuft_blades": { "unique": true, "masks": true, "alphaCutoff": 0.5, "wind": 0.07 } },
+      "maps": { "albedo": "p1/sedge_tuft/sedge_tuft.albedo", "normal": "p1/sedge_tuft/sedge_tuft.normal", "orm": "p1/sedge_tuft/sedge_tuft.orm", "masks": "p1/sedge_tuft/sedge_tuft.masks" } },
+    { "id": "sedge_tuft_b", "pack": "tundra", "kind": "prop", "glb": "p1/sedge_tuft_b/sedge_tuft_b.glb",
+      "provenance": "assets-source/kit/sedge_tuft_b/provenance.json",
+      "slots": { "sedge_tuft_b_blades": { "unique": true, "masks": true, "alphaCutoff": 0.5, "wind": 0.07 } },
+      "maps": { "albedo": "p1/sedge_tuft/sedge_tuft.albedo", "normal": "p1/sedge_tuft/sedge_tuft.normal", "orm": "p1/sedge_tuft/sedge_tuft.orm", "masks": "p1/sedge_tuft/sedge_tuft.masks" } } ] }

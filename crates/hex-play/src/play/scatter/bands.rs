@@ -4,7 +4,10 @@
 use bevy::prelude::*;
 use hex_core::{Biome, Endpoint, KitRef, LEVEL_STEP, NetworkKind, TileDef};
 
-use super::super::{APOTHEM, grass::SandRim};
+use super::super::{
+    APOTHEM,
+    grass::{SandRim, TundraRim},
+};
 use crate::water::tiles::{BEACH_TOP_S, Coastline};
 
 use super::layout::{Instance, Layout, Rng, drift_noise, hex_dir, hex_reach, ring16};
@@ -494,6 +497,8 @@ pub fn level_within(piece: &str) -> Option<f32> {
         "boulder_frost_small" => Some(0.40),
         "scree_frost" => Some(0.25),
         "moss_cushion" => Some(0.24),
+        // Its outer cards root 0.95 m out and 0.04 m deep, so on a steeper flank their feet would hang.
+        "sedge_tuft" => Some(0.05),
         _ => None,
     }
 }
@@ -659,24 +664,56 @@ pub(super) fn water_stand(
 }
 
 // ---------------------------------------------------------------------------------------------
-// Rim dressing (owner DEQ1 O1, 2026-12-24): dry straw tufts where a tile's grass thins into its open
-// ground. A rule for any tile with such a rim: the piece's family gives the band ([`rim_band`]), the
-// tile's biome gives the line it follows ([`rim_line`]), and an edge under a pair edge piece carries
-// none ([`keep_open_rim`]).
+// Rim dressing (owner DEQ1 O1 and TUQ4 O1, 2026-12-24): dry straw tufts on the desert and olive sedge
+// tufts on the tundra, where a tile's grass gives way to its open ground. A rule for any tile with such
+// a rim: the piece's family gives the band ([`rim_band`]), the tile's biome gives the line it follows
+// ([`rim_line`]), and an edge under a pair edge piece carries none ([`keep_open_rim`]).
 
 /// The [`excluded_slot`]s the rim dressing stands on: the grass of a base's rim. Only the rim
 /// pieces list them, beside the open ground inside it.
-pub const RIM_FLOORS: [&str; 2] = ["desert_base_rim", "desert_base_edge"];
+pub const RIM_FLOORS: [&str; 4] = [
+    "desert_base_rim",
+    "desert_base_edge",
+    "tundra_base_rim",
+    "tundra_base_edge",
+];
 
 /// Rim pieces of one rule keep this many ground reaches apart, so their tufts run together into
 /// clumps ([`super::layout::BLUE_NOISE`]'s even spread would trace the rim as a row of dots).
 pub const RIM_PACK: f32 = 1.0;
 
-/// Where a rim piece's centre stands: `(out, in)`, m past the tile's [`rim_line`] toward the border
-/// and toward the middle. `None` for every other piece.
-pub fn rim_band(piece: &str) -> Option<(f32, f32)> {
+/// Where a rim piece's centre stands and how its clumps break up ([`rim_keep`]).
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct RimBand {
+    /// How far past the tile's [`rim_line`] toward the border, and toward the middle (m).
+    pub out: f32,
+    pub inner: f32,
+    /// The clump noise a dart needs on the line: a lower value leaves less of the rim bare.
+    pub clump: f32,
+    /// How much more noise it needs at the band's two ends, so a clump is as deep as its noise is
+    /// strong and the band's own edges, which follow the hexagon, stay empty.
+    pub taper: f32,
+    /// The share of the darts dropped toward the inner end.
+    pub thin: f32,
+}
+
+/// The band of a rim piece. `None` for every other piece.
+pub fn rim_band(piece: &str) -> Option<RimBand> {
     match family(piece) {
-        "straw_tuft" => Some((0.6, 2.1)),
+        "straw_tuft" => Some(RimBand {
+            out: 0.6,
+            inner: 2.1,
+            clump: 0.46,
+            taper: 0.0,
+            thin: 0.9,
+        }),
+        "sedge_tuft" => Some(RimBand {
+            out: 1.2,
+            inner: 2.8,
+            clump: 0.26,
+            taper: 0.34,
+            thin: 0.2,
+        }),
         _ => None,
     }
 }
@@ -686,6 +723,7 @@ pub fn rim_band(piece: &str) -> Option<(f32, f32)> {
 pub fn rim_line(def: &TileDef, p: Vec2) -> Option<f32> {
     match def.biome {
         Biome::Desert => Some(SandRim::default().contours(p)[1]),
+        Biome::Tundra => Some(TundraRim::default().contours(p)[1]),
         _ => None,
     }
 }
@@ -700,25 +738,27 @@ pub fn rim_family(def: &TileDef) -> bool {
 
 /// Whether a rim piece's centre at `p` lies outside its band, `slop` metres allowed for a dart off
 /// its cell centre.
-pub(super) fn off_rim_band(def: &TileDef, band: (f32, f32), p: Vec2, slop: f32) -> bool {
+pub(super) fn off_rim_band(def: &TileDef, band: RimBand, p: Vec2, slop: f32) -> bool {
     let Some(line) = rim_line(def, p) else {
         return true;
     };
     let past = APOTHEM - hex_reach(p) - line;
-    past < slop - band.0 || past > band.1 - slop
+    past < slop - band.out || past > band.inner - slop
 }
 
 /// The chance a rim dart at `p` is kept: clumps a few metres long with bare rim between them (the
 /// tile's [`drift_noise`] at a finer scale), thinning from the line toward the middle, so the inner
 /// side frays instead of tracing the hexagon.
-pub(super) fn rim_keep(def: &TileDef, band: (f32, f32), seed: u64, p: Vec2) -> f32 {
+pub(super) fn rim_keep(def: &TileDef, band: RimBand, seed: u64, p: Vec2) -> f32 {
     let past = APOTHEM - hex_reach(p) - rim_line(def, p).unwrap_or(0.0);
     let ease = |t: f32| {
         let t = t.clamp(0.0, 1.0);
         t * t * (3.0 - 2.0 * t)
     };
-    let clump = ease((drift_noise(seed.rotate_left(11), p * 1.8) - 0.46) / 0.12);
-    clump * (1.0 - 0.9 * ease(past / band.1))
+    let end = (past / band.inner).max(-past / band.out);
+    let need = band.clump + band.taper * end * end;
+    let clump = ease((drift_noise(seed.rotate_left(11), p * 1.8) - need) / 0.12);
+    clump * (1.0 - band.thin * ease(past / band.inner))
 }
 
 /// The local edges of `def` that hide its rim, one bit each: those a pair edge piece lies on

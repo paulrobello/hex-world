@@ -27,6 +27,8 @@
             (piece: "birch_dwarf", density: 0.45),
             (piece: "scree_frost", density: 0.20),
             (piece: "moss_cushion", density: 0.36),
+            // Olive sedge tufts along the rim (TUQ4 O1). Last: a rule draws after those before it, so it moves none.
+            (piece: "sedge_tuft", density: 12.5),
         ],
     ),
     raisable: true,

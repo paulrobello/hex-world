@@ -13,12 +13,12 @@ The rule places a piece family along a rim. Nothing in it names the desert excep
 1. `rim_line(def, p)` (`scatter/bands.rs`): add an arm for the tile's biome that returns how far from the border the grass gives way to the open ground on the ray through `p`, with no edge covered. The desert returns `SandRim::default().contours(p)[1]`.
 2. `RIM_FLOORS`: append the base's `_rim` and `_edge` slots. `excluded_slot` refuses both suffixes otherwise.
 3. `data/pieces.ron`: add those slots and the base's open-ground slot to the piece's `floor_slots`.
-4. `rim_band(piece)`: the straw family has its row, `(0.6, 2.1)`, metres past the line toward the border and toward the middle. A new family needs its own row.
+4. `rim_band(piece)`: a family has a `RimBand` row: `out` and `inner`, metres past the line toward the border and toward the middle (the straw's are 0.6 and 2.1), then `clump`, `taper` and `thin`, which set how much of the rim stays bare, how a clump's depth varies and how the inner side thins. A new family needs its own row, so tuning it never moves another's tufts (`rim_tufts_move_no_other_prop`).
 5. `data/tiles/<tile>.ron`: append `(piece: "straw_tuft", density: ...)` **last**, so the rules before it keep their draws. Density counts per 100 m2 of the whole cap (665 m2), not of the rim.
 
 Covered edges need nothing: `covered_rim` reads any pair edge piece on the edge (`data/sockets.ron` `pair_edge_pieces`), `keep_open_rim` drops the tufts whose ground reaches into the sixth of the tile behind it, and `scatter::sync` redraws the tile when that changes. The filter runs after the darts, so the tufts on the open edges, and every other prop, stay where they were. The ghost applies it too.
 
-`rim_keep` makes the clumps and gaps from the tile's seeded noise, and thins them toward the middle so the inner side frays.
+`rim_keep` makes the clumps and gaps from the tile's seeded noise and the family's row, and thins them toward the middle so the inner side frays. The tundra's sedge is the second user (`docs/checkpoints/tundra-tufts/README.md`).
 
 ## Measured
 

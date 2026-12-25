@@ -1,0 +1,35 @@
+{
+  "blender": "5.2.2 LTS",
+  "generator": {
+    "path": "scripts/blender/kit/sedge_tuft.py",
+    "sha256": "e0501d3c78a084c097aa52c57ba683da2623c3ff029816f64d5b6b6655f4a2bc"
+  },
+  "generatorDeps": [
+    {
+      "path": "scripts/blender/kit/_desert.py",
+      "sha256": "ed3ce62a7c7ef9fec0356108ada20d597a3b1798af9c129ca47b60a50a6ba1ce"
+    },
+    {
+      "path": "scripts/blender/kit/_sedge_tuft.py",
+      "sha256": "454f2538dc4952009b66c4b26dd76694cd4e0ac638ab7d839b57de339d295507"
+    },
+    {
+      "path": "scripts/blender/kit/_straw_tuft.py",
+      "sha256": "037dd9e845e17bf7cecd04c0bfea8559adbded6f113f5a7c00e7e33ebd38b38f"
+    }
+  ],
+  "lodTris": {
+    "sedge_tuft_lod0": 216,
+    "sedge_tuft_lod1": 92,
+    "sedge_tuft_lod2": 20
+  },
+  "nodes": [
+    "sedge_tuft",
+    "sedge_tuft_collider",
+    "sedge_tuft_lod0",
+    "sedge_tuft_lod1",
+    "sedge_tuft_lod2"
+  ],
+  "pieceId": "sedge_tuft",
+  "sockets": []
+}

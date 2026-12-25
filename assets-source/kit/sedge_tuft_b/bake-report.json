@@ -1,0 +1,71 @@
+{
+  "bakeStats": {
+    "alphaCoverageByMip": {
+      "fan_0": [
+        0.511,
+        0.524,
+        0.52,
+        0.525,
+        0.536,
+        0.518
+      ],
+      "fan_1": [
+        0.503,
+        0.518,
+        0.516,
+        0.516,
+        0.509,
+        0.536
+      ]
+    },
+    "tufts": 2
+  },
+  "blender": "5.2.2 LTS",
+  "channels": {
+    "albedo": {
+      "colorspace": "srgb",
+      "size": 512
+    },
+    "masks": {
+      "colorspace": "linear",
+      "size": 256
+    },
+    "normal": {
+      "colorspace": "linear",
+      "size": 512
+    },
+    "orm": {
+      "colorspace": "linear",
+      "size": 256
+    }
+  },
+  "device": "none (numpy-drawn atlas, no Cycles bake)",
+  "lod2Drops": {},
+  "marginPx": 0,
+  "receiverSignature": "ca061e891392e98559de07ff5540e20d5066db8b6990d6b2e6d102d05f7a81bd",
+  "samples": 0,
+  "shape": {
+    "colliderReach": 0.45,
+    "reach": 0.921,
+    "x": [
+      -0.726,
+      0.872
+    ],
+    "y": [
+      -0.633,
+      0.644
+    ],
+    "z": [
+      -0.04,
+      0.433
+    ]
+  },
+  "skipped": false,
+  "texelDensityPxPerM": {
+    "sedge_tuft_b_blades": {
+      "max": 1370.7,
+      "median": 791.8,
+      "min": 202.4
+    }
+  }
+}

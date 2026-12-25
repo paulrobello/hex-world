@@ -562,6 +562,18 @@
     ]
   },
   {
+    "name": "tundra-tufts",
+    "about": "Sedge tufts on the tundra rim (P6): one tile, a group, its borders and seams, a neighbour placed and removed, seasons, night, far LODs and walk mode",
+    "doc": "Sedge tufts on the tundra rim (P6, the owner's follow-up to TUQ4 O1): runs `docs/checkpoints/tundra-tufts/tundra-tufts.json` natively under `caffeinate -d -u` with `--clock fixed --water_clock fixed --diag`, over the tundra checkpoint's world. `make_shots.py` there writes the script, a short one with the three play views for tuning (`tundra-tufts-quick.json`), and `tuft-motion.json` (run by hand through `make shots-piece`), whose consecutive frames `tuft_motion.py` measures for flicker. The `before-*.jpg` stills come from the base commit's build. Then `python3 docs/checkpoints/tundra-tufts/sheet.py` builds `sheet.jpg`",
+    "runs": [
+      {
+        "script": "docs/checkpoints/tundra-tufts/tundra-tufts.json",
+        "out": "docs/checkpoints/tundra-tufts",
+        "args": "--scenario play --clock fixed --water_clock fixed --diag"
+      }
+    ]
+  },
+  {
     "name": "volcano-eruption",
     "about": "Volcano eruption review shots (P6): rest, rumble, burst, flow and cooling at noon and night, and reduced motion",
     "doc": "Volcano eruption review shots (P6): runs `docs/checkpoints/volcano-eruption/volcano-eruption.json` (written by `volcano-eruption.py`) natively under `caffeinate -d -u` with `--clock fixed --water_clock fixed`: a volcano at (0, 3) ringed by Meadow, held with `erupt` at fixed seconds. Per hour (`-noon`, `-night`): the whole tile at rest, rumble, burst, flow, cool and ember (`volcano-<phase>-<hour>`), the cone up close (`volcano-<phase>-close-<hour>`) and the crater from above (`volcano-<phase>-crater-<hour>`); then `volcano-play-distance`, `volcano-reduced-motion` and the state dump. The second script, `volcano-lods.json` (`volcano-lods.py`), shows the lava on each LOD through a long lens (`volcano-lod0`, `-fade`, `-lod1` and `-lod2`, each `-flow` and `-cool`) and a channel's banks from close by (`volcano-bank-along`, `-across`). The eruption is held in every frame, so it replays; two runs of the same build on 2026-12-24 wrote 16 of the first script's 30 frames byte for byte, and its 14 noon frames differed by at most 9/255 in scattered pixels. Booked load-sensitive window only",

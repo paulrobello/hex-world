@@ -12,8 +12,33 @@ Owner approved 2026-12-24 (TUR1, TUQ4 to TUQ9, all O1; `docs/review/2026-12-20-o
 | Closer play distance | 10.86 to 11.31 | 10.52 to 10.57 |
 | Near the ground | 10.67 to 10.99 | 9.85 to 9.87 |
 
-- From the high play camera the tundra costs 2.2 to 2.6 ms more, against about 1.4 ms for the desert in a similar view. The cause is not traced (TUQ9, follow-up).
+- From the high play camera the tundra costs 2.2 to 2.6 ms more, against about 1.4 ms for the desert in a similar view. The cause is below.
 - Not measured: other tiers, night, winter, larger areas of tundra, browser timing, phones, Safari.
+
+## Why the high view costs more (TUQ9)
+
+MiniMac, High tier, host load under 15 before and after every sample, 2026-12-24. Parts were switched off one at a time in a throwaway build, so `perf/cost/` holds the raw numbers but no script on this branch reproduces them. At 1440p a sample jumps by about 1.6 to 2.5 ms between runs of the same setup, so the parts were measured at 3840x2160, two rounds each.
+
+| 21-tile group, high play camera, 4K | p50 (ms) |
+|---|---|
+| Meadow | 16.1, 16.4 |
+| Desert | 17.8, 17.9 |
+| Tundra | 18.8, 18.8 |
+
+- The ground's own props cost about 0.6 to 0.7 ms on each.
+- The edge overlays cost about 0.8 ms on the desert and 0.4 to 0.8 ms on the tundra.
+- The tundra's colour noise costs about 0.8 ms (nine samples a pixel).
+- About 0.5 to 0.7 ms of the tundra's cost is not explained. Shadows and grass are not the cause.
+
+| World of 127 tiles of one ground, p50 (ms) | 1440p | 4K |
+|---|---|---|
+| Meadow | 10.0, 10.0 | 17.7, 17.8 |
+| Desert | 9.5, 9.4 | 17.7, 18.0 |
+| Tundra | 10.7, 10.6 | 20.4, 20.8 |
+
+A large desert costs the same as meadow. A large tundra costs about 0.6 ms more at 1440p and 3 ms at 4K.
+
+**Change made:** the moss swell takes its slope from one noise sample instead of three (`wind::value_noise_slope`), so the tundra takes seven samples a pixel, not nine. At 4K, four alternating pairs of launches (`ab.mjs`, `perf/swell-4k.json`): 18.81, 19.49, 20.24, 18.71 ms before and 18.59, 18.56, 19.13, 18.52 ms after, so 0.2 to 1.1 ms less in every pair. In 25 stills the largest mean difference is 1.2 of 255, the 99th percentile at most 6, and no still changes more than 16 levels in 0.005% of its pixels or more.
 
 ## Gates
 
