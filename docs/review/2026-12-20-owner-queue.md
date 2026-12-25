@@ -521,3 +521,4 @@ Branch `worktree-agent-a7062cc33769a2f23` (the TUQ4 follow-up, with the one-samp
 - **TTR1.** Merge the tufts. O1 approve (recommended) / O2 changes needed.
 - **TTQ1.** Tone. O1 keep the lighter one, the rim shows from the play camera (recommended) / O2 the darker, truer olive, a short rebuild.
 - **TTQ2.** Light winter snow on the tufts. O1 keep, as with the straw (recommended) / O2 more snow.
+- **ANSWER** (owner, 2026-12-25: "approved, merge the tufts with all recommendations"): TTR1 O1 merge; TTQ1 O1 keep the lighter tone; TTQ2 O1 light winter snow accepted.
