@@ -4,7 +4,7 @@
   "route": "scripted",
   "generator": {
     "path": "scripts/blender/kit/desert_base.py",
-    "sha256": "38570e9122960b26fb4fdb03a6ffdf8e14b5ee6fc7fac973b585d0bc73768471"
+    "sha256": "f4d7aac9e29f54b6eb4f7dbede66134384f633fd0baa0d1ba4c2dc4137a95281"
   },
   "generatorDeps": [
     {
@@ -38,7 +38,7 @@
       [
         192,
         192,
-        542
+        588
       ],
       [
         135,
@@ -81,8 +81,8 @@
     },
     {
       "lod": 1,
-      "tris": 1310,
-      "ratio": 0.36147902869757176
+      "tris": 1356,
+      "ratio": 0.3741721854304636
     },
     {
       "lod": 2,
@@ -188,7 +188,7 @@
         "bc7": 240331,
         "astc": 245551
       },
-      "glbBytes": 117660
+      "glbBytes": 118888
     },
     "textureEncodes": [
       {
@@ -227,8 +227,8 @@
   "derivedFiles": [
     {
       "path": "assets/kit/p1/desert_base/desert_base.glb",
-      "sha256": "c836b5840ca1116d6be538f60e065b0c329ba2bc0afad56263157e453e22d794",
-      "bytes": 117660
+      "sha256": "ce1d14345c4bf695a7eb2af492278076c8803a4a1cf85dd7c17f2b2067794812",
+      "bytes": 118888
     },
     {
       "path": "assets/kit/p1/desert_base/desert_base.masks.bc7.ktx2",
@@ -278,7 +278,7 @@
   "license": "MIT (original work, Hex World repo)",
   "validation": {
     "pass": true,
-    "date": "2026-12-24T19:33:53.981Z",
+    "date": "2026-12-25T03:23:28.673Z",
     "checks": [
       "kit_gate geometry",
       "kit_gate textures",

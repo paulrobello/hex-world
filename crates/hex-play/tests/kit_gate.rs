@@ -5518,8 +5518,8 @@ fn forest_edge_covers_the_base_rim() {
 /// Beside an open corner's ray it may sink up to 3.5 mm into the cap (`overlay_lod`).
 #[test]
 fn desert_edge_covers_the_base_rim() {
-    // To 3.4 m: at 3.45 m the base's LOD1 stands up to 0.7 mm over the overlay on edge 1, sand on sand.
-    overlay_covers_the_base_rim("desert", "sand", "sand", 3.4);
+    // The overlay dives from 3.6 m in (`D_END - DIVE_RUN` in `_desert_ground.py`).
+    overlay_covers_the_base_rim("desert", "sand", "sand", 3.5);
 }
 
 /// The same contract for tundra_tundra_edge over tundra_base (`_tundra_ground.py`, a 3.15 m overlay).

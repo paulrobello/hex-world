@@ -1,6 +1,6 @@
 {
   "name": "desert_base",
-  "date": "2026-12-24T19:27:38.589Z",
+  "date": "2026-12-25T03:20:37.543Z",
   "toolVersions": {
     "gltfTransform": "4.5.1",
     "meshoptimizer": "1.3.0",
@@ -81,10 +81,10 @@
       "bc7": 240331,
       "astc": 245551
     },
-    "glbBytes": 117660
+    "glbBytes": 118888
   },
   "glb": {
-    "bytes": 117660,
-    "sha256": "c836b5840ca1116d6be538f60e065b0c329ba2bc0afad56263157e453e22d794"
+    "bytes": 118888,
+    "sha256": "ce1d14345c4bf695a7eb2af492278076c8803a4a1cf85dd7c17f2b2067794812"
   }
 }

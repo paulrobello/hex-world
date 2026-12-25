@@ -23,7 +23,8 @@ Covers the whole tundra ground: the base, its overlays, the old snow and the `mo
    up through the overlay at LOD1 and LOD2. Fix: `level_ring` in both, seven columns in the overlay's LOD2 (a
    coarse triangle at the corner ran from the level part to the dived end), and `overlay_covers_the_base_rim`
    now turns the base through all six. That also found the desert's LOD1 up to 0.7 mm over its overlay at
-   3.45 m on edge 1, sand on sand; its check now stops at 3.4 m, with a comment.
+   3.45 m on edge 1, sand on sand; its check stopped at 3.4 m until the
+   desert LOD1 took the same ring (`desert_base/friction.md`, entry 6).
 6. **Shader colours were tuned without the GPU.** A numpy copy of the shader's hash noise over the real
    albedo gave the same patches in about a second, while the capture host was busy. Proposed `gates.md`
    text: "Tune a world-space noise in numpy first: the hash is integer maths and copies exactly."

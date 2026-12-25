@@ -26,3 +26,9 @@ The overlay's and the clay's entries are in their own folders.
    `assets/kit/p1/materials/<set>.tmp-<pid>/`, which is not ignored, and `git add -A` took it. No gate
    noticed; `scripts/size/initial-download.mjs` lists it under "not counted". Proposed `pitfalls.md` text,
    Tools: "After stopping `kit-compress`, delete `*.tmp-<pid>` under `assets/kit/p1` before you commit."
+6. **LOD1 rose through the overlay too.** Entry 1 put the ring in LOD2 only, and the gate then tested edge 0
+   alone. Over edge 1, LOD1 stood 5.5 mm over the overlay at 3.5 m from the border and 15 mm at 3.6 m, where
+   the overlay starts its dive; the gate, which samples every 0.1 m, saw 0.7 mm at 3.45 m. Fix: seven ring
+   points a side in LOD1, and no lattice point within 0.42 of a spacing of the ring. LOD1 went from 1,310 to
+   1,356 triangles; LOD0, LOD2 and the masks bake are unchanged. Measure a clearance on a dense grid, not only
+   at the gate's samples. Folded into `pitfalls.md`, Biome bases.

@@ -4,7 +4,7 @@ The same border ring, seam contract, skirt and pivot as meadow_base. The cap is 
 split along two wavy contours (`_desert_ground.contours`):
 - rim (`grass`, untinted, masks): the outer 1.0-2.4 m, identical to meadow_base_cap at every border;
 - edge (`grass`, COLOR_0): turns from the meadow's green to dry straw;
-- sand (`sand`, COLOR_0): starts as the same straw, opens into rippled sand, and rises in three rounded
+- sand (`sand`, COLOR_0): starts as the same straw, opens into rippled sand, and rises in two long
   dunes that die out before the outer `_desert_ground.FLAT` metres, where the desert_desert_edge pieces lie."""
 import math
 import os
@@ -52,13 +52,13 @@ def contour(which, step):
     return pts
 
 
-def level_ring():
-    """LOD2's ring where the level border ends: without it, triangles climb to the dunes from the last
-    contour and rise through the overlay pieces (kit_gate desert_edge_covers_the_base_rim)."""
+def level_ring(n):
+    """LOD1 and LOD2's ring where the level border ends, `n` points a side: without it, triangles climb to the
+    dunes from the last contour and rise through the overlay pieces (kit_gate desert_edge_covers_the_base_rim)."""
     r = (hexgeo.APOTHEM - _desert_ground.FLAT) / math.cos(math.radians(30))
     c = [(r * math.cos(math.radians(30 + 60 * k)), r * math.sin(math.radians(30 + 60 * k))) for k in range(6)]
-    return [(a[0] + (b[0] - a[0]) * t / 3, a[1] + (b[1] - a[1]) * t / 3)
-            for a, b in zip(c, c[1:] + c[:1]) for t in range(3)]
+    return [(a[0] + (b[0] - a[0]) * t / n, a[1] + (b[1] - a[1]) * t / n)
+            for a, b in zip(c, c[1:] + c[:1]) for t in range(n)]
 
 
 def lines_at(x, y):
@@ -77,7 +77,10 @@ def interior(i, spacing, cstep):
         pts = []
         for x, y in hexgeo.lattice_points(spacing, spacing * 0.5):
             d = hexgeo.dist_to_border(x, y)
-            if min(abs(d - float(c)) for c in _desert_ground.contours(np.float64(math.atan2(y, x)))) > 0.42 * spacing:
+            gap = min(abs(d - float(c)) for c in _desert_ground.contours(np.float64(math.atan2(y, x))))
+            if i:
+                gap = min(gap, abs(d - _desert_ground.FLAT))
+            if gap > 0.42 * spacing:
                 pts.append((x, y))
         return pts
     pts = [(-7.0, -2.6), (7.4, -0.6), (-4.4, -6.6), (5.6, 6.0)]
@@ -99,7 +102,7 @@ ring = hexgeo.border_ring(hexgeo.BORDER_SUBDIV)
 lods, zone_faces = [], []
 for i, (spacing, cstep, rows) in enumerate(zip(SPACING, CONTOUR_STEP, SKIRT_ROWS)):
     lines = [p for which in range(3 if spacing else 2) for p in contour(which, cstep)]
-    lines += [] if spacing else level_ring()
+    lines += level_ring((0, 7, 3)[i]) if i else []
     cap = geom.cdt_cap(f"{PIECE}_lod{i}_cap", ring, interior(i, spacing, cstep) + lines, relief)
     geom.set_cap_normals(cap, _desert_ground.slope)
     uv.planar_cap_uv(cap)

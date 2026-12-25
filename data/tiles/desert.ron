@@ -1,4 +1,4 @@
-// The desert (P6, owner BQ1-BQ3 O1, DSQ1-DSQ3 O1): pale rippled sand and three low dunes on a base that
+// The desert (P6, owner BQ1-BQ3 O1, DSQ1-DSQ3 O1): pale rippled sand and two long low dunes on a base that
 // keeps a grass rim, so it joins meadow and forest without a joint. Where two desert tiles touch, the
 // desert_desert_edge pieces lay sand over the rim (`data/sockets.ron`), so a group reads as one desert.
 // The dunes turn with the tile: `look_period: Some(6)` gives R its six turns, and an unturned ghost

@@ -2,7 +2,7 @@
   "blender": "5.2.2 LTS",
   "generator": {
     "path": "scripts/blender/kit/desert_base.py",
-    "sha256": "38570e9122960b26fb4fdb03a6ffdf8e14b5ee6fc7fac973b585d0bc73768471"
+    "sha256": "f4d7aac9e29f54b6eb4f7dbede66134384f633fd0baa0d1ba4c2dc4137a95281"
   },
   "generatorDeps": [
     {
@@ -16,7 +16,7 @@
   ],
   "lodTris": {
     "desert_base_lod0": 3624,
-    "desert_base_lod1": 1310,
+    "desert_base_lod1": 1356,
     "desert_base_lod2": 498
   },
   "nodes": [
