@@ -50,6 +50,10 @@
 //!   ([`SAND_FLOOR`]) with their whole footprint [`SAND_BORDER`] inside the border, clear of the
 //!   grass rim and of the overlay pieces between desert tiles; the clay lies only on level sand
 //!   ([`level_within`]).
+//! - **Rim.** Dry straw tufts ([`rim_band`], owner DEQ1 O1) stand in clumps along the line where a
+//!   tile's grass thins into its open ground ([`rim_line`]). They are the one dressing a neighbour
+//!   changes: a tuft on an edge under a pair edge piece, or reaching round its corner, is left out
+//!   ([`keep_open_rim`]) after the darts, so nothing else moves when a neighbour comes or goes.
 //! - **Ground.** An instance stands only on its piece's floor slots ([`floor_slots`]) of the topmost
 //!   LOD0 surface of the tile's base, centre and lane edge pieces, sampled the way the kit gate's
 //!   `surface_at` does: trees on `forest_base_floor` (the litter), rocks and wildflowers on either
@@ -95,6 +99,10 @@ pub use bands::{
     beach_band, beach_count, beach_family, coast_band, desert, dressing_cap, excluded_slot,
     floor_ok, floor_slots, level_within, pool_band, ring_band, river_band, river_count,
     river_family, seabed, spring_nodes, verge_band, water_count, water_prop,
+};
+pub use bands::{
+    RIM_FLOORS, RIM_PACK, covered_rim, keep_open_rim, on_covered_rim, rim_band, rim_family,
+    rim_line,
 };
 pub use falls::{
     FALL_CLEAR, FALL_ROCK_RING, FALL_ROCKS_MAX, FallSeam, fall_rocks, fall_seams, seams_sig,

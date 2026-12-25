@@ -713,6 +713,8 @@ const DESERT_PROPS: &[(&str, [f32; 2], f32, f32)] = &[
     ("sandstone_large", [3.4, -2.8], 0.0, 0.238),
     ("sandstone_small", [4.6, 2.2], 0.0, 0.0),
     ("sandstone_small_b", [4.0, 5.8], 0.0, 0.546),
+    ("straw_tuft", [-11.3, 0.2], 0.0, 0.0),
+    ("straw_tuft_b", [-11.0, 2.4], 0.0, 0.0),
 ];
 
 fn block_waterfalls(v: &mut Vec<Placement>) {
@@ -1323,8 +1325,8 @@ mod tests {
     use super::*;
     use hex_assets::parse_manifest;
 
-    const PINNED_LEN: usize = 312;
-    const PINNED_HASH: u64 = 0x6223_e38a_1eaa_f2f7;
+    const PINNED_LEN: usize = 314;
+    const PINNED_HASH: u64 = 0xcb22_9dec_6f03_3235;
 
     /// Every prop, tree and hero piece of the manifest is placed by [`kit_layout`] or has a
     /// `data/pieces.ron` `showcase: NotShowcased(reason)`, and no such piece is placed, so a new

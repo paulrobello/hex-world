@@ -11,10 +11,11 @@ use super::super::APOTHEM;
 use crate::water::tiles::Coastline;
 
 use super::bands::{
-    BANK_REACH, BeachBand, DRIFT_YAW_JITTER, SAND_BORDER, SEABED_BORDER, SEABED_Y, WATER_REST,
-    beach_keep, coast_band, desert, dressing_cap, floor_ok, floor_slots, keep_dressing, keep_water,
-    level_within, lily, off_beach_band, off_pool_band, off_water, pool_band, pool_dry, ring_band,
-    river_band, seabed, spring_nodes, verge_band, water_prop, water_stand,
+    BANK_REACH, BeachBand, DRIFT_YAW_JITTER, RIM_PACK, SAND_BORDER, SEABED_BORDER, SEABED_Y,
+    WATER_REST, beach_keep, coast_band, desert, dressing_cap, floor_ok, floor_slots, keep_dressing,
+    keep_water, level_within, lily, off_beach_band, off_pool_band, off_rim_band, off_water,
+    pool_band, pool_dry, rim_band, rim_keep, ring_band, river_band, seabed, spring_nodes,
+    verge_band, water_prop, water_stand,
 };
 use super::surface::{Surface, Tri, member_tris};
 use super::tables::{
@@ -329,6 +330,7 @@ fn mask(
         .collect();
     let bank = river_band(def, piece);
     let shore = pool_band(def, piece);
+    let rim = rim_band(piece);
     let (rivers, lanes): (Vec<_>, Vec<_>) = def
         .networks
         .iter()
@@ -397,6 +399,7 @@ fn mask(
                 })
                 || off_water_cell(k, p)
                 || inset_border.is_some_and(|r| hex_reach(p) > r)
+                || rim.is_some_and(|b| off_rim_band(def, b, p, slop))
                 || ring
                     .is_some_and(|(lo, hi)| !(lo + slop..=hi - slop).contains(&(p + at).length()))
             {
@@ -911,9 +914,14 @@ pub(super) fn every_dart(def: &TileDef, seed: u64, ground: &Prepared) -> Layout 
         };
         let grows_on = cells.len() as f32 * RASTER * RASTER;
         let pack = if rule.drift { DRIFT_PACK } else { 2.0 };
-        let spacing = (BLUE_NOISE * (grows_on / want.max(1) as f32).sqrt())
-            .max(pack * fp.ground)
-            .max(CROWN_SPACING * fp.crown);
+        let rim = rim_band(piece);
+        let spacing = if rim.is_some() {
+            RIM_PACK * fp.ground
+        } else {
+            (BLUE_NOISE * (grows_on / want.max(1) as f32).sqrt())
+                .max(pack * fp.ground)
+                .max(CROWN_SPACING * fp.crown)
+        };
         out.spacing.push(spacing);
         if want == 0 || cells.is_empty() {
             continue;
@@ -944,6 +952,11 @@ pub(super) fn every_dart(def: &TileDef, seed: u64, ground: &Prepared) -> Layout 
             if let (Some(b), Some(c)) = (beach, coast)
                 && b.thin > 0.0
                 && rng.unit() > beach_keep(b, c, p)
+            {
+                continue;
+            }
+            if let Some(b) = rim
+                && rng.unit() > rim_keep(def, b, seed, p)
             {
                 continue;
             }

@@ -19,6 +19,7 @@ use super::super::{
 };
 use hex_render::{ActiveScenario, Scenario, SceneEntity};
 
+use super::bands::{covered_rim, keep_open_rim};
 use super::falls::{fall_seams, seams_sig, with_falls};
 use super::layout::{Instance, Layout, PrepareJob, Prepared, layout};
 use super::surface::{Tri, ground_pieces, ground_tris};
@@ -37,7 +38,8 @@ struct Key {
     tile: String,
     seed: u64,
     drawn: Vec<bool>,
-    /// The field boundaries on the tile's edges ([`super::super::boundaries::fingerprint`]).
+    /// The field boundaries on the tile's edges ([`super::super::boundaries::fingerprint`]) and the
+    /// edges that hide its rim ([`covered_rim`]).
     cut: u64,
 }
 
@@ -499,9 +501,11 @@ pub fn sync(
             .get(&cell)
             .map(|f| fall_seams(f, t.rotation))
             .unwrap_or_default();
+        let covered = covered_rim(def, spawned.pairs.get(cell));
         let cut = super::super::boundaries::fingerprint(&fences)
             ^ ridge.map_or(0, |r| r.sig())
-            ^ seams_sig(&seams);
+            ^ seams_sig(&seams)
+            ^ u64::from(covered).wrapping_mul(0x9E6C_63D0_876A_3F6B);
         let mut fresh = false;
         let layout = match state.layouts.get(&cell) {
             Some((id, s, k, l)) if *id == def.id && *s == seed && *k == cut => l.clone(),
@@ -517,6 +521,7 @@ pub fn sync(
                 }
                 fresh = true;
                 let mut l = with_falls(layout(def, seed, &prepared), def, seed, &prepared, &seams);
+                keep_open_rim(&mut l, def, covered);
                 // Nothing stands on a rail tunnel's turf ridge (owner Q4).
                 if let Some(r) = ridge {
                     let pieces: Vec<&str> =

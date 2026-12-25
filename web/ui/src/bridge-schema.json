@@ -1458,7 +1458,8 @@
           "sandstone_small",
           "cactus_barrel",
           "cactus_prickly",
-          "shrub_desert"
+          "shrub_desert",
+          "straw_tuft"
         ],
         "stopped": [
           false,

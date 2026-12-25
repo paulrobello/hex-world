@@ -2,14 +2,14 @@
 //! seeded counts that keep a beach, a river bank or a water surface sparse.
 
 use bevy::prelude::*;
-use hex_core::{Endpoint, LEVEL_STEP, NetworkKind, TileDef};
+use hex_core::{Biome, Endpoint, KitRef, LEVEL_STEP, NetworkKind, TileDef};
 
-use super::super::APOTHEM;
+use super::super::{APOTHEM, grass::SandRim};
 use crate::water::tiles::{BEACH_TOP_S, Coastline};
 
-use super::layout::{Instance, Layout, Rng, hex_reach, ring16};
+use super::layout::{Instance, Layout, Rng, drift_noise, hex_dir, hex_reach, ring16};
 use super::surface::Surface;
-use super::tables::family;
+use super::tables::{family, footprint};
 
 /// The slots a scatter piece may stand on (the topmost LOD0 surface under its whole footprint):
 /// its family's `data/pieces.ron` `floor_slots`. A piece without any is never placed.
@@ -210,13 +210,14 @@ pub fn coast_band(def: &TileDef, piece: &str) -> Option<BeachBand> {
 pub const FLOOR_EXEMPT: [&str; 2] = [BEACH_FLOOR, SEABED_FLOOR];
 
 /// Whether `slot`, under a footprint, is ground for a piece standing on `floors`: one of them and
-/// never an [`excluded_slot`] outside [`FLOOR_EXEMPT`] and the [`BANK_FLOORS`] (only the bank
-/// props list those).
+/// never an [`excluded_slot`] outside [`FLOOR_EXEMPT`], the [`BANK_FLOORS`] (only the bank
+/// props list those) and the [`RIM_FLOORS`] (only the rim dressing).
 pub fn floor_ok(floors: &[&str], slot: &str) -> bool {
     floors.contains(&slot)
         && (FLOOR_EXEMPT.contains(&slot)
             || BANK_FLOORS.contains(&slot)
             || POOL_FLOORS.contains(&slot)
+            || RIM_FLOORS.contains(&slot)
             || !excluded_slot(slot))
 }
 
@@ -622,4 +623,107 @@ pub(super) fn water_stand(
     let ring = ring16();
     (ring.iter().all(|d| wet(p + reach * *d)) && ring.iter().all(|d| wet(p + 0.5 * reach * *d)))
         .then_some(LILY_Y)
+}
+
+// ---------------------------------------------------------------------------------------------
+// Rim dressing (owner DEQ1 O1, 2026-12-24): dry straw tufts where a tile's grass thins into its open
+// ground. A rule for any tile with such a rim: the piece's family gives the band ([`rim_band`]), the
+// tile's biome gives the line it follows ([`rim_line`]), and an edge under a pair edge piece carries
+// none ([`keep_open_rim`]).
+
+/// The [`excluded_slot`]s the rim dressing stands on: the grass of a base's rim. Only the rim
+/// pieces list them, beside the open ground inside it.
+pub const RIM_FLOORS: [&str; 2] = ["desert_base_rim", "desert_base_edge"];
+
+/// Rim pieces of one rule keep this many ground reaches apart, so their tufts run together into
+/// clumps ([`super::layout::BLUE_NOISE`]'s even spread would trace the rim as a row of dots).
+pub const RIM_PACK: f32 = 1.0;
+
+/// Where a rim piece's centre stands: `(out, in)`, m past the tile's [`rim_line`] toward the border
+/// and toward the middle. `None` for every other piece.
+pub fn rim_band(piece: &str) -> Option<(f32, f32)> {
+    match family(piece) {
+        "straw_tuft" => Some((0.6, 2.1)),
+        _ => None,
+    }
+}
+
+/// How far from the border (m) the grass of `def`'s rim gives way to its open ground, on the ray
+/// through the tile-local point `p`, with no edge covered. `None` for a tile without such a rim.
+pub fn rim_line(def: &TileDef, p: Vec2) -> Option<f32> {
+    match def.biome {
+        Biome::Desert => Some(SandRim::default().contours(p)[1]),
+        _ => None,
+    }
+}
+
+/// Whether `def` scatters rim dressing, so its layout depends on which edges are covered.
+pub fn rim_family(def: &TileDef) -> bool {
+    def.props
+        .scatter
+        .iter()
+        .any(|r| rim_band(r.piece.as_str()).is_some())
+}
+
+/// Whether a rim piece's centre at `p` lies outside its band, `slop` metres allowed for a dart off
+/// its cell centre.
+pub(super) fn off_rim_band(def: &TileDef, band: (f32, f32), p: Vec2, slop: f32) -> bool {
+    let Some(line) = rim_line(def, p) else {
+        return true;
+    };
+    let past = APOTHEM - hex_reach(p) - line;
+    past < slop - band.0 || past > band.1 - slop
+}
+
+/// The chance a rim dart at `p` is kept: clumps a few metres long with bare rim between them (the
+/// tile's [`drift_noise`] at a finer scale), thinning from the line toward the middle, so the inner
+/// side frays instead of tracing the hexagon.
+pub(super) fn rim_keep(def: &TileDef, band: (f32, f32), seed: u64, p: Vec2) -> f32 {
+    let past = APOTHEM - hex_reach(p) - rim_line(def, p).unwrap_or(0.0);
+    let ease = |t: f32| {
+        let t = t.clamp(0.0, 1.0);
+        t * t * (3.0 - 2.0 * t)
+    };
+    let clump = ease((drift_noise(seed.rotate_left(11), p * 1.8) - 0.46) / 0.12);
+    clump * (1.0 - 0.9 * ease(past / band.1))
+}
+
+/// The local edges of `def` that hide its rim, one bit each: those a pair edge piece lies on
+/// (`data/sockets.ron` `pair_edge_pieces`). 0 for a tile without rim dressing, which no neighbour
+/// changes.
+pub fn covered_rim(def: &TileDef, pairs: Option<&[Option<KitRef>; 6]>) -> u8 {
+    if !rim_family(def) {
+        return 0;
+    }
+    pairs
+        .into_iter()
+        .flatten()
+        .enumerate()
+        .fold(0, |m, (e, p)| m | u8::from(p.is_some()) << e)
+}
+
+/// Whether a disc of `reach` at `p` reaches into the sixth of the tile behind a `covered` edge,
+/// corner to corner.
+pub fn on_covered_rim(covered: u8, p: Vec2, reach: f32) -> bool {
+    (0..6u8).any(|e| {
+        covered >> e & 1 == 1 && p.dot(hex_dir(e + 5)) > -reach && p.dot(hex_dir(e + 1)) > -reach
+    })
+}
+
+/// Drops the rim dressing of `layout` that stands on a `covered` edge or reaches round its corner.
+/// Applied to the finished layout, so every other instance, and the rim's own on the open edges, keep
+/// the place they have with no neighbour.
+pub fn keep_open_rim(layout: &mut Layout, def: &TileDef, covered: u8) {
+    if covered == 0 {
+        return;
+    }
+    layout.instances.retain(|i| {
+        let rule = def.props.scatter[i.rule as usize].piece.as_str();
+        rim_band(rule).is_none()
+            || !on_covered_rim(
+                covered,
+                i.pos.xz(),
+                footprint(i.piece(rule)).ground * i.scale,
+            )
+    });
 }

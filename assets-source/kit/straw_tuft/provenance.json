@@ -1,0 +1,407 @@
+{
+  "pieceId": "straw_tuft",
+  "version": 1,
+  "route": "scripted",
+  "generator": {
+    "path": "scripts/blender/kit/straw_tuft.py",
+    "sha256": "f55d51014aa273be012ce11895400ad05e7664e209262a25117e10cbbf03c763"
+  },
+  "generatorDeps": [
+    {
+      "path": "scripts/blender/kit/_desert.py",
+      "sha256": "ed3ce62a7c7ef9fec0356108ada20d597a3b1798af9c129ca47b60a50a6ba1ce"
+    },
+    {
+      "path": "scripts/blender/kit/_straw_tuft.py",
+      "sha256": "037dd9e845e17bf7cecd04c0bfea8559adbded6f113f5a7c00e7e33ebd38b38f"
+    }
+  ],
+  "authoringAgent": {
+    "harness": "claude-code",
+    "model": "claude-opus-5-6"
+  },
+  "blender": "5.2.2 LTS",
+  "toolVersions": {
+    "gltfTransform": "4.5.1",
+    "meshoptimizer": "1.3.0",
+    "ktxSoftware": "ktx version: v4.4.2",
+    "node": "v26.15.1"
+  },
+  "bake": {
+    "bakeStats": {
+      "alphaCoverageByMip": {
+        "fan_0": [
+          0.475,
+          0.495,
+          0.494,
+          0.472,
+          0.473,
+          0.473
+        ],
+        "fan_1": [
+          0.478,
+          0.496,
+          0.497,
+          0.476,
+          0.471,
+          0.464
+        ]
+      },
+      "tufts": 4
+    },
+    "blender": "5.2.2 LTS",
+    "channels": {
+      "albedo": {
+        "colorspace": "srgb",
+        "size": 512
+      },
+      "masks": {
+        "colorspace": "linear",
+        "size": 256
+      },
+      "normal": {
+        "colorspace": "linear",
+        "size": 512
+      },
+      "orm": {
+        "colorspace": "linear",
+        "size": 256
+      }
+    },
+    "device": "none (numpy-drawn atlas, no Cycles bake)",
+    "lod2Drops": {},
+    "marginPx": 0,
+    "receiverSignature": "b503ee90cf3d5f9c76956e554b68d84c712bda1cc55c1433ad0b16585c19fa10",
+    "samples": 0,
+    "shape": {
+      "colliderReach": 0.62,
+      "reach": 1.015,
+      "x": [
+        -0.813,
+        1.002
+      ],
+      "y": [
+        -0.889,
+        0.765
+      ],
+      "z": [
+        -0.04,
+        0.551
+      ]
+    },
+    "skipped": false,
+    "texelDensityPxPerM": {
+      "straw_tuft_blades": {
+        "max": 776.5,
+        "median": 484.8,
+        "min": 204.3
+      }
+    }
+  },
+  "lods": [
+    {
+      "lod": 0,
+      "tris": 188,
+      "ratio": 1
+    },
+    {
+      "lod": 1,
+      "tris": 72,
+      "ratio": 0.3829787234042553
+    },
+    {
+      "lod": 2,
+      "tris": 20,
+      "ratio": 0.10638297872340426
+    }
+  ],
+  "collider": {
+    "node": "straw_tuft_collider"
+  },
+  "sockets": [],
+  "pivot": "hex_center",
+  "texelDensityPxPerM": {
+    "straw_tuft_blades": {
+      "max": 776.5,
+      "median": 484.8,
+      "min": 204.3
+    }
+  },
+  "compression": {
+    "meshopt": "EXT_meshopt_compression QUANTIZE (FLOAT attributes)",
+    "budgets": {
+      "class": "piece",
+      "ktxMax": 1500000,
+      "ktxBytes": {
+        "bc7": 391135,
+        "astc": 397281
+      },
+      "glbBytes": 26548
+    },
+    "textureEncodes": [
+      {
+        "channel": "albedo",
+        "family": "bc7",
+        "path": "assets/kit/p1/straw_tuft/straw_tuft.albedo.bc7.ktx2",
+        "format": "BC7_SRGB",
+        "transfer": "srgb",
+        "vkFormat": 146,
+        "levels": 10,
+        "bytes": 207341,
+        "sha256": "43c5a957e1d4b399b81b4e53e55b1042d43627458bdd61af82ba71cc99c5733f"
+      },
+      {
+        "channel": "albedo",
+        "family": "astc",
+        "path": "assets/kit/p1/straw_tuft/straw_tuft.albedo.astc.ktx2",
+        "format": "ASTC_SRGB",
+        "transfer": "srgb",
+        "vkFormat": 158,
+        "levels": 10,
+        "bytes": 208188,
+        "sha256": "86191b2ed18eb9a69dccffa42c7d5d8c3c6df16e30fa9b63fecb0ff6d010fcfa"
+      },
+      {
+        "channel": "albedo",
+        "family": "png",
+        "path": "assets/kit/p1/straw_tuft/straw_tuft.albedo.png",
+        "format": "PNG",
+        "transfer": "srgb",
+        "bytes": 234052,
+        "sha256": "5e4e4e57b96d1150da0354eea91e2b365121938c669f9524934919c5aa75aee9"
+      },
+      {
+        "channel": "masks",
+        "family": "bc7",
+        "path": "assets/kit/p1/straw_tuft/straw_tuft.masks.bc7.ktx2",
+        "format": "BC7_UNORM",
+        "transfer": "linear",
+        "vkFormat": 145,
+        "levels": 9,
+        "bytes": 699,
+        "sha256": "83967d7e42bea1998a725485547971b7d241717553690ce751f4b7ad1a3f7c8a"
+      },
+      {
+        "channel": "masks",
+        "family": "astc",
+        "path": "assets/kit/p1/straw_tuft/straw_tuft.masks.astc.ktx2",
+        "format": "ASTC_UNORM",
+        "transfer": "linear",
+        "vkFormat": 157,
+        "levels": 9,
+        "bytes": 699,
+        "sha256": "703fb69485a73054b48ee97cf15b2e34bf6e8ac1ccc42fb52129224ccd556137"
+      },
+      {
+        "channel": "masks",
+        "family": "png",
+        "path": "assets/kit/p1/straw_tuft/straw_tuft.masks.png",
+        "format": "PNG",
+        "transfer": "linear",
+        "bytes": 1854,
+        "sha256": "b9e45ffb7ead3c925b7f45717ceda4356ab85249b345eeeb2841af133962dfa6"
+      },
+      {
+        "channel": "normal",
+        "family": "bc7",
+        "path": "assets/kit/p1/straw_tuft/straw_tuft.normal.bc7.ktx2",
+        "format": "BC7_UNORM",
+        "transfer": "linear",
+        "vkFormat": 145,
+        "levels": 10,
+        "bytes": 176479,
+        "sha256": "361e086fc930d7a7d858a3081c9f60cccfa048c5c7ef9f8d38ac2a6b57a41470"
+      },
+      {
+        "channel": "normal",
+        "family": "astc",
+        "path": "assets/kit/p1/straw_tuft/straw_tuft.normal.astc.ktx2",
+        "format": "ASTC_UNORM",
+        "transfer": "linear",
+        "vkFormat": 157,
+        "levels": 10,
+        "bytes": 181964,
+        "sha256": "e3c818bffa7b011fc04807f039fef28768eb47324a398f12e6c0ce36f81a3ba2"
+      },
+      {
+        "channel": "normal",
+        "family": "png",
+        "path": "assets/kit/p1/straw_tuft/straw_tuft.normal.png",
+        "format": "PNG",
+        "transfer": "linear",
+        "bytes": 150515,
+        "sha256": "c2804eab2f73fd168fc24596e54a3913586c803cd085724f47cc5818e838d4cc"
+      },
+      {
+        "channel": "orm",
+        "family": "bc7",
+        "path": "assets/kit/p1/straw_tuft/straw_tuft.orm.bc7.ktx2",
+        "format": "BC7_UNORM",
+        "transfer": "linear",
+        "vkFormat": 145,
+        "levels": 9,
+        "bytes": 6616,
+        "sha256": "44610b58fc0eaabaca4640c1dadc823421dee252658c6a31a0103c77c82e2ad6"
+      },
+      {
+        "channel": "orm",
+        "family": "astc",
+        "path": "assets/kit/p1/straw_tuft/straw_tuft.orm.astc.ktx2",
+        "format": "ASTC_UNORM",
+        "transfer": "linear",
+        "vkFormat": 157,
+        "levels": 9,
+        "bytes": 6430,
+        "sha256": "f2472ae92f301695e862d16c5901ffe7bd3e27d0be1f9fc71b09e9f2246169dc"
+      },
+      {
+        "channel": "orm",
+        "family": "png",
+        "path": "assets/kit/p1/straw_tuft/straw_tuft.orm.png",
+        "format": "PNG",
+        "transfer": "linear",
+        "bytes": 10404,
+        "sha256": "5a92757ec168700a417300795ccb5508801fa1d877e2b5f015ea8aa57047d383"
+      }
+    ]
+  },
+  "derivedFiles": [
+    {
+      "path": "assets/kit/p1/straw_tuft/straw_tuft.glb",
+      "sha256": "668d6f80766f32f9d15fbeb5a5c2768c62b64c8e42c91a13875c80a895bf4a8b",
+      "bytes": 26548
+    },
+    {
+      "path": "assets/kit/p1/straw_tuft/straw_tuft.albedo.bc7.ktx2",
+      "sha256": "43c5a957e1d4b399b81b4e53e55b1042d43627458bdd61af82ba71cc99c5733f",
+      "bytes": 207341
+    },
+    {
+      "path": "assets/kit/p1/straw_tuft/straw_tuft.albedo.astc.ktx2",
+      "sha256": "86191b2ed18eb9a69dccffa42c7d5d8c3c6df16e30fa9b63fecb0ff6d010fcfa",
+      "bytes": 208188
+    },
+    {
+      "path": "assets/kit/p1/straw_tuft/straw_tuft.albedo.png",
+      "sha256": "5e4e4e57b96d1150da0354eea91e2b365121938c669f9524934919c5aa75aee9",
+      "bytes": 234052
+    },
+    {
+      "path": "assets/kit/p1/straw_tuft/straw_tuft.masks.bc7.ktx2",
+      "sha256": "83967d7e42bea1998a725485547971b7d241717553690ce751f4b7ad1a3f7c8a",
+      "bytes": 699
+    },
+    {
+      "path": "assets/kit/p1/straw_tuft/straw_tuft.masks.astc.ktx2",
+      "sha256": "703fb69485a73054b48ee97cf15b2e34bf6e8ac1ccc42fb52129224ccd556137",
+      "bytes": 699
+    },
+    {
+      "path": "assets/kit/p1/straw_tuft/straw_tuft.masks.png",
+      "sha256": "b9e45ffb7ead3c925b7f45717ceda4356ab85249b345eeeb2841af133962dfa6",
+      "bytes": 1854
+    },
+    {
+      "path": "assets/kit/p1/straw_tuft/straw_tuft.normal.bc7.ktx2",
+      "sha256": "361e086fc930d7a7d858a3081c9f60cccfa048c5c7ef9f8d38ac2a6b57a41470",
+      "bytes": 176479
+    },
+    {
+      "path": "assets/kit/p1/straw_tuft/straw_tuft.normal.astc.ktx2",
+      "sha256": "e3c818bffa7b011fc04807f039fef28768eb47324a398f12e6c0ce36f81a3ba2",
+      "bytes": 181964
+    },
+    {
+      "path": "assets/kit/p1/straw_tuft/straw_tuft.normal.png",
+      "sha256": "c2804eab2f73fd168fc24596e54a3913586c803cd085724f47cc5818e838d4cc",
+      "bytes": 150515
+    },
+    {
+      "path": "assets/kit/p1/straw_tuft/straw_tuft.orm.bc7.ktx2",
+      "sha256": "44610b58fc0eaabaca4640c1dadc823421dee252658c6a31a0103c77c82e2ad6",
+      "bytes": 6616
+    },
+    {
+      "path": "assets/kit/p1/straw_tuft/straw_tuft.orm.astc.ktx2",
+      "sha256": "f2472ae92f301695e862d16c5901ffe7bd3e27d0be1f9fc71b09e9f2246169dc",
+      "bytes": 6430
+    },
+    {
+      "path": "assets/kit/p1/straw_tuft/straw_tuft.orm.png",
+      "sha256": "5a92757ec168700a417300795ccb5508801fa1d877e2b5f015ea8aa57047d383",
+      "bytes": 10404
+    }
+  ],
+  "references": [
+    {
+      "path": "assets-source/refs/desert/ref-1.jpg",
+      "sha256": "06c6f2187fe36cd54bcfb1e27bbd7907021690ee122e857c6c81038596471120",
+      "sourceSha256": "acbec9e79455f067e5a018c9e89b35c83ae45052c030dc439ec18056c7f8f4d4",
+      "provider": "higgsfield",
+      "model": "nano_banana_pro",
+      "jobId": "439b8589-eb63-4d9c-8f27-f3d11a5be5f3",
+      "prompt": "A single regular hexagonal diorama tile with exactly six straight flat edges, centred in frame, 32 m across, flat-topped so one flat side faces the camera along the bottom of the frame. The whole middle of the tile is warm pale golden desert sand, fine and dry, combed into soft wind ripples, swelling into two or three very low rounded dunes no taller than a person, with a few small patches of cracked pale clay and a light sprinkle of small sandstone pebbles. A narrow irregular band of lush green meadow grass, between one and three metres wide, runs all the way round the tile along all six edges, and where it meets the sand the grass thins into dry straw-coloured tufts and scattered blades, so the change is soft and ragged with no hard line, kerb or lip. The ground lies flat and level at all six edges. On the sand stand a few tall green columnar cacti with one or two upturned arms, low round barrel cacti, small grey-green dry shrubs and a few weathered layered orange-tan sandstone rocks, spread out with plenty of open sand between them. Under the ground, the hexagon side walls show a thin grass lip over dark root-filled topsoil that darkens softly downward into a near-black foot, one continuous dark earth. One small hiker figure about 1.7 m tall in a green jacket stands on the sand for scale. The whole tile is a clean photoreal 3D computer graphics render, stylized-real diorama miniature, real PBR materials, slightly exaggerated proportions, soft noon sun, neutral grey studio background, high camera looking down at about 65 degrees elevation so all six hexagon edges read clearly, soil strata visible on the front side walls"
+    },
+    {
+      "path": "assets-source/refs/desert/ref-2.jpg",
+      "sha256": "5e8bb03704b5327fbf3669ae752468e2582cb66c57d54b218f390cddb15957fb",
+      "sourceSha256": "eecf7f649159eae2a13ed66d9b3c9961fb3a82a4f3862a09bbbefb40d189ac42",
+      "provider": "higgsfield",
+      "model": "nano_banana_pro",
+      "jobId": "03ef5448-a108-4ef0-84c7-60b389db7c18",
+      "prompt": "One single solid diorama shaped like seven regular hexagons fused together into a honeycomb cluster, a centre and six around it, its outer border an 18-sided zig-zag outline of straight flat sides. The top is one continuous landscape with no grid lines, grooves, gaps, cracks or seams anywhere, so the hexagons show only in the zig-zag outline. The right two thirds of the top is one unbroken desert: warm pale golden desert sand, fine and dry, combed into soft wind ripples, swelling into two or three very low rounded dunes no taller than a person, with a few small patches of cracked pale clay and a light sprinkle of small sandstone pebbles, running on without a break. The left third is lush green meadow with a few wildflowers. A narrow irregular band of the same green meadow grass, one to three metres wide, also runs along the whole outer border of the desert on the right, so every outer side of the diorama is topped with green grass and sand never reaches the outer border. Wherever grass meets sand, it thins over a short distance into dry straw-coloured tufts and scattered blades, a soft ragged natural change. On the sand stand a few tall green columnar cacti with one or two upturned arms, low round barrel cacti, small grey-green dry shrubs and a few weathered layered orange-tan sandstone rocks, spread out with plenty of open sand between them. The outer side walls show the hexagon side walls show a thin grass lip over dark root-filled topsoil that darkens softly downward into a near-black foot, one continuous dark earth. A clean photoreal 3D computer graphics render, stylized-real diorama miniature, real PBR materials, slightly exaggerated proportions, soft noon sun, neutral grey studio background, high camera looking down at about 60 degrees so the whole zig-zag outline reads clearly"
+    },
+    {
+      "path": "assets-source/refs/desert/ref-3.jpg",
+      "sha256": "3545e3e6dd887410d40a221c57f3e7e002eeb3538da10388e4b8b0657f7f0e16",
+      "sourceSha256": "af4766fbc91d24ad29c698e865ff7d48e307e0026c6a8a3292f947bb04dd0ee1",
+      "provider": "higgsfield",
+      "model": "nano_banana_pro",
+      "jobId": "84b0f492-7a28-480e-9365-63bb866d7ea0",
+      "prompt": "Seven separate desert objects stand well apart in two loose rows on the plain grey studio floor, each with a soft contact shadow and nothing else around them. Back row: a tall green columnar cactus about 5 m high with deep vertical ribs, short pale spines and two upturned arms; a smaller single-stem columnar cactus about 2.5 m high; and a broad weathered sandstone rock about 3 m across in flat orange-tan layers with rounded wind-worn edges. Front row: a round ribbed barrel cactus under 1 m high with a small ring of yellow flowers on top; a low prickly pear cactus of flat oval pads about 1 m high; a sparse grey-green dry shrub about 1 m across; and a small layered sandstone rock about 1 m across. Each has smooth sculpted forms like a quality scale model with a bold readable silhouette, the whole group centred in frame and seen from the front-left from a high three-quarter angle. The picture shows only the seven objects on the plain backdrop, a clean photoreal 3D computer graphics render, stylized-real diorama miniature, real PBR materials, slightly exaggerated proportions, soft noon sun, neutral grey studio background"
+    }
+  ],
+  "license": "MIT (original work, Hex World repo)",
+  "validation": {
+    "pass": true,
+    "date": "2026-12-24T23:38:58.040Z",
+    "checks": [
+      "kit_gate geometry",
+      "kit_gate textures",
+      "kit_gate bevy reimport",
+      "blender reimport sockets",
+      "six-view render"
+    ]
+  },
+  "approvals": [
+    {
+      "who": "Paul Robello (owner)",
+      "when": "2026-12-24",
+      "gate": "reference",
+      "approved": [
+        "assets-source/refs/desert/ref-1.jpg",
+        "assets-source/refs/desert/ref-2.jpg",
+        "assets-source/refs/desert/ref-3.jpg"
+      ],
+      "notes": "DSQ1 to DSQ3 O1: \"approved use all recomendations\" in chat, after the review page. ref-1 is the modeling reference for the ground: rounded low dunes, ripples, and a grass rim thinning through dry tufts. ref-2 shows how the rim disappears between desert tiles and stays round the outside; its dug-out dunes are not to be copied. ref-3 is the runtime scatter set, all seven pieces, never baked into the tile. Cracked clay appears on some tiles only."
+    },
+    {
+      "who": "pending (owner)",
+      "when": null,
+      "gate": "piece",
+      "status": "pending",
+      "revision": "desert rim straw tufts, first build",
+      "requested": "2026-12-24",
+      "notes": "Pending owner review; not an approval. A low clump of four dry straw tufts for the rim where a tile's grass thins into sand (ref-1). Follow-up the owner asked for with DEQ1 O1 (2026-12-24). Runtime scatter prop, refs assets-source/refs/desert. Review the sheet docs/checkpoints/straw-tuft/sheet.jpg and the six-view renders in assets-source/kit/straw_tuft/renders/."
+    },
+    {
+      "who": "Paul Robello (owner)",
+      "when": "2026-12-24",
+      "gate": "piece",
+      "status": "approved",
+      "revision": "desert rim straw tufts, first build",
+      "requested": "2026-12-24",
+      "notes": "Approved in chat (\"Approved using the recommendation.\") on 2026-12-24, after the in-engine review page (before and after stills): STR1 O1 merge, STQ1 O1 keep the density, STQ2 O1 the light winter snow is accepted. Evidence: docs/checkpoints/straw-tuft/sheet.jpg."
+    }
+  ]
+}

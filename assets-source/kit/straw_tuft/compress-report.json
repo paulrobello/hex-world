@@ -1,0 +1,183 @@
+{
+  "name": "straw_tuft",
+  "date": "2026-12-24T23:38:10.257Z",
+  "toolVersions": {
+    "gltfTransform": "4.5.1",
+    "meshoptimizer": "1.3.0",
+    "ktxSoftware": "ktx version: v4.4.2",
+    "node": "v26.15.1"
+  },
+  "settings": {
+    "meshopt": "EXT_meshopt_compression QUANTIZE (FLOAT attributes)",
+    "uastcQuality": 4,
+    "uastcThreads": 1,
+    "uastcAslrOff": true,
+    "zstd": 18,
+    "rdo": {
+      "albedo": {
+        "srgb": true,
+        "rdo": 0.5,
+        "normalize": false
+      },
+      "emissive": {
+        "srgb": true,
+        "rdo": 0.5,
+        "normalize": false
+      },
+      "normal": {
+        "srgb": false,
+        "rdo": 0.25,
+        "normalize": true
+      },
+      "orm": {
+        "srgb": false,
+        "rdo": 0.5,
+        "normalize": false
+      },
+      "masks": {
+        "srgb": false,
+        "rdo": 0.5,
+        "normalize": false
+      }
+    }
+  },
+  "textureEncodes": [
+    {
+      "channel": "albedo",
+      "family": "bc7",
+      "path": "assets/kit/p1/straw_tuft/straw_tuft.albedo.bc7.ktx2",
+      "format": "BC7_SRGB",
+      "transfer": "srgb",
+      "vkFormat": 146,
+      "levels": 10,
+      "bytes": 207341,
+      "sha256": "43c5a957e1d4b399b81b4e53e55b1042d43627458bdd61af82ba71cc99c5733f"
+    },
+    {
+      "channel": "albedo",
+      "family": "astc",
+      "path": "assets/kit/p1/straw_tuft/straw_tuft.albedo.astc.ktx2",
+      "format": "ASTC_SRGB",
+      "transfer": "srgb",
+      "vkFormat": 158,
+      "levels": 10,
+      "bytes": 208188,
+      "sha256": "86191b2ed18eb9a69dccffa42c7d5d8c3c6df16e30fa9b63fecb0ff6d010fcfa"
+    },
+    {
+      "channel": "albedo",
+      "family": "png",
+      "path": "assets/kit/p1/straw_tuft/straw_tuft.albedo.png",
+      "format": "PNG",
+      "transfer": "srgb",
+      "bytes": 234052,
+      "sha256": "5e4e4e57b96d1150da0354eea91e2b365121938c669f9524934919c5aa75aee9"
+    },
+    {
+      "channel": "masks",
+      "family": "bc7",
+      "path": "assets/kit/p1/straw_tuft/straw_tuft.masks.bc7.ktx2",
+      "format": "BC7_UNORM",
+      "transfer": "linear",
+      "vkFormat": 145,
+      "levels": 9,
+      "bytes": 699,
+      "sha256": "83967d7e42bea1998a725485547971b7d241717553690ce751f4b7ad1a3f7c8a"
+    },
+    {
+      "channel": "masks",
+      "family": "astc",
+      "path": "assets/kit/p1/straw_tuft/straw_tuft.masks.astc.ktx2",
+      "format": "ASTC_UNORM",
+      "transfer": "linear",
+      "vkFormat": 157,
+      "levels": 9,
+      "bytes": 699,
+      "sha256": "703fb69485a73054b48ee97cf15b2e34bf6e8ac1ccc42fb52129224ccd556137"
+    },
+    {
+      "channel": "masks",
+      "family": "png",
+      "path": "assets/kit/p1/straw_tuft/straw_tuft.masks.png",
+      "format": "PNG",
+      "transfer": "linear",
+      "bytes": 1854,
+      "sha256": "b9e45ffb7ead3c925b7f45717ceda4356ab85249b345eeeb2841af133962dfa6"
+    },
+    {
+      "channel": "normal",
+      "family": "bc7",
+      "path": "assets/kit/p1/straw_tuft/straw_tuft.normal.bc7.ktx2",
+      "format": "BC7_UNORM",
+      "transfer": "linear",
+      "vkFormat": 145,
+      "levels": 10,
+      "bytes": 176479,
+      "sha256": "361e086fc930d7a7d858a3081c9f60cccfa048c5c7ef9f8d38ac2a6b57a41470"
+    },
+    {
+      "channel": "normal",
+      "family": "astc",
+      "path": "assets/kit/p1/straw_tuft/straw_tuft.normal.astc.ktx2",
+      "format": "ASTC_UNORM",
+      "transfer": "linear",
+      "vkFormat": 157,
+      "levels": 10,
+      "bytes": 181964,
+      "sha256": "e3c818bffa7b011fc04807f039fef28768eb47324a398f12e6c0ce36f81a3ba2"
+    },
+    {
+      "channel": "normal",
+      "family": "png",
+      "path": "assets/kit/p1/straw_tuft/straw_tuft.normal.png",
+      "format": "PNG",
+      "transfer": "linear",
+      "bytes": 150515,
+      "sha256": "c2804eab2f73fd168fc24596e54a3913586c803cd085724f47cc5818e838d4cc"
+    },
+    {
+      "channel": "orm",
+      "family": "bc7",
+      "path": "assets/kit/p1/straw_tuft/straw_tuft.orm.bc7.ktx2",
+      "format": "BC7_UNORM",
+      "transfer": "linear",
+      "vkFormat": 145,
+      "levels": 9,
+      "bytes": 6616,
+      "sha256": "44610b58fc0eaabaca4640c1dadc823421dee252658c6a31a0103c77c82e2ad6"
+    },
+    {
+      "channel": "orm",
+      "family": "astc",
+      "path": "assets/kit/p1/straw_tuft/straw_tuft.orm.astc.ktx2",
+      "format": "ASTC_UNORM",
+      "transfer": "linear",
+      "vkFormat": 157,
+      "levels": 9,
+      "bytes": 6430,
+      "sha256": "f2472ae92f301695e862d16c5901ffe7bd3e27d0be1f9fc71b09e9f2246169dc"
+    },
+    {
+      "channel": "orm",
+      "family": "png",
+      "path": "assets/kit/p1/straw_tuft/straw_tuft.orm.png",
+      "format": "PNG",
+      "transfer": "linear",
+      "bytes": 10404,
+      "sha256": "5a92757ec168700a417300795ccb5508801fa1d877e2b5f015ea8aa57047d383"
+    }
+  ],
+  "budgets": {
+    "class": "piece",
+    "ktxMax": 1500000,
+    "ktxBytes": {
+      "bc7": 391135,
+      "astc": 397281
+    },
+    "glbBytes": 26548
+  },
+  "glb": {
+    "bytes": 26548,
+    "sha256": "668d6f80766f32f9d15fbeb5a5c2768c62b64c8e42c91a13875c80a895bf4a8b"
+  }
+}

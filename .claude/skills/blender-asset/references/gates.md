@@ -5,6 +5,8 @@
 - `test_*` names are Blender tests (`make blender-test`, local only).
 - `.mjs` tests: `kit-provenance.test.mjs` and `kit-lib.test.mjs` run in `make ui-test` (so `make checkall` and CI); `kit-compress.test.mjs` needs the KTX tools and runs only in `make kit-compress-test` (local, which also runs `kit-provenance.test.mjs`).
 
+Before booking the full gate, run `make shots-test` and `cargo test --workspace`. `cargo test -p hex-render` alone skips the showcase layout pin (`PINNED_LEN`, `PINNED_HASH` in `kit_scene.rs`), which every new showcase piece moves, and a new shots target needs the table in `docs/agent-operability.md` regenerated (`python3 scripts/shots/targets.py --markdown`).
+
 | Check | Threshold | Source | Pinned by |
 |---|---|---|---|
 | Kit piece LOD0 tris | ≤ 4,000 | PRD §10 | `kit_gate::geometry_budgets_lods_sockets_border` |

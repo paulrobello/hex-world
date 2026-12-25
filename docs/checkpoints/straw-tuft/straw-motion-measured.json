@@ -1,0 +1,50 @@
+{
+ "straw_tuft (single)": {
+  "held-60m": 0.067,
+  "drift-60m": 0.11,
+  "held-110m": 0.054,
+  "drift-110m": 0.1
+ },
+ "straw_tuft (clump)": {
+  "held-60m": 0.075,
+  "drift-60m": 0.114,
+  "held-110m": 0.04,
+  "drift-110m": 0.081
+ },
+ "straw_tuft_b (single)": {
+  "held-60m": 0.052,
+  "drift-60m": 0.075,
+  "held-110m": 0.045,
+  "drift-110m": 0.075
+ },
+ "straw_tuft_b (pair)": {
+  "held-60m": 0.047,
+  "drift-60m": 0.075,
+  "held-110m": 0.037,
+  "drift-110m": 0.066
+ },
+ "shrub_desert": {
+  "held-60m": 0.189,
+  "drift-60m": 0.216,
+  "held-110m": 0.236,
+  "drift-110m": 0.285
+ },
+ "shrub_desert_b": {
+  "held-60m": 0.132,
+  "drift-60m": 0.161,
+  "held-110m": 0.163,
+  "drift-110m": 0.216
+ },
+ "cactus_barrel": {
+  "held-60m": 0.036,
+  "drift-60m": 0.091,
+  "held-110m": 0.048,
+  "drift-110m": 0.103
+ },
+ "sandstone_small": {
+  "held-60m": 0.04,
+  "drift-60m": 0.104,
+  "held-110m": 0.041,
+  "drift-110m": 0.128
+ }
+}

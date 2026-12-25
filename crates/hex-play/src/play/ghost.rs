@@ -4,7 +4,8 @@
 //! Scatter: the ghost draws the tile's seeded scatter ([`scatter`]) exactly as the placed tile will
 //! get it: the same prepared ground (`PlayScatter::ground`), the seed `cell_seed(world seed, cell)`
 //! and each instance's own transform under a root that carries the tile's rotation. The layout
-//! depends on the tile and the seed only, never on the neighbours, so it is known before placement.
+//! depends on the tile and the seed only, except that a rim a neighbour will cover carries no
+//! dressing ([`ghost_covered`]), so it is known before placement.
 //! The ghost draws every part at LOD0, as the placed tile does within the kit's near LOD range.
 //!
 //! Water tiles (coast, ocean, river): each ground part takes the tint of its manifest material slot
@@ -43,7 +44,7 @@ use hex_core::{
 };
 
 use super::{
-    KitPart, PlayCatalog, PlayKit, PlayTile, PlayView,
+    KitPart, PlayCatalog, PlayGhost, PlayKit, PlayTile, PlayView,
     affordances::socket_rgb,
     packs::{PackState, PlayPacks},
     rise::ReducedMotion,
@@ -172,6 +173,8 @@ struct Sig {
     scatter: Vec<bool>,
     /// The local rail edges whose end the ghost would leave open, one bit each ([`ghost_stops`]).
     stops: u8,
+    /// The local edges whose rim a neighbour would cover, one bit each (`scatter::covered_rim`).
+    covered: u8,
 }
 
 /// The spawned ghost: its root, what it shows and its fade clock.
@@ -565,6 +568,21 @@ fn ghost_scatter<'a>(
         .collect()
 }
 
+/// The edges of the ghost's tile whose rim its neighbours will cover once it is placed.
+fn ghost_covered(view: &PlayView, catalog: &TileCatalog, g: &PlayGhost, def: &TileDef) -> u8 {
+    if !scatter::rim_family(def) {
+        return 0;
+    }
+    let pairs = hex_core::pair_edge_pieces(catalog, g.cell, |c| {
+        if c == g.cell {
+            Some((def, g.rotation, None))
+        } else {
+            super::occupant_def(view, catalog, c)
+        }
+    });
+    scatter::covered_rim(def, Some(&pairs))
+}
+
 /// Spawns, moves and fades the ghost meshes to match the view's ghost.
 #[allow(clippy::too_many_arguments)]
 pub fn sync(
@@ -612,6 +630,7 @@ pub fn sync(
                     .map(|r| scatter::group(r.piece.as_str()).all(&in_kit))
                     .collect(),
                 stops: open_mask(def, g.rotation, &g.edges),
+                covered: ghost_covered(&view, &catalog.0, g, def),
             })
         });
     drawn.set_if_neq(GhostDrawn(want.is_some()));
@@ -682,7 +701,11 @@ pub fn sync(
                     .ground(def, &catalog.0, kit, &mut |id| {
                         scatter::ground_tris(id, packs, assets)
                     })
-                    .map(|g| scatter::layout(def, seed, &g))
+                    .map(|g| {
+                        let mut l = scatter::layout(def, seed, &g);
+                        scatter::keep_open_rim(&mut l, def, sig.covered);
+                        l
+                    })
             };
             let mut pieces = ghost_pieces(def, &catalog.0, sig.cell, has);
             pieces.extend(ghost_stops(def, sig.stops, has));

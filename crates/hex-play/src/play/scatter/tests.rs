@@ -109,6 +109,9 @@ fn desert_dressing_keeps_to_open_sand() {
         let mut clay = false;
         for i in &l.instances {
             let piece = i.piece(def.props.scatter[i.rule as usize].piece.as_str());
+            if rim_band(piece).is_some() {
+                continue;
+            }
             assert!(desert(piece), "{piece}");
             let reach = footprint(piece).ground * i.scale;
             assert!(
@@ -3459,7 +3462,261 @@ fn desert_dressing_is_seated_on_the_dunes() {
     }
     assert_eq!(
         placed.len(),
-        11,
+        13,
         "every piece and variant stands somewhere: {placed:?}"
     );
+}
+
+/// Where the desert's props stood before the rim's straw tufts joined its rules (`ce8632d`): the
+/// rule, piece, place, turn and size of every other instance over 256 tiles.
+#[test]
+fn straw_tufts_move_no_desert_prop() {
+    let c = catalog();
+    let def = c.get("desert").unwrap();
+    let g = prepared(def).unwrap();
+    let mut n = 0;
+    let mut h: u64 = 0xCBF2_9CE4_8422_2325;
+    for q in 0..256 {
+        let l = layout(def, cell_seed(1, Axial::new(q, 3 * q)), &g);
+        for i in &l.instances {
+            let piece = i.piece(def.props.scatter[i.rule as usize].piece.as_str());
+            if rim_band(piece).is_some() {
+                continue;
+            }
+            n += 1;
+            let bits = [i.pos.x, i.pos.y, i.pos.z, i.yaw, i.scale].map(f32::to_bits);
+            for b in piece
+                .bytes()
+                .chain(bits.iter().flat_map(|w| w.to_le_bytes()))
+            {
+                h = (h ^ u64::from(b)).wrapping_mul(0x0100_0000_01B3);
+            }
+        }
+    }
+    assert_eq!(
+        (n, format!("{h:016x}").as_str()),
+        (2129, "91ada9248318a315")
+    );
+}
+
+/// The desert's rim tufts under `covered` edges on 64 tiles against the same tiles alone: the open
+/// layout less exactly the tufts on a covered edge or round its corner, and nothing else moved.
+#[test]
+fn no_straw_tuft_stands_on_a_covered_edge() {
+    let c = catalog();
+    let def = c.get("desert").unwrap();
+    let g = prepared(def).unwrap();
+    let (mut kept, mut dropped, mut sides) = (0, 0, [0usize; 6]);
+    for q in 0..64 {
+        let seed = cell_seed(1, Axial::new(q, 3 * q));
+        let open = layout(def, seed, &g);
+        for covered in 0..64u8 {
+            let mut l = open.clone();
+            keep_open_rim(&mut l, def, covered);
+            let mut left = l.instances.iter().peekable();
+            for i in &open.instances {
+                let rule = def.props.scatter[i.rule as usize].piece.as_str();
+                let stays = left.next_if(|k| *k == i).is_some();
+                if rim_band(rule).is_none() {
+                    assert!(stays, "{rule} at {} went with the rim", i.pos);
+                    continue;
+                }
+                let p = i.pos.xz();
+                let reach = footprint(i.piece(rule)).ground * i.scale;
+                // Independently of `on_covered_rim`: the tuft's centre and 16 rim points, each by the
+                // edge it is nearest.
+                let hit = ring16()
+                    .iter()
+                    .map(|d| p + 0.98 * reach * *d)
+                    .chain([p])
+                    .any(|q| {
+                        let turn = q.y.atan2(q.x).to_degrees();
+                        let e = (turn / 60.0).round().rem_euclid(6.0) as u32;
+                        covered >> (e % 6) & 1 == 1
+                    });
+                assert!(!(hit && stays), "a tuft at {p} under covered {covered:06b}");
+                kept += usize::from(stays);
+                dropped += usize::from(!stays);
+                if covered == 0 {
+                    assert!(stays);
+                    let turn = p.y.atan2(p.x).to_degrees();
+                    sides[(turn / 60.0).round().rem_euclid(6.0) as usize % 6] += 1;
+                }
+            }
+            assert!(left.next().is_none(), "nothing is added");
+            if covered == 0b11_1111 {
+                assert!(
+                    l.instances.iter().all(|i| rim_band(
+                        def.props.scatter[i.rule as usize].piece.as_str()
+                    )
+                    .is_none()),
+                    "no tuft between deserts"
+                );
+            }
+        }
+    }
+    assert!(kept > 0 && dropped > 0);
+    assert!(
+        sides.iter().all(|&n| n > 64),
+        "every side carries some: {sides:?}"
+    );
+}
+
+/// Tufts stand whole on the rim and the sand at its foot, clear of the border and of every other
+/// piece's ground, and only a tile with a [`rim_line`] has any.
+#[test]
+fn straw_tufts_stand_on_the_rim_in_clumps() {
+    let c = catalog();
+    let def = c.get("desert").unwrap();
+    let g = prepared(def).unwrap();
+    let (mut n, mut near, tiles) = (0, 0, 128);
+    let (mut planned, mut bare) = (0, 0);
+    for q in 0..tiles {
+        let l = layout(def, cell_seed(1, Axial::new(q, 3 * q)), &g);
+        let tufts: Vec<&Instance> = l
+            .instances
+            .iter()
+            .filter(|i| rim_band(def.props.scatter[i.rule as usize].piece.as_str()).is_some())
+            .collect();
+        planned += l.planned[usize::from(rule_of(def, "straw_tuft"))] as usize;
+        for i in &tufts {
+            let p = i.pos.xz();
+            let reach = footprint(i.piece("straw_tuft")).ground;
+            let past = APOTHEM - hex_reach(p) - rim_line(def, p).unwrap();
+            let (out, inner) = rim_band("straw_tuft").unwrap();
+            assert!(
+                (-out..=inner).contains(&past),
+                "{past} past the line at {p}"
+            );
+            assert!(hex_reach(p) + reach <= APOTHEM);
+            for d in ring16() {
+                let q = p + reach * d;
+                let (h, slot) = g.surface.at(q.x, q.y).unwrap();
+                assert!(floor_slots("straw_tuft").contains(&slot), "{slot}");
+                assert!((h - i.pos.y).abs() < 0.1, "level ground");
+            }
+            n += 1;
+            near +=
+                usize::from(tufts.iter().any(|j| {
+                    *j != *i && j.pos.distance(i.pos) < 2.2 * footprint("straw_tuft").ground
+                }));
+        }
+        // Gaps: of 36 points round the rim, those with no tuft within 1.5 m.
+        bare += (0..36)
+            .filter(|k| {
+                let d = Vec2::from_angle((*k as f32) * TAU / 36.0);
+                let at = d * (APOTHEM - 2.4) / hex_reach(d);
+                tufts.iter().all(|i| i.pos.xz().distance(at) > 1.5)
+            })
+            .count();
+    }
+    let bare = bare as f32 / (36 * tiles) as f32;
+    println!(
+        "{n} of {planned} tufts on {tiles} tiles, {near} beside another, {bare} of the rim bare"
+    );
+    assert!(n * 10 >= planned * 9, "placed {n} of {planned}");
+    assert!(near * 10 >= n * 6, "in clumps: {near} of {n}");
+    assert!(
+        (0.25..0.7).contains(&bare),
+        "with gaps: {bare} of the rim bare"
+    );
+    for other in c.tiles().iter().filter(|d| rim_family(d)) {
+        assert!(
+            rim_line(other, Vec2::X).is_some(),
+            "{} has no rim",
+            other.id
+        );
+    }
+}
+
+/// Through the play system itself: a desert's rim tufts beside the edge go when a desert is placed
+/// there and come back, the same ones, when it is taken away; its other props never move, and a
+/// forest, whose pair pieces change the same way, keeps its layout untouched.
+#[test]
+fn rim_tufts_follow_a_neighbour_placed_and_removed() {
+    use super::super::{PlayCatalog, PlayKit, PlaySpawned, PlayTile, PlayView, packs::PlayPacks};
+    use hex_render::{ActiveScenario, Scenario};
+    let c = catalog();
+    let mut state = PlayScatter::default();
+    let mut kit: HashMap<String, Vec<KitPart>> = HashMap::new();
+    for id in ["desert", "forest"] {
+        let def = c.get(id).unwrap();
+        kit.extend(
+            ground_pieces(def, &c)
+                .iter()
+                .map(|(p, _)| (p.to_string(), vec![])),
+        );
+        for r in &def.props.scatter {
+            kit.extend(group(r.piece.as_str()).map(|p| (p.to_owned(), vec![])));
+        }
+        state.ground(def, &c, &kit, &mut |p| lod0(p)).unwrap();
+    }
+    let mut app = App::new();
+    app.insert_resource(ActiveScenario(Scenario::Play))
+        .insert_resource(PlayKit::Ready(kit))
+        .insert_resource(PlayPacks::new(
+            parse_manifest(MANIFEST).unwrap(),
+            hex_assets::TextureFamily::Png,
+        ))
+        .insert_resource(state)
+        .init_resource::<PlayView>()
+        .init_resource::<PlayCatalog>()
+        .init_resource::<PlaySpawned>()
+        .init_resource::<ScatterLayouts>()
+        .init_resource::<ScatterReport>()
+        .init_resource::<Assets<bevy::gltf::Gltf>>()
+        .init_resource::<Assets<bevy::gltf::GltfMesh>>()
+        .init_resource::<Assets<Mesh>>()
+        .add_systems(Update, sync);
+    // The desert at the origin, turned by 1, and two forests apart from it.
+    let (home, east) = (Axial::ORIGIN, Axial::new(1, 0));
+    let (wood, wood_east) = (Axial::new(9, 0), Axial::new(10, 0));
+    let show = |app: &mut App, tiles: &[(Axial, &str, u8)]| {
+        let world = app.world_mut();
+        let placed: Vec<(Axial, (PlayTile, Entity))> = tiles
+            .iter()
+            .map(|&(cell, tile, rotation)| {
+                let old = world.resource::<PlaySpawned>().tiles.get(&cell).cloned();
+                let t = PlayTile {
+                    cell,
+                    tile: tile.into(),
+                    rotation,
+                    level: 0,
+                };
+                let root = old.map_or_else(|| world.spawn(Transform::IDENTITY).id(), |o| o.1);
+                (cell, (t, root))
+            })
+            .collect();
+        let mut s = world.resource_mut::<PlaySpawned>();
+        s.tiles = placed.into_iter().collect();
+        let at = |cell: Axial| {
+            let &(_, tile, rot) = tiles.iter().find(|t| t.0 == cell)?;
+            Some((c.get(tile)?, rot, None))
+        };
+        s.pairs.update(&c, [home, east, wood, wood_east], at);
+        app.update();
+        let l = app.world().resource::<ScatterLayouts>();
+        [home, wood].map(|cell| l.tiles[&cell].layout.instances.clone())
+    };
+    let alone = [(home, "desert", 1), (wood, "forest", 0)];
+    let [open, trees] = show(&mut app, &alone);
+    let beside = [
+        alone[0],
+        alone[1],
+        (east, "desert", 4),
+        (wood_east, "forest", 0),
+    ];
+    let [closed, trees_beside] = show(&mut app, &beside);
+    let [again, _] = show(&mut app, &alone);
+    let def = c.get("desert").unwrap();
+    let mut want = Layout {
+        instances: open.clone(),
+        ..default()
+    };
+    // World edge 0 is the turned tile's local edge 5.
+    keep_open_rim(&mut want, def, 1 << 5);
+    assert!(closed.len() < open.len(), "the edge carried tufts");
+    assert_eq!(closed, want.instances);
+    assert_eq!(again, open);
+    assert_eq!(trees, trees_beside);
 }

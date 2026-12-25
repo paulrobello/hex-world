@@ -1,0 +1,20 @@
+[
+  {
+    "who": "pending (owner)",
+    "when": null,
+    "gate": "piece",
+    "status": "pending",
+    "revision": "desert rim straw tufts, first build",
+    "requested": "2026-12-24",
+    "notes": "Pending owner review; not an approval. A pair of small dry straw tufts, the scatter variant of straw_tuft on its atlas (ref-1). Follow-up the owner asked for with DEQ1 O1 (2026-12-24). Runtime scatter prop, refs assets-source/refs/desert. Review the sheet docs/checkpoints/straw-tuft/sheet.jpg and the six-view renders in assets-source/kit/straw_tuft_b/renders/."
+  },
+  {
+    "who": "Paul Robello (owner)",
+    "when": "2026-12-24",
+    "gate": "piece",
+    "status": "approved",
+    "revision": "desert rim straw tufts, first build",
+    "requested": "2026-12-24",
+    "notes": "Approved in chat (\"Approved using the recommendation.\") on 2026-12-24, after the in-engine review page (before and after stills): STR1 O1 merge, STQ1 O1 keep the density, STQ2 O1 the light winter snow is accepted. Evidence: docs/checkpoints/straw-tuft/sheet.jpg."
+  }
+]

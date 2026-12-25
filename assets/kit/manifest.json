@@ -1240,4 +1240,12 @@
     { "id": "sandstone_small_b", "pack": "desert", "kind": "prop", "glb": "p1/sandstone_small_b/sandstone_small_b.glb",
       "provenance": "assets-source/kit/sandstone_small_b/provenance.json",
       "slots": { "sandstone_small_b_rock": { "unique": true, "masks": true } },
-      "maps": { "albedo": "p1/sandstone_large/sandstone_large.albedo", "normal": "p1/sandstone_large/sandstone_large.normal", "orm": "p1/sandstone_large/sandstone_large.orm", "masks": "p1/sandstone_large/sandstone_large.masks" } } ] }
+      "maps": { "albedo": "p1/sandstone_large/sandstone_large.albedo", "normal": "p1/sandstone_large/sandstone_large.normal", "orm": "p1/sandstone_large/sandstone_large.orm", "masks": "p1/sandstone_large/sandstone_large.masks" } },
+    { "id": "straw_tuft", "pack": "desert", "kind": "prop", "glb": "p1/straw_tuft/straw_tuft.glb",
+      "provenance": "assets-source/kit/straw_tuft/provenance.json",
+      "slots": { "straw_tuft_blades": { "unique": true, "masks": true, "alphaCutoff": 0.5, "wind": 0.07 } },
+      "maps": { "albedo": "p1/straw_tuft/straw_tuft.albedo", "normal": "p1/straw_tuft/straw_tuft.normal", "orm": "p1/straw_tuft/straw_tuft.orm", "masks": "p1/straw_tuft/straw_tuft.masks" } },
+    { "id": "straw_tuft_b", "pack": "desert", "kind": "prop", "glb": "p1/straw_tuft_b/straw_tuft_b.glb",
+      "provenance": "assets-source/kit/straw_tuft_b/provenance.json",
+      "slots": { "straw_tuft_b_blades": { "unique": true, "masks": true, "alphaCutoff": 0.5, "wind": 0.07 } },
+      "maps": { "albedo": "p1/straw_tuft/straw_tuft.albedo", "normal": "p1/straw_tuft/straw_tuft.normal", "orm": "p1/straw_tuft/straw_tuft.orm", "masks": "p1/straw_tuft/straw_tuft.masks" } } ] }

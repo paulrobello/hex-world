@@ -97,6 +97,9 @@ Known Blender, bake, export and KTX2 traps, from the asset-pipeline research and
 - **Shoot a sparse alpha-tested piece past 150 m and 400 m in engine.** Per-mip tile coverage does not show a card that has shrunk under a pixel; the dry shrub vanished past 150 m with every gate green. A small opaque core in LOD1 and LOD2 holds the silhouette.
 - **A card's own facing carries no more than about a fifth of a dome normal**, or single cards render near black in engine (dry shrub, 2026-12-24).
 - **Check an evergreen entry with `--season autumn`.** `--kit_hooks autumn` tags every foliage slot and ignores the flag.
+- **The play camera looks down into a low tuft.** Give it two or three near-upright cards through the middle, or the outward ring reads as a bowl. Judge the still from about 40 degrees up (straw_tuft, 2026-12-24).
+- **Paint a solid ragged foot under thin blades, with an opaque core in every LOD**, not only LOD1 and LOD2. It cut flicker at 60 m to about half the dry shrubs' or less (straw_tuft, 2026-12-24).
+- **Lying snow on an `EVERGREEN_PIECES` slot is the needle dusting.** It follows the normal and a fixed cap, never the masks' R (straw_tuft, 2026-12-24).
 
 ## Coordinate frame and export
 - **Threaded tangents are not deterministic.** Blender 5.2.2's `Mesh.calc_tangents` (MikkTSpace, which the glTF exporter calls) runs threaded on large meshes, and its float sums follow the thread schedule (about 2e-7 of noise). An 11,468-tri body varied, while meshes of 7,148 tris or fewer never did. The exporter rounds TANGENT to 4 decimals, so a component that sits on a rounding tie flips between runs: `make kit-determinism` then differs in TANGENT only, with every other buffer identical. Export in a child Blender run with `-t 1` (hex-world `_massif.export_single_thread`, 2026-11-13). Re-rounding only moves the tie. To find the step, hash full-precision tangents from repeated `calc_tangents` calls in one process, not the rounded GLB.

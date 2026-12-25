@@ -28,6 +28,8 @@
             (piece: "cactus_barrel", density: 0.16),
             (piece: "cactus_prickly", density: 0.10),
             (piece: "shrub_desert", density: 0.38),
+            // Dry straw in clumps along the rim (DEQ1 O1). Last: a rule draws after those before it, so it moves none.
+            (piece: "straw_tuft", density: 5.4),
         ],
     ),
     raisable: true,

@@ -1,0 +1,31 @@
+{
+  "blender": "5.2.2 LTS",
+  "generator": {
+    "path": "scripts/blender/kit/straw_tuft_b.py",
+    "sha256": "4285dbc4aace65734ff9058cea64b98b6838f28dd04f16b0371125b02b083b23"
+  },
+  "generatorDeps": [
+    {
+      "path": "scripts/blender/kit/_desert.py",
+      "sha256": "ed3ce62a7c7ef9fec0356108ada20d597a3b1798af9c129ca47b60a50a6ba1ce"
+    },
+    {
+      "path": "scripts/blender/kit/_straw_tuft.py",
+      "sha256": "037dd9e845e17bf7cecd04c0bfea8559adbded6f113f5a7c00e7e33ebd38b38f"
+    }
+  ],
+  "lodTris": {
+    "straw_tuft_b_lod0": 96,
+    "straw_tuft_b_lod1": 38,
+    "straw_tuft_b_lod2": 10
+  },
+  "nodes": [
+    "straw_tuft_b",
+    "straw_tuft_b_collider",
+    "straw_tuft_b_lod0",
+    "straw_tuft_b_lod1",
+    "straw_tuft_b_lod2"
+  ],
+  "pieceId": "straw_tuft_b",
+  "sockets": []
+}

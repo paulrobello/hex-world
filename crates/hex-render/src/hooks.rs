@@ -341,14 +341,16 @@ pub fn is_foliage(p: &PieceEntry, slot: &Slot) -> bool {
         || (p.kind == PieceKind::Tree && slot.tileable.as_deref() != Some(BARK_SET))
 }
 
-/// Conifers: the forest pines and spruce saplings, whose needles stay on through the winter.
-pub const EVERGREEN_PIECES: [&str; 6] = [
+/// Conifers: the forest pines and spruce saplings, whose needles stay on through the winter; the desert's
+/// plants; and the dead straw of the rim tufts, which no season greens or reddens.
+pub const EVERGREEN_PIECES: [&str; 7] = [
     "tree_forest",
     "sapling_spruce",
     "shrub_desert",
     "cactus_saguaro",
     "cactus_column",
     "cactus_barrel",
+    "straw_tuft",
 ];
 
 /// A piece whose foliage is evergreen: a conifer of [`EVERGREEN_PIECES`] or one of its variants
