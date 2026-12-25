@@ -490,3 +490,15 @@ Branch `worktree-agent-aedecabdaa1442483` at `295033a` (the DEQ1 follow-up), pag
 - **STQ1.** Density: about 44% of the rim is bare and the tufts sit mostly on the sand side; ref-1 is almost continuous. O1 keep (recommended) / O2 denser, new stills before merging.
 - **STQ2.** Light winter snow on the tufts. O1 accept (recommended) / O2 more snow.
 - **ANSWER** (owner, 2026-12-24: "Approved using the recommendation."): STR1 O1 merge; STQ1 O1 keep the density; STQ2 O1 light winter snow accepted.
+
+## Tundra in the game (2026-12-24)
+
+Branch `worktree-agent-a1b39c91fe6c6e89c` (ground, edges, old snow and all six props, with the straw tufts merged in; gated at `5e06af4`), page https://artifacts.pardev.net/a/01a2aae88645772baba75e58e5de7264. Not merged. `kit-check`, `thumbs`, `checkall-ci` and `web-smoke` passed on MiniMac. Frame time against meadow in the same world (21 tundra tiles, High): 2.2 to 2.6 ms more from the high play camera (11.5 ms), a little less at closer play distance and near the ground (`docs/checkpoints/tundra/perf/`).
+
+- **TUR1.** Merge the tundra. O1 approve (recommended) / O2 changes needed.
+- **TUQ4.** Rim narrower and straighter than ref-1, olive grass seen only up close. O1 merge now, olive tufts as a follow-up with the straw's rim rule (recommended) / O2 leave the rim / O3 add them before merging.
+- **TUQ5.** Old snow patches smaller and flatter than ref-1. O1 keep (recommended) / O2 larger before merging.
+- **TUQ6.** Birches keep their leaves in winter. O1 keep (recommended) / O2 drop them, as a follow-up.
+- **TUQ7.** Birch flicker at play distance (0.08 to 0.16 held, up to 0.22 drifting), and the smaller birch nearly vanishes at 420 m. O1 accept if the video is fine (recommended) / O2 fix before merging.
+- **TUQ8.** Large boulder simpler than ref-3, flat lichen, near-black in shade. O1 accept (recommended) / O2 finer cracks and raised lichen.
+- **TUQ9.** 2.2 to 2.6 ms more in the high view. O1 merge now, look for the cause as a follow-up (recommended) / O2 bring it down before merging.
