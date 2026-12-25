@@ -481,3 +481,11 @@ Branch `worktree-agent-a04aeee88d09c02f1` (ground, edges, clay and all ten props
 - **TUQ2.** Birch height (the images show about twice the hiker's height). O1 about 1 m (recommended) / O2 as in the images / O3 about 0.5 m.
 - **TUQ3.** Scatter pieces in the first round. O1 all six (recommended) / O2 three: large boulder, one birch, stone heap.
 - **ANSWER** (owner, 2026-12-24: "approved use recomendations"): TUQ1 O1 all three references; TUQ2 O1 birches about 1 m; TUQ3 O1 all six scatter pieces.
+
+## Desert straw tufts in the game (2026-12-24)
+
+Branch `worktree-agent-aedecabdaa1442483` at `295033a` (the DEQ1 follow-up), page https://artifacts.pardev.net/a/01a2aab0ab4274cfbcb22c555c2d3ba7. Not merged. `kit-check`, `checkall-ci`, `thumbs` and `web-smoke` passed on MiniMac. 10 to 16 more kit draws in a 16-tile desert world; frame time not measured.
+
+- **STR1.** Merge the straw tufts. O1 approve (recommended) / O2 changes needed.
+- **STQ1.** Density: about 44% of the rim is bare and the tufts sit mostly on the sand side; ref-1 is almost continuous. O1 keep (recommended) / O2 denser, new stills before merging.
+- **STQ2.** Light winter snow on the tufts. O1 accept (recommended) / O2 more snow.
