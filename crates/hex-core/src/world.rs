@@ -177,6 +177,7 @@ fn kind_word(kind: SocketKind) -> &'static str {
         SocketKind::Ocean => "ocean",
         SocketKind::Rail => "rail",
         SocketKind::Sand => "sand",
+        SocketKind::Snow => "snow",
     }
 }
 
@@ -4104,7 +4105,7 @@ pub(crate) mod tests {
         assert_eq!(codes[3], "no_footprint_room");
         assert_eq!(codes[4], "river_uphill");
         assert_eq!(codes[5], "missing_grass");
-        assert_eq!(codes[codes.len() - 2], "slope_sand");
+        assert_eq!(codes[codes.len() - 2], "slope_snow");
         assert_eq!(codes.last().unwrap(), "own_slope");
     }
 

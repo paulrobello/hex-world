@@ -1,0 +1,31 @@
+{
+  "blender": "5.2.2 LTS",
+  "generator": {
+    "path": "scripts/blender/kit/boulder_frost_small.py",
+    "sha256": "b9a6e3779c15e8de7b4709e699cbd38f28a87c80e3f683df1bed4fa7c689104f"
+  },
+  "generatorDeps": [
+    {
+      "path": "scripts/blender/kit/_desert.py",
+      "sha256": "ed3ce62a7c7ef9fec0356108ada20d597a3b1798af9c129ca47b60a50a6ba1ce"
+    },
+    {
+      "path": "scripts/blender/kit/_frost.py",
+      "sha256": "243f4e0afbede6e9fa3d82553dc97a4e4f3dd777b51545aa2615dc4936ada00d"
+    }
+  ],
+  "lodTris": {
+    "boulder_frost_small_lod0": 626,
+    "boulder_frost_small_lod1": 170,
+    "boulder_frost_small_lod2": 58
+  },
+  "nodes": [
+    "boulder_frost_small",
+    "boulder_frost_small_collider",
+    "boulder_frost_small_lod0",
+    "boulder_frost_small_lod1",
+    "boulder_frost_small_lod2"
+  ],
+  "pieceId": "boulder_frost_small",
+  "sockets": []
+}

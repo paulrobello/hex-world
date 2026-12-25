@@ -1,0 +1,33 @@
+// The tundra (P6, owner BQ1, BQ2 and BQ4 O1, TUQ1-TUQ3 O1): moss and lichen in low hummocks on a base that
+// keeps a grass rim, so it joins meadow, forest and desert without a joint. Where two tundra tiles touch,
+// the tundra_tundra_edge pieces lay moss over the rim (`data/sockets.ron`), so a group reads as one ground.
+// It turns with the tile as the desert does (`TileDef::turn_for`).
+(
+    id: "tundra",
+    biome: Tundra,
+    base: "tundra_base",
+    look_period: Some(6),
+    edges: (
+        (kind: Snow),
+        (kind: Snow),
+        (kind: Snow),
+        (kind: Snow),
+        (kind: Snow),
+        (kind: Snow),
+    ),
+    props: (
+        scatter: [
+            // Old snow first (BQ4 O1: it lies all year): it fits only the base's level hollows, so
+            // nothing may take them before it.
+            (piece: "tundra_snow", density: 0.24),
+            (piece: "tundra_snow_small", density: 0.13),
+            // The approved scatter set (ref-3): the largest first, or it finds no room.
+            (piece: "boulder_frost_large", density: 0.16),
+            (piece: "boulder_frost_small", density: 0.28),
+            (piece: "birch_dwarf", density: 0.45),
+            (piece: "scree_frost", density: 0.20),
+            (piece: "moss_cushion", density: 0.36),
+        ],
+    ),
+    raisable: true,
+)

@@ -422,6 +422,22 @@
           "#f7ecdc"
         ]
       },
+      "socket-snow": {
+        "role": "tertiary",
+        "displayName": "Tundra",
+        "canonical": "rgb(180 212 224)",
+        "cssVar": "--k-N",
+        "tonalRamp": [
+          "#101f26",
+          "#1f3a45",
+          "#345867",
+          "#547d8d",
+          "#b4d4e0",
+          "#c8dfe8",
+          "#dbeaf0",
+          "#eef5f8"
+        ]
+      },
       "lod-0": {
         "role": "tertiary",
         "displayName": "LOD 0",

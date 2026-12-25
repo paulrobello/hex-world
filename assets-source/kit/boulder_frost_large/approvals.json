@@ -1,0 +1,20 @@
+[
+  {
+    "who": "pending (owner)",
+    "when": null,
+    "gate": "piece",
+    "status": "pending",
+    "revision": "tundra scatter props, first build",
+    "requested": "2026-12-24",
+    "notes": "Pending owner review; not an approval. The frost-split granite in three blocks; it owns the frost atlas (stones and moss). Runtime scatter prop, refs assets-source/refs/tundra (ref-3, approved 2026-12-24). Review the sheet docs/checkpoints/tundra-props/sheet.jpg and the six-view renders in assets-source/kit/boulder_frost_large/renders/."
+  },
+  {
+    "who": "Paul Robello (owner)",
+    "when": "2026-12-24",
+    "gate": "piece",
+    "status": "approved",
+    "revision": "tundra scatter props, first build",
+    "requested": "2026-12-24",
+    "notes": "Approved in chat (\"Approve with all recommendations.\") on 2026-12-24, after the in-engine review page (stills and a play-distance clip): TUR1 O1 merge, TUQ8 O1 the plain cracks and flat lichen are accepted. Evidence: docs/checkpoints/tundra/sheet.jpg."
+  }
+]

@@ -11,11 +11,11 @@ use super::super::APOTHEM;
 use crate::water::tiles::Coastline;
 
 use super::bands::{
-    BANK_REACH, BeachBand, DRIFT_YAW_JITTER, RIM_PACK, SAND_BORDER, SEABED_BORDER, SEABED_Y,
-    WATER_REST, beach_keep, coast_band, desert, dressing_cap, floor_ok, floor_slots, keep_dressing,
-    keep_water, level_within, lily, off_beach_band, off_pool_band, off_rim_band, off_water,
-    pool_band, pool_dry, rim_band, rim_keep, ring_band, river_band, seabed, spring_nodes,
-    verge_band, water_prop, water_stand,
+    BANK_REACH, BeachBand, DRIFT_YAW_JITTER, HOLLOW_LEVEL, HOLLOW_Y, MOSS_BORDER, RIM_PACK,
+    SAND_BORDER, SEABED_BORDER, SEABED_Y, WATER_REST, beach_keep, coast_band, desert, dressing_cap,
+    floor_ok, floor_slots, hollow, keep_dressing, keep_water, level_within, lily, off_beach_band,
+    off_pool_band, off_rim_band, off_water, pool_band, pool_dry, rim_band, rim_keep, ring_band,
+    river_band, seabed, spring_nodes, tundra, verge_band, water_prop, water_stand,
 };
 use super::surface::{Surface, Tri, member_tris};
 use super::tables::{
@@ -370,7 +370,8 @@ fn mask(
     // At its largest scale, from anywhere in its cell (a dart lands up to half a cell diagonal off).
     let inset = seabed(piece)
         .then_some(SEABED_BORDER)
-        .or(desert(piece).then_some(SAND_BORDER));
+        .or(desert(piece).then_some(SAND_BORDER))
+        .or(tundra(piece).then_some(MOSS_BORDER));
     let inset_border = inset.map(|inset| {
         APOTHEM
             - inset
@@ -379,7 +380,10 @@ fn mask(
     });
     // A dart lands up to half a cell diagonal off its cell's centre.
     let slop = RASTER * std::f32::consts::FRAC_1_SQRT_2;
-    let runs = DiscRuns::new(&disc, |k| on_floor(k) && wet(k));
+    let low = |k: usize| {
+        !hollow(piece) || raster[k].is_some_and(|(h, _)| (h - HOLLOW_Y).abs() <= HOLLOW_LEVEL)
+    };
+    let runs = DiscRuns::new(&disc, |k| on_floor(k) && wet(k) && low(k));
     let mut cells = vec![];
     for j in 0..CELLS {
         for i in 0..CELLS {

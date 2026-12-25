@@ -1,0 +1,111 @@
+{
+  "bakeStats": {
+    "alphaCoverageByMip": {
+      "tile_0": [
+        0.488,
+        0.492,
+        0.488,
+        0.485,
+        0.541,
+        0.49
+      ],
+      "tile_1": [
+        0.488,
+        0.493,
+        0.49,
+        0.488,
+        0.536,
+        0.49
+      ],
+      "tile_2": [
+        0.51,
+        0.515,
+        0.512,
+        0.515,
+        0.546,
+        0.571
+      ],
+      "tile_3": [
+        0.494,
+        0.498,
+        0.496,
+        0.495,
+        0.531,
+        0.531
+      ]
+    },
+    "slotTris": [
+      [
+        450,
+        720
+      ],
+      [
+        291,
+        120
+      ],
+      [
+        111,
+        60
+      ]
+    ],
+    "stems": 10,
+    "tris": [
+      1170,
+      411,
+      171
+    ]
+  },
+  "blender": "5.2.2 LTS",
+  "channels": {
+    "albedo": {
+      "colorspace": "srgb",
+      "size": 512
+    },
+    "masks": {
+      "colorspace": "linear",
+      "size": 256
+    },
+    "normal": {
+      "colorspace": "linear",
+      "size": 512
+    },
+    "orm": {
+      "colorspace": "linear",
+      "size": 256
+    }
+  },
+  "device": "none (numpy-drawn atlas, no Cycles bake)",
+  "lod2Drops": {},
+  "marginPx": 0,
+  "receiverSignature": "68cf888a1912e56720bf9365c9c6a401fae3f8fee43c9a7753f24732661bf404",
+  "samples": 0,
+  "shape": {
+    "colliderReach": 0.792,
+    "reach": 1.196,
+    "x": [
+      -0.906,
+      0.934
+    ],
+    "y": [
+      -0.722,
+      0.636
+    ],
+    "z": [
+      -0.157,
+      1.01
+    ]
+  },
+  "skipped": false,
+  "texelDensityPxPerM": {
+    "birch_dwarf_leaves": {
+      "max": 1578.9,
+      "median": 1378.0,
+      "min": 1204.4
+    },
+    "birch_dwarf_stems": {
+      "max": 802.7,
+      "median": 467.8,
+      "min": 275.9
+    }
+  }
+}

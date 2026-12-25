@@ -506,7 +506,7 @@ mod tests {
         assert_eq!(
             p.order,
             vec![
-                CORE_PACK, "props", "forest", "hero", "village", "water", "desert"
+                CORE_PACK, "props", "forest", "hero", "village", "water", "desert", "tundra"
             ]
         );
         assert!(p.packs.values().all(|k| k.state == PackState::Idle));

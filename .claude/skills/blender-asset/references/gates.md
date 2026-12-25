@@ -7,6 +7,8 @@
 
 Before booking the full gate, run `make shots-test` and `cargo test --workspace`. `cargo test -p hex-render` alone skips the showcase layout pin (`PINNED_LEN`, `PINNED_HASH` in `kit_scene.rs`), which every new showcase piece moves, and a new shots target needs the table in `docs/agent-operability.md` regenerated (`python3 scripts/shots/targets.py --markdown`).
 
+Tune a world-space shader noise in numpy first: the hash is integer maths and copies exactly, so patches can be judged over the real albedo in about a second without the GPU.
+
 | Check | Threshold | Source | Pinned by |
 |---|---|---|---|
 | Kit piece LOD0 tris | ≤ 4,000 | PRD §10 | `kit_gate::geometry_budgets_lods_sockets_border` |

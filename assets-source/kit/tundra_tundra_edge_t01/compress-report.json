@@ -1,0 +1,90 @@
+{
+  "name": "tundra_tundra_edge_t01",
+  "date": "2026-12-24T23:57:20.058Z",
+  "toolVersions": {
+    "gltfTransform": "4.5.1",
+    "meshoptimizer": "1.3.0",
+    "ktxSoftware": "ktx version: v4.4.2",
+    "node": "v26.15.1"
+  },
+  "settings": {
+    "meshopt": "EXT_meshopt_compression QUANTIZE (FLOAT attributes)",
+    "uastcQuality": 4,
+    "uastcThreads": 1,
+    "uastcAslrOff": true,
+    "zstd": 18,
+    "rdo": {
+      "albedo": {
+        "srgb": true,
+        "rdo": 0.5,
+        "normalize": false
+      },
+      "emissive": {
+        "srgb": true,
+        "rdo": 0.5,
+        "normalize": false
+      },
+      "normal": {
+        "srgb": false,
+        "rdo": 0.25,
+        "normalize": true
+      },
+      "orm": {
+        "srgb": false,
+        "rdo": 0.5,
+        "normalize": false
+      },
+      "masks": {
+        "srgb": false,
+        "rdo": 0.5,
+        "normalize": false
+      }
+    }
+  },
+  "textureEncodes": [
+    {
+      "channel": "masks",
+      "family": "bc7",
+      "path": "assets/kit/p1/tundra_tundra_edge_t01/tundra_tundra_edge_t01.masks.bc7.ktx2",
+      "format": "BC7_UNORM",
+      "transfer": "linear",
+      "vkFormat": 145,
+      "levels": 9,
+      "bytes": 699,
+      "sha256": "1be4aaa3cb615f127d1512da127794b9ea8769a7c03d838de4a9bae19ab130d6"
+    },
+    {
+      "channel": "masks",
+      "family": "astc",
+      "path": "assets/kit/p1/tundra_tundra_edge_t01/tundra_tundra_edge_t01.masks.astc.ktx2",
+      "format": "ASTC_UNORM",
+      "transfer": "linear",
+      "vkFormat": 157,
+      "levels": 9,
+      "bytes": 699,
+      "sha256": "4abcd39fd70b4f65d8704de749ae648bf95b68112cd1f47cf83792b9fb730993"
+    },
+    {
+      "channel": "masks",
+      "family": "png",
+      "path": "assets/kit/p1/tundra_tundra_edge_t01/tundra_tundra_edge_t01.masks.png",
+      "format": "PNG",
+      "transfer": "linear",
+      "bytes": 1854,
+      "sha256": "5844da36427077503e967eeaf84f6e18a9f962931ff1236d17d048420745ba97"
+    }
+  ],
+  "budgets": {
+    "class": "piece",
+    "ktxMax": 1500000,
+    "ktxBytes": {
+      "bc7": 699,
+      "astc": 699
+    },
+    "glbBytes": 24924
+  },
+  "glb": {
+    "bytes": 24924,
+    "sha256": "b1b31c4967d820521d0b68f6def52c4c4bfa8c25d706b47aa695610ac5d3e2f3"
+  }
+}

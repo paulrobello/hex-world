@@ -1,0 +1,31 @@
+{
+  "blender": "5.2.2 LTS",
+  "generator": {
+    "path": "scripts/blender/kit/birch_dwarf_b.py",
+    "sha256": "f682f7a103d24eb93768edf2ae50b7ab74074da335a19f845ab14ca5f5cc13c3"
+  },
+  "generatorDeps": [
+    {
+      "path": "scripts/blender/kit/_birch.py",
+      "sha256": "202c7bdd2495f51d78d222720b48b91cc13ed2dbd3c0eeaba53b6a24b910ae83"
+    },
+    {
+      "path": "scripts/blender/kit/_desert.py",
+      "sha256": "ed3ce62a7c7ef9fec0356108ada20d597a3b1798af9c129ca47b60a50a6ba1ce"
+    }
+  ],
+  "lodTris": {
+    "birch_dwarf_b_lod0": 738,
+    "birch_dwarf_b_lod1": 297,
+    "birch_dwarf_b_lod2": 105
+  },
+  "nodes": [
+    "birch_dwarf_b",
+    "birch_dwarf_b_collider",
+    "birch_dwarf_b_lod0",
+    "birch_dwarf_b_lod1",
+    "birch_dwarf_b_lod2"
+  ],
+  "pieceId": "birch_dwarf_b",
+  "sockets": []
+}

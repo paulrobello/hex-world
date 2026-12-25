@@ -104,7 +104,7 @@ fn same_seed_and_edits_give_identical_poses_over_1000_ticks() {
 fn cars_never_leave_the_road_graph() {
     // Seeds whose random walks carry enough traffic for the car-tick floor below; the walk draws
     // from the catalog, so a new tile changes every world.
-    for seed in [1u64, 2, 4] {
+    for seed in [1u64, 2, 5] {
         let mut scene = Scene::new(seed, busy());
         let mut rng = TestRng(seed * 31);
         for _ in 0..200 {

@@ -193,6 +193,7 @@ export const KIND_NAME: Record<SocketKind, string> = {
   Ocean: "Ocean",
   Rail: "Rail",
   Sand: "Desert",
+  Snow: "Tundra",
 };
 const lower = (k: SocketKind): string => KIND_NAME[k].toLowerCase();
 const cap = (s: string): string => s.charAt(0).toUpperCase() + s.slice(1);
@@ -226,14 +227,14 @@ export function entrySummary(entry: PickerEntry): string {
 /** The socket kinds around a slot, by world edge, null where nothing touches it (`play.fits.needs`). */
 export type Kinds = (SocketKind | null)[];
 
-const LINE_ORDER: SocketKind[] = ["River", "Road", "Rail", "Ocean", "Beach", "Sand", "Forest", "Grass"];
+const LINE_ORDER: SocketKind[] = ["River", "Road", "Rail", "Ocean", "Beach", "Sand", "Snow", "Forest", "Grass"];
 /** Kinds that carry a lane: they meet only their own kind, so the key names them first. */
 const isLane = (k: SocketKind): boolean => k === "Road" || k === "River" || k === "Rail";
 
 /**
  * What the slot key prints: lanes first ("River on one edge"), then what may sit beside them. A
  * stopped rail end (`stopped`, by world edge) takes a tile without rail as grass (owner,
- * 2026-10-25), so its line names both ("Rail, grass, forest or desert on one edge"), after any rail line.
+ * 2026-10-25), so its line names both ("Rail, grass, forest, desert or tundra on one edge"), after any rail line.
  */
 export function needLines(needs: Kinds, stopped: readonly boolean[] = []): { kind: SocketKind; text: string }[] {
   const edges = needs.flatMap((n, w) => (n == null ? [] : [{ kind: n, stop: n === "Rail" && stopped[w] === true }]));
@@ -261,6 +262,7 @@ const CARRY: Record<SocketKind, string> = {
   Ocean: "the sea",
   Beach: "a beach",
   Sand: "desert",
+  Snow: "tundra",
   Forest: "forest",
   Grass: "grass",
 };

@@ -1,0 +1,20 @@
+[
+  {
+    "who": "pending (owner)",
+    "when": null,
+    "gate": "piece",
+    "status": "pending",
+    "revision": "tundra ground, first build",
+    "requested": "2026-12-24",
+    "notes": "Pending owner review; not an approval. The overlay between two tundra tiles, tapering at its second corner. Refs assets-source/refs/tundra (approved 2026-12-24). Review docs/checkpoints/tundra/sheet.jpg and the six-view renders in assets-source/kit/tundra_tundra_edge_t10/renders/."
+  },
+  {
+    "who": "Paul Robello (owner)",
+    "when": "2026-12-24",
+    "gate": "piece",
+    "status": "approved",
+    "revision": "tundra ground, first build",
+    "requested": "2026-12-24",
+    "notes": "Approved in chat (\"Approve with all recommendations.\") on 2026-12-24, after the in-engine review page (stills and a play-distance clip): TUR1 O1 merge. Evidence: docs/checkpoints/tundra/sheet.jpg."
+  }
+]

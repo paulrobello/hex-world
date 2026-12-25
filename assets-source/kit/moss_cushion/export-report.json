@@ -1,0 +1,31 @@
+{
+  "blender": "5.2.2 LTS",
+  "generator": {
+    "path": "scripts/blender/kit/moss_cushion.py",
+    "sha256": "5cb7f10381a926eb2b327f7b67cc6f45c9aa6ec73238dbf90ffb87331c14bb29"
+  },
+  "generatorDeps": [
+    {
+      "path": "scripts/blender/kit/_desert.py",
+      "sha256": "ed3ce62a7c7ef9fec0356108ada20d597a3b1798af9c129ca47b60a50a6ba1ce"
+    },
+    {
+      "path": "scripts/blender/kit/_frost.py",
+      "sha256": "243f4e0afbede6e9fa3d82553dc97a4e4f3dd777b51545aa2615dc4936ada00d"
+    }
+  ],
+  "lodTris": {
+    "moss_cushion_lod0": 630,
+    "moss_cushion_lod1": 234,
+    "moss_cushion_lod2": 63
+  },
+  "nodes": [
+    "moss_cushion",
+    "moss_cushion_collider",
+    "moss_cushion_lod0",
+    "moss_cushion_lod1",
+    "moss_cushion_lod2"
+  ],
+  "pieceId": "moss_cushion",
+  "sockets": []
+}

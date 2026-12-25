@@ -275,6 +275,7 @@ fn role_rgb(role: Role) -> [u8; 3] {
         Role::Base(Biome::Beach) => socket_rgb(SocketKind::Beach),
         Role::Base(Biome::Ocean) => socket_rgb(SocketKind::Ocean),
         Role::Base(Biome::Desert) => socket_rgb(SocketKind::Sand),
+        Role::Base(Biome::Tundra) => socket_rgb(SocketKind::Snow),
         Role::Lane(k) => socket_rgb(k),
         Role::Centre => BUILDING,
         Role::Tree => socket_rgb(SocketKind::Forest),

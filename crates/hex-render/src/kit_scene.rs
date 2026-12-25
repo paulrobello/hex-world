@@ -101,6 +101,7 @@ pub fn kit_layout() -> Vec<Placement> {
     block_hero_oak_variants(&mut v);
     block_waterfalls(&mut v);
     block_desert_props(&mut v);
+    block_tundra_props(&mut v);
     v
 }
 
@@ -717,6 +718,28 @@ const DESERT_PROPS: &[(&str, [f32; 2], f32, f32)] = &[
     ("straw_tuft_b", [-11.0, 2.4], 0.0, 0.0),
 ];
 
+fn block_tundra_props(v: &mut Vec<Placement>) {
+    // The tundra scatter set (refs approved 2026-12-24) in ref-3's two rows on its own ground at
+    // (7, 1), east of the desert props.
+    v.push(place("tundra_base", 7, 1, 0));
+    for &(piece, at, yaw_deg, y) in TUNDRA_PROPS {
+        v.push(Placement {
+            y,
+            ..hero(piece, 7, 1, at, yaw_deg)
+        });
+    }
+}
+
+/// (piece, at, yaw, height) of the tundra props at (7, 1).
+const TUNDRA_PROPS: &[(&str, [f32; 2], f32, f32)] = &[
+    ("boulder_frost_large", [-3.6, -2.4], 0.0, -0.090),
+    ("boulder_frost_small", [-2.9, 2.2], 0.0, 0.008),
+    ("birch_dwarf", [0.6, -2.0], 0.0, 0.044),
+    ("birch_dwarf_b", [3.2, -1.8], 0.0, 0.139),
+    ("scree_frost", [0.1, 2.2], 0.0, -0.072),
+    ("moss_cushion", [2.8, 2.2], 0.0, -0.090),
+];
+
 fn block_waterfalls(v: &mut Vec<Placement>) {
     for (drop, q, r) in WATERFALL_BLOCK {
         let y = f32::from(drop) * hex_core::LEVEL_STEP;
@@ -1325,8 +1348,8 @@ mod tests {
     use super::*;
     use hex_assets::parse_manifest;
 
-    const PINNED_LEN: usize = 314;
-    const PINNED_HASH: u64 = 0xcb22_9dec_6f03_3235;
+    const PINNED_LEN: usize = 321;
+    const PINNED_HASH: u64 = 0x52c2_15ab_b65d_edf6;
 
     /// Every prop, tree and hero piece of the manifest is placed by [`kit_layout`] or has a
     /// `data/pieces.ron` `showcase: NotShowcased(reason)`, and no such piece is placed, so a new

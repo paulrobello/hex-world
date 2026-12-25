@@ -1,0 +1,20 @@
+[
+  {
+    "who": "pending (owner)",
+    "when": null,
+    "gate": "piece",
+    "status": "pending",
+    "revision": "tundra ground, first build",
+    "requested": "2026-12-24",
+    "notes": "Pending owner review; not an approval. The tundra tile's base: a meadow grass rim turning to dull olive, then brown-green moss with low hummocks (0.41 m at most) and five shallow level hollows that hold the old snow. The moss colours come from the kit shader in world space, so they run on across tiles. Refs assets-source/refs/tundra (approved 2026-12-24). Review docs/checkpoints/tundra/sheet.jpg and the six-view renders in assets-source/kit/tundra_base/renders/."
+  },
+  {
+    "who": "Paul Robello (owner)",
+    "when": "2026-12-24",
+    "gate": "piece",
+    "status": "approved",
+    "revision": "tundra ground, first build",
+    "requested": "2026-12-24",
+    "notes": "Approved in chat (\"Approve with all recommendations.\") on 2026-12-24, after the in-engine review page (stills and a play-distance clip): TUR1 O1 merge, TUQ4 O1 the rim is accepted with olive tufts to follow, TUQ9 O1 the high view's cost is a follow-up. Evidence: docs/checkpoints/tundra/sheet.jpg."
+  }
+]

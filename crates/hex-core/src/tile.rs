@@ -60,6 +60,7 @@ pub enum Biome {
     Beach,
     Ocean,
     Desert,
+    Tundra,
 }
 
 /// Edge pieces of a tile: derived from its sockets (`data/sockets.ron` `edge_pieces`) unless listed.
@@ -519,10 +520,10 @@ impl TileDef {
     }
 
     /// The turn an unturned ghost of this tile starts at on `cell`, or `None` for the first legal one.
-    /// The desert's dunes turn with it and its sockets are all alike, so without this every tile of
-    /// a group would show the same dunes the same way round. A turn the player picks (R) wins.
+    /// The desert's dunes and the tundra's hummocks turn with the tile and its sockets are all alike,
+    /// so without this every tile of a group would show the same ground the same way round. A turn the player picks (R) wins.
     pub fn turn_for(&self, cell: Axial) -> Option<u8> {
-        (self.biome == Biome::Desert).then(|| {
+        matches!(self.biome, Biome::Desert | Biome::Tundra).then(|| {
             // Two neighbours never share a turn (`neighbouring_deserts_start_at_different_turns`).
             let blocks = cell.q.div_euclid(3) + cell.r.div_euclid(4);
             (5 * cell.q + 4 * cell.r + 4 * blocks).rem_euclid(6) as u8
@@ -1271,6 +1272,8 @@ mod tests {
                 }
             }
         }
+        let (tundra, cell) = (c.get("tundra").unwrap(), Axial::new(4, -7));
+        assert_eq!(tundra.turn_for(cell), desert.turn_for(cell));
         assert_eq!(c.get("meadow").unwrap().turn_for(Axial::ORIGIN), None);
         assert_eq!(c.get("wheat_field").unwrap().turn_for(Axial::ORIGIN), None);
     }

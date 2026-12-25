@@ -1,0 +1,183 @@
+{
+  "name": "birch_dwarf",
+  "date": "2026-12-25T00:09:20.852Z",
+  "toolVersions": {
+    "gltfTransform": "4.5.1",
+    "meshoptimizer": "1.3.0",
+    "ktxSoftware": "ktx version: v4.4.2",
+    "node": "v26.15.1"
+  },
+  "settings": {
+    "meshopt": "EXT_meshopt_compression QUANTIZE (FLOAT attributes)",
+    "uastcQuality": 4,
+    "uastcThreads": 1,
+    "uastcAslrOff": true,
+    "zstd": 18,
+    "rdo": {
+      "albedo": {
+        "srgb": true,
+        "rdo": 0.5,
+        "normalize": false
+      },
+      "emissive": {
+        "srgb": true,
+        "rdo": 0.5,
+        "normalize": false
+      },
+      "normal": {
+        "srgb": false,
+        "rdo": 0.25,
+        "normalize": true
+      },
+      "orm": {
+        "srgb": false,
+        "rdo": 0.5,
+        "normalize": false
+      },
+      "masks": {
+        "srgb": false,
+        "rdo": 0.5,
+        "normalize": false
+      }
+    }
+  },
+  "textureEncodes": [
+    {
+      "channel": "albedo",
+      "family": "bc7",
+      "path": "assets/kit/p1/birch_dwarf/birch_dwarf.albedo.bc7.ktx2",
+      "format": "BC7_SRGB",
+      "transfer": "srgb",
+      "vkFormat": 146,
+      "levels": 10,
+      "bytes": 137685,
+      "sha256": "9ca4e14de34e8c3db8612fdbbeac2370fc17a6b66bc998b6f51487f0bc9770c9"
+    },
+    {
+      "channel": "albedo",
+      "family": "astc",
+      "path": "assets/kit/p1/birch_dwarf/birch_dwarf.albedo.astc.ktx2",
+      "format": "ASTC_SRGB",
+      "transfer": "srgb",
+      "vkFormat": 158,
+      "levels": 10,
+      "bytes": 137170,
+      "sha256": "62ef613ab84d5418e2ad60fe4fbf43f5406d3cdca969d8f8547c9486af7b6cf3"
+    },
+    {
+      "channel": "albedo",
+      "family": "png",
+      "path": "assets/kit/p1/birch_dwarf/birch_dwarf.albedo.png",
+      "format": "PNG",
+      "transfer": "srgb",
+      "bytes": 175875,
+      "sha256": "f2bc7159279b3a250822b0682a7194458647609db1f3d4c817bb868bd172cc0e"
+    },
+    {
+      "channel": "masks",
+      "family": "bc7",
+      "path": "assets/kit/p1/birch_dwarf/birch_dwarf.masks.bc7.ktx2",
+      "format": "BC7_UNORM",
+      "transfer": "linear",
+      "vkFormat": 145,
+      "levels": 9,
+      "bytes": 699,
+      "sha256": "e46158be92671fd29e3871811579c98d501777eee1e813ae62eaefe4fdc17295"
+    },
+    {
+      "channel": "masks",
+      "family": "astc",
+      "path": "assets/kit/p1/birch_dwarf/birch_dwarf.masks.astc.ktx2",
+      "format": "ASTC_UNORM",
+      "transfer": "linear",
+      "vkFormat": 157,
+      "levels": 9,
+      "bytes": 699,
+      "sha256": "938a50f2c335109a24533cbb5710fe882289d4e985dd07d251b7fd7cc3e56f7b"
+    },
+    {
+      "channel": "masks",
+      "family": "png",
+      "path": "assets/kit/p1/birch_dwarf/birch_dwarf.masks.png",
+      "format": "PNG",
+      "transfer": "linear",
+      "bytes": 1854,
+      "sha256": "716051a6ce41fe7fc06b926f0a993a37b76050274932dc3f618a875a0a72cdd5"
+    },
+    {
+      "channel": "normal",
+      "family": "bc7",
+      "path": "assets/kit/p1/birch_dwarf/birch_dwarf.normal.bc7.ktx2",
+      "format": "BC7_UNORM",
+      "transfer": "linear",
+      "vkFormat": 145,
+      "levels": 10,
+      "bytes": 84734,
+      "sha256": "c491328763d81ad46f82f92f4545a7e2dc1d9a5b56b0c7da4e3c0c34224e424c"
+    },
+    {
+      "channel": "normal",
+      "family": "astc",
+      "path": "assets/kit/p1/birch_dwarf/birch_dwarf.normal.astc.ktx2",
+      "format": "ASTC_UNORM",
+      "transfer": "linear",
+      "vkFormat": 157,
+      "levels": 10,
+      "bytes": 85142,
+      "sha256": "629a7d6887b25ec766f5ff5b995725fb43feed2f1eca8f666ad0d02106ef68f8"
+    },
+    {
+      "channel": "normal",
+      "family": "png",
+      "path": "assets/kit/p1/birch_dwarf/birch_dwarf.normal.png",
+      "format": "PNG",
+      "transfer": "linear",
+      "bytes": 99627,
+      "sha256": "4787198923111fc5896e506d4555915b8f3e69a67417912ea5448e6750f54f0e"
+    },
+    {
+      "channel": "orm",
+      "family": "bc7",
+      "path": "assets/kit/p1/birch_dwarf/birch_dwarf.orm.bc7.ktx2",
+      "format": "BC7_UNORM",
+      "transfer": "linear",
+      "vkFormat": 145,
+      "levels": 9,
+      "bytes": 15057,
+      "sha256": "da0f07310120824efecb6a9158cc10360e2ac55a77d924b373d009cb4b76828d"
+    },
+    {
+      "channel": "orm",
+      "family": "astc",
+      "path": "assets/kit/p1/birch_dwarf/birch_dwarf.orm.astc.ktx2",
+      "format": "ASTC_UNORM",
+      "transfer": "linear",
+      "vkFormat": 157,
+      "levels": 9,
+      "bytes": 15055,
+      "sha256": "a56254936aacc07fa93ad18f9c2b0b31f8adde8dfcd738c221fd3a0eb7be7501"
+    },
+    {
+      "channel": "orm",
+      "family": "png",
+      "path": "assets/kit/p1/birch_dwarf/birch_dwarf.orm.png",
+      "format": "PNG",
+      "transfer": "linear",
+      "bytes": 11609,
+      "sha256": "97616f76e3f2ba88a6131e3d42990e80388ca8aaededc024da2058cbe261e140"
+    }
+  ],
+  "budgets": {
+    "class": "piece",
+    "ktxMax": 1500000,
+    "ktxBytes": {
+      "bc7": 238175,
+      "astc": 238066
+    },
+    "glbBytes": 120072
+  },
+  "glb": {
+    "bytes": 120072,
+    "sha256": "d3e38b906687c4bebe8859c680dddc02b40286773b047d9fed379e14d31128fc"
+  }
+}

@@ -78,6 +78,10 @@ pub const FLAG_WILDFLOWER: u32 = 16384;
 pub const FLAG_STRAW: u32 = 32768;
 /// A tileable set projected straight down (`TileSet::planar`): world x and z are its UV on any slope.
 pub const FLAG_PLANAR: u32 = 65536;
+/// A tileable set tinted by the world-space mottle (`TileSet::mottle`, `kit_common.wesl` `mottle`).
+pub const FLAG_MOTTLE: u32 = 131072;
+/// Old snow that turns back into its set's ground under lying snow (`Slot::old_snow`).
+pub const FLAG_OLD_SNOW: u32 = 262144;
 
 /// The tunnel bore pieces: their interior slots and the road or rail surface they carry are
 /// sheltered from the weather.
@@ -185,6 +189,10 @@ pub struct SlotRequests {
     pub tile: Option<([MapRequest; 3], f32)>,
     /// The tileable set is projected straight down (`TileSet::planar`).
     pub planar: bool,
+    /// The tileable set takes the world-space mottle (`TileSet::mottle`).
+    pub mottle: bool,
+    /// Old snow on the set's ground (`Slot::old_snow`).
+    pub old_snow: bool,
     /// The tile is mapped on UV0 scaled by this factor, not in world space (`Slot::tile_uv_scale`).
     pub tile_uv_scale: Option<f32>,
     pub unique: Vec<(Channel, MapRequest)>,
@@ -268,6 +276,8 @@ pub fn slot_requests(
         ));
         out.tile_uv_scale = slot.tile_uv_scale;
         out.planar = set.planar;
+        out.mottle = set.mottle;
+        out.old_snow = slot.old_snow;
     }
     if slot.unique {
         for ch in [
@@ -317,6 +327,12 @@ pub fn params_for(r: &SlotRequests, hooks: KitHooks) -> KitParams {
         flags |= FLAG_TILEABLE;
         if r.planar {
             flags |= FLAG_PLANAR;
+        }
+        if r.mottle {
+            flags |= FLAG_MOTTLE;
+        }
+        if r.old_snow {
+            flags |= FLAG_OLD_SNOW;
         }
     }
     if r.masks.is_some() {
@@ -636,6 +652,31 @@ mod tests {
         assert_eq!(flags(&planar) & FLAG_PLANAR, FLAG_PLANAR);
         let common = include_str!("kit_common.wesl");
         assert!(common.contains(&format!("const FLAG_PLANAR: u32 = {FLAG_PLANAR}u;")));
+    }
+
+    /// Only a `mottle` set and an `oldSnow` slot take their flags, and the shader reads the same bits.
+    #[test]
+    fn mottle_and_old_snow_flags() {
+        let flags = |json: &str| {
+            let m = parse_manifest(json).unwrap();
+            let p = &m.pieces[0];
+            let r = slot_requests(&m, p, &p.slots["b_cap"], TextureFamily::Bc7).unwrap();
+            params_for(&r, KitHooks::None).flags & (FLAG_MOTTLE | FLAG_OLD_SNOW)
+        };
+        assert_eq!(flags(M), 0);
+        let mottle = M.replace(r#""tileM":2.0"#, r#""tileM":2.0,"mottle":true"#);
+        assert_eq!(flags(&mottle), FLAG_MOTTLE);
+        let m = parse_manifest(include_str!("../../../assets/kit/manifest.json")).unwrap();
+        for p in &m.pieces {
+            for (name, slot) in &p.slots {
+                let r = slot_requests(&m, p, slot, TextureFamily::Bc7).unwrap();
+                let on = params_for(&r, KitHooks::None).flags & FLAG_OLD_SNOW != 0;
+                assert_eq!(on, p.id.starts_with("tundra_snow"), "{} {name}", p.id);
+            }
+        }
+        let common = include_str!("kit_common.wesl");
+        assert!(common.contains(&format!("const FLAG_MOTTLE: u32 = {FLAG_MOTTLE}u;")));
+        assert!(common.contains(&format!("const FLAG_OLD_SNOW: u32 = {FLAG_OLD_SNOW}u;")));
     }
 
     /// A `wetBand` slot takes the live band with the swash amplitude and its tint's wetness; every

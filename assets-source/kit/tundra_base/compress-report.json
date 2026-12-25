@@ -1,0 +1,90 @@
+{
+  "name": "tundra_base",
+  "date": "2026-12-24T23:57:04.160Z",
+  "toolVersions": {
+    "gltfTransform": "4.5.1",
+    "meshoptimizer": "1.3.0",
+    "ktxSoftware": "ktx version: v4.4.2",
+    "node": "v26.15.1"
+  },
+  "settings": {
+    "meshopt": "EXT_meshopt_compression QUANTIZE (FLOAT attributes)",
+    "uastcQuality": 4,
+    "uastcThreads": 1,
+    "uastcAslrOff": true,
+    "zstd": 18,
+    "rdo": {
+      "albedo": {
+        "srgb": true,
+        "rdo": 0.5,
+        "normalize": false
+      },
+      "emissive": {
+        "srgb": true,
+        "rdo": 0.5,
+        "normalize": false
+      },
+      "normal": {
+        "srgb": false,
+        "rdo": 0.25,
+        "normalize": true
+      },
+      "orm": {
+        "srgb": false,
+        "rdo": 0.5,
+        "normalize": false
+      },
+      "masks": {
+        "srgb": false,
+        "rdo": 0.5,
+        "normalize": false
+      }
+    }
+  },
+  "textureEncodes": [
+    {
+      "channel": "masks",
+      "family": "bc7",
+      "path": "assets/kit/p1/tundra_base/tundra_base.masks.bc7.ktx2",
+      "format": "BC7_UNORM",
+      "transfer": "linear",
+      "vkFormat": 145,
+      "levels": 11,
+      "bytes": 191398,
+      "sha256": "23f657d1471f3394592b15e2a9dabf014c5fa8615717b9c7389bce9bf84fe814"
+    },
+    {
+      "channel": "masks",
+      "family": "astc",
+      "path": "assets/kit/p1/tundra_base/tundra_base.masks.astc.ktx2",
+      "format": "ASTC_UNORM",
+      "transfer": "linear",
+      "vkFormat": 157,
+      "levels": 11,
+      "bytes": 194381,
+      "sha256": "71177fb21753bdf1f91676b78b5e4a312f7a2d4c64bb7d106d7050f8054fbc52"
+    },
+    {
+      "channel": "masks",
+      "family": "png",
+      "path": "assets/kit/p1/tundra_base/tundra_base.masks.png",
+      "format": "PNG",
+      "transfer": "linear",
+      "bytes": 379331,
+      "sha256": "a9b5e2d199b83a1b05462457f092ee0a4674d7836a6231d6a78a719b24a4b63d"
+    }
+  ],
+  "budgets": {
+    "class": "piece",
+    "ktxMax": 1500000,
+    "ktxBytes": {
+      "bc7": 191398,
+      "astc": 194381
+    },
+    "glbBytes": 118888
+  },
+  "glb": {
+    "bytes": 118888,
+    "sha256": "823a1b5bdb98b238b998b207f3bcc6fd2753405952ed190f74aab281f1cbef1c"
+  }
+}

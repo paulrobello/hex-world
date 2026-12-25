@@ -1,0 +1,56 @@
+{
+ "birch_dwarf": {
+  "held-60m": 0.126,
+  "drift-60m": 0.175,
+  "held-110m": 0.124,
+  "drift-110m": 0.173
+ },
+ "birch_dwarf_b": {
+  "held-60m": 0.126,
+  "drift-60m": 0.188,
+  "held-110m": 0.162,
+  "drift-110m": 0.178
+ },
+ "boulder_frost_large": {
+  "held-60m": 0.029,
+  "drift-60m": 0.075,
+  "held-110m": 0.04,
+  "drift-110m": 0.081
+ },
+ "boulder_frost_small": {
+  "held-60m": 0.034,
+  "drift-60m": 0.092,
+  "held-110m": 0.059,
+  "drift-110m": 0.102
+ },
+ "scree_frost": {
+  "held-60m": 0.04,
+  "drift-60m": 0.109,
+  "held-110m": 0.049,
+  "drift-110m": 0.111
+ },
+ "moss_cushion": {
+  "held-60m": 0.049,
+  "drift-60m": 0.128,
+  "held-110m": 0.062,
+  "drift-110m": 0.123
+ },
+ "shrub_desert": {
+  "held-60m": 0.193,
+  "drift-60m": 0.189,
+  "held-110m": 0.271,
+  "drift-110m": 0.312
+ },
+ "shrub_desert_b": {
+  "held-60m": 0.192,
+  "drift-60m": 0.204,
+  "held-110m": 0.193,
+  "drift-110m": 0.224
+ },
+ "sandstone_small": {
+  "held-60m": 0.049,
+  "drift-60m": 0.121,
+  "held-110m": 0.049,
+  "drift-110m": 0.13
+ }
+}

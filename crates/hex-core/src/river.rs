@@ -133,7 +133,11 @@ fn has_coastline(def: &TileDef, rotation: u8) -> bool {
     let land = |w: u8| {
         matches!(
             kind(w),
-            SocketKind::Grass | SocketKind::Forest | SocketKind::Sand | SocketKind::River
+            SocketKind::Grass
+                | SocketKind::Forest
+                | SocketKind::Sand
+                | SocketKind::Snow
+                | SocketKind::River
         )
     };
     let beach: Vec<u8> = (0..6).filter(|&w| kind(w) == SocketKind::Beach).collect();

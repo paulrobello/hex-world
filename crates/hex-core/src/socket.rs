@@ -7,8 +7,8 @@ use serde::{Deserialize, Serialize};
 
 use crate::tile::KitRef;
 
-/// Terrain or feature type at a tile edge (PRD §5.2): the MVP set plus `Rail` (P3) and `Sand` (P6,
-/// the desert). A new kind goes at the end: the order is the refusal codes' and the UI key's.
+/// Terrain or feature type at a tile edge (PRD §5.2): the MVP set plus `Rail` (P3), `Sand` (P6,
+/// the desert) and `Snow` (P6, the tundra). A new kind goes at the end: the order is the refusal codes' and the UI key's.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, Serialize, Deserialize)]
 pub enum SocketKind {
     Grass,
@@ -19,11 +19,12 @@ pub enum SocketKind {
     Ocean,
     Rail,
     Sand,
+    Snow,
 }
 
 impl SocketKind {
     /// Every socket kind, in declaration order.
-    pub const ALL: [SocketKind; 8] = [
+    pub const ALL: [SocketKind; 9] = [
         SocketKind::Grass,
         SocketKind::Forest,
         SocketKind::Road,
@@ -32,6 +33,7 @@ impl SocketKind {
         SocketKind::Ocean,
         SocketKind::Rail,
         SocketKind::Sand,
+        SocketKind::Snow,
     ];
 }
 
@@ -493,9 +495,9 @@ mod tests {
     use super::*;
 
     /// Plan F2 with owner O1 (beach never meets grass or ocean) and P3 rail (rail meets only rail,
-    /// as a road does: a line never dead-ends into an edge) and P6 sand (the desert joins grass and
-    /// forest by its grass rim), as unordered pairs.
-    const F2_LEGAL: [(SocketKind, SocketKind); 11] = [
+    /// as a road does: a line never dead-ends into an edge) and P6 sand and snow (the desert and the
+    /// tundra join grass, forest and each other by their grass rims), as unordered pairs.
+    const F2_LEGAL: [(SocketKind, SocketKind); 15] = [
         (Grass, Grass),
         (Grass, Forest),
         (Forest, Forest),
@@ -507,6 +509,10 @@ mod tests {
         (Sand, Sand),
         (Sand, Grass),
         (Sand, Forest),
+        (Snow, Snow),
+        (Snow, Grass),
+        (Snow, Forest),
+        (Snow, Sand),
     ];
 
     fn table() -> SocketTable {
@@ -930,7 +936,22 @@ mod tests {
         assert_eq!(t.pair_edge_piece(Sand, Grass, 0, true, true), None);
         assert_eq!(t.pair_edge_piece(Sand, Forest, 0, true, true), None);
         assert_eq!(t.pair_edge_piece(Forest, Sand, 0, true, true), None);
-        assert_eq!(t.pair_piece_names().len(), 10);
+        // The tundra's overlay follows the desert's scheme.
+        for (prev, next, id) in [
+            (true, true, "tundra_tundra_edge"),
+            (false, true, "tundra_tundra_edge_t01"),
+            (true, false, "tundra_tundra_edge_t10"),
+            (false, false, "tundra_tundra_edge_t00"),
+        ] {
+            assert_eq!(
+                t.pair_edge_piece(Snow, Snow, 4, prev, next),
+                Some(KitRef(id.into()))
+            );
+        }
+        assert_eq!(t.pair_edge_piece(Snow, Sand, 0, true, true), None);
+        assert_eq!(t.pair_edge_piece(Sand, Snow, 0, true, true), None);
+        assert_eq!(t.pair_edge_piece(Snow, Grass, 0, true, true), None);
+        assert_eq!(t.pair_piece_names().len(), 14);
     }
 
     #[test]

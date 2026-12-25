@@ -120,6 +120,12 @@ fn fragment(in: VertexOutput, @builtin(front_facing) is_front: bool) -> Fragment
         let factor = pbr_bindings::material.base_color;
         var tint = vec3(1.0);
         var n = kit_common::tiled_normal(f);
+        if ((kit_common::kit.flags & kit_common::FLAG_MOTTLE) != 0u) {
+            albedo = vec4(kit_common::mottle(albedo.rgb, in.world_position.xz), albedo.a);
+        }
+        // The set's own ground, for FLAG_OLD_SNOW below.
+        let ground = albedo.rgb;
+        let ground_n = n;
         // COLOR_0 on a tileable slot (the river mouth fan, scripts/blender/kit/_mouth.py): rgb scales
         // the slot tint and a is the detail weight, so slots of different sets can meet at one colour.
         // At a = 0 the set shows its mean (the top mip of the same texture, no added binding) and no
@@ -133,8 +139,24 @@ fn fragment(in: VertexOutput, @builtin(front_facing) is_front: bool) -> Fragment
                 n = kit_common::detail_normal(f, n, in.color.a);
             }
         }
-        pbr_input.material.base_color = vec4(factor.rgb * tint * albedo.rgb, factor.a);
-        pbr_input.material.perceptual_roughness = orm.g;
+        var base = factor.rgb * tint * albedo.rgb;
+        var rough = orm.g;
+        // Old snow (the tundra's patches): a sheet of the moss it lies on, white where `old_snow` leaves it
+        // (COLOR_0 A runs from 0 at its middle to 1 at its rim), greyer where it is thin. It goes back to the
+        // moss as the season's snow covers both, so the cover shows no outline of the patch.
+        @if(VERTEX_COLORS) {
+        if ((kit_common::kit.flags & kit_common::FLAG_OLD_SNOW) != 0u) {
+            let p = in.world_position.xz;
+            let deep = kit_common::old_snow(1.0 - in.color.a, p);
+            let lies = smoothstep(0.40, 0.62, deep) * (1.0 - smoothstep(0.0, 0.6, max(kit_weather.surface.x, kit_common::kit.snow)));
+            let thin = smoothstep(0.45, 0.95, deep);
+            base = mix(ground, mix(vec3(0.66, 0.67, 0.65), vec3(0.88, 0.90, 0.93), thin), lies);
+            n = normalize(mix(ground_n, f.N, 0.85 * lies));
+            rough = mix(orm.g, 0.6, lies);
+        }
+        }
+        pbr_input.material.base_color = vec4(base, factor.a);
+        pbr_input.material.perceptual_roughness = rough;
         pbr_input.material.metallic = orm.b;
         pbr_input.N = n;
     }

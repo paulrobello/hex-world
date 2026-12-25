@@ -1,0 +1,46 @@
+{
+  "blender": "5.2.2 LTS",
+  "capFacesPerSlot": [
+    [
+      395,
+      552,
+      2009
+    ],
+    [
+      192,
+      192,
+      676
+    ],
+    [
+      158,
+      37,
+      171
+    ]
+  ],
+  "channels": {
+    "masks": {
+      "colorspace": "linear",
+      "size": 1024
+    }
+  },
+  "device": "CPU",
+  "hummockTopM": 0.4126,
+  "marginPx": 12,
+  "maskStats": {
+    "mean": 0.996170163154602,
+    "min": 0.8901961445808411,
+    "p01": 0.9686275124549866,
+    "snowMin": 1.0,
+    "texels": 632404,
+    "wetMax": 0.6745098233222961,
+    "wetMin": 0.5176470875740051
+  },
+  "receiverSignature": "4293ef7ab1593d41b0d49395da794380a25671c054170a6bc25ebbfb1a672b18",
+  "samples": 64,
+  "skipped": false,
+  "texelDensityPxPerM": {
+    "max": 32.000129176292404,
+    "median": 31.999989188745623,
+    "min": 30.570619605100514
+  }
+}

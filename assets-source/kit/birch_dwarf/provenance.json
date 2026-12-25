@@ -1,0 +1,452 @@
+{
+  "pieceId": "birch_dwarf",
+  "version": 1,
+  "route": "scripted",
+  "generator": {
+    "path": "scripts/blender/kit/birch_dwarf.py",
+    "sha256": "288233f0241a05b606fc5159467692461ab360d2ae21d7a95d7d897a8facbc84"
+  },
+  "generatorDeps": [
+    {
+      "path": "scripts/blender/kit/_birch.py",
+      "sha256": "202c7bdd2495f51d78d222720b48b91cc13ed2dbd3c0eeaba53b6a24b910ae83"
+    },
+    {
+      "path": "scripts/blender/kit/_desert.py",
+      "sha256": "ed3ce62a7c7ef9fec0356108ada20d597a3b1798af9c129ca47b60a50a6ba1ce"
+    }
+  ],
+  "authoringAgent": {
+    "harness": "claude-code",
+    "model": "claude-opus-5-6"
+  },
+  "blender": "5.2.2 LTS",
+  "toolVersions": {
+    "gltfTransform": "4.5.1",
+    "meshoptimizer": "1.3.0",
+    "ktxSoftware": "ktx version: v4.4.2",
+    "node": "v26.15.1"
+  },
+  "bake": {
+    "bakeStats": {
+      "alphaCoverageByMip": {
+        "tile_0": [
+          0.488,
+          0.492,
+          0.488,
+          0.485,
+          0.541,
+          0.49
+        ],
+        "tile_1": [
+          0.488,
+          0.493,
+          0.49,
+          0.488,
+          0.536,
+          0.49
+        ],
+        "tile_2": [
+          0.51,
+          0.515,
+          0.512,
+          0.515,
+          0.546,
+          0.571
+        ],
+        "tile_3": [
+          0.494,
+          0.498,
+          0.496,
+          0.495,
+          0.531,
+          0.531
+        ]
+      },
+      "slotTris": [
+        [
+          450,
+          720
+        ],
+        [
+          291,
+          120
+        ],
+        [
+          111,
+          60
+        ]
+      ],
+      "stems": 10,
+      "tris": [
+        1170,
+        411,
+        171
+      ]
+    },
+    "blender": "5.2.2 LTS",
+    "channels": {
+      "albedo": {
+        "colorspace": "srgb",
+        "size": 512
+      },
+      "masks": {
+        "colorspace": "linear",
+        "size": 256
+      },
+      "normal": {
+        "colorspace": "linear",
+        "size": 512
+      },
+      "orm": {
+        "colorspace": "linear",
+        "size": 256
+      }
+    },
+    "device": "none (numpy-drawn atlas, no Cycles bake)",
+    "lod2Drops": {},
+    "marginPx": 0,
+    "receiverSignature": "68cf888a1912e56720bf9365c9c6a401fae3f8fee43c9a7753f24732661bf404",
+    "samples": 0,
+    "shape": {
+      "colliderReach": 0.792,
+      "reach": 1.196,
+      "x": [
+        -0.906,
+        0.934
+      ],
+      "y": [
+        -0.722,
+        0.636
+      ],
+      "z": [
+        -0.157,
+        1.01
+      ]
+    },
+    "skipped": false,
+    "texelDensityPxPerM": {
+      "birch_dwarf_leaves": {
+        "max": 1578.9,
+        "median": 1378,
+        "min": 1204.4
+      },
+      "birch_dwarf_stems": {
+        "max": 802.7,
+        "median": 467.8,
+        "min": 275.9
+      }
+    }
+  },
+  "lods": [
+    {
+      "lod": 0,
+      "tris": 1170,
+      "ratio": 1
+    },
+    {
+      "lod": 1,
+      "tris": 411,
+      "ratio": 0.35128205128205126
+    },
+    {
+      "lod": 2,
+      "tris": 171,
+      "ratio": 0.14615384615384616
+    }
+  ],
+  "collider": {
+    "node": "birch_dwarf_collider"
+  },
+  "sockets": [],
+  "pivot": "hex_center",
+  "texelDensityPxPerM": {
+    "birch_dwarf_leaves": {
+      "max": 1578.9,
+      "median": 1378,
+      "min": 1204.4
+    },
+    "birch_dwarf_stems": {
+      "max": 802.7,
+      "median": 467.8,
+      "min": 275.9
+    }
+  },
+  "compression": {
+    "meshopt": "EXT_meshopt_compression QUANTIZE (FLOAT attributes)",
+    "budgets": {
+      "class": "piece",
+      "ktxMax": 1500000,
+      "ktxBytes": {
+        "bc7": 238175,
+        "astc": 238066
+      },
+      "glbBytes": 120072
+    },
+    "textureEncodes": [
+      {
+        "channel": "albedo",
+        "family": "bc7",
+        "path": "assets/kit/p1/birch_dwarf/birch_dwarf.albedo.bc7.ktx2",
+        "format": "BC7_SRGB",
+        "transfer": "srgb",
+        "vkFormat": 146,
+        "levels": 10,
+        "bytes": 137685,
+        "sha256": "9ca4e14de34e8c3db8612fdbbeac2370fc17a6b66bc998b6f51487f0bc9770c9"
+      },
+      {
+        "channel": "albedo",
+        "family": "astc",
+        "path": "assets/kit/p1/birch_dwarf/birch_dwarf.albedo.astc.ktx2",
+        "format": "ASTC_SRGB",
+        "transfer": "srgb",
+        "vkFormat": 158,
+        "levels": 10,
+        "bytes": 137170,
+        "sha256": "62ef613ab84d5418e2ad60fe4fbf43f5406d3cdca969d8f8547c9486af7b6cf3"
+      },
+      {
+        "channel": "albedo",
+        "family": "png",
+        "path": "assets/kit/p1/birch_dwarf/birch_dwarf.albedo.png",
+        "format": "PNG",
+        "transfer": "srgb",
+        "bytes": 175875,
+        "sha256": "f2bc7159279b3a250822b0682a7194458647609db1f3d4c817bb868bd172cc0e"
+      },
+      {
+        "channel": "masks",
+        "family": "bc7",
+        "path": "assets/kit/p1/birch_dwarf/birch_dwarf.masks.bc7.ktx2",
+        "format": "BC7_UNORM",
+        "transfer": "linear",
+        "vkFormat": 145,
+        "levels": 9,
+        "bytes": 699,
+        "sha256": "e46158be92671fd29e3871811579c98d501777eee1e813ae62eaefe4fdc17295"
+      },
+      {
+        "channel": "masks",
+        "family": "astc",
+        "path": "assets/kit/p1/birch_dwarf/birch_dwarf.masks.astc.ktx2",
+        "format": "ASTC_UNORM",
+        "transfer": "linear",
+        "vkFormat": 157,
+        "levels": 9,
+        "bytes": 699,
+        "sha256": "938a50f2c335109a24533cbb5710fe882289d4e985dd07d251b7fd7cc3e56f7b"
+      },
+      {
+        "channel": "masks",
+        "family": "png",
+        "path": "assets/kit/p1/birch_dwarf/birch_dwarf.masks.png",
+        "format": "PNG",
+        "transfer": "linear",
+        "bytes": 1854,
+        "sha256": "716051a6ce41fe7fc06b926f0a993a37b76050274932dc3f618a875a0a72cdd5"
+      },
+      {
+        "channel": "normal",
+        "family": "bc7",
+        "path": "assets/kit/p1/birch_dwarf/birch_dwarf.normal.bc7.ktx2",
+        "format": "BC7_UNORM",
+        "transfer": "linear",
+        "vkFormat": 145,
+        "levels": 10,
+        "bytes": 84734,
+        "sha256": "c491328763d81ad46f82f92f4545a7e2dc1d9a5b56b0c7da4e3c0c34224e424c"
+      },
+      {
+        "channel": "normal",
+        "family": "astc",
+        "path": "assets/kit/p1/birch_dwarf/birch_dwarf.normal.astc.ktx2",
+        "format": "ASTC_UNORM",
+        "transfer": "linear",
+        "vkFormat": 157,
+        "levels": 10,
+        "bytes": 85142,
+        "sha256": "629a7d6887b25ec766f5ff5b995725fb43feed2f1eca8f666ad0d02106ef68f8"
+      },
+      {
+        "channel": "normal",
+        "family": "png",
+        "path": "assets/kit/p1/birch_dwarf/birch_dwarf.normal.png",
+        "format": "PNG",
+        "transfer": "linear",
+        "bytes": 99627,
+        "sha256": "4787198923111fc5896e506d4555915b8f3e69a67417912ea5448e6750f54f0e"
+      },
+      {
+        "channel": "orm",
+        "family": "bc7",
+        "path": "assets/kit/p1/birch_dwarf/birch_dwarf.orm.bc7.ktx2",
+        "format": "BC7_UNORM",
+        "transfer": "linear",
+        "vkFormat": 145,
+        "levels": 9,
+        "bytes": 15057,
+        "sha256": "da0f07310120824efecb6a9158cc10360e2ac55a77d924b373d009cb4b76828d"
+      },
+      {
+        "channel": "orm",
+        "family": "astc",
+        "path": "assets/kit/p1/birch_dwarf/birch_dwarf.orm.astc.ktx2",
+        "format": "ASTC_UNORM",
+        "transfer": "linear",
+        "vkFormat": 157,
+        "levels": 9,
+        "bytes": 15055,
+        "sha256": "a56254936aacc07fa93ad18f9c2b0b31f8adde8dfcd738c221fd3a0eb7be7501"
+      },
+      {
+        "channel": "orm",
+        "family": "png",
+        "path": "assets/kit/p1/birch_dwarf/birch_dwarf.orm.png",
+        "format": "PNG",
+        "transfer": "linear",
+        "bytes": 11609,
+        "sha256": "97616f76e3f2ba88a6131e3d42990e80388ca8aaededc024da2058cbe261e140"
+      }
+    ]
+  },
+  "derivedFiles": [
+    {
+      "path": "assets/kit/p1/birch_dwarf/birch_dwarf.glb",
+      "sha256": "d3e38b906687c4bebe8859c680dddc02b40286773b047d9fed379e14d31128fc",
+      "bytes": 120072
+    },
+    {
+      "path": "assets/kit/p1/birch_dwarf/birch_dwarf.albedo.bc7.ktx2",
+      "sha256": "9ca4e14de34e8c3db8612fdbbeac2370fc17a6b66bc998b6f51487f0bc9770c9",
+      "bytes": 137685
+    },
+    {
+      "path": "assets/kit/p1/birch_dwarf/birch_dwarf.albedo.astc.ktx2",
+      "sha256": "62ef613ab84d5418e2ad60fe4fbf43f5406d3cdca969d8f8547c9486af7b6cf3",
+      "bytes": 137170
+    },
+    {
+      "path": "assets/kit/p1/birch_dwarf/birch_dwarf.albedo.png",
+      "sha256": "f2bc7159279b3a250822b0682a7194458647609db1f3d4c817bb868bd172cc0e",
+      "bytes": 175875
+    },
+    {
+      "path": "assets/kit/p1/birch_dwarf/birch_dwarf.masks.bc7.ktx2",
+      "sha256": "e46158be92671fd29e3871811579c98d501777eee1e813ae62eaefe4fdc17295",
+      "bytes": 699
+    },
+    {
+      "path": "assets/kit/p1/birch_dwarf/birch_dwarf.masks.astc.ktx2",
+      "sha256": "938a50f2c335109a24533cbb5710fe882289d4e985dd07d251b7fd7cc3e56f7b",
+      "bytes": 699
+    },
+    {
+      "path": "assets/kit/p1/birch_dwarf/birch_dwarf.masks.png",
+      "sha256": "716051a6ce41fe7fc06b926f0a993a37b76050274932dc3f618a875a0a72cdd5",
+      "bytes": 1854
+    },
+    {
+      "path": "assets/kit/p1/birch_dwarf/birch_dwarf.normal.bc7.ktx2",
+      "sha256": "c491328763d81ad46f82f92f4545a7e2dc1d9a5b56b0c7da4e3c0c34224e424c",
+      "bytes": 84734
+    },
+    {
+      "path": "assets/kit/p1/birch_dwarf/birch_dwarf.normal.astc.ktx2",
+      "sha256": "629a7d6887b25ec766f5ff5b995725fb43feed2f1eca8f666ad0d02106ef68f8",
+      "bytes": 85142
+    },
+    {
+      "path": "assets/kit/p1/birch_dwarf/birch_dwarf.normal.png",
+      "sha256": "4787198923111fc5896e506d4555915b8f3e69a67417912ea5448e6750f54f0e",
+      "bytes": 99627
+    },
+    {
+      "path": "assets/kit/p1/birch_dwarf/birch_dwarf.orm.bc7.ktx2",
+      "sha256": "da0f07310120824efecb6a9158cc10360e2ac55a77d924b373d009cb4b76828d",
+      "bytes": 15057
+    },
+    {
+      "path": "assets/kit/p1/birch_dwarf/birch_dwarf.orm.astc.ktx2",
+      "sha256": "a56254936aacc07fa93ad18f9c2b0b31f8adde8dfcd738c221fd3a0eb7be7501",
+      "bytes": 15055
+    },
+    {
+      "path": "assets/kit/p1/birch_dwarf/birch_dwarf.orm.png",
+      "sha256": "97616f76e3f2ba88a6131e3d42990e80388ca8aaededc024da2058cbe261e140",
+      "bytes": 11609
+    }
+  ],
+  "references": [
+    {
+      "path": "assets-source/refs/tundra/ref-1.jpg",
+      "sha256": "67e605440426591b034cf757f9a34cd370e3b8ea7af80f7ab0de10f4701e613b",
+      "sourceSha256": "6e63a1e58cfc65714a29f20816a64f8815a70e1d296c54caa5f658f71618c908",
+      "provider": "higgsfield",
+      "model": "nano_banana_pro",
+      "jobId": "fd2251fd-e04c-42c2-b15e-5bb5d927540b",
+      "prompt": "A single regular hexagonal diorama tile with exactly six straight flat edges, centred in frame, 32 m across, flat-topped so one flat side faces the camera along the bottom of the frame. The whole middle of the tile is low arctic tundra ground, a close springy carpet of short brown-green and olive moss mottled with pale grey-green lichen and small rusty-red patches, gently hummocky with rises no higher than a person's knee, and a few thin irregular patches of old, slightly grey snow lying in the shallow hollows with soft melted edges. A narrow irregular band of lush green meadow grass, between one and three metres wide, runs all the way round the tile along all six edges, and where it meets the moss the grass grows shorter and sparser and turns to dull olive tufts, so the change is soft and ragged with no hard line, kerb or lip. The ground lies flat and level at all six edges and no snow touches the edges. On the moss stand a few knee-high dwarf birch shrubs with thin dark twigs and small round green leaves, and several grey granite boulders split by frost into blocks with sharp clean cracks and pale lichen spots, spread out with plenty of open moss between them. Under the ground, the hexagon side walls show a thin grass lip over dark root-filled topsoil that darkens softly downward into a near-black foot, one continuous dark earth. One small hiker figure about 1.7 m tall in a red jacket stands on the moss for scale. The whole tile is a clean photoreal 3D computer graphics render, stylized-real diorama miniature, real PBR materials, slightly exaggerated proportions, soft noon sun, neutral grey studio background, high camera looking down at about 65 degrees elevation so all six hexagon edges read clearly, soil strata visible on the front side walls"
+    },
+    {
+      "path": "assets-source/refs/tundra/ref-2.jpg",
+      "sha256": "97da4e81883ce55c8babe7aef8f2e69d2515490dd4a77d7b8ea57553fb78a586",
+      "sourceSha256": "c6cf2cfccdf539138e98ba47bfff904eb34fa78886aa979861e42e760955b4b8",
+      "provider": "higgsfield",
+      "model": "nano_banana_pro",
+      "jobId": "2cdaadf7-3895-4363-a982-1f5383f24e02",
+      "prompt": "One single solid diorama shaped like seven regular hexagons fused together into a honeycomb cluster, a centre and six around it, its outer border an 18-sided zig-zag outline of straight flat sides. The top is one continuous landscape with no grid lines, grooves, gaps, cracks or seams anywhere, so the hexagons show only in the zig-zag outline. The right two thirds of the top is one unbroken tundra: low arctic tundra ground, a close springy carpet of short brown-green and olive moss mottled with pale grey-green lichen and small rusty-red patches, gently hummocky with rises no higher than a person's knee, and a few thin irregular patches of old, slightly grey snow lying in the shallow hollows with soft melted edges, running on without a break. The left third is lush green meadow with a few wildflowers. A narrow irregular band of the same green meadow grass, one to three metres wide, also runs along the whole outer border of the tundra on the right, so every outer side of the diorama is topped with green grass and moss never reaches the outer border. Wherever grass meets moss, it grows shorter and sparser over a short distance and turns to dull olive tufts, a soft ragged natural change. On the moss stand a few knee-high dwarf birch shrubs with thin dark twigs and small round green leaves, and several grey granite boulders split by frost into blocks with sharp clean cracks and pale lichen spots, spread out with plenty of open moss between them. The outer side walls show the hexagon side walls show a thin grass lip over dark root-filled topsoil that darkens softly downward into a near-black foot, one continuous dark earth. A clean photoreal 3D computer graphics render, stylized-real diorama miniature, real PBR materials, slightly exaggerated proportions, soft noon sun, neutral grey studio background, high camera looking down at about 60 degrees so the whole zig-zag outline reads clearly"
+    },
+    {
+      "path": "assets-source/refs/tundra/ref-3.jpg",
+      "sha256": "476ea986e01da9f507df3ca34ae41009af9f91dfd10ffe33fbafabed51f24b6d",
+      "sourceSha256": "1f86fb3a629ced4b5ae2ab25dbc045081da4c5731f0fe848d74f2e06cb49e327",
+      "provider": "higgsfield",
+      "model": "nano_banana_pro",
+      "jobId": "36cf9053-d119-4e3d-a2a6-7ef221a00e62",
+      "prompt": "Six separate tundra objects stand well apart in two loose rows on the plain grey studio floor, each with a soft contact shadow and nothing else around them. Back row: a broad grey granite boulder split by frost into three large angular blocks that still stand close together, with sharp clean cracks between them and pale lichen spots; a dwarf birch shrub, wide and low, with thin dark twisting twigs and small round toothed green leaves; and a second dwarf birch, smaller and lopsided. Front row: a small frost-cracked granite boulder split in two; a small low heap of flat angular frost-shattered stones; and a low rounded cushion of olive moss with grey-green lichen. The large boulder is much the biggest object and the birches stand about half as high as it. Each has smooth sculpted forms like a quality scale model with a bold readable silhouette, the whole group centred in frame and seen from the front-left from a high three-quarter angle. The picture shows only the six objects on the plain backdrop, a clean photoreal 3D computer graphics render, stylized-real diorama miniature, real PBR materials, slightly exaggerated proportions, soft noon sun, neutral grey studio background"
+    }
+  ],
+  "license": "MIT (original work, Hex World repo)",
+  "validation": {
+    "pass": true,
+    "date": "2026-12-25T00:14:06.977Z",
+    "checks": [
+      "kit_gate geometry",
+      "kit_gate textures",
+      "kit_gate bevy reimport",
+      "blender reimport sockets",
+      "six-view render"
+    ]
+  },
+  "approvals": [
+    {
+      "who": "Paul Robello (owner)",
+      "when": "2026-12-24",
+      "gate": "reference",
+      "approved": [
+        "assets-source/refs/tundra/ref-1.jpg",
+        "assets-source/refs/tundra/ref-2.jpg",
+        "assets-source/refs/tundra/ref-3.jpg"
+      ],
+      "notes": "TUQ1 to TUQ3 O1: \"approved use recomendations\" in chat, after the review page. ref-1 is the modeling reference for the ground: moss, lichen, low hummocks, old snow in the hollows and a grass rim thinning through olive tufts. ref-2 shows the rim disappearing between tundra tiles. ref-3 is the runtime scatter set, all six pieces, never baked into the tile. The birches are about 1 m tall, not the height drawn in ref-1 and ref-2 (TUQ2 O1)."
+    },
+    {
+      "who": "pending (owner)",
+      "when": null,
+      "gate": "piece",
+      "status": "pending",
+      "revision": "tundra scatter props, first build",
+      "requested": "2026-12-24",
+      "notes": "Pending owner review; not an approval. The wide dwarf birch, about 1 m tall (TUQ2); it owns the birch atlas. Runtime scatter prop, refs assets-source/refs/tundra (ref-3, approved 2026-12-24). Review the sheet docs/checkpoints/tundra-props/sheet.jpg and the six-view renders in assets-source/kit/birch_dwarf/renders/."
+    },
+    {
+      "who": "Paul Robello (owner)",
+      "when": "2026-12-24",
+      "gate": "piece",
+      "status": "approved",
+      "revision": "tundra scatter props, first build",
+      "requested": "2026-12-24",
+      "notes": "Approved in chat (\"Approve with all recommendations.\") on 2026-12-24, after the in-engine review page (stills and a play-distance clip): TUR1 O1 merge, TUQ6 O1 leaves stay in winter, TUQ7 O1 the flicker at play distance is accepted. Evidence: docs/checkpoints/tundra/sheet.jpg."
+    }
+  ]
+}

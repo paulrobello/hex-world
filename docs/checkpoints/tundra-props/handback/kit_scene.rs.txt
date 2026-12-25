@@ -1,0 +1,22 @@
+fn block_tundra_props(v: &mut Vec<Placement>) {
+    // The tundra scatter set (refs approved 2026-12-24) in ref-3's two rows on its own ground at
+    // (7, 1), east of the desert props.
+    v.push(place("forest_base", 7, 1, 0));
+    for &(piece, at, yaw_deg, y) in TUNDRA_PROPS {
+        v.push(Placement {
+            y,
+            ..hero(piece, 7, 1, at, yaw_deg)
+        });
+    }
+}
+
+/// (piece, at, yaw, height) of the tundra props at (7, 1).
+const TUNDRA_PROPS: &[(&str, [f32; 2], f32, f32)] = &[
+    ("boulder_frost_large", [-3.6, -2.4], 0.0, -0.007),
+    ("boulder_frost_small", [-2.9, 2.2], 0.0, -0.033),
+    ("birch_dwarf", [0.6, -2.0], 0.0, -0.071),
+    ("birch_dwarf_b", [3.2, -1.8], 0.0, -0.063),
+    ("scree_frost", [0.1, 2.2], 0.0, -0.086),
+    ("moss_cushion", [2.8, 2.2], 0.0, -0.002),
+];
+

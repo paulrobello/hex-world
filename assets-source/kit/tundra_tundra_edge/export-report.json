@@ -1,0 +1,47 @@
+{
+  "blender": "5.2.2 LTS",
+  "generator": {
+    "path": "scripts/blender/kit/tundra_tundra_edge.py",
+    "sha256": "c2e44fab9cadfae46b22529f3050e7b261bdfee302be9bf5f184cab7f0ef9822"
+  },
+  "generatorDeps": [
+    {
+      "path": "scripts/blender/kit/_desert_ground.py",
+      "sha256": "984e426d6e61f20b629e7bc10f40ec835c83636ba82c47c4b259e69968cf7ef0"
+    },
+    {
+      "path": "scripts/blender/kit/_tundra_ground.py",
+      "sha256": "1756ee93e8106998cd145c356599f31d9b9233a77802e3e7418d2e95ad4a3372"
+    }
+  ],
+  "lodTris": {
+    "tundra_tundra_edge_lod0": 562,
+    "tundra_tundra_edge_lod1": 133,
+    "tundra_tundra_edge_lod2": 51
+  },
+  "nodes": [
+    "socket-lane-0",
+    "tundra_tundra_edge",
+    "tundra_tundra_edge_collider",
+    "tundra_tundra_edge_lod0",
+    "tundra_tundra_edge_lod1",
+    "tundra_tundra_edge_lod2"
+  ],
+  "pieceId": "tundra_tundra_edge",
+  "sockets": [
+    {
+      "extras": {
+        "edge": 0,
+        "kind": "snow",
+        "offset": 0.0
+      },
+      "name": "socket-lane-0",
+      "position": [
+        13.856406211853027,
+        0.0,
+        -0.0
+      ],
+      "yaw": 0.0
+    }
+  ]
+}

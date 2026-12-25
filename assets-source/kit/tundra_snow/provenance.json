@@ -1,0 +1,222 @@
+{
+  "pieceId": "tundra_snow",
+  "version": 1,
+  "route": "scripted",
+  "generator": {
+    "path": "scripts/blender/kit/tundra_snow.py",
+    "sha256": "72c9df10a6ac99454806c2cd2448c946dd69023d3de825bc90c8c6c19963fece"
+  },
+  "generatorDeps": [
+    {
+      "path": "scripts/blender/kit/_desert_ground.py",
+      "sha256": "984e426d6e61f20b629e7bc10f40ec835c83636ba82c47c4b259e69968cf7ef0"
+    },
+    {
+      "path": "scripts/blender/kit/_tundra_ground.py",
+      "sha256": "1756ee93e8106998cd145c356599f31d9b9233a77802e3e7418d2e95ad4a3372"
+    },
+    {
+      "path": "scripts/blender/kit/_tundra_snow.py",
+      "sha256": "df86b7ba5f1820a06bc1392cf55c2de82396e9df8151a7aa47a4a21840f62a7c"
+    }
+  ],
+  "authoringAgent": {
+    "harness": "claude-code",
+    "model": "claude-opus-5-6"
+  },
+  "blender": "5.2.2 LTS",
+  "toolVersions": {
+    "gltfTransform": "4.5.1",
+    "meshoptimizer": "1.3.0",
+    "ktxSoftware": "ktx version: v4.4.2",
+    "node": "v26.15.1"
+  },
+  "bake": {
+    "blender": "5.2.2 LTS",
+    "channels": {
+      "masks": {
+        "colorspace": "linear",
+        "size": 64
+      }
+    },
+    "device": "none",
+    "marginPx": 0,
+    "reachM": 2.9,
+    "reason": "analytic masks: a flat patch has no occlusion to bake",
+    "receiverSignature": "5f80d78cfa2b1d58403983cc99eb8a80783bd664da8efbd93ed59efde4048e10",
+    "samples": 0,
+    "skipped": true,
+    "texelDensityPxPerM": {
+      "max": 10.031351736934834,
+      "median": 10.029005611134258,
+      "min": 9.941737337470201
+    },
+    "thicknessM": 0.05
+  },
+  "lods": [
+    {
+      "lod": 0,
+      "tris": 396,
+      "ratio": 1
+    },
+    {
+      "lod": 1,
+      "tris": 120,
+      "ratio": 0.30303030303030304
+    },
+    {
+      "lod": 2,
+      "tris": 36,
+      "ratio": 0.09090909090909091
+    }
+  ],
+  "collider": {
+    "node": "tundra_snow_collider"
+  },
+  "sockets": [],
+  "pivot": "hex_center",
+  "texelDensityPxPerM": {
+    "max": 10.031351736934834,
+    "median": 10.029005611134258,
+    "min": 9.941737337470201
+  },
+  "compression": {
+    "meshopt": "EXT_meshopt_compression QUANTIZE (FLOAT attributes)",
+    "budgets": {
+      "class": "piece",
+      "ktxMax": 1500000,
+      "ktxBytes": {
+        "bc7": 1882,
+        "astc": 1851
+      },
+      "glbBytes": 18132
+    },
+    "textureEncodes": [
+      {
+        "channel": "masks",
+        "family": "bc7",
+        "path": "assets/kit/p1/tundra_snow/tundra_snow.masks.bc7.ktx2",
+        "format": "BC7_UNORM",
+        "transfer": "linear",
+        "vkFormat": 145,
+        "levels": 7,
+        "bytes": 1882,
+        "sha256": "77ade5ca8703ac602efce971a268065a697fe01a1f8ea53d6aa695ad58afa2c0"
+      },
+      {
+        "channel": "masks",
+        "family": "astc",
+        "path": "assets/kit/p1/tundra_snow/tundra_snow.masks.astc.ktx2",
+        "format": "ASTC_UNORM",
+        "transfer": "linear",
+        "vkFormat": 157,
+        "levels": 7,
+        "bytes": 1851,
+        "sha256": "b48f455f57a571f409f836af3c263ab0b7ab5902b1aae62477e8b342e6b95525"
+      },
+      {
+        "channel": "masks",
+        "family": "png",
+        "path": "assets/kit/p1/tundra_snow/tundra_snow.masks.png",
+        "format": "PNG",
+        "transfer": "linear",
+        "bytes": 1907,
+        "sha256": "79c554911448d68e781544b8bce1b79f4f8a78fdd624f9157633c89bccb17b34"
+      }
+    ]
+  },
+  "derivedFiles": [
+    {
+      "path": "assets/kit/p1/tundra_snow/tundra_snow.glb",
+      "sha256": "49b91db9b524ec48d594d6892bf80d6da9ea6bfbe2554aeb89d9105af0962352",
+      "bytes": 18132
+    },
+    {
+      "path": "assets/kit/p1/tundra_snow/tundra_snow.masks.bc7.ktx2",
+      "sha256": "77ade5ca8703ac602efce971a268065a697fe01a1f8ea53d6aa695ad58afa2c0",
+      "bytes": 1882
+    },
+    {
+      "path": "assets/kit/p1/tundra_snow/tundra_snow.masks.astc.ktx2",
+      "sha256": "b48f455f57a571f409f836af3c263ab0b7ab5902b1aae62477e8b342e6b95525",
+      "bytes": 1851
+    },
+    {
+      "path": "assets/kit/p1/tundra_snow/tundra_snow.masks.png",
+      "sha256": "79c554911448d68e781544b8bce1b79f4f8a78fdd624f9157633c89bccb17b34",
+      "bytes": 1907
+    }
+  ],
+  "references": [
+    {
+      "path": "assets-source/refs/tundra/ref-1.jpg",
+      "sha256": "67e605440426591b034cf757f9a34cd370e3b8ea7af80f7ab0de10f4701e613b",
+      "sourceSha256": "6e63a1e58cfc65714a29f20816a64f8815a70e1d296c54caa5f658f71618c908",
+      "provider": "higgsfield",
+      "model": "nano_banana_pro",
+      "jobId": "fd2251fd-e04c-42c2-b15e-5bb5d927540b",
+      "prompt": "A single regular hexagonal diorama tile with exactly six straight flat edges, centred in frame, 32 m across, flat-topped so one flat side faces the camera along the bottom of the frame. The whole middle of the tile is low arctic tundra ground, a close springy carpet of short brown-green and olive moss mottled with pale grey-green lichen and small rusty-red patches, gently hummocky with rises no higher than a person's knee, and a few thin irregular patches of old, slightly grey snow lying in the shallow hollows with soft melted edges. A narrow irregular band of lush green meadow grass, between one and three metres wide, runs all the way round the tile along all six edges, and where it meets the moss the grass grows shorter and sparser and turns to dull olive tufts, so the change is soft and ragged with no hard line, kerb or lip. The ground lies flat and level at all six edges and no snow touches the edges. On the moss stand a few knee-high dwarf birch shrubs with thin dark twigs and small round green leaves, and several grey granite boulders split by frost into blocks with sharp clean cracks and pale lichen spots, spread out with plenty of open moss between them. Under the ground, the hexagon side walls show a thin grass lip over dark root-filled topsoil that darkens softly downward into a near-black foot, one continuous dark earth. One small hiker figure about 1.7 m tall in a red jacket stands on the moss for scale. The whole tile is a clean photoreal 3D computer graphics render, stylized-real diorama miniature, real PBR materials, slightly exaggerated proportions, soft noon sun, neutral grey studio background, high camera looking down at about 65 degrees elevation so all six hexagon edges read clearly, soil strata visible on the front side walls"
+    },
+    {
+      "path": "assets-source/refs/tundra/ref-2.jpg",
+      "sha256": "97da4e81883ce55c8babe7aef8f2e69d2515490dd4a77d7b8ea57553fb78a586",
+      "sourceSha256": "c6cf2cfccdf539138e98ba47bfff904eb34fa78886aa979861e42e760955b4b8",
+      "provider": "higgsfield",
+      "model": "nano_banana_pro",
+      "jobId": "2cdaadf7-3895-4363-a982-1f5383f24e02",
+      "prompt": "One single solid diorama shaped like seven regular hexagons fused together into a honeycomb cluster, a centre and six around it, its outer border an 18-sided zig-zag outline of straight flat sides. The top is one continuous landscape with no grid lines, grooves, gaps, cracks or seams anywhere, so the hexagons show only in the zig-zag outline. The right two thirds of the top is one unbroken tundra: low arctic tundra ground, a close springy carpet of short brown-green and olive moss mottled with pale grey-green lichen and small rusty-red patches, gently hummocky with rises no higher than a person's knee, and a few thin irregular patches of old, slightly grey snow lying in the shallow hollows with soft melted edges, running on without a break. The left third is lush green meadow with a few wildflowers. A narrow irregular band of the same green meadow grass, one to three metres wide, also runs along the whole outer border of the tundra on the right, so every outer side of the diorama is topped with green grass and moss never reaches the outer border. Wherever grass meets moss, it grows shorter and sparser over a short distance and turns to dull olive tufts, a soft ragged natural change. On the moss stand a few knee-high dwarf birch shrubs with thin dark twigs and small round green leaves, and several grey granite boulders split by frost into blocks with sharp clean cracks and pale lichen spots, spread out with plenty of open moss between them. The outer side walls show the hexagon side walls show a thin grass lip over dark root-filled topsoil that darkens softly downward into a near-black foot, one continuous dark earth. A clean photoreal 3D computer graphics render, stylized-real diorama miniature, real PBR materials, slightly exaggerated proportions, soft noon sun, neutral grey studio background, high camera looking down at about 60 degrees so the whole zig-zag outline reads clearly"
+    },
+    {
+      "path": "assets-source/refs/tundra/ref-3.jpg",
+      "sha256": "476ea986e01da9f507df3ca34ae41009af9f91dfd10ffe33fbafabed51f24b6d",
+      "sourceSha256": "1f86fb3a629ced4b5ae2ab25dbc045081da4c5731f0fe848d74f2e06cb49e327",
+      "provider": "higgsfield",
+      "model": "nano_banana_pro",
+      "jobId": "36cf9053-d119-4e3d-a2a6-7ef221a00e62",
+      "prompt": "Six separate tundra objects stand well apart in two loose rows on the plain grey studio floor, each with a soft contact shadow and nothing else around them. Back row: a broad grey granite boulder split by frost into three large angular blocks that still stand close together, with sharp clean cracks between them and pale lichen spots; a dwarf birch shrub, wide and low, with thin dark twisting twigs and small round toothed green leaves; and a second dwarf birch, smaller and lopsided. Front row: a small frost-cracked granite boulder split in two; a small low heap of flat angular frost-shattered stones; and a low rounded cushion of olive moss with grey-green lichen. The large boulder is much the biggest object and the birches stand about half as high as it. Each has smooth sculpted forms like a quality scale model with a bold readable silhouette, the whole group centred in frame and seen from the front-left from a high three-quarter angle. The picture shows only the six objects on the plain backdrop, a clean photoreal 3D computer graphics render, stylized-real diorama miniature, real PBR materials, slightly exaggerated proportions, soft noon sun, neutral grey studio background"
+    }
+  ],
+  "license": "MIT (original work, Hex World repo)",
+  "validation": {
+    "pass": true,
+    "date": "2026-12-25T01:07:14.472Z",
+    "checks": [
+      "kit_gate geometry",
+      "kit_gate textures",
+      "kit_gate bevy reimport",
+      "blender reimport sockets",
+      "six-view render"
+    ]
+  },
+  "approvals": [
+    {
+      "who": "Paul Robello (owner)",
+      "when": "2026-12-24",
+      "gate": "reference",
+      "approved": [
+        "assets-source/refs/tundra/ref-1.jpg",
+        "assets-source/refs/tundra/ref-2.jpg",
+        "assets-source/refs/tundra/ref-3.jpg"
+      ],
+      "notes": "TUQ1 to TUQ3 O1: \"approved use recomendations\" in chat, after the review page. ref-1 is the modeling reference for the ground: moss, lichen, low hummocks, old snow in the hollows and a grass rim thinning through olive tufts. ref-2 shows the rim disappearing between tundra tiles. ref-3 is the runtime scatter set, all six pieces, never baked into the tile. The birches are about 1 m tall, not the height drawn in ref-1 and ref-2 (TUQ2 O1)."
+    },
+    {
+      "who": "pending (owner)",
+      "when": null,
+      "gate": "piece",
+      "status": "pending",
+      "revision": "tundra ground, first build",
+      "requested": "2026-12-24",
+      "notes": "Pending owner review; not an approval. The large patch of old snow, runtime scatter in tundra_base's level hollows (owner BQ4 O1: it lies all year). A flat sheet of the moss set; the kit shader draws the snow on it to a melted outline that differs at every place, and turns it back to moss under winter snow. Refs assets-source/refs/tundra (approved 2026-12-24). Review docs/checkpoints/tundra/sheet.jpg and the six-view renders in assets-source/kit/tundra_snow/renders/."
+    },
+    {
+      "who": "Paul Robello (owner)",
+      "when": "2026-12-24",
+      "gate": "piece",
+      "status": "approved",
+      "revision": "tundra ground, first build",
+      "requested": "2026-12-24",
+      "notes": "Approved in chat (\"Approve with all recommendations.\") on 2026-12-24, after the in-engine review page (stills and a play-distance clip): TUR1 O1 merge, TUQ5 O1 the patch size is kept. Evidence: docs/checkpoints/tundra/sheet.jpg."
+    }
+  ]
+}

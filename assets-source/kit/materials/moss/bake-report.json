@@ -1,0 +1,29 @@
+{
+  "blender": "5.2.2 LTS",
+  "device": "numpy",
+  "generator": "scripts/blender/kit/mat_moss.py",
+  "generatorDeps": [],
+  "generatorSha256": "ae296caa28075c32b0e2c68a3fb9e3e5f55b354d4d3ef2d57da30dccfd0f1b4d",
+  "method": "numpy-drawn",
+  "samples": 0,
+  "set": "moss",
+  "size": 1024,
+  "stats": {
+    "albedoMeanLinear": [
+      0.1719,
+      0.1397,
+      0.0521
+    ],
+    "lichenShare": 0.1051,
+    "lumStdOverMean": 0.8167,
+    "mirrorCorrelation": {
+      "flipU": 0.0143,
+      "flipV": 0.0033
+    },
+    "roughMean": 0.915,
+    "rustShare": 0.0197,
+    "slopeP95": 0.3947,
+    "upP05": 0.9302
+  },
+  "tileM": 4.0
+}

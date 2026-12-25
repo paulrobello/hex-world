@@ -2,7 +2,7 @@
 // (crates/hex-app/src/{control,game}.rs). The *_FIELDS tables are checked against
 // bridge-schema.json, which a Rust test regenerates from the real enums (make ui-schema).
 
-export type SocketKind = "Grass" | "Forest" | "Road" | "River" | "Beach" | "Ocean" | "Rail" | "Sand";
+export type SocketKind = "Grass" | "Forest" | "Road" | "River" | "Beach" | "Ocean" | "Rail" | "Sand" | "Snow";
 export type Tool = "place" | "bulldoze";
 export type Spin = "cw" | "ccw";
 /** `level` direction: `up` is E, `down` is Q. */
@@ -340,7 +340,7 @@ export interface MegaSlot {
  * declaration order. `REFUSAL_CODES`
  * is checked against the schema by test/bridge-sync.test.ts; the type stays closed here.
  */
-const KIND_WORDS = ["grass", "forest", "road", "river", "beach", "ocean", "rail", "sand"] as const;
+const KIND_WORDS = ["grass", "forest", "road", "river", "beach", "ocean", "rail", "sand", "snow"] as const;
 type KindWord = (typeof KIND_WORDS)[number];
 export type RefusalCode =
   | "inner_slot"

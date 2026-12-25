@@ -56,13 +56,13 @@ test("a stopped rail end takes a tile without rail, and the key names both", () 
   // stopped flag per edge names what such an end takes a tile without rail as.
   const rail: Kinds = [null, null, null, null, "Rail", null];
   assert.deepEqual(needLines(rail, [false, false, false, false, true, false]), [
-    { kind: "Rail", text: "Rail, grass, forest or desert on one edge" },
+    { kind: "Rail", text: "Rail, grass, forest, desert or tundra on one edge" },
   ]);
   assert.deepEqual(needLines(rail), [{ kind: "Rail", text: "Rail on one edge" }]);
   const both: Kinds = [null, null, null, null, "Rail", "Grass"];
   assert.deepEqual(
     needLines(both, [false, false, false, false, true, false]).map((l) => l.text),
-    ["Rail, grass, forest or desert on one edge", "Grass, forest or desert beside it"],
+    ["Rail, grass, forest, desert or tundra on one edge", "Grass, forest, desert or tundra beside it"],
   );
 });
 
@@ -94,14 +94,14 @@ test("rotation readout counts distinct orientations (the engine's R steps throug
 test("the slot key lists lanes first", () => {
   assert.deepEqual(needLines(["River", "Grass", null, null, null, null]), [
     { kind: "River", text: "River on one edge" },
-    { kind: "Grass", text: "Grass, forest or desert beside it" },
+    { kind: "Grass", text: "Grass, forest, desert or tundra beside it" },
   ]);
   assert.deepEqual(needLines(["Road", "Grass", null, null, null, null])[1], {
     kind: "Grass",
-    text: "Grass, forest or desert beside it",
+    text: "Grass, forest, desert or tundra beside it",
   });
   assert.deepEqual(needLines([null, null, null, "Grass", "Grass", null]), [
-    { kind: "Grass", text: "Grass, forest or desert on 2 edges" },
+    { kind: "Grass", text: "Grass, forest, desert or tundra on 2 edges" },
   ]);
 });
 

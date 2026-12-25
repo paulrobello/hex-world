@@ -83,6 +83,8 @@ pub fn socket_rgb(k: SocketKind) -> [u8; 3] {
         SocketKind::Rail => [152, 128, 214],
         // `socket-sand` (`--k-S`): an ochre between the beach's pale sand and the road's orange.
         SocketKind::Sand => [206, 148, 66],
+        // `socket-snow` (`--k-N`): a pale ice blue, lighter than the river's and the ocean's blues.
+        SocketKind::Snow => [180, 212, 224],
     }
 }
 

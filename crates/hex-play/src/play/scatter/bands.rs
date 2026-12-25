@@ -487,8 +487,41 @@ pub fn level_within(piece: &str) -> Option<f32> {
     match family(piece) {
         "desert_clay" => Some(0.012),
         "sandstone_large" => Some(0.25),
+        "tundra_snow" | "tundra_snow_small" => Some(HOLLOW_LEVEL),
+        // The steepest slope each shows no open base on (docs/checkpoints/tundra-props/slope.py: 0.42, 0.62,
+        // 0.45 and 0.54), times its reach past the 0.26 m it is seated within.
+        "boulder_frost_large" => Some(0.74),
+        "boulder_frost_small" => Some(0.40),
+        "scree_frost" => Some(0.25),
+        "moss_cushion" => Some(0.24),
         _ => None,
     }
+}
+
+// ---------------------------------------------------------------------------------------------
+// Tundra dressing (P6, owner TUQ1-TUQ3 O1): old snow in the hollows, boulders, birches and moss cushions
+
+/// The tundra base's open moss, the one slot tundra dressing stands on.
+pub const MOSS_FLOOR: &str = "tundra_base_moss";
+
+/// Tundra dressing keeps its whole ground footprint this far (m) inside the hex border, past the rim
+/// and the reach of the tundra_tundra_edge pieces (`_tundra_ground.py` `FLAT`, the level band).
+pub const MOSS_BORDER: f32 = 3.2;
+
+/// The floor of the tundra base's hollows (m, `_tundra_ground.py` `PAN_DEPTH`) and how far off it old
+/// snow, a flat patch about 5 cm thick, still lies level.
+pub const HOLLOW_Y: f32 = -0.09;
+pub const HOLLOW_LEVEL: f32 = 0.012;
+
+/// Whether `piece` is tundra dressing: it stands on the tundra's moss alone.
+pub fn tundra(piece: &str) -> bool {
+    floor_slots(piece) == [MOSS_FLOOR]
+}
+
+/// Whether `piece` lies only in the tundra's hollows (old snow). Its mask takes the hollows' floors
+/// alone, or almost every dart would miss them.
+pub fn hollow(piece: &str) -> bool {
+    matches!(family(piece), "tundra_snow" | "tundra_snow_small")
 }
 
 // ---------------------------------------------------------------------------------------------

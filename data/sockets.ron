@@ -3,11 +3,13 @@
 // Changing a lane width means changing every tile that carries that lane in the same commit.
 (
     compatible: {
-        Grass: [Grass, Forest, Sand],
-        Forest: [Grass, Forest, Sand],
+        Grass: [Grass, Forest, Sand, Snow],
+        Forest: [Grass, Forest, Sand, Snow],
         // Desert sand (P6): the base keeps a grass rim, so it joins grass and forest as they join
         // each other. A stopped rail end meets it too, as grass (below).
-        Sand: [Grass, Forest, Sand],
+        Sand: [Grass, Forest, Sand, Snow],
+        // Tundra (P6): the same grass rim. Sand against snow meets at both rims.
+        Snow: [Grass, Forest, Sand, Snow],
         Road: [Road],
         River: [River],
         // A coast never steps against grass or ocean: beach edges meet only beach edges.
@@ -45,6 +47,8 @@
         // every edge. `Taper` keeps the rim running round the outside of a group: `_t<prev><next>`
         // where the next edge round a corner is not desert on both sides (0 = not).
         (own: Sand, neighbour: Sand, piece: "desert_desert_edge", corners: Taper),
+        // tundra_base follows the same scheme.
+        (own: Snow, neighbour: Snow, piece: "tundra_tundra_edge", corners: Taper),
     ],
     // Owner O1: a beach edge's ground runs from grass height at its land end to the seabed at its
     // sea end. Each beach edge names its land side, looking out across the edge from its own tile

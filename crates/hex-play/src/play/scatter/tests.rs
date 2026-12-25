@@ -3422,19 +3422,19 @@ fn pool_shore_dressing_stands_on_the_dry_margin() {
     }
 }
 
-/// No desert piece hangs over a dune's flank: all round its foot (the directions in which it reaches
-/// under the sand on level ground), some point of its underside is in the sand where it stands.
-#[test]
-fn desert_dressing_is_seated_on_the_dunes() {
+/// No piece of `tile`'s dressing hangs over a slope: all round its foot (the directions in which it
+/// reaches under the ground where that is level), some point of its underside is in the ground where it
+/// stands. Returns how many of each piece and variant stood somewhere.
+fn seated(tile: &str) -> BTreeMap<String, usize> {
     let c = catalog();
-    let def = c.get("desert").unwrap();
+    let def = c.get(tile).unwrap();
     let g = prepared(def).unwrap();
     let mut placed: BTreeMap<String, usize> = BTreeMap::new();
     for q in 0..128 {
         for i in &layout(def, cell_seed(1, Axial::new(q, 3 * q)), &g).instances {
             let piece = i.piece(def.props.scatter[i.rule as usize].piece.as_str());
             let (sin, cos) = i.yaw.sin_cos();
-            // Per direction (0.4 rad): the piece's lowest point, and its lowest point over the sand.
+            // Per direction (0.4 rad): the piece's lowest point, and its lowest point over the ground.
             let mut foot: BTreeMap<i32, (f32, f32)> = BTreeMap::new();
             for (t, _) in &lod0(piece).unwrap() {
                 let [a, b, d] = t.map(Vec3::from);
@@ -3460,11 +3460,77 @@ fn desert_dressing_is_seated_on_the_dunes() {
             *placed.entry(piece.to_owned()).or_default() += 1;
         }
     }
+    placed
+}
+
+/// The desert's dressing sits in the dunes' flanks.
+#[test]
+fn desert_dressing_is_seated_on_the_dunes() {
+    let placed = seated("desert");
     assert_eq!(
         placed.len(),
         13,
         "every piece and variant stands somewhere: {placed:?}"
     );
+}
+
+/// The tundra's dressing sits in the hummocks' flanks and the hollows.
+#[test]
+fn tundra_dressing_is_seated_on_the_hummocks() {
+    let placed = seated("tundra");
+    assert_eq!(
+        placed.len(),
+        8,
+        "every piece and variant stands somewhere: {placed:?}"
+    );
+}
+
+/// Tundra dressing stands on open moss with its whole footprint [`MOSS_BORDER`] inside the border, clear
+/// of the rim and of every overlay. Old snow lies flat on the hollows' floors, on most tiles, and no two
+/// neighbours show the same patches.
+#[test]
+fn tundra_dressing_keeps_to_open_moss_and_snow_to_the_hollows() {
+    let c = catalog();
+    let def = c.get("tundra").unwrap();
+    let g = prepared(def).unwrap();
+    let (mut with_snow, tiles) = (0, 128);
+    let mut seen = std::collections::BTreeSet::new();
+    let mut patches = 0;
+    for q in 0..tiles {
+        let l = layout(def, cell_seed(1, Axial::new(q, 3 * q)), &g);
+        let mut snow = vec![];
+        for i in &l.instances {
+            let piece = i.piece(def.props.scatter[i.rule as usize].piece.as_str());
+            assert!(tundra(piece), "{piece}");
+            let reach = footprint(piece).ground * i.scale;
+            assert!(
+                hex_reach(i.pos.xz()) + reach <= APOTHEM - MOSS_BORDER + 1e-3,
+                "{piece} at {}",
+                i.pos
+            );
+            for d in ring16() {
+                let q = i.pos.xz() + reach * d;
+                let (h, slot) = g.surface.at(q.x, q.y).unwrap();
+                assert_eq!(slot, MOSS_FLOOR);
+                if hollow(piece) {
+                    assert!((h - HOLLOW_Y).abs() <= 2.0 * HOLLOW_LEVEL, "{piece}: {h}");
+                }
+            }
+            if hollow(piece) {
+                assert!((i.pos.y - HOLLOW_Y).abs() <= HOLLOW_LEVEL, "{}", i.pos);
+                snow.push((i.variant, i.pos.x.to_bits(), i.yaw.to_bits()));
+            }
+        }
+        patches += snow.len();
+        with_snow += usize::from(!snow.is_empty());
+        assert!(snow.is_empty() || seen.insert(snow), "a repeated layout");
+    }
+    let (share, mean) = (
+        with_snow as f32 / tiles as f32,
+        patches as f32 / tiles as f32,
+    );
+    println!("old snow on {share} of the tiles, {mean} patches a tile");
+    assert!(share > 0.7 && (1.2..4.0).contains(&mean), "{share} {mean}");
 }
 
 /// Where the desert's props stood before the rim's straw tufts joined its rules (`ce8632d`): the

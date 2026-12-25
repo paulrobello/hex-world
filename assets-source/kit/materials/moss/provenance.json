@@ -1,0 +1,222 @@
+{
+  "setId": "moss",
+  "kind": "tileable",
+  "version": 1,
+  "route": "scripted",
+  "generator": {
+    "path": "scripts/blender/kit/mat_moss.py",
+    "sha256": "ae296caa28075c32b0e2c68a3fb9e3e5f55b354d4d3ef2d57da30dccfd0f1b4d"
+  },
+  "generatorDeps": [],
+  "authoringAgent": {
+    "harness": "claude-code",
+    "model": "claude-opus-5-6"
+  },
+  "blender": "5.2.2 LTS",
+  "toolVersions": {
+    "gltfTransform": "4.5.1",
+    "meshoptimizer": "1.3.0",
+    "ktxSoftware": "ktx version: v4.4.2",
+    "node": "v26.15.1"
+  },
+  "bake": {
+    "blender": "5.2.2 LTS",
+    "device": "numpy",
+    "generator": "scripts/blender/kit/mat_moss.py",
+    "generatorDeps": [],
+    "generatorSha256": "ae296caa28075c32b0e2c68a3fb9e3e5f55b354d4d3ef2d57da30dccfd0f1b4d",
+    "method": "numpy-drawn",
+    "samples": 0,
+    "set": "moss",
+    "size": 1024,
+    "stats": {
+      "albedoMeanLinear": [
+        0.1719,
+        0.1397,
+        0.0521
+      ],
+      "lichenShare": 0.1051,
+      "lumStdOverMean": 0.8167,
+      "mirrorCorrelation": {
+        "flipU": 0.0143,
+        "flipV": 0.0033
+      },
+      "roughMean": 0.915,
+      "rustShare": 0.0197,
+      "slopeP95": 0.3947,
+      "upP05": 0.9302
+    },
+    "tileM": 4
+  },
+  "bakeReport": {
+    "path": "assets-source/kit/materials/moss/bake-report.json",
+    "sha256": "4f92bd655494b61ddf6b3039ce97081e83fffdeb46289e3b0b63b005ade4ffb1",
+    "bytes": 625
+  },
+  "compressReport": {
+    "path": "assets-source/kit/materials/moss/compress-report.json",
+    "sha256": "31a6f325d02b5de2520855bf19700df5f6af72390ac182a0d801a5307eef34cd",
+    "bytes": 3900
+  },
+  "compression": {
+    "budgets": {
+      "class": "tileable",
+      "ktxMax": 3600000,
+      "ktxBytes": {
+        "bc7": 2652165,
+        "astc": 2654814
+      }
+    },
+    "textureEncodes": [
+      {
+        "channel": "albedo",
+        "family": "bc7",
+        "path": "assets/kit/p1/materials/moss/moss.albedo.bc7.ktx2",
+        "format": "BC7_SRGB",
+        "transfer": "srgb",
+        "vkFormat": 146,
+        "levels": 11,
+        "bytes": 1156895,
+        "sha256": "f4b1300f2f4e37b6647884e84e36c27c45e19bd2000d07417a021aba1399750b"
+      },
+      {
+        "channel": "albedo",
+        "family": "astc",
+        "path": "assets/kit/p1/materials/moss/moss.albedo.astc.ktx2",
+        "format": "ASTC_SRGB",
+        "transfer": "srgb",
+        "vkFormat": 158,
+        "levels": 11,
+        "bytes": 1137457,
+        "sha256": "59e92f80902a02f724218505a0d6c8ee041341e4f50fb5cd643dd6bf635c9ea2"
+      },
+      {
+        "channel": "albedo",
+        "family": "png",
+        "path": "assets/kit/p1/materials/moss/moss.albedo.png",
+        "format": "PNG",
+        "transfer": "srgb",
+        "bytes": 2407305,
+        "sha256": "cfb7c7c36de3fa67c4e1928e0d5c4cf02cb3d09f0bf8c419b318d3a8f9ea12d9"
+      },
+      {
+        "channel": "normal",
+        "family": "bc7",
+        "path": "assets/kit/p1/materials/moss/moss.normal.bc7.ktx2",
+        "format": "BC7_UNORM",
+        "transfer": "linear",
+        "vkFormat": 145,
+        "levels": 11,
+        "bytes": 1121804,
+        "sha256": "8f91328a11e5ac521c364538a173db75a7f1aee59398b64d0658f53d8b97f12c"
+      },
+      {
+        "channel": "normal",
+        "family": "astc",
+        "path": "assets/kit/p1/materials/moss/moss.normal.astc.ktx2",
+        "format": "ASTC_UNORM",
+        "transfer": "linear",
+        "vkFormat": 157,
+        "levels": 11,
+        "bytes": 1131745,
+        "sha256": "7d60f0fd5c941b6ab32783872fee98c06e35b243d993559502bfdd28a007fa48"
+      },
+      {
+        "channel": "normal",
+        "family": "png",
+        "path": "assets/kit/p1/materials/moss/moss.normal.png",
+        "format": "PNG",
+        "transfer": "linear",
+        "bytes": 2866098,
+        "sha256": "b0cd5d1332bb2fa3522f8d1a99c8e9b1a9181e145c89865dc7b9c70c989c1f0f"
+      },
+      {
+        "channel": "orm",
+        "family": "bc7",
+        "path": "assets/kit/p1/materials/moss/moss.orm.bc7.ktx2",
+        "format": "BC7_UNORM",
+        "transfer": "linear",
+        "vkFormat": 145,
+        "levels": 11,
+        "bytes": 373466,
+        "sha256": "6e086d83a49dbe6dacd752ebc411dad6cb6895507b6c92bb84805d528f069a10"
+      },
+      {
+        "channel": "orm",
+        "family": "astc",
+        "path": "assets/kit/p1/materials/moss/moss.orm.astc.ktx2",
+        "format": "ASTC_UNORM",
+        "transfer": "linear",
+        "vkFormat": 157,
+        "levels": 11,
+        "bytes": 385612,
+        "sha256": "67a87a3b210979904e1f8a133acf913e5fe6ce4c0ef56760bd3ab7d70177f67b"
+      },
+      {
+        "channel": "orm",
+        "family": "png",
+        "path": "assets/kit/p1/materials/moss/moss.orm.png",
+        "format": "PNG",
+        "transfer": "linear",
+        "bytes": 981201,
+        "sha256": "e347d67c29bc91396363257be4524d880074c9dc1fda902621b52a832f5ea958"
+      }
+    ]
+  },
+  "derivedFiles": [
+    {
+      "path": "assets/kit/p1/materials/moss/moss.albedo.bc7.ktx2",
+      "sha256": "f4b1300f2f4e37b6647884e84e36c27c45e19bd2000d07417a021aba1399750b",
+      "bytes": 1156895
+    },
+    {
+      "path": "assets/kit/p1/materials/moss/moss.albedo.astc.ktx2",
+      "sha256": "59e92f80902a02f724218505a0d6c8ee041341e4f50fb5cd643dd6bf635c9ea2",
+      "bytes": 1137457
+    },
+    {
+      "path": "assets/kit/p1/materials/moss/moss.albedo.png",
+      "sha256": "cfb7c7c36de3fa67c4e1928e0d5c4cf02cb3d09f0bf8c419b318d3a8f9ea12d9",
+      "bytes": 2407305
+    },
+    {
+      "path": "assets/kit/p1/materials/moss/moss.normal.bc7.ktx2",
+      "sha256": "8f91328a11e5ac521c364538a173db75a7f1aee59398b64d0658f53d8b97f12c",
+      "bytes": 1121804
+    },
+    {
+      "path": "assets/kit/p1/materials/moss/moss.normal.astc.ktx2",
+      "sha256": "7d60f0fd5c941b6ab32783872fee98c06e35b243d993559502bfdd28a007fa48",
+      "bytes": 1131745
+    },
+    {
+      "path": "assets/kit/p1/materials/moss/moss.normal.png",
+      "sha256": "b0cd5d1332bb2fa3522f8d1a99c8e9b1a9181e145c89865dc7b9c70c989c1f0f",
+      "bytes": 2866098
+    },
+    {
+      "path": "assets/kit/p1/materials/moss/moss.orm.bc7.ktx2",
+      "sha256": "6e086d83a49dbe6dacd752ebc411dad6cb6895507b6c92bb84805d528f069a10",
+      "bytes": 373466
+    },
+    {
+      "path": "assets/kit/p1/materials/moss/moss.orm.astc.ktx2",
+      "sha256": "67a87a3b210979904e1f8a133acf913e5fe6ce4c0ef56760bd3ab7d70177f67b",
+      "bytes": 385612
+    },
+    {
+      "path": "assets/kit/p1/materials/moss/moss.orm.png",
+      "sha256": "e347d67c29bc91396363257be4524d880074c9dc1fda902621b52a832f5ea958",
+      "bytes": 981201
+    }
+  ],
+  "license": "MIT (original work, Hex World repo)",
+  "validation": {
+    "pass": true,
+    "date": "2026-12-25T00:20:37.335Z",
+    "checks": [
+      "kit-compress tileable budget",
+      "kit_gate textures"
+    ]
+  }
+}

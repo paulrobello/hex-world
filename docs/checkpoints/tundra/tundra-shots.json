@@ -1,0 +1,192 @@
+{
+  "command": [
+    "target/release/hex-world",
+    "--script",
+    "docs/checkpoints/tundra/tundra.json",
+    "--size",
+    "1600x1000",
+    "--seed",
+    "1",
+    "--fps",
+    "off",
+    "--tilt",
+    "off",
+    "--scenario",
+    "play",
+    "--clock",
+    "fixed",
+    "--water_clock",
+    "fixed"
+  ],
+  "env": {},
+  "attempts": [
+    {
+      "load_before": [
+        3.39,
+        5.48,
+        6.02
+      ],
+      "exit": 0,
+      "timed_out": false,
+      "seconds": 89.6,
+      "load_after": [
+        3.17,
+        4.84,
+        5.71
+      ],
+      "frames": {
+        "tundra-one": {
+          "mean": 0.3174,
+          "luma": 0.3721,
+          "contrast": 0.0725,
+          "problem": null
+        },
+        "tundra-group": {
+          "mean": 0.3151,
+          "luma": 0.3424,
+          "contrast": 0.1031,
+          "problem": null
+        },
+        "tundra-group-top": {
+          "mean": 0.3584,
+          "luma": 0.3906,
+          "contrast": 0.088,
+          "problem": null
+        },
+        "tundra-seam-close": {
+          "mean": 0.3812,
+          "luma": 0.4119,
+          "contrast": 0.1342,
+          "problem": null
+        },
+        "tundra-seam-low": {
+          "mean": 0.2499,
+          "luma": 0.2682,
+          "contrast": 0.1589,
+          "problem": null
+        },
+        "tundra-meadow-seam": {
+          "mean": 0.3689,
+          "luma": 0.416,
+          "contrast": 0.139,
+          "problem": null
+        },
+        "tundra-forest-seam": {
+          "mean": 0.2884,
+          "luma": 0.3225,
+          "contrast": 0.2269,
+          "problem": null
+        },
+        "tundra-desert-seam": {
+          "mean": 0.4614,
+          "luma": 0.5019,
+          "contrast": 0.0992,
+          "problem": null
+        },
+        "tundra-road": {
+          "mean": 0.3517,
+          "luma": 0.3922,
+          "contrast": 0.1151,
+          "problem": null
+        },
+        "tundra-snow-close": {
+          "mean": 0.3782,
+          "luma": 0.4068,
+          "contrast": 0.14,
+          "problem": null
+        },
+        "tundra-snow-edge": {
+          "mean": 0.3863,
+          "luma": 0.4131,
+          "contrast": 0.1373,
+          "problem": null
+        },
+        "tundra-props-play": {
+          "mean": 0.3531,
+          "luma": 0.3819,
+          "contrast": 0.1244,
+          "problem": null
+        },
+        "tundra-props-close": {
+          "mean": 0.3428,
+          "luma": 0.3681,
+          "contrast": 0.1549,
+          "problem": null
+        },
+        "tundra-props-eye": {
+          "mean": 0.2635,
+          "luma": 0.2823,
+          "contrast": 0.1649,
+          "problem": null
+        },
+        "tundra-birch": {
+          "mean": 0.3231,
+          "luma": 0.351,
+          "contrast": 0.1802,
+          "problem": null
+        },
+        "tundra-autumn": {
+          "mean": 0.3145,
+          "luma": 0.3415,
+          "contrast": 0.1009,
+          "problem": null
+        },
+        "tundra-winter": {
+          "mean": 0.6116,
+          "luma": 0.6126,
+          "contrast": 0.0434,
+          "problem": null
+        },
+        "tundra-winter-top": {
+          "mean": 0.6877,
+          "luma": 0.6892,
+          "contrast": 0.0425,
+          "problem": null
+        },
+        "tundra-winter-birch": {
+          "mean": 0.6652,
+          "luma": 0.6653,
+          "contrast": 0.0786,
+          "problem": null
+        },
+        "tundra-winter-props": {
+          "mean": 0.7321,
+          "luma": 0.7317,
+          "contrast": 0.0328,
+          "problem": null
+        },
+        "tundra-wet": {
+          "mean": 0.266,
+          "luma": 0.2894,
+          "contrast": 0.1216,
+          "problem": null
+        },
+        "tundra-night": {
+          "mean": 0.1058,
+          "luma": 0.1074,
+          "contrast": 0.1069,
+          "problem": null
+        },
+        "tundra-lod2-far": {
+          "mean": 0.1365,
+          "luma": 0.1469,
+          "contrast": 0.1661,
+          "problem": null
+        },
+        "tundra-eye": {
+          "mean": 0.3139,
+          "luma": 0.3256,
+          "contrast": 0.1082,
+          "problem": null
+        },
+        "tundra-eye-rim": {
+          "mean": 0.3378,
+          "luma": 0.3519,
+          "contrast": 0.1043,
+          "problem": null
+        }
+      },
+      "problems": []
+    }
+  ]
+}

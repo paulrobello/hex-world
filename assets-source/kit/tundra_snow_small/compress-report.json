@@ -1,0 +1,90 @@
+{
+  "name": "tundra_snow_small",
+  "date": "2026-12-25T01:06:47.086Z",
+  "toolVersions": {
+    "gltfTransform": "4.5.1",
+    "meshoptimizer": "1.3.0",
+    "ktxSoftware": "ktx version: v4.4.2",
+    "node": "v26.15.1"
+  },
+  "settings": {
+    "meshopt": "EXT_meshopt_compression QUANTIZE (FLOAT attributes)",
+    "uastcQuality": 4,
+    "uastcThreads": 1,
+    "uastcAslrOff": true,
+    "zstd": 18,
+    "rdo": {
+      "albedo": {
+        "srgb": true,
+        "rdo": 0.5,
+        "normalize": false
+      },
+      "emissive": {
+        "srgb": true,
+        "rdo": 0.5,
+        "normalize": false
+      },
+      "normal": {
+        "srgb": false,
+        "rdo": 0.25,
+        "normalize": true
+      },
+      "orm": {
+        "srgb": false,
+        "rdo": 0.5,
+        "normalize": false
+      },
+      "masks": {
+        "srgb": false,
+        "rdo": 0.5,
+        "normalize": false
+      }
+    }
+  },
+  "textureEncodes": [
+    {
+      "channel": "masks",
+      "family": "bc7",
+      "path": "assets/kit/p1/tundra_snow_small/tundra_snow_small.masks.bc7.ktx2",
+      "format": "BC7_UNORM",
+      "transfer": "linear",
+      "vkFormat": 145,
+      "levels": 7,
+      "bytes": 1882,
+      "sha256": "77ade5ca8703ac602efce971a268065a697fe01a1f8ea53d6aa695ad58afa2c0"
+    },
+    {
+      "channel": "masks",
+      "family": "astc",
+      "path": "assets/kit/p1/tundra_snow_small/tundra_snow_small.masks.astc.ktx2",
+      "format": "ASTC_UNORM",
+      "transfer": "linear",
+      "vkFormat": 157,
+      "levels": 7,
+      "bytes": 1851,
+      "sha256": "b48f455f57a571f409f836af3c263ab0b7ab5902b1aae62477e8b342e6b95525"
+    },
+    {
+      "channel": "masks",
+      "family": "png",
+      "path": "assets/kit/p1/tundra_snow_small/tundra_snow_small.masks.png",
+      "format": "PNG",
+      "transfer": "linear",
+      "bytes": 1907,
+      "sha256": "79c554911448d68e781544b8bce1b79f4f8a78fdd624f9157633c89bccb17b34"
+    }
+  ],
+  "budgets": {
+    "class": "piece",
+    "ktxMax": 1500000,
+    "ktxBytes": {
+      "bc7": 1882,
+      "astc": 1851
+    },
+    "glbBytes": 15928
+  },
+  "glb": {
+    "bytes": 15928,
+    "sha256": "60781535beaca6c494f7a7457482fa01bdd4da97a75cd8026af4e56395ac2511"
+  }
+}

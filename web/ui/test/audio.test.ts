@@ -1085,6 +1085,7 @@ test("placement stingers: every catalog tile has a family whose stinger is a mas
     bakery: "town",
     factory: "town",
     desert: "meadow", // silent ground until its own stinger is approved by ear
+    tundra: "meadow",
     road_straight: "road",
     road_bend_120: "road",
     road_bend_60: "road",
@@ -1187,7 +1188,7 @@ test("placement: a water tile selects the slosh pool and a land tile does not", 
   water.push("river_bend_60", "lighthouse", "harbor");
   for (const id of water) assert.equal(poolOf(id), PLACE_SLOSH.pool, `${id} sloshes`);
   const land = ["meadow", "forest", "oak", "farm", "windmill", "wheat_field", "house_cluster", "bakery", "factory"];
-  land.push("desert");
+  land.push("desert", "tundra");
   land.push("road_straight", "road_bend_120", "road_bend_60", "road_junction", "road_ramp", "road_tunnel_portal");
   land.push(...pats.map((p) => `hillside_${p}`));
   land.push("massif_granite", "hill_meadow", "peak_granite", "crater", "mountain", "volcano", "crater_pool");

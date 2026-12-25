@@ -140,6 +140,9 @@ fn every_obstacle_reports_its_own_kind() {
         ("river_stones*", "rock"),
         ("boulder_granite*", "rock"),
         ("sandstone_*", "rock"),
+        ("boulder_frost*", "rock"),
+        ("scree_*", "rock"),
+        ("birch_*", "tree"),
         ("cactus_*", "tree"),
         ("outcrop_granite*", "rock"),
         ("waterfall_l*", "waterfall"),
@@ -187,6 +190,8 @@ fn every_collider_piece_has_a_label() {
             || piece.starts_with("boulder_granite")
             || piece.starts_with("outcrop_granite")
             || piece.starts_with("sandstone_")
+            || piece.starts_with("boulder_frost")
+            || piece.starts_with("scree_")
             || piece == VIADUCT_PIER
             || footprint_obstacles().iter().any(|o| o.part == piece);
         assert_eq!(label == PropLabel::Rock, is_rock, "{piece} is {label:?}");
@@ -2610,6 +2615,46 @@ fn walker_crosses_the_desert_dunes() {
             }
         }
         assert!((0.8..1.4).contains(&top), "k{k}: the dunes' top {top}");
+        for z in [-5.0, 0.0, 5.0] {
+            let mut pos = Vec3::new(-10.0, g.ground(Vec2::new(-10.0, z)).unwrap(), z);
+            while pos.x < 36.0 {
+                let s = g.step(pos, Vec2::new(0.05, 0.0));
+                assert_eq!(s.blocked, None, "k{k} at {pos}");
+                pos = s.pos;
+            }
+        }
+    }
+}
+
+/// The tundra (P6): the walker stands on the moss its base draws, hummocks and hollows included, and
+/// crosses two tiles over their seam with no refused step (without their scatter).
+#[test]
+fn walker_crosses_the_tundra_hummocks() {
+    let base = catalog();
+    let tiles = base.tiles().iter().cloned().map(|mut t| {
+        if t.id == "tundra" {
+            t.props.scatter.clear();
+        }
+        t
+    });
+    let c = TileCatalog::new(base.sockets().clone(), tiles.collect()).unwrap();
+    let tris = mesh_tris("tundra_base", "lod0").unwrap();
+    for k in 0..6u8 {
+        let g = world_at(&c, &[(0, 0, "tundra", k, 0), (1, 0, "tundra", 0, 0)]);
+        let mut range = (0.0f32, 0.0f32);
+        for (b, r) in (0..24).flat_map(|b| (0..11).map(move |r| (b, r as f32))) {
+            let at = Vec2::from_angle(b as f32 * std::f32::consts::PI / 12.0) * r;
+            let (got, want) = (
+                g.ground(at).unwrap(),
+                massif_ground(&tris, k, at) - LEVEL_STEP,
+            );
+            assert!((got - want).abs() < 0.02, "k{k} at {at}: {got}, {want}");
+            range = (range.0.min(got), range.1.max(got));
+        }
+        assert!(
+            range.0 < -0.08 && (0.3..0.55).contains(&range.1),
+            "{range:?}"
+        );
         for z in [-5.0, 0.0, 5.0] {
             let mut pos = Vec3::new(-10.0, g.ground(Vec2::new(-10.0, z)).unwrap(), z);
             while pos.x < 36.0 {

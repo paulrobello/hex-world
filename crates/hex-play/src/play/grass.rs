@@ -17,6 +17,9 @@
 //!   desert too, so its blades follow [`SandRim`], not the slots: green and full at the border,
 //!   shorter, drier and thinner toward the sand, a few straw tufts at its foot, none past it, and
 //!   none under an overlay piece.
+//! - **Tundra.** `tundra_base` is laid out the same way (`scripts/blender/kit/_tundra_ground.py`), so its
+//!   rim follows [`TundraRim`]: green at the border, olive tufts toward the moss, and short sparse
+//!   sprigs on all the open moss, under the overlay pieces too, so no bald strip marks a seam.
 //! - **Exclusions.** Scatter's footprints: no blade within a hero prop's ground footprint (a
 //!   rectangular building's collider box turned by its yaw plus [`WALL_GAP`], so blades grow
 //!   along its long walls; a disc for the windmill's tower, the oak's trunk, bales and animals;
@@ -574,16 +577,16 @@ pub fn boundary_clears(fences: &[hex_core::boundary::Seg]) -> Vec<Clear> {
         .collect()
 }
 
-/// The local edges of a tile whose rim a desert overlay covers, one bit each.
+/// The local edges of a tile whose rim a desert or tundra overlay covers, one bit each.
 pub fn covered_edges(pairs: Option<&[Option<KitRef>; 6]>) -> u8 {
     pairs
         .into_iter()
         .flatten()
         .enumerate()
         .fold(0, |m, (e, p)| {
-            let over = p
-                .as_ref()
-                .is_some_and(|p| p.as_str().starts_with(DESERT_EDGE));
+            let over = p.as_ref().is_some_and(|p| {
+                p.as_str().starts_with(DESERT_EDGE) || p.as_str().starts_with(TUNDRA_EDGE)
+            });
             m | u8::from(over) << e
         })
 }
@@ -607,29 +610,7 @@ impl SandRim {
     /// Where the grass ends, the sets change and the open sand starts (m from the border) on the
     /// ray through the tile-local point `p`.
     pub fn contours(self, p: Vec2) -> [f32; 3] {
-        // Runtime +z is Blender -y, so the generator's angle runs the other way.
-        let turn = scatter::portable_atan2(p.y, p.x).to_degrees();
-        let edge = (turn / 60.0).round();
-        let ang = turn - 60.0 * edge;
-        let e = (edge as i32).rem_euclid(6) as u32;
-        let on = |k: u32| self.covered >> (k % 6) & 1 == 1;
-        let [rim, band, fade] = SAND_RIM;
-        if on(e) {
-            let mut w = 0.0f32;
-            if !on(e + 5) {
-                w = w.max(smooth(2.0, 30.0, -ang));
-            }
-            if !on(e + 1) {
-                w = w.max(smooth(2.0, 30.0, ang));
-            }
-            let shift = (rim + band + fade) * (1.0 - w);
-            return [rim, rim + band, rim + band + fade].map(|c| c - shift);
-        }
-        let w = 1.0 - smooth(16.0, 27.0, ang.abs());
-        let sin = |k: f32, a: f32| cos_sin_deg(a.to_degrees() - k * turn).y;
-        let rim = rim + w * (0.34 * sin(5.0, 1.3) + 0.20 * sin(11.0, 0.4) + 0.12 * sin(23.0, 2.1));
-        let change = rim + band + 0.2 * w * sin(7.0, 0.7);
-        [rim, change, change + fade]
+        rim_contours(self.covered, SAND_RIM, 1.0, p)
     }
 
     /// How blades grow at `p` and their base colour; `None` on open sand.
@@ -653,6 +634,116 @@ impl SandRim {
             },
             [0, 1, 2].map(|k| lerp([GRASS_ALBEDO_MEAN[k], STRAW[k]], dry)),
         ))
+    }
+}
+
+/// The contours of a rim of plain distances `plain` (m) whose waves are scaled by `wobble`, with the
+/// edges in `covered` under an overlay: `contours` and `taper_contours` of the ground generators.
+fn rim_contours(covered: u8, plain: [f32; 3], wobble: f32, p: Vec2) -> [f32; 3] {
+    // Runtime +z is Blender -y, so the generator's angle runs the other way.
+    let turn = scatter::portable_atan2(p.y, p.x).to_degrees();
+    let edge = (turn / 60.0).round();
+    let ang = turn - 60.0 * edge;
+    let e = (edge as i32).rem_euclid(6) as u32;
+    let on = |k: u32| covered >> (k % 6) & 1 == 1;
+    let [rim, band, fade] = plain;
+    if on(e) {
+        let mut w = 0.0f32;
+        if !on(e + 5) {
+            w = w.max(smooth(2.0, 30.0, -ang));
+        }
+        if !on(e + 1) {
+            w = w.max(smooth(2.0, 30.0, ang));
+        }
+        let shift = (rim + band + fade) * (1.0 - w);
+        return [rim, rim + band, rim + band + fade].map(|c| c - shift);
+    }
+    let w = wobble * (1.0 - smooth(16.0, 27.0, ang.abs()));
+    let sin = |k: f32, a: f32| cos_sin_deg(a.to_degrees() - k * turn).y;
+    let rim = rim + w * (0.34 * sin(5.0, 1.3) + 0.20 * sin(11.0, 0.4) + 0.12 * sin(23.0, 2.1));
+    let change = rim + band + 0.2 * w * sin(7.0, 0.7);
+    [rim, change, change + fade]
+}
+
+/// The overlay between two tundra tiles (`data/sockets.ron` `pair_edge_pieces`), and its variants.
+pub const TUNDRA_EDGE: &str = "tundra_tundra_edge";
+/// `_tundra_ground.py` `OLIVE`: the ground's linear colour where the grass and moss sets meet.
+const OLIVE: [f32; 3] = [0.128, 0.142, 0.036];
+/// `_tundra_ground.py` `RIM`, `BAND`, `FADE` (m) and `WOBBLE`.
+const TUNDRA_RIM: [f32; 3] = [0.90, 1.00, 0.50];
+const TUNDRA_WOBBLE: f32 = 0.75;
+/// The sprigs on open moss: a dull olive a little paler than the moss.
+const SPRIG: [f32; 3] = [0.150, 0.128, 0.040];
+
+/// A tundra tile's grass rim and moss as its ground draws them (`scripts/blender/kit/_tundra_ground.py`;
+/// keep both files together, `tundra_rim_matches_the_kit`).
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+pub struct TundraRim {
+    pub covered: u8,
+}
+
+impl TundraRim {
+    /// Where the grass ends, the sets change and the open moss starts (m from the border).
+    pub fn contours(self, p: Vec2) -> [f32; 3] {
+        rim_contours(self.covered, TUNDRA_RIM, TUNDRA_WOBBLE, p)
+    }
+
+    /// How blades grow at `p` and their base colour: grass at the border, olive tufts, then short
+    /// sparse sprigs over all the moss, whether an overlay lies there or not.
+    fn style(self, seed: u64, p: Vec2) -> (Style, [f32; 3]) {
+        let d = APOTHEM - scatter::hex_reach(p);
+        let [rim, change, moss] = self.contours(p);
+        let (dry, open) = (smooth(rim, change, d), smooth(change - 0.2, moss + 0.4, d));
+        let tuft = smooth(0.42, 0.62, scatter::drift_noise(seed, p * 9.0));
+        let clump = scatter::drift_noise(seed.rotate_left(7), p * 11.0);
+        let sprig = smooth(0.50, 0.68, clump);
+        let meadow = style("meadow_base_cap");
+        let thin = lerp([1.0 - dry * (0.45 - 1.1 * tuft), 0.02 + 0.42 * sprig], open);
+        let tall = lerp([1.0 - dry * (0.35 - 0.6 * tuft), 0.36 + 0.14 * sprig], open);
+        let narrow = lerp([1.0 - 0.35 * dry, 0.36], open);
+        let rim_color = [0, 1, 2].map(|k| lerp([GRASS_ALBEDO_MEAN[k], OLIVE[k]], dry));
+        (
+            Style {
+                density: (meadow.density * thin).min(1.0),
+                height: meadow.height.map(|h| h * tall),
+                width: meadow.width.map(|w| w * narrow),
+            },
+            [0, 1, 2].map(|k| lerp([rim_color[k], SPRIG[k]], open)),
+        )
+    }
+}
+
+/// The rim a desert or tundra tile's blades are laid by instead of its slots.
+#[derive(Clone, Copy, Debug, PartialEq)]
+enum Rim {
+    Sand(SandRim),
+    Tundra(TundraRim),
+}
+
+impl Rim {
+    /// The rim of a tile of `biome` whose edges `covered` lie under an overlay, or `None` for a tile
+    /// whose blades follow its slots.
+    fn of(biome: Biome, covered: u8) -> Option<Rim> {
+        match biome {
+            Biome::Desert => Some(Rim::Sand(SandRim { covered })),
+            Biome::Tundra => Some(Rim::Tundra(TundraRim { covered })),
+            _ => None,
+        }
+    }
+
+    /// The base's open floor, no grass slot, that carries blades by the rim's rules.
+    fn floor(self) -> &'static str {
+        match self {
+            Rim::Sand(_) => scatter::SAND_FLOOR,
+            Rim::Tundra(_) => scatter::MOSS_FLOOR,
+        }
+    }
+
+    fn style(self, seed: u64, p: Vec2) -> Option<(Style, [f32; 3])> {
+        match self {
+            Rim::Sand(r) => r.style(seed, p),
+            Rim::Tundra(r) => Some(r.style(seed, p)),
+        }
     }
 }
 
@@ -725,14 +816,14 @@ pub fn unit_layout(
 }
 
 /// [`layout`] on a footprint member's ground, `at` from the tile's centre: the clears and the blades
-/// are in the tile frame. `rim` lays a desert's blades by its [`SandRim`].
+/// are in the tile frame. `rim` lays a desert's or a tundra's blades by its [`Rim`].
 fn layout_at(
     seed: u64,
     surface: &Surface,
     slots: &HashMap<String, [f32; 3]>,
     excluded: &[Clear],
     at: Option<Vec2>,
-    rim: Option<SandRim>,
+    rim: Option<Rim>,
 ) -> GrassLayout {
     // `None` keeps a single tile's points exactly as they are (no `+ 0.0` turning a -0 into a 0).
     let tile = |p: Vec2| at.map_or(p, |a| p + a);
@@ -748,8 +839,8 @@ fn layout_at(
         .slots()
         .iter()
         .map(|name| {
-            if rim.is_some() && name == scatter::SAND_FLOOR {
-                // The straw tufts at the sand's foot; the rim gives their colour.
+            if rim.is_some_and(|r| name == r.floor()) {
+                // The tufts at the rim's foot and the moss's sprigs; the rim gives their colour.
                 return Some((style(name), Hsl::new(GRASS_ALBEDO_MEAN)));
             }
             let tint = slots.get(name)?;
@@ -807,10 +898,10 @@ fn layout_at(
                 continue;
             }
             if let Some(rim) = rim {
-                let Some((desert, base)) = rim.style(seed, p) else {
+                let Some((laid, base)) = rim.style(seed, p) else {
                     continue;
                 };
-                (st, hsl) = (desert, Hsl::new(base));
+                (st, hsl) = (laid, Hsl::new(base));
             }
             ground += 1;
             if r(2) >= st.density {
@@ -1007,7 +1098,7 @@ struct Key {
     seed: u64,
     /// The field boundaries on the tile's edges (`scatter::TileScatter::cut`).
     cut: u64,
-    /// The local edges a desert overlay piece covers ([`SandRim`]), one bit each.
+    /// The local edges a desert or tundra overlay piece covers ([`Rim`]), one bit each.
     covered: u8,
 }
 
@@ -1389,18 +1480,9 @@ pub fn sync(
         let mut unit = tile;
         while !b.whole() {
             let started = bevy::platform::time::Instant::now();
-            let l = Arc::new(if def.biome == Biome::Desert {
-                let rim = SandRim {
-                    covered: key.covered,
-                };
-                layout_at(
-                    key.seed,
-                    &prepared.surface,
-                    &slots,
-                    &excluded,
-                    None,
-                    Some(rim),
-                )
+            let rim = Rim::of(def.biome, key.covered);
+            let l = Arc::new(if rim.is_some() {
+                layout_at(key.seed, &prepared.surface, &slots, &excluded, None, rim)
             } else {
                 unit_layout(key.seed, &prepared, &slots, &excluded, b.parts.len())
             });
@@ -1624,6 +1706,9 @@ mod tests {
                 "river_grass",
                 "road_tunnel_portal_turf",
                 "road_verge",
+                "tundra_base_edge",
+                "tundra_base_rim",
+                "tundra_tundra_edge_grass",
                 "volcano_cap"
             ]
         );
@@ -1676,7 +1761,16 @@ mod tests {
         let tris = |id: &str| crate::walk::tests::mesh_tris(id, "lod0");
         let g = scatter::prepare(def, &c, &mut |id| tris(id)).unwrap();
         let slots = grass_slots(&m, def, &c);
-        let grow = |covered| layout_at(3, &g.surface, &slots, &[], None, Some(SandRim { covered }));
+        let grow = |covered| {
+            layout_at(
+                3,
+                &g.surface,
+                &slots,
+                &[],
+                None,
+                Some(Rim::Sand(SandRim { covered })),
+            )
+        };
         let open = grow(0);
         assert!(open.blades.len() > 1000, "{}", open.blades.len());
         let depth = |b: &Blade| APOTHEM - scatter::hex_reach(b.root.xz());
@@ -1704,6 +1798,78 @@ mod tests {
         // Alone, its corners taper into the rim that runs on round the outside.
         let one = wedge(&grow(0b00_0001));
         assert!(0 < one && one < wedge(&open), "{one}");
+    }
+
+    /// The tundra's blades follow the ground its generator drew, as [`sand_rim_matches_the_kit`]
+    /// checks for the desert.
+    #[test]
+    fn tundra_rim_matches_the_kit() {
+        let mut seen = [0usize; 2];
+        for (id, covered) in [
+            ("tundra_base", 0u8),
+            ("tundra_tundra_edge", 0b10_0011),
+            ("tundra_tundra_edge_t00", 0b00_0001),
+            ("tundra_tundra_edge_t01", 0b00_0011),
+            ("tundra_tundra_edge_t10", 0b10_0001),
+        ] {
+            let rim = TundraRim { covered };
+            for (t, slot) in crate::walk::tests::mesh_tris(id, "lod0").unwrap() {
+                if slot.ends_with("_skirt") {
+                    continue;
+                }
+                let p = Vec2::new(
+                    (t[0][0] + t[1][0] + t[2][0]) / 3.0,
+                    (t[0][2] + t[1][2] + t[2][2]) / 3.0,
+                );
+                let gap = APOTHEM - scatter::hex_reach(p) - rim.contours(p)[1];
+                if gap.abs() > 0.05 {
+                    let moss = slot.ends_with("_moss");
+                    assert_eq!(gap > 0.0, moss, "{id} {slot} at {p}: {gap}");
+                    seen[usize::from(moss)] += 1;
+                }
+            }
+        }
+        assert!(seen.iter().all(|&n| n > 300), "{seen:?}");
+    }
+
+    /// Short sparse sprigs cover all the tundra's moss, as thick beside a covered seam as in the
+    /// middle, so no bald or lush strip marks a border inside a group; an open rim is meadow grass.
+    #[test]
+    fn tundra_sprigs_run_on_across_covered_edges() {
+        let c = TileCatalog::builtin().unwrap();
+        let m = parse_manifest(MANIFEST).unwrap();
+        let def = c.get("tundra").unwrap();
+        let tris = |id: &str| crate::walk::tests::mesh_tris(id, "lod0");
+        let g = scatter::prepare(def, &c, &mut |id| tris(id)).unwrap();
+        let slots = grass_slots(&m, def, &c);
+        let grow = |covered| {
+            let rim = Rim::of(def.biome, covered);
+            layout_at(3, &g.surface, &slots, &[], None, rim)
+        };
+        let depth = |b: &Blade| APOTHEM - scatter::hex_reach(b.root.xz());
+        // Blades per m2 between two distances from the border, and their mean height.
+        let band = |l: &GrassLayout, lo: f32, hi: f32| {
+            let of: Vec<f32> = l
+                .blades
+                .iter()
+                .filter(|b| (lo..hi).contains(&depth(b)))
+                .map(|b| b.height)
+                .collect();
+            let hex = |d: f32| 2.0 * 3f32.sqrt() * (APOTHEM - d).powi(2);
+            let n = of.len() as f32;
+            (n / (hex(lo) - hex(hi)), of.iter().sum::<f32>() / n)
+        };
+        let (open, inside) = (grow(0), grow(0b11_1111));
+        let (middle, short) = band(&inside, 4.0, APOTHEM);
+        let (seam, seam_short) = band(&inside, 0.0, 2.0);
+        assert!((0.75..1.33).contains(&(seam / middle)), "{seam} {middle}");
+        assert!((0.9..1.1).contains(&(seam_short / short)));
+        let (rim, tall) = band(&open, 0.0, 0.6);
+        assert!(
+            rim > 5.0 * middle && tall > 1.6 * short,
+            "{rim} {middle} {tall} {short}"
+        );
+        assert!(middle > 1.0, "{middle}");
     }
 
     #[test]

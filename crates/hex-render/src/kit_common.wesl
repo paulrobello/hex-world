@@ -67,6 +67,12 @@ const FLAG_WILDFLOWER: u32 = 16384u;
 const FLAG_STRAW: u32 = 32768u;
 // A tileable set projected straight down (`TileSet::planar`): see `tile_frame`.
 const FLAG_PLANAR: u32 = 65536u;
+// A tileable set coloured by `mottle` and swelled by `swell` (`TileSet::mottle`, the tundra's moss; the set
+// must be `planar` too, `swell` reads the world position from its UV).
+const FLAG_MOTTLE: u32 = 131072u;
+// Old snow lying all year (`Slot::old_snow`): kit_material.wesl turns it back into its set's ground as
+// lying snow covers the world.
+const FLAG_OLD_SNOW: u32 = 262144u;
 
 // Whether COLOR_0 is a coalesced group's slot colour rather than the mouth fan's detail weight.
 fn slot_colors() -> bool {
@@ -128,7 +134,12 @@ fn tile_frame(world_normal: vec3<f32>, world_position: vec3<f32>) -> TileFrame {
 // The tile normal map applied in the frame. Call only under `tileable()` (uniform control flow).
 fn tiled_normal(f: TileFrame) -> vec3<f32> {
     let tn = textureSample(pbr_bindings::normal_map_texture, pbr_bindings::normal_map_sampler, f.uv).xyz * 2.0 - 1.0;
-    return normalize(f.T * tn.x + f.B * tn.y + f.N * tn.z);
+    let n = normalize(f.T * tn.x + f.B * tn.y + f.N * tn.z);
+    if ((kit.flags & FLAG_MOTTLE) == 0u) {
+        return n;
+    }
+    let slope = swell(f.uv / kit.tile_inv_m);
+    return normalize(n - vec3(slope.x, 0.0, slope.y));
 }
 
 // A tiled normal `n` faded to the frame's geometric normal by the COLOR_0 detail weight `detail`
@@ -136,4 +147,44 @@ fn tiled_normal(f: TileFrame) -> vec3<f32> {
 // normal prepass SSAO reads.
 fn detail_normal(f: TileFrame, n: vec3<f32>, detail: f32) -> vec3<f32> {
     return normalize(mix(f.N, n, detail));
+}
+
+// The tundra moss's large patches (FLAG_MOTTLE), on a texel `albedo` of its set at world (x, z) `p`: browner
+// and greener stretches some 8 m across, rusty and pale patches of a metre or two with ragged edges, and the
+// set's lichen gathered in the pale ones. World-space, so it runs on across tiles and their overlays; each
+// octave is turned off the lattice's axes, or its cells read as squares. Hash noise with no texture and no
+// derivative, so it needs no uniform control flow.
+fn mottle(albedo: vec3<f32>, p: vec2<f32>) -> vec3<f32> {
+    let a = vec2(0.86 * p.x + 0.51 * p.y, 0.86 * p.y - 0.51 * p.x);
+    let b = vec2(0.45 * p.x - 0.89 * p.y, 0.45 * p.y + 0.89 * p.x);
+    let hue = wind::value_noise(a / 8.3, 0x61c1u) + 0.5 * wind::value_noise(b / 3.1, 0x2f07u) - 0.75;
+    let rag = 0.6 * wind::value_noise(p / 0.47, 0x7a35u) + 0.4 * wind::value_noise(a / 0.13, 0x18d3u) - 0.5;
+    let rust = smoothstep(0.80, 0.94, wind::value_noise(b / 1.9, 0x135bu) + 0.50 * rag);
+    let pale = smoothstep(0.54, 0.92, wind::value_noise(a / 1.6, 0x4e29u) + 0.60 * rag) * (1.0 - rust);
+    // The set's lichen is its only texel with much blue: outside the pale patches most of it goes.
+    let lichen = smoothstep(0.10, 0.28, albedo.b);
+    let moss = mix(albedo, vec3(0.115, 0.095, 0.026), lichen * (1.0 - pale) * 0.85);
+    let stretch = 1.0 + hue * vec3(0.34, 0.06, 0.0);
+    return moss * stretch * (1.0 + rust * vec3(0.35, -0.30, -0.35)) * (1.0 + pale * vec3(0.36, 0.44, 0.72));
+}
+
+// Low swells of the moss (FLAG_MOTTLE) as a slope at world (x, z) `p`. The level band inside every tundra
+// border has no relief of its own, which under snow would draw the hexagons as smooth strips.
+fn swell(p: vec2<f32>) -> vec2<f32> {
+    let q = vec2(0.77 * p.x + 0.64 * p.y, 0.77 * p.y - 0.64 * p.x) / 3.4;
+    let h = wind::value_noise(q, 0x3c77u);
+    let g = 0.36 / 3.4 / 0.2 * vec2(wind::value_noise(q + vec2(0.2, 0.0), 0x3c77u) - h, wind::value_noise(q + vec2(0.0, 0.2), 0x3c77u) - h);
+    return vec2(0.77 * g.x - 0.64 * g.y, 0.64 * g.x + 0.77 * g.y);
+}
+
+// How deep the snow of a FLAG_OLD_SNOW sheet lies at world (x, z) `p`, about 0.5 where it melts out: `cover` runs
+// from 1 at the sheet's middle to 0 at its rim, and the noise bends the line between, so every patch melts to an
+// outline of its own.
+fn old_snow(cover: f32, p: vec2<f32>) -> f32 {
+    let q = vec2(0.6 * p.x - 0.8 * p.y, 0.6 * p.y + 0.8 * p.x);
+    let wave = 1.15 * (wind::value_noise(q / 1.5, 0x5a11u) - 0.5) + 0.75 * (wind::value_noise(p / 0.7, 0x0b93u) - 0.5);
+    let crumb = 0.12 * (wind::value_noise(q / 0.07, 0x6e2fu) - 0.5);
+    // The noise dies out at the rim, so the sheet's own edge never cuts the snow, and eases at the middle,
+    // so a patch seldom melts into a ring.
+    return cover + (wave + crumb) * smoothstep(0.0, 0.35, cover) * (1.0 - 0.45 * cover);
 }

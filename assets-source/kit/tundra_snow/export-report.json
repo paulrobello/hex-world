@@ -1,0 +1,35 @@
+{
+  "blender": "5.2.2 LTS",
+  "generator": {
+    "path": "scripts/blender/kit/tundra_snow.py",
+    "sha256": "72c9df10a6ac99454806c2cd2448c946dd69023d3de825bc90c8c6c19963fece"
+  },
+  "generatorDeps": [
+    {
+      "path": "scripts/blender/kit/_desert_ground.py",
+      "sha256": "984e426d6e61f20b629e7bc10f40ec835c83636ba82c47c4b259e69968cf7ef0"
+    },
+    {
+      "path": "scripts/blender/kit/_tundra_ground.py",
+      "sha256": "1756ee93e8106998cd145c356599f31d9b9233a77802e3e7418d2e95ad4a3372"
+    },
+    {
+      "path": "scripts/blender/kit/_tundra_snow.py",
+      "sha256": "df86b7ba5f1820a06bc1392cf55c2de82396e9df8151a7aa47a4a21840f62a7c"
+    }
+  ],
+  "lodTris": {
+    "tundra_snow_lod0": 396,
+    "tundra_snow_lod1": 120,
+    "tundra_snow_lod2": 36
+  },
+  "nodes": [
+    "tundra_snow",
+    "tundra_snow_collider",
+    "tundra_snow_lod0",
+    "tundra_snow_lod1",
+    "tundra_snow_lod2"
+  ],
+  "pieceId": "tundra_snow",
+  "sockets": []
+}

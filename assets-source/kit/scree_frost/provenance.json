@@ -1,0 +1,266 @@
+{
+  "pieceId": "scree_frost",
+  "version": 1,
+  "route": "scripted",
+  "generator": {
+    "path": "scripts/blender/kit/scree_frost.py",
+    "sha256": "c6ebf51a779b477793ac73c2ef5db95d075ce0437e7ec0cbde45cb53957c405c"
+  },
+  "generatorDeps": [
+    {
+      "path": "scripts/blender/kit/_desert.py",
+      "sha256": "ed3ce62a7c7ef9fec0356108ada20d597a3b1798af9c129ca47b60a50a6ba1ce"
+    },
+    {
+      "path": "scripts/blender/kit/_frost.py",
+      "sha256": "243f4e0afbede6e9fa3d82553dc97a4e4f3dd777b51545aa2615dc4936ada00d"
+    }
+  ],
+  "authoringAgent": {
+    "harness": "claude-code",
+    "model": "claude-opus-5-6"
+  },
+  "blender": "5.2.2 LTS",
+  "toolVersions": {
+    "gltfTransform": "4.5.1",
+    "meshoptimizer": "1.3.0",
+    "ktxSoftware": "ktx version: v4.4.2",
+    "node": "v26.15.1"
+  },
+  "bake": {
+    "bakeStats": {
+      "albedoLuma": 0.48,
+      "buryM": 0.3,
+      "stones": 15
+    },
+    "blender": "5.2.2 LTS",
+    "channels": {
+      "albedo": {
+        "colorspace": "srgb",
+        "size": 1024
+      },
+      "masks": {
+        "colorspace": "linear",
+        "size": 256
+      },
+      "normal": {
+        "colorspace": "linear",
+        "size": 512
+      },
+      "orm": {
+        "colorspace": "linear",
+        "size": 512
+      }
+    },
+    "device": "none (numpy-drawn atlas, no Cycles bake)",
+    "lod2Drops": {},
+    "marginPx": 0,
+    "receiverSignature": "a71a4f17c3aef090b47bce2bf1a6c2daadf939e33ad237bb99d136c271faf0fe",
+    "samples": 0,
+    "shape": {
+      "colliderReach": 0.802,
+      "reach": 0.881,
+      "x": [
+        -0.865,
+        0.762
+      ],
+      "y": [
+        -0.799,
+        0.62
+      ],
+      "z": [
+        -0.501,
+        0.319
+      ]
+    },
+    "skipped": false,
+    "texelDensityPxPerM": {
+      "scree_frost_rock": {
+        "max": 1467.7,
+        "median": 436.1,
+        "min": 255.1
+      }
+    }
+  },
+  "lods": [
+    {
+      "lod": 0,
+      "tris": 1135,
+      "ratio": 1
+    },
+    {
+      "lod": 1,
+      "tris": 311,
+      "ratio": 0.2740088105726872
+    },
+    {
+      "lod": 2,
+      "tris": 100,
+      "ratio": 0.0881057268722467
+    }
+  ],
+  "collider": {
+    "node": "scree_frost_collider"
+  },
+  "sockets": [],
+  "pivot": "hex_center",
+  "texelDensityPxPerM": {
+    "scree_frost_rock": {
+      "max": 1467.7,
+      "median": 436.1,
+      "min": 255.1
+    }
+  },
+  "compression": {
+    "meshopt": "EXT_meshopt_compression QUANTIZE (FLOAT attributes)",
+    "budgets": {
+      "class": "piece",
+      "ktxMax": 1500000,
+      "ktxBytes": {
+        "bc7": 0,
+        "astc": 0
+      },
+      "glbBytes": 86928
+    },
+    "textureEncodes": []
+  },
+  "derivedFiles": [
+    {
+      "path": "assets/kit/p1/scree_frost/scree_frost.glb",
+      "sha256": "090045a5e9db3aa35eab3775cdca35d5d0bae9b053beab95dbc874688fabdda1",
+      "bytes": 86928
+    },
+    {
+      "path": "assets/kit/p1/boulder_frost_large/boulder_frost_large.albedo.bc7.ktx2",
+      "sha256": "03935a5d06791060d93f523e453944ed7ef2247985847724f5a79a91435cb2fe",
+      "bytes": 754447
+    },
+    {
+      "path": "assets/kit/p1/boulder_frost_large/boulder_frost_large.albedo.astc.ktx2",
+      "sha256": "3d023a4e181d67f852411a03b25461ecb326f8060a45e7a33a87ec7e27c11e80",
+      "bytes": 792741
+    },
+    {
+      "path": "assets/kit/p1/boulder_frost_large/boulder_frost_large.albedo.png",
+      "sha256": "5d4f42627b404b68c33943c5adfa57002229504f274fd4121b2159f4bb1af08b",
+      "bytes": 1342314
+    },
+    {
+      "path": "assets/kit/p1/boulder_frost_large/boulder_frost_large.masks.bc7.ktx2",
+      "sha256": "ca8c1e1f46a3e2dc0af90fec42ae16aa5c8ba8a84796d2d8a24c828c34399295",
+      "bytes": 1479
+    },
+    {
+      "path": "assets/kit/p1/boulder_frost_large/boulder_frost_large.masks.astc.ktx2",
+      "sha256": "e1f1c212fb440ef81e597ce89a536d36e294112fd86cc401a7cc466fc77566d6",
+      "bytes": 1453
+    },
+    {
+      "path": "assets/kit/p1/boulder_frost_large/boulder_frost_large.masks.png",
+      "sha256": "ed1467e46cdf233dbfba923694b4bfc3753250341ce16ecfad68a02bbfa16285",
+      "bytes": 1867
+    },
+    {
+      "path": "assets/kit/p1/boulder_frost_large/boulder_frost_large.normal.bc7.ktx2",
+      "sha256": "20c65033ec4fa63caf21c21d270e5b88178d7d5108320be7ce8292a980e7a4be",
+      "bytes": 230086
+    },
+    {
+      "path": "assets/kit/p1/boulder_frost_large/boulder_frost_large.normal.astc.ktx2",
+      "sha256": "b2f584b97278947bf1fb7003e56a2063c00e9a5efe81835e0d34fd41131e79db",
+      "bytes": 235521
+    },
+    {
+      "path": "assets/kit/p1/boulder_frost_large/boulder_frost_large.normal.png",
+      "sha256": "66dde1ab2295070f93573dd166cd5e34740b8fc64175c101d95e468623bdd9ca",
+      "bytes": 410269
+    },
+    {
+      "path": "assets/kit/p1/boulder_frost_large/boulder_frost_large.orm.bc7.ktx2",
+      "sha256": "d47d9abcf35609b471824551ba7865695fff93363182d2f16fed655cbd17915e",
+      "bytes": 141055
+    },
+    {
+      "path": "assets/kit/p1/boulder_frost_large/boulder_frost_large.orm.astc.ktx2",
+      "sha256": "06e0f7ad5e736763cc93b940fd210e0121d7b2c36e99be51b7319c17817b22ff",
+      "bytes": 147400
+    },
+    {
+      "path": "assets/kit/p1/boulder_frost_large/boulder_frost_large.orm.png",
+      "sha256": "26b34bb9a516cc3988ec1521539259dae95cdc6cefc76801d82cf12febe7e3dd",
+      "bytes": 221316
+    }
+  ],
+  "references": [
+    {
+      "path": "assets-source/refs/tundra/ref-1.jpg",
+      "sha256": "67e605440426591b034cf757f9a34cd370e3b8ea7af80f7ab0de10f4701e613b",
+      "sourceSha256": "6e63a1e58cfc65714a29f20816a64f8815a70e1d296c54caa5f658f71618c908",
+      "provider": "higgsfield",
+      "model": "nano_banana_pro",
+      "jobId": "fd2251fd-e04c-42c2-b15e-5bb5d927540b",
+      "prompt": "A single regular hexagonal diorama tile with exactly six straight flat edges, centred in frame, 32 m across, flat-topped so one flat side faces the camera along the bottom of the frame. The whole middle of the tile is low arctic tundra ground, a close springy carpet of short brown-green and olive moss mottled with pale grey-green lichen and small rusty-red patches, gently hummocky with rises no higher than a person's knee, and a few thin irregular patches of old, slightly grey snow lying in the shallow hollows with soft melted edges. A narrow irregular band of lush green meadow grass, between one and three metres wide, runs all the way round the tile along all six edges, and where it meets the moss the grass grows shorter and sparser and turns to dull olive tufts, so the change is soft and ragged with no hard line, kerb or lip. The ground lies flat and level at all six edges and no snow touches the edges. On the moss stand a few knee-high dwarf birch shrubs with thin dark twigs and small round green leaves, and several grey granite boulders split by frost into blocks with sharp clean cracks and pale lichen spots, spread out with plenty of open moss between them. Under the ground, the hexagon side walls show a thin grass lip over dark root-filled topsoil that darkens softly downward into a near-black foot, one continuous dark earth. One small hiker figure about 1.7 m tall in a red jacket stands on the moss for scale. The whole tile is a clean photoreal 3D computer graphics render, stylized-real diorama miniature, real PBR materials, slightly exaggerated proportions, soft noon sun, neutral grey studio background, high camera looking down at about 65 degrees elevation so all six hexagon edges read clearly, soil strata visible on the front side walls"
+    },
+    {
+      "path": "assets-source/refs/tundra/ref-2.jpg",
+      "sha256": "97da4e81883ce55c8babe7aef8f2e69d2515490dd4a77d7b8ea57553fb78a586",
+      "sourceSha256": "c6cf2cfccdf539138e98ba47bfff904eb34fa78886aa979861e42e760955b4b8",
+      "provider": "higgsfield",
+      "model": "nano_banana_pro",
+      "jobId": "2cdaadf7-3895-4363-a982-1f5383f24e02",
+      "prompt": "One single solid diorama shaped like seven regular hexagons fused together into a honeycomb cluster, a centre and six around it, its outer border an 18-sided zig-zag outline of straight flat sides. The top is one continuous landscape with no grid lines, grooves, gaps, cracks or seams anywhere, so the hexagons show only in the zig-zag outline. The right two thirds of the top is one unbroken tundra: low arctic tundra ground, a close springy carpet of short brown-green and olive moss mottled with pale grey-green lichen and small rusty-red patches, gently hummocky with rises no higher than a person's knee, and a few thin irregular patches of old, slightly grey snow lying in the shallow hollows with soft melted edges, running on without a break. The left third is lush green meadow with a few wildflowers. A narrow irregular band of the same green meadow grass, one to three metres wide, also runs along the whole outer border of the tundra on the right, so every outer side of the diorama is topped with green grass and moss never reaches the outer border. Wherever grass meets moss, it grows shorter and sparser over a short distance and turns to dull olive tufts, a soft ragged natural change. On the moss stand a few knee-high dwarf birch shrubs with thin dark twigs and small round green leaves, and several grey granite boulders split by frost into blocks with sharp clean cracks and pale lichen spots, spread out with plenty of open moss between them. The outer side walls show the hexagon side walls show a thin grass lip over dark root-filled topsoil that darkens softly downward into a near-black foot, one continuous dark earth. A clean photoreal 3D computer graphics render, stylized-real diorama miniature, real PBR materials, slightly exaggerated proportions, soft noon sun, neutral grey studio background, high camera looking down at about 60 degrees so the whole zig-zag outline reads clearly"
+    },
+    {
+      "path": "assets-source/refs/tundra/ref-3.jpg",
+      "sha256": "476ea986e01da9f507df3ca34ae41009af9f91dfd10ffe33fbafabed51f24b6d",
+      "sourceSha256": "1f86fb3a629ced4b5ae2ab25dbc045081da4c5731f0fe848d74f2e06cb49e327",
+      "provider": "higgsfield",
+      "model": "nano_banana_pro",
+      "jobId": "36cf9053-d119-4e3d-a2a6-7ef221a00e62",
+      "prompt": "Six separate tundra objects stand well apart in two loose rows on the plain grey studio floor, each with a soft contact shadow and nothing else around them. Back row: a broad grey granite boulder split by frost into three large angular blocks that still stand close together, with sharp clean cracks between them and pale lichen spots; a dwarf birch shrub, wide and low, with thin dark twisting twigs and small round toothed green leaves; and a second dwarf birch, smaller and lopsided. Front row: a small frost-cracked granite boulder split in two; a small low heap of flat angular frost-shattered stones; and a low rounded cushion of olive moss with grey-green lichen. The large boulder is much the biggest object and the birches stand about half as high as it. Each has smooth sculpted forms like a quality scale model with a bold readable silhouette, the whole group centred in frame and seen from the front-left from a high three-quarter angle. The picture shows only the six objects on the plain backdrop, a clean photoreal 3D computer graphics render, stylized-real diorama miniature, real PBR materials, slightly exaggerated proportions, soft noon sun, neutral grey studio background"
+    }
+  ],
+  "license": "MIT (original work, Hex World repo)",
+  "validation": {
+    "pass": true,
+    "date": "2026-12-25T00:13:49.634Z",
+    "checks": [
+      "kit_gate geometry",
+      "kit_gate textures",
+      "kit_gate bevy reimport",
+      "blender reimport sockets",
+      "six-view render"
+    ]
+  },
+  "approvals": [
+    {
+      "who": "Paul Robello (owner)",
+      "when": "2026-12-24",
+      "gate": "reference",
+      "approved": [
+        "assets-source/refs/tundra/ref-1.jpg",
+        "assets-source/refs/tundra/ref-2.jpg",
+        "assets-source/refs/tundra/ref-3.jpg"
+      ],
+      "notes": "TUQ1 to TUQ3 O1: \"approved use recomendations\" in chat, after the review page. ref-1 is the modeling reference for the ground: moss, lichen, low hummocks, old snow in the hollows and a grass rim thinning through olive tufts. ref-2 shows the rim disappearing between tundra tiles. ref-3 is the runtime scatter set, all six pieces, never baked into the tile. The birches are about 1 m tall, not the height drawn in ref-1 and ref-2 (TUQ2 O1)."
+    },
+    {
+      "who": "pending (owner)",
+      "when": null,
+      "gate": "piece",
+      "status": "pending",
+      "revision": "tundra scatter props, first build",
+      "requested": "2026-12-24",
+      "notes": "Pending owner review; not an approval. The low heap of frost-shattered slabs, on boulder_frost_large's atlas. Runtime scatter prop, refs assets-source/refs/tundra (ref-3, approved 2026-12-24). Review the sheet docs/checkpoints/tundra-props/sheet.jpg and the six-view renders in assets-source/kit/scree_frost/renders/."
+    },
+    {
+      "who": "Paul Robello (owner)",
+      "when": "2026-12-24",
+      "gate": "piece",
+      "status": "approved",
+      "revision": "tundra scatter props, first build",
+      "requested": "2026-12-24",
+      "notes": "Approved in chat (\"Approve with all recommendations.\") on 2026-12-24, after the in-engine review page (stills and a play-distance clip): TUR1 O1 merge. Evidence: docs/checkpoints/tundra/sheet.jpg."
+    }
+  ]
+}

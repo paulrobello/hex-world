@@ -5378,6 +5378,17 @@ fn triangles_with_slot(
     out
 }
 
+/// `tris` turned by `k` sixths about the tile's centre.
+fn turned(tris: &[([[f32; 3]; 3], String)], k: usize) -> Vec<([[f32; 3]; 3], String)> {
+    let (sin, cos) = (k as f32 * std::f32::consts::FRAC_PI_3).sin_cos();
+    tris.iter()
+        .map(|(t, name)| {
+            let t = t.map(|[x, y, z]| [x * cos + z * sin, y, z * cos - x * sin]);
+            (t, name.clone())
+        })
+        .collect()
+}
+
 /// Height and slot of the topmost upward triangle over runtime (x, z), if any.
 fn surface_at(tris: &[([[f32; 3]; 3], String)], x: f32, z: f32) -> Option<(f32, &str)> {
     let mut best: Option<(f32, &str)> = None;
@@ -5502,47 +5513,68 @@ fn forest_edge_covers_the_base_rim() {
 
 /// desert_desert_edge and its open-corner variants over desert_base (scripts/blender/kit/_desert_ground.py):
 /// the base's outer band is level all round, so one overlay fits every edge. In every LOD it lies 2 to
-/// 30 mm over that wedge up to its inner dive, with no hole; past the dive the base shows open sand,
+/// 30 mm over that wedge, on each of the six edges, up to about its inner dive, with no hole; past the dive the base shows open sand,
 /// never rim; and every variant has the same level border section, so any two meet across a seam.
 /// Beside an open corner's ray it may sink up to 3.5 mm into the cap (`overlay_lod`).
 #[test]
 fn desert_edge_covers_the_base_rim() {
+    // To 3.4 m: at 3.45 m the base's LOD1 stands up to 0.7 mm over the overlay on edge 1, sand on sand.
+    overlay_covers_the_base_rim("desert", "sand", "sand", 3.4);
+}
+
+/// The same contract for tundra_tundra_edge over tundra_base (`_tundra_ground.py`, a 3.15 m overlay).
+#[test]
+fn tundra_edge_covers_the_base_rim() {
+    overlay_covers_the_base_rim("tundra", "moss", "snow", 2.75);
+}
+
+/// `ground`_`ground`_edge and its open-corner variants over `ground`_base, whose open floor is slot
+/// `ground`_base_`floor`; `kind` is the overlay's lane kind and `reach` where its inner dive starts.
+fn overlay_covers_the_base_rim(ground: &str, floor: &str, kind: &str, reach: f32) {
     let k = kits().pop().unwrap();
     let find = |id: &str| k.manifest.pieces.iter().find(|p| p.id == id).unwrap();
-    let base = find("desert_base");
+    let base = find(&format!("{ground}_base"));
+    let floor = format!("{ground}_base_{floor}");
     let (bd, bb, _) = plain(&k, base).unwrap();
     let tan30 = 30f32.to_radians().tan();
     let mut e = vec![];
     let mut first: Option<Vec<(i64, i64)>> = None;
     // Each variant with its open sides (previous edge at -z, next at +z).
-    for (id, open) in [
-        ("desert_desert_edge", [false, false]),
-        ("desert_desert_edge_t00", [true, true]),
-        ("desert_desert_edge_t01", [true, false]),
-        ("desert_desert_edge_t10", [false, true]),
+    for (variant, open) in [
+        ("", [false, false]),
+        ("_t00", [true, true]),
+        ("_t01", [true, false]),
+        ("_t10", [false, true]),
     ] {
-        let p = find(id);
-        assert_eq!(edge_kind(&k, p).as_deref(), Some("sand"), "{id}");
+        let id = format!("{ground}_{ground}_edge{variant}");
+        let p = find(&id);
+        assert_eq!(edge_kind(&k, p).as_deref(), Some(kind), "{id}");
         let (ed, eb, _) = plain(&k, p).unwrap();
         for lod in 0..3 {
             let et = triangles_with_slot(&mesh_named(&ed, &format!("{id}_lod{lod}")).unwrap(), &eb);
-            let bm = mesh_named(&bd, &format!("desert_base_lod{lod}")).unwrap();
-            let bt = triangles_with_slot(&bm, &bb);
-            for i in 0..60 {
+            let bm = mesh_named(&bd, &format!("{ground}_base_lod{lod}")).unwrap();
+            // The overlay lies on all six edges, and the base's relief differs under each.
+            let turned: Vec<_> = (0..6)
+                .map(|k| turned(&triangles_with_slot(&bm, &bb), k))
+                .collect();
+            for (edge, i) in (0..6).flat_map(|k| (0..60).map(move |i| (k, i))) {
+                let bt = &turned[edge];
                 let x = APOTHEM - 0.05 - 0.1 * i as f32;
                 for z in (-80..=80).map(|j| 0.1 * j as f32) {
                     if z.abs() > x * tan30 - 0.02 {
                         continue;
                     }
-                    let Some((h, slot)) = surface_at(&bt, x, z) else {
-                        e.push(format!("desert_base LOD{lod}: hole at ({x}, {z})"));
+                    let Some((h, slot)) = surface_at(bt, x, z) else {
+                        e.push(format!(
+                            "{ground}_base LOD{lod} edge {edge}: hole at ({x}, {z})"
+                        ));
                         continue;
                     };
                     let depth = APOTHEM - x;
-                    if depth > 3.5 {
-                        if slot != "desert_base_sand" {
+                    if depth > reach {
+                        if slot != floor {
                             e.push(format!(
-                                "{id} LOD{lod}: {slot} past the overlay at ({x}, {z})"
+                                "{id} LOD{lod} edge {edge}: {slot} past the overlay at ({x}, {z})"
                             ));
                         }
                         continue;
@@ -5554,7 +5586,7 @@ fn desert_edge_covers_the_base_rim() {
                     match surface_at(&et, x, z) {
                         None => e.push(format!("{id} LOD{lod}: hole at ({x}, {z})")),
                         Some((over, _)) if !(low..=0.03).contains(&(over - h)) => e.push(format!(
-                            "{id} LOD{lod}: {:.4} m over the base at ({x}, {z})",
+                            "{id} LOD{lod} edge {edge}: {:.4} m over the base at ({x}, {z})",
                             over - h
                         )),
                         _ => {}

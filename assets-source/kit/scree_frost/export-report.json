@@ -1,0 +1,31 @@
+{
+  "blender": "5.2.2 LTS",
+  "generator": {
+    "path": "scripts/blender/kit/scree_frost.py",
+    "sha256": "c6ebf51a779b477793ac73c2ef5db95d075ce0437e7ec0cbde45cb53957c405c"
+  },
+  "generatorDeps": [
+    {
+      "path": "scripts/blender/kit/_desert.py",
+      "sha256": "ed3ce62a7c7ef9fec0356108ada20d597a3b1798af9c129ca47b60a50a6ba1ce"
+    },
+    {
+      "path": "scripts/blender/kit/_frost.py",
+      "sha256": "243f4e0afbede6e9fa3d82553dc97a4e4f3dd777b51545aa2615dc4936ada00d"
+    }
+  ],
+  "lodTris": {
+    "scree_frost_lod0": 1135,
+    "scree_frost_lod1": 311,
+    "scree_frost_lod2": 100
+  },
+  "nodes": [
+    "scree_frost",
+    "scree_frost_collider",
+    "scree_frost_lod0",
+    "scree_frost_lod1",
+    "scree_frost_lod2"
+  ],
+  "pieceId": "scree_frost",
+  "sockets": []
+}
