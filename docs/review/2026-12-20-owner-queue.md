@@ -561,3 +561,4 @@ Owner request, 2026-12-26: "I really love willow trees. Can we add some to the s
 - **WLQ2.** Height. O1 about 9 m and 6 m (recommended) / O2 about 7 m and 5 m.
 - **WLQ3.** How many. O1 about one on every two swamp tiles (recommended) / O2 about one a tile, denser and dearer to draw.
 - **WLQ4.** Where. O1 mostly beside the pools, leaning over the water where there is room, now and then on the plain tile (recommended) / O2 only beside pools / O3 anywhere on the peat.
+- **ANSWER** (owner, 2026-12-26: "approved, build the willows with all recommendations"): WLR1 and WLQ1 to WLQ4, all O1.

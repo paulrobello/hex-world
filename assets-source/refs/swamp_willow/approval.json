@@ -1,0 +1,11 @@
+{
+  "who": "Paul Robello (owner)",
+  "when": "2026-12-26",
+  "gate": "reference",
+  "approved": [
+    "assets-source/refs/swamp_willow/ref-1.jpg",
+    "assets-source/refs/swamp_willow/ref-2.jpg",
+    "assets-source/refs/swamp_willow/ref-3.jpg"
+  ],
+  "notes": "WLR1 and WLQ1 to WLQ4, all O1: \"approved, build the willows with all recommendations\" in chat, after the review page. Two trees as in ref-1: the old broad one about 9 m tall and the smaller leaning one about 6 m. ref-2 shows the broad one beside a pool with its leaves trailing over the water; ref-3 is the bark, the moss and the hanging leaves. Runtime scatter, never baked into the tile: about one willow on every two swamp tiles, mostly beside the pools and leaning over the water where there is room, now and then on the plain tile."
+}
