@@ -543,3 +543,11 @@ Branch `worktree-agent-a102c5c7ccbbee5c6` (rim tufts, paler sedge, frozen pools,
 - **SWQ10.** Soften the dark flecks where peat meets moss, and roughen the painted rim so the six sides show less at 110 m. O1 as a small follow-up (recommended) / O2 before the merge / O3 leave both.
 - **SWQ11.** The remaining cost, about 3.5 ms over Meadow at 1440p and 4 ms at 4K. O1 accept it and look into the unexplained 1.8 ms separately (recommended) / O2 also drop tree and reed reflections from the pools, 0.3 ms at 4K / O3 also use coarser models nearer the camera on every tile, 1.1 to 1.5 ms at 4K in a cut-down test, visible.
 - **SWQ12.** More snow on the winter tufts. O1 no, keep them like the tundra (recommended) / O2 yes, on both.
+
+## Softer swamp ground (2026-12-26)
+
+Branch `worktree-agent-a50dd00e93fcb02a2` at `e4a9912` (SWQ10), page https://artifacts.pardev.net/a/01a2b384f8fb7419bbb9bce20c5116bb. Not merged. Evidence `docs/checkpoints/swamp-blend/README.md` on the branch. Frame time against the live version: 12.92 to 12.87 ms at 1440p, 20.25 to 20.23 ms at 4K.
+
+- **SWR3.** Merge the softer ground. O1 yes (recommended) / O2 changes needed.
+- **SWQ13.** Hide the six sides further. O1 no, leave them (recommended) / O2 rebuild the swamp ground with a wider rim, a larger job that moves the approved tufts.
+- **SWQ14.** The softer moss edge up close. O1 keep (recommended) / O2 clear clumps near the camera only, as a follow-up.
