@@ -1,0 +1,8 @@
+r0-swamp-empty               frames  144 wall  14.01 busy  12.14 idle  1.87 (before SSAO  1.72, other process 0.00) gaps over 20 us 12
+r0-meadow-empty              frames  160 wall  12.09 busy  12.02 idle  0.07 (before SSAO  0.07, other process 0.00) gaps over 20 us 1
+r0-swamp-4k                  frames   81 wall  20.39 busy  18.75 idle  1.64 (before SSAO  1.45, other process 0.00) gaps over 20 us 10
+r0-swamp-as-meadow-4k        frames  103 wall  16.92 busy  16.81 idle  0.11 (before SSAO  0.11, other process 0.00) gaps over 20 us 1
+r0-tundra-4k                 frames   84 wall  19.41 busy  17.78 idle  1.63 (before SSAO  1.60, other process 0.00) gaps over 20 us 8
+r0-tundra-as-meadow-4k       frames  108 wall  16.25 busy  15.95 idle  0.29 (before SSAO  0.28, other process 0.00) gaps over 20 us 1
+r0-swamp-as-meadow-empty-3   frames  197 wall  12.09 busy  11.93 idle  0.17 (before SSAO  0.16, other process 0.00) gaps over 20 us 1
+r0-swamp-empty-3             frames  211 wall  11.91 busy  11.84 idle  0.07 (before SSAO  0.07, other process 0.00) gaps over 20 us 1

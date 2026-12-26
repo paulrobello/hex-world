@@ -1,0 +1,3 @@
+r0-swamp-empty: commit to GPU start 397 to 477 ms, median 460; 34 encoder labels in the frame
+r0-meadow-empty: commit to GPU start 341 to 407 ms, median 393; 34 encoder labels in the frame
+same encoder order: True

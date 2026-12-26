@@ -1,0 +1,90 @@
+{
+ "swamp-2160": {
+  "before_after_closest": {
+   "max": 4,
+   "mean": 0.0003,
+   "pixels_over_8": 0
+  },
+  "before_after_furthest": {
+   "max": 7,
+   "mean": 0.0004,
+   "pixels_over_8": 0
+  },
+  "before_twice": {
+   "max": 7,
+   "mean": 0.0003,
+   "pixels_over_8": 0
+  },
+  "after_twice": {
+   "max": 7,
+   "mean": 0.0003,
+   "pixels_over_8": 0
+  }
+ },
+ "swamp-1440": {
+  "before_after_closest": {
+   "max": 8,
+   "mean": 0.0003,
+   "pixels_over_8": 0
+  },
+  "before_after_furthest": {
+   "max": 8,
+   "mean": 0.0003,
+   "pixels_over_8": 0
+  },
+  "before_twice": {
+   "max": 13,
+   "mean": 0.0003,
+   "pixels_over_8": 2
+  },
+  "after_twice": {
+   "max": 8,
+   "mean": 0.0003,
+   "pixels_over_8": 0
+  }
+ },
+ "meadow-2160": {
+  "before_after_closest": {
+   "max": 5,
+   "mean": 0.0,
+   "pixels_over_8": 0
+  },
+  "before_after_furthest": {
+   "max": 5,
+   "mean": 0.0001,
+   "pixels_over_8": 0
+  },
+  "before_twice": {
+   "max": 3,
+   "mean": 0.0,
+   "pixels_over_8": 0
+  },
+  "after_twice": {
+   "max": 4,
+   "mean": 0.0001,
+   "pixels_over_8": 0
+  }
+ },
+ "meadow-1440": {
+  "before_after_closest": {
+   "max": 3,
+   "mean": 0.0,
+   "pixels_over_8": 0
+  },
+  "before_after_furthest": {
+   "max": 3,
+   "mean": 0.0001,
+   "pixels_over_8": 0
+  },
+  "before_twice": {
+   "max": 3,
+   "mean": 0.0001,
+   "pixels_over_8": 0
+  },
+  "after_twice": {
+   "max": 3,
+   "mean": 0.0,
+   "pixels_over_8": 0
+  }
+ }
+}

@@ -1,0 +1,4 @@
+[
+ {"name": "swamp-empty-3", "world": "swamp", "empty": true, "env": {"HEXW_PROBE_INFLIGHT": "3"}, "steps": [[{"cmd": "wait", "frames": 1000}]]},
+ {"name": "swamp-as-meadow-empty-3", "world": "meadow:swamp", "empty": true, "env": {"HEXW_PROBE_INFLIGHT": "3"}, "steps": [[{"cmd": "wait", "frames": 1000}]]}
+]

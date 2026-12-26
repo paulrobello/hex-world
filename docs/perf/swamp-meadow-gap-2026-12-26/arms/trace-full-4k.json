@@ -1,0 +1,6 @@
+[
+ {"name": "swamp-4k", "world": "swamp", "steps": [[{"cmd": "wait", "frames": 1000}]]},
+ {"name": "swamp-as-meadow-4k", "world": "meadow:swamp", "steps": [[{"cmd": "wait", "frames": 1000}]]},
+ {"name": "tundra-4k", "world": "tundra", "steps": [[{"cmd": "wait", "frames": 1000}]]},
+ {"name": "tundra-as-meadow-4k", "world": "meadow:tundra", "steps": [[{"cmd": "wait", "frames": 1000}]]}
+]

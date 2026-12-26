@@ -1,0 +1,6 @@
+[
+ {"name":"swamp-empty","world":"swamp","empty":true},
+ {"name":"meadow-empty","world":"meadow:swamp","empty":true},
+ {"name":"swamp-empty-nomesh","world":"swamp","empty":true,"env":{"HEXW_PROBE_NOCAST":"1"}},
+ {"name":"meadow-empty-nomesh","world":"meadow:swamp","empty":true,"env":{"HEXW_PROBE_NOCAST":"1"}}
+]

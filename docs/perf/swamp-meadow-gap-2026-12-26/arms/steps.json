@@ -1,0 +1,4 @@
+[
+ {"name": "swamp-empty", "world": "swamp", "empty": true, "steps": [[], [{"cmd": "camera", "pos": [-51.43, 34, 36.0], "look_at": [-55.43, 0, 1.0]}, {"cmd": "wait", "frames": 120}, {"cmd": "camera", "pos": [142.56, 78, 92.0], "look_at": [138.56, 0, 8.0]}], [{"cmd": "set_tier", "tier": "medium"}, {"cmd": "wait", "frames": 180}, {"cmd": "set_tier", "tier": "high"}], [{"cmd": "set_tier", "tier": "medium"}, {"cmd": "wait", "frames": 180}, {"cmd": "set_tier", "tier": "high"}]]},
+ {"name": "meadow-empty", "world": "meadow:swamp", "empty": true, "steps": [[], [{"cmd": "camera", "pos": [-51.43, 34, 36.0], "look_at": [-55.43, 0, 1.0]}, {"cmd": "wait", "frames": 120}, {"cmd": "camera", "pos": [142.56, 78, 92.0], "look_at": [138.56, 0, 8.0]}], [{"cmd": "set_tier", "tier": "medium"}, {"cmd": "wait", "frames": 180}, {"cmd": "set_tier", "tier": "high"}], [{"cmd": "set_tier", "tier": "medium"}, {"cmd": "wait", "frames": 180}, {"cmd": "set_tier", "tier": "high"}]]}
+]

@@ -1,0 +1,4 @@
+[
+ {"name": "swamp-empty", "world": "swamp", "empty": true, "steps": [[{"cmd": "wait", "frames": 1000}]]},
+ {"name": "meadow-empty", "world": "meadow:swamp", "empty": true, "steps": [[{"cmd": "wait", "frames": 1000}]]}
+]

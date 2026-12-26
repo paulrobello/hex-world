@@ -1,0 +1,233 @@
+diff --git a/crates/hex-play/src/diag.rs b/crates/hex-play/src/diag.rs
+index a19feff..3ee3b44 100644
+--- a/crates/hex-play/src/diag.rs
++++ b/crates/hex-play/src/diag.rs
+@@ -742,6 +742,7 @@ fn sample(
+         let extra = serde_json::json!({
+             "gpu": crate::gpu_timing::diag_json(gpu_timing.is_some_and(|g| g.enabled)),
+             "stall": stall_json(&st.stats, &st.stalls),
++            "probe": crate::probe::json(&st.stats.samples),
+             "window": window_json(windows.iter().next().map(|w| w.focused)),
+             "kit_draws": locked(&KIT_CENSUS).as_ref().map(kit_census_json),
+             "kit_queue": hex_render::kit_instances::queue_stats().map(|q| kit_queue_json(&q)),
+diff --git a/crates/hex-play/src/lib.rs b/crates/hex-play/src/lib.rs
+index 50a2eb1..af75bda 100644
+--- a/crates/hex-play/src/lib.rs
++++ b/crates/hex-play/src/lib.rs
+@@ -7,6 +7,7 @@ pub mod cars;
+ pub mod debug;
+ #[cfg(feature = "gate-tools")]
+ pub mod diag;
++pub mod probe;
+ pub mod drive;
+ pub mod farm;
+ #[cfg(feature = "gate-tools")]
+@@ -52,6 +53,7 @@ impl Plugin for HexPlayPlugin {
+         #[cfg(feature = "gate-tools")]
+         app.add_plugins((
+             diag::DiagPlugin,
++            probe::ProbePlugin,
+             fps::FpsPlugin { visible: self.fps },
+             gpu_timing::GpuTimingPlugin {
+                 enabled: self.gpu_timing,
+diff --git a/crates/hex-play/src/play/chunks.rs b/crates/hex-play/src/play/chunks.rs
+index 139321b..2c2022f 100644
+--- a/crates/hex-play/src/play/chunks.rs
++++ b/crates/hex-play/src/play/chunks.rs
+@@ -618,6 +618,9 @@ fn rebuild(
+     let mut chunk_of: HashMap<Axial, usize> = HashMap::new();
+     for tile in chunks.tiles.values() {
+         let centre = tile.cell;
++        if crate::probe::hidden(centre.q, centre.r) {
++            continue;
++        }
+         let ci = *chunk_of.entry(centre).or_insert_with(|| {
+             grouped.push((centre, vec![]));
+             grouped.len() - 1
+diff --git a/crates/hex-play/src/probe.rs b/crates/hex-play/src/probe.rs
+new file mode 100644
+index 0000000..d18b0ba
+--- /dev/null
++++ b/crates/hex-play/src/probe.rs
+@@ -0,0 +1,167 @@
++//! Throwaway probe for docs/perf/swamp-meadow-gap-2026-12-26. Everything is off without its variable.
++use bevy::{
++    camera::visibility::CascadesVisibleEntities, diagnostic::FrameCount, light::NotShadowCaster,
++    prelude::*,
++};
++use std::{
++    collections::{BTreeMap, BTreeSet, HashSet, VecDeque},
++    sync::{Mutex, OnceLock},
++};
++
++pub fn var(k: &str) -> Option<String> {
++    std::env::var(k).ok().filter(|v| !v.is_empty())
++}
++
++/// `HEXW_PROBE_HIDE=q,r;q,r`: these cells draw no kit part and no water.
++pub fn hidden(q: i32, r: i32) -> bool {
++    static CELLS: OnceLock<HashSet<(i32, i32)>> = OnceLock::new();
++    CELLS
++        .get_or_init(|| {
++            var("HEXW_PROBE_HIDE")
++                .unwrap_or_default()
++                .split(';')
++                .filter_map(|c| {
++                    let (q, r) = c.split_once(',')?;
++                    Some((q.parse().ok()?, r.parse().ok()?))
++                })
++                .collect()
++        })
++        .contains(&(q, r))
++}
++
++/// Per frame, the Bevy meshes each cascade holds (the last 600 frames).
++static COUNTS: Mutex<VecDeque<[usize; 4]>> = Mutex::new(VecDeque::new());
++
++pub fn json(ring: &[f32]) -> serde_json::Value {
++    let c = COUNTS.lock().unwrap();
++    let with = |i: usize| c.iter().filter(|f| f[i] > 0).count();
++    serde_json::json!({
++        "ring": var("HEXW_PROBE_RING").map(|_| ring.to_vec()),
++        "frames_with_mesh_in_cascade": [with(0), with(1), with(2), with(3)],
++    })
++}
++
++pub struct ProbePlugin;
++impl Plugin for ProbePlugin {
++    fn build(&self, app: &mut App) {
++        app.add_systems(Last, (nocast, count));
++        if var("HEXW_PROBE_LOG").is_some() {
++            app.add_systems(Last, log);
++        }
++        if let Some(n) = var("HEXW_PROBE_INFLIGHT").and_then(|v| v.parse::<u32>().ok()) {
++            use bevy::render::{Render, RenderApp, RenderSystems};
++            if let Some(r) = app.get_sub_app_mut(RenderApp) {
++                r.insert_resource(InFlight(n)).add_systems(
++                    Render,
++                    hold.after(RenderSystems::ExtractCommands)
++                        .before(RenderSystems::PrepareAssets),
++                );
++            }
++        }
++        if var("HEXW_PROBE_CAST").is_some() {
++            app.add_systems(Startup, cast);
++        }
++    }
++}
++
++fn count(lights: Query<&CascadesVisibleEntities>) {
++    let mut n = [0; 4];
++    for l in &lights {
++        for views in l.entities.values() {
++            for (i, v) in views.iter().enumerate().take(4) {
++                n[i] += v.entities.len();
++            }
++        }
++    }
++    let mut c = COUNTS.lock().unwrap();
++    if c.len() == 600 {
++        c.pop_front();
++    }
++    c.push_back(n);
++}
++
++/// `HEXW_PROBE_NOCAST=1`: no Bevy mesh casts a shadow (the instanced kit still does).
++fn nocast(
++    mut commands: Commands,
++    q: Query<Entity, (With<Mesh3d>, Without<NotShadowCaster>)>,
++    mut on: Local<Option<bool>>,
++) {
++    if !*on.get_or_insert_with(|| var("HEXW_PROBE_NOCAST").is_some()) {
++        return;
++    }
++    for e in &q {
++        commands.entity(e).try_insert(NotShadowCaster);
++    }
++}
++
++/// `HEXW_PROBE_CAST=x,y,z,size[;..]`: cubes that cast.
++fn cast(
++    mut commands: Commands,
++    mut meshes: ResMut<Assets<Mesh>>,
++    mut mats: ResMut<Assets<StandardMaterial>>,
++) {
++    for c in var("HEXW_PROBE_CAST").unwrap_or_default().split(';') {
++        let v: Vec<f32> = c.split(',').filter_map(|x| x.parse().ok()).collect();
++        let [x, y, z, s] = v[..] else {
++            panic!("HEXW_PROBE_CAST: {c}")
++        };
++        commands.spawn((
++            Mesh3d(meshes.add(Cuboid::from_length(s))),
++            MeshMaterial3d(mats.add(StandardMaterial::default())),
++            Transform::from_xyz(x, y, z),
++        ));
++    }
++}
++
++/// `HEXW_PROBE_LOG=1`: prints each entity as it enters or leaves a cascade's list.
++fn log(world: &mut World, mut last: Local<BTreeMap<usize, BTreeSet<Entity>>>) {
++    let frame = world.resource::<FrameCount>().0;
++    let mut now: BTreeMap<usize, BTreeSet<Entity>> = default();
++    let mut q = world.query::<&CascadesVisibleEntities>();
++    for l in q.iter(world) {
++        for views in l.entities.values() {
++            for (i, v) in views.iter().enumerate() {
++                now.entry(i).or_default().extend(v.entities.iter().copied());
++            }
++        }
++    }
++    let empty = BTreeSet::new();
++    for i in 0..4 {
++        let (a, b) = (last.get(&i).unwrap_or(&empty), now.get(&i).unwrap_or(&empty));
++        for e in b.difference(a) {
++            let names: Vec<String> = world.inspect_entity(*e).map_or(vec![], |it| {
++                it.map(|(_, c)| c.name().shortname().to_string()).collect()
++            });
++            let at = world.get::<GlobalTransform>(*e).map(|t| t.translation());
++            println!("PROBE {frame} cascade{i} + {e} at {at:?} {}", names.join(" "));
++        }
++        for e in a.difference(b) {
++            println!("PROBE {frame} cascade{i} - {e}");
++        }
++    }
++    *last = now;
++}
++
++/// `HEXW_PROBE_INFLIGHT=n`: a frame starts only once fewer than `n` submitted frames are unfinished on the GPU,
++/// as a swap chain (`n` = 2 or 3) holds a window's frames. An offscreen run has no such bound.
++#[derive(Resource)]
++struct InFlight(u32);
++
++fn hold(
++    limit: Res<InFlight>,
++    device: Res<bevy::render::renderer::RenderDevice>,
++    queue: Res<bevy::render::renderer::RenderQueue>,
++    mut asked: Local<u32>,
++) {
++    use std::sync::atomic::{AtomicU32, Ordering};
++    static DONE: AtomicU32 = AtomicU32::new(0);
++    *asked += 1;
++    queue.on_submitted_work_done(|| {
++        DONE.fetch_add(1, Ordering::AcqRel);
++    });
++    let t = std::time::Instant::now();
++    while *asked - DONE.load(Ordering::Acquire) >= limit.0 && t.elapsed().as_millis() < 1000 {
++        let _ = device.poll(wgpu::PollType::Poll);
++        std::thread::sleep(std::time::Duration::from_micros(20));
++    }
++}
+diff --git a/crates/hex-play/src/water/tiles.rs b/crates/hex-play/src/water/tiles.rs
+index 3a1012f..9104f58 100644
+--- a/crates/hex-play/src/water/tiles.rs
++++ b/crates/hex-play/src/water/tiles.rs
+@@ -1542,6 +1542,9 @@ fn spawn_cell(
+     let field = cw.field();
+     let (cell, rot) = (cw.tile.cell, cw.tile.rotation);
+     let mut out = vec![];
++    if crate::probe::hidden(cell.q, cell.r) {
++        return out;
++    }
+     if cw.bed {
+         let t = cell_transform(cell, rot);
+         out.push(

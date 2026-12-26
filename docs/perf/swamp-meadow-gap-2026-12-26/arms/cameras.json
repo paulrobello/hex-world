@@ -1,0 +1,4 @@
+[
+ {"name": "swamp-empty", "world": "swamp", "empty": true, "steps": [[{"cmd": "camera", "pos": [145.56, 78, 92.0], "look_at": [141.56, 0, 8.0]}], [{"cmd": "camera", "pos": [139.56, 78, 92.0], "look_at": [135.56, 0, 8.0]}], [{"cmd": "camera", "pos": [142.56, 78, 98.0], "look_at": [138.56, 0, 14.0]}], [{"cmd": "camera", "pos": [142.56, 70, 92.0], "look_at": [138.56, 0, 8.0]}], [{"cmd": "camera", "pos": [142.56, 90, 92.0], "look_at": [138.56, 0, 8.0]}]]},
+ {"name": "meadow-empty", "world": "meadow:swamp", "empty": true, "steps": [[{"cmd": "camera", "pos": [145.56, 78, 92.0], "look_at": [141.56, 0, 8.0]}], [{"cmd": "camera", "pos": [139.56, 78, 92.0], "look_at": [135.56, 0, 8.0]}], [{"cmd": "camera", "pos": [142.56, 78, 98.0], "look_at": [138.56, 0, 14.0]}], [{"cmd": "camera", "pos": [142.56, 70, 92.0], "look_at": [138.56, 0, 8.0]}], [{"cmd": "camera", "pos": [142.56, 90, 92.0], "look_at": [138.56, 0, 8.0]}]]}
+]

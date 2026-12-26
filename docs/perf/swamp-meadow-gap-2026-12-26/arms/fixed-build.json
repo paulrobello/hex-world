@@ -1,0 +1,10 @@
+[
+ {"name": "swamp-4k", "world": "swamp", "size": "3840x2160"},
+ {"name": "swamp-as-meadow-4k", "world": "meadow:swamp", "size": "3840x2160"},
+ {"name": "tundra-4k", "world": "tundra", "size": "3840x2160"},
+ {"name": "tundra-as-meadow-4k", "world": "meadow:tundra", "size": "3840x2160"},
+ {"name": "swamp-1440", "world": "swamp", "size": "2560x1440"},
+ {"name": "swamp-as-meadow-1440", "world": "meadow:swamp", "size": "2560x1440"},
+ {"name": "tundra-1440", "world": "tundra", "size": "2560x1440"},
+ {"name": "tundra-as-meadow-1440", "world": "meadow:tundra", "size": "2560x1440"}
+]

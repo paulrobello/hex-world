@@ -11,13 +11,18 @@
 //! paces the loop, and frame-counted waits (thumbs warm-up, script `wait`s, pack holds) would
 //! shrink in wall time against pipeline compiles and pack loads. An explicit `--offscreen on`
 //! (perf runs on a host whose screen is locked) runs unpaced, so frame times are the render
-//! loop's own. Either way the update stays continuous while the window is unfocused (`main`):
+//! loop's own, with at most [`MAX_IN_FLIGHT`] frames unfinished on the GPU, as a window's swap
+//! chain and the web's limiter hold them. Either way the update stays continuous while the window is unfocused (`main`):
 //! Bevy's default unfocused update waits on a timer, which macOS App Nap stretches for an occluded
 //! or minimized app until the run stalls.
+use std::sync::atomic::{AtomicU32, Ordering};
 use std::time::{Duration, Instant};
 
 use bevy::camera::{ImageRenderTarget, RenderTarget};
 use bevy::prelude::*;
+use bevy::render::render_resource::PollType;
+use bevy::render::renderer::{RenderDevice, RenderQueue};
+use bevy::render::{Render, RenderApp, RenderSystems};
 use bevy::ui::IsDefaultUiCamera;
 use bevy::window::PrimaryWindow;
 
@@ -27,6 +32,12 @@ use crate::frame_cap::FrameCap;
 /// A capture run's frame rate while no `frame_cap` is set: what an unfocused window steps at
 /// (Bevy's `WinitSettings::game()`).
 pub const CAPTURE_FPS: f64 = 60.0;
+
+/// The most frames an unpaced run keeps unfinished on the GPU: a window's three drawables (Bevy's
+/// default maximum frame latency of 2, plus one) and the web's `frame_latency`. With no bound the
+/// GPU ran about 30 frames behind and on some worlds lost up to 2.8 ms a frame to idle gaps
+/// between the early passes, which is not a cost of the world (docs/perf/swamp-meadow-gap-2026-12-26/).
+const MAX_IN_FLIGHT: u32 = 3;
 
 pub struct OffscreenPlugin {
     /// Pace the loop to [`CAPTURE_FPS`] while no frame cap is set (a capture run's default).
@@ -41,6 +52,13 @@ impl Plugin for OffscreenPlugin {
         );
         if self.paced {
             app.add_systems(Last, pace);
+        } else if let Some(render_app) = app.get_sub_app_mut(RenderApp) {
+            render_app.add_systems(
+                Render,
+                hold_in_flight
+                    .after(RenderSystems::ExtractCommands)
+                    .before(RenderSystems::PrepareAssets),
+            );
         }
     }
 }
@@ -97,6 +115,24 @@ fn retarget(
             *t = RenderTarget::Image(target.clone());
             commands.entity(cam).insert(IsDefaultUiCamera);
         }
+    }
+}
+
+/// Starts a frame's GPU work only once fewer than [`MAX_IN_FLIGHT`] earlier frames are unfinished.
+/// Gives up after a second, so a lost device cannot hang the run.
+fn hold_in_flight(device: Res<RenderDevice>, queue: Res<RenderQueue>, mut frames: Local<u32>) {
+    static DONE: AtomicU32 = AtomicU32::new(0);
+    *frames += 1;
+    queue.on_submitted_work_done(|| {
+        DONE.fetch_add(1, Ordering::AcqRel);
+    });
+    let start = Instant::now();
+    while *frames - DONE.load(Ordering::Acquire) >= MAX_IN_FLIGHT
+        && start.elapsed() < Duration::from_secs(1)
+    {
+        // The callbacks run only inside a poll.
+        let _ = device.poll(PollType::Poll);
+        std::thread::sleep(Duration::from_micros(20));
     }
 }
 

@@ -1,0 +1,6 @@
+[
+ {"name": "tundra-4k-free", "world": "tundra", "size": "3840x2160", "env": {}},
+ {"name": "tundra-as-meadow-4k-free", "world": "meadow:tundra", "size": "3840x2160", "env": {}},
+ {"name": "tundra-4k-3", "world": "tundra", "size": "3840x2160", "env": {"HEXW_PROBE_INFLIGHT": "3"}},
+ {"name": "tundra-as-meadow-4k-3", "world": "meadow:tundra", "size": "3840x2160", "env": {"HEXW_PROBE_INFLIGHT": "3"}}
+]

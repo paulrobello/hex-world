@@ -1,0 +1,14 @@
+[
+{"round": 0, "world": "swamp", "frame_latency": "3", "canvas": [3840, 2160], "tiles": 61, "p50": 19.3, "mean": 19.25, "p95": 20.1, "kit_draws": 686, "load_before": 4.26, "load_after": 3.36},
+{"round": 0, "world": "swamp-as-meadow", "frame_latency": "3", "canvas": [3840, 2160], "tiles": 61, "p50": 17.9, "mean": 17.76, "p95": 18.5, "kit_draws": 533, "load_before": 3.36, "load_after": 2.85},
+{"round": 0, "world": "swamp", "frame_latency": "off", "canvas": [3840, 2160], "tiles": 61, "p50": 19.3, "mean": 17.55, "p95": 21.6, "kit_draws": 686, "load_before": 2.85, "load_after": 3.01},
+{"round": 0, "world": "swamp-as-meadow", "frame_latency": "off", "canvas": [3840, 2160], "tiles": 61, "p50": 4.3, "mean": 17.29, "p95": 36, "kit_draws": 533, "load_before": 3.01, "load_after": 2.65},
+{"round": 1, "world": "swamp", "frame_latency": "3", "canvas": [3840, 2160], "tiles": 61, "p50": 19.9, "mean": 20.17, "p95": 21, "kit_draws": 686, "load_before": 2.65, "load_after": 2.6},
+{"round": 1, "world": "swamp-as-meadow", "frame_latency": "3", "canvas": [3840, 2160], "tiles": 61, "p50": 17.9, "mean": 17.91, "p95": 19, "kit_draws": 533, "load_before": 2.6, "load_after": 1.9},
+{"round": 1, "world": "swamp", "frame_latency": "off", "canvas": [3840, 2160], "tiles": 61, "p50": 5, "mean": 17.24, "p95": 21.9, "kit_draws": 686, "load_before": 1.9, "load_after": 2.44},
+{"round": 1, "world": "swamp-as-meadow", "frame_latency": "off", "canvas": [3840, 2160], "tiles": 61, "p50": 4.5, "mean": 16.8, "p95": 36.2, "kit_draws": 533, "load_before": 2.44, "load_after": 2.6},
+{"round": 2, "world": "swamp", "frame_latency": "3", "canvas": [3840, 2160], "tiles": 61, "p50": 19.4, "mean": 19.39, "p95": 20.3, "kit_draws": 686, "load_before": 2.6, "load_after": 2.15},
+{"round": 2, "world": "swamp-as-meadow", "frame_latency": "3", "canvas": [3840, 2160], "tiles": 61, "p50": 17.7, "mean": 17.66, "p95": 18.6, "kit_draws": 533, "load_before": 2.15, "load_after": 2.24},
+{"round": 2, "world": "swamp", "frame_latency": "off", "canvas": [3840, 2160], "tiles": 61, "p50": 4.7, "mean": 16.76, "p95": 21.2, "kit_draws": 686, "load_before": 2.24, "load_after": 2.54},
+{"round": 2, "world": "swamp-as-meadow", "frame_latency": "off", "canvas": [3840, 2160], "tiles": 61, "p50": 5.1, "mean": 16.16, "p95": 34.2, "kit_draws": 533, "load_before": 2.54, "load_after": 2.5}
+]

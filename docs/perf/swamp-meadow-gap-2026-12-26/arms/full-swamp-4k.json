@@ -1,0 +1,6 @@
+[
+ {"name": "swamp-4k-free", "world": "swamp", "size": "3840x2160", "env": {}},
+ {"name": "swamp-as-meadow-4k-free", "world": "meadow:swamp", "size": "3840x2160", "env": {}},
+ {"name": "swamp-4k-3", "world": "swamp", "size": "3840x2160", "env": {"HEXW_PROBE_INFLIGHT": "3"}},
+ {"name": "swamp-as-meadow-4k-3", "world": "meadow:swamp", "size": "3840x2160", "env": {"HEXW_PROBE_INFLIGHT": "3"}}
+]

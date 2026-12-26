@@ -1,0 +1,407 @@
+{
+ "frames": 162,
+ "wall_ms": 12.095,
+ "busy_ms": 12.162,
+ "encoders": [
+  {
+   "label": "early_mesh_preprocessing:early_mesh_preprocessing",
+   "channel": "Compute",
+   "share": 1.0,
+   "start": 0.0,
+   "end": 0.014,
+   "busy": 0.014
+  },
+  {
+   "label": "early_prepass_indirect_parameters_building:early_prepass_indirect_parameters_building",
+   "channel": "Compute",
+   "share": 1.0,
+   "start": 0.014,
+   "end": 0.017,
+   "busy": 0.003
+  },
+  {
+   "label": "shadow_directional_light_0_cascade_1:shadow_directional_light_0_cascade_1",
+   "channel": "Fragment",
+   "share": 1.0,
+   "start": 0.088,
+   "end": 0.347,
+   "busy": 0.258
+  },
+  {
+   "label": "early_view_shadow_indirect_parameters_building:early_view_shadow_indirect_parameters_building",
+   "channel": "Compute",
+   "share": 1.0,
+   "start": 0.146,
+   "end": 0.161,
+   "busy": 0.011
+  },
+  {
+   "label": "(wgpu internal) Pre Pass:Blit Command 0",
+   "channel": "Compute",
+   "share": 1.0,
+   "start": 0.148,
+   "end": 0.969,
+   "busy": 0.01
+  },
+  {
+   "label": "(wgpu internal) Pre Pass:(wgpu internal) Indirect draw validation pass",
+   "channel": "Compute",
+   "share": 1.0,
+   "start": 0.155,
+   "end": 0.987,
+   "busy": 0.011
+  },
+  {
+   "label": "shadow_directional_light_0_cascade_2:shadow_directional_light_0_cascade_2",
+   "channel": "Vertex",
+   "share": 1.0,
+   "start": 0.161,
+   "end": 0.312,
+   "busy": 0.152
+  },
+  {
+   "label": "(wgpu internal) Transit:Blit Command 0",
+   "channel": "Compute",
+   "share": 1.0,
+   "start": 0.164,
+   "end": 0.172,
+   "busy": 0.002
+  },
+  {
+   "label": "clustering Z slicing pass:clustering Z slicing pass",
+   "channel": "Compute",
+   "share": 1.0,
+   "start": 0.176,
+   "end": 0.183,
+   "busy": 0.004
+  },
+  {
+   "label": "shadow_directional_light_0_cascade_3:shadow_directional_light_0_cascade_3",
+   "channel": "Vertex",
+   "share": 1.0,
+   "start": 0.318,
+   "end": 0.322,
+   "busy": 0.003
+  },
+  {
+   "label": "shadow_directional_light_0_cascade_2:shadow_directional_light_0_cascade_2",
+   "channel": "Fragment",
+   "share": 1.0,
+   "start": 0.347,
+   "end": 0.627,
+   "busy": 0.277
+  },
+  {
+   "label": "clustering count pass:clustering count pass",
+   "channel": "Vertex",
+   "share": 0.99,
+   "start": 0.395,
+   "end": 0.398,
+   "busy": 0.004
+  },
+  {
+   "label": "clustering count pass:clustering count pass",
+   "channel": "Fragment",
+   "share": 1.0,
+   "start": 0.399,
+   "end": 0.595,
+   "busy": 0.076
+  },
+  {
+   "label": "late_view_shadow_indirect_parameters_building:late_view_shadow_indirect_parameters_building",
+   "channel": "Compute",
+   "share": 1.0,
+   "start": 0.475,
+   "end": 0.887,
+   "busy": 0.01
+  },
+  {
+   "label": "early prepass:early prepass",
+   "channel": "Vertex",
+   "share": 0.99,
+   "start": 0.542,
+   "end": 0.818,
+   "busy": 0.277
+  },
+  {
+   "label": "clustering allocation local pass:clustering allocation local pass",
+   "channel": "Compute",
+   "share": 1.0,
+   "start": 0.596,
+   "end": 0.6,
+   "busy": 0.004
+  },
+  {
+   "label": "clustering allocation global pass:clustering allocation global pass",
+   "channel": "Compute",
+   "share": 1.0,
+   "start": 0.6,
+   "end": 0.608,
+   "busy": 0.008
+  },
+  {
+   "label": "<Enable the debug feature to see the name>:Blit Command 0",
+   "channel": "Compute",
+   "share": 1.0,
+   "start": 0.611,
+   "end": 11.327,
+   "busy": 0.307
+  },
+  {
+   "label": "shadow_directional_light_0_cascade_3:shadow_directional_light_0_cascade_3",
+   "channel": "Fragment",
+   "share": 1.0,
+   "start": 0.627,
+   "end": 0.657,
+   "busy": 0.03
+  },
+  {
+   "label": "clustering populate pass:clustering populate pass",
+   "channel": "Vertex",
+   "share": 1.0,
+   "start": 0.64,
+   "end": 0.643,
+   "busy": 0.003
+  },
+  {
+   "label": "clustering populate pass:clustering populate pass",
+   "channel": "Fragment",
+   "share": 1.0,
+   "start": 0.647,
+   "end": 0.674,
+   "busy": 0.013
+  },
+  {
+   "label": "early prepass:early prepass",
+   "channel": "Fragment",
+   "share": 1.0,
+   "start": 0.822,
+   "end": 1.675,
+   "busy": 0.912
+  },
+  {
+   "label": "main_indirect_parameters_building:main_indirect_parameters_building",
+   "channel": "Compute",
+   "share": 1.0,
+   "start": 0.889,
+   "end": 0.896,
+   "busy": 0.006
+  },
+  {
+   "label": "main_opaque_pass_3d:main_opaque_pass_3d",
+   "channel": "Vertex",
+   "share": 1.0,
+   "start": 1.115,
+   "end": 1.639,
+   "busy": 0.537
+  },
+  {
+   "label": "taa:taa",
+   "channel": "Vertex",
+   "share": 1.0,
+   "start": 1.646,
+   "end": 1.655,
+   "busy": 0.008
+  },
+  {
+   "label": "bloom_downsampling_first_pass:bloom_downsampling_first_pass",
+   "channel": "Vertex",
+   "share": 1.0,
+   "start": 1.655,
+   "end": 1.66,
+   "busy": 0.003
+  },
+  {
+   "label": "bloom_downsampling_pass:bloom_downsampling_pass",
+   "channel": "Vertex",
+   "share": 1.0,
+   "start": 1.66,
+   "end": 2.182,
+   "busy": 0.021
+  },
+  {
+   "label": "ssao_preprocess_depth:ssao_preprocess_depth",
+   "channel": "Compute",
+   "share": 1.0,
+   "start": 1.818,
+   "end": 1.98,
+   "busy": 0.152
+  },
+  {
+   "label": "ssao:ssao",
+   "channel": "Compute",
+   "share": 1.0,
+   "start": 1.981,
+   "end": 6.895,
+   "busy": 4.885
+  },
+  {
+   "label": "bloom_upsampling_pass:bloom_upsampling_pass",
+   "channel": "Vertex",
+   "share": 1.0,
+   "start": 2.217,
+   "end": 7.661,
+   "busy": 0.024
+  },
+  {
+   "label": "ssao_spatial_denoise:ssao_spatial_denoise",
+   "channel": "Compute",
+   "share": 1.0,
+   "start": 6.895,
+   "end": 7.409,
+   "busy": 0.512
+  },
+  {
+   "label": "main_opaque_pass_3d:main_opaque_pass_3d",
+   "channel": "Fragment",
+   "share": 1.0,
+   "start": 7.447,
+   "end": 9.492,
+   "busy": 2.041
+  },
+  {
+   "label": "taa:taa",
+   "channel": "Fragment",
+   "share": 1.0,
+   "start": 9.485,
+   "end": 10.548,
+   "busy": 1.063
+  },
+  {
+   "label": "bloom_upsampling_final_pass:bloom_upsampling_final_pass",
+   "channel": "Vertex",
+   "share": 1.0,
+   "start": 9.688,
+   "end": 9.697,
+   "busy": 0.008
+  },
+  {
+   "label": "bloom_downsampling_first_pass:bloom_downsampling_first_pass",
+   "channel": "Fragment",
+   "share": 1.0,
+   "start": 10.543,
+   "end": 10.672,
+   "busy": 0.13
+  },
+  {
+   "label": "bloom_downsampling_pass:bloom_downsampling_pass",
+   "channel": "Fragment",
+   "share": 1.0,
+   "start": 10.663,
+   "end": 10.708,
+   "busy": 0.062
+  },
+  {
+   "label": "bloom_upsampling_pass:bloom_upsampling_pass",
+   "channel": "Fragment",
+   "share": 1.0,
+   "start": 10.707,
+   "end": 10.766,
+   "busy": 0.068
+  },
+  {
+   "label": "tonemapping:tonemapping",
+   "channel": "Vertex",
+   "share": 1.0,
+   "start": 10.71,
+   "end": 10.719,
+   "busy": 0.008
+  },
+  {
+   "label": "bloom_upsampling_final_pass:bloom_upsampling_final_pass",
+   "channel": "Fragment",
+   "share": 1.0,
+   "start": 10.764,
+   "end": 11.299,
+   "busy": 0.532
+  },
+  {
+   "label": "upscaling:upscaling",
+   "channel": "Vertex",
+   "share": 1.0,
+   "start": 10.851,
+   "end": 10.859,
+   "busy": 0.007
+  },
+  {
+   "label": "shadow_directional_light_0_cascade_0:shadow_directional_light_0_cascade_0",
+   "channel": "Vertex",
+   "share": 0.96,
+   "start": 11.17,
+   "end": 11.204,
+   "busy": 0.012
+  },
+  {
+   "label": "shadow_directional_light_0_cascade_0:shadow_directional_light_0_cascade_0",
+   "channel": "Fragment",
+   "share": 0.96,
+   "start": 11.182,
+   "end": 11.204,
+   "busy": 0.0
+  },
+  {
+   "label": "tonemapping:tonemapping",
+   "channel": "Fragment",
+   "share": 1.0,
+   "start": 11.296,
+   "end": 11.77,
+   "busy": 0.469
+  },
+  {
+   "label": "upscaling:upscaling",
+   "channel": "Fragment",
+   "share": 1.0,
+   "start": 11.768,
+   "end": 12.062,
+   "busy": 0.28
+  },
+  {
+   "label": "(wgpu internal) PendingWrites:Blit Command 0",
+   "channel": "Compute",
+   "share": 0.99,
+   "start": 11.777,
+   "end": 12.048,
+   "busy": 0.279
+  },
+  {
+   "label": "shadow_directional_light_0_cascade_1:shadow_directional_light_0_cascade_1",
+   "channel": "Vertex",
+   "share": 0.96,
+   "start": 12.041,
+   "end": 12.179,
+   "busy": 0.123
+  },
+  {
+   "label": "kit_wind:kit_wind",
+   "channel": "Compute",
+   "share": 1.0,
+   "start": 12.053,
+   "end": 12.059,
+   "busy": 0.006
+  },
+  {
+   "label": "boids:boids",
+   "channel": "Compute",
+   "share": 1.0,
+   "start": 12.053,
+   "end": 12.249,
+   "busy": 0.188
+  },
+  {
+   "label": "bin unpacking:bin unpacking",
+   "channel": "Compute",
+   "share": 1.0,
+   "start": 12.066,
+   "end": 12.08,
+   "busy": 0.018
+  },
+  {
+   "label": "uniform allocation:uniform allocation",
+   "channel": "Compute",
+   "share": 1.0,
+   "start": 12.077,
+   "end": 12.094,
+   "busy": 0.017
+  }
+ ]
+}

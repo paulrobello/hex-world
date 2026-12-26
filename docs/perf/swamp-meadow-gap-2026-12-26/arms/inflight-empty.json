@@ -1,0 +1,8 @@
+[
+ {"name": "swamp-empty-free", "world": "swamp", "empty": true, "env": {}},
+ {"name": "swamp-as-meadow-empty-free", "world": "meadow:swamp", "empty": true, "env": {}},
+ {"name": "swamp-empty-3", "world": "swamp", "empty": true, "env": {"HEXW_PROBE_INFLIGHT": "3"}},
+ {"name": "swamp-as-meadow-empty-3", "world": "meadow:swamp", "empty": true, "env": {"HEXW_PROBE_INFLIGHT": "3"}},
+ {"name": "swamp-empty-2", "world": "swamp", "empty": true, "env": {"HEXW_PROBE_INFLIGHT": "2"}},
+ {"name": "swamp-as-meadow-empty-2", "world": "meadow:swamp", "empty": true, "env": {"HEXW_PROBE_INFLIGHT": "2"}}
+]

@@ -1,0 +1,4 @@
+[
+ {"name":"swamp-empty","world":"swamp","empty":true,"env":{"HEXW_PROBE_LOG":"1"},"shot":true},
+ {"name":"meadow-empty","world":"meadow:swamp","empty":true,"env":{"HEXW_PROBE_LOG":"1"},"shot":true}
+]
