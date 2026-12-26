@@ -168,8 +168,7 @@ async function runWeb() {
     };
     for (let run = 1; run <= RUNS; run++) for (const req of web) {
       const g = await guarded(() => webRun(req, run), `web ${req.id} ${req.view} run${run}`);
-      result.rows.push({ ...g.result, load_before: g.load_before, load_after: g.load_after,
-        load_discarded: g.load_discarded });
+      result.rows.push({ ...g.result, ...g.host });
       await save();
     }
   } finally {
@@ -214,8 +213,7 @@ if (only !== "native") await runWeb();
 if (only !== "web") {
   for (let run = 1; run <= RUNS; run++) for (const req of native) {
     const g = await guarded(() => runNativeRow(req, run), `native ${req.id} ${req.view} run${run}`);
-    result.rows.push({ ...g.result, load_before: g.load_before, load_after: g.load_after,
-      load_discarded: g.load_discarded });
+    result.rows.push({ ...g.result, ...g.host });
     await save();
   }
 }

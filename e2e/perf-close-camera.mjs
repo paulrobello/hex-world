@@ -286,7 +286,7 @@ try {
       return withDeadline(run(names[0], RUN_WORLDS[0]), "warm-up")
         .catch((e) => ({ error: String(e.message ?? e) }));
     }, "warm-up");
-    result.warmup = { build: names[0], world: RUN_WORLDS[0], error: g.result.error ?? null, load_before: g.load_before, load_after: g.load_after };
+    result.warmup = { build: names[0], world: RUN_WORLDS[0], error: g.result.error ?? null, ...g.host };
     console.log(`warm-up ${names[0]} ${RUN_WORLDS[0]} discarded (load ${g.load_before.toFixed(2)} -> ${g.load_after.toFixed(2)})`);
   }
   for (let r = 0; r < ROUNDS; r++)
@@ -297,7 +297,7 @@ try {
           return withDeadline(run(build, worldName), label)
             .catch((e) => ({ build, world: worldName, error: String(e.message ?? e) }));
         }, label);
-        result.rows.push({ round: r, ...g.result, load_before: g.load_before, load_after: g.load_after, load_discarded: g.load_discarded });
+        result.rows.push({ round: r, ...g.result, ...g.host });
         const x = result.rows.at(-1);
         console.log(`${label}: ${x.error ?? Object.entries(x.cameras).map(([n, c]) => `${n} p50 ${c.p50} p95 ${c.p95} mean ${c.mean} cpu ${c.cpu?.mean}/${c.cpu?.p95} draws ${c.draws} kit ${c.kit_draws?.total}`).join(" | ")}` +
           ` errors ${x.console_errors?.length ?? "-"} (load ${g.load_before.toFixed(2)} -> ${g.load_after.toFixed(2)})`);

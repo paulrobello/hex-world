@@ -59,8 +59,7 @@ const measureView = async (view) => {
 // Host-load guard (owner rule): load <= PERF_LOAD_LIMIT before and after each view's run.
 for (const view of ["strategic", "closeup"]) {
   const g = await guarded(() => measureView(view), `perf-gate ${view}`);
-  views[view] = { ...g.result, load_before: g.load_before, load_after: g.load_after,
-    load_discarded: g.load_discarded };
+  views[view] = { ...g.result, ...g.host };
 }
 await browser.close();
 server.close();

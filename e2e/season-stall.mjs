@@ -12,6 +12,7 @@
 // usage: node e2e/season-stall.mjs <dist> <out.json>   SEASON_QUERY=<extra query keys>
 import { writeFile } from "node:fs/promises";
 import { loadavg } from "node:os";
+import { HOST, waitForGpu } from "./perf-load.mjs";
 import { serveDist } from "./lib/harness.mjs";
 import { gpuArgs, launch } from "./lib/browser.mjs";
 
@@ -49,14 +50,16 @@ function span(t, from, to) {
 }
 
 const { server, base } = await serveDist(dist);
+const gpu_before = await waitForGpu("the session");
 const load_before = loadavg()[0];
+const backup_before = HOST.backup();
 const browser = await launch({ args: gpuArgs({ swiftshader: false }) });
 const onGone = () => {
   console.log(`browser disconnected during: ${stage}`);
   process.exit(4);
 };
 browser.on("disconnected", onGone);
-const result = { query: QUERY, load_before: +load_before.toFixed(2) };
+const result = { query: QUERY, load_before: +load_before.toFixed(2), gpu_before };
 try {
   const page = await browser.newPage({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1 });
   const errors = [];
@@ -114,5 +117,6 @@ try {
   server.close();
 }
 result.load_after = +loadavg()[0].toFixed(2);
+result.backup_ran = backup_before ?? HOST.backup();
 await writeFile(OUT, JSON.stringify(result, null, 2) + "\n");
 console.log(JSON.stringify(result));

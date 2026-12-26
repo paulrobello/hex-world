@@ -17,6 +17,8 @@ for ((r = 1; r <= ROUNDS; r++)); do
   for arm in on off; do
     if ((r % 2 == 0)); then arm=$([ "$arm" = on ] && echo off || echo on); fi
     echo "$(date -u +%H:%M:%S) season_warm=$arm round $r (load $(sysctl -n vm.loadavg))"
+    # The host is waited for here too: a long wait inside the session would use up its timeout.
+    node e2e/perf-load.mjs
     # A session's own waits are bounded, but one has hung idle with its browser gone (2026-12-20,
     # MiniMac): the hard timeout keeps that to one lost session.
     SEASON_QUERY="season_warm=$arm" timeout -k 15 300 caffeinate -d -u node e2e/season-stall.mjs dist "$OUT/$arm-r$r.json" \

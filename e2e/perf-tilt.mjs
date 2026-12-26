@@ -82,7 +82,7 @@ try {
   for (let r = 0; r < rounds; r++) {
     for (const tilt of r % 2 ? ["on", "off"] : ["off", "on"]) {
       const g = await guarded(() => sampler.sample(tilt), `tilt=${tilt} round ${r}`);
-      runs.push({ round: r, tilt, ...g.result, load_before: g.load_before, load_after: g.load_after, load_discarded: g.load_discarded });
+      runs.push({ round: r, tilt, ...g.result, ...g.host });
       console.log(`round ${r} tilt=${tilt}: mean ${g.result.mean} ms p50 ${g.result.p50} p95 ${g.result.p95} (load ${g.load_before.toFixed(2)} -> ${g.load_after.toFixed(2)}, discarded ${g.load_discarded})`);
     }
   }

@@ -200,7 +200,7 @@ try {
   for (let r = 0; r < ROUNDS; r++)
     for (const name of r % 2 ? [...pickArms].reverse() : pickArms) {
       const g = await guarded(() => run(name, ARMS[name]).catch((e) => ({ arm: name, error: String(e.message ?? e) })), `probe ${name}`);
-      result.rows.push({ round: r, ...g.result, load_before: g.load_before, load_after: g.load_after, load_discarded: g.load_discarded });
+      result.rows.push({ round: r, ...g.result, ...g.host });
       const x = result.rows.at(-1);
       console.log(`${name} r${r}: ${x.error ?? `p50 ${x.p50} p95 ${x.p95} mean ${x.mean} max ${x.max} over25 ${x.over_25ms} gaps ${JSON.stringify(x.stall_frame_gaps)}`} ` +
         `(load ${g.load_before.toFixed(2)} -> ${g.load_after.toFixed(2)})`);
@@ -209,7 +209,7 @@ try {
   if (process.env.PROBE_TRACE) {
     const name = process.env.PROBE_TRACE_ARM ?? "base";
     const g = await guarded(() => run(name, ARMS[name], process.env.PROBE_TRACE), `trace ${name}`);
-    result.trace_run = { ...g.result, load_before: g.load_before, load_after: g.load_after, load_discarded: g.load_discarded };
+    result.trace_run = { ...g.result, ...g.host };
     console.log(`trace ${name}: ${JSON.stringify(g.result.trace)} (load ${g.load_before.toFixed(2)} -> ${g.load_after.toFixed(2)})`);
     await writeFile(OUT, JSON.stringify(result, null, 2) + "\n");
   }

@@ -194,7 +194,7 @@ try {
   result.save_bytes = bytes.length;
   result.world_tiles = world.tiles.length;
   const g = await guarded(() => measure(bytes).catch((e) => ({ error: String(e.message ?? e) })), `load r${RADIUS}`);
-  const row = { ...g.result, load_before: g.load_before, load_after: g.load_after, load_discarded: g.load_discarded };
+  const row = { ...g.result, ...g.host };
   result.rows.push(row);
   console.log(JSON.stringify({ ...row, worst_frames: undefined, timeline_1s: undefined, samples: undefined }));
 } finally {

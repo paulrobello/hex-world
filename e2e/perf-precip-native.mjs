@@ -83,7 +83,7 @@ async function run(tier, arm, round) {
       total: gpu.total, transparent: gpu.passes?.transparent ?? null, trusted: gpu.trusted ?? null, note: gpu.note ?? null };
   }, tag);
   console.log(`${tag}: load ${g.load_before.toFixed(2)} -> ${g.load_after.toFixed(2)}, total p50 ${g.result.total.p50} p95 ${g.result.total.p95}, transparent p50 ${g.result.transparent?.p50} p95 ${g.result.transparent?.p95}`);
-  return { ...g.result, load_before: g.load_before, load_after: g.load_after, load_discarded: g.load_discarded };
+  return { ...g.result, ...g.host };
 }
 
 const runs = [];

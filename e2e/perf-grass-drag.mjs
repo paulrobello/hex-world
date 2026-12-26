@@ -281,7 +281,7 @@ try {
   for (let r = 0; r < RUNS; r++) {
     const label = `grass drag run ${r}`;
     const g = await guarded(() => run().catch((e) => ({ error: String(e.message ?? e) })), label);
-    result.rows.push({ run: r, ...g.result, load_before: g.load_before, load_after: g.load_after, load_discarded: g.load_discarded });
+    result.rows.push({ run: r, ...g.result, ...g.host });
     const x = result.rows.at(-1);
     console.log(`${label}: ${x.error ?? `baseline p50 ${x.baseline.p50} p95 ${x.baseline.p95} max ${x.baseline.max} over25 ${x.baseline.over_25ms} | ` +
       `drag p50 ${x.drag.p50} p95 ${x.drag.p95} max ${x.drag.max} over25 ${x.drag.over_25ms} sends ${x.sends.count} | ` +

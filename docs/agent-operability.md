@@ -95,13 +95,14 @@ These are process environment variables, not URL parameters. Unset means the var
 
 ### Local browser and performance harnesses
 
-Keep host load at most 15 before and after timing runs. Overrides are diagnostic controls, not permission to accept overloaded samples or software-renderer timings as GPU baselines.
+Keep host load at most 15 before and after timing runs. On macOS the same guard (`guarded` in `e2e/perf-load.mjs`) also waits, before each run, until nothing else uses the GPU (five readings over 8 s, all under 10%) and nobody is screen sharing, and discards a run that ends with a Screen Sharing session open. It fails after `PERF_LOAD_WAIT_MIN` minutes. Each row records `load_before`, `load_after`, `load_discarded`, `gpu_before` (percent; null off macOS) and `backup_ran` (the Time Machine phase seen at the start or end of the run, or null). A backup does not hold a run up: leave marked rows out of a verdict, or say they are in. The guard does not see other GPU use that starts during a run. Scripts that keep one page open check the GPU once, before it opens. `node e2e/perf-load.mjs` waits for a quiet host and prints its state, for shell scripts. Overrides are diagnostic controls, not permission to accept overloaded samples or software-renderer timings as GPU baselines.
 
 | Name | Applies to | Default | Effect / source |
 |---|---|---|---|
 | `PW_GPU` | Browser scripts that read it (for example `e2e/smoke.mjs`) | Hardware GPU | `swiftshader` explicitly opts into software rendering; leave unset for normal evidence. |
 | `PERF_LOAD_LIMIT` | Shared performance load guard | `15` | Maximum 1-minute host load. `e2e/perf-load.mjs` |
-| `PERF_LOAD_WAIT_MIN` | Shared performance load guard | `10` | Maximum minutes waiting for acceptable load. `e2e/perf-load.mjs` |
+| `PERF_LOAD_WAIT_MIN` | Shared performance load guard | `10` | Maximum minutes waiting for acceptable load, and again for an idle GPU. `e2e/perf-load.mjs` |
+| `PERF_GPU_LIMIT` | Shared performance load guard, macOS | `10` | GPU use in percent below which the GPU counts as idle. `e2e/perf-load.mjs` |
 | `PERF_FPS` | Engine perf gate | `on` | `off` hides the FPS overlay. `e2e/perf-gate.mjs` |
 | `PERF_OUT` | Perf scripts | Per script | JSON path: `docs/perf/p0-engine-gate.json` (`e2e/perf-gate.mjs`), `docs/perf/p2-tilt-shift-<mode>.json` (`e2e/perf-tilt.mjs`), `docs/perf/p2-water.json` (`e2e/perf-water.mjs`), `docs/perf/p2-passes.json` (`e2e/perf-passes.mjs`), `docs/perf/p2-water-world.json` (`e2e/perf-water-world.mjs`), `docs/perf/p2-grass.json` (`e2e/perf-grass.mjs`), `docs/perf/p2-grass-drag.json` (`e2e/perf-grass-drag.mjs`). |
 | `MATRIX_PACED` | `e2e/perf-matrix.mjs` | Unset (uncapped) | `1` keeps browser pacing. |

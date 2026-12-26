@@ -18,7 +18,7 @@
 //   ORBIT_PERIOD_S (default 12)
 import { readFile, writeFile } from "node:fs/promises";
 import { cpus, hostname } from "node:os";
-import { LOAD_LIMIT, guarded } from "./perf-load.mjs";
+import { LOAD_LIMIT, guarded, waitForGpu } from "./perf-load.mjs";
 import { BAD_TEXT } from "./console-errors.mjs";
 import { buildWorld } from "./build-world.mjs";
 import { serveDist } from "./lib/harness.mjs";
@@ -81,6 +81,8 @@ const orbit = (page) => page.evaluate(({ ms, radius, height, period, centre }) =
 const intervals = (t) => t.slice(1).map((x, i) => x - t[i]);
 
 async function main() {
+  // One page renders for the whole run, so the GPU is checked once, before it opens.
+  const gpu_before = await waitForGpu("the run");
   const browser = await launch({ args: ARGS });
   const errors = [];
   try {
@@ -96,13 +98,13 @@ async function main() {
       await buildWorld(page, [{ cmd: "new_world" }, ...w.script, { cmd: "camera", pos: [CENTRE[0], HEIGHT, CENTRE[2] + RADIUS], look_at: CENTRE }], w.tiles);
       const f = await page.evaluate(() => window.hexWorld.state().frames);
       await page.waitForFunction((n) => window.hexWorld.state().frames >= n, f + SETTLE_FRAMES, { timeout: 120_000, polling: 250 });
-      const g = await guarded(async () => intervals(await orbit(page)), label);
+      const g = await guarded(async () => intervals(await orbit(page)), label, { gpu: false });
       const st = await page.evaluate(() => window.hexWorld.state());
       if (st.play?.tiles?.length !== w.tiles) throw new Error(`${name}: ${st.play?.tiles?.length} tiles, expected ${w.tiles}`);
       if (st.tilt?.enabled || st.play?.rising?.length) throw new Error(`${name}: the world must be settled with tilt off`);
       const levels = [...new Set(st.play.tiles.map((t) => t.level))].sort();
-      return { world: name, tiles: w.tiles, levels, ...stats(g.result), load_before: round2(g.load_before),
-        load_after: round2(g.load_after), load_discarded: g.load_discarded };
+      return { world: name, tiles: w.tiles, levels, ...stats(g.result), ...g.host, gpu_before, load_before: round2(g.load_before),
+        load_after: round2(g.load_after) };
     };
 
     for (let i = 0; i < WARMUP; i++) {

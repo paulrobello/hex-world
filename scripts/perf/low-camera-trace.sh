@@ -23,6 +23,7 @@ rm -rf "$out.trace"
 tmp=${TMPDIR:-/tmp}
 kt_before=$(ls "$tmp"/instruments*.ktrace 2>/dev/null)
 echo "load before: $(sysctl -n vm.loadavg)"
+node e2e/perf-load.mjs || exit 1
 if [ "$mode" = web ]; then
   PACING_CHROME_ARGS=--enable-dawn-features=use_user_defined_labels_in_backend PACING_MS=25000 PACING_ARMS=$arg \
     PACING_OUT="$out-pacing.json" caffeinate -d -u node e2e/frame-pacing.mjs dist > "$out-pacing.log" 2>&1 &

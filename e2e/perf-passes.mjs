@@ -107,7 +107,7 @@ try {
         if (platform === "web" && arm.timing === "on" && !WEB_TIMING) continue;
         const label = `passes ${platform} round ${r} timing=${arm.timing} tilt=${arm.tilt}`;
         const g = await guarded(() => run(arm).catch((e) => ({ platform, ...arm, error: String(e.message ?? e) })), label);
-        result.rows.push({ round: r, ...g.result, load_before: g.load_before, load_after: g.load_after, load_discarded: g.load_discarded });
+        result.rows.push({ round: r, ...g.result, ...g.host });
         const x = result.rows.at(-1);
         console.log(`${label}: ${x.error ?? `p95 ${x.p95} mean ${x.mean} over25 ${x.dropped_over_25ms} gpu ${JSON.stringify(x.gpu?.total ?? null)}`} ` +
           `(load ${g.load_before.toFixed(2)} -> ${g.load_after.toFixed(2)})`);

@@ -332,7 +332,7 @@ try {
       const measure = () => run(name, arm).catch((e) => ({ error: String(e.message ?? e) }));
       const g = GUARD ? await guarded(measure, `${name} run ${r}`)
         : { result: await (async () => { const lb = loadavg()[0]; const x = await measure(); return { ...x, lb }; })() };
-      const row = { arm: name, run: r, ...g.result, load_before: g.load_before ?? g.result.lb, load_after: g.load_after ?? loadavg()[0] };
+      const row = { arm: name, run: r, ...g.result, ...g.host, load_before: g.load_before ?? g.result.lb, load_after: g.load_after ?? loadavg()[0] };
       delete row.lb;
       if (row.error) console.log(`${name} run ${r}: ${row.error}`);
       result.rows.push(row);

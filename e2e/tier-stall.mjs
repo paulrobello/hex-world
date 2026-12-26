@@ -18,7 +18,7 @@
 //   TIER_QUERY=<extra query keys, e.g. tier_warm=off>
 import { open, writeFile } from "node:fs/promises";
 import { loadavg } from "node:os";
-import { LOAD_LIMIT, guarded, waitForLoad } from "./perf-load.mjs";
+import { HOST, LOAD_LIMIT, guarded, waitForGpu, waitForLoad } from "./perf-load.mjs";
 import { waterWorldScript } from "./water-world.mjs";
 import { serveDist } from "./lib/harness.mjs";
 import { gpuArgs, launch } from "./lib/browser.mjs";
@@ -107,7 +107,10 @@ async function waitSettled(page, what, tiles = 0, warm = true) {
 
 async function round(n, tracePath) {
   // The session's load guard comes before the page: the first warm-up starts right after READY.
+  // The GPU is checked here only: from then on the session's own page renders.
+  const gpu_before = GUARD ? await waitForGpu("the session") : null;
   const loadBefore = GUARD ? await waitForLoad("the session") : loadavg()[0];
+  const backupBefore = HOST.backup();
   const browser = await launch({ args: gpuArgs({ swiftshader: false }) });
   const results = [];
   try {
@@ -172,6 +175,7 @@ async function round(n, tracePath) {
         // The warm-up right after READY, on the start tile, before the world script.
         ready_longest_frame_ms: worst(episodes.filter((x) => x.before_world)),
         load_before: +loadBefore.toFixed(2), load_after: +load_after.toFixed(2),
+        gpu_before, backup_ran: backupBefore ?? HOST.backup(),
         // Not re-run: a warm-up happens once per session. Over the limit, the sample is only flagged.
         load_ok: !GUARD || load_after <= LOAD_LIMIT };
       console.log(`warm-up: ${JSON.stringify(warmup)}`);
@@ -233,8 +237,8 @@ async function round(n, tracePath) {
         return { ...analyse(rec, t0, to), engine_tail: tail,
           requests: requests.slice(req0).map((r) => r.url).filter((u) => !u.startsWith("data:")) };
       };
-      const g = GUARD ? await guarded(measure, `${from}>${to}`) : { result: await measure(), load_before: loadavg()[0], load_after: loadavg()[0], load_discarded: 0 };
-      const row = { round: n, step: `${from}>${to}`, index: i, tiles, renderer, ready_ms, ...g.result,
+      const g = GUARD ? await guarded(measure, `${from}>${to}`, { gpu: false }) : { result: await measure(), load_before: loadavg()[0], load_after: loadavg()[0], load_discarded: 0 };
+      const row = { round: n, step: `${from}>${to}`, index: i, tiles, renderer, ready_ms, ...g.result, ...g.host, gpu_before,
         load_before: +g.load_before.toFixed(2), load_after: +g.load_after.toFixed(2), load_discarded: g.load_discarded };
       console.log(JSON.stringify({ ...row, engine_tail: row.engine_tail.length, requests: row.requests.length }));
       results.push(row);

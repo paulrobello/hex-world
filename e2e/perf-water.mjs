@@ -84,7 +84,7 @@ try {
         if (ONLY && ONLY !== platform) continue;
         const g = await guarded(() => run(tier, view).catch((e) => ({ platform, tier, view, error: String(e.message ?? e) })),
           `water ${platform} ${tier} ${view}`);
-        result.rows.push({ ...g.result, load_before: g.load_before, load_after: g.load_after, load_discarded: g.load_discarded });
+        result.rows.push({ ...g.result, ...g.host });
         console.log(JSON.stringify(result.rows.at(-1)));
         await save();
       }

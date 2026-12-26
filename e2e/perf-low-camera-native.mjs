@@ -101,7 +101,7 @@ for (let r = 0; r < ROUNDS; r++)
   for (const name of [...pick.slice(r % pick.length), ...pick.slice(0, r % pick.length)]) {
     const label = `native ${name} round ${r}`;
     const g = await guarded(() => run(name).catch((e) => ({ arm: name, error: String(e.message ?? e) })), label);
-    result.rows.push({ round: r, ...g.result, load_before: g.load_before, load_after: g.load_after, load_discarded: g.load_discarded });
+    result.rows.push({ round: r, ...g.result, ...g.host });
     const x = result.rows.at(-1);
     const top = x.gpu?.passes ? Object.entries(x.gpu.passes).sort((a, b) => b[1].mean - a[1].mean).slice(0, 4)
       .map(([k, v]) => `${k} ${v.mean}`).join(", ") : "";

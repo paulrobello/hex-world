@@ -140,7 +140,7 @@ for (let r = 0; r < ROUNDS; r++)
     for (const build of r % 2 ? ["after", "before"] : ["before", "after"]) {
       const label = `native ${build} ${worldName} round ${r}`;
       const g = await guarded(() => run(build, worldName).catch((e) => ({ build, world: worldName, error: String(e.message ?? e) })), label);
-      result.rows.push({ round: r, ...g.result, load_before: g.load_before, load_after: g.load_after, load_discarded: g.load_discarded });
+      result.rows.push({ round: r, ...g.result, ...g.host });
       const x = result.rows.at(-1);
       console.log(`${label}: ${x.error ?? Object.entries(x.cameras).map(([n, c]) => `${n} p50 ${c.p50} p95 ${c.p95} mean ${c.mean} draws ${c.draws}`).join(" | ")}` +
         ` (load ${g.load_before.toFixed(2)} -> ${g.load_after.toFixed(2)})`);

@@ -103,7 +103,7 @@ try {
         if (ONLY && ONLY !== platform) continue;
         const label = `water-world ${platform} round ${r} tilt=${tilt}`;
         const g = await guarded(() => run(tilt).catch((e) => ({ platform, tilt, error: String(e.message ?? e) })), label);
-        result.rows.push({ round: r, ...g.result, load_before: g.load_before, load_after: g.load_after, load_discarded: g.load_discarded });
+        result.rows.push({ round: r, ...g.result, ...g.host });
         const x = result.rows.at(-1);
         console.log(`${label}: ${x.error ?? `p50 ${x.p50} p95 ${x.p95} mean ${x.mean} max ${x.max} over25 ${x.dropped_over_25ms}`} ` +
           `(load ${g.load_before.toFixed(2)} -> ${g.load_after.toFixed(2)})`);
