@@ -33,5 +33,5 @@
     ),
     look_period: Some(6),
     raisable: true,
-    pool: Some((at: (0.0, -0.3), radius: 3.8, waterline: -3.0, depth: 0.5)),
+    pools: [(at: (0.0, -0.3), radius: 3.8, waterline: -3.0, depth: 0.5)],
 )

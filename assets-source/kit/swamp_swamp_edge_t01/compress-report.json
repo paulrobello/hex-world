@@ -1,0 +1,90 @@
+{
+  "name": "swamp_swamp_edge_t01",
+  "date": "2026-12-25T22:23:07.533Z",
+  "toolVersions": {
+    "gltfTransform": "4.5.1",
+    "meshoptimizer": "1.3.0",
+    "ktxSoftware": "ktx version: v4.4.2",
+    "node": "v26.15.1"
+  },
+  "settings": {
+    "meshopt": "EXT_meshopt_compression QUANTIZE (FLOAT attributes)",
+    "uastcQuality": 4,
+    "uastcThreads": 1,
+    "uastcAslrOff": true,
+    "zstd": 18,
+    "rdo": {
+      "albedo": {
+        "srgb": true,
+        "rdo": 0.5,
+        "normalize": false
+      },
+      "emissive": {
+        "srgb": true,
+        "rdo": 0.5,
+        "normalize": false
+      },
+      "normal": {
+        "srgb": false,
+        "rdo": 0.25,
+        "normalize": true
+      },
+      "orm": {
+        "srgb": false,
+        "rdo": 0.5,
+        "normalize": false
+      },
+      "masks": {
+        "srgb": false,
+        "rdo": 0.5,
+        "normalize": false
+      }
+    }
+  },
+  "textureEncodes": [
+    {
+      "channel": "masks",
+      "family": "bc7",
+      "path": "assets/kit/p1/swamp_swamp_edge_t01/swamp_swamp_edge_t01.masks.bc7.ktx2",
+      "format": "BC7_UNORM",
+      "transfer": "linear",
+      "vkFormat": 145,
+      "levels": 9,
+      "bytes": 6511,
+      "sha256": "042423bb782f47bc907acede098808b569f7fa861649d96a995e201b83bf2457"
+    },
+    {
+      "channel": "masks",
+      "family": "astc",
+      "path": "assets/kit/p1/swamp_swamp_edge_t01/swamp_swamp_edge_t01.masks.astc.ktx2",
+      "format": "ASTC_UNORM",
+      "transfer": "linear",
+      "vkFormat": 157,
+      "levels": 9,
+      "bytes": 6355,
+      "sha256": "6b12a548466d2a989d1fd05bb8c0ce75dfdc4361bbd96ed1ec9ffb2e08345d53"
+    },
+    {
+      "channel": "masks",
+      "family": "png",
+      "path": "assets/kit/p1/swamp_swamp_edge_t01/swamp_swamp_edge_t01.masks.png",
+      "format": "PNG",
+      "transfer": "linear",
+      "bytes": 8357,
+      "sha256": "c9affe0830631732fa65d15ed8bbf980e2090a7c355a4e21138068be5cc372df"
+    }
+  ],
+  "budgets": {
+    "class": "piece",
+    "ktxMax": 1500000,
+    "ktxBytes": {
+      "bc7": 6511,
+      "astc": 6355
+    },
+    "glbBytes": 24028
+  },
+  "glb": {
+    "bytes": 24028,
+    "sha256": "f3c23b25a492104800d05df268d3ad804484425ae66d8d0ee257a9dc11e562fa"
+  }
+}

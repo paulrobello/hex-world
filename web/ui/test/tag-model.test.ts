@@ -220,12 +220,12 @@ test("ghost does not fit: the tile's own reason, a swap refusal on that cell, or
   const ocean = tag(
     state({ fits: fits(at(1, 0), "ocean", "missing_grass"), ghost: ghost(1, 0, "ocean", 0, [], { valid: false }) }),
   )!;
-  assert.equal(ocean.sig, "bad|1,0|ocean|Needs grass, forest, desert or tundra to meet the grass.|0");
+  assert.equal(ocean.sig, "bad|1,0|ocean|Needs grass, forest, desert, tundra or swamp to meet the grass.|0");
   assert.deepEqual([ocean.bad, ocean.stacked], [true, false]);
   assert.deepEqual(read(ocean.parts), [
     "icon:alert",
     "Ocean",
-    "Needs grass, forest, desert or tundra to meet the grass.",
+    "Needs grass, forest, desert, tundra or swamp to meet the grass.",
   ]);
   const refusal = { cell: at(1, 0), tile: "ocean", text: "Not here", until: 1000 };
   const refused = tag(

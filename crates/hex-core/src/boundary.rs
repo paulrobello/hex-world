@@ -30,10 +30,19 @@ use crate::{Axial, HEX_RADIUS, SocketKind, TileDef, cell_seed};
 
 /// Tiles boundaries enclose.
 pub const FIELD_TILES: [&str; 2] = ["farm", "wheat_field"];
-/// The land tiles a field is fenced from (every tile with only grass, forest, sand or snow edges and
-/// no network, less the fields themselves). The desert's and the tundra's edges are a grass rim, so a
+/// The land tiles a field is fenced from (every tile with only grass, forest, sand, snow or marsh edges and
+/// no network, less the fields themselves). The desert's, the tundra's and the swamp's edges are a grass rim, so a
 /// wall or hedge stands on grass there as beside a meadow.
-pub const LAND_TILES: [&str; 6] = ["meadow", "forest", "oak", "windmill", "desert", "tundra"];
+pub const LAND_TILES: [&str; 8] = [
+    "meadow",
+    "forest",
+    "oak",
+    "windmill",
+    "desert",
+    "tundra",
+    "swamp",
+    "swamp_pool",
+];
 /// The tile that takes one gate edge.
 pub const GATE_TILE: &str = "farm";
 /// The hedgerow oak a `hedge_oak` run carries at its centre (`data/pieces.ron` `hedgerow_oak`).
@@ -225,7 +234,11 @@ where
             s.lane.is_none()
                 && matches!(
                     s.kind,
-                    SocketKind::Grass | SocketKind::Forest | SocketKind::Sand | SocketKind::Snow
+                    SocketKind::Grass
+                        | SocketKind::Forest
+                        | SocketKind::Sand
+                        | SocketKind::Snow
+                        | SocketKind::Marsh
                 )
         };
         if !open(da.edge(e % 6, ra)) || !open(db.edge((e + 3) % 6, rb)) {

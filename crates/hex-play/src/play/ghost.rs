@@ -276,6 +276,7 @@ fn role_rgb(role: Role) -> [u8; 3] {
         Role::Base(Biome::Ocean) => socket_rgb(SocketKind::Ocean),
         Role::Base(Biome::Desert) => socket_rgb(SocketKind::Sand),
         Role::Base(Biome::Tundra) => socket_rgb(SocketKind::Snow),
+        Role::Base(Biome::Swamp) => socket_rgb(SocketKind::Marsh),
         Role::Lane(k) => socket_rgb(k),
         Role::Centre => BUILDING,
         Role::Tree => socket_rgb(SocketKind::Forest),
@@ -721,7 +722,7 @@ pub fn sync(
                     .or_insert_with(|| water_surface(def, &catalog.0).map(|m| meshes.add(m)))
                     .clone()?;
                 let k = match kind {
-                    WaterKind::River | WaterKind::Pool(..) => SocketKind::River,
+                    WaterKind::River | WaterKind::Pool(_) => SocketKind::River,
                     _ => SocketKind::Ocean,
                 };
                 Some((mesh, Role::Water(k)))

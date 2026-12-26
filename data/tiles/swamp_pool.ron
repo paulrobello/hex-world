@@ -1,0 +1,53 @@
+// The swamp with pools (P6, owner SWQ2 O1): the swamp's ground round three still, tea-dark pools, whose
+// water the engine draws (`WaterKind::Pool`, water contract 3c). Each pool is a few overlapping discs, all
+// at one waterline; the `swamp_pool_base` bed is held to them (`scripts/blender/kit/_swamp_ground.py`
+// `POOLS`, runtime (x, z)). A pool never leaves its tile.
+(
+    id: "swamp_pool",
+    biome: Swamp,
+    base: "swamp_pool_base",
+    look_period: Some(6),
+    edges: (
+        (kind: Marsh),
+        (kind: Marsh),
+        (kind: Marsh),
+        (kind: Marsh),
+        (kind: Marsh),
+        (kind: Marsh),
+    ),
+    props: (
+        scatter: [
+            // The approved scatter set (ref-3), sparse as in ref-1, the largest first, or it finds no room: one or two
+            // dead trees and at most one broken one.
+            (piece: "dead_tree", density: 0.20),
+            (piece: "dead_tree_broken", density: 0.09),
+            (piece: "log_mossy", density: 0.20),
+            (piece: "stump_hollow", density: 0.08),
+            (piece: "roots_bare", density: 0.18),
+            // Cattails in dense drifts round the pools (`scatter::pool_band`).
+            (piece: "river_reeds", density: 7.0, drift: true),
+            (piece: "sedge_swamp", density: 1.1, vary: 0.8),
+        ],
+    ),
+    // Birds settle on the dead trees' bare branches.
+    agents: [
+        (agent: Bird, max: 6),
+    ],
+    raisable: true,
+    pools: [
+        (at: (-6.0, 1.6), radius: 2.3, waterline: -0.16, depth: 0.322, water: Tea),
+        (at: (-4.3, -0.4), radius: 2.0, waterline: -0.16, depth: 0.28, water: Tea),
+        (at: (-6.6, -1.2), radius: 1.7, waterline: -0.16, depth: 0.238, water: Tea),
+        (at: (-3.0, -2.2), radius: 1.0, waterline: -0.16, depth: 0.14, water: Tea),
+        (at: (-4.4, 3.3), radius: 1.2, waterline: -0.16, depth: 0.168, water: Tea),
+        (at: (6.3, -2.5), radius: 1.9, waterline: -0.16, depth: 0.266, water: Tea),
+        (at: (7.0, -0.2), radius: 1.7, waterline: -0.16, depth: 0.238, water: Tea),
+        (at: (5.0, 0.6), radius: 1.4, waterline: -0.16, depth: 0.196, water: Tea),
+        (at: (4.0, 2.7), radius: 1.6, waterline: -0.16, depth: 0.224, water: Tea),
+        (at: (2.3, 4.4), radius: 1.3, waterline: -0.16, depth: 0.182, water: Tea),
+        (at: (1.0, 5.6), radius: 0.9, waterline: -0.16, depth: 0.126, water: Tea),
+        (at: (0.9, -6.4), radius: 1.5, waterline: -0.16, depth: 0.21, water: Tea),
+        (at: (-0.7, -7.2), radius: 1.1, waterline: -0.16, depth: 0.154, water: Tea),
+        (at: (2.3, -5.4), radius: 0.9, waterline: -0.16, depth: 0.126, water: Tea),
+    ],
+)

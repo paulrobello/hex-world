@@ -1,0 +1,124 @@
+{
+  "blender": "5.2.2 LTS",
+  "generator": {
+    "path": "scripts/blender/kit/swamp_pool_base.py",
+    "sha256": "0f68cc745d5a67fc7a0e95c933f7008cfecab2c1ad67ca871dfe853b223d9eed"
+  },
+  "generatorDeps": [
+    {
+      "path": "scripts/blender/kit/_desert_ground.py",
+      "sha256": "984e426d6e61f20b629e7bc10f40ec835c83636ba82c47c4b259e69968cf7ef0"
+    },
+    {
+      "path": "scripts/blender/kit/_swamp_base.py",
+      "sha256": "eca496a4ca30a7f670ea55f6113281ff9e9ece188f39b2b8679bfaddafd590c0"
+    },
+    {
+      "path": "scripts/blender/kit/_swamp_ground.py",
+      "sha256": "95d835b90edd5df085ff1d65ffd331516302b5c8660f72f7eaf3f5e623bcfa60"
+    },
+    {
+      "path": "scripts/blender/kit/_terrain.py",
+      "sha256": "59a6fcc557ff5cb832206542af54288784ddf5e6e95aeadbc2ab4929d543841f"
+    }
+  ],
+  "lodTris": {
+    "swamp_pool_base_lod0": 3956,
+    "swamp_pool_base_lod1": 1766,
+    "swamp_pool_base_lod2": 574
+  },
+  "nodes": [
+    "anchor-prop-0",
+    "anchor-prop-1",
+    "anchor-prop-2",
+    "anchor-prop-3",
+    "anchor-prop-4",
+    "anchor-prop-5",
+    "swamp_pool_base",
+    "swamp_pool_base_collider",
+    "swamp_pool_base_lod0",
+    "swamp_pool_base_lod1",
+    "swamp_pool_base_lod2"
+  ],
+  "pieceId": "swamp_pool_base",
+  "sockets": [
+    {
+      "extras": {
+        "kind": "prop",
+        "radius": 2.0
+      },
+      "name": "anchor-prop-0",
+      "position": [
+        7.746537208557129,
+        0.006598514970391989,
+        -4.475736141204834
+      ],
+      "yaw": 0.0
+    },
+    {
+      "extras": {
+        "kind": "prop",
+        "radius": 2.0
+      },
+      "name": "anchor-prop-1",
+      "position": [
+        -0.8696311116218567,
+        0.06570304930210114,
+        -5.292058944702148
+      ],
+      "yaw": 0.0
+    },
+    {
+      "extras": {
+        "kind": "prop",
+        "radius": 2.0
+      },
+      "name": "anchor-prop-2",
+      "position": [
+        -7.834079265594482,
+        0.10949036478996277,
+        -3.846397876739502
+      ],
+      "yaw": 0.0
+    },
+    {
+      "extras": {
+        "kind": "prop",
+        "radius": 2.0
+      },
+      "name": "anchor-prop-3",
+      "position": [
+        -3.3018393516540527,
+        0.257860392332077,
+        4.965093612670898
+      ],
+      "yaw": 0.0
+    },
+    {
+      "extras": {
+        "kind": "prop",
+        "radius": 2.0
+      },
+      "name": "anchor-prop-4",
+      "position": [
+        -0.6119087338447571,
+        0.002133356174454093,
+        7.798296928405762
+      ],
+      "yaw": 0.0
+    },
+    {
+      "extras": {
+        "kind": "prop",
+        "radius": 2.0
+      },
+      "name": "anchor-prop-5",
+      "position": [
+        3.8448426723480225,
+        0.16759850084781647,
+        -3.367076873779297
+      ],
+      "yaw": 0.0
+    }
+  ]
+}

@@ -64,6 +64,8 @@ Known Blender, bake, export and KTX2 traps, from the asset-pipeline research and
 - **Colour patches larger than a texture tile belong in world space in the shader, not in COLOR_0.** Vertex colours must meet at every turn of the neighbour, so they fade out at the border and draw the hexagon (tundra, 2026-12-24).
 - **Check a new base from directly above in winter with the contrast raised.** Snow hides colour, so any strip without relief shows; a low world-space swell in the shading normal hid the tundra's level band (2026-12-24).
 - **Modelled outlines of flat patches look cut out.** Draw the edge in the shader with world-space noise on a round sheet, and two pieces give a different outline at every place (tundra old snow, 2026-12-24).
+- **A second ground in one slot can ride in the first set's free ORM channels.** A tileable set leaves R and B unused, so the swamp's `peat` packs the moss's clumps and tufts there and binds no new texture: the kit pipeline already samples 16 (2026-12-25).
+- **Pools of two or three discs look like cartoon circles.** Use more, smaller discs a pool with a wide blend between their beds, and judge the shapes in the numpy preview (swamp, 2026-12-25).
 
 ## Leaves, foliage and LODs
 - **Alpha coverage below 0.5 collapses with mips.** A 4D Voronoi sliced at a fixed W gave sparse round blobs (11% opaque), and the alphaCutoff 0.5 canopy vanished from mip 7 on. Keep leaf-strip coverage at or above about 0.55 at mip 0 and measure it per mip (`gates.md`).
@@ -106,6 +108,9 @@ Known Blender, bake, export and KTX2 traps, from the asset-pipeline research and
 - **Set a small plant's colour by its brightness against the ground it stands on**, measured in an engine still at the play camera over several patches of ground, not by the reference's own colour value (sedge_tuft, 2026-12-24).
 - **Judge a small card plant at eye level, 26 m, 49 m and 109 m in every round**, at native size beside the same camera's "before". A look tuned at one distance fails at another (sedge_tuft, 2026-12-24).
 - **Draw a small plant's blades wide enough to survive the mip it is seen at**, with tones that differ from blade to blade, and preview with real mips. A 512 px atlas on a 0.5 m card is sampled about four levels down at 26 m and five at 49 m (sedge_tuft, 2026-12-24).
+- **Fold a long trunk's V back along the same grain rows when it outgrows its atlas.** Up, then down: mirrored grain shows no seam, a jump back to the first row does (dead_tree, 2026-12-24).
+- **Order an atlas's strips so neighbours match in colour.** At 50 m the mips mix them whatever the gutter (log_mossy, 2026-12-24).
+- **Lean a trunk's normals toward the sky to lift its shaded side, and lower the masks' snow on its rows**, or winter whitens it (dead_tree, 2026-12-24).
 
 ## Coordinate frame and export
 - **Threaded tangents are not deterministic.** Blender 5.2.2's `Mesh.calc_tangents` (MikkTSpace, which the glTF exporter calls) runs threaded on large meshes, and its float sums follow the thread schedule (about 2e-7 of noise). An 11,468-tri body varied, while meshes of 7,148 tris or fewer never did. The exporter rounds TANGENT to 4 decimals, so a component that sits on a rounding tie flips between runs: `make kit-determinism` then differs in TANGENT only, with every other buffer identical. Export in a child Blender run with `-t 1` (hex-world `_massif.export_single_thread`, 2026-11-13). Re-rounding only moves the tie. To find the step, hash full-precision tangents from repeated `calc_tangents` calls in one process, not the rounded GLB.
@@ -182,6 +187,10 @@ Known Blender, bake, export and KTX2 traps, from the asset-pipeline research and
 - **Commit the review sheet before `make kit-check` when the approval note cites it**, or the evidence check fails.
 - **Tileable layers are sampled in world space** (`kit_material.wesl`), so neighbours line up under rotation. The exception is a slot with `tileUvScale` (tree bark), which samples its set on UV0 (`project.md`).
 - **When native window shots stay black, use the offscreen photo export or the web build.** On 2026-10-20 three agents got all-black window captures on every retry at host load 300-470 (covered windows). The game's offscreen `photo_export` (docs/agent-operability.md) rendered the same frames (`docs/checkpoints/fence-lod2/run.py`); before-and-after pairs shot on one web build in headless GPU Chromium, with the LOD forced inside the script, also work (`docs/checkpoints/hay-bale-seams/run-web.sh`). A stalled fixed-clock run resumes once its window is brought to the front. Forced LOD shots move the ground's LOD too, so a thin draped part (a straw apron, a verge) can sink under a LOD2 base: for seam evidence on such a part render the LOD alone in a textured EEVEE still.
+- **Judge small water at 50 and 110 m beside sunlit ground.** Seen from above, water mirrors 2% of the sky, so a dark pool reads as a hole (swamp, 2026-12-25).
+- **Compare a shared-shader change against two runs of main, and report main against main beside it.** Main differs from itself; guard new code with an `if`, because a weight of 0 still moved thousands of pixels (swamp, 2026-12-25).
+- **Judge wetness dry beside wet at full size.** Gloss is contrast: an even wet film reads as dust, puddles in the hollows read as wet (swamp, 2026-12-25).
+- **Compare a shot run's `tiles` in the state file with the number the script places.** The game refuses a tile that touches nothing, so place outward from the first (swamp, 2026-12-25).
 
 ## Node
 - **ESM ignores `NODE_PATH`.** Only `scripts/assets/` has a `node_modules`, so a bare `import sharp from "sharp"` in `scripts/refs/` or any other directory fails to resolve. Load pinned dependencies with `createRequire(new URL("../assets/package.json", import.meta.url))("sharp")` (snippet in `project.md`).

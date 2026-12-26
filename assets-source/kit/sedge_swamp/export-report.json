@@ -1,0 +1,31 @@
+{
+  "blender": "5.2.2 LTS",
+  "generator": {
+    "path": "scripts/blender/kit/sedge_swamp.py",
+    "sha256": "369a31cb10256a1f93d011d282c38e318f7c6806105771f216c3d43bc082f68c"
+  },
+  "generatorDeps": [
+    {
+      "path": "scripts/blender/kit/_desert.py",
+      "sha256": "ed3ce62a7c7ef9fec0356108ada20d597a3b1798af9c129ca47b60a50a6ba1ce"
+    },
+    {
+      "path": "scripts/blender/kit/_sedge_swamp.py",
+      "sha256": "fca923494ec23e29f293b9aa7975f00f637a5c3d89110c86ae5c93498b269f98"
+    }
+  ],
+  "lodTris": {
+    "sedge_swamp_lod0": 431,
+    "sedge_swamp_lod1": 138,
+    "sedge_swamp_lod2": 18
+  },
+  "nodes": [
+    "sedge_swamp",
+    "sedge_swamp_collider",
+    "sedge_swamp_lod0",
+    "sedge_swamp_lod1",
+    "sedge_swamp_lod2"
+  ],
+  "pieceId": "sedge_swamp",
+  "sockets": []
+}

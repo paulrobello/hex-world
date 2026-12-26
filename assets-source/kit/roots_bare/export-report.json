@@ -1,0 +1,31 @@
+{
+  "blender": "5.2.2 LTS",
+  "generator": {
+    "path": "scripts/blender/kit/roots_bare.py",
+    "sha256": "947dba52dd866678719f7a7c21d3a1c351487b38ae140c3bb099b2e320e7a6f5"
+  },
+  "generatorDeps": [
+    {
+      "path": "scripts/blender/kit/_deadwood.py",
+      "sha256": "c368f7b14ae01af88fa91adc035925a74b58f6e39098b000dccc54cce3599663"
+    },
+    {
+      "path": "scripts/blender/kit/_desert.py",
+      "sha256": "ed3ce62a7c7ef9fec0356108ada20d597a3b1798af9c129ca47b60a50a6ba1ce"
+    }
+  ],
+  "lodTris": {
+    "roots_bare_lod0": 1200,
+    "roots_bare_lod1": 220,
+    "roots_bare_lod2": 84
+  },
+  "nodes": [
+    "roots_bare",
+    "roots_bare_collider",
+    "roots_bare_lod0",
+    "roots_bare_lod1",
+    "roots_bare_lod2"
+  ],
+  "pieceId": "roots_bare",
+  "sockets": []
+}

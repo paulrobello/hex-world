@@ -48,7 +48,7 @@ fn manifest_piece_ids() -> BTreeSet<String> {
 /// farm, the wheat field, the bakery and the rail tiles ahead of P3 (PRD §5.4), the massif (A52) and the
 /// single-tile hill and peak (spec 2026-11-13):
 /// edges 0..5 for each inventory tile (the centre's, for a footprint tile).
-const F1: [(&str, [SocketKind; 6]); 61] = [
+const F1: [(&str, [SocketKind; 6]); 63] = [
     ("meadow", [Grass, Grass, Grass, Grass, Grass, Grass]),
     ("forest", [Forest, Forest, Forest, Forest, Forest, Forest]),
     ("oak", [Forest, Forest, Forest, Forest, Forest, Forest]),
@@ -64,6 +64,8 @@ const F1: [(&str, [SocketKind; 6]); 61] = [
     ("factory", [Road, Grass, Grass, Road, Grass, Grass]),
     ("desert", [Sand, Sand, Sand, Sand, Sand, Sand]),
     ("tundra", [Snow, Snow, Snow, Snow, Snow, Snow]),
+    ("swamp", [Marsh, Marsh, Marsh, Marsh, Marsh, Marsh]),
+    ("swamp_pool", [Marsh, Marsh, Marsh, Marsh, Marsh, Marsh]),
     (
         "hillside_000001",
         [Grass, Grass, Grass, Grass, Grass, Grass],

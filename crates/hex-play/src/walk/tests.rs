@@ -124,6 +124,8 @@ fn every_obstacle_reports_its_own_kind() {
         ("rail_station_shelter", "building"),
         ("factory_*", "building"),
         ("tree_*", "tree"),
+        ("dead_tree*", "tree"),
+        ("stump_*", "tree"),
         ("sapling_*", "tree"),
         ("shrub_*", "tree"),
         ("bush_*", "tree"),
@@ -2664,6 +2666,44 @@ fn walker_crosses_the_tundra_hummocks() {
             }
         }
     }
+}
+
+/// The swamp (P6): the walker stands on both bases' ground, crosses from one to the other over their seam and wades
+/// the pools with no refused step (without their scatter).
+#[test]
+fn walker_crosses_the_swamp_and_wades_its_pools() {
+    let base = catalog();
+    let tiles = base.tiles().iter().cloned().map(|mut t| {
+        if t.biome == hex_core::Biome::Swamp {
+            t.props.scatter.clear();
+        }
+        t
+    });
+    let c = TileCatalog::new(base.sockets().clone(), tiles.collect()).unwrap();
+    let tris = mesh_tris("swamp_pool_base", "lod0").unwrap();
+    let mut low = 0.0f32;
+    for k in 0..6u8 {
+        let g = world_at(&c, &[(0, 0, "swamp_pool", k, 0), (1, 0, "swamp", 2, 0)]);
+        for (b, r) in (0..24).flat_map(|b| (0..11).map(move |r| (b, r as f32))) {
+            let at = Vec2::from_angle(b as f32 * std::f32::consts::PI / 12.0) * r;
+            let (got, want) = (
+                g.ground(at).unwrap(),
+                massif_ground(&tris, k, at) - LEVEL_STEP,
+            );
+            assert!((got - want).abs() < 0.02, "k{k} at {at}: {got}, {want}");
+            low = low.min(got);
+        }
+        for z in [-6.0, -1.0, 2.0, 5.0] {
+            let mut pos = Vec3::new(-10.0, g.ground(Vec2::new(-10.0, z)).unwrap(), z);
+            while pos.x < 36.0 {
+                let s = g.step(pos, Vec2::new(0.05, 0.0));
+                assert_eq!(s.blocked, None, "k{k} at {pos}");
+                pos = s.pos;
+            }
+        }
+    }
+    let waterline = c.get("swamp_pool").unwrap().pools[0].waterline;
+    assert!(low < waterline - 0.2, "no pool crossed: {low}");
 }
 
 /// Spec 2026-11-13 D13: a landform at level 1 ringed by level-1 meadows is ground across its hex

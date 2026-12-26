@@ -85,6 +85,8 @@ pub fn socket_rgb(k: SocketKind) -> [u8; 3] {
         SocketKind::Sand => [206, 148, 66],
         // `socket-snow` (`--k-N`): a pale ice blue, lighter than the river's and the ocean's blues.
         SocketKind::Snow => [180, 212, 224],
+        // `socket-marsh` (`--k-M`): a dark olive brown, below every other key colour but the forest's.
+        SocketKind::Marsh => [120, 106, 56],
     }
 }
 

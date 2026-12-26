@@ -1,0 +1,414 @@
+{
+  "pieceId": "sedge_swamp",
+  "version": 1,
+  "route": "scripted",
+  "generator": {
+    "path": "scripts/blender/kit/sedge_swamp.py",
+    "sha256": "369a31cb10256a1f93d011d282c38e318f7c6806105771f216c3d43bc082f68c"
+  },
+  "generatorDeps": [
+    {
+      "path": "scripts/blender/kit/_desert.py",
+      "sha256": "ed3ce62a7c7ef9fec0356108ada20d597a3b1798af9c129ca47b60a50a6ba1ce"
+    },
+    {
+      "path": "scripts/blender/kit/_sedge_swamp.py",
+      "sha256": "fca923494ec23e29f293b9aa7975f00f637a5c3d89110c86ae5c93498b269f98"
+    }
+  ],
+  "authoringAgent": {
+    "harness": "claude-code",
+    "model": "claude-opus-5-6"
+  },
+  "blender": "5.2.2 LTS",
+  "toolVersions": {
+    "gltfTransform": "4.5.1",
+    "meshoptimizer": "1.3.0",
+    "ktxSoftware": "ktx version: v4.4.2",
+    "node": "v26.15.1"
+  },
+  "bake": {
+    "bakeStats": {
+      "alphaCoverageByMip": {
+        "fan_0": [
+          0.484,
+          0.498,
+          0.493,
+          0.5,
+          0.474,
+          0.508
+        ],
+        "fan_1": [
+          0.492,
+          0.505,
+          0.504,
+          0.502,
+          0.481,
+          0.492
+        ],
+        "fan_2": [
+          0.498,
+          0.513,
+          0.513,
+          0.507,
+          0.478,
+          0.508
+        ]
+      }
+    },
+    "blender": "5.2.2 LTS",
+    "channels": {
+      "albedo": {
+        "colorspace": "srgb",
+        "size": 512
+      },
+      "masks": {
+        "colorspace": "linear",
+        "size": 256
+      },
+      "normal": {
+        "colorspace": "linear",
+        "size": 512
+      },
+      "orm": {
+        "colorspace": "linear",
+        "size": 256
+      }
+    },
+    "device": "none (numpy-drawn atlas, no Cycles bake)",
+    "lod2Drops": {},
+    "marginPx": 0,
+    "receiverSignature": "0c2ecbaf8151dc9ddd1779640a16337b7ec54be266978373d7d309ae74422613",
+    "samples": 0,
+    "shape": {
+      "colliderReach": 0.42,
+      "reach": 1.118,
+      "x": [
+        -0.957,
+        1.025
+      ],
+      "y": [
+        -1.062,
+        0.993
+      ],
+      "z": [
+        -0.166,
+        0.732
+      ]
+    },
+    "skipped": false,
+    "texelDensityPxPerM": {
+      "sedge_swamp_blades": {
+        "max": 879.2,
+        "median": 633.6,
+        "min": 182.8
+      }
+    }
+  },
+  "lods": [
+    {
+      "lod": 0,
+      "tris": 431,
+      "ratio": 1
+    },
+    {
+      "lod": 1,
+      "tris": 138,
+      "ratio": 0.32018561484918795
+    },
+    {
+      "lod": 2,
+      "tris": 18,
+      "ratio": 0.04176334106728538
+    }
+  ],
+  "collider": {
+    "node": "sedge_swamp_collider"
+  },
+  "sockets": [],
+  "pivot": "hex_center",
+  "texelDensityPxPerM": {
+    "sedge_swamp_blades": {
+      "max": 879.2,
+      "median": 633.6,
+      "min": 182.8
+    }
+  },
+  "compression": {
+    "meshopt": "EXT_meshopt_compression QUANTIZE (FLOAT attributes)",
+    "budgets": {
+      "class": "piece",
+      "ktxMax": 1500000,
+      "ktxBytes": {
+        "bc7": 197097,
+        "astc": 199826
+      },
+      "glbBytes": 37768
+    },
+    "textureEncodes": [
+      {
+        "channel": "albedo",
+        "family": "bc7",
+        "path": "assets/kit/p1/sedge_swamp/sedge_swamp.albedo.bc7.ktx2",
+        "format": "BC7_SRGB",
+        "transfer": "srgb",
+        "vkFormat": 146,
+        "levels": 10,
+        "bytes": 123480,
+        "sha256": "1ffca7db0beeac7aa81044ea3a0018a87a747ea38264df360eb7a4b0055ee493"
+      },
+      {
+        "channel": "albedo",
+        "family": "astc",
+        "path": "assets/kit/p1/sedge_swamp/sedge_swamp.albedo.astc.ktx2",
+        "format": "ASTC_SRGB",
+        "transfer": "srgb",
+        "vkFormat": 158,
+        "levels": 10,
+        "bytes": 124752,
+        "sha256": "d29e935d5c3ead680d7c6f7a8d3d30addc1e73aacc354ff085c68b892537d345"
+      },
+      {
+        "channel": "albedo",
+        "family": "png",
+        "path": "assets/kit/p1/sedge_swamp/sedge_swamp.albedo.png",
+        "format": "PNG",
+        "transfer": "srgb",
+        "bytes": 121037,
+        "sha256": "450e6651ba8a4d5d35d250e31272713e551785edbd04a775aab39bfc92acd4f0"
+      },
+      {
+        "channel": "masks",
+        "family": "bc7",
+        "path": "assets/kit/p1/sedge_swamp/sedge_swamp.masks.bc7.ktx2",
+        "format": "BC7_UNORM",
+        "transfer": "linear",
+        "vkFormat": 145,
+        "levels": 9,
+        "bytes": 699,
+        "sha256": "e46158be92671fd29e3871811579c98d501777eee1e813ae62eaefe4fdc17295"
+      },
+      {
+        "channel": "masks",
+        "family": "astc",
+        "path": "assets/kit/p1/sedge_swamp/sedge_swamp.masks.astc.ktx2",
+        "format": "ASTC_UNORM",
+        "transfer": "linear",
+        "vkFormat": 157,
+        "levels": 9,
+        "bytes": 699,
+        "sha256": "938a50f2c335109a24533cbb5710fe882289d4e985dd07d251b7fd7cc3e56f7b"
+      },
+      {
+        "channel": "masks",
+        "family": "png",
+        "path": "assets/kit/p1/sedge_swamp/sedge_swamp.masks.png",
+        "format": "PNG",
+        "transfer": "linear",
+        "bytes": 1854,
+        "sha256": "716051a6ce41fe7fc06b926f0a993a37b76050274932dc3f618a875a0a72cdd5"
+      },
+      {
+        "channel": "normal",
+        "family": "bc7",
+        "path": "assets/kit/p1/sedge_swamp/sedge_swamp.normal.bc7.ktx2",
+        "format": "BC7_UNORM",
+        "transfer": "linear",
+        "vkFormat": 145,
+        "levels": 10,
+        "bytes": 64793,
+        "sha256": "f34e9c1e487f93e1ab4ff9bae656bace6398748d6b6cbafa47497c23da56d647"
+      },
+      {
+        "channel": "normal",
+        "family": "astc",
+        "path": "assets/kit/p1/sedge_swamp/sedge_swamp.normal.astc.ktx2",
+        "format": "ASTC_UNORM",
+        "transfer": "linear",
+        "vkFormat": 157,
+        "levels": 10,
+        "bytes": 66344,
+        "sha256": "a2f49e8252839bdabdbe4b3107975b9118616de4006533f2d910c871671f9ea1"
+      },
+      {
+        "channel": "normal",
+        "family": "png",
+        "path": "assets/kit/p1/sedge_swamp/sedge_swamp.normal.png",
+        "format": "PNG",
+        "transfer": "linear",
+        "bytes": 36856,
+        "sha256": "1735fa2913489e7281eb6171089bf1ebbbb52dd4b0040b42deed7984d7be2069"
+      },
+      {
+        "channel": "orm",
+        "family": "bc7",
+        "path": "assets/kit/p1/sedge_swamp/sedge_swamp.orm.bc7.ktx2",
+        "format": "BC7_UNORM",
+        "transfer": "linear",
+        "vkFormat": 145,
+        "levels": 9,
+        "bytes": 8125,
+        "sha256": "0fff1780bdaed8d48964f50bed73bf0a379d90b761e4e678b58bae66bcac6300"
+      },
+      {
+        "channel": "orm",
+        "family": "astc",
+        "path": "assets/kit/p1/sedge_swamp/sedge_swamp.orm.astc.ktx2",
+        "format": "ASTC_UNORM",
+        "transfer": "linear",
+        "vkFormat": 157,
+        "levels": 9,
+        "bytes": 8031,
+        "sha256": "ce41a7cab3ea35eadfd0009d9b72e8a8424d76cd319c8cdc295be7796101e98a"
+      },
+      {
+        "channel": "orm",
+        "family": "png",
+        "path": "assets/kit/p1/sedge_swamp/sedge_swamp.orm.png",
+        "format": "PNG",
+        "transfer": "linear",
+        "bytes": 7345,
+        "sha256": "427e3a7fb5a9b132d8aab7d7b69391d13011b0e94da0235398f2a7ca5107862f"
+      }
+    ]
+  },
+  "derivedFiles": [
+    {
+      "path": "assets/kit/p1/sedge_swamp/sedge_swamp.glb",
+      "sha256": "512a5b1fc27e3ea3e5f5e003c9744156424acbf58f5c070d3ad99d7b7c76de5a",
+      "bytes": 37768
+    },
+    {
+      "path": "assets/kit/p1/sedge_swamp/sedge_swamp.albedo.bc7.ktx2",
+      "sha256": "1ffca7db0beeac7aa81044ea3a0018a87a747ea38264df360eb7a4b0055ee493",
+      "bytes": 123480
+    },
+    {
+      "path": "assets/kit/p1/sedge_swamp/sedge_swamp.albedo.astc.ktx2",
+      "sha256": "d29e935d5c3ead680d7c6f7a8d3d30addc1e73aacc354ff085c68b892537d345",
+      "bytes": 124752
+    },
+    {
+      "path": "assets/kit/p1/sedge_swamp/sedge_swamp.albedo.png",
+      "sha256": "450e6651ba8a4d5d35d250e31272713e551785edbd04a775aab39bfc92acd4f0",
+      "bytes": 121037
+    },
+    {
+      "path": "assets/kit/p1/sedge_swamp/sedge_swamp.masks.bc7.ktx2",
+      "sha256": "e46158be92671fd29e3871811579c98d501777eee1e813ae62eaefe4fdc17295",
+      "bytes": 699
+    },
+    {
+      "path": "assets/kit/p1/sedge_swamp/sedge_swamp.masks.astc.ktx2",
+      "sha256": "938a50f2c335109a24533cbb5710fe882289d4e985dd07d251b7fd7cc3e56f7b",
+      "bytes": 699
+    },
+    {
+      "path": "assets/kit/p1/sedge_swamp/sedge_swamp.masks.png",
+      "sha256": "716051a6ce41fe7fc06b926f0a993a37b76050274932dc3f618a875a0a72cdd5",
+      "bytes": 1854
+    },
+    {
+      "path": "assets/kit/p1/sedge_swamp/sedge_swamp.normal.bc7.ktx2",
+      "sha256": "f34e9c1e487f93e1ab4ff9bae656bace6398748d6b6cbafa47497c23da56d647",
+      "bytes": 64793
+    },
+    {
+      "path": "assets/kit/p1/sedge_swamp/sedge_swamp.normal.astc.ktx2",
+      "sha256": "a2f49e8252839bdabdbe4b3107975b9118616de4006533f2d910c871671f9ea1",
+      "bytes": 66344
+    },
+    {
+      "path": "assets/kit/p1/sedge_swamp/sedge_swamp.normal.png",
+      "sha256": "1735fa2913489e7281eb6171089bf1ebbbb52dd4b0040b42deed7984d7be2069",
+      "bytes": 36856
+    },
+    {
+      "path": "assets/kit/p1/sedge_swamp/sedge_swamp.orm.bc7.ktx2",
+      "sha256": "0fff1780bdaed8d48964f50bed73bf0a379d90b761e4e678b58bae66bcac6300",
+      "bytes": 8125
+    },
+    {
+      "path": "assets/kit/p1/sedge_swamp/sedge_swamp.orm.astc.ktx2",
+      "sha256": "ce41a7cab3ea35eadfd0009d9b72e8a8424d76cd319c8cdc295be7796101e98a",
+      "bytes": 8031
+    },
+    {
+      "path": "assets/kit/p1/sedge_swamp/sedge_swamp.orm.png",
+      "sha256": "427e3a7fb5a9b132d8aab7d7b69391d13011b0e94da0235398f2a7ca5107862f",
+      "bytes": 7345
+    }
+  ],
+  "references": [
+    {
+      "path": "assets-source/refs/swamp/ref-1.jpg",
+      "sha256": "b6bbfc250dcdf31fe9412454adfc78f5edca4e52c54236f07c954892655c56c2",
+      "sourceSha256": "b6e18c3533e031f94eaaf980f6ef9508e847998703761b16e2e0f655fbfc5aa7",
+      "provider": "higgsfield",
+      "model": "nano_banana_pro",
+      "jobId": "dcf3c3aa-f7d6-4ff8-930d-ca1c97ccc0a8",
+      "prompt": "A single regular hexagonal diorama tile with exactly six straight flat edges, centred in frame, 32 m across, flat-topped so one flat side faces the camera along the bottom of the frame. The whole middle of the tile is low wet swamp ground, dark brown-black peat with a damp sheen under a broken carpet of deep green moss and short sedge, gently uneven with rises no higher than a person's knee, and a few still shallow pools of dark tea-coloured water with mirror-calm surfaces and soft irregular mossy banks. A narrow irregular band of lush green meadow grass, between one and three metres wide, runs all the way round the tile along all six edges, and where it meets the peat the grass grows taller, patchier and darker, so the change is soft and ragged with no hard line, kerb or lip. The ground lies flat and level at all six edges and no pool touches the edges. On the peat stand two or three bare dead trees with grey weathered trunks, broken crooked branches and flared roots, each about 5 m tall, clumps of tall green reeds and brown cattails at the edges of the pools, and a fallen mossy log, spread out with plenty of open ground and water between them. Under the ground, the hexagon side walls show a thin grass lip over dark root-filled topsoil that darkens softly downward into a near-black foot, one continuous dark earth. One small hiker figure about 1.7 m tall in a red jacket stands on the moss for scale. The whole tile is a clean photoreal 3D computer graphics render, stylized-real diorama miniature, real PBR materials, slightly exaggerated proportions, soft noon sun, neutral grey studio background, high camera looking down at about 65 degrees elevation so all six hexagon edges read clearly, soil strata visible on the front side walls"
+    },
+    {
+      "path": "assets-source/refs/swamp/ref-2.jpg",
+      "sha256": "d4a2762eea8951935a6ea1d500b1c945c958c62ae57fc81d465c3b4fa5cb4ef1",
+      "sourceSha256": "dd2e89e1a7e4d7b5b36ec3c2569fdc2f2b9357cc21215e8bf9962500c0501ee3",
+      "provider": "higgsfield",
+      "model": "nano_banana_pro",
+      "jobId": "52a12294-ce61-4518-ae12-1952b3611732",
+      "prompt": "One single solid diorama shaped like seven regular hexagons fused together into a honeycomb cluster, a centre and six around it, its outer border an 18-sided zig-zag outline of straight flat sides. The top is one continuous landscape with no grid lines, grooves, gaps, cracks or seams anywhere, so the hexagons show only in the zig-zag outline. The right two thirds of the top is one unbroken swamp: low wet swamp ground, dark brown-black peat with a damp sheen under a broken carpet of deep green moss and short sedge, gently uneven with rises no higher than a person's knee, and a few still shallow pools of dark tea-coloured water with mirror-calm surfaces and soft irregular mossy banks, running on without a break. The left third is lush green meadow with a few wildflowers. A narrow irregular band of the same green meadow grass, one to three metres wide, also runs along the whole outer border of the swamp on the right, so every outer side of the diorama is topped with green grass and neither peat nor water ever reaches the outer border. Wherever grass meets peat, it grows taller, patchier and darker over a short distance, a soft ragged natural change. On the peat stand two or three bare dead trees with grey weathered trunks, broken crooked branches and flared roots, each about 5 m tall, clumps of tall green reeds and brown cattails at the edges of the pools, and a fallen mossy log, spread out with plenty of open ground and water between them. The outer side walls show the hexagon side walls show a thin grass lip over dark root-filled topsoil that darkens softly downward into a near-black foot, one continuous dark earth. A clean photoreal 3D computer graphics render, stylized-real diorama miniature, real PBR materials, slightly exaggerated proportions, soft noon sun, neutral grey studio background, high camera looking down at about 60 degrees so the whole zig-zag outline reads clearly"
+    },
+    {
+      "path": "assets-source/refs/swamp/ref-3.jpg",
+      "sha256": "76aa1639adeccdadfff49ef9f6dd628b4098ca8c683b4230e14ed59216693ef6",
+      "sourceSha256": "9ae637d553cb8f5febfff6ef5ad6b28e398c32fa276af78ef53af362f42714b4",
+      "provider": "higgsfield",
+      "model": "nano_banana_pro",
+      "jobId": "48ce43a2-b4cd-4f12-8962-51ab6bfb1e9f",
+      "prompt": "Six separate swamp objects stand well apart in two loose rows on the plain grey studio floor, each with a soft contact shadow and nothing else around them. Back row: a tall bare dead tree with a grey weathered trunk, a few thick broken crooked branches, flared roots and patches of moss low on the trunk; a second dead tree, shorter and leaning, its top snapped off to a jagged end; and a thick rotten tree stump with a hollow top and moss on its rim. Front row: a fallen dead log, half covered in deep green moss with a few small shelf fungi; a low rounded tussock of long arching dark green sedge; and a small tangle of bare grey roots. The tall dead tree is much the biggest object and the stump is about a fifth of its height. Each has smooth sculpted forms like a quality scale model with a bold readable silhouette, the whole group centred in frame and seen from the front-left from a high three-quarter angle. The picture shows only the six objects on the plain backdrop, a clean photoreal 3D computer graphics render, stylized-real diorama miniature, real PBR materials, slightly exaggerated proportions, soft noon sun, neutral grey studio background"
+    }
+  ],
+  "license": "MIT (original work, Hex World repo)",
+  "validation": {
+    "pass": true,
+    "date": "2026-12-25T09:03:04.947Z",
+    "checks": [
+      "kit_gate geometry",
+      "kit_gate textures",
+      "kit_gate bevy reimport",
+      "blender reimport sockets",
+      "six-view render"
+    ]
+  },
+  "approvals": [
+    {
+      "who": "Paul Robello (owner)",
+      "when": "2026-12-24",
+      "gate": "reference",
+      "approved": [
+        "assets-source/refs/swamp/ref-1.jpg",
+        "assets-source/refs/swamp/ref-2.jpg",
+        "assets-source/refs/swamp/ref-3.jpg"
+      ],
+      "notes": "SWQ1 to SWQ4 O1: \"o1 for all\" in chat, after the review page and a plain-language list of the questions. ref-1 is the modeling reference for the ground: wet dark peat, moss, still tea-dark pools with mossy banks and a grass rim that grows taller and darker toward the peat. ref-2 shows the rim disappearing between swamp tiles; its pool that runs across tiles is not to be copied, a pool stays inside its tile. Two inventory tiles, one with pools and one without (SWQ2 O1). ref-3 is the runtime scatter set, all six pieces, never baked into the tile. The tall dead tree is about 6 m and the broken one about 3 m, not the height drawn in ref-1 and ref-2 (SWQ3 O1)."
+    },
+    {
+      "who": "pending (owner)",
+      "when": null,
+      "gate": "piece",
+      "status": "pending",
+      "revision": "swamp scatter props, first build",
+      "requested": "2026-12-25",
+      "notes": "Pending owner review; not an approval. The sedge tussock, 0.73 m tall; it owns a 512 px atlas. Runtime scatter prop, refs assets-source/refs/swamp (ref-3). Review the sheet docs/checkpoints/swamp-props/sheet.jpg and the six-view renders in assets-source/kit/sedge_swamp/renders/."
+    },
+    {
+      "who": "Paul Robello (owner)",
+      "when": "2026-12-25",
+      "gate": "piece",
+      "status": "approved",
+      "revision": "swamp scatter props, first build",
+      "requested": "2026-12-25",
+      "notes": "Approved in chat (\"approved, merge the swamp with all recommendations\") on 2026-12-25, after the in-engine review page: SWR1 O1 merge, SWQ6 O1 a paler leaf is a follow-up. Evidence: docs/checkpoints/swamp/sheet.jpg."
+    }
+  ]
+}

@@ -1,0 +1,468 @@
+{
+  "pieceId": "swamp_pool_base",
+  "version": 1,
+  "route": "scripted",
+  "generator": {
+    "path": "scripts/blender/kit/swamp_pool_base.py",
+    "sha256": "0f68cc745d5a67fc7a0e95c933f7008cfecab2c1ad67ca871dfe853b223d9eed"
+  },
+  "generatorDeps": [
+    {
+      "path": "scripts/blender/kit/_desert_ground.py",
+      "sha256": "984e426d6e61f20b629e7bc10f40ec835c83636ba82c47c4b259e69968cf7ef0"
+    },
+    {
+      "path": "scripts/blender/kit/_swamp_base.py",
+      "sha256": "eca496a4ca30a7f670ea55f6113281ff9e9ece188f39b2b8679bfaddafd590c0"
+    },
+    {
+      "path": "scripts/blender/kit/_swamp_ground.py",
+      "sha256": "95d835b90edd5df085ff1d65ffd331516302b5c8660f72f7eaf3f5e623bcfa60"
+    },
+    {
+      "path": "scripts/blender/kit/_terrain.py",
+      "sha256": "59a6fcc557ff5cb832206542af54288784ddf5e6e95aeadbc2ab4929d543841f"
+    }
+  ],
+  "authoringAgent": {
+    "harness": "claude-code",
+    "model": "claude-opus-5-6"
+  },
+  "blender": "5.2.2 LTS",
+  "toolVersions": {
+    "gltfTransform": "4.5.1",
+    "meshoptimizer": "1.3.0",
+    "ktxSoftware": "ktx version: v4.4.2",
+    "node": "v26.15.1"
+  },
+  "bake": {
+    "blender": "5.2.2 LTS",
+    "capFacesPerSlot": [
+      [
+        329,
+        454,
+        1940,
+        465
+      ],
+      [
+        192,
+        186,
+        838,
+        166
+      ],
+      [
+        181,
+        9,
+        160,
+        32
+      ]
+    ],
+    "channels": {
+      "masks": {
+        "colorspace": "linear",
+        "size": 1024
+      }
+    },
+    "device": "CPU",
+    "marginPx": 12,
+    "maskStats": {
+      "mean": 0.989041805267334,
+      "min": 0.8274510502815247,
+      "p01": 0.9215686917304993,
+      "snowMin": 0,
+      "texels": 632404,
+      "wetMax": 0.6745098233222961,
+      "wetMin": 0.05098039656877518
+    },
+    "moundTopM": 0.46,
+    "poolFacts": {
+      "bankBorderM": 3.91,
+      "bedErrM": 0,
+      "deepestM": -0.482,
+      "lowestDryM": -0.126,
+      "openLowestM": -0.11,
+      "topM": 0.46
+    },
+    "pools": [
+      {
+        "centreRuntimeXZ": [
+          -6,
+          1.6
+        ],
+        "depthM": 0.322,
+        "radiusM": 2.3,
+        "waterlineM": -0.16
+      },
+      {
+        "centreRuntimeXZ": [
+          -4.3,
+          -0.4
+        ],
+        "depthM": 0.28,
+        "radiusM": 2,
+        "waterlineM": -0.16
+      },
+      {
+        "centreRuntimeXZ": [
+          -6.6,
+          -1.2
+        ],
+        "depthM": 0.238,
+        "radiusM": 1.7,
+        "waterlineM": -0.16
+      },
+      {
+        "centreRuntimeXZ": [
+          -3,
+          -2.2
+        ],
+        "depthM": 0.14,
+        "radiusM": 1,
+        "waterlineM": -0.16
+      },
+      {
+        "centreRuntimeXZ": [
+          -4.4,
+          3.3
+        ],
+        "depthM": 0.168,
+        "radiusM": 1.2,
+        "waterlineM": -0.16
+      },
+      {
+        "centreRuntimeXZ": [
+          6.3,
+          -2.5
+        ],
+        "depthM": 0.266,
+        "radiusM": 1.9,
+        "waterlineM": -0.16
+      },
+      {
+        "centreRuntimeXZ": [
+          7,
+          -0.2
+        ],
+        "depthM": 0.238,
+        "radiusM": 1.7,
+        "waterlineM": -0.16
+      },
+      {
+        "centreRuntimeXZ": [
+          5,
+          0.6
+        ],
+        "depthM": 0.196,
+        "radiusM": 1.4,
+        "waterlineM": -0.16
+      },
+      {
+        "centreRuntimeXZ": [
+          4,
+          2.7
+        ],
+        "depthM": 0.224,
+        "radiusM": 1.6,
+        "waterlineM": -0.16
+      },
+      {
+        "centreRuntimeXZ": [
+          2.3,
+          4.4
+        ],
+        "depthM": 0.182,
+        "radiusM": 1.3,
+        "waterlineM": -0.16
+      },
+      {
+        "centreRuntimeXZ": [
+          1,
+          5.6
+        ],
+        "depthM": 0.126,
+        "radiusM": 0.9,
+        "waterlineM": -0.16
+      },
+      {
+        "centreRuntimeXZ": [
+          0.9,
+          -6.4
+        ],
+        "depthM": 0.21,
+        "radiusM": 1.5,
+        "waterlineM": -0.16
+      },
+      {
+        "centreRuntimeXZ": [
+          -0.7,
+          -7.2
+        ],
+        "depthM": 0.154,
+        "radiusM": 1.1,
+        "waterlineM": -0.16
+      },
+      {
+        "centreRuntimeXZ": [
+          2.3,
+          -5.4
+        ],
+        "depthM": 0.126,
+        "radiusM": 0.9,
+        "waterlineM": -0.16
+      }
+    ],
+    "receiverSignature": "008086e1b3dddabe342dd79a05b64dc37f3acb0c8a308331f3ab2eef4a38577f",
+    "samples": 64,
+    "skipped": false,
+    "texelDensityPxPerM": {
+      "max": 32.00020443644906,
+      "median": 31.99995445241428,
+      "min": 27.909010898582036
+    }
+  },
+  "lods": [
+    {
+      "lod": 0,
+      "tris": 3956,
+      "ratio": 1
+    },
+    {
+      "lod": 1,
+      "tris": 1766,
+      "ratio": 0.44641051567239637
+    },
+    {
+      "lod": 2,
+      "tris": 574,
+      "ratio": 0.14509605662285135
+    }
+  ],
+  "collider": {
+    "node": "swamp_pool_base_collider"
+  },
+  "sockets": [
+    {
+      "extras": {
+        "kind": "prop",
+        "radius": 2
+      },
+      "name": "anchor-prop-0",
+      "position": [
+        7.746537208557129,
+        0.006598514970391989,
+        -4.475736141204834
+      ],
+      "yaw": 0
+    },
+    {
+      "extras": {
+        "kind": "prop",
+        "radius": 2
+      },
+      "name": "anchor-prop-1",
+      "position": [
+        -0.8696311116218567,
+        0.06570304930210114,
+        -5.292058944702148
+      ],
+      "yaw": 0
+    },
+    {
+      "extras": {
+        "kind": "prop",
+        "radius": 2
+      },
+      "name": "anchor-prop-2",
+      "position": [
+        -7.834079265594482,
+        0.10949036478996277,
+        -3.846397876739502
+      ],
+      "yaw": 0
+    },
+    {
+      "extras": {
+        "kind": "prop",
+        "radius": 2
+      },
+      "name": "anchor-prop-3",
+      "position": [
+        -3.3018393516540527,
+        0.257860392332077,
+        4.965093612670898
+      ],
+      "yaw": 0
+    },
+    {
+      "extras": {
+        "kind": "prop",
+        "radius": 2
+      },
+      "name": "anchor-prop-4",
+      "position": [
+        -0.6119087338447571,
+        0.002133356174454093,
+        7.798296928405762
+      ],
+      "yaw": 0
+    },
+    {
+      "extras": {
+        "kind": "prop",
+        "radius": 2
+      },
+      "name": "anchor-prop-5",
+      "position": [
+        3.8448426723480225,
+        0.16759850084781647,
+        -3.367076873779297
+      ],
+      "yaw": 0
+    }
+  ],
+  "pivot": "hex_center",
+  "texelDensityPxPerM": {
+    "max": 32.00020443644906,
+    "median": 31.99995445241428,
+    "min": 27.909010898582036
+  },
+  "compression": {
+    "meshopt": "EXT_meshopt_compression QUANTIZE (FLOAT attributes)",
+    "budgets": {
+      "class": "piece",
+      "ktxMax": 1500000,
+      "ktxBytes": {
+        "bc7": 266115,
+        "astc": 268086
+      },
+      "glbBytes": 152660
+    },
+    "textureEncodes": [
+      {
+        "channel": "masks",
+        "family": "bc7",
+        "path": "assets/kit/p1/swamp_pool_base/swamp_pool_base.masks.bc7.ktx2",
+        "format": "BC7_UNORM",
+        "transfer": "linear",
+        "vkFormat": 145,
+        "levels": 11,
+        "bytes": 266115,
+        "sha256": "15cdf5f75daf613ee26f789319ae2a0e9118bec62edb13d9aa37d7364dab1ea7"
+      },
+      {
+        "channel": "masks",
+        "family": "astc",
+        "path": "assets/kit/p1/swamp_pool_base/swamp_pool_base.masks.astc.ktx2",
+        "format": "ASTC_UNORM",
+        "transfer": "linear",
+        "vkFormat": 157,
+        "levels": 11,
+        "bytes": 268086,
+        "sha256": "1d2ffe54357e3c69269fcf08fc6bc8c963f0d4c95073ec6aa23e810ee151808a"
+      },
+      {
+        "channel": "masks",
+        "family": "png",
+        "path": "assets/kit/p1/swamp_pool_base/swamp_pool_base.masks.png",
+        "format": "PNG",
+        "transfer": "linear",
+        "bytes": 458477,
+        "sha256": "3d86a8b5bb6b0c640497304cf13ab2cb0b412dcd67ba3d1f61ce37008c6707de"
+      }
+    ]
+  },
+  "derivedFiles": [
+    {
+      "path": "assets/kit/p1/swamp_pool_base/swamp_pool_base.glb",
+      "sha256": "d12fd5b7061fed18c7491bb661c51715ebb265c35423e72d6d51167c012b10d4",
+      "bytes": 152660
+    },
+    {
+      "path": "assets/kit/p1/swamp_pool_base/swamp_pool_base.masks.bc7.ktx2",
+      "sha256": "15cdf5f75daf613ee26f789319ae2a0e9118bec62edb13d9aa37d7364dab1ea7",
+      "bytes": 266115
+    },
+    {
+      "path": "assets/kit/p1/swamp_pool_base/swamp_pool_base.masks.astc.ktx2",
+      "sha256": "1d2ffe54357e3c69269fcf08fc6bc8c963f0d4c95073ec6aa23e810ee151808a",
+      "bytes": 268086
+    },
+    {
+      "path": "assets/kit/p1/swamp_pool_base/swamp_pool_base.masks.png",
+      "sha256": "3d86a8b5bb6b0c640497304cf13ab2cb0b412dcd67ba3d1f61ce37008c6707de",
+      "bytes": 458477
+    }
+  ],
+  "references": [
+    {
+      "path": "assets-source/refs/swamp/ref-1.jpg",
+      "sha256": "b6bbfc250dcdf31fe9412454adfc78f5edca4e52c54236f07c954892655c56c2",
+      "sourceSha256": "b6e18c3533e031f94eaaf980f6ef9508e847998703761b16e2e0f655fbfc5aa7",
+      "provider": "higgsfield",
+      "model": "nano_banana_pro",
+      "jobId": "dcf3c3aa-f7d6-4ff8-930d-ca1c97ccc0a8",
+      "prompt": "A single regular hexagonal diorama tile with exactly six straight flat edges, centred in frame, 32 m across, flat-topped so one flat side faces the camera along the bottom of the frame. The whole middle of the tile is low wet swamp ground, dark brown-black peat with a damp sheen under a broken carpet of deep green moss and short sedge, gently uneven with rises no higher than a person's knee, and a few still shallow pools of dark tea-coloured water with mirror-calm surfaces and soft irregular mossy banks. A narrow irregular band of lush green meadow grass, between one and three metres wide, runs all the way round the tile along all six edges, and where it meets the peat the grass grows taller, patchier and darker, so the change is soft and ragged with no hard line, kerb or lip. The ground lies flat and level at all six edges and no pool touches the edges. On the peat stand two or three bare dead trees with grey weathered trunks, broken crooked branches and flared roots, each about 5 m tall, clumps of tall green reeds and brown cattails at the edges of the pools, and a fallen mossy log, spread out with plenty of open ground and water between them. Under the ground, the hexagon side walls show a thin grass lip over dark root-filled topsoil that darkens softly downward into a near-black foot, one continuous dark earth. One small hiker figure about 1.7 m tall in a red jacket stands on the moss for scale. The whole tile is a clean photoreal 3D computer graphics render, stylized-real diorama miniature, real PBR materials, slightly exaggerated proportions, soft noon sun, neutral grey studio background, high camera looking down at about 65 degrees elevation so all six hexagon edges read clearly, soil strata visible on the front side walls"
+    },
+    {
+      "path": "assets-source/refs/swamp/ref-2.jpg",
+      "sha256": "d4a2762eea8951935a6ea1d500b1c945c958c62ae57fc81d465c3b4fa5cb4ef1",
+      "sourceSha256": "dd2e89e1a7e4d7b5b36ec3c2569fdc2f2b9357cc21215e8bf9962500c0501ee3",
+      "provider": "higgsfield",
+      "model": "nano_banana_pro",
+      "jobId": "52a12294-ce61-4518-ae12-1952b3611732",
+      "prompt": "One single solid diorama shaped like seven regular hexagons fused together into a honeycomb cluster, a centre and six around it, its outer border an 18-sided zig-zag outline of straight flat sides. The top is one continuous landscape with no grid lines, grooves, gaps, cracks or seams anywhere, so the hexagons show only in the zig-zag outline. The right two thirds of the top is one unbroken swamp: low wet swamp ground, dark brown-black peat with a damp sheen under a broken carpet of deep green moss and short sedge, gently uneven with rises no higher than a person's knee, and a few still shallow pools of dark tea-coloured water with mirror-calm surfaces and soft irregular mossy banks, running on without a break. The left third is lush green meadow with a few wildflowers. A narrow irregular band of the same green meadow grass, one to three metres wide, also runs along the whole outer border of the swamp on the right, so every outer side of the diorama is topped with green grass and neither peat nor water ever reaches the outer border. Wherever grass meets peat, it grows taller, patchier and darker over a short distance, a soft ragged natural change. On the peat stand two or three bare dead trees with grey weathered trunks, broken crooked branches and flared roots, each about 5 m tall, clumps of tall green reeds and brown cattails at the edges of the pools, and a fallen mossy log, spread out with plenty of open ground and water between them. The outer side walls show the hexagon side walls show a thin grass lip over dark root-filled topsoil that darkens softly downward into a near-black foot, one continuous dark earth. A clean photoreal 3D computer graphics render, stylized-real diorama miniature, real PBR materials, slightly exaggerated proportions, soft noon sun, neutral grey studio background, high camera looking down at about 60 degrees so the whole zig-zag outline reads clearly"
+    },
+    {
+      "path": "assets-source/refs/swamp/ref-3.jpg",
+      "sha256": "76aa1639adeccdadfff49ef9f6dd628b4098ca8c683b4230e14ed59216693ef6",
+      "sourceSha256": "9ae637d553cb8f5febfff6ef5ad6b28e398c32fa276af78ef53af362f42714b4",
+      "provider": "higgsfield",
+      "model": "nano_banana_pro",
+      "jobId": "48ce43a2-b4cd-4f12-8962-51ab6bfb1e9f",
+      "prompt": "Six separate swamp objects stand well apart in two loose rows on the plain grey studio floor, each with a soft contact shadow and nothing else around them. Back row: a tall bare dead tree with a grey weathered trunk, a few thick broken crooked branches, flared roots and patches of moss low on the trunk; a second dead tree, shorter and leaning, its top snapped off to a jagged end; and a thick rotten tree stump with a hollow top and moss on its rim. Front row: a fallen dead log, half covered in deep green moss with a few small shelf fungi; a low rounded tussock of long arching dark green sedge; and a small tangle of bare grey roots. The tall dead tree is much the biggest object and the stump is about a fifth of its height. Each has smooth sculpted forms like a quality scale model with a bold readable silhouette, the whole group centred in frame and seen from the front-left from a high three-quarter angle. The picture shows only the six objects on the plain backdrop, a clean photoreal 3D computer graphics render, stylized-real diorama miniature, real PBR materials, slightly exaggerated proportions, soft noon sun, neutral grey studio background"
+    }
+  ],
+  "license": "MIT (original work, Hex World repo)",
+  "validation": {
+    "pass": true,
+    "date": "2026-12-25T23:02:24.524Z",
+    "checks": [
+      "kit_gate geometry",
+      "kit_gate textures",
+      "kit_gate bevy reimport",
+      "blender reimport sockets",
+      "six-view render"
+    ]
+  },
+  "approvals": [
+    {
+      "who": "Paul Robello (owner)",
+      "when": "2026-12-24",
+      "gate": "reference",
+      "approved": [
+        "assets-source/refs/swamp/ref-1.jpg",
+        "assets-source/refs/swamp/ref-2.jpg",
+        "assets-source/refs/swamp/ref-3.jpg"
+      ],
+      "notes": "SWQ1 to SWQ4 O1: \"o1 for all\" in chat, after the review page and a plain-language list of the questions. ref-1 is the modeling reference for the ground: wet dark peat, moss, still tea-dark pools with mossy banks and a grass rim that grows taller and darker toward the peat. ref-2 shows the rim disappearing between swamp tiles; its pool that runs across tiles is not to be copied, a pool stays inside its tile. Two inventory tiles, one with pools and one without (SWQ2 O1). ref-3 is the runtime scatter set, all six pieces, never baked into the tile. The tall dead tree is about 6 m and the broken one about 3 m, not the height drawn in ref-1 and ref-2 (SWQ3 O1)."
+    },
+    {
+      "who": "pending (owner)",
+      "when": null,
+      "gate": "piece",
+      "status": "pending",
+      "revision": "swamp ground, first build",
+      "requested": "2026-12-25",
+      "notes": "Pending owner review; not an approval. The swamp tile's base with three still pools, whose tea-dark water the engine draws (docs/kit/water-contract.md section 3c). Same rim, slots and level border band as swamp_base. Refs assets-source/refs/swamp (approved 2026-12-24). Review docs/checkpoints/swamp/sheet.jpg and the six-view renders in assets-source/kit/swamp_pool_base/renders/."
+    },
+    {
+      "who": "Paul Robello (owner)",
+      "when": "2026-12-25",
+      "gate": "piece",
+      "status": "approved",
+      "revision": "swamp ground, first build",
+      "requested": "2026-12-25",
+      "notes": "Approved in chat (\"approved, merge the swamp with all recommendations\") on 2026-12-25, after the in-engine review page: SWR1 O1 merge, SWQ5 O1 the pool colour is accepted, SWQ7 O1 the glint on the peat and the faceted ice are follow-ups, SWQ8 O1 so is the high view's cost. Evidence: docs/checkpoints/swamp/sheet.jpg."
+    }
+  ]
+}

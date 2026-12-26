@@ -17,6 +17,8 @@ export const TILE_NAMES: Record<string, string> = {
   factory: "Factory",
   desert: "Desert",
   tundra: "Tundra",
+  swamp: "Swamp",
+  swamp_pool: "Swamp pools",
   road_straight: "Road straight",
   road_bend_120: "Road bend 120°",
   road_bend_60: "Road bend 60°",
@@ -134,10 +136,12 @@ export function bulldozeRefusal(reason: string | null, cut: readonly PlayTile[])
 }
 
 /** Socket kinds in hex-core declaration order (the order `enums.refusal` lists kind codes in). */
-const KINDS: SocketKind[] = ["Grass", "Forest", "Road", "River", "Beach", "Ocean", "Rail", "Sand", "Snow"];
+const KINDS: SocketKind[] = ["Grass", "Forest", "Road", "River", "Beach", "Ocean", "Rail", "Sand", "Snow", "Marsh"];
 const COMPAT = schema.catalog.compatible as Record<SocketKind, SocketKind[]>;
-/** The word a sentence uses for a kind: the player knows a Sand edge as desert and a Snow edge as tundra. */
-const word = (k: SocketKind): string => (k === "Sand" ? "desert" : k === "Snow" ? "tundra" : k.toLowerCase());
+/** The word a sentence uses for a kind: the player knows a Sand edge as desert, a Snow edge as tundra and a
+ * Marsh edge as swamp. */
+const GROUND_WORDS: Partial<Record<SocketKind, string>> = { Sand: "desert", Snow: "tundra", Marsh: "swamp" };
+const word = (k: SocketKind): string => GROUND_WORDS[k] ?? k.toLowerCase();
 const Word = (k: SocketKind): string => word(k).charAt(0).toUpperCase() + word(k).slice(1);
 
 /** What may meet a need, the needed kind first ("Ocean or beach") — rules.ts's `accepting`. */

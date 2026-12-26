@@ -82,6 +82,8 @@ pub const FLAG_PLANAR: u32 = 65536;
 pub const FLAG_MOTTLE: u32 = 131072;
 /// Old snow that turns back into its set's ground under lying snow (`Slot::old_snow`).
 pub const FLAG_OLD_SNOW: u32 = 262144;
+/// The swamp's peat under the shader's moss (`TileSet::bog`, `kit_common.wesl` `bog`).
+pub const FLAG_BOG: u32 = 524288;
 
 /// The tunnel bore pieces: their interior slots and the road or rail surface they carry are
 /// sheltered from the weather.
@@ -191,6 +193,8 @@ pub struct SlotRequests {
     pub planar: bool,
     /// The tileable set takes the world-space mottle (`TileSet::mottle`).
     pub mottle: bool,
+    /// The tileable set takes the swamp's world-space moss (`TileSet::bog`).
+    pub bog: bool,
     /// Old snow on the set's ground (`Slot::old_snow`).
     pub old_snow: bool,
     /// The tile is mapped on UV0 scaled by this factor, not in world space (`Slot::tile_uv_scale`).
@@ -277,6 +281,7 @@ pub fn slot_requests(
         out.tile_uv_scale = slot.tile_uv_scale;
         out.planar = set.planar;
         out.mottle = set.mottle;
+        out.bog = set.bog;
         out.old_snow = slot.old_snow;
     }
     if slot.unique {
@@ -330,6 +335,9 @@ pub fn params_for(r: &SlotRequests, hooks: KitHooks) -> KitParams {
         }
         if r.mottle {
             flags |= FLAG_MOTTLE;
+        }
+        if r.bog {
+            flags |= FLAG_BOG;
         }
         if r.old_snow {
             flags |= FLAG_OLD_SNOW;
@@ -677,6 +685,38 @@ mod tests {
         let common = include_str!("kit_common.wesl");
         assert!(common.contains(&format!("const FLAG_MOTTLE: u32 = {FLAG_MOTTLE}u;")));
         assert!(common.contains(&format!("const FLAG_OLD_SNOW: u32 = {FLAG_OLD_SNOW}u;")));
+    }
+
+    /// Only the peat set takes the swamp's moss; the shader reads the same bit, and fades the set to the colour its
+    /// generator gives the grass there and to the grass set's mean roughness.
+    #[test]
+    fn bog_flag_and_its_rim() {
+        let m = parse_manifest(include_str!("../../../assets/kit/manifest.json")).unwrap();
+        let mut seen = 0;
+        for p in &m.pieces {
+            for (name, slot) in &p.slots {
+                let r = slot_requests(&m, p, slot, TextureFamily::Bc7).unwrap();
+                let on = params_for(&r, KitHooks::None).flags & FLAG_BOG != 0;
+                assert_eq!(
+                    on,
+                    slot.tileable.as_deref() == Some("peat"),
+                    "{} {name}",
+                    p.id
+                );
+                assert!(
+                    !on || r.planar,
+                    "{} {name}: the noise reads the planar UV",
+                    p.id
+                );
+                seen += usize::from(on);
+            }
+        }
+        assert!(seen >= 3, "{seen}");
+        let common = include_str!("kit_common.wesl");
+        assert!(common.contains(&format!("const FLAG_BOG: u32 = {FLAG_BOG}u;")));
+        let py = include_str!("../../../scripts/blender/kit/_swamp_ground.py");
+        assert!(py.contains("RIM_DARK = np.array([0.088, 0.182, 0.028])"));
+        assert!(common.contains("const BOG_RIM: vec3<f32> = vec3(0.088, 0.182, 0.028);"));
     }
 
     /// A `wetBand` slot takes the live band with the swash amplitude and its tint's wetness; every

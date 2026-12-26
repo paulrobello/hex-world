@@ -50,6 +50,11 @@ pub const BUILTIN_TILES: &[(&str, &str)] = &[
     ("factory", include_str!("../../../data/tiles/factory.ron")),
     ("desert", include_str!("../../../data/tiles/desert.ron")),
     ("tundra", include_str!("../../../data/tiles/tundra.ron")),
+    ("swamp", include_str!("../../../data/tiles/swamp.ron")),
+    (
+        "swamp_pool",
+        include_str!("../../../data/tiles/swamp_pool.ron"),
+    ),
     (
         "hillside_000001",
         include_str!("../../../data/tiles/hillside_000001.ron"),
@@ -226,6 +231,7 @@ pub const PICKER_GROUPS: &[(&str, &[&str])] = &[
     ("beach_curve", &["beach_outer", "beach_inner"]),
     ("river_mouths", &["river_mouth", "river_mouth_l"]),
     ("craters", &["crater", "crater_pool"]),
+    ("swamps", &["swamp", "swamp_pool"]),
     (
         "rail_viaduct",
         &["rail_viaduct_l1", "rail_viaduct_l2", "rail_viaduct_l3"],
@@ -680,6 +686,15 @@ mod tests {
             assert_eq!(c.siblings(id).len(), 2, "{id}");
             assert!(!c.get(id).unwrap().is_mega(), "{id}");
         }
+    }
+
+    /// P6 (owner SWQ2 O1): the swamp with and without pools is one entry after the tundra, as the craters are.
+    #[test]
+    fn picker_lists_the_swamps_after_the_tundra() {
+        let p = TileCatalog::builtin().unwrap().picker();
+        let i = p.iter().position(|e| e.id == "tundra").unwrap();
+        assert_eq!(p[i + 1].id, "swamps");
+        assert_eq!(p[i + 1].tiles, ["swamp", "swamp_pool"]);
     }
 
     /// P6 (owner PQ17 O1): the snow-capped mountain, the second footprint tile, is a lone Tiles

@@ -32,6 +32,7 @@ const KIND_WORD: Record<SocketKind, string> = {
   Rail: "rail",
   Sand: "desert",
   Snow: "tundra",
+  Marsh: "swamp",
 };
 
 /** A 6 px strip of socket-colour segments, each flexed by its edge count. */

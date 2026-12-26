@@ -1,0 +1,35 @@
+// The swamp without pools (P6, owner BQ1, BQ2 O1, SWQ1-SWQ4 O1): wet dark peat under moss, in low mounds, on
+// a base that keeps a grass rim, so it joins meadow, forest, desert and tundra without a joint. Where two
+// swamp tiles of either kind touch, the swamp_swamp_edge pieces lay peat and moss over the rim
+// (`data/sockets.ron`), so a mixed group reads as one ground. It turns with the tile (`TileDef::turn_for`).
+(
+    id: "swamp",
+    biome: Swamp,
+    base: "swamp_base",
+    look_period: Some(6),
+    edges: (
+        (kind: Marsh),
+        (kind: Marsh),
+        (kind: Marsh),
+        (kind: Marsh),
+        (kind: Marsh),
+        (kind: Marsh),
+    ),
+    props: (
+        scatter: [
+            // The approved scatter set (ref-3), sparse as in ref-1, the largest first, or it finds no room: one or two
+            // dead trees and at most one broken one.
+            (piece: "dead_tree", density: 0.20),
+            (piece: "dead_tree_broken", density: 0.09),
+            (piece: "log_mossy", density: 0.12),
+            (piece: "stump_hollow", density: 0.08),
+            (piece: "roots_bare", density: 0.18),
+            (piece: "sedge_swamp", density: 1.1, vary: 0.8),
+        ],
+    ),
+    // Birds settle on the dead trees' bare branches.
+    agents: [
+        (agent: Bird, max: 6),
+    ],
+    raisable: true,
+)

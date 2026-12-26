@@ -1,0 +1,31 @@
+{
+  "blender": "5.2.2 LTS",
+  "generator": {
+    "path": "scripts/blender/kit/dead_tree.py",
+    "sha256": "4191155bb27c44fc488ac6daeb99bf3c897adc9f9757f00d2c43ef5d7a3ebcd1"
+  },
+  "generatorDeps": [
+    {
+      "path": "scripts/blender/kit/_deadwood.py",
+      "sha256": "c368f7b14ae01af88fa91adc035925a74b58f6e39098b000dccc54cce3599663"
+    },
+    {
+      "path": "scripts/blender/kit/_desert.py",
+      "sha256": "ed3ce62a7c7ef9fec0356108ada20d597a3b1798af9c129ca47b60a50a6ba1ce"
+    }
+  ],
+  "lodTris": {
+    "dead_tree_lod0": 1488,
+    "dead_tree_lod1": 608,
+    "dead_tree_lod2": 150
+  },
+  "nodes": [
+    "dead_tree",
+    "dead_tree_collider",
+    "dead_tree_lod0",
+    "dead_tree_lod1",
+    "dead_tree_lod2"
+  ],
+  "pieceId": "dead_tree",
+  "sockets": []
+}

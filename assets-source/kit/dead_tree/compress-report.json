@@ -1,0 +1,183 @@
+{
+  "name": "dead_tree",
+  "date": "2026-12-25T08:49:15.474Z",
+  "toolVersions": {
+    "gltfTransform": "4.5.1",
+    "meshoptimizer": "1.3.0",
+    "ktxSoftware": "ktx version: v4.4.2",
+    "node": "v26.15.1"
+  },
+  "settings": {
+    "meshopt": "EXT_meshopt_compression QUANTIZE (FLOAT attributes)",
+    "uastcQuality": 4,
+    "uastcThreads": 1,
+    "uastcAslrOff": true,
+    "zstd": 18,
+    "rdo": {
+      "albedo": {
+        "srgb": true,
+        "rdo": 0.5,
+        "normalize": false
+      },
+      "emissive": {
+        "srgb": true,
+        "rdo": 0.5,
+        "normalize": false
+      },
+      "normal": {
+        "srgb": false,
+        "rdo": 0.25,
+        "normalize": true
+      },
+      "orm": {
+        "srgb": false,
+        "rdo": 0.5,
+        "normalize": false
+      },
+      "masks": {
+        "srgb": false,
+        "rdo": 0.5,
+        "normalize": false
+      }
+    }
+  },
+  "textureEncodes": [
+    {
+      "channel": "albedo",
+      "family": "bc7",
+      "path": "assets/kit/p1/dead_tree/dead_tree.albedo.bc7.ktx2",
+      "format": "BC7_SRGB",
+      "transfer": "srgb",
+      "vkFormat": 146,
+      "levels": 11,
+      "bytes": 724249,
+      "sha256": "e46f9a5354a651ac8569b2b51617aa44d9dfb2ffdf491349943d92cdb0ca1ee2"
+    },
+    {
+      "channel": "albedo",
+      "family": "astc",
+      "path": "assets/kit/p1/dead_tree/dead_tree.albedo.astc.ktx2",
+      "format": "ASTC_SRGB",
+      "transfer": "srgb",
+      "vkFormat": 158,
+      "levels": 11,
+      "bytes": 760967,
+      "sha256": "2d8bdfef54ab2cdda08ea4f2c29ce3b53a2dc82da35af34cf1864e6d31480528"
+    },
+    {
+      "channel": "albedo",
+      "family": "png",
+      "path": "assets/kit/p1/dead_tree/dead_tree.albedo.png",
+      "format": "PNG",
+      "transfer": "srgb",
+      "bytes": 1098089,
+      "sha256": "07fadc00d4192f7305b2867381229765cdffad69185c6fa02325ba2d1caba902"
+    },
+    {
+      "channel": "masks",
+      "family": "bc7",
+      "path": "assets/kit/p1/dead_tree/dead_tree.masks.bc7.ktx2",
+      "format": "BC7_UNORM",
+      "transfer": "linear",
+      "vkFormat": 145,
+      "levels": 9,
+      "bytes": 13476,
+      "sha256": "1118d2b573eb28231cc30a273d34540d96f8ab330fced094c5b0dae7d30eb50c"
+    },
+    {
+      "channel": "masks",
+      "family": "astc",
+      "path": "assets/kit/p1/dead_tree/dead_tree.masks.astc.ktx2",
+      "format": "ASTC_UNORM",
+      "transfer": "linear",
+      "vkFormat": 157,
+      "levels": 9,
+      "bytes": 13512,
+      "sha256": "4893f019e39db7f51b473aa821e3311c5093fe35fd585a5e98e99fe903503342"
+    },
+    {
+      "channel": "masks",
+      "family": "png",
+      "path": "assets/kit/p1/dead_tree/dead_tree.masks.png",
+      "format": "PNG",
+      "transfer": "linear",
+      "bytes": 15427,
+      "sha256": "71211c8b71a056d9d8ca90ed68619a804e70991f4a4096635b122eca27a8e0bc"
+    },
+    {
+      "channel": "normal",
+      "family": "bc7",
+      "path": "assets/kit/p1/dead_tree/dead_tree.normal.bc7.ktx2",
+      "format": "BC7_UNORM",
+      "transfer": "linear",
+      "vkFormat": 145,
+      "levels": 10,
+      "bytes": 238814,
+      "sha256": "e844fec2d6a9764ffc5f06d16bd1ffa92bcc435e8384e6757d32edc7de2d9bf2"
+    },
+    {
+      "channel": "normal",
+      "family": "astc",
+      "path": "assets/kit/p1/dead_tree/dead_tree.normal.astc.ktx2",
+      "format": "ASTC_UNORM",
+      "transfer": "linear",
+      "vkFormat": 157,
+      "levels": 10,
+      "bytes": 243078,
+      "sha256": "87e6f5f9f667f53fe5c9fa5704560eac322270ccddcc217e123c8c24172a3c15"
+    },
+    {
+      "channel": "normal",
+      "family": "png",
+      "path": "assets/kit/p1/dead_tree/dead_tree.normal.png",
+      "format": "PNG",
+      "transfer": "linear",
+      "bytes": 405320,
+      "sha256": "761c585173e8c79c5f2b6d7f0c903b52c3f5ec2f2893c642ce15fb8f3f79c451"
+    },
+    {
+      "channel": "orm",
+      "family": "bc7",
+      "path": "assets/kit/p1/dead_tree/dead_tree.orm.bc7.ktx2",
+      "format": "BC7_UNORM",
+      "transfer": "linear",
+      "vkFormat": 145,
+      "levels": 10,
+      "bytes": 83256,
+      "sha256": "e7b213c96eaa5465abf7e0a3c7122decb3fe20714b5462bf3f1a1e543b6c7a96"
+    },
+    {
+      "channel": "orm",
+      "family": "astc",
+      "path": "assets/kit/p1/dead_tree/dead_tree.orm.astc.ktx2",
+      "format": "ASTC_UNORM",
+      "transfer": "linear",
+      "vkFormat": 157,
+      "levels": 10,
+      "bytes": 87680,
+      "sha256": "1e37514cf8e60d2fe8d5c0829c16afe0f7eb2cd752b9cb23f69df9f56b335f27"
+    },
+    {
+      "channel": "orm",
+      "family": "png",
+      "path": "assets/kit/p1/dead_tree/dead_tree.orm.png",
+      "format": "PNG",
+      "transfer": "linear",
+      "bytes": 117060,
+      "sha256": "ee67b6b50922b08e219fc6e31a418bfa7238b1ebc000d24fdd42d1d8133a194d"
+    }
+  ],
+  "budgets": {
+    "class": "piece",
+    "ktxMax": 1500000,
+    "ktxBytes": {
+      "bc7": 1059795,
+      "astc": 1105237
+    },
+    "glbBytes": 78844
+  },
+  "glb": {
+    "bytes": 78844,
+    "sha256": "9247abaa9772b4c99820104ce22d5bdead2eeffd528be18adfb0179de301a099"
+  }
+}

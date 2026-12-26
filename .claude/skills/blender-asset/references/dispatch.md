@@ -45,6 +45,10 @@ that built it instead of starting a fresh one.
    - A piece that blocks the walker or changes a tile's scatter layout also runs `make ui-e2e`:
      its first-person walk check walks from a meadow toward the tile centre, and B1's outcrop
      stopped it short of 3 m after B1 had passed every other gate (2026-10-27).
+   - Count a ground base's triangles outside Blender first, for all three LODs, and submit only a
+     count under budget.
+   - Syncing sources to a build host with `--delete`? Pull `assets/kit` and `assets-source/kit`
+     back first, or the sync removes what the host just built (swamp, 2026-12-25).
 8. **Before review.** The review sheet in `docs/checkpoints/<piece>/` (SKILL.md, "Owner
    checkpoints"). Flag any new gate branch before building (SKILL.md, "A new kind of piece
    needs its gate branch first").
@@ -65,6 +69,9 @@ that built it instead of starting a fresh one.
     without it), plus any per-piece Rust it needs outside that file (perch geometry in
     `canopy_perches`, an animal's `hex_render::animal::RIGS` row, a scatter band in
     `scatter/bands.rs`), for the orchestrator to land.
+    A grass or sedge needs its season list rows in `hooks.rs` (`STRAW_PIECES`, `EVERGREEN_PIECES`),
+    or autumn turns it orange. A piece with several feet needs 3 to 10 cm of stem or root below its
+    origin, or a sink depth (`scatter::sunk`), or it hangs on mounds (swamp, 2026-12-25).
 12. **A new tile's catalog position.** `BUILTIN_TILES` order is the Tiles sheet order, and only the
     first nine fitting rows carry number keys. Add a tile after the road tiles unless the owner wants
     it ahead of them: the factory after the bakery pushed Road straight to row 10 beside a road end

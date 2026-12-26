@@ -8,7 +8,7 @@ use serde::{Deserialize, Serialize};
 use crate::tile::KitRef;
 
 /// Terrain or feature type at a tile edge (PRD §5.2): the MVP set plus `Rail` (P3), `Sand` (P6,
-/// the desert) and `Snow` (P6, the tundra). A new kind goes at the end: the order is the refusal codes' and the UI key's.
+/// the desert), `Snow` (P6, the tundra) and `Marsh` (P6, the swamp). A new kind goes at the end: the order is the refusal codes' and the UI key's.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, Serialize, Deserialize)]
 pub enum SocketKind {
     Grass,
@@ -20,11 +20,12 @@ pub enum SocketKind {
     Rail,
     Sand,
     Snow,
+    Marsh,
 }
 
 impl SocketKind {
     /// Every socket kind, in declaration order.
-    pub const ALL: [SocketKind; 9] = [
+    pub const ALL: [SocketKind; 10] = [
         SocketKind::Grass,
         SocketKind::Forest,
         SocketKind::Road,
@@ -34,6 +35,7 @@ impl SocketKind {
         SocketKind::Rail,
         SocketKind::Sand,
         SocketKind::Snow,
+        SocketKind::Marsh,
     ];
 }
 
@@ -495,9 +497,9 @@ mod tests {
     use super::*;
 
     /// Plan F2 with owner O1 (beach never meets grass or ocean) and P3 rail (rail meets only rail,
-    /// as a road does: a line never dead-ends into an edge) and P6 sand and snow (the desert and the
-    /// tundra join grass, forest and each other by their grass rims), as unordered pairs.
-    const F2_LEGAL: [(SocketKind, SocketKind); 15] = [
+    /// as a road does: a line never dead-ends into an edge) and P6 sand, snow and marsh (the desert, the
+    /// tundra and the swamp join grass, forest and each other by their grass rims), as unordered pairs.
+    const F2_LEGAL: [(SocketKind, SocketKind); 20] = [
         (Grass, Grass),
         (Grass, Forest),
         (Forest, Forest),
@@ -513,6 +515,11 @@ mod tests {
         (Snow, Grass),
         (Snow, Forest),
         (Snow, Sand),
+        (Marsh, Marsh),
+        (Marsh, Grass),
+        (Marsh, Forest),
+        (Marsh, Sand),
+        (Marsh, Snow),
     ];
 
     fn table() -> SocketTable {
@@ -951,7 +958,21 @@ mod tests {
         assert_eq!(t.pair_edge_piece(Snow, Sand, 0, true, true), None);
         assert_eq!(t.pair_edge_piece(Sand, Snow, 0, true, true), None);
         assert_eq!(t.pair_edge_piece(Snow, Grass, 0, true, true), None);
-        assert_eq!(t.pair_piece_names().len(), 14);
+        // The swamp's too, between its tiles with and without pools alike.
+        for (prev, next, id) in [
+            (true, true, "swamp_swamp_edge"),
+            (false, true, "swamp_swamp_edge_t01"),
+            (true, false, "swamp_swamp_edge_t10"),
+            (false, false, "swamp_swamp_edge_t00"),
+        ] {
+            assert_eq!(
+                t.pair_edge_piece(Marsh, Marsh, 2, prev, next),
+                Some(KitRef(id.into()))
+            );
+        }
+        assert_eq!(t.pair_edge_piece(Marsh, Snow, 0, true, true), None);
+        assert_eq!(t.pair_edge_piece(Grass, Marsh, 0, true, true), None);
+        assert_eq!(t.pair_piece_names().len(), 18);
     }
 
     #[test]

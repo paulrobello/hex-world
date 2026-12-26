@@ -438,6 +438,22 @@
           "#eef5f8"
         ]
       },
+      "socket-marsh": {
+        "role": "tertiary",
+        "displayName": "Swamp",
+        "canonical": "rgb(120 106 56)",
+        "cssVar": "--k-M",
+        "tonalRamp": [
+          "#1b180c",
+          "#322c17",
+          "#4c4323",
+          "#786a38",
+          "#96864a",
+          "#b3a56f",
+          "#d2c9a3",
+          "#efebda"
+        ]
+      },
       "lod-0": {
         "role": "tertiary",
         "displayName": "LOD 0",

@@ -1,0 +1,31 @@
+{
+  "blender": "5.2.2 LTS",
+  "generator": {
+    "path": "scripts/blender/kit/stump_hollow.py",
+    "sha256": "f216be996a6fd008b4cb7276736aa1430288b5d8acd799b3bbcfe119d1721f7a"
+  },
+  "generatorDeps": [
+    {
+      "path": "scripts/blender/kit/_deadwood.py",
+      "sha256": "c368f7b14ae01af88fa91adc035925a74b58f6e39098b000dccc54cce3599663"
+    },
+    {
+      "path": "scripts/blender/kit/_desert.py",
+      "sha256": "ed3ce62a7c7ef9fec0356108ada20d597a3b1798af9c129ca47b60a50a6ba1ce"
+    }
+  ],
+  "lodTris": {
+    "stump_hollow_lod0": 690,
+    "stump_hollow_lod1": 300,
+    "stump_hollow_lod2": 90
+  },
+  "nodes": [
+    "stump_hollow",
+    "stump_hollow_collider",
+    "stump_hollow_lod0",
+    "stump_hollow_lod1",
+    "stump_hollow_lod2"
+  ],
+  "pieceId": "stump_hollow",
+  "sockets": []
+}

@@ -8,14 +8,15 @@ use hex_core::{
 };
 
 use super::super::APOTHEM;
-use crate::water::tiles::Coastline;
+use crate::water::tiles::{Coastline, still_pool_past};
 
 use super::bands::{
-    BANK_REACH, BeachBand, DRIFT_YAW_JITTER, HOLLOW_LEVEL, HOLLOW_Y, MOSS_BORDER, RIM_PACK,
-    SAND_BORDER, SEABED_BORDER, SEABED_Y, WATER_REST, beach_keep, coast_band, desert, dressing_cap,
-    floor_ok, floor_slots, hollow, keep_dressing, keep_water, level_within, lily, off_beach_band,
-    off_pool_band, off_rim_band, off_water, pool_band, pool_dry, rim_band, rim_keep, ring_band,
-    river_band, seabed, spring_nodes, tundra, verge_band, water_prop, water_stand,
+    BANK_REACH, BeachBand, DRIFT_YAW_JITTER, HOLLOW_LEVEL, HOLLOW_Y, MOSS_BORDER, PEAT_BORDER,
+    RIM_PACK, SAND_BORDER, SEABED_BORDER, SEABED_Y, WATER_REST, along_contour, beach_keep,
+    coast_band, desert, dressing_cap, floor_ok, floor_slots, hollow, keep_dressing, keep_water,
+    level_within, lily, off_beach_band, off_pool_band, off_rim_band, off_water, pool_band,
+    pool_dry, pool_side, rim_band, rim_keep, ring_band, river_band, seabed, spring_nodes, sunk,
+    swamp, tea, tundra, verge_band, water_prop, water_stand,
 };
 use super::surface::{Surface, Tri, member_tris};
 use super::tables::{
@@ -331,6 +332,7 @@ fn mask(
     let bank = river_band(def, piece);
     let shore = pool_band(def, piece);
     let rim = rim_band(piece);
+    let side = pool_side(def, piece);
     let (rivers, lanes): (Vec<_>, Vec<_>) = def
         .networks
         .iter()
@@ -371,7 +373,8 @@ fn mask(
     let inset = seabed(piece)
         .then_some(SEABED_BORDER)
         .or(desert(piece).then_some(SAND_BORDER))
-        .or(tundra(piece).then_some(MOSS_BORDER));
+        .or(tundra(piece).then_some(MOSS_BORDER))
+        .or(swamp(piece).then_some(PEAT_BORDER));
     let inset_border = inset.map(|inset| {
         APOTHEM
             - inset
@@ -402,6 +405,10 @@ fn mask(
                     raster[k].is_none_or(|(h, _)| off_pool_band(def, b, p, h, slop))
                 })
                 || off_water_cell(k, p)
+                || side.is_some_and(|(low, high)| {
+                    still_pool_past(&def.pools, p)
+                        .is_none_or(|past| past < low + slop || past > high - slop)
+                })
                 || inset_border.is_some_and(|r| hex_reach(p) > r)
                 || rim.is_some_and(|b| off_rim_band(def, b, p, slop))
                 || ring
@@ -917,7 +924,12 @@ pub(super) fn every_dart(def: &TileDef, seed: u64, ground: &Prepared) -> Layout 
             &mask.cells
         };
         let grows_on = cells.len() as f32 * RASTER * RASTER;
-        let pack = if rule.drift { DRIFT_PACK } else { 2.0 };
+        let pack = match rule.drift {
+            // The swamp's cattails crowd into one stand.
+            true if tea(def) => 0.72,
+            true => DRIFT_PACK,
+            false => 2.0,
+        };
         let rim = rim_band(piece);
         let spacing = if rim.is_some() {
             RIM_PACK * fp.ground
@@ -979,7 +991,22 @@ pub(super) fn every_dart(def: &TileDef, seed: u64, ground: &Prepared) -> Layout 
             let Some(y) = stand(&ground.surface, p, floors, reach, level) else {
                 continue;
             };
-            if let Some(tol) = level_within(piece) {
+            // A log must lie level along its length alone, which follows the contour.
+            let along = along_contour(piece).then(|| contour(&ground.surface, p));
+            if let (Some(tol), Some(t)) = (level_within(piece), along) {
+                let r = reach * (1.0 + jitter);
+                let t = t.map_or(Vec2::X, Vec2::normalize);
+                let level = |s: f32| {
+                    let q = p + s * r * t;
+                    ground
+                        .surface
+                        .at(q.x, q.y)
+                        .is_some_and(|(h, _)| (h - y).abs() <= tol)
+                };
+                if ![-1.0, -0.5, 0.5, 1.0].into_iter().all(level) {
+                    continue;
+                }
+            } else if let Some(tol) = level_within(piece) {
                 let r = reach * (1.0 + jitter);
                 let level = |q: Vec2| {
                     ground
@@ -1012,9 +1039,13 @@ pub(super) fn every_dart(def: &TileDef, seed: u64, ground: &Prepared) -> Layout 
                 Some(Some(w)) => w,
                 None => y,
             };
-            let y = if seabed(piece) { SEABED_Y } else { y };
+            let y = if seabed(piece) {
+                SEABED_Y
+            } else {
+                y - sunk(def, piece)
+            };
             let u = rng.unit();
-            let yaw = match (bank.is_some() || reeds)
+            let yaw = match (bank.is_some() || reeds || along_contour(piece))
                 .then(|| contour(&ground.surface, p))
                 .flatten()
             {

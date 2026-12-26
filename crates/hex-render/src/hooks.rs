@@ -342,9 +342,9 @@ pub fn is_foliage(p: &PieceEntry, slot: &Slot) -> bool {
 }
 
 /// Conifers: the forest pines and spruce saplings, whose needles stay on through the winter; the desert's
-/// plants; and the rim tufts: dead straw, which no season greens or reddens, and the tundra's sedge, which
-/// turns straw in autumn ([`STRAW_PIECES`]) and takes only the light dusting of snow.
-pub const EVERGREEN_PIECES: [&str; 8] = [
+/// plants; and the rim tufts: dead straw, which no season greens or reddens, and the tundra's sedge and
+/// the swamp's, which turn straw in autumn ([`STRAW_PIECES`]) and take only the light dusting of snow.
+pub const EVERGREEN_PIECES: [&str; 9] = [
     "tree_forest",
     "sapling_spruce",
     "shrub_desert",
@@ -352,6 +352,7 @@ pub const EVERGREEN_PIECES: [&str; 8] = [
     "cactus_column",
     "cactus_barrel",
     "straw_tuft",
+    "sedge_swamp",
     "sedge_tuft",
 ];
 
@@ -383,12 +384,13 @@ pub fn is_wildflower(p: &PieceEntry, slot: &str) -> bool {
 }
 
 /// The grasses and crops that turn straw in autumn rather than orange and red (owner SQ3 O1,
-/// 2026-12-22): the wheat, the marram, the reeds and the tundra's sedge.
-pub const STRAW_PIECES: [&str; 5] = [
+/// 2026-12-22): the wheat, the marram, the reeds and the tundra's and swamp's sedge.
+pub const STRAW_PIECES: [&str; 6] = [
     "wheat_field",
     "beach_dunegrass",
     "river_reeds",
     "reed_bed",
+    "sedge_swamp",
     "sedge_tuft",
 ];
 

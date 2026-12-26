@@ -1,0 +1,33 @@
+{
+  "blender": "5.2.2 LTS",
+  "device": "numpy",
+  "generator": "scripts/blender/kit/mat_peat.py",
+  "generatorDeps": [],
+  "generatorSha256": "e33556cb15a9560e0e2eec925c802776770fa9ecad68c4acfc40baba00d0259f",
+  "method": "numpy-drawn",
+  "packed": {
+    "orm.b": "moss tufts",
+    "orm.r": "moss clumps"
+  },
+  "samples": 0,
+  "set": "peat",
+  "size": 1024,
+  "stats": {
+    "albedoMeanLinear": [
+      0.0317,
+      0.0244,
+      0.0196
+    ],
+    "clumpMean": 0.5008,
+    "lumStdOverMean": 0.4979,
+    "mirrorCorrelation": {
+      "flipU": -0.0123,
+      "flipV": -0.0012
+    },
+    "roughMean": 0.4911,
+    "roughP05": 0.24,
+    "slopeP95": 0.4997,
+    "tuftMean": 0.5
+  },
+  "tileM": 4.0
+}

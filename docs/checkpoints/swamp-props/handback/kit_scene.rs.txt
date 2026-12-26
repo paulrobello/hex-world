@@ -1,0 +1,22 @@
+fn block_swamp_props(v: &mut Vec<Placement>) {
+    // The swamp scatter set (refs approved 2026-12-24) in ref-3's two rows at (8, 1), east of the
+    // tundra props.
+    v.push(place("@GROUND@", 8, 1, 0));
+    for &(piece, at, yaw_deg, y) in SWAMP_PROPS {
+        v.push(Placement {
+            y,
+            ..hero(piece, 8, 1, at, yaw_deg)
+        });
+    }
+}
+
+/// (piece, at, yaw, height) of the swamp props at (8, 1).
+const SWAMP_PROPS: &[(&str, [f32; 2], f32, f32)] = &[
+    ("dead_tree", [-4.2, -2.4], 0.0, -0.001),
+    ("dead_tree_broken", [0.0, -2.2], 0.0, -0.051),
+    ("stump_hollow", [3.6, -1.6], 0.0, -0.044),
+    ("log_mossy", [-3.4, 2.2], -20.0, -0.009),
+    ("sedge_swamp", [0.3, 2.4], 0.0, -0.067),
+    ("roots_bare", [2.9, 2.2], 0.0, -0.003),
+];
+

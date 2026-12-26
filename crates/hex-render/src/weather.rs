@@ -86,7 +86,8 @@ pub(crate) fn lattice(x: i32, y: i32, seed: u32) -> f32 {
     (h & 0xff_ffff) as f32 / 16_777_216.0
 }
 
-fn noise(p: Vec2, seed: u32) -> f32 {
+/// `wind.wesl` `value_noise`, bit for bit in its lattice.
+pub fn noise(p: Vec2, seed: u32) -> f32 {
     let c = p.floor();
     let f = p - c;
     let u = f * f * (Vec2::splat(3.0) - 2.0 * f);

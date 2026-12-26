@@ -73,6 +73,8 @@ const FLAG_MOTTLE: u32 = 131072u;
 // Old snow lying all year (`Slot::old_snow`): kit_material.wesl turns it back into its set's ground as
 // lying snow covers the world.
 const FLAG_OLD_SNOW: u32 = 262144u;
+// The swamp's peat with the shader's moss over it (`TileSet::bog`; the set must be `planar` too): see `bog`.
+const FLAG_BOG: u32 = 524288u;
 
 // Whether COLOR_0 is a coalesced group's slot colour rather than the mouth fan's detail weight.
 fn slot_colors() -> bool {
@@ -131,10 +133,18 @@ fn tile_frame(world_normal: vec3<f32>, world_position: vec3<f32>) -> TileFrame {
     return TileFrame(T, B, N, uv * kit.tile_inv_m);
 }
 
-// The tile normal map applied in the frame. Call only under `tileable()` (uniform control flow).
-fn tiled_normal(f: TileFrame) -> vec3<f32> {
+// The set's own normal map in the frame.
+fn set_normal(f: TileFrame) -> vec3<f32> {
     let tn = textureSample(pbr_bindings::normal_map_texture, pbr_bindings::normal_map_sampler, f.uv).xyz * 2.0 - 1.0;
-    let n = normalize(f.T * tn.x + f.B * tn.y + f.N * tn.z);
+    return normalize(f.T * tn.x + f.B * tn.y + f.N * tn.z);
+}
+
+// The tile normal map applied in the frame, with the ground's low swells. Call only under `tileable()` (uniform control flow).
+fn tiled_normal(f: TileFrame) -> vec3<f32> {
+    let n = set_normal(f);
+    if ((kit.flags & FLAG_BOG) != 0u) {
+        return bog_normal(n, bog_field(f.uv / kit.tile_inv_m));
+    }
     if ((kit.flags & FLAG_MOTTLE) == 0u) {
         return n;
     }
@@ -187,4 +197,81 @@ fn old_snow(cover: f32, p: vec2<f32>) -> f32 {
     // The noise dies out at the rim, so the sheet's own edge never cuts the snow, and eases at the middle,
     // so a patch seldom melts into a ring.
     return cover + (wave + crumb) * smoothstep(0.0, 0.35, cover) * (1.0 - 0.45 * cover);
+}
+
+// `wind::value_noise` (x) with its slope over `p` (yz), from the same four lattice values.
+fn noise_slope(p: vec2<f32>, seed: u32) -> vec3<f32> {
+    let c = floor(p);
+    let f = p - c;
+    let u = f * f * (3.0 - 2.0 * f);
+    let du = 6.0 * f * (1.0 - f);
+    let i = vec2<i32>(c);
+    let a = wind::lattice(i, seed);
+    let b = wind::lattice(i + vec2(1, 0), seed);
+    let d = wind::lattice(i + vec2(0, 1), seed);
+    let e = wind::lattice(i + vec2(1, 1), seed);
+    let k = a - b - d + e;
+    return vec3(a + (b - a) * u.x + (d - a) * u.y + k * u.x * u.y, du.x * (b - a + k * u.y), du.y * (d - a + k * u.x));
+}
+
+// The swamp ground's two world-space noises (FLAG_BOG) at world (x, z) `p`: the moss's large patches, its small
+// ones, and the slope of the low swells both make. They run on across tiles and overlays. The slopes come with
+// the values, so a pixel costs two noise samples in each pass. hex_play's `grass::moss_at` is the CPU twin.
+struct BogField {
+    large: f32,
+    small: f32,
+    slope: vec2<f32>,
+}
+
+fn bog_field(p: vec2<f32>) -> BogField {
+    let a = noise_slope(vec2(0.77 * p.x + 0.64 * p.y, 0.77 * p.y - 0.64 * p.x) / 3.1, 0x3c77u);
+    let b = noise_slope(vec2(0.45 * p.x - 0.89 * p.y, 0.45 * p.y + 0.89 * p.x) / 1.3, 0x2f07u);
+    let sa = 0.105 * a.yz;
+    let sb = 0.055 * b.yz;
+    let slope = vec2(0.77 * sa.x - 0.64 * sa.y + 0.45 * sb.x + 0.89 * sb.y, 0.64 * sa.x + 0.77 * sa.y - 0.89 * sb.x + 0.45 * sb.y);
+    return BogField(a.x, b.x, slope);
+}
+
+fn bog_normal(n: vec3<f32>, field: BogField) -> vec3<f32> {
+    return normalize(n - vec3(field.slope.x, 0.0, field.slope.y));
+}
+
+// The linear colour where the grass and peat sets meet (`_swamp_ground.py` RIM_DARK), and the grass set's mean
+// roughness there: at COLOR_0 A = 0 the peat shows both, so neither colour nor gloss marks the line.
+const BOG_RIM: vec3<f32> = vec3(0.088, 0.182, 0.028);
+const BOG_RIM_ROUGH: f32 = 0.86;
+// The bare mud of a pool's bed and margin.
+const BOG_MUD: vec3<f32> = vec3(0.030, 0.022, 0.014);
+// The rim's tall grass between them, in patches: its shaded depth and its blades.
+const BOG_TALL_DEEP: vec3<f32> = vec3(0.012, 0.028, 0.006);
+const BOG_TALL: vec3<f32> = vec3(0.046, 0.094, 0.016);
+// The moss from the bottom of its tufts to their tips.
+const MOSS_DEEP: vec3<f32> = vec3(0.020, 0.030, 0.006);
+const MOSS_TIP: vec3<f32> = vec3(0.105, 0.130, 0.028);
+
+struct BogGround {
+    color: vec3<f32>,
+    rough: f32,
+    // The share of open peat, which carries the damp film (kit_material.wesl), and of its hollows, where rain stands.
+    peat: f32,
+    hollow: f32,
+}
+
+// The swamp ground: the peat set's `albedo` and `orm` (G its roughness, R and B the moss's clumps and tufts,
+// `mat_peat.py`) under moss, by `field` and COLOR_0 `ground` (`_swamp_ground.py` `ground_color`: R the moss bias,
+// 0.5 for none; G the bare wet pool bed, which is smooth mud so no grain breaks a waterline; A the way in from
+// the grass rim, over which tall dark grass in patches breaks up into the open ground).
+fn bog(albedo: vec3<f32>, orm: vec3<f32>, field: BogField, ground: vec4<f32>) -> BogGround {
+    let grow = 0.62 * field.large + 0.38 * field.small + 0.42 * (orm.r - 0.5) + 1.1 * (ground.r - 0.5);
+    let moss = smoothstep(0.47, 0.55, grow) * (1.0 - ground.g);
+    let green = mix(MOSS_DEEP, MOSS_TIP, orm.b) * (1.0 + (field.small - 0.5) * vec3(0.7, 0.15, -0.1));
+    let peat = mix(vec3(1.45, 1.55, 1.30) * albedo, BOG_MUD, 0.9 * ground.g);
+    let rough = mix(mix(orm.g, 0.40, ground.g), 0.94, moss);
+    let between = 4.0 * ground.a * (1.0 - ground.a);
+    let open = smoothstep(0.52, 0.72, ground.a + between * (0.70 * (field.large - 0.5) + 0.90 * (field.small - 0.5) + 0.45 * (orm.r - 0.5)));
+    let patches = smoothstep(0.0, 0.15, ground.a) * smoothstep(0.42, 0.52, 0.55 * field.small + 0.45 * orm.r);
+    let short_grass = BOG_RIM * (1.0 + 0.7 * (orm.b - 0.5) * smoothstep(0.0, 0.2, ground.a));
+    let grass = mix(short_grass, mix(BOG_TALL_DEEP, BOG_TALL, orm.b), patches);
+    let hollow = open * (1.0 - smoothstep(0.31, 0.36, grow));
+    return BogGround(mix(grass, mix(peat, green, moss), open), mix(BOG_RIM_ROUGH, rough, open), open * (1.0 - moss), hollow);
 }

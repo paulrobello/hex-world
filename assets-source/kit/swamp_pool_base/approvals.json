@@ -1,0 +1,20 @@
+[
+  {
+    "who": "pending (owner)",
+    "when": null,
+    "gate": "piece",
+    "status": "pending",
+    "revision": "swamp ground, first build",
+    "requested": "2026-12-25",
+    "notes": "Pending owner review; not an approval. The swamp tile's base with three still pools, whose tea-dark water the engine draws (docs/kit/water-contract.md section 3c). Same rim, slots and level border band as swamp_base. Refs assets-source/refs/swamp (approved 2026-12-24). Review docs/checkpoints/swamp/sheet.jpg and the six-view renders in assets-source/kit/swamp_pool_base/renders/."
+  },
+  {
+    "who": "Paul Robello (owner)",
+    "when": "2026-12-25",
+    "gate": "piece",
+    "status": "approved",
+    "revision": "swamp ground, first build",
+    "requested": "2026-12-25",
+    "notes": "Approved in chat (\"approved, merge the swamp with all recommendations\") on 2026-12-25, after the in-engine review page: SWR1 O1 merge, SWQ5 O1 the pool colour is accepted, SWQ7 O1 the glint on the peat and the faceted ice are follow-ups, SWQ8 O1 so is the high view's cost. Evidence: docs/checkpoints/swamp/sheet.jpg."
+  }
+]

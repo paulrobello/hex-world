@@ -102,6 +102,7 @@ pub fn kit_layout() -> Vec<Placement> {
     block_waterfalls(&mut v);
     block_desert_props(&mut v);
     block_tundra_props(&mut v);
+    block_swamp_props(&mut v);
     v
 }
 
@@ -742,6 +743,28 @@ const TUNDRA_PROPS: &[(&str, [f32; 2], f32, f32)] = &[
     ("sedge_tuft_b", [-11.5, 2.4], 0.0, 0.0),
 ];
 
+fn block_swamp_props(v: &mut Vec<Placement>) {
+    // The swamp scatter set (refs approved 2026-12-24) in ref-3's two rows at (8, 1), east of the
+    // tundra props.
+    v.push(place("swamp_base", 8, 1, 0));
+    for &(piece, at, yaw_deg, y) in SWAMP_PROPS {
+        v.push(Placement {
+            y,
+            ..hero(piece, 8, 1, at, yaw_deg)
+        });
+    }
+}
+
+/// (piece, at, yaw, height) of the swamp props at (8, 1).
+const SWAMP_PROPS: &[(&str, [f32; 2], f32, f32)] = &[
+    ("dead_tree", [-4.2, -2.4], 0.0, -0.010),
+    ("dead_tree_broken", [0.0, -2.2], 0.0, 0.152),
+    ("stump_hollow", [3.6, -1.6], 0.0, -0.008),
+    ("log_mossy", [-3.4, 2.2], -20.0, 0.257),
+    ("sedge_swamp", [0.3, 2.4], 0.0, -0.060),
+    ("roots_bare", [2.9, 2.2], 0.0, -0.010),
+];
+
 fn block_waterfalls(v: &mut Vec<Placement>) {
     for (drop, q, r) in WATERFALL_BLOCK {
         let y = f32::from(drop) * hex_core::LEVEL_STEP;
@@ -1350,8 +1373,8 @@ mod tests {
     use super::*;
     use hex_assets::parse_manifest;
 
-    const PINNED_LEN: usize = 323;
-    const PINNED_HASH: u64 = 0x3f2d_4fb1_9888_ad71;
+    const PINNED_LEN: usize = 330;
+    const PINNED_HASH: u64 = 0x3db4_ad1b_b670_b783;
 
     /// Every prop, tree and hero piece of the manifest is placed by [`kit_layout`] or has a
     /// `data/pieces.ron` `showcase: NotShowcased(reason)`, and no such piece is placed, so a new

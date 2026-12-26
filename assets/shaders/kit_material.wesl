@@ -47,6 +47,15 @@ const WILDFLOWER_SNOW: f32 = 1.0;
 const WILDFLOWER_DULL: vec3<f32> = vec3(1.05, 0.95, 0.75);
 // hex_render::hooks SEASON_AUTUMN_STRAW: the grasses' and crops' autumn index.
 const STRAW_INDEX: u32 = 8u;
+// The film of water on the swamp's open peat, as a reflectance (F0 = 0.16 r^2), where the peat is wettest; how far
+// it levels the peat's relief; and its tint, which takes the blue out of the mirrored sky (on brown peat it would
+// read as purple).
+const PEAT_FILM: f32 = 1.6;
+const PEAT_SMOOTH: f32 = 0.35;
+const PEAT_FILM_TINT: vec3<f32> = vec3(1.0, 0.90, 0.72);
+// Rain stands in the peat's hollows, level and smooth. An even film over all of it would read as dry dust.
+const PEAT_PUDDLE: vec3<f32> = vec3(2.45, 2.36, 2.18);
+const PEAT_PUDDLE_ROUGH: f32 = 0.14;
 // How far a straw texel goes to its luminance before the tint: at 1 the wheat would lose its gold
 // for the reeds' pale straw; at 0.75 its red over green is 1.69 against summer's 1.59, a
 // slightly warmer gold.
@@ -111,6 +120,9 @@ fn fragment(in: VertexOutput, @builtin(front_facing) is_front: bool) -> Fragment
     }
     }
 
+    // The swamp's open peat (0 on every other ground): wet through, so a film of water lies on it.
+    var peat = 0.0;
+    var hollow = 0.0;
     if (kit_common::tileable()) {
         // pbr_input sampled the tile textures at UV0; base color, roughness, metallic and N are
         // all replaced here from the world-space samples (the prepass does the same for N).
@@ -119,7 +131,16 @@ fn fragment(in: VertexOutput, @builtin(front_facing) is_front: bool) -> Fragment
         let orm = textureSample(pbr_bindings::metallic_roughness_texture, pbr_bindings::metallic_roughness_sampler, f.uv);
         let factor = pbr_bindings::material.base_color;
         var tint = vec3(1.0);
-        var n = kit_common::tiled_normal(f);
+        // The swamp's ground reads its noises once, for its colour and its normal.
+        let boggy = (kit_common::kit.flags & kit_common::FLAG_BOG) != 0u;
+        var bog = kit_common::BogField(0.0, 0.0, vec2(0.0));
+        var n: vec3<f32>;
+        if (boggy) {
+            bog = kit_common::bog_field(in.world_position.xz);
+            n = kit_common::bog_normal(kit_common::set_normal(f), bog);
+        } else {
+            n = kit_common::tiled_normal(f);
+        }
         if ((kit_common::kit.flags & kit_common::FLAG_MOTTLE) != 0u) {
             albedo = vec4(kit_common::mottle(albedo.rgb, in.world_position.xz), albedo.a);
         }
@@ -132,15 +153,26 @@ fn fragment(in: VertexOutput, @builtin(front_facing) is_front: bool) -> Fragment
         // normal relief. The bound set must carry a full mip chain (the BC7 and ASTC families do).
         // A coalesced group's COLOR_0 is only the slot colour: no detail weight.
         @if(VERTEX_COLORS) {
-            tint = in.color.rgb;
+            tint = select(in.color.rgb, vec3(1.0), boggy);
             if (!kit_common::slot_colors()) {
                 let mean = textureSampleLevel(pbr_bindings::base_color_texture, pbr_bindings::base_color_sampler, f.uv, 16.0);
-                albedo = vec4(mix(mean.rgb, albedo.rgb, in.color.a), albedo.a);
+                albedo = vec4(mix(mean.rgb, albedo.rgb, select(in.color.a, 1.0, boggy)), albedo.a);
                 n = kit_common::detail_normal(f, n, in.color.a);
             }
         }
         var base = factor.rgb * tint * albedo.rgb;
         var rough = orm.g;
+        var metal = orm.b;
+        @if(VERTEX_COLORS) {
+        if (boggy) {
+            let ground = kit_common::bog(albedo.rgb, orm.rgb, bog, in.color);
+            base = ground.color;
+            rough = ground.rough;
+            metal = 0.0;
+            peat = ground.peat;
+            hollow = ground.hollow;
+        }
+        }
         // Old snow (the tundra's patches): a sheet of the moss it lies on, white where `old_snow` leaves it
         // (COLOR_0 A runs from 0 at its middle to 1 at its rim), greyer where it is thin. It goes back to the
         // moss as the season's snow covers both, so the cover shows no outline of the patch.
@@ -157,7 +189,7 @@ fn fragment(in: VertexOutput, @builtin(front_facing) is_front: bool) -> Fragment
         }
         pbr_input.material.base_color = vec4(base, factor.a);
         pbr_input.material.perceptual_roughness = rough;
-        pbr_input.material.metallic = orm.b;
+        pbr_input.material.metallic = metal;
         pbr_input.N = n;
     }
 
@@ -291,8 +323,17 @@ fn fragment(in: VertexOutput, @builtin(front_facing) is_front: bool) -> Fragment
         let c0 = mix(pbr_input.material.base_color.rgb, vec3(0.90, 0.92, 0.95), cover);
         pbr_input.material.perceptual_roughness = mix(pbr_input.material.perceptual_roughness, 0.55, cover);
         let wet = m.g * live.wetness * (1.0 - cover) * (1.0 - shore_wet);
-        pbr_input.material.base_color = vec4(c0 * mix(1.0, 0.55, wet), pbr_input.material.base_color.a);
-        pbr_input.material.perceptual_roughness = mix(pbr_input.material.perceptual_roughness, 0.12, wet);
+        pbr_input.material.base_color = vec4(c0 * mix(1.0, 0.55, wet * (1.0 - peat)), pbr_input.material.base_color.a);
+        pbr_input.material.perceptual_roughness = mix(pbr_input.material.perceptual_roughness, 0.12, wet * (1.0 - peat));
+        let filmed = peat * (1.0 - cover);
+        if filmed > 0.0 {
+            let rough = pbr_input.material.perceptual_roughness;
+            let puddle = hollow * live.wetness;
+            let film = mix(PEAT_FILM * (1.0 - smoothstep(0.38, 0.62, rough)) * PEAT_FILM_TINT, PEAT_PUDDLE, puddle);
+            pbr_input.material.reflectance = mix(pbr_input.material.reflectance, max(pbr_input.material.reflectance, film), filmed);
+            pbr_input.N = normalize(mix(pbr_input.N, normalize(in.world_normal), filmed * mix(PEAT_SMOOTH, 0.97, puddle)));
+            pbr_input.material.perceptual_roughness = mix(rough, mix(max(rough, 0.48) * (1.0 - 0.15 * live.wetness), PEAT_PUDDLE_ROUGH, puddle), filmed);
+        }
         pbr_input.material.emissive = vec4(pbr_input.material.emissive.rgb + c0 * m.b * kit_common::kit.night * 4.0, pbr_input.material.emissive.a);
     }
     }

@@ -1,0 +1,20 @@
+[
+  {
+    "who": "pending (owner)",
+    "when": null,
+    "gate": "piece",
+    "status": "pending",
+    "revision": "swamp scatter props, first build",
+    "requested": "2026-12-25",
+    "notes": "Pending owner review; not an approval. The tangle of bare roots, 0.5 m tall; it borrows dead_tree's maps. Runtime scatter prop, refs assets-source/refs/swamp (ref-3). Review the sheet docs/checkpoints/swamp-props/sheet.jpg and the six-view renders in assets-source/kit/roots_bare/renders/."
+  },
+  {
+    "who": "Paul Robello (owner)",
+    "when": "2026-12-25",
+    "gate": "piece",
+    "status": "approved",
+    "revision": "swamp scatter props, first build",
+    "requested": "2026-12-25",
+    "notes": "Approved in chat (\"approved, merge the swamp with all recommendations\") on 2026-12-25, after the in-engine review page: SWR1 O1 merge. Evidence: docs/checkpoints/swamp/sheet.jpg."
+  }
+]

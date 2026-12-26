@@ -1,0 +1,78 @@
+{
+  "bakeStats": {
+    "alphaCoverageByMip": {
+      "fan_0": [
+        0.484,
+        0.498,
+        0.493,
+        0.5,
+        0.474,
+        0.508
+      ],
+      "fan_1": [
+        0.492,
+        0.505,
+        0.504,
+        0.502,
+        0.481,
+        0.492
+      ],
+      "fan_2": [
+        0.498,
+        0.513,
+        0.513,
+        0.507,
+        0.478,
+        0.508
+      ]
+    }
+  },
+  "blender": "5.2.2 LTS",
+  "channels": {
+    "albedo": {
+      "colorspace": "srgb",
+      "size": 512
+    },
+    "masks": {
+      "colorspace": "linear",
+      "size": 256
+    },
+    "normal": {
+      "colorspace": "linear",
+      "size": 512
+    },
+    "orm": {
+      "colorspace": "linear",
+      "size": 256
+    }
+  },
+  "device": "none (numpy-drawn atlas, no Cycles bake)",
+  "lod2Drops": {},
+  "marginPx": 0,
+  "receiverSignature": "0c2ecbaf8151dc9ddd1779640a16337b7ec54be266978373d7d309ae74422613",
+  "samples": 0,
+  "shape": {
+    "colliderReach": 0.42,
+    "reach": 1.118,
+    "x": [
+      -0.957,
+      1.025
+    ],
+    "y": [
+      -1.062,
+      0.993
+    ],
+    "z": [
+      -0.166,
+      0.732
+    ]
+  },
+  "skipped": false,
+  "texelDensityPxPerM": {
+    "sedge_swamp_blades": {
+      "max": 879.2,
+      "median": 633.6,
+      "min": 182.8
+    }
+  }
+}

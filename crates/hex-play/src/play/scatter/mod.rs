@@ -57,6 +57,10 @@
 //! - **Tundra.** Old snow, boulders, birches and cushions ([`tundra`], P6) stand on the open moss
 //!   ([`MOSS_FLOOR`]) with their whole footprint [`MOSS_BORDER`] inside the border; old snow lies in the
 //!   base's hollows alone ([`hollow`]).
+//! - **Swamp.** Cattails (the river's reeds) stand in dense drifts in the shallows and on the banks of
+//!   `swamp_pool`'s pools ([`pool_band`]), and its mossy logs lie along a bank ([`pool_side`]). Dead trees, stumps,
+//!   roots and sedge ([`swamp`], P6) stand on the open peat and moss ([`PEAT_FLOOR`]). All but the cattails keep their
+//!   whole footprint [`PEAT_BORDER`] inside the border.
 //! - **Ground.** An instance stands only on its piece's floor slots ([`floor_slots`]) of the topmost
 //!   LOD0 surface of the tile's base, centre and lane edge pieces, sampled the way the kit gate's
 //!   `surface_at` does: trees on `forest_base_floor` (the litter), rocks and wildflowers on either
@@ -96,13 +100,14 @@ mod tests;
 pub use bands::{
     BANK_FLOORS, BANK_REACH, BEACH_BORDER, BEACH_FLOOR, BEACH_MAX, BeachBand, DAMP_TOP_S,
     DRIFT_YAW_JITTER, FLOOR_EXEMPT, HOLLOW_LEVEL, HOLLOW_Y, LILY_Y, MASSIF_CAP, MOSS_BORDER,
-    MOSS_FLOOR, MOUNTAIN_CAP, MOUNTAIN_PINE_BAND, PEAK_CAP, PEAK_PINE_BAND, PINE_BAND, POOL_FLOORS,
-    POOL_REACH, REED_BED_BAND, RIVER_MAX, SAND_BORDER, SAND_FLOOR, SEABED_ALLOWANCE, SEABED_BORDER,
-    SEABED_FLOOR, SEABED_Y, SPRING_REACH, VERGE_BAND, VOLCANO_CAP, VOLCANO_PINE_BAND, WATER_BORDER,
-    WATER_FLOOR, WATER_MAX, WATER_REST, bank_band, beach_band, beach_count, beach_family,
-    coast_band, desert, dressing_cap, excluded_slot, floor_ok, floor_slots, hollow, level_within,
-    pool_band, ring_band, river_band, river_count, river_family, seabed, spring_nodes, tundra,
-    verge_band, water_count, water_prop,
+    MOSS_FLOOR, MOUNTAIN_CAP, MOUNTAIN_PINE_BAND, PEAK_CAP, PEAK_PINE_BAND, PEAT_BED, PEAT_BORDER,
+    PEAT_FLOOR, PINE_BAND, POOL_FLOORS, POOL_REACH, REED_BED_BAND, RIVER_MAX, SAND_BORDER,
+    SAND_FLOOR, SEABED_ALLOWANCE, SEABED_BORDER, SEABED_FLOOR, SEABED_Y, SPRING_REACH, VERGE_BAND,
+    VOLCANO_CAP, VOLCANO_PINE_BAND, WATER_BORDER, WATER_FLOOR, WATER_MAX, WATER_REST, bank_band,
+    beach_band, beach_count, beach_family, coast_band, desert, dressing_cap, excluded_slot,
+    floor_ok, floor_slots, hollow, level_within, pool_band, pool_side, ring_band, river_band,
+    river_count, river_family, seabed, spring_nodes, swamp, tundra, verge_band, water_count,
+    water_prop,
 };
 pub use bands::{
     RIM_FLOORS, RIM_PACK, RimBand, covered_rim, keep_open_rim, on_covered_rim, rim_band,

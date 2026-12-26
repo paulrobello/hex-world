@@ -1667,6 +1667,7 @@ fn water_props_leave_the_bank_props_as_they_were() {
     let mut listed: Vec<&str> = c
         .tiles()
         .iter()
+        .filter(|d| d.pools.is_empty())
         .filter(|d| d.props.scatter.iter().any(|r| water_prop(r.piece.as_str())))
         .map(|d| d.id.as_str())
         .collect();
@@ -3324,6 +3325,19 @@ fn a_budgeted_ground_matches_across_budgets_and_the_ghost_finishes_it() {
     assert_eq!(ground_digest(&finished), whole);
 }
 
+/// The crater pool's scatter as it was before a tile could carry several pools (2026-12-24).
+#[test]
+fn the_crater_pool_keeps_its_scatter() {
+    let c = catalog();
+    let def = c.get("crater_pool").unwrap();
+    let g = prepared(def).unwrap();
+    let h = (0..64).fold(0xCBF2_9CE4_8422_2325u64, |h, s| {
+        let l = layout(def, cell_seed(3, Axial::new(s, -s)), &g);
+        (h ^ l.fingerprint()).wrapping_mul(0x0100_0000_01B3)
+    });
+    assert_eq!(h, 0x2630_728b_9e74_e2ff, "{h:#018x}");
+}
+
 /// The crater pool's shore dressing (owner CPQ5 b): over 64 seeds, reed clumps and pebble clusters
 /// stand at the water's edge, each centre within [`POOL_REACH`] past the waterline radius and on its
 /// height band over the waterline, on the gravel margin or the grass just past it, and the whole
@@ -3334,7 +3348,7 @@ fn a_budgeted_ground_matches_across_budgets_and_the_ghost_finishes_it() {
 fn pool_shore_dressing_stands_on_the_dry_margin() {
     let c = catalog();
     let def = c.get("crater_pool").unwrap();
-    let pool = def.pool.unwrap();
+    let pool = def.pools[0];
     let at = Vec2::from(pool.at);
     let g = prepared(def).unwrap();
     let (mut reeds, mut pebbles, mut on_gravel, mut total) = (0usize, 0usize, 0usize, 0usize);
@@ -3414,7 +3428,7 @@ fn pool_shore_dressing_stands_on_the_dry_margin() {
         "placed {placed} of {planned}"
     );
     for other in c.tiles() {
-        if other.pool.is_none() {
+        if other.pools.is_empty() {
             for r in &other.props.scatter {
                 assert!(pool_band(other, r.piece.as_str()).is_none(), "{}", other.id);
             }
@@ -3818,4 +3832,84 @@ fn tufts_follow_a_neighbour(tile: &str) {
     assert_eq!(closed, want.instances);
     assert_eq!(again, open);
     assert_eq!(trees, trees_beside);
+}
+
+/// The swamp's dressing sits on the mounds and the pools' banks.
+#[test]
+fn swamp_dressing_is_seated_on_the_mounds() {
+    for (tile, pieces) in [("swamp", 6), ("swamp_pool", 8)] {
+        let placed = seated(tile);
+        assert_eq!(
+            placed.len(),
+            pieces,
+            "{tile}: every piece and variant stands somewhere: {placed:?}"
+        );
+    }
+}
+
+/// Swamp dressing stands on open peat with its whole footprint [`PEAT_BORDER`] inside the border, and only cattails
+/// and a log's end reach into a pool. A tile holds at most three dead trees, a log lies at a pool's bank on most
+/// pool tiles, and the cattails stand in dense clumps at the water.
+#[test]
+fn swamp_dressing_is_sparse_and_keeps_to_its_ground() {
+    let c = catalog();
+    let tiles = 128;
+    for id in ["swamp", "swamp_pool"] {
+        let def = c.get(id).unwrap();
+        let g = prepared(def).unwrap();
+        let mut count: BTreeMap<&str, usize> = BTreeMap::new();
+        let (mut most_trees, mut with_log, mut bare, mut near) = (0, 0, 0, 0);
+        for q in 0..tiles {
+            let l = layout(def, cell_seed(1, Axial::new(q, 2 * q)), &g);
+            let (mut trees, mut logs) = (0, 0);
+            let mut reeds: Vec<Vec2> = vec![];
+            for i in &l.instances {
+                let piece = family(def.props.scatter[i.rule as usize].piece.as_str());
+                *count.entry(piece).or_default() += 1;
+                let p = i.pos.xz();
+                let past = crate::water::tiles::still_pool_past(&def.pools, p);
+                if piece == "river_reeds" {
+                    assert!((-0.3..=POOL_REACH).contains(&past.unwrap()), "{past:?}");
+                    reeds.push(p);
+                    continue;
+                }
+                assert!(swamp(piece), "{piece}");
+                let reach = footprint(piece).ground * i.scale;
+                assert!(
+                    hex_reach(p) + reach <= APOTHEM - PEAT_BORDER + 1e-3,
+                    "{piece} at {}",
+                    i.pos
+                );
+                if piece == "log_mossy" {
+                    logs += 1;
+                    if let Some(past) = past {
+                        let (low, high) = pool_side(def, piece).unwrap();
+                        assert!((low..=high).contains(&past), "{past}");
+                    }
+                } else {
+                    trees += usize::from(piece.starts_with("dead_tree"));
+                    for d in ring16() {
+                        let q = p + reach * d;
+                        assert_eq!(g.surface.at(q.x, q.y).unwrap().1, PEAT_FLOOR, "{piece}");
+                    }
+                }
+            }
+            most_trees = most_trees.max(trees);
+            with_log += usize::from(logs > 0);
+            bare += usize::from(reeds.is_empty());
+            near += reeds
+                .iter()
+                .filter(|a| reeds.iter().any(|b| *b != **a && a.distance(*b) < 1.2))
+                .count();
+        }
+        println!(
+            "{id}: {count:?} on {tiles} tiles, {with_log} with a log, at most {most_trees} dead trees"
+        );
+        assert!((1..=3).contains(&most_trees), "{most_trees}");
+        if !def.pools.is_empty() {
+            assert!(with_log * 2 > tiles as usize, "{with_log}");
+            assert!(bare * 10 < tiles as usize, "{bare} tiles without cattails");
+            assert!(near * 10 > count["river_reeds"] * 8, "{near} in clumps");
+        }
+    }
 }

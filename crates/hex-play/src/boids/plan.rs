@@ -246,6 +246,15 @@ const SPRUCE_R10: f32 = 1.8;
 const SPRUCE_B: (f32, f32, f32) = (20.3, 13.0, 1.5);
 const SPRUCE_C: (f32, f32, f32) = (8.0, 5.0, 1.35);
 
+/// The swamp's dead tree: the tip and crest of its high right branch and the crests of its left and back ones, on
+/// the bark of LOD0 (`docs/checkpoints/swamp-props/handback/README.md`).
+const DEAD_TREE_PERCHES: [[f32; 3]; 4] = [
+    [1.63, 5.42, -1.01],
+    [0.86, 5.23, -0.66],
+    [-1.24, 4.26, 0.14],
+    [-0.12, 3.45, -0.73],
+];
+
 /// A spruce's perches: its spire top and three points on a crown ring.
 fn spruce_perches(top: f32, ring_y: f32, ring_r: f32) -> Vec<Vec3> {
     let mut v = vec![Vec3::new(0.0, top, 0.0)];
@@ -408,6 +417,7 @@ pub fn canopy_perches(piece: &str) -> Vec<Vec3> {
         "tree_hero_oak" => oak_perches(&OAK_CLUMPS, &OAK_PERCHES),
         "tree_hero_oak_b" => oak_perches(&OAK_B_CLUMPS, &OAK_B_PERCHES),
         "tree_hero_oak_c" => oak_perches(&OAK_C_CLUMPS, &OAK_C_PERCHES),
+        "dead_tree" => DEAD_TREE_PERCHES.map(Vec3::from).to_vec(),
         "tree_forest" => spruce_perches(SPRUCE_TOP, 10.0, SPRUCE_R10),
         "tree_forest_b" => spruce_perches(SPRUCE_B.0, SPRUCE_B.1, SPRUCE_B.2),
         "tree_forest_c" => spruce_perches(SPRUCE_C.0, SPRUCE_C.1, SPRUCE_C.2),
@@ -607,7 +617,7 @@ pub fn river_room() -> f32 {
 pub fn river_water(kind: &WaterKind) -> bool {
     matches!(
         kind,
-        WaterKind::River | WaterKind::Spring(_) | WaterKind::Pool(..)
+        WaterKind::River | WaterKind::Spring(_) | WaterKind::Pool(_)
     )
 }
 
@@ -1920,6 +1930,17 @@ mod tests {
             "the seam is a waterfall"
         );
         assert_eq!(w.regions.len(), 2);
+    }
+
+    /// The swamp's pools are too shallow for fish.
+    #[test]
+    fn no_fish_in_the_swamp_pools() {
+        let w = FishWorld::new(&[river("swamp_pool", (0, 0), 2, 0)], &catalog());
+        assert!(
+            w.regions.iter().all(|r| r.room < SPAWN_ROOM),
+            "{:?}",
+            w.regions.len()
+        );
     }
 
     /// A raised river's band stands on its own water: floor and ceiling one step up, the same

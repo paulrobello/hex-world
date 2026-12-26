@@ -137,6 +137,7 @@ fn has_coastline(def: &TileDef, rotation: u8) -> bool {
                 | SocketKind::Forest
                 | SocketKind::Sand
                 | SocketKind::Snow
+                | SocketKind::Marsh
                 | SocketKind::River
         )
     };

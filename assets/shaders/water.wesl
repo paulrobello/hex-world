@@ -16,6 +16,7 @@ import bevy_pbr::render::{
     pbr_functions,
 };
 import bevy_pbr::prepass::utils as prepass_utils;
+import bevy_render::maths::quat_rotate;
 import hex_render::{water_common as wc, shelter};
 import hex_render::weather::receiver_direct_scale;
 
@@ -84,7 +85,7 @@ struct WaterVarying {
     // on a tier that lands on a ledge, 0 on the last tier.
     @location(11) plunge: f32,
     // A harbour basin's calm (water.rs `WaterField::calm`, minus UV_1.y when negative): 1 in the
-    // basin, 0 on the open sea and every tile edge.
+    // basin, 0 on the open sea and every tile edge. 2 all over tea water (water.rs `TEA_TAG`).
     @location(12) calm: f32,
 }
 
@@ -158,7 +159,7 @@ fn vertex(v: Vertex) -> WaterVarying {
         plunge = max(u.uv_b.y, 0.0);
         calm = max(-u.uv_b.y, 0.0);
     }
-    let keep = calm_keep(calm);
+    let keep = calm_keep(select(calm, 0.0, calm > 1.5));
     var sheet_n = vec3(0.0, 1.0, 0.0);
     @if(VERTEX_NORMALS) {
         sheet_n = mesh_functions::mesh_normal_local_to_world(u.normal, v.instance_index);
@@ -203,6 +204,12 @@ fn noise_b(p: vec2<f32>, scale_m: f32) -> f32 {
     return textureSample(water_noise_texture, water_noise_sampler, p / scale_m).b;
 }
 
+// The slow swell on tea water: the same noise at a soft explicit level, so it may run in a per-pixel branch, which
+// WebGPU refuses `textureSample`.
+fn tea_noise(p: vec2<f32>, scale_m: f32) -> f32 {
+    return textureSampleLevel(water_noise_texture, water_noise_sampler, p / scale_m, 3.0).b;
+}
+
 // Streak noise on a waterfall sheet at sheet point `q` (lateral m, m down the fall): stretched
 // down the fall so it reads as falling strands. An explicit level, so it may run in the sheet's
 // non-uniform branch.
@@ -238,10 +245,57 @@ const SIGMA_RIVER: vec3<f32> = vec3(0.38, 0.12, 0.16);
 // In-scattering albedo of a fully absorbing column, lit as a diffuse layer.
 const SCATTER_SEA: vec3<f32> = vec3(0.012, 0.085, 0.105);
 const SCATTER_RIVER: vec3<f32> = vec3(0.045, 0.11, 0.075);
+// The swamp's tea water: brown, and dark within a few decimetres. It stands still, so it carries a quarter of the
+// river's ripples and no foam, and shows no caustics.
+const SIGMA_TEA: vec3<f32> = vec3(3.2, 5.6, 9.5);
+const SCATTER_TEA: vec3<f32> = vec3(0.036, 0.015, 0.005);
+// Real water mirrors 2% of the sky head-on, and the clear sky away from the sun is dimmer than sunlit ground, so a
+// small pool seen from above would read as a hole. Tea water therefore mirrors F0_TEA of a soft sky (`soft_sky`).
+// Toward grazing angles its share and real water's meet, so at eye level it is ordinary water.
+const F0_TEA: f32 = 0.70;
+// The slope of the slow swell that bends that sky, which keeps a still surface from reading as a flat colour.
+const TEA_SWELL: f32 = 0.24;
+// The soft sky's tint, and its share by the shore, where the mirrored bank hides it and the brown water shows.
+const TEA_SKY_TINT: vec3<f32> = vec3(0.92, 1.06, 1.24);
+const TEA_SHORE: vec3<f32> = vec3(0.86, 0.60, 0.36);
+// The brightest sky it mirrors, in the map's units: the map holds the sun, which would break into hard white flecks.
+const TEA_SKY_MAX: f32 = 1.3;
+// Rougher than open water's 0.07, so the sun leaves a soft sheen on it and no hard white flecks.
+const TEA_ROUGH: f32 = 0.3;
+// The bed under tea water is hidden as if this much deeper (m), so its grain never breaks the waterline.
+const TEA_VEIL: f32 = 0.16;
+const TEA_RIPPLE: f32 = 0.25;
 // Freeze: the ice sheet's albedo, roughness and how much of the water below it hides.
 const ICE_ALBEDO: vec3<f32> = vec3(0.40, 0.55, 0.66);
 const ICE_ROUGHNESS: f32 = 0.3;
 const ICE_COVER: f32 = 0.7;
+
+// The sky a tea pool mirrors along `r`: mostly the environment map's own, blurred to soft clouds, and some of its
+// mean overhead. Both maps are bound for the lighting below, so this adds no texture, and they carry the hour.
+@if(ENVIRONMENT_MAP)
+fn soft_sky(r: vec3<f32>) -> vec3<f32> {
+    let i = vb::light_probes.view_cubemap_index;
+    if (i < 0) {
+        return vec3(0.0);
+    }
+    var d = quat_rotate(vb::light_probes.view_rotation, r);
+    d.z = -d.z;
+    let lod = 0.35 * f32(vb::light_probes.smallest_specular_mip_level_for_view);
+    @if(MULTIPLE_LIGHT_PROBES_IN_ARRAY) {
+        let along = textureSampleLevel(vb::specular_environment_maps[i], vb::environment_map_sampler, d, lod).rgb;
+        let over = textureSampleLevel(vb::diffuse_environment_maps[i], vb::environment_map_sampler, vec3(0.0, 1.0, 0.0), 0.0).rgb;
+        return (0.65 * min(along, vec3(TEA_SKY_MAX)) + 0.35 * over) * vb::light_probes.intensity_for_view;
+    }
+    @if(!MULTIPLE_LIGHT_PROBES_IN_ARRAY) {
+        let along = textureSampleLevel(vb::specular_environment_map, vb::environment_map_sampler, d, lod).rgb;
+        let over = textureSampleLevel(vb::diffuse_environment_map, vb::environment_map_sampler, vec3(0.0, 1.0, 0.0), 0.0).rgb;
+        return (0.65 * min(along, vec3(TEA_SKY_MAX)) + 0.35 * over) * vb::light_probes.intensity_for_view;
+    }
+}
+@else
+fn soft_sky(r: vec3<f32>) -> vec3<f32> {
+    return vec3(0.0);
+}
 
 // Whether world point `wp` lies inside a boat hull's plan ellipse, below its top.
 fn inside_hull(wp: vec3<f32>) -> bool {
@@ -270,10 +324,12 @@ fn fragment(in: WaterVarying) -> @location(0) vec4<f32> {
     // directions; river ripples are advected by the flow in two phases half a period apart, each
     // fading out as it resets (two-phase flow mapping).
     let g = wc::gerstner(p, t, water.wave_count);
-    let keep = calm_keep(in.calm);
+    let tea = in.calm > 1.5;
+    let calm = select(in.calm, 0.0, tea);
+    let keep = calm_keep(calm);
     let atten = wc::wave_atten(depth, river) * keep;
     let n_wave = wc::gerstner_normal(g, atten);
-    let sea = (ripple(p + t * vec2(0.21, -0.07), 4.3) + 0.6 * ripple(vec2(p.y, -p.x) + t * vec2(-0.13, 0.19), 1.9)) * mix(1.0, 0.6, in.calm);
+    let sea = (ripple(p + t * vec2(0.21, -0.07), 4.3) + 0.6 * ripple(vec2(p.y, -p.x) + t * vec2(-0.13, 0.19), 1.9)) * mix(1.0, 0.6, calm);
     let speed = length(in.flow);
     let period = 1.6;
     let ph0 = fract(t / period + noise_b(p, 11.0));
@@ -281,7 +337,7 @@ fn fragment(in: WaterVarying) -> @location(0) vec4<f32> {
     let w1 = abs(1.0 - 2.0 * ph0);
     let r0 = ripple(p - in.flow * ph0 * period, 2.3);
     let r1 = ripple(p - in.flow * ph1 * period + vec2(0.37, 0.61), 2.3);
-    let riv = mix(r0, r1, w1) * (0.35 + 0.6 * speed);
+    let riv = mix(r0, r1, w1) * (0.35 + 0.6 * speed) * select(1.0, TEA_RIPPLE, tea);
     // Rain rings (wc::rain_ring) on the water clock: one layer, two at High and Ultra (WATER_HQ).
     // The sea's are SEA_RING_SCALE times larger, slower and SEA_RING_GAIN stronger, with a foam
     // crest (ring_foam), so they read over its ripples at play distance (owner PQ-F O1); rivers keep the original rings. Neither
@@ -396,13 +452,13 @@ fn fragment(in: WaterVarying) -> @location(0) vec4<f32> {
     let path = select(select(max(distance(bed, wp), 0.0), 60.0, far), SHEET_THICK, sheet);
     // Vertical water column under the surface point (for foam and caustics).
     let column = select(select(max(wp.y - bed.y, 0.0), 60.0, far), 60.0, sheet);
-    let sigma = mix(SIGMA_SEA, SIGMA_RIVER, river);
-    let trans = exp(-sigma * path);
+    let sigma = select(mix(SIGMA_SEA, SIGMA_RIVER, river), SIGMA_TEA, tea);
+    let trans = exp(-sigma * (path + select(0.0, TEA_VEIL, tea)));
 
     // Foam: shoreline contact, wash lines rolling up the beach, wave crests near pinching, and
     // fast river flow; broken up by the noise so it reads as bubbles, not a band.
     let nb = noise_b(p + t * vec2(0.05, -0.03), 3.1);
-    let contact = (1.0 - smoothstep(0.0, 0.1, column)) * (1.0 - 0.75 * river);
+    let contact = select((1.0 - smoothstep(0.0, 0.1, column)) * (1.0 - 0.75 * river), 0.0, tea);
     let lines = smoothstep(0.6, 0.95, sin(column * 7.0 - t * 2.1 + nb * 4.0)) * (1.0 - smoothstep(0.05, 1.2, column)) * (1.0 - river) * keep;
     let crest = smoothstep(0.45, 0.75, g.pinch * atten);
     let rapids = river * smoothstep(0.8, 1.3, speed) * 0.45;
@@ -450,7 +506,7 @@ fn fragment(in: WaterVarying) -> @location(0) vec4<f32> {
     pbr.world_position = in.world_position;
     pbr.world_normal = select(n_wave, n, sheet);
     pbr.N = n;
-    let body = mix(SCATTER_SEA, SCATTER_RIVER, river) * (vec3(1.0) - trans);
+    let body = select(mix(SCATTER_SEA, SCATTER_RIVER, river), SCATTER_TEA, tea) * (vec3(1.0) - trans);
     pbr.material.base_color = vec4(mix(body, vec3(0.82, 0.85, 0.86), foam), 1.0);
     // The sheet's white water carries its streaks as strands, and churns brighter at each
     // tier's foot, where it lands.
@@ -463,7 +519,7 @@ fn fragment(in: WaterVarying) -> @location(0) vec4<f32> {
         let white = mix(vec3(0.82, 0.85, 0.86) * (0.66 + 0.34 * strand), vec3(0.93, 0.95, 0.96), splash) * clumps;
         pbr.material.base_color = vec4(mix(body, white, foam), 1.0);
     }
-    pbr.material.perceptual_roughness = mix(0.07, 0.6, foam);
+    pbr.material.perceptual_roughness = mix(select(0.07, TEA_ROUGH, tea), 0.6, foam);
     pbr.material.metallic = 0.0;
     pbr.material.reflectance = vec3(mix(REFLECTANCE_WATER, 0.5, foam));
     // Cut face: the in-scattering volume lit from above (sun with its shadows, sky), no surface
@@ -473,10 +529,13 @@ fn fragment(in: WaterVarying) -> @location(0) vec4<f32> {
         pbr.material.perceptual_roughness = 1.0;
         pbr.material.reflectance = vec3(0.0);
     }
+    // How much of the surface is open tea water: none of it under ice.
+    var tea_open = select(0.0, 1.0, tea);
     // Freeze: a flat, pale, rough sheet with a trace of the ripple detail (WATER_FREEZE only).
     // Waterfall sheets stay liquid: the ice's upward normal would light a vertical fall as a floor.
     @if(WATER_FREEZE) {
         let ice = water.freeze * mix(water.freeze_sea, 1.0, river) * (1.0 - in.skirt) * (1.0 - in.sheet.x);
+        tea_open *= 1.0 - ice;
         pbr.N = normalize(mix(n, normalize(vec3(detail.x * 0.15, 1.0, detail.y * 0.15)), ice));
         pbr.material.base_color = vec4(mix(pbr.material.base_color.rgb, ICE_ALBEDO, ice), 1.0);
         pbr.material.perceptual_roughness = mix(pbr.material.perceptual_roughness, ICE_ROUGHNESS, ice);
@@ -491,7 +550,9 @@ fn fragment(in: WaterVarying) -> @location(0) vec4<f32> {
     }
 
     let n_dot_v = max(dot(n, pbr.V), 1e-4);
-    let fresnel = select(F0_WATER + (1.0 - F0_WATER) * pow(1.0 - n_dot_v, 5.0), 0.0, skirt);
+    let grazing = pow(1.0 - n_dot_v, 5.0);
+    let clear_fresnel = select(F0_WATER + (1.0 - F0_WATER) * grazing, 0.0, skirt);
+    let fresnel = mix(clear_fresnel, F0_TEA + (1.0 - F0_TEA) * grazing, tea_open);
     var hit = 0.0;
     var hit_uv = vec2(0.0);
 
@@ -541,6 +602,14 @@ fn fragment(in: WaterVarying) -> @location(0) vec4<f32> {
         color += color * 5.0 * exp(-below * 7.0) + vec3(0.6, 0.75, 0.75) * dot(color, vec3(0.33)) * 6.0 * exp(-below * 40.0);
     }
 
+    // The sky a tea pool mirrors over real water's share, where nothing nearer is mirrored there.
+    if (tea_open > 0.0) {
+        let swell = vec2(tea_noise(p + t * vec2(0.03, 0.02), 6.5), tea_noise(p.yx - t * vec2(0.02, 0.03), 7.7)) - 0.25;
+        color += soft_sky(reflect(-pbr.V, normalize(n + TEA_SWELL * vec3(swell.x, 0.0, swell.y) * 4.0))) * (fresnel - clear_fresnel) * (1.0 - hit) * vb::view.exposure
+            * mix(TEA_SHORE, TEA_SKY_TINT, smoothstep(0.02, 0.28, column))
+            * mix(0.4, 1.0, saturate(vb::light_probes.intensity_for_view / 1500.0));
+    }
+
 @if(WATER_HQ) {
     if (hit > 0.0 && !skirt) {
         let refl = textureSampleLevel(vb::view_transmission_texture, vb::view_transmission_sampler, hit_uv, 0.0).rgb;
@@ -551,7 +620,7 @@ fn fragment(in: WaterVarying) -> @location(0) vec4<f32> {
 @if(WATER_REFRACTION) {
     var under = textureSampleLevel(vb::view_transmission_texture, vb::view_transmission_sampler, col_uv, 0.0).rgb;
     // Caustics on the bed: strongest in the first metre or so, gone at the waterline and in depth.
-    let fade = smoothstep(0.03, 0.4, column) * exp(-column * 0.45) * (1.0 - 0.6 * river);
+    let fade = select(smoothstep(0.03, 0.4, column) * exp(-column * 0.45) * (1.0 - 0.6 * river), 0.0, tea);
     @if(WATER_HQ)
     let hq = true;
     @else

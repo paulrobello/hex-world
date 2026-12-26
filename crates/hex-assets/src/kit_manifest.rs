@@ -19,8 +19,8 @@ pub const CORE_PACK: &str = "core";
 /// Every pack id, `core` first; the other packs stream after the first interaction in this order
 /// (PRD §10 "Kit content streams in by biome pack"). A pack id outside this list is a manifest
 /// error, so a typo cannot start a pack of its own.
-pub const PACKS: [&str; 8] = [
-    CORE_PACK, "props", "forest", "hero", "village", "water", "desert", "tundra",
+pub const PACKS: [&str; 9] = [
+    CORE_PACK, "props", "forest", "hero", "village", "water", "desert", "tundra", "swamp",
 ];
 /// LOD1's triangle count as a fraction of LOD0's, at most (PRD §10 "LOD1 / LOD2"). Mirrors
 /// `scripts/blender/lib/budgets.py`, which `kit_gate` checks.
@@ -190,6 +190,11 @@ pub struct TileSet {
     /// Only with `planar`.
     #[serde(default)]
     pub mottle: bool,
+    /// The swamp's peat (`kit_common.wesl` `bog`): the shader grows moss over it by world-space noise, from the
+    /// moss maps the set packs in its ORM's R and B (`mat_peat.py`), so moss runs on across tiles. Only with
+    /// `planar`, on slots whose COLOR_0 is `_swamp_ground.py` `ground_color`.
+    #[serde(default)]
+    pub bog: bool,
 }
 
 impl TileSet {

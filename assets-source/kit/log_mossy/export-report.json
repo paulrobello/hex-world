@@ -1,0 +1,31 @@
+{
+  "blender": "5.2.2 LTS",
+  "generator": {
+    "path": "scripts/blender/kit/log_mossy.py",
+    "sha256": "1a33991329af4e19e69f1d30f83aa28e64ae6b9855b9edffdd182307346b83b9"
+  },
+  "generatorDeps": [
+    {
+      "path": "scripts/blender/kit/_deadwood.py",
+      "sha256": "c368f7b14ae01af88fa91adc035925a74b58f6e39098b000dccc54cce3599663"
+    },
+    {
+      "path": "scripts/blender/kit/_desert.py",
+      "sha256": "ed3ce62a7c7ef9fec0356108ada20d597a3b1798af9c129ca47b60a50a6ba1ce"
+    }
+  ],
+  "lodTris": {
+    "log_mossy_lod0": 742,
+    "log_mossy_lod1": 324,
+    "log_mossy_lod2": 28
+  },
+  "nodes": [
+    "log_mossy",
+    "log_mossy_collider",
+    "log_mossy_lod0",
+    "log_mossy_lod1",
+    "log_mossy_lod2"
+  ],
+  "pieceId": "log_mossy",
+  "sockets": []
+}

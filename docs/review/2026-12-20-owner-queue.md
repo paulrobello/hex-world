@@ -532,3 +532,4 @@ Branch `worktree-agent-a145c2281a0723f66` (both tiles, pools, edges and all six 
 - **SWQ6.** Standing dark tufts at the rim and a paler sedge. O1 as a follow-up (recommended) / O2 before the merge / O3 leave both.
 - **SWQ7.** The speckled glint on the peat and the faceted ice. O1 fix in the same follow-up (recommended) / O2 before the merge / O3 leave both.
 - **SWQ8.** 3.3 ms more in the high view at 1440p, 4.1 ms at 4K. O1 merge now, then find and reduce it before the tufts (recommended) / O2 before the merge / O3 accept it.
+- **ANSWER** (owner, 2026-12-25: "approved, merge the swamp with all recommendations"): SWR1 O1 merge both tiles and all six pieces; SWQ5 O1 keep the pool colour; SWQ6 O1 rim tufts and a paler sedge as a follow-up; SWQ7 O1 peat glint and faceted ice in the same follow-up; SWQ8 O1 merge now, reduce the high view's cost before the tufts.

@@ -140,6 +140,22 @@
       "tundra-r4.webp",
       "tundra-r5.webp"
     ],
+    "swamp": [
+      "swamp-r0.webp",
+      "swamp-r1.webp",
+      "swamp-r2.webp",
+      "swamp-r3.webp",
+      "swamp-r4.webp",
+      "swamp-r5.webp"
+    ],
+    "swamp_pool": [
+      "swamp_pool-r0.webp",
+      "swamp_pool-r1.webp",
+      "swamp_pool-r2.webp",
+      "swamp_pool-r3.webp",
+      "swamp_pool-r4.webp",
+      "swamp_pool-r5.webp"
+    ],
     "hillside_000001": [
       "hillside_000001-r0.webp",
       "hillside_000001-r1.webp",

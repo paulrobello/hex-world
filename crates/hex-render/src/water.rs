@@ -277,11 +277,21 @@ pub trait WaterField {
     fn calm(&self, _x: f32, _z: f32) -> f32 {
         0.0
     }
+    /// Whether the water is the swamp's brown, still tea (water contract §3c), all over the field's mesh.
+    fn tea(&self) -> bool {
+        false
+    }
 }
 
+/// UV_1.y of every surface vertex of tea water ([`WaterField::tea`]), below any calm's -1.
+pub const TEA_TAG: f32 = -2.0;
+
 /// UV_1.y of a surface vertex: the [`WaterField::plunge`] proximity where it is set, else minus the
-/// [`WaterField::calm`] (`water.wesl` splits them by sign).
+/// [`WaterField::calm`] (`water.wesl` splits them by sign), and [`TEA_TAG`] on tea water, which has neither.
 pub fn uv1_y(field: &impl WaterField, x: f32, z: f32) -> f32 {
+    if field.tea() {
+        return TEA_TAG;
+    }
     let plunge = field.plunge(x, z);
     if plunge > 0.0 {
         plunge

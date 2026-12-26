@@ -61,6 +61,7 @@ pub enum Biome {
     Ocean,
     Desert,
     Tundra,
+    Swamp,
 }
 
 /// Edge pieces of a tile: derived from its sockets (`data/sockets.ron` `edge_pieces`) unless listed.
@@ -413,16 +414,28 @@ pub struct TileDef {
     /// Set on a mega tile: it covers its cell and the six around it.
     #[serde(default)]
     pub footprint: Option<Ring1>,
-    /// Set on a tile with a still pool of its own (the crater pool, P6): the engine draws its water
-    /// (`hex_play::water::tiles::WaterKind::Pool`, water contract §3c).
+    /// Set on a tile with still pools of its own (the crater pool and the swamp pools, P6): the engine
+    /// draws their water (`hex_play::water::tiles::WaterKind::Pool`, water contract §3c). Discs that
+    /// overlap make one pool of an irregular shape. All of a tile's stand at one waterline and hold one
+    /// kind of water ([`TileDef::validate`]).
     #[serde(default)]
-    pub pool: Option<StillPool>,
+    pub pools: Vec<StillPool>,
 }
 
-/// A still pool on a tile (water contract §3c): water standing on its own floor, below the tile's
-/// level, with no edge carrying it. Tile-local runtime metres at rotation 0; heights are relative
-/// to the tile's level. The kit base is held to the bed this describes: a dish from `waterline -
-/// depth` at the centre up to the waterline at `radius`, then a bank rising at the dish's slope there.
+/// The water a still pool holds.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub enum PoolWater {
+    /// The river's clear fresh water.
+    #[default]
+    Clear,
+    /// The swamp's brown, still water, which hides its bed within a few decimetres.
+    Tea,
+}
+
+/// A still pool on a tile, or one of the discs a pool is made of (water contract §3c): water standing on
+/// its own floor, below the tile's level, with no edge carrying it. Tile-local runtime metres at rotation
+/// 0; heights are relative to the tile's level. The kit base is held to the bed this describes: a dish from
+/// `waterline - depth` at the centre up to the waterline at `radius`, then a bank rising at the dish's slope there.
 #[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
 pub struct StillPool {
     /// The pool's centre (x, z).
@@ -433,6 +446,8 @@ pub struct StillPool {
     pub waterline: f32,
     /// Water depth at the centre (m).
     pub depth: f32,
+    #[serde(default)]
+    pub water: PoolWater,
 }
 
 impl TileDef {
@@ -520,10 +535,10 @@ impl TileDef {
     }
 
     /// The turn an unturned ghost of this tile starts at on `cell`, or `None` for the first legal one.
-    /// The desert's dunes and the tundra's hummocks turn with the tile and its sockets are all alike,
+    /// The desert's dunes, the tundra's hummocks and the swamp's mounds and pools turn with the tile and its sockets are all alike,
     /// so without this every tile of a group would show the same ground the same way round. A turn the player picks (R) wins.
     pub fn turn_for(&self, cell: Axial) -> Option<u8> {
-        matches!(self.biome, Biome::Desert | Biome::Tundra).then(|| {
+        matches!(self.biome, Biome::Desert | Biome::Tundra | Biome::Swamp).then(|| {
             // Two neighbours never share a turn (`neighbouring_deserts_start_at_different_turns`).
             let blocks = cell.q.div_euclid(3) + cell.r.div_euclid(4);
             (5 * cell.q + 4 * cell.r + 4 * blocks).rem_euclid(6) as u8
@@ -596,6 +611,7 @@ impl TileDef {
         self.validate_footprint(sockets, &mut issue);
 
         self.validate_look_and_rise(&mut issue);
+        self.validate_pools(&mut issue);
 
         issues
     }
@@ -727,6 +743,26 @@ impl TileDef {
                 issue(format!(
                     "lane edge {e} has {count} network endpoints, needs exactly 1"
                 ));
+            }
+        }
+    }
+
+    /// A tile's pools share one waterline and one water, because it draws one surface; each disc lies inside the
+    /// tile, over a bed below its waterline.
+    fn validate_pools(&self, issue: &mut impl FnMut(String)) {
+        for (i, p) in self.pools.iter().enumerate() {
+            if (p.waterline, p.water) != (self.pools[0].waterline, self.pools[0].water) {
+                issue(format!(
+                    "pool {i} differs from pool 0 in waterline or water"
+                ));
+            }
+            let reach = (0..6).map(|k| {
+                let a = f32::from(k as u8) * std::f32::consts::FRAC_PI_3;
+                p.at[0] * a.cos() + p.at[1] * a.sin() + p.radius
+            });
+            let apothem = crate::HEX_RADIUS * 0.866_025_4;
+            if p.radius <= 0.0 || p.depth <= 0.0 || reach.fold(0.0, f32::max) >= apothem {
+                issue(format!("pool {i} is empty or leaves the tile"));
             }
         }
     }
@@ -1248,7 +1284,7 @@ mod tests {
             ground: Ground::Plain,
             tunnel: None,
             footprint: None,
-            pool: None,
+            pools: vec![],
         }
     }
 
@@ -1274,6 +1310,9 @@ mod tests {
         }
         let (tundra, cell) = (c.get("tundra").unwrap(), Axial::new(4, -7));
         assert_eq!(tundra.turn_for(cell), desert.turn_for(cell));
+        for id in ["swamp", "swamp_pool"] {
+            assert_eq!(c.get(id).unwrap().turn_for(cell), desert.turn_for(cell));
+        }
         assert_eq!(c.get("meadow").unwrap().turn_for(Axial::ORIGIN), None);
         assert_eq!(c.get("wheat_field").unwrap().turn_for(Axial::ORIGIN), None);
     }

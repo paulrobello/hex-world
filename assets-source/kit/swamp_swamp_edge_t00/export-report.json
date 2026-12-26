@@ -1,0 +1,51 @@
+{
+  "blender": "5.2.2 LTS",
+  "generator": {
+    "path": "scripts/blender/kit/swamp_swamp_edge_t00.py",
+    "sha256": "23141ca4f67996f9c6b433dd3550f09a31d717424d6bd290e46a163570ccd11d"
+  },
+  "generatorDeps": [
+    {
+      "path": "scripts/blender/kit/_desert_ground.py",
+      "sha256": "984e426d6e61f20b629e7bc10f40ec835c83636ba82c47c4b259e69968cf7ef0"
+    },
+    {
+      "path": "scripts/blender/kit/_swamp_edge.py",
+      "sha256": "1c48d9d9836bbc43dbbefbfc7a1d91e195618a3db871d654a81da518cea772f5"
+    },
+    {
+      "path": "scripts/blender/kit/_swamp_ground.py",
+      "sha256": "95d835b90edd5df085ff1d65ffd331516302b5c8660f72f7eaf3f5e623bcfa60"
+    }
+  ],
+  "lodTris": {
+    "swamp_swamp_edge_t00_lod0": 614,
+    "swamp_swamp_edge_t00_lod1": 159,
+    "swamp_swamp_edge_t00_lod2": 51
+  },
+  "nodes": [
+    "socket-lane-0",
+    "swamp_swamp_edge_t00",
+    "swamp_swamp_edge_t00_collider",
+    "swamp_swamp_edge_t00_lod0",
+    "swamp_swamp_edge_t00_lod1",
+    "swamp_swamp_edge_t00_lod2"
+  ],
+  "pieceId": "swamp_swamp_edge_t00",
+  "sockets": [
+    {
+      "extras": {
+        "edge": 0,
+        "kind": "marsh",
+        "offset": 0.0
+      },
+      "name": "socket-lane-0",
+      "position": [
+        13.856406211853027,
+        0.0,
+        -0.0
+      ],
+      "yaw": 0.0
+    }
+  ]
+}

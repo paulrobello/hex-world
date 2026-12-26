@@ -2,7 +2,7 @@
 //! seeded counts that keep a beach, a river bank or a water surface sparse.
 
 use bevy::prelude::*;
-use hex_core::{Biome, Endpoint, KitRef, LEVEL_STEP, NetworkKind, TileDef};
+use hex_core::{Biome, Endpoint, KitRef, LEVEL_STEP, NetworkKind, PoolWater, StillPool, TileDef};
 
 use super::super::{
     APOTHEM,
@@ -232,8 +232,16 @@ pub fn floor_ok(floors: &[&str], slot: &str) -> bool {
 /// The slots the pool shore dressing stands on: the crater pool's gravel margin (an
 /// [`excluded_slot`], which also runs on under its water: the dart keeps the whole footprint dry,
 /// [`pool_dry`]) and the grass just past it, which the footprint reaches onto. Only the shore
-/// pieces list them, and they do not make a beach piece an inland one ([`coast_band`]).
-pub const POOL_FLOORS: [&str; 2] = ["crater_pool_scree", "crater_pool_cap"];
+/// pieces list them, and they do not make a beach piece an inland one ([`coast_band`]). The swamp's are its
+/// pools' beds, which run on just past the waterline, and the peat past them.
+pub const POOL_FLOORS: [&str; 4] = ["crater_pool_scree", "crater_pool_cap", PEAT_BED, PEAT_FLOOR];
+/// The [`POOL_FLOORS`] a shore piece's rim point nearest the water lies on.
+const POOL_MARGINS: [&str; 2] = ["crater_pool_scree", PEAT_BED];
+
+/// The swamp bases' open peat and moss, the one slot swamp dressing stands on.
+pub const PEAT_FLOOR: &str = "swamp_peat";
+/// The pools' beds, which run on 0.18 m past their waterlines (`_swamp_ground.py` `BED_PAST`).
+pub const PEAT_BED: &str = "swamp_bed";
 
 /// Farthest a shore piece's centre stands past a still pool's waterline radius (m): the gravel
 /// margin runs 0.65-0.95 m past it, and its grass foot beyond. Past this the crater floor stands as
@@ -241,14 +249,16 @@ pub const POOL_FLOORS: [&str; 2] = ["crater_pool_scree", "crater_pool_cap"];
 /// shore.
 pub const POOL_REACH: f32 = 1.3;
 
-/// Where a pool shore piece's centre stands on a tile with a still pool (`TileDef::pool`): `(low,
+/// Where a pool shore piece's centre stands on a tile with still pools (`TileDef::pools`): `(low,
 /// high)`, the ground height under it relative to the pool's waterline, as [`bank_band`] measures
 /// the river bank, within [`POOL_REACH`] of the waterline radius. The bank rises about 0.26 m per
 /// m, so the dry footprint ([`pool_dry`]) puts a reed clump's centre 0.5-0.95 m past the waterline
-/// and a pebble cluster's about 0.6 m. `None` for every other piece and on every other tile.
+/// and a pebble cluster's about 0.6 m. The swamp's reeds stand in its pools' shallows as well as on their banks
+/// (ref-1). `None` for every other piece and on every other tile.
 pub fn pool_band(def: &TileDef, piece: &str) -> Option<(f32, f32)> {
-    def.pool?;
+    def.pools.first()?;
     match family(piece) {
+        "river_reeds" if tea(def) => Some((-0.13, 0.12)),
         "river_reeds" => Some((0.10, 0.36)),
         "beach_pebbles" => Some((0.08, 0.30)),
         _ => None,
@@ -269,24 +279,33 @@ pub fn river_band(def: &TileDef, piece: &str) -> Option<(f32, f32)> {
 /// beyond [`POOL_REACH`] past the waterline radius, inside the water's radius, or off the height
 /// band, `slop` metres allowed for a dart off its cell centre (the bank's slope is under 0.3).
 pub(super) fn off_pool_band(def: &TileDef, band: (f32, f32), p: Vec2, h: f32, slop: f32) -> bool {
-    let Some(pool) = def.pool else {
+    let Some(first) = def.pools.first() else {
         return true;
     };
-    let q = p.distance(Vec2::from(pool.at));
+    let q = |pool: &StillPool| p.distance(Vec2::from(pool.at));
     let (low, high) = band;
-    let rel = h - pool.waterline;
-    q - slop > pool.radius + POOL_REACH
-        || q + slop < pool.radius
+    let rel = h - first.waterline;
+    // The swamp's cattails stand up to 0.3 m out from the shore.
+    let wade = if tea(def) { 0.3 } else { 0.0 };
+    def.pools
+        .iter()
+        .all(|d| q(d) - slop > d.radius + POOL_REACH)
+        || def.pools.iter().any(|d| q(d) + slop < d.radius - wade)
         || rel + 0.3 * slop < low
         || rel - 0.3 * slop > high
 }
 
 /// Whether a pool shore piece at `p` with ground reach `reach` (at its largest scale) stands at the
 /// water's edge and clear of it: its centre and every rim and half-rim point on ground at or above
-/// the waterline, and its rim point nearest the water on the gravel margin ([`POOL_FLOORS`]'s
-/// first), so it rests on the margin rather than on the grass past it.
+/// the waterline, and its rim point nearest the water on the pool's margin
+/// ([`POOL_MARGINS`]), so it rests on the margin rather than on the grass past it. The swamp's reeds may stand in the
+/// water.
 pub(super) fn pool_dry(surface: &Surface, def: &TileDef, p: Vec2, reach: f32) -> bool {
-    let Some(pool) = def.pool else {
+    let past = |d: &StillPool| p.distance(Vec2::from(d.at)) - d.radius;
+    if tea(def) {
+        return true;
+    }
+    let Some(pool) = def.pools.iter().min_by(|a, b| past(a).total_cmp(&past(b))) else {
         return false;
     };
     let dry = |q: Vec2| {
@@ -303,7 +322,7 @@ pub(super) fn pool_dry(surface: &Surface, def: &TileDef, p: Vec2, reach: f32) ->
             .all(|d| dry(p + reach * *d) && dry(p + 0.5 * reach * *d))
         && surface
             .at(edge.x, edge.y)
-            .is_some_and(|(_, s)| s == POOL_FLOORS[0])
+            .is_some_and(|(_, s)| POOL_MARGINS.contains(&s))
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -404,11 +423,12 @@ pub fn beach_count(seed: u64) -> usize {
 /// and repetitive, change scatter to 0-4 things").
 pub const RIVER_MAX: usize = 4;
 
-/// Whether a tile is dressed as a riverbank: it scatters bank props ([`bank_band`]), and nothing
+/// Whether a tile is dressed as a riverbank, not a pool's shore: it scatters bank props ([`bank_band`]), and nothing
 /// else but water props ([`water_prop`], capped on their own by `keep_water`).
 pub fn river_family(def: &TileDef) -> bool {
     let rules = &def.props.scatter;
-    rules.iter().any(|r| bank_band(r.piece.as_str()).is_some())
+    def.pools.is_empty()
+        && rules.iter().any(|r| bank_band(r.piece.as_str()).is_some())
         && rules
             .iter()
             .all(|r| bank_band(r.piece.as_str()).is_some() || water_prop(r.piece.as_str()))
@@ -497,6 +517,14 @@ pub fn level_within(piece: &str) -> Option<f32> {
         "boulder_frost_small" => Some(0.40),
         "scree_frost" => Some(0.25),
         "moss_cushion" => Some(0.24),
+        // The same for the swamp's (docs/checkpoints/swamp-props/slope.py: 0.40, 0.47, 0.43, 0.50 and 0.35); the log's
+        // 0.11 holds along its length, which lies on the contour ([`along_contour`]).
+        "dead_tree" => Some(0.14),
+        "dead_tree_broken" => Some(0.15),
+        "stump_hollow" => Some(0.20),
+        "log_mossy" => Some(0.16),
+        "sedge_swamp" => Some(0.08),
+        "roots_bare" => Some(0.06),
         // Its outer cards root 0.95 m out and 0.04 m deep, so on a steeper flank their feet would hang.
         "sedge_tuft" => Some(0.05),
         _ => None,
@@ -521,6 +549,46 @@ pub const HOLLOW_LEVEL: f32 = 0.012;
 /// Whether `piece` is tundra dressing: it stands on the tundra's moss alone.
 pub fn tundra(piece: &str) -> bool {
     floor_slots(piece) == [MOSS_FLOOR]
+}
+
+// Swamp dressing (P6, owner SWQ4 O1): dead trees, a stump, mossy logs, sedge tussocks and bare roots.
+
+/// Swamp dressing keeps its whole ground footprint this far (m) inside the hex border, past the rim and the
+/// reach of the swamp_swamp_edge pieces (`_swamp_ground.py` `FLAT`, the level band).
+pub const PEAT_BORDER: f32 = 3.4;
+
+/// Whether `piece` is swamp dressing: it stands on the swamp's open peat and moss, and of it the log alone also on a
+/// pool's bed ([`pool_side`]).
+pub fn swamp(piece: &str) -> bool {
+    let floors = floor_slots(piece);
+    floors.contains(&PEAT_FLOOR) && floors.iter().all(|f| [PEAT_FLOOR, PEAT_BED].contains(f))
+}
+
+/// On a tile with tea pools, how far (m) past the nearest waterline `piece`'s centre lies: a mossy log lies along a
+/// pool's bank (ref-1), where an end may dip into the water.
+pub fn pool_side(def: &TileDef, piece: &str) -> Option<(f32, f32)> {
+    (tea(def) && family(piece) == "log_mossy").then_some((0.45, 1.0))
+}
+
+/// Whether `def`'s still pools are the swamp's.
+pub(super) fn tea(def: &TileDef) -> bool {
+    def.pools.first().is_some_and(|p| p.water == PoolWater::Tea)
+}
+
+/// How much deeper (m) than its seat `piece` stands: some of the bare roots' tips reach only a few millimetres
+/// under its origin, so they would hang over ground that falls away at all, and the swamp's cattails stand on a
+/// pool's sloping bed.
+pub(super) fn sunk(def: &TileDef, piece: &str) -> f32 {
+    match family(piece) {
+        "roots_bare" => 0.03,
+        "river_reeds" if tea(def) => 0.10,
+        _ => 0.0,
+    }
+}
+
+/// Whether `piece` lies along the ground's contour, because its long ends leave a slope that its middle does not.
+pub fn along_contour(piece: &str) -> bool {
+    family(piece) == "log_mossy"
 }
 
 /// Whether `piece` lies only in the tundra's hollows (old snow). Its mask takes the hollows' floors

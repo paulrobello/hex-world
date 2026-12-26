@@ -20,6 +20,10 @@
 //! - **Tundra.** `tundra_base` is laid out the same way (`scripts/blender/kit/_tundra_ground.py`), so its
 //!   rim follows [`TundraRim`]: green at the border, olive tufts toward the moss, and short sparse
 //!   sprigs on all the open moss, under the overlay pieces too, so no bald strip marks a seam.
+//! - **Swamp.** `swamp_base` and `swamp_pool_base` share one rim (`scripts/blender/kit/_swamp_ground.py`),
+//!   which follows [`SwampRim`]: green at the border, taller, darker and patchier toward the peat, then
+//!   short sparse sedge where the shader draws moss ([`moss_at`], in world space), under the overlay
+//!   pieces too. The pools' beds are their own slot (`swamp_bed`), which carries none.
 //! - **Exclusions.** Scatter's footprints: no blade within a hero prop's ground footprint (a
 //!   rectangular building's collider box turned by its yaw plus [`WALL_GAP`], so blades grow
 //!   along its long walls; a disc for the windmill's tower, the oak's trunk, bales and animals;
@@ -577,7 +581,7 @@ pub fn boundary_clears(fences: &[hex_core::boundary::Seg]) -> Vec<Clear> {
         .collect()
 }
 
-/// The local edges of a tile whose rim a desert or tundra overlay covers, one bit each.
+/// The local edges of a tile whose rim a desert, tundra or swamp overlay covers, one bit each.
 pub fn covered_edges(pairs: Option<&[Option<KitRef>; 6]>) -> u8 {
     pairs
         .into_iter()
@@ -585,7 +589,9 @@ pub fn covered_edges(pairs: Option<&[Option<KitRef>; 6]>) -> u8 {
         .enumerate()
         .fold(0, |m, (e, p)| {
             let over = p.as_ref().is_some_and(|p| {
-                p.as_str().starts_with(DESERT_EDGE) || p.as_str().starts_with(TUNDRA_EDGE)
+                [DESERT_EDGE, TUNDRA_EDGE, SWAMP_EDGE]
+                    .iter()
+                    .any(|e| p.as_str().starts_with(e))
             });
             m | u8::from(over) << e
         })
@@ -713,20 +719,111 @@ impl TundraRim {
     }
 }
 
-/// The rim a desert or tundra tile's blades are laid by instead of its slots.
+/// The overlay between two swamp tiles of either kind (`data/sockets.ron` `pair_edge_pieces`), and its variants.
+pub const SWAMP_EDGE: &str = "swamp_swamp_edge";
+/// `_swamp_ground.py` `RIM_DARK`: the ground's linear colour where the grass and peat sets meet.
+const RIM_DARK: [f32; 3] = [0.088, 0.182, 0.028];
+/// The tall blades of the patches between the rim and the peat: `kit_common.wesl` `BOG_TALL`, a little darker.
+const RIM_TALL: [f32; 3] = [0.044, 0.086, 0.016];
+/// `_swamp_ground.py` `RIM`, `BAND`, `FADE` (m) and `WOBBLE`.
+const SWAMP_RIM: [f32; 3] = [0.80, 0.45, 1.45];
+const SWAMP_WOBBLE: f32 = 0.75;
+/// The sedge on the moss: a dark olive a little paler than the moss's tips.
+const SEDGE: [f32; 3] = [0.100, 0.118, 0.030];
+
+/// How far the swamp's moss covers world (x, z) `p`, 0 to 1: `kit_common.wesl` `bog` from its two noises, without
+/// the texture's clumps and the pool banks' bias.
+pub fn moss_at(p: Vec2) -> f32 {
+    use hex_render::weather::noise;
+    let large = noise(
+        Vec2::new(0.77 * p.x + 0.64 * p.y, 0.77 * p.y - 0.64 * p.x) / 3.1,
+        0x3c77,
+    );
+    let small = noise(
+        Vec2::new(0.45 * p.x - 0.89 * p.y, 0.45 * p.y + 0.89 * p.x) / 1.3,
+        0x2f07,
+    );
+    smooth(0.42, 0.60, 0.62 * large + 0.38 * small)
+}
+
+/// A swamp tile's grass rim and moss as its ground draws them (`scripts/blender/kit/_swamp_ground.py`; keep both
+/// files together, `swamp_rim_matches_the_kit`).
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+pub struct SwampRim {
+    pub covered: u8,
+    /// Where the tile stands: its centre in the world and its turn, because the moss is drawn in world space.
+    pub at: Vec2,
+    pub rotation: u8,
+}
+
+impl SwampRim {
+    /// Where the grass ends, the sets change and the open peat starts (m from the border).
+    pub fn contours(self, p: Vec2) -> [f32; 3] {
+        rim_contours(self.covered, SWAMP_RIM, SWAMP_WOBBLE, p)
+    }
+
+    /// How blades grow at `p` and their base colour: meadow grass at the border, taller, darker and in tufts
+    /// toward the peat, then short sparse sedge where the shader draws moss.
+    fn style(self, seed: u64, p: Vec2) -> (Style, [f32; 3]) {
+        let d = APOTHEM - scatter::hex_reach(p);
+        let [rim, change, peat] = self.contours(p);
+        let (dark, open) = (smooth(rim - 0.5, change, d), smooth(change + 0.2, peat, d));
+        let tuft = smooth(0.40, 0.62, scatter::drift_noise(seed, p * 9.0));
+        let clump = smooth(
+            0.48,
+            0.68,
+            scatter::drift_noise(seed.rotate_left(7), p * 7.0),
+        );
+        let turn = cos_sin_deg(60.0 * f32::from(self.rotation));
+        let moss = moss_at(self.at + turn * p.x + turn.perp() * p.y);
+        let meadow = style("meadow_base_cap");
+        let thin = lerp(
+            [
+                1.0 - dark * (0.50 - 0.75 * tuft),
+                moss * (0.05 + 0.42 * clump),
+            ],
+            open,
+        );
+        let tall = lerp(
+            [1.0 + dark * (0.10 + 0.75 * tuft), 0.42 + 0.38 * clump],
+            open,
+        );
+        let narrow = lerp([1.0 - 0.25 * dark, 0.42], open);
+        let rim_color = [0, 1, 2].map(|k| {
+            let end = lerp([RIM_DARK[k], RIM_TALL[k]], tuft);
+            lerp([GRASS_ALBEDO_MEAN[k], end], dark)
+        });
+        (
+            Style {
+                density: (meadow.density * thin).min(1.0),
+                height: meadow.height.map(|h| h * tall),
+                width: meadow.width.map(|w| w * narrow),
+            },
+            [0, 1, 2].map(|k| lerp([rim_color[k], SEDGE[k]], open)),
+        )
+    }
+}
+
+/// The rim a desert, tundra or swamp tile's blades are laid by instead of its slots.
 #[derive(Clone, Copy, Debug, PartialEq)]
 enum Rim {
     Sand(SandRim),
     Tundra(TundraRim),
+    Swamp(SwampRim),
 }
 
 impl Rim {
-    /// The rim of a tile of `biome` whose edges `covered` lie under an overlay, or `None` for a tile
-    /// whose blades follow its slots.
-    fn of(biome: Biome, covered: u8) -> Option<Rim> {
+    /// The rim of a tile of `biome` whose edges `covered` lie under an overlay, standing at `cell` turned by
+    /// `rotation`, or `None` for a tile whose blades follow its slots.
+    fn of(biome: Biome, covered: u8, cell: Axial, rotation: u8) -> Option<Rim> {
         match biome {
             Biome::Desert => Some(Rim::Sand(SandRim { covered })),
             Biome::Tundra => Some(Rim::Tundra(TundraRim { covered })),
+            Biome::Swamp => Some(Rim::Swamp(SwampRim {
+                covered,
+                at: Vec2::from(cell.to_world(HEX_RADIUS)),
+                rotation,
+            })),
             _ => None,
         }
     }
@@ -736,6 +833,7 @@ impl Rim {
         match self {
             Rim::Sand(_) => scatter::SAND_FLOOR,
             Rim::Tundra(_) => scatter::MOSS_FLOOR,
+            Rim::Swamp(_) => scatter::PEAT_FLOOR,
         }
     }
 
@@ -743,6 +841,7 @@ impl Rim {
         match self {
             Rim::Sand(r) => r.style(seed, p),
             Rim::Tundra(r) => Some(r.style(seed, p)),
+            Rim::Swamp(r) => Some(r.style(seed, p)),
         }
     }
 }
@@ -1098,8 +1197,10 @@ struct Key {
     seed: u64,
     /// The field boundaries on the tile's edges (`scatter::TileScatter::cut`).
     cut: u64,
-    /// The local edges a desert or tundra overlay piece covers ([`Rim`]), one bit each.
+    /// The local edges a desert, tundra or swamp overlay piece covers ([`Rim`]), one bit each.
     covered: u8,
+    /// The tile's turn where its blades follow the world ([`SwampRim`]), else 0.
+    rotation: u8,
 }
 
 struct Built {
@@ -1359,6 +1460,11 @@ pub fn sync(
                 seed: cell_seed(view.world_seed, *c),
                 cut: layouts.tiles.get(c).map_or(0, |s| s.cut),
                 covered: covered_edges(spawned.pairs.get(*c)),
+                rotation: catalog
+                    .0
+                    .get(&t.tile)
+                    .filter(|d| d.biome == Biome::Swamp)
+                    .map_or(0, |_| t.rotation),
             };
             (*root, (*c, key))
         })
@@ -1480,7 +1586,7 @@ pub fn sync(
         let mut unit = tile;
         while !b.whole() {
             let started = bevy::platform::time::Instant::now();
-            let rim = Rim::of(def.biome, key.covered);
+            let rim = Rim::of(def.biome, key.covered, cell, key.rotation);
             let l = Arc::new(if rim.is_some() {
                 layout_at(key.seed, &prepared.surface, &slots, &excluded, None, rim)
             } else {
@@ -1706,6 +1812,9 @@ mod tests {
                 "river_grass",
                 "road_tunnel_portal_turf",
                 "road_verge",
+                "swamp_edge",
+                "swamp_rim",
+                "swamp_swamp_edge_grass",
                 "tundra_base_edge",
                 "tundra_base_rim",
                 "tundra_tundra_edge_grass",
@@ -1832,6 +1941,62 @@ mod tests {
         assert!(seen.iter().all(|&n| n > 300), "{seen:?}");
     }
 
+    /// The swamp's blades follow the ground its generator drew on both bases, as [`sand_rim_matches_the_kit`]
+    /// checks for the desert, none grows in a pool, and the sedge keeps to the shader's moss.
+    #[test]
+    fn swamp_rim_matches_the_kit() {
+        let mut seen = [0usize; 2];
+        for (id, covered) in [
+            ("swamp_base", 0u8),
+            ("swamp_pool_base", 0),
+            ("swamp_swamp_edge", 0b10_0011),
+            ("swamp_swamp_edge_t00", 0b00_0001),
+            ("swamp_swamp_edge_t01", 0b00_0011),
+            ("swamp_swamp_edge_t10", 0b10_0001),
+        ] {
+            let rim = SwampRim {
+                covered,
+                ..default()
+            };
+            for (t, slot) in crate::walk::tests::mesh_tris(id, "lod0").unwrap() {
+                if slot.ends_with("_skirt") {
+                    continue;
+                }
+                let p = Vec2::new(
+                    (t[0][0] + t[1][0] + t[2][0]) / 3.0,
+                    (t[0][2] + t[1][2] + t[2][2]) / 3.0,
+                );
+                let gap = APOTHEM - scatter::hex_reach(p) - rim.contours(p)[1];
+                if gap.abs() > 0.05 {
+                    let peat = slot.ends_with("_peat") || slot.ends_with("_bed");
+                    assert_eq!(gap > 0.0, peat, "{id} {slot} at {p}: {gap}");
+                    seen[usize::from(peat)] += 1;
+                }
+            }
+        }
+        assert!(seen.iter().all(|&n| n > 300), "{seen:?}");
+        let c = TileCatalog::builtin().unwrap();
+        let m = parse_manifest(MANIFEST).unwrap();
+        let def = c.get("swamp_pool").unwrap();
+        let tris = |id: &str| crate::walk::tests::mesh_tris(id, "lod0");
+        let g = scatter::prepare(def, &c, &mut |id| tris(id)).unwrap();
+        let slots = grass_slots(&m, def, &c);
+        let (cell, turn) = (Axial::new(2, -1), 4u8);
+        let rim = Rim::of(def.biome, 0b11_1111, cell, turn);
+        let l = layout_at(3, &g.surface, &slots, &[], None, rim);
+        let root = Quat::from_rotation_y(-f32::from(turn) * std::f32::consts::FRAC_PI_3);
+        let [x, z] = cell.to_world(HEX_RADIUS);
+        let mut on_moss = 0;
+        for b in &l.blades {
+            let past = crate::water::tiles::still_pool_past(&def.pools, b.root.xz()).unwrap();
+            assert!(past > 0.0, "a blade in the water at {}", b.root);
+            let w = root * b.root + Vec3::new(x, 0.0, z);
+            on_moss += usize::from(moss_at(w.xz()) > 0.0);
+        }
+        assert!(l.blades.len() > 400, "{}", l.blades.len());
+        assert_eq!(on_moss, l.blades.len(), "sedge off the moss");
+    }
+
     /// Short sparse sprigs cover all the tundra's moss, as thick beside a covered seam as in the
     /// middle, so no bald or lush strip marks a border inside a group; an open rim is meadow grass.
     #[test]
@@ -1843,7 +2008,7 @@ mod tests {
         let g = scatter::prepare(def, &c, &mut |id| tris(id)).unwrap();
         let slots = grass_slots(&m, def, &c);
         let grow = |covered| {
-            let rim = Rim::of(def.biome, covered);
+            let rim = Rim::of(def.biome, covered, Axial::ORIGIN, 0);
             layout_at(3, &g.surface, &slots, &[], None, rim)
         };
         let depth = |b: &Blade| APOTHEM - scatter::hex_reach(b.root.xz());

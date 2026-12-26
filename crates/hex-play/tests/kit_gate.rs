@@ -5519,22 +5519,36 @@ fn forest_edge_covers_the_base_rim() {
 #[test]
 fn desert_edge_covers_the_base_rim() {
     // The overlay dives from 3.6 m in (`D_END - DIVE_RUN` in `_desert_ground.py`).
-    overlay_covers_the_base_rim("desert", "sand", "sand", 3.5);
+    overlay_covers_the_base_rim("desert_base", "desert", &["desert_base_sand"], "sand", 3.5);
 }
 
 /// The same contract for tundra_tundra_edge over tundra_base (`_tundra_ground.py`, a 3.15 m overlay).
 #[test]
 fn tundra_edge_covers_the_base_rim() {
-    overlay_covers_the_base_rim("tundra", "moss", "snow", 2.75);
+    overlay_covers_the_base_rim("tundra_base", "tundra", &["tundra_base_moss"], "snow", 2.75);
 }
 
-/// `ground`_`ground`_edge and its open-corner variants over `ground`_base, whose open floor is slot
-/// `ground`_base_`floor`; `kind` is the overlay's lane kind and `reach` where its inner dive starts.
-fn overlay_covers_the_base_rim(ground: &str, floor: &str, kind: &str, reach: f32) {
+/// The same contract for swamp_swamp_edge over both swamp bases (`_swamp_ground.py`, a 3.35 m overlay): two
+/// tiles of either kind join under it.
+#[test]
+fn swamp_edge_covers_both_base_rims() {
+    for base in ["swamp_base", "swamp_pool_base"] {
+        overlay_covers_the_base_rim(base, "swamp", &["swamp_peat", "swamp_bed"], "marsh", 2.95);
+    }
+}
+
+/// `ground`_`ground`_edge and its open-corner variants over base `base_id`, whose open floor is
+/// the slots `floors`; `kind` is the overlay's lane kind and `reach` where its inner dive starts.
+fn overlay_covers_the_base_rim(
+    base_id: &str,
+    ground: &str,
+    floors: &[&str],
+    kind: &str,
+    reach: f32,
+) {
     let k = kits().pop().unwrap();
     let find = |id: &str| k.manifest.pieces.iter().find(|p| p.id == id).unwrap();
-    let base = find(&format!("{ground}_base"));
-    let floor = format!("{ground}_base_{floor}");
+    let base = find(base_id);
     let (bd, bb, _) = plain(&k, base).unwrap();
     let tan30 = 30f32.to_radians().tan();
     let mut e = vec![];
@@ -5552,7 +5566,7 @@ fn overlay_covers_the_base_rim(ground: &str, floor: &str, kind: &str, reach: f32
         let (ed, eb, _) = plain(&k, p).unwrap();
         for lod in 0..3 {
             let et = triangles_with_slot(&mesh_named(&ed, &format!("{id}_lod{lod}")).unwrap(), &eb);
-            let bm = mesh_named(&bd, &format!("{ground}_base_lod{lod}")).unwrap();
+            let bm = mesh_named(&bd, &format!("{base_id}_lod{lod}")).unwrap();
             // The overlay lies on all six edges, and the base's relief differs under each.
             let turned: Vec<_> = (0..6)
                 .map(|k| turned(&triangles_with_slot(&bm, &bb), k))
@@ -5566,13 +5580,13 @@ fn overlay_covers_the_base_rim(ground: &str, floor: &str, kind: &str, reach: f32
                     }
                     let Some((h, slot)) = surface_at(bt, x, z) else {
                         e.push(format!(
-                            "{ground}_base LOD{lod} edge {edge}: hole at ({x}, {z})"
+                            "{base_id} LOD{lod} edge {edge}: hole at ({x}, {z})"
                         ));
                         continue;
                     };
                     let depth = APOTHEM - x;
                     if depth > reach {
-                        if slot != floor {
+                        if !floors.contains(&slot) {
                             e.push(format!(
                                 "{id} LOD{lod} edge {edge}: {slot} past the overlay at ({x}, {z})"
                             ));
@@ -6698,18 +6712,22 @@ fn a_borrowed_map_set_is_one_bake_shipped_once() {
 }
 
 /// Water contract §3c: a tile's still pool is drawn by the engine over its base, so the base's
-/// LOD0 basin is the engine's bed (`still_pool_height`) out to `STILL_SHORE_EXACT` past the
+/// LOD0 basin is the engine's bed (`still_pools_height`) out to `STILL_SHORE_EXACT` past the
 /// waterline, no LOD0 ground outside the water's surface disc dips under the waterline (an
-/// undrawn puddle), and the bake report records the tile's pool.
+/// undrawn puddle), and the bake report records the tile's pools.
 #[test]
 fn still_pool_bases_hold_the_engine_basin() {
-    use hex_play::water::tiles::{STILL_SHORE_EXACT, STILL_SURFACE_PAST, still_pool_height};
+    use hex_play::water::tiles::{
+        STILL_SHORE_EXACT, STILL_SURFACE_PAST, still_pool_past, still_pools_height,
+    };
     let kit = kits().pop().unwrap();
     let catalog = hex_core::TileCatalog::builtin().expect("builtin tile catalog");
     let mut e = vec![];
     let mut seen = 0;
     for def in catalog.tiles() {
-        let Some(pool) = def.pool else { continue };
+        let Some(waterline) = def.pools.first().map(|p| p.waterline) else {
+            continue;
+        };
         seen += 1;
         let Some(p) = kit
             .manifest
@@ -6736,14 +6754,13 @@ fn still_pool_bases_hold_the_engine_basin() {
             e.push(format!("{}: mesh {name} missing", p.id));
             continue;
         };
-        let at = Vec2::from(pool.at);
         let (mut shore, mut worst, mut dip) = (0, 0.0f32, None::<[f32; 3]>);
         let ground: Vec<[f32; 3]> = m
             .primitives()
             .filter(|prim| {
                 prim.material()
                     .name()
-                    .is_some_and(|n| n.ends_with("_cap") || n.ends_with("_scree"))
+                    .is_some_and(|n| !n.ends_with("_rock") && !n.ends_with("_skirt"))
             })
             .flat_map(|prim| {
                 prim.reader(|b| Some(&buffers[b.index()]))
@@ -6753,12 +6770,13 @@ fn still_pool_bases_hold_the_engine_basin() {
             })
             .collect();
         for v in ground {
-            let q = Vec2::new(v[0], v[2]).distance(at);
-            if q <= pool.radius + STILL_SHORE_EXACT {
+            let p = Vec2::new(v[0], v[2]);
+            let past = still_pool_past(&def.pools, p).unwrap();
+            if past <= STILL_SHORE_EXACT {
                 shore += 1;
-                worst = worst.max((v[1] - still_pool_height(&pool, q)).abs());
-            } else if q >= pool.radius + STILL_SURFACE_PAST
-                && v[1] < pool.waterline - 1e-3
+                worst = worst.max((v[1] - still_pools_height(&def.pools, p)).abs());
+            } else if past >= STILL_SURFACE_PAST
+                && v[1] < waterline - 1e-3
                 && dist_to_border(v[0], v[2]) > 0.05
                 && dip.is_none_or(|d| v[1] < d[1])
             {
@@ -6776,8 +6794,8 @@ fn still_pool_bases_hold_the_engine_basin() {
         }
         if let Some(v) = dip {
             e.push(format!(
-                "{}: LOD0 ground at {v:?} under the waterline {} outside the water",
-                p.id, pool.waterline
+                "{}: LOD0 ground at {v:?} under the waterline {waterline} outside the water",
+                p.id
             ));
         }
         let report = repo().join(format!("assets-source/kit/{}/bake-report.json", p.id));
@@ -6787,29 +6805,41 @@ fn still_pool_bases_hold_the_engine_basin() {
                 serde_json::from_str::<serde_json::Value>(&t).map_err(|err| err.to_string())
             }) {
             Ok(r) => {
-                let num = |k: &str| r["pool"][k].as_f64().map(|v| v as f32);
-                let centre = &r["pool"]["centreRuntimeXZ"];
-                let got = [
-                    r["poolWaterlineM"].as_f64().map(|v| v as f32),
-                    num("radiusM"),
-                    num("depthM"),
-                    centre[0].as_f64().map(|v| v as f32),
-                    centre[1].as_f64().map(|v| v as f32),
-                ];
-                let want = [
-                    pool.waterline,
-                    pool.radius,
-                    pool.depth,
-                    pool.at[0],
-                    pool.at[1],
-                ];
-                if got
+                // The crater pool's report holds one pool, the swamp's a list.
+                let discs = match r["pools"].as_array() {
+                    Some(list) => list.clone(),
+                    None => {
+                        let mut one = r["pool"].clone();
+                        one["waterlineM"] = r["poolWaterlineM"].clone();
+                        vec![one]
+                    }
+                };
+                let num = |v: &serde_json::Value| v.as_f64().map_or(f32::NAN, |v| v as f32);
+                let got: Vec<[f32; 5]> = discs
                     .iter()
-                    .zip(want)
-                    .any(|(g, w)| g.is_none_or(|g| (g - w).abs() > 0.01))
-                {
+                    .map(|d| {
+                        let at = &d["centreRuntimeXZ"];
+                        [
+                            &d["waterlineM"],
+                            &d["radiusM"],
+                            &d["depthM"],
+                            &at[0],
+                            &at[1],
+                        ]
+                        .map(num)
+                    })
+                    .collect();
+                let want: Vec<[f32; 5]> = def
+                    .pools
+                    .iter()
+                    .map(|p| [p.waterline, p.radius, p.depth, p.at[0], p.at[1]])
+                    .collect();
+                let same = |g: &[f32; 5], w: &[f32; 5]| {
+                    g.iter().zip(w).all(|(g, w)| (g - w).abs() <= 0.01)
+                };
+                if got.len() != want.len() || !got.iter().zip(&want).all(|(g, w)| same(g, w)) {
                     e.push(format!(
-                        "{}: bake report pool {got:?} is not the tile's {want:?}",
+                        "{}: bake report pools {got:?} are not the tile's {want:?}",
                         p.id
                     ));
                 }

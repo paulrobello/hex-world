@@ -1,0 +1,216 @@
+{
+  "command": [
+    "target/release/hex-world",
+    "--script",
+    "docs/checkpoints/swamp/swamp.json",
+    "--size",
+    "1600x1000",
+    "--seed",
+    "1",
+    "--fps",
+    "off",
+    "--tilt",
+    "off",
+    "--scenario",
+    "play",
+    "--clock",
+    "fixed",
+    "--water_clock",
+    "fixed"
+  ],
+  "env": {},
+  "attempts": [
+    {
+      "load_before": [
+        6.7,
+        3.69,
+        3.41
+      ],
+      "exit": 0,
+      "timed_out": false,
+      "seconds": 104.1,
+      "load_after": [
+        2.93,
+        3.19,
+        3.25
+      ],
+      "frames": {
+        "swamp-one-pool": {
+          "mean": 0.317,
+          "luma": 0.3748,
+          "contrast": 0.0687,
+          "problem": null
+        },
+        "swamp-ref-angle": {
+          "mean": 0.306,
+          "luma": 0.3592,
+          "contrast": 0.103,
+          "problem": null
+        },
+        "swamp-pool-50": {
+          "mean": 0.3147,
+          "luma": 0.3715,
+          "contrast": 0.078,
+          "problem": null
+        },
+        "swamp-pool-110": {
+          "mean": 0.2231,
+          "luma": 0.2613,
+          "contrast": 0.0802,
+          "problem": null
+        },
+        "swamp-one": {
+          "mean": 0.2872,
+          "luma": 0.3394,
+          "contrast": 0.0773,
+          "problem": null
+        },
+        "swamp-group": {
+          "mean": 0.2306,
+          "luma": 0.2531,
+          "contrast": 0.1278,
+          "problem": null
+        },
+        "swamp-group-top": {
+          "mean": 0.2841,
+          "luma": 0.3115,
+          "contrast": 0.1256,
+          "problem": null
+        },
+        "swamp-seam-close": {
+          "mean": 0.2185,
+          "luma": 0.2355,
+          "contrast": 0.1342,
+          "problem": null
+        },
+        "swamp-meadow-seam": {
+          "mean": 0.3159,
+          "luma": 0.3602,
+          "contrast": 0.1441,
+          "problem": null
+        },
+        "swamp-forest-seam": {
+          "mean": 0.2268,
+          "luma": 0.2566,
+          "contrast": 0.2268,
+          "problem": null
+        },
+        "swamp-desert-seam": {
+          "mean": 0.4098,
+          "luma": 0.447,
+          "contrast": 0.103,
+          "problem": null
+        },
+        "swamp-tundra-seam": {
+          "mean": 0.2961,
+          "luma": 0.3278,
+          "contrast": 0.1513,
+          "problem": null
+        },
+        "swamp-road": {
+          "mean": 0.2687,
+          "luma": 0.3035,
+          "contrast": 0.1246,
+          "problem": null
+        },
+        "swamp-play": {
+          "mean": 0.2381,
+          "luma": 0.2594,
+          "contrast": 0.1062,
+          "problem": null
+        },
+        "swamp-pool-close": {
+          "mean": 0.2473,
+          "luma": 0.2652,
+          "contrast": 0.1389,
+          "problem": null
+        },
+        "swamp-pool-low": {
+          "mean": 0.2034,
+          "luma": 0.2158,
+          "contrast": 0.2365,
+          "problem": null
+        },
+        "swamp-raised": {
+          "mean": 0.165,
+          "luma": 0.1817,
+          "contrast": 0.1517,
+          "problem": null
+        },
+        "swamp-autumn": {
+          "mean": 0.2306,
+          "luma": 0.2531,
+          "contrast": 0.1276,
+          "problem": null
+        },
+        "swamp-winter": {
+          "mean": 0.6154,
+          "luma": 0.6161,
+          "contrast": 0.0544,
+          "problem": null
+        },
+        "swamp-winter-top": {
+          "mean": 0.6917,
+          "luma": 0.6927,
+          "contrast": 0.0469,
+          "problem": null
+        },
+        "swamp-winter-pool": {
+          "mean": 0.7278,
+          "luma": 0.7272,
+          "contrast": 0.0713,
+          "problem": null
+        },
+        "swamp-wet": {
+          "mean": 0.2107,
+          "luma": 0.2296,
+          "contrast": 0.133,
+          "problem": null
+        },
+        "swamp-wet-pool": {
+          "mean": 0.2264,
+          "luma": 0.2402,
+          "contrast": 0.134,
+          "problem": null
+        },
+        "swamp-night": {
+          "mean": 0.0878,
+          "luma": 0.0891,
+          "contrast": 0.1582,
+          "problem": null
+        },
+        "swamp-lod1": {
+          "mean": 0.2362,
+          "luma": 0.2578,
+          "contrast": 0.1046,
+          "problem": null
+        },
+        "swamp-lod2-far": {
+          "mean": 0.1215,
+          "luma": 0.132,
+          "contrast": 0.1873,
+          "problem": null
+        },
+        "swamp-eye": {
+          "mean": 0.2538,
+          "luma": 0.2579,
+          "contrast": 0.1188,
+          "problem": null
+        },
+        "swamp-eye-rim": {
+          "mean": 0.2984,
+          "luma": 0.3081,
+          "contrast": 0.1564,
+          "problem": null
+        },
+        "swamp-wade": {
+          "mean": 0.2049,
+          "luma": 0.2161,
+          "contrast": 0.1863,
+          "problem": null
+        }
+      },
+      "problems": []
+    }
+  ]
+}

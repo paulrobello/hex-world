@@ -574,6 +574,18 @@
     ]
   },
   {
+    "name": "swamp",
+    "about": "Swamp ground review shots (P6): one tile of each kind, a mixed group, its seams, the pools, a raised tile, autumn, winter, rain, night, far LOD and walk mode",
+    "doc": "Swamp ground review shots (P6, owner SWQ1 to SWQ4 O1): runs `docs/checkpoints/swamp/swamp.json` natively under `caffeinate -d -u` with `--clock fixed --water_clock fixed`. A `swamp_pool` and a `swamp` tile alone in meadow, the first also from ref-1's angle and from 50 and 110 m; a mixed group from the play camera and from above; close-ups of the swamp, meadow, forest, desert and tundra seams and of road tiles through it; the pools at play distance, close up and low; a pool tile raised a level; the group in autumn, in winter with its pools frozen, after rain, at night, at LOD1 and at LOD2 from far; and walk-mode views, one wading. `make_shots.py` there writes the script. Then `python3 docs/checkpoints/swamp/sheet.py` builds `sheet.jpg` with the approved references, and `pair.jpg`, ref-1 beside the engine",
+    "runs": [
+      {
+        "script": "docs/checkpoints/swamp/swamp.json",
+        "out": "docs/checkpoints/swamp",
+        "args": "--scenario play --clock fixed --water_clock fixed"
+      }
+    ]
+  },
+  {
     "name": "volcano-eruption",
     "about": "Volcano eruption review shots (P6): rest, rumble, burst, flow and cooling at noon and night, and reduced motion",
     "doc": "Volcano eruption review shots (P6): runs `docs/checkpoints/volcano-eruption/volcano-eruption.json` (written by `volcano-eruption.py`) natively under `caffeinate -d -u` with `--clock fixed --water_clock fixed`: a volcano at (0, 3) ringed by Meadow, held with `erupt` at fixed seconds. Per hour (`-noon`, `-night`): the whole tile at rest, rumble, burst, flow, cool and ember (`volcano-<phase>-<hour>`), the cone up close (`volcano-<phase>-close-<hour>`) and the crater from above (`volcano-<phase>-crater-<hour>`); then `volcano-play-distance`, `volcano-reduced-motion` and the state dump. The second script, `volcano-lods.json` (`volcano-lods.py`), shows the lava on each LOD through a long lens (`volcano-lod0`, `-fade`, `-lod1` and `-lod2`, each `-flow` and `-cool`) and a channel's banks from close by (`volcano-bank-along`, `-across`). The eruption is held in every frame, so it replays; two runs of the same build on 2026-12-24 wrote 16 of the first script's 30 frames byte for byte, and its 14 noon frames differed by at most 9/255 in scattered pixels. Booked load-sensitive window only",
