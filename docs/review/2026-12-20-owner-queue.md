@@ -551,3 +551,13 @@ Branch `worktree-agent-a50dd00e93fcb02a2` at `e4a9912` (SWQ10), page https://art
 - **SWR3.** Merge the softer ground. O1 yes (recommended) / O2 changes needed.
 - **SWQ13.** Hide the six sides further. O1 no, leave them (recommended) / O2 rebuild the swamp ground with a wider rim, a larger job that moves the approved tufts.
 - **SWQ14.** The softer moss edge up close. O1 keep (recommended) / O2 clear clumps near the camera only, as a follow-up.
+
+## Swamp willow references (2026-12-26)
+
+Owner request, 2026-12-26: "I really love willow trees. Can we add some to the swamp?" `assets-source/refs/swamp_willow/` (ref-1 the two trees, ref-2 the large one on a pool tile, ref-3 bark and leaves), page https://artifacts.pardev.net/a/01a2b3d46e5870589a1daf0310ae68f7. No modelling before approval.
+
+- **WLR1.** Use the three references. O1 yes (recommended) / O2 redo some.
+- **WLQ1.** Which trees. O1 the old broad one and the smaller leaning one (recommended) / O2 only the broad one.
+- **WLQ2.** Height. O1 about 9 m and 6 m (recommended) / O2 about 7 m and 5 m.
+- **WLQ3.** How many. O1 about one on every two swamp tiles (recommended) / O2 about one a tile, denser and dearer to draw.
+- **WLQ4.** Where. O1 mostly beside the pools, leaning over the water where there is room, now and then on the plain tile (recommended) / O2 only beside pools / O3 anywhere on the peat.
