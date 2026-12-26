@@ -1323,7 +1323,7 @@
       "provenance": "assets-source/kit/swamp_base/provenance.json",
       "slots": {
         "swamp_rim": { "tileable": "grass", "masks": true },
-        "swamp_edge": { "tileable": "grass", "masks": true },
+        "swamp_edge": { "tileable": "grass", "masks": true, "bogRim": true },
         "swamp_peat": { "tileable": "peat", "masks": true },
         "swamp_skirt": { "tileable": "soil", "color": [2.5, 2.5, 2.5] } },
       "maps": { "masks": "p1/swamp_base/swamp_base.masks" } },
@@ -1331,7 +1331,7 @@
       "provenance": "assets-source/kit/swamp_pool_base/provenance.json",
       "slots": {
         "swamp_rim": { "tileable": "grass", "masks": true },
-        "swamp_edge": { "tileable": "grass", "masks": true },
+        "swamp_edge": { "tileable": "grass", "masks": true, "bogRim": true },
         "swamp_peat": { "tileable": "peat", "masks": true },
         "swamp_bed": { "tileable": "peat", "masks": true },
         "swamp_skirt": { "tileable": "soil", "color": [2.5, 2.5, 2.5] } },
@@ -1344,19 +1344,19 @@
     { "id": "swamp_swamp_edge_t00", "pack": "swamp", "kind": "edge", "glb": "p1/swamp_swamp_edge_t00/swamp_swamp_edge_t00.glb",
       "provenance": "assets-source/kit/swamp_swamp_edge_t00/provenance.json",
       "slots": {
-        "swamp_swamp_edge_grass": { "tileable": "grass", "masks": true },
+        "swamp_swamp_edge_grass": { "tileable": "grass", "masks": true, "bogRim": true },
         "swamp_swamp_edge_peat": { "tileable": "peat", "masks": true } },
       "maps": { "masks": "p1/swamp_swamp_edge_t00/swamp_swamp_edge_t00.masks" } },
     { "id": "swamp_swamp_edge_t01", "pack": "swamp", "kind": "edge", "glb": "p1/swamp_swamp_edge_t01/swamp_swamp_edge_t01.glb",
       "provenance": "assets-source/kit/swamp_swamp_edge_t01/provenance.json",
       "slots": {
-        "swamp_swamp_edge_grass": { "tileable": "grass", "masks": true },
+        "swamp_swamp_edge_grass": { "tileable": "grass", "masks": true, "bogRim": true },
         "swamp_swamp_edge_peat": { "tileable": "peat", "masks": true } },
       "maps": { "masks": "p1/swamp_swamp_edge_t01/swamp_swamp_edge_t01.masks" } },
     { "id": "swamp_swamp_edge_t10", "pack": "swamp", "kind": "edge", "glb": "p1/swamp_swamp_edge_t10/swamp_swamp_edge_t10.glb",
       "provenance": "assets-source/kit/swamp_swamp_edge_t10/provenance.json",
       "slots": {
-        "swamp_swamp_edge_grass": { "tileable": "grass", "masks": true },
+        "swamp_swamp_edge_grass": { "tileable": "grass", "masks": true, "bogRim": true },
         "swamp_swamp_edge_peat": { "tileable": "peat", "masks": true } },
       "maps": { "masks": "p1/swamp_swamp_edge_t10/swamp_swamp_edge_t10.masks" } },
     { "id": "dead_tree", "pack": "swamp", "kind": "prop", "glb": "p1/dead_tree/dead_tree.glb",

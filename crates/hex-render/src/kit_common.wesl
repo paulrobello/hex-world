@@ -75,6 +75,8 @@ const FLAG_MOTTLE: u32 = 131072u;
 const FLAG_OLD_SNOW: u32 = 262144u;
 // The swamp's peat with the shader's moss over it (`TileSet::bog`; the set must be `planar` too): see `bog`.
 const FLAG_BOG: u32 = 524288u;
+// The dark grass outside the swamp's peat (`Slot::bog_rim`): see `bog_spill`.
+const FLAG_BOG_RIM: u32 = 1048576u;
 
 // Whether COLOR_0 is a coalesced group's slot colour rather than the mouth fan's detail weight.
 fn slot_colors() -> bool {
@@ -216,7 +218,8 @@ fn noise_slope(p: vec2<f32>, seed: u32) -> vec3<f32> {
 
 // The swamp ground's two world-space noises (FLAG_BOG) at world (x, z) `p`: the moss's large patches, its small
 // ones, and the slope of the low swells both make. They run on across tiles and overlays. The slopes come with
-// the values, so a pixel costs two noise samples in each pass. hex_play's `grass::moss_at` is the CPU twin.
+// the values, so a pixel costs two noise samples in each pass (`bog_line` takes two more near a tile's border, in the
+// main pass). hex_play's `grass::moss_at` is the CPU twin.
 struct BogField {
     large: f32,
     small: f32,
@@ -242,7 +245,7 @@ const BOG_RIM: vec3<f32> = vec3(0.088, 0.182, 0.028);
 const BOG_RIM_ROUGH: f32 = 0.86;
 // The bare mud of a pool's bed and margin.
 const BOG_MUD: vec3<f32> = vec3(0.030, 0.022, 0.014);
-// The rim's tall grass between them, in patches: its shaded depth and its blades.
+// The tall grass just outside the moss, in patches: its shaded depth and its blades.
 const BOG_TALL_DEEP: vec3<f32> = vec3(0.012, 0.028, 0.006);
 const BOG_TALL: vec3<f32> = vec3(0.046, 0.094, 0.016);
 // The moss from the bottom of its tufts to their tips.
@@ -252,26 +255,88 @@ const MOSS_TIP: vec3<f32> = vec3(0.105, 0.130, 0.028);
 struct BogGround {
     color: vec3<f32>,
     rough: f32,
-    // The share of open peat, which carries the damp film (kit_material.wesl), and of its hollows, where rain stands.
+    // The share of the ground under the damp film (kit_material.wesl), and of the peat's hollows, where rain stands.
     peat: f32,
     hollow: f32,
+}
+
+// The swamp's edge, drawn apart from the line where the grass and peat sets meet, which keeps the tile's six sides.
+// That line's plain distance (m) from the tile's middle, the widths (m) of the dark grass outside it and of the way in
+// to the open peat inside it (`_swamp_ground.py` RIM, BAND, FADE), and the world grid of tile centres
+// (`Axial::to_world`), all checked by kit_material.rs.
+const BOG_CHANGE: f32 = 12.6064;
+const BOG_BAND: f32 = 0.45;
+const BOG_FADE: f32 = 1.45;
+const BOG_GRID: vec2<f32> = vec2(27.7128, 48.0);
+// Half the width (m) over which the moss thins out into the grass.
+const BOG_FEATHER: f32 = 0.25;
+// The moss there, before its tufts.
+const BOG_EDGE_MOSS: vec3<f32> = vec3(0.062, 0.098, 0.018);
+
+// The inverse of smoothstep's curve: COLOR_0 A back to the plain way across its band.
+fn unsmooth(a: f32) -> f32 {
+    return 0.5 - sin(asin(clamp(1.0 - 2.0 * a, -1.0, 1.0)) / 3.0);
+}
+
+// How far (m) inside the line where the sets meet the moss starts at world (x, z) `p`, negative outside it: a rough
+// round shape about the tile's middle, cut back at the corners, with bays metres long and an edge frayed over
+// a hand or two. Only for ground near a tile's border: it has no direction at the middle.
+fn bog_line(field: BogField, p: vec2<f32>) -> f32 {
+    let even = p - BOG_GRID * round(p / BOG_GRID);
+    let odd = p - BOG_GRID * (round(p / BOG_GRID - 0.5) + 0.5);
+    let at = abs(select(odd, even, dot(even, even) < dot(odd, odd)));
+    let facing = max(at.x, 0.5 * at.x + 0.8660254 * at.y) / length(at);
+    let bay = wind::value_noise(vec2(0.92 * p.x + 0.39 * p.y, 0.92 * p.y - 0.39 * p.x) / 4.3, 0x4d1bu) - 0.5;
+    let rag = wind::value_noise(vec2(0.6 * p.x - 0.8 * p.y, 0.6 * p.y + 0.8 * p.x) / 0.42, 0x33a9u) - 0.5;
+    let reach = 12.6 + 4.0 * bay + (field.large - 0.5) + 1.3 * (field.small - 0.5);
+    return clamp(BOG_CHANGE - reach * facing, -0.28, 1.25) + 0.75 * rag;
+}
+
+fn bog_edge_moss(field: BogField) -> vec3<f32> {
+    return BOG_EDGE_MOSS * (1.0 + (field.small - 0.5) * vec3(0.7, 0.15, -0.1));
+}
+
+// The share of moss over the dark grass outside the peat (FLAG_BOG_RIM) at world (x, z) `p`, by its COLOR_0 A `detail`
+// (`_swamp_ground.py` `rim_color`: 1 on plain grass, 0 where the sets meet, where it equals `bog`'s). None is left where
+// the grass is plain, so none reaches the tile's border.
+fn bog_spill(field: BogField, detail: f32, p: vec2<f32>) -> f32 {
+    let past = BOG_BAND * (unsmooth(1.0 - detail) - 1.0);
+    let line = bog_line(field, p);
+    return smoothstep(line - BOG_FEATHER, line + BOG_FEATHER, past) * smoothstep(-0.44, -0.2, past);
 }
 
 // The swamp ground: the peat set's `albedo` and `orm` (G its roughness, R and B the moss's clumps and tufts,
 // `mat_peat.py`) under moss, by `field` and COLOR_0 `ground` (`_swamp_ground.py` `ground_color`: R the moss bias,
 // 0.5 for none; G the bare wet pool bed, which is smooth mud so no grain breaks a waterline; A the way in from
-// the grass rim, over which tall dark grass in patches breaks up into the open ground).
-fn bog(albedo: vec3<f32>, orm: vec3<f32>, field: BogField, ground: vec4<f32>) -> BogGround {
-    let grow = 0.62 * field.large + 0.38 * field.small + 0.42 * (orm.r - 0.5) + 1.1 * (ground.r - 0.5);
-    let moss = smoothstep(0.47, 0.55, grow) * (1.0 - ground.g);
+// the grass rim, over which the grass thins out at `bog_line` of world (x, z) `p`). The peat grades into the moss: a narrow
+// step by the clumps would break into hard dark flecks far away.
+fn bog(albedo: vec3<f32>, orm: vec3<f32>, field: BogField, ground: vec4<f32>, p: vec2<f32>) -> BogGround {
+    let lie = 0.62 * field.large + 0.38 * field.small + 1.1 * (ground.r - 0.5);
+    let clump = orm.r - 0.5;
+    let tuft = orm.b - 0.5;
+    let moss = smoothstep(0.38, 0.64, lie + 0.17 * clump + 0.14 * tuft) * (1.0 - ground.g);
     let green = mix(MOSS_DEEP, MOSS_TIP, orm.b) * (1.0 + (field.small - 0.5) * vec3(0.7, 0.15, -0.1));
     let peat = mix(vec3(1.45, 1.55, 1.30) * albedo, BOG_MUD, 0.9 * ground.g);
-    let rough = mix(mix(orm.g, 0.40, ground.g), 0.94, moss);
-    let between = 4.0 * ground.a * (1.0 - ground.a);
-    let open = smoothstep(0.52, 0.72, ground.a + between * (0.70 * (field.large - 0.5) + 0.90 * (field.small - 0.5) + 0.45 * (orm.r - 0.5)));
-    let patches = smoothstep(0.0, 0.15, ground.a) * smoothstep(0.42, 0.52, 0.55 * field.small + 0.45 * orm.r);
-    let short_grass = BOG_RIM * (1.0 + 0.7 * (orm.b - 0.5) * smoothstep(0.0, 0.2, ground.a));
-    let grass = mix(short_grass, mix(BOG_TALL_DEEP, BOG_TALL, orm.b), patches);
-    let hollow = open * (1.0 - smoothstep(0.31, 0.36, grow));
-    return BogGround(mix(grass, mix(peat, green, moss), open), mix(BOG_RIM_ROUGH, rough, open), open * (1.0 - moss), hollow);
+    var color = mix(peat, green, moss);
+    // Thin moss is already dull, and the film leaves only thick moss: gloss that followed the moss's edge would glint.
+    var rough = mix(mix(orm.g, 0.40, ground.g), 0.94, smoothstep(0.0, 0.45, moss));
+    var film = 1.0 - smoothstep(0.5, 1.0, moss);
+    var hollow = (1.0 - moss) * (1.0 - smoothstep(0.31, 0.36, lie + 0.42 * clump));
+    if (ground.a < 1.0) {
+        let way = unsmooth(ground.a);
+        let past = BOG_FADE * way;
+        // The set's own grain, none where the sets meet.
+        let own = smoothstep(0.0, 0.25, way);
+        let line = bog_line(field, p) - own * (0.40 * clump + 0.17 * tuft);
+        let inner = smoothstep(0.90, 1.0, way);
+        let open = max(smoothstep(line - BOG_FEATHER, line + BOG_FEATHER, past), inner);
+        let deep = max(smoothstep(line, line + 0.8, past), inner) * own;
+        let patches = own * smoothstep(line - 0.7, line + 0.15, past) * smoothstep(0.32, 0.68, 0.5 * field.small + 0.5 * orm.r);
+        let grass = mix(BOG_RIM * (1.0 + 0.7 * tuft * own), mix(BOG_TALL_DEEP, BOG_TALL, orm.b), 0.6 * patches);
+        color = mix(grass, mix(bog_edge_moss(field) * (1.0 + 0.9 * tuft * own), color, deep), open);
+        rough = mix(mix(BOG_RIM_ROUGH, 0.94, open), rough, open * deep);
+        film *= open * deep;
+        hollow *= open * deep;
+    }
+    return BogGround(color, rough, film, hollow);
 }

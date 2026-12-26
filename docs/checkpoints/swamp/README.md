@@ -11,9 +11,9 @@ Approved for merge by the owner 2026-12-25 (SWR1, SWQ5 to SWQ8, all O1). The pea
 
 ## The ground
 
-- The peat and moss shader takes two noise samples per pixel in the main pass and two in the prepass. The tundra takes seven in the main pass.
+- The peat and moss shader takes two noise samples per pixel in the main pass and two in the prepass. Since `docs/checkpoints/swamp-blend/` the band along an open edge takes four in the main pass, and so does the dark grass just outside it. The tundra takes seven in the main pass.
 - The moss's clumps and tufts ride in spare channels of the `peat` set, so the ground binds no new texture.
-- An even, dark film of water on the peat gives its sheen. The first film followed the peat's roughness, so its smooth texels mirrored ten times what their neighbours did and broke into pale specks toward the sun. `glint.jpg` shows both, before on the left: dry, in rain, late and at night. In winter the old specks showed through the snow as yellowish dots, and those are gone. The other stills here, `sheet.jpg` and `pair.jpg` were shot again with it and with the rim tufts and paler sedge (`docs/checkpoints/swamp-rim/`). From the high camera the darker peat meets the moss in hard-edged dark flecks. Rain stands in its hollows as smooth puddles, by the noise the moss already reads.
+- An even, dark film of water on the peat gives its sheen. The first film followed the peat's roughness, so its smooth texels mirrored ten times what their neighbours did and broke into pale specks toward the sun. `glint.jpg` shows both, before on the left: dry, in rain, late and at night. In winter the old specks showed through the snow as yellowish dots, and those are gone. The other stills here, `sheet.jpg` and `pair.jpg` were shot again with it and with the rim tufts and paler sedge (`docs/checkpoints/swamp-rim/`). From the high camera the darker peat met the moss in hard-edged dark flecks; it grades into it since `docs/checkpoints/swamp-blend/`. Rain stands in its hollows as smooth puddles, by the noise the moss already reads.
 - The rim's tall dark grass is drawn in the ground, in patches, because blades draw only near the camera.
 
 | Piece | LOD0 | LOD1 | LOD2 |
@@ -84,7 +84,7 @@ Kit draws at the road view, 61 tiles: 709 in all, of which the swamp's ground is
 ## Differences from ref-1
 
 - **Pools:** they are cloudier and paler than ref-1's, whose water is clear and dark and mirrors the reeds and trees sharply. Reflections of trees show only where the tree is on screen, and not at the Low tier.
-- **Rim:** the standing tufts of tall dark grass are in `docs/checkpoints/swamp-rim/`. From 110 m a lone tile still shows its hexagon in meadow, because the ground's painted rim shows between them.
+- **Rim:** the standing tufts of tall dark grass are in `docs/checkpoints/swamp-rim/`. From 110 m a lone tile showed its hexagon in meadow, because the ground's painted rim showed between them; `docs/checkpoints/swamp-blend/` frays and rounds that rim.
 - **Peat:** its film is now even and dark, without ref-1's fine bright glints on the wettest mud.
 - **Sedge:** paler and more olive since (`docs/checkpoints/swamp-rim/`), and paler than ref-3's.
 - **Cattails:** clumps stand along the banks, less dense than ref-1's stands.

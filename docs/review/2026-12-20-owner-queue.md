@@ -551,6 +551,7 @@ Branch `worktree-agent-a50dd00e93fcb02a2` at `e4a9912` (SWQ10), page https://art
 - **SWR3.** Merge the softer ground. O1 yes (recommended) / O2 changes needed.
 - **SWQ13.** Hide the six sides further. O1 no, leave them (recommended) / O2 rebuild the swamp ground with a wider rim, a larger job that moves the approved tufts.
 - **SWQ14.** The softer moss edge up close. O1 keep (recommended) / O2 clear clumps near the camera only, as a follow-up.
+- **ANSWER** (owner, 2026-12-26: "approved, merge the softer ground with all recommendations"): SWR3, SWQ13 and SWQ14, all O1.
 
 ## Swamp willow references (2026-12-26)
 

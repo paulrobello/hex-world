@@ -170,12 +170,22 @@ fn fragment(in: VertexOutput, @builtin(front_facing) is_front: bool) -> Fragment
         var metal = orm.b;
         @if(VERTEX_COLORS) {
         if (boggy) {
-            let ground = kit_common::bog(albedo.rgb, orm.rgb, bog, in.color);
+            let ground = kit_common::bog(albedo.rgb, orm.rgb, bog, in.color, in.world_position.xz);
             base = ground.color;
             rough = ground.rough;
             metal = 0.0;
             peat = ground.peat;
             hollow = ground.hollow;
+        }
+        }
+        // The dark grass outside the swamp's peat: its moss spills over in places.
+        @if(VERTEX_COLORS) {
+        if ((kit_common::kit.flags & kit_common::FLAG_BOG_RIM) != 0u) {
+            let p = in.world_position.xz;
+            let field = kit_common::bog_field(p);
+            let spill = kit_common::bog_spill(field, in.color.a, p);
+            base = mix(base, kit_common::bog_edge_moss(field), spill);
+            rough = mix(rough, 0.94, spill);
         }
         }
         // Old snow (the tundra's patches): a sheet of the moss it lies on, white where `old_snow` leaves it

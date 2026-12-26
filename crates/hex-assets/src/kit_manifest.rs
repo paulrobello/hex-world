@@ -258,6 +258,11 @@ pub struct Slot {
     /// covers the world, the slot turns back into that ground, so the cover shows no outline of it.
     #[serde(default)]
     pub old_snow: bool,
+    /// The dark grass just outside the swamp's peat (`kit_common.wesl` `bog_spill`): the shader lets the moss
+    /// spill over it, so the swamp's edge need not follow the line where the grass and peat sets meet. Only on
+    /// a grass slot whose COLOR_0 is `_swamp_ground.py` `rim_color`.
+    #[serde(default)]
+    pub bog_rim: bool,
 }
 
 /// A blossom slot's mean linear colours, from its bake report (`blossomHook`): out of season each

@@ -9,7 +9,7 @@ The three look fixes the owner asked for after the swamp merged (SWQ6 O1, SWQ7 O
 - **Tests.** No other prop moved on the swamp, the tundra or the desert, and the approved straw and sedge stand where they stood. An edge between two swamp tiles of either kind has none, and the same tufts return when the neighbour goes.
 - **Tone.** In the 50 m still a tuft is 0.37 times as bright as the open meadow. In ref-1 the tufts are 0.37 to 0.51 times as bright as its grass.
 
-**Does a lone tile still show its hexagon?** At 50 m its outline is broken up on every side. At 110 m it is only partly met: the edge is ragged, but the six sides can still be made out. What is left is the ground's own painted rim and the colour change from peat to grass, which the ground shader draws, and a tuft may not cross the tile's border to hide it.
+**Does a lone tile still show its hexagon?** At 50 m its outline is broken up on every side. At 110 m it is only partly met: the edge is ragged, but the six sides can still be made out. What is left is the ground's own painted rim and the colour change from peat to grass, which the ground shader draws, and a tuft may not cross the tile's border to hide it. The ground's rim was changed afterwards (`docs/checkpoints/swamp-blend/`).
 
 ## Sedge
 

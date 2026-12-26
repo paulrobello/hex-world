@@ -84,6 +84,8 @@ pub const FLAG_MOTTLE: u32 = 131072;
 pub const FLAG_OLD_SNOW: u32 = 262144;
 /// The swamp's peat under the shader's moss (`TileSet::bog`, `kit_common.wesl` `bog`).
 pub const FLAG_BOG: u32 = 524288;
+/// The dark grass outside the swamp's peat, which its moss spills over (`Slot::bog_rim`, `kit_common.wesl` `bog_spill`).
+pub const FLAG_BOG_RIM: u32 = 1048576;
 
 /// The tunnel bore pieces: their interior slots and the road or rail surface they carry are
 /// sheltered from the weather.
@@ -197,6 +199,8 @@ pub struct SlotRequests {
     pub bog: bool,
     /// Old snow on the set's ground (`Slot::old_snow`).
     pub old_snow: bool,
+    /// The swamp's moss spills over the slot (`Slot::bog_rim`).
+    pub bog_rim: bool,
     /// The tile is mapped on UV0 scaled by this factor, not in world space (`Slot::tile_uv_scale`).
     pub tile_uv_scale: Option<f32>,
     pub unique: Vec<(Channel, MapRequest)>,
@@ -283,6 +287,7 @@ pub fn slot_requests(
         out.mottle = set.mottle;
         out.bog = set.bog;
         out.old_snow = slot.old_snow;
+        out.bog_rim = slot.bog_rim;
     }
     if slot.unique {
         for ch in [
@@ -341,6 +346,9 @@ pub fn params_for(r: &SlotRequests, hooks: KitHooks) -> KitParams {
         }
         if r.old_snow {
             flags |= FLAG_OLD_SNOW;
+        }
+        if r.bog_rim {
+            flags |= FLAG_BOG_RIM;
         }
     }
     if r.masks.is_some() {
@@ -500,6 +508,7 @@ pub fn build_material(
 mod tests {
     use super::*;
     use hex_assets::{TextureFamily, parse_manifest};
+    use hex_core::HEX_RADIUS;
 
     const M: &str = r#"{"version":1,
       "materials":{"grass":{"tileM":2.0,"maps":{"albedo":"s/g.albedo","normal":"s/g.normal","orm":"s/g.orm"}}},
@@ -717,6 +726,40 @@ mod tests {
         let py = include_str!("../../../scripts/blender/kit/_swamp_ground.py");
         assert!(py.contains("RIM_DARK = np.array([0.088, 0.182, 0.028])"));
         assert!(common.contains("const BOG_RIM: vec3<f32> = vec3(0.088, 0.182, 0.028);"));
+    }
+
+    /// The dark grass outside the peat, and nothing else, takes the moss's spill, and the shader's edge rests on the
+    /// generator's distances and on the grid the tiles stand on.
+    #[test]
+    fn bog_rim_flag_and_its_distances() {
+        let m = parse_manifest(include_str!("../../../assets/kit/manifest.json")).unwrap();
+        let mut seen = 0;
+        for p in &m.pieces {
+            for (name, slot) in &p.slots {
+                let r = slot_requests(&m, p, slot, TextureFamily::Bc7).unwrap();
+                let on = params_for(&r, KitHooks::None).flags & FLAG_BOG_RIM != 0;
+                let rim = ["swamp_edge", "swamp_swamp_edge_grass"].contains(&name.as_str());
+                assert_eq!(on, rim, "{} {name}", p.id);
+                seen += usize::from(on);
+            }
+        }
+        assert_eq!(seen, 5);
+        let common = include_str!("kit_common.wesl");
+        assert!(common.contains(&format!("const FLAG_BOG_RIM: u32 = {FLAG_BOG_RIM}u;")));
+        let py = include_str!("../../../scripts/blender/kit/_swamp_ground.py");
+        assert!(py.contains("RIM, BAND, FADE, WOBBLE = 0.80, 0.45, 1.45, 0.75"));
+        let across = HEX_RADIUS * 3f32.sqrt();
+        for line in [
+            format!("const BOG_CHANGE: f32 = {:.4};", across / 2.0 - 0.80 - 0.45),
+            "const BOG_BAND: f32 = 0.45;".into(),
+            "const BOG_FADE: f32 = 1.45;".into(),
+            format!(
+                "const BOG_GRID: vec2<f32> = vec2({across:.4}, {:.1});",
+                HEX_RADIUS * 3.0
+            ),
+        ] {
+            assert!(common.contains(&line), "{line}");
+        }
     }
 
     /// A `wetBand` slot takes the live band with the swash amplitude and its tint's wetness; every
