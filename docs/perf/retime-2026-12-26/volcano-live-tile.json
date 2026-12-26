@@ -1,0 +1,650 @@
+[
+ {
+  "round": 0,
+  "view": "tile",
+  "arm": "rest",
+  "mean": 5.95,
+  "p50": 5.94,
+  "p95": 6.19,
+  "phase": "rest",
+  "t": null,
+  "held": true,
+  "adapter": "Apple M6 | Metal | IntegratedGpu | ",
+  "backup": [
+   null,
+   null
+  ],
+  "load_before": 2.34423828125,
+  "load_after": 2.83154296875
+ },
+ {
+  "round": 0,
+  "view": "tile",
+  "arm": "live4",
+  "mean": 6.03,
+  "p50": 6.02,
+  "p95": 6.27,
+  "phase": "flow",
+  "t": 7.6,
+  "held": false,
+  "adapter": "Apple M6 | Metal | IntegratedGpu | ",
+  "backup": [
+   null,
+   null
+  ],
+  "load_before": 2.34423828125,
+  "load_after": 2.83154296875
+ },
+ {
+  "round": 0,
+  "view": "tile",
+  "arm": "live8",
+  "mean": 6.16,
+  "p50": 6.15,
+  "p95": 6.42,
+  "phase": "flow",
+  "t": 11.7,
+  "held": false,
+  "adapter": "Apple M6 | Metal | IntegratedGpu | ",
+  "backup": [
+   null,
+   null
+  ],
+  "load_before": 2.34423828125,
+  "load_after": 2.83154296875
+ },
+ {
+  "round": 0,
+  "view": "tile",
+  "arm": "live12",
+  "mean": 6.34,
+  "p50": 6.34,
+  "p95": 6.57,
+  "phase": "flow",
+  "t": 15.8,
+  "held": false,
+  "adapter": "Apple M6 | Metal | IntegratedGpu | ",
+  "backup": [
+   null,
+   null
+  ],
+  "load_before": 2.34423828125,
+  "load_after": 2.83154296875
+ },
+ {
+  "round": 0,
+  "view": "tile",
+  "arm": "live16",
+  "mean": 6.29,
+  "p50": 6.28,
+  "p95": 6.58,
+  "phase": "cool",
+  "t": 19.8,
+  "held": false,
+  "adapter": "Apple M6 | Metal | IntegratedGpu | ",
+  "backup": [
+   null,
+   null
+  ],
+  "load_before": 2.34423828125,
+  "load_after": 2.83154296875
+ },
+ {
+  "round": 0,
+  "view": "tile",
+  "arm": "rest2",
+  "mean": 5.94,
+  "p50": 5.93,
+  "p95": 6.18,
+  "phase": "rest",
+  "t": null,
+  "held": true,
+  "adapter": "Apple M6 | Metal | IntegratedGpu | ",
+  "backup": [
+   null,
+   null
+  ],
+  "load_before": 2.34423828125,
+  "load_after": 2.83154296875
+ },
+ {
+  "round": 1,
+  "view": "tile",
+  "arm": "live4",
+  "mean": 6.04,
+  "p50": 6.03,
+  "p95": 6.3,
+  "phase": "flow",
+  "t": 7.6,
+  "held": false,
+  "adapter": "Apple M6 | Metal | IntegratedGpu | ",
+  "backup": [
+   null,
+   null
+  ],
+  "load_before": 2.32421875,
+  "load_after": 3.11181640625
+ },
+ {
+  "round": 1,
+  "view": "tile",
+  "arm": "live8",
+  "mean": 6.18,
+  "p50": 6.18,
+  "p95": 6.43,
+  "phase": "flow",
+  "t": 11.7,
+  "held": false,
+  "adapter": "Apple M6 | Metal | IntegratedGpu | ",
+  "backup": [
+   null,
+   null
+  ],
+  "load_before": 2.32421875,
+  "load_after": 3.11181640625
+ },
+ {
+  "round": 1,
+  "view": "tile",
+  "arm": "live12",
+  "mean": 6.35,
+  "p50": 6.35,
+  "p95": 6.61,
+  "phase": "flow",
+  "t": 15.8,
+  "held": false,
+  "adapter": "Apple M6 | Metal | IntegratedGpu | ",
+  "backup": [
+   null,
+   null
+  ],
+  "load_before": 2.32421875,
+  "load_after": 3.11181640625
+ },
+ {
+  "round": 1,
+  "view": "tile",
+  "arm": "live16",
+  "mean": 6.3,
+  "p50": 6.29,
+  "p95": 6.56,
+  "phase": "cool",
+  "t": 19.8,
+  "held": false,
+  "adapter": "Apple M6 | Metal | IntegratedGpu | ",
+  "backup": [
+   null,
+   null
+  ],
+  "load_before": 2.32421875,
+  "load_after": 3.11181640625
+ },
+ {
+  "round": 1,
+  "view": "tile",
+  "arm": "rest2",
+  "mean": 5.95,
+  "p50": 5.94,
+  "p95": 6.2,
+  "phase": "rest",
+  "t": null,
+  "held": true,
+  "adapter": "Apple M6 | Metal | IntegratedGpu | ",
+  "backup": [
+   null,
+   null
+  ],
+  "load_before": 2.32421875,
+  "load_after": 3.11181640625
+ },
+ {
+  "round": 1,
+  "view": "tile",
+  "arm": "rest",
+  "mean": 5.95,
+  "p50": 5.95,
+  "p95": 6.17,
+  "phase": "rest",
+  "t": null,
+  "held": true,
+  "adapter": "Apple M6 | Metal | IntegratedGpu | ",
+  "backup": [
+   null,
+   null
+  ],
+  "load_before": 2.32421875,
+  "load_after": 3.11181640625
+ },
+ {
+  "round": 2,
+  "view": "tile",
+  "arm": "live8",
+  "mean": 6.17,
+  "p50": 6.16,
+  "p95": 6.43,
+  "phase": "flow",
+  "t": 11.7,
+  "held": false,
+  "adapter": "Apple M6 | Metal | IntegratedGpu | ",
+  "backup": [
+   null,
+   null
+  ],
+  "load_before": 2.47607421875,
+  "load_after": 1.8076171875
+ },
+ {
+  "round": 2,
+  "view": "tile",
+  "arm": "live12",
+  "mean": 6.33,
+  "p50": 6.33,
+  "p95": 6.6,
+  "phase": "flow",
+  "t": 15.8,
+  "held": false,
+  "adapter": "Apple M6 | Metal | IntegratedGpu | ",
+  "backup": [
+   null,
+   null
+  ],
+  "load_before": 2.47607421875,
+  "load_after": 1.8076171875
+ },
+ {
+  "round": 2,
+  "view": "tile",
+  "arm": "live16",
+  "mean": 6.3,
+  "p50": 6.29,
+  "p95": 6.54,
+  "phase": "cool",
+  "t": 19.8,
+  "held": false,
+  "adapter": "Apple M6 | Metal | IntegratedGpu | ",
+  "backup": [
+   null,
+   null
+  ],
+  "load_before": 2.47607421875,
+  "load_after": 1.8076171875
+ },
+ {
+  "round": 2,
+  "view": "tile",
+  "arm": "rest2",
+  "mean": 5.94,
+  "p50": 5.93,
+  "p95": 6.19,
+  "phase": "rest",
+  "t": null,
+  "held": true,
+  "adapter": "Apple M6 | Metal | IntegratedGpu | ",
+  "backup": [
+   null,
+   null
+  ],
+  "load_before": 2.47607421875,
+  "load_after": 1.8076171875
+ },
+ {
+  "round": 2,
+  "view": "tile",
+  "arm": "rest",
+  "mean": 5.95,
+  "p50": 5.94,
+  "p95": 6.19,
+  "phase": "rest",
+  "t": null,
+  "held": true,
+  "adapter": "Apple M6 | Metal | IntegratedGpu | ",
+  "backup": [
+   null,
+   null
+  ],
+  "load_before": 2.47607421875,
+  "load_after": 1.8076171875
+ },
+ {
+  "round": 2,
+  "view": "tile",
+  "arm": "live4",
+  "mean": 6.02,
+  "p50": 6.03,
+  "p95": 6.24,
+  "phase": "flow",
+  "t": 7.6,
+  "held": false,
+  "adapter": "Apple M6 | Metal | IntegratedGpu | ",
+  "backup": [
+   null,
+   null
+  ],
+  "load_before": 2.47607421875,
+  "load_after": 1.8076171875
+ },
+ {
+  "round": 3,
+  "view": "tile",
+  "arm": "live12",
+  "mean": 6.29,
+  "p50": 6.29,
+  "p95": 6.54,
+  "phase": "flow",
+  "t": 15.8,
+  "held": false,
+  "adapter": "Apple M6 | Metal | IntegratedGpu | ",
+  "backup": [
+   "MountingDiskImage",
+   "HealthCheckFsck"
+  ],
+  "load_before": 1.6015625,
+  "load_after": 2.03857421875
+ },
+ {
+  "round": 3,
+  "view": "tile",
+  "arm": "live16",
+  "mean": 6.28,
+  "p50": 6.27,
+  "p95": 6.54,
+  "phase": "cool",
+  "t": 19.8,
+  "held": false,
+  "adapter": "Apple M6 | Metal | IntegratedGpu | ",
+  "backup": [
+   "MountingDiskImage",
+   "HealthCheckFsck"
+  ],
+  "load_before": 1.6015625,
+  "load_after": 2.03857421875
+ },
+ {
+  "round": 3,
+  "view": "tile",
+  "arm": "rest2",
+  "mean": 5.92,
+  "p50": 5.92,
+  "p95": 6.15,
+  "phase": "rest",
+  "t": null,
+  "held": true,
+  "adapter": "Apple M6 | Metal | IntegratedGpu | ",
+  "backup": [
+   "MountingDiskImage",
+   "HealthCheckFsck"
+  ],
+  "load_before": 1.6015625,
+  "load_after": 2.03857421875
+ },
+ {
+  "round": 3,
+  "view": "tile",
+  "arm": "rest",
+  "mean": 5.94,
+  "p50": 5.92,
+  "p95": 6.21,
+  "phase": "rest",
+  "t": null,
+  "held": true,
+  "adapter": "Apple M6 | Metal | IntegratedGpu | ",
+  "backup": [
+   "MountingDiskImage",
+   "HealthCheckFsck"
+  ],
+  "load_before": 1.6015625,
+  "load_after": 2.03857421875
+ },
+ {
+  "round": 3,
+  "view": "tile",
+  "arm": "live4",
+  "mean": 6.02,
+  "p50": 6.01,
+  "p95": 6.44,
+  "phase": "flow",
+  "t": 7.6,
+  "held": false,
+  "adapter": "Apple M6 | Metal | IntegratedGpu | ",
+  "backup": [
+   "MountingDiskImage",
+   "HealthCheckFsck"
+  ],
+  "load_before": 1.6015625,
+  "load_after": 2.03857421875
+ },
+ {
+  "round": 3,
+  "view": "tile",
+  "arm": "live8",
+  "mean": 6.16,
+  "p50": 6.15,
+  "p95": 6.56,
+  "phase": "flow",
+  "t": 11.7,
+  "held": false,
+  "adapter": "Apple M6 | Metal | IntegratedGpu | ",
+  "backup": [
+   "MountingDiskImage",
+   "HealthCheckFsck"
+  ],
+  "load_before": 1.6015625,
+  "load_after": 2.03857421875
+ },
+ {
+  "round": 4,
+  "view": "tile",
+  "arm": "live16",
+  "mean": 6.29,
+  "p50": 6.27,
+  "p95": 6.85,
+  "phase": "cool",
+  "t": 19.8,
+  "held": false,
+  "adapter": "Apple M6 | Metal | IntegratedGpu | ",
+  "backup": [
+   "Copying",
+   "Copying"
+  ],
+  "load_before": 2.23046875,
+  "load_after": 2.62841796875
+ },
+ {
+  "round": 4,
+  "view": "tile",
+  "arm": "rest2",
+  "mean": 5.94,
+  "p50": 5.92,
+  "p95": 6.38,
+  "phase": "rest",
+  "t": null,
+  "held": true,
+  "adapter": "Apple M6 | Metal | IntegratedGpu | ",
+  "backup": [
+   "Copying",
+   "Copying"
+  ],
+  "load_before": 2.23046875,
+  "load_after": 2.62841796875
+ },
+ {
+  "round": 4,
+  "view": "tile",
+  "arm": "rest",
+  "mean": 5.97,
+  "p50": 5.96,
+  "p95": 6.32,
+  "phase": "rest",
+  "t": null,
+  "held": true,
+  "adapter": "Apple M6 | Metal | IntegratedGpu | ",
+  "backup": [
+   "Copying",
+   "Copying"
+  ],
+  "load_before": 2.23046875,
+  "load_after": 2.62841796875
+ },
+ {
+  "round": 4,
+  "view": "tile",
+  "arm": "live4",
+  "mean": 6.18,
+  "p50": 6.18,
+  "p95": 6.58,
+  "phase": "flow",
+  "t": 7.7,
+  "held": false,
+  "adapter": "Apple M6 | Metal | IntegratedGpu | ",
+  "backup": [
+   "Copying",
+   "Copying"
+  ],
+  "load_before": 2.23046875,
+  "load_after": 2.62841796875
+ },
+ {
+  "round": 4,
+  "view": "tile",
+  "arm": "live8",
+  "mean": 6.41,
+  "p50": 6.39,
+  "p95": 6.83,
+  "phase": "flow",
+  "t": 11.9,
+  "held": false,
+  "adapter": "Apple M6 | Metal | IntegratedGpu | ",
+  "backup": [
+   "Copying",
+   "Copying"
+  ],
+  "load_before": 2.23046875,
+  "load_after": 2.62841796875
+ },
+ {
+  "round": 4,
+  "view": "tile",
+  "arm": "live12",
+  "mean": 6.64,
+  "p50": 6.62,
+  "p95": 7.03,
+  "phase": "flow",
+  "t": 16,
+  "held": false,
+  "adapter": "Apple M6 | Metal | IntegratedGpu | ",
+  "backup": [
+   "Copying",
+   "Copying"
+  ],
+  "load_before": 2.23046875,
+  "load_after": 2.62841796875
+ },
+ {
+  "round": 5,
+  "view": "tile",
+  "arm": "rest2",
+  "mean": 5.9,
+  "p50": 5.9,
+  "p95": 6.19,
+  "phase": "rest",
+  "t": null,
+  "held": true,
+  "adapter": "Apple M6 | Metal | IntegratedGpu | ",
+  "backup": [
+   "Copying",
+   null
+  ],
+  "load_before": 2.76025390625,
+  "load_after": 3.55419921875
+ },
+ {
+  "round": 5,
+  "view": "tile",
+  "arm": "rest",
+  "mean": 5.89,
+  "p50": 5.87,
+  "p95": 6.18,
+  "phase": "rest",
+  "t": null,
+  "held": true,
+  "adapter": "Apple M6 | Metal | IntegratedGpu | ",
+  "backup": [
+   "Copying",
+   null
+  ],
+  "load_before": 2.76025390625,
+  "load_after": 3.55419921875
+ },
+ {
+  "round": 5,
+  "view": "tile",
+  "arm": "live4",
+  "mean": 5.99,
+  "p50": 5.98,
+  "p95": 6.3,
+  "phase": "flow",
+  "t": 7.6,
+  "held": false,
+  "adapter": "Apple M6 | Metal | IntegratedGpu | ",
+  "backup": [
+   "Copying",
+   null
+  ],
+  "load_before": 2.76025390625,
+  "load_after": 3.55419921875
+ },
+ {
+  "round": 5,
+  "view": "tile",
+  "arm": "live8",
+  "mean": 6.2,
+  "p50": 6.18,
+  "p95": 6.67,
+  "phase": "flow",
+  "t": 11.7,
+  "held": false,
+  "adapter": "Apple M6 | Metal | IntegratedGpu | ",
+  "backup": [
+   "Copying",
+   null
+  ],
+  "load_before": 2.76025390625,
+  "load_after": 3.55419921875
+ },
+ {
+  "round": 5,
+  "view": "tile",
+  "arm": "live12",
+  "mean": 6.52,
+  "p50": 6.51,
+  "p95": 6.96,
+  "phase": "flow",
+  "t": 15.9,
+  "held": false,
+  "adapter": "Apple M6 | Metal | IntegratedGpu | ",
+  "backup": [
+   "Copying",
+   null
+  ],
+  "load_before": 2.76025390625,
+  "load_after": 3.55419921875
+ },
+ {
+  "round": 5,
+  "view": "tile",
+  "arm": "live16",
+  "mean": 6.45,
+  "p50": 6.45,
+  "p95": 6.75,
+  "phase": "cool",
+  "t": 19.9,
+  "held": false,
+  "adapter": "Apple M6 | Metal | IntegratedGpu | ",
+  "backup": [
+   "Copying",
+   null
+  ],
+  "load_before": 2.76025390625,
+  "load_after": 3.55419921875
+ }
+]

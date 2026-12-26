@@ -4,6 +4,8 @@ Owner approved 2026-12-24 (VER1, VEQ1 to VEQ5, all O1; `docs/review/2026-12-20-o
 
 ## Frame time
 
+**Timed again 2026-12-26** with the timing fix `fc2bfc8` (`docs/perf/retime-2026-12-26/`): at its most costly, 12 to 16 s in, an eruption adds +0.42 ms at p95 in the whole-tile view (+0.33 to +0.78 over six rounds) and +0.17 close (+0.12 to +0.33). The limit of 0.75 holds. The one round over it ran during a Time Machine backup. The table below was measured before the timing fix, and the merge was approved on it.
+
 One erupting volcano against the same view at rest: MiniMac, High tier, 2560x1440, noon, uncapped frames with no GPU markers, 600 frames a sample. Limit 0.75 ms at p95 (the spec's). Commit `fe5db3d`, host load 2.7 to 11.9 (limit 15). `timing.mjs` runs it.
 
 | Camera | Arm | p50 over rest (median, range) | p95 over rest (median, range) |

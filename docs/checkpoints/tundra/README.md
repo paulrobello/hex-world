@@ -12,11 +12,13 @@ Owner approved 2026-12-24 (TUR1, TUQ4 to TUQ9, all O1; `docs/review/2026-12-20-o
 | Closer play distance | 10.86 to 11.31 | 10.52 to 10.57 |
 | Near the ground | 10.67 to 10.99 | 9.85 to 9.87 |
 
-- **Corrected 2026-12-26:** these runs let frames pile up on the GPU, which added time to the tundra world that players should not pay (`docs/perf/swamp-meadow-gap-2026-12-26/`). Timed again without that, the tundra costs 0.8 ms more than Meadow from the high play camera at 1440p (10.15 against 9.33) and 1.4 ms more at 4K (17.50 against 16.06). The other cameras and the desert were not timed again.
+- **Corrected 2026-12-26:** these runs let frames pile up on the GPU, which added time to the tundra world that players should not pay (`docs/perf/swamp-meadow-gap-2026-12-26/`). Timed again without that, the tundra costs 0.8 ms more than Meadow from the high play camera at 1440p (10.15 against 9.33) and 1.4 ms more at 4K (17.50 against 16.06). The other two cameras were not timed again. The desert was, and now costs less than Meadow (`docs/perf/retime-2026-12-26/`).
 - As first measured, from the high play camera the tundra costs 2.2 to 2.6 ms more, against about 1.4 ms for the desert in a similar view. The cause is below.
 - Not measured: other tiers, night, winter, larger areas of tundra, browser timing, phones, Safari.
 
 ## Why the high view costs more (TUQ9)
+
+**Timed again 2026-12-26** with the timing fix `fc2bfc8` (`docs/perf/retime-2026-12-26/`), three rounds at 4K: edge overlays +0.70 ms, props +1.14, the bare ground +1.08 (of which the colour noise and swell are 0.57), and Meadow's own props -1.44. They add up to the whole gap, +1.48, so nothing is left unexplained. The figures below were measured before the timing fix.
 
 MiniMac, High tier, host load under 15 before and after every sample, 2026-12-24. Parts were switched off one at a time in a throwaway build, so `perf/cost/` holds the raw numbers but no script on this branch reproduces them. At 1440p a sample jumps by about 1.6 to 2.5 ms between runs of the same setup, so the parts were measured at 3840x2160, two rounds each.
 
@@ -29,7 +31,7 @@ MiniMac, High tier, host load under 15 before and after every sample, 2026-12-24
 - The ground's own props cost about 0.6 to 0.7 ms on each.
 - The edge overlays cost about 0.8 ms on the desert and 0.4 to 0.8 ms on the tundra.
 - The tundra's colour noise costs about 0.8 ms (nine samples a pixel).
-- About 0.5 to 0.7 ms of the tundra's cost was not explained. Corrected 2026-12-26: the timing run itself added about 1.5 ms to the tundra at 4K (`docs/perf/swamp-meadow-gap-2026-12-26/`). That is more than the unexplained part, so some of the parts above are probably too high as well. They were not timed again.
+- About 0.5 to 0.7 ms of the tundra's cost was not explained. Corrected 2026-12-26: the timing run itself added about 1.5 ms to the tundra at 4K (`docs/perf/swamp-meadow-gap-2026-12-26/`). That is more than the unexplained part, so some of the parts above were off as well. They were timed again (above).
 
 | World of 127 tiles of one ground, p50 (ms) | 1440p | 4K |
 |---|---|---|

@@ -1,0 +1,10 @@
+[
+{"name": "swamp", "world": "swamp", "env": {}},
+{"name": "swamp-no-water", "world": "swamp", "env": {"HEXW_PROBE_NOWATER": "1"}},
+{"name": "swamp-no-overlays", "world": "swamp", "env": {"HEXW_PROBE_NOEDGE": "1"}},
+{"name": "swamp-no-props", "world": "swamp", "env": {"HEXW_PROBE_NOPROPS": "1"}},
+{"name": "swamp-plain-peat", "world": "swamp", "env": {"HEXW_PROBE_NOBOG": "1"}},
+{"name": "swamp-ground-only", "world": "swamp", "env": {"HEXW_PROBE_NOWATER": "1", "HEXW_PROBE_NOEDGE": "1", "HEXW_PROBE_NOPROPS": "1"}},
+{"name": "meadow", "world": "meadow:swamp", "env": {}},
+{"name": "meadow-no-props", "world": "meadow:swamp", "env": {"HEXW_PROBE_NOPROPS": "1"}}
+]

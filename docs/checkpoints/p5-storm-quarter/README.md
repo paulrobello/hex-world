@@ -4,6 +4,8 @@ The sky's cloud lobes are drawn by a pass at a quarter of the view's width and h
 
 ## Result
 
+**Timed again 2026-12-26** with the timing fix `fc2bfc8` (`docs/perf/retime-2026-12-26/`), in frame time without markers. At the timing camera a storm adds +0.46 ms p50, within the budget. At p95 it adds +0.75 ms (+0.21 to +1.29 over 12 rounds, 4 of them over 0.75), or +0.81 without the one round that overlapped a backup, so **whether p95 meets the 0.75 ms budget is not settled**. The horizon camera reads +1.55 p50 and +1.63 p95. All other figures in this file were measured before the timing fix, and the merge was approved on them.
+
 - **Card bar (a storm at most +0.75 ms over clear at High): met at the timing camera.** Frame time without timing markers: +0.44 ms mean, +0.46 p50, +0.51 p95 (main +1.38, +1.43, +1.19). The marked segments the bar was set on (`opaque` plus `transparent`) agree: +0.45 p50 and +0.67 p95, though one of the five rounds read +0.81 at p95 and their clear-sky reading is off (see "The clear-sky reading").
 - **The horizon camera, mostly sky, is over it:** +1.35 ms mean, +1.20 p50 and **+2.59 p95** without markers (main +3.81, +3.84, +3.83). The slowest frames gain least there, and why is not known (SCQ2).
 - **A clear sky costs nothing more than main** without markers: +0.04 ms and -0.01 ms mean at the two cameras.
@@ -19,6 +21,8 @@ The sky's cloud lobes are drawn by a pass at a quarter of the view's width and h
 - **Bindings:** one more sampled texture. The sky layer samples 10 beside refracting water (limit 16), now asserted in `make web-smoke`.
 
 ### The pass-order fix
+
+**Timed again 2026-12-26** with the timing fix `fc2bfc8` (`docs/perf/retime-2026-12-26/`), one build with the pin and one without: leaving the pin out costs +0.96 ms p50 at the timing camera (+0.93 to +0.98 over four rounds) and +0.18 at the horizon (+0.14 to +0.19), under a clear sky. The cost is real, and smaller than the figures below, which were measured before the timing fix. The pin stays.
 
 Bevy 0.20.1 leaves its light clustering (`cluster_on_gpu`) unordered against the early shadow passes. Adding the cloud pass to the schedule moved it from after them to the front of the frame, which cost **+1.32 ms** (timing camera) and **+0.71 ms** (horizon) under a clear sky, although the cloud pass drew nothing. `c4f73d3` pins the prepass set after the early shadow passes, where main runs it. Storm minus clear hides this, because both sides carry it. The prototype's builds show the same extra `preprocess` time, so its numbers probably carried it too. Any new `Core3d` system could cause it again on a branch without the pin.
 

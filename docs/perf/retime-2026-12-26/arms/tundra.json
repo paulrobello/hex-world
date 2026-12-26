@@ -1,0 +1,9 @@
+[
+{"name": "tundra", "world": "tundra", "env": {}},
+{"name": "tundra-no-overlays", "world": "tundra", "env": {"HEXW_PROBE_NOEDGE": "1"}},
+{"name": "tundra-no-props", "world": "tundra", "env": {"HEXW_PROBE_NOPROPS": "1"}},
+{"name": "tundra-no-noise", "world": "tundra", "env": {"HEXW_PROBE_NOMOTTLE": "1"}},
+{"name": "tundra-ground-only", "world": "tundra", "env": {"HEXW_PROBE_NOEDGE": "1", "HEXW_PROBE_NOPROPS": "1"}},
+{"name": "meadow", "world": "meadow:tundra", "env": {}},
+{"name": "meadow-no-props", "world": "meadow:tundra", "env": {"HEXW_PROBE_NOPROPS": "1"}}
+]

@@ -1,0 +1,258 @@
+[
+ {
+  "round": 0,
+  "view": "river",
+  "tree": "pin",
+  "arm": "clear",
+  "frame_ms": {
+   "mean": 17.63,
+   "p50": 17.61,
+   "p95": 17.94,
+   "samples": 600
+  },
+  "cover": 0,
+  "load_before": 4.11572265625,
+  "load_after": 3.22509765625,
+  "discarded": 0
+ },
+ {
+  "round": 0,
+  "view": "river",
+  "tree": "nopin",
+  "arm": "clear",
+  "frame_ms": {
+   "mean": 18.59,
+   "p50": 18.59,
+   "p95": 18.9,
+   "samples": 600
+  },
+  "cover": 0,
+  "load_before": 3.22509765625,
+  "load_after": 3.57763671875,
+  "discarded": 0
+ },
+ {
+  "round": 0,
+  "view": "river",
+  "tree": "pin",
+  "arm": "storm",
+  "frame_ms": {
+   "mean": 18.48,
+   "p50": 18.34,
+   "p95": 19.89,
+   "samples": 600
+  },
+  "cover": 0.8500000238418579,
+  "load_before": 3.57763671875,
+  "load_after": 3.27734375,
+  "discarded": 0
+ },
+ {
+  "round": 0,
+  "view": "river",
+  "tree": "nopin",
+  "arm": "storm",
+  "frame_ms": {
+   "mean": 19.43,
+   "p50": 19.42,
+   "p95": 19.86,
+   "samples": 600
+  },
+  "cover": 0.8500000238418579,
+  "load_before": 7.89794921875,
+  "load_after": 6.359375,
+  "discarded": 0
+ },
+ {
+  "round": 0,
+  "view": "horizon",
+  "tree": "pin",
+  "arm": "clear",
+  "frame_ms": {
+   "mean": 13.41,
+   "p50": 13.4,
+   "p95": 13.69,
+   "samples": 600
+  },
+  "cover": 0,
+  "load_before": 6.359375,
+  "load_after": 5.0009765625,
+  "discarded": 0
+ },
+ {
+  "round": 0,
+  "view": "horizon",
+  "tree": "nopin",
+  "arm": "clear",
+  "frame_ms": {
+   "mean": 13.6,
+   "p50": 13.6,
+   "p95": 13.88,
+   "samples": 600
+  },
+  "cover": 0,
+  "load_before": 5.0009765625,
+  "load_after": 4.1328125,
+  "discarded": 0
+ },
+ {
+  "round": 0,
+  "view": "horizon",
+  "tree": "pin",
+  "arm": "storm",
+  "frame_ms": {
+   "mean": 14.94,
+   "p50": 14.97,
+   "p95": 15.32,
+   "samples": 600
+  },
+  "cover": 0.8500000238418579,
+  "load_before": 4.1328125,
+  "load_after": 3.580078125,
+  "discarded": 0
+ },
+ {
+  "round": 0,
+  "view": "horizon",
+  "tree": "nopin",
+  "arm": "storm",
+  "frame_ms": {
+   "mean": 15.13,
+   "p50": 15.11,
+   "p95": 15.47,
+   "samples": 600
+  },
+  "cover": 0.8500000238418579,
+  "load_before": 3.580078125,
+  "load_after": 3.4111328125,
+  "discarded": 0
+ },
+ {
+  "round": 1,
+  "view": "river",
+  "tree": "nopin",
+  "arm": "storm",
+  "frame_ms": {
+   "mean": 20.11,
+   "p50": 20.1,
+   "p95": 20.73,
+   "samples": 600
+  },
+  "cover": 0.8500000238418579,
+  "load_before": 3.4111328125,
+  "load_after": 3.0146484375,
+  "discarded": 0
+ },
+ {
+  "round": 1,
+  "view": "river",
+  "tree": "pin",
+  "arm": "storm",
+  "frame_ms": {
+   "mean": 19.56,
+   "p50": 19.53,
+   "p95": 20.17,
+   "samples": 600
+  },
+  "cover": 0.8500000238418579,
+  "load_before": 3.0146484375,
+  "load_after": 2.787109375,
+  "discarded": 0
+ },
+ {
+  "round": 1,
+  "view": "river",
+  "tree": "nopin",
+  "arm": "clear",
+  "frame_ms": {
+   "mean": 19.45,
+   "p50": 19.44,
+   "p95": 19.98,
+   "samples": 600
+  },
+  "cover": 0,
+  "load_before": 2.787109375,
+  "load_after": 2.40283203125,
+  "discarded": 0
+ },
+ {
+  "round": 1,
+  "view": "river",
+  "tree": "pin",
+  "arm": "clear",
+  "frame_ms": {
+   "mean": 18.71,
+   "p50": 18.7,
+   "p95": 19.18,
+   "samples": 600
+  },
+  "cover": 0,
+  "load_before": 2.40283203125,
+  "load_after": 1.93603515625,
+  "discarded": 0
+ },
+ {
+  "round": 1,
+  "view": "horizon",
+  "tree": "nopin",
+  "arm": "storm",
+  "frame_ms": {
+   "mean": 15.34,
+   "p50": 15.33,
+   "p95": 15.74,
+   "samples": 600
+  },
+  "cover": 0.8500000238418579,
+  "load_before": 1.93603515625,
+  "load_after": 1.970703125,
+  "discarded": 0
+ },
+ {
+  "round": 1,
+  "view": "horizon",
+  "tree": "pin",
+  "arm": "storm",
+  "frame_ms": {
+   "mean": 15.12,
+   "p50": 15.12,
+   "p95": 15.55,
+   "samples": 600
+  },
+  "cover": 0.8500000238418579,
+  "load_before": 1.970703125,
+  "load_after": 1.828125,
+  "discarded": 0
+ },
+ {
+  "round": 1,
+  "view": "horizon",
+  "tree": "nopin",
+  "arm": "clear",
+  "frame_ms": {
+   "mean": 13.66,
+   "p50": 13.65,
+   "p95": 13.97,
+   "samples": 600
+  },
+  "cover": 0,
+  "load_before": 1.828125,
+  "load_after": 1.9326171875,
+  "discarded": 0
+ },
+ {
+  "round": 1,
+  "view": "horizon",
+  "tree": "pin",
+  "arm": "clear",
+  "frame_ms": {
+   "mean": 13.47,
+   "p50": 13.46,
+   "p95": 13.73,
+   "samples": 600
+  },
+  "cover": 0,
+  "load_before": 1.9326171875,
+  "load_after": 1.65185546875,
+  "discarded": 0
+ }
+]

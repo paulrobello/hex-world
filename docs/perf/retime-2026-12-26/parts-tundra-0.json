@@ -1,0 +1,16 @@
+[
+{"round":0,"arm":"tundra","world":"tundra","env":{},"size":"3840x2160","p50":17.55,"mean":17.53,"p95":18.11,"kit_draws":607,"pieces":73,"gpu_before":0,"backup":[null,null],"load_before":3.29,"load_after":3.91},
+{"round":0,"arm":"tundra-no-overlays","world":"tundra","env":{"HEXW_PROBE_NOEDGE":"1"},"size":"3840x2160","p50":16.78,"mean":16.78,"p95":17.3,"kit_draws":573,"pieces":69,"gpu_before":0,"backup":[null,null],"load_before":3.27,"load_after":3.01},
+{"round":0,"arm":"tundra-no-props","world":"tundra","env":{"HEXW_PROBE_NOPROPS":"1"},"size":"3840x2160","p50":16.36,"mean":16.37,"p95":16.55,"kit_draws":529,"pieces":63,"gpu_before":0,"backup":[null,null],"load_before":2.87,"load_after":2.24},
+{"round":0,"arm":"tundra-no-noise","world":"tundra","env":{"HEXW_PROBE_NOMOTTLE":"1"},"size":"3840x2160","p50":16.89,"mean":16.91,"p95":17.39,"kit_draws":607,"pieces":73,"gpu_before":0,"backup":[null,null],"load_before":1.95,"load_after":2.27},
+{"round":0,"arm":"tundra-ground-only","world":"tundra","env":{"HEXW_PROBE_NOEDGE":"1","HEXW_PROBE_NOPROPS":"1"},"size":"3840x2160","p50":15.65,"mean":15.66,"p95":15.8,"kit_draws":495,"pieces":59,"gpu_before":0,"backup":[null,null],"load_before":2.66,"load_after":2.38},
+{"round":0,"arm":"meadow","world":"meadow:tundra","env":{},"size":"3840x2160","p50":15.97,"mean":15.99,"p95":16.55,"kit_draws":479,"pieces":59,"gpu_before":0,"backup":[null,null],"load_before":1.92,"load_after":1.88},
+{"round":0,"arm":"meadow-no-props","world":"meadow:tundra","env":{"HEXW_PROBE_NOPROPS":"1"},"size":"3840x2160","p50":14.57,"mean":14.56,"p95":14.75,"kit_draws":471,"pieces":58,"gpu_before":0,"backup":[null,null],"load_before":1.63,"load_after":1.17},
+{"round":1,"arm":"meadow-no-props","world":"meadow:tundra","env":{"HEXW_PROBE_NOPROPS":"1"},"size":"3840x2160","p50":14.56,"mean":14.56,"p95":14.71,"kit_draws":471,"pieces":58,"gpu_before":0,"backup":[null,null],"load_before":1.3,"load_after":1.46},
+{"round":1,"arm":"meadow","world":"meadow:tundra","env":{},"size":"3840x2160","p50":16,"mean":15.99,"p95":16.55,"kit_draws":479,"pieces":59,"gpu_before":0,"backup":[null,null],"load_before":1.6,"load_after":1.48},
+{"round":1,"arm":"tundra-ground-only","world":"tundra","env":{"HEXW_PROBE_NOEDGE":"1","HEXW_PROBE_NOPROPS":"1"},"size":"3840x2160","p50":15.66,"mean":15.66,"p95":15.82,"kit_draws":495,"pieces":59,"gpu_before":0,"backup":[null,null],"load_before":1.31,"load_after":1.2},
+{"round":1,"arm":"tundra-no-noise","world":"tundra","env":{"HEXW_PROBE_NOMOTTLE":"1"},"size":"3840x2160","p50":16.91,"mean":16.92,"p95":17.39,"kit_draws":607,"pieces":73,"gpu_before":0,"backup":[null,null],"load_before":1.46,"load_after":1.25},
+{"round":1,"arm":"tundra-no-props","world":"tundra","env":{"HEXW_PROBE_NOPROPS":"1"},"size":"3840x2160","p50":16.36,"mean":16.36,"p95":16.53,"kit_draws":529,"pieces":63,"gpu_before":0,"backup":[null,null],"load_before":1.36,"load_after":1.48},
+{"round":1,"arm":"tundra-no-overlays","world":"tundra","env":{"HEXW_PROBE_NOEDGE":"1"},"size":"3840x2160","p50":16.78,"mean":16.8,"p95":17.21,"kit_draws":573,"pieces":69,"gpu_before":0,"backup":[null,null],"load_before":2.85,"load_after":2.68},
+{"round":1,"arm":"tundra","world":"tundra","env":{},"size":"3840x2160","p50":17.48,"mean":17.5,"p95":17.97,"kit_draws":607,"pieces":73,"gpu_before":0,"backup":[null,null],"load_before":2.27,"load_after":1.61}
+]

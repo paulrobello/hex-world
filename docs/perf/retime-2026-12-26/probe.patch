@@ -1,0 +1,103 @@
+diff --git a/crates/hex-play/src/lib.rs b/crates/hex-play/src/lib.rs
+index 50a2eb1..e2da3c7 100644
+--- a/crates/hex-play/src/lib.rs
++++ b/crates/hex-play/src/lib.rs
+@@ -8,6 +8,7 @@ pub mod debug;
+ #[cfg(feature = "gate-tools")]
+ pub mod diag;
+ pub mod drive;
++pub mod probe;
+ pub mod farm;
+ #[cfg(feature = "gate-tools")]
+ pub mod fps;
+diff --git a/crates/hex-play/src/play/chunks.rs b/crates/hex-play/src/play/chunks.rs
+index 139321b..b292155 100644
+--- a/crates/hex-play/src/play/chunks.rs
++++ b/crates/hex-play/src/play/chunks.rs
+@@ -652,6 +652,9 @@ fn rebuild(
+                 let Some((fid, lod)) = families.family_of(part.mesh.id()) else {
+                     continue;
+                 };
++                if crate::probe::skip(centre.q, centre.r, &families.piece_of(fid)) {
++                    continue;
++                }
+                 // A coalesced slot's parts share their group's family and merged material, so
+                 // one placement of the piece instances the group once.
+                 let material = families.material_of(fid, &part.material);
+diff --git a/crates/hex-play/src/probe.rs b/crates/hex-play/src/probe.rs
+new file mode 100644
+index 0000000..cd7d4aa
+--- /dev/null
++++ b/crates/hex-play/src/probe.rs
+@@ -0,0 +1,40 @@
++//! Throwaway switches for docs/perf/retime-2026-12-26. Everything is off without its variable.
++use std::{collections::HashSet, sync::OnceLock};
++
++fn on(k: &str) -> bool {
++    std::env::var(k).is_ok_and(|v| !v.is_empty())
++}
++
++/// `HEXW_PROBE_CELLS=q,r;q,r`: the cells the switches below act on.
++fn cell(q: i32, r: i32) -> bool {
++    static CELLS: OnceLock<HashSet<(i32, i32)>> = OnceLock::new();
++    CELLS
++        .get_or_init(|| {
++            std::env::var("HEXW_PROBE_CELLS")
++                .unwrap_or_default()
++                .split(';')
++                .filter_map(|c| {
++                    let (q, r) = c.split_once(',')?;
++                    Some((q.parse().ok()?, r.parse().ok()?))
++                })
++                .collect()
++        })
++        .contains(&(q, r))
++}
++
++/// `HEXW_PROBE_NOPROPS=1` hides every piece but bases and edge overlays, `HEXW_PROBE_NOEDGE=1` the overlays.
++pub fn skip(q: i32, r: i32, piece: &str) -> bool {
++    static ON: OnceLock<(bool, bool)> = OnceLock::new();
++    let (props, edge) = *ON.get_or_init(|| (on("HEXW_PROBE_NOPROPS"), on("HEXW_PROBE_NOEDGE")));
++    if !(props || edge) || !cell(q, r) {
++        return false;
++    }
++    let overlay = piece.contains("_edge");
++    if overlay { edge } else { props && !piece.ends_with("_base") }
++}
++
++/// `HEXW_PROBE_NOWATER=1` spawns no water surface.
++pub fn dry(q: i32, r: i32) -> bool {
++    static ON: OnceLock<bool> = OnceLock::new();
++    *ON.get_or_init(|| on("HEXW_PROBE_NOWATER")) && cell(q, r)
++}
+diff --git a/crates/hex-play/src/water/tiles.rs b/crates/hex-play/src/water/tiles.rs
+index 3a1012f..760e06f 100644
+--- a/crates/hex-play/src/water/tiles.rs
++++ b/crates/hex-play/src/water/tiles.rs
+@@ -1559,6 +1559,9 @@ fn spawn_cell(
+             .id(),
+         );
+     }
++    if crate::probe::dry(cell.q, cell.r) {
++        return out;
++    }
+     for (mesh, t) in water_meshes(cw) {
+         out.push(
+             spawn_fixed_mesh(
+diff --git a/crates/hex-render/src/kit_material.rs b/crates/hex-render/src/kit_material.rs
+index 8d63feb..9123b63 100644
+--- a/crates/hex-render/src/kit_material.rs
++++ b/crates/hex-render/src/kit_material.rs
+@@ -333,10 +333,10 @@ pub fn params_for(r: &SlotRequests, hooks: KitHooks) -> KitParams {
+         if r.planar {
+             flags |= FLAG_PLANAR;
+         }
+-        if r.mottle {
++        if r.mottle && std::env::var_os("HEXW_PROBE_NOMOTTLE").is_none() {
+             flags |= FLAG_MOTTLE;
+         }
+-        if r.bog {
++        if r.bog && std::env::var_os("HEXW_PROBE_NOBOG").is_none() {
+             flags |= FLAG_BOG;
+         }
+         if r.old_snow {

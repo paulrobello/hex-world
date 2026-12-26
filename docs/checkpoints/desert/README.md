@@ -4,6 +4,8 @@ Owner approved 2026-12-24 (DER1, DEQ1 to DEQ5, all O1; `docs/review/2026-12-20-o
 
 ## Frame time
 
+**Timed again 2026-12-26** with the timing fix `fc2bfc8` (`docs/perf/retime-2026-12-26/`): the desert costs less than Meadow at all three cameras. At 1440p it takes 0.53 ms less from above, 2.68 less at play distance and 2.95 less near the ground, and at 4K 0.48, 2.57 and 3.07 less. The figures below were measured before the timing fix, and the merge was approved on them.
+
 16 desert tiles against the same world with Meadow in their place: MiniMac, High tier, 2560x1440, noon, uncapped frames with no GPU markers, 600 frames a sample, two runs of three rounds (`perf/timing-1.json`, `perf/timing-2.json`, script `timing.mjs`), commit `9a8e7e9`, host load 1.3 to 9.7 (limit 15). p50 in ms.
 
 | Camera | Meadow | Desert |

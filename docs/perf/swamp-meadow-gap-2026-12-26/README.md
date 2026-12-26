@@ -80,7 +80,7 @@ None that a player sees should. A native window has three drawables, and the web
 
 ## Older numbers
 
-Every uncapped `--offscreen on` timing before this change could carry the same error, of 0 to about 3 ms a frame. Do not compare it with later runs. That covers the frame times in the swamp, swamp-rim, tundra, desert, volcano eruption and storm cloud checkpoints, and any `docs/perf/` run that used the flag. Only the high camera of the swamp and tundra was timed again. The "light clustering ahead of the shadows costs 1.3 ms" finding came from such runs too. It may be the same effect, and it was not tested again.
+Every uncapped `--offscreen on` timing before this change could carry the same error, of 0 to about 3 ms a frame. Do not compare it with later runs. That covers the frame times in the swamp, swamp-rim, tundra, desert, volcano eruption and storm cloud checkpoints, and any `docs/perf/` run that used the flag. Only the high camera of the swamp and tundra was timed again. The "light clustering ahead of the shadows costs 1.3 ms" finding came from such runs too. It may be the same effect, and it was not tested again. **Since then** the volcano, storm, desert, light clustering and the parts of the swamp and tundra were timed again: `docs/perf/retime-2026-12-26/`.
 
 ## The change
 
@@ -93,7 +93,7 @@ An explicit `--offscreen on` run starts a frame only when fewer than 3 earlier o
 ## Not known
 
 - Why Metal leaves those gaps when many frames wait, and why the swamp and tundra worlds trigger it almost every time and Meadow does not.
-- The split of the swamp's and the tundra's cost into parts was not timed again with the limit.
+- The split of the swamp's and the tundra's cost into parts was not timed again with the limit here. It was later: `docs/perf/retime-2026-12-26/`.
 
 ## Reproduce
 

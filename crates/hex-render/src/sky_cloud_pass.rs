@@ -90,7 +90,7 @@ impl Plugin for SkyCloudPassPlugin {
             .add_systems(Render, prepare_uniform.in_set(RenderSystems::Prepare))
             // Bevy 0.20.1 leaves its light clustering (`cluster_on_gpu`, private, in `Prepass`)
             // unordered against the early shadow passes, so adding any system to `Core3d` can move it.
-            // Ahead of the shadows it cost 1.3 ms a frame on an M6, clouds or not.
+            // Ahead of the shadows it cost about 1 ms a frame on an M6, clouds or not.
             .configure_sets(
                 Core3d,
                 Core3dSystems::Prepass

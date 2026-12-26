@@ -334,7 +334,7 @@ Candidates thunder-4 and shop-bell-3 on `assets-source/audio/review.html`, liste
 
 ## P5 storm clouds at quarter resolution: in-engine review (2026-12-23)
 
-Branch `worktree-agent-a38511e8233e02964`, code commit `c4f73d3` measured on `5be987f`, since rebased onto `a4f6192`. Evidence `docs/checkpoints/p5-storm-quarter/`, review page https://artifacts.pardev.net/a/01a2a23a8c9e77a3a04509906ae2cfcd. `make checkall-ci`, `make web-smoke` and `make thumbs` exit 0 on MiniMac at `c4f73d3`. Storm over clear at the timing camera (High, 2560x1440, 5 rounds): opaque plus transparent +0.45 ms p50 and +0.67 p95 (main +1.24 and +1.58; one round of five +0.81 p95), frame time without markers +0.46 and +0.51 (main +1.43 and +1.19). Clear sky equals main without markers. The SBQ3 prototype figures probably carried a pass-order slowdown of up to 1.3 ms a frame, fixed in `c4f73d3`.
+Branch `worktree-agent-a38511e8233e02964`, code commit `c4f73d3` measured on `5be987f`, since rebased onto `a4f6192`. Evidence `docs/checkpoints/p5-storm-quarter/`, review page https://artifacts.pardev.net/a/01a2a23a8c9e77a3a04509906ae2cfcd. `make checkall-ci`, `make web-smoke` and `make thumbs` exit 0 on MiniMac at `c4f73d3`. Storm over clear at the timing camera (High, 2560x1440, 5 rounds): opaque plus transparent +0.45 ms p50 and +0.67 p95 (main +1.24 and +1.58; one round of five +0.81 p95), frame time without markers +0.46 and +0.51 (main +1.43 and +1.19). Clear sky equals main without markers. The SBQ3 prototype figures probably carried a pass-order slowdown of up to 1.3 ms a frame, fixed in `c4f73d3`. *Timed again 2026-12-26 with the timing fix (`docs/perf/retime-2026-12-26/`): +0.46 ms p50 and +0.75 ms p95, and the pass-order slowdown is about 1 ms.*
 
 - **SCR1.** Approve the look for merge? O1 approve (recommended) / O2 another pass.
 - **SCQ1.** Small dim clouds near the horizon are softer than main at low cover. O1 accept (recommended) / O2 sharpen them too, which costs some headroom and needs re-timing.
@@ -463,7 +463,7 @@ Branch `worktree-agent-a3f24d2dbcb9735a7` (piece, eruption and sounds together, 
 
 ## Desert in the game (2026-12-24)
 
-Branch `worktree-agent-a04aeee88d09c02f1` (ground, edges, clay and all ten props, with the volcano merged in), page https://artifacts.pardev.net/a/01a2a9d1076e73229423323ad36e2d6c. Not merged. `kit-check`, `thumbs`, `checkall-ci` and `web-smoke` passed on MiniMac. First load +21 KB (5.7 MiB of the budget free). Frame time against meadow in the same world, High: about 1.4 ms more from above, a little less at play distance and near the ground (`docs/checkpoints/desert/perf/`).
+Branch `worktree-agent-a04aeee88d09c02f1` (ground, edges, clay and all ten props, with the volcano merged in), page https://artifacts.pardev.net/a/01a2a9d1076e73229423323ad36e2d6c. Not merged. `kit-check`, `thumbs`, `checkall-ci` and `web-smoke` passed on MiniMac. First load +21 KB (5.7 MiB of the budget free). Frame time against meadow in the same world, High: about 1.4 ms more from above, a little less at play distance and near the ground (`docs/checkpoints/desert/perf/`). *Timed again 2026-12-26 with the timing fix (`docs/perf/retime-2026-12-26/`): the desert costs less than Meadow at all three cameras.*
 
 - **DER1.** Merge the desert. O1 approve (recommended) / O2 changes needed.
 - **DEQ1.** Straw tufts at the rim read only up close. O1 merge now, add a small straw-tuft piece as a follow-up (recommended) / O2 leave the rim / O3 add them before merging.
@@ -493,7 +493,7 @@ Branch `worktree-agent-aedecabdaa1442483` at `295033a` (the DEQ1 follow-up), pag
 
 ## Tundra in the game (2026-12-24)
 
-Branch `worktree-agent-a1b39c91fe6c6e89c` (ground, edges, old snow and all six props, with the straw tufts merged in; gated at `5e06af4`), page https://artifacts.pardev.net/a/01a2aae88645772baba75e58e5de7264. Not merged. `kit-check`, `thumbs`, `checkall-ci` and `web-smoke` passed on MiniMac. Frame time against meadow in the same world (21 tundra tiles, High): 2.2 to 2.6 ms more from the high play camera (11.5 ms), a little less at closer play distance and near the ground (`docs/checkpoints/tundra/perf/`).
+Branch `worktree-agent-a1b39c91fe6c6e89c` (ground, edges, old snow and all six props, with the straw tufts merged in; gated at `5e06af4`), page https://artifacts.pardev.net/a/01a2aae88645772baba75e58e5de7264. Not merged. `kit-check`, `thumbs`, `checkall-ci` and `web-smoke` passed on MiniMac. Frame time against meadow in the same world (21 tundra tiles, High): 2.2 to 2.6 ms more from the high play camera (11.5 ms), a little less at closer play distance and near the ground (`docs/checkpoints/tundra/perf/`). *Timed again 2026-12-26 with the timing fix (`docs/perf/retime-2026-12-26/`): 0.8 ms more at 1440p and 1.5 ms more at 4K from the high play camera.*
 
 - **TUR1.** Merge the tundra. O1 approve (recommended) / O2 changes needed.
 - **TUQ4.** Rim narrower and straighter than ref-1, olive grass seen only up close. O1 merge now, olive tufts as a follow-up with the straw's rim rule (recommended) / O2 leave the rim / O3 add them before merging.
@@ -563,3 +563,9 @@ Owner request, 2026-12-26: "I really love willow trees. Can we add some to the s
 - **WLQ3.** How many. O1 about one on every two swamp tiles (recommended) / O2 about one a tile, denser and dearer to draw.
 - **WLQ4.** Where. O1 mostly beside the pools, leaning over the water where there is room, now and then on the plain tile (recommended) / O2 only beside pools / O3 anywhere on the peat.
 - **ANSWER** (owner, 2026-12-26: "approved, build the willows with all recommendations"): WLR1 and WLQ1 to WLQ4, all O1.
+
+## Storm frame budget, timed again (2026-12-26)
+
+Report `docs/perf/retime-2026-12-26/README.md`. The saved 2,066-tile world at 2560x1440, High, on the MiniMac, 12 rounds with the timing fix and an idle GPU. A storm takes the typical frame from 17.71 to 18.17 ms (+0.46) and the p95 frame from 18.15 to 18.90 ms (+0.75). The limit is 0.75 ms at p95. Single rounds read +0.21 to +1.29, 4 of 12 over, and the likely range is +0.39 to +1.04, so it is neither a pass nor a fail.
+
+- **SCQ3.** The storm's p95. O1 accept the storm as it is, and time it again before adding any storm cost (recommended) / O2 make the storm cheaper until p95 is clearly under 0.75 ms, which may change its look / O3 time more rounds first.

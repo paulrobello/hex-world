@@ -1,0 +1,308 @@
+[
+ {
+  "round": 0,
+  "world": "meadow",
+  "view": "group",
+  "mean": 8.56,
+  "p50": 8.55,
+  "p95": 8.97,
+  "visible_tris": 0,
+  "materials": 0,
+  "tiles": 41,
+  "backup": [
+   "Copying",
+   "Copying"
+  ],
+  "load_before": 2.8369140625,
+  "load_after": 2.6787109375
+ },
+ {
+  "round": 0,
+  "world": "meadow",
+  "view": "props",
+  "mean": 9.41,
+  "p50": 9.4,
+  "p95": 9.87,
+  "visible_tris": 0,
+  "materials": 0,
+  "tiles": 41,
+  "backup": [
+   "Copying",
+   "Copying"
+  ],
+  "load_before": 2.8369140625,
+  "load_after": 2.6787109375
+ },
+ {
+  "round": 0,
+  "world": "meadow",
+  "view": "low",
+  "mean": 10.51,
+  "p50": 10.5,
+  "p95": 10.79,
+  "visible_tris": 0,
+  "materials": 0,
+  "tiles": 41,
+  "backup": [
+   "Copying",
+   "Copying"
+  ],
+  "load_before": 2.8369140625,
+  "load_after": 2.6787109375
+ },
+ {
+  "round": 0,
+  "world": "desert",
+  "view": "group",
+  "mean": 8.03,
+  "p50": 8.01,
+  "p95": 8.35,
+  "visible_tris": 0,
+  "materials": 0,
+  "tiles": 41,
+  "backup": [
+   "Copying",
+   "Copying"
+  ],
+  "load_before": 2.41650390625,
+  "load_after": 2.52978515625
+ },
+ {
+  "round": 0,
+  "world": "desert",
+  "view": "props",
+  "mean": 6.72,
+  "p50": 6.71,
+  "p95": 7.07,
+  "visible_tris": 0,
+  "materials": 0,
+  "tiles": 41,
+  "backup": [
+   "Copying",
+   "Copying"
+  ],
+  "load_before": 2.41650390625,
+  "load_after": 2.52978515625
+ },
+ {
+  "round": 0,
+  "world": "desert",
+  "view": "low",
+  "mean": 7.5,
+  "p50": 7.49,
+  "p95": 7.79,
+  "visible_tris": 0,
+  "materials": 0,
+  "tiles": 41,
+  "backup": [
+   "Copying",
+   "Copying"
+  ],
+  "load_before": 2.41650390625,
+  "load_after": 2.52978515625
+ },
+ {
+  "round": 1,
+  "world": "desert",
+  "view": "group",
+  "mean": 8.08,
+  "p50": 8.11,
+  "p95": 8.57,
+  "visible_tris": 0,
+  "materials": 0,
+  "tiles": 41,
+  "backup": [
+   null,
+   null
+  ],
+  "load_before": 2.29150390625,
+  "load_after": 2.4375
+ },
+ {
+  "round": 1,
+  "world": "desert",
+  "view": "props",
+  "mean": 6.75,
+  "p50": 6.76,
+  "p95": 6.94,
+  "visible_tris": 0,
+  "materials": 0,
+  "tiles": 41,
+  "backup": [
+   null,
+   null
+  ],
+  "load_before": 2.29150390625,
+  "load_after": 2.4375
+ },
+ {
+  "round": 1,
+  "world": "desert",
+  "view": "low",
+  "mean": 7.53,
+  "p50": 7.53,
+  "p95": 7.79,
+  "visible_tris": 0,
+  "materials": 0,
+  "tiles": 41,
+  "backup": [
+   null,
+   null
+  ],
+  "load_before": 2.29150390625,
+  "load_after": 2.4375
+ },
+ {
+  "round": 1,
+  "world": "meadow",
+  "view": "group",
+  "mean": 8.57,
+  "p50": 8.54,
+  "p95": 9.07,
+  "visible_tris": 0,
+  "materials": 0,
+  "tiles": 41,
+  "backup": [
+   null,
+   null
+  ],
+  "load_before": 2.318359375,
+  "load_after": 2.4833984375
+ },
+ {
+  "round": 1,
+  "world": "meadow",
+  "view": "props",
+  "mean": 9.42,
+  "p50": 9.42,
+  "p95": 9.67,
+  "visible_tris": 0,
+  "materials": 0,
+  "tiles": 41,
+  "backup": [
+   null,
+   null
+  ],
+  "load_before": 2.318359375,
+  "load_after": 2.4833984375
+ },
+ {
+  "round": 1,
+  "world": "meadow",
+  "view": "low",
+  "mean": 10.45,
+  "p50": 10.44,
+  "p95": 10.68,
+  "visible_tris": 0,
+  "materials": 0,
+  "tiles": 41,
+  "backup": [
+   null,
+   null
+  ],
+  "load_before": 2.318359375,
+  "load_after": 2.4833984375
+ },
+ {
+  "round": 2,
+  "world": "meadow",
+  "view": "group",
+  "mean": 8.56,
+  "p50": 8.54,
+  "p95": 9.02,
+  "visible_tris": 0,
+  "materials": 0,
+  "tiles": 41,
+  "backup": [
+   null,
+   null
+  ],
+  "load_before": 2.47216796875,
+  "load_after": 1.68994140625
+ },
+ {
+  "round": 2,
+  "world": "meadow",
+  "view": "props",
+  "mean": 9.42,
+  "p50": 9.42,
+  "p95": 9.6,
+  "visible_tris": 0,
+  "materials": 0,
+  "tiles": 41,
+  "backup": [
+   null,
+   null
+  ],
+  "load_before": 2.47216796875,
+  "load_after": 1.68994140625
+ },
+ {
+  "round": 2,
+  "world": "meadow",
+  "view": "low",
+  "mean": 10.45,
+  "p50": 10.44,
+  "p95": 10.68,
+  "visible_tris": 0,
+  "materials": 0,
+  "tiles": 41,
+  "backup": [
+   null,
+   null
+  ],
+  "load_before": 2.47216796875,
+  "load_after": 1.68994140625
+ },
+ {
+  "round": 2,
+  "world": "desert",
+  "view": "group",
+  "mean": 8.03,
+  "p50": 8.01,
+  "p95": 8.3,
+  "visible_tris": 0,
+  "materials": 0,
+  "tiles": 41,
+  "backup": [
+   null,
+   null
+  ],
+  "load_before": 1.6845703125,
+  "load_after": 1.6123046875
+ },
+ {
+  "round": 2,
+  "world": "desert",
+  "view": "props",
+  "mean": 6.74,
+  "p50": 6.74,
+  "p95": 6.93,
+  "visible_tris": 0,
+  "materials": 0,
+  "tiles": 41,
+  "backup": [
+   null,
+   null
+  ],
+  "load_before": 1.6845703125,
+  "load_after": 1.6123046875
+ },
+ {
+  "round": 2,
+  "world": "desert",
+  "view": "low",
+  "mean": 7.5,
+  "p50": 7.49,
+  "p95": 7.72,
+  "visible_tris": 0,
+  "materials": 0,
+  "tiles": 41,
+  "backup": [
+   null,
+   null
+  ],
+  "load_before": 1.6845703125,
+  "load_after": 1.6123046875
+ }
+]
