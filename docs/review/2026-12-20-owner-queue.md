@@ -533,3 +533,13 @@ Branch `worktree-agent-a145c2281a0723f66` (both tiles, pools, edges and all six 
 - **SWQ7.** The speckled glint on the peat and the faceted ice. O1 fix in the same follow-up (recommended) / O2 before the merge / O3 leave both.
 - **SWQ8.** 3.3 ms more in the high view at 1440p, 4.1 ms at 4K. O1 merge now, then find and reduce it before the tufts (recommended) / O2 before the merge / O3 accept it.
 - **ANSWER** (owner, 2026-12-25: "approved, merge the swamp with all recommendations"): SWR1 O1 merge both tiles and all six pieces; SWQ5 O1 keep the pool colour; SWQ6 O1 rim tufts and a paler sedge as a follow-up; SWQ7 O1 peat glint and faceted ice in the same follow-up; SWQ8 O1 merge now, reduce the high view's cost before the tufts.
+
+## Swamp follow-ups (2026-12-26)
+
+Branch `worktree-agent-a102c5c7ccbbee5c6` (rim tufts, paler sedge, frozen pools, with the cost and peat film branch `worktree-agent-a9b22f07532e1f49a` merged in, at `ce3dc97`), page https://artifacts.pardev.net/a/01a2b160bf0870f59b6f77ad02e105a4. Not merged. Frame time of the combined version against the live one (24 swamp tiles, High, high play camera, MiniMac): 12.65 to 12.75 ms at 1440p, 20.41 to 20.12 ms at 4K.
+
+- **SWR2.** Merge the follow-ups. O1 approve all (recommended) / O2 changes needed.
+- **SWQ9.** The new peat, dark and even. O1 keep (recommended) / O2 glossier; an earlier glossy version left a pale patch toward the sun.
+- **SWQ10.** Soften the dark flecks where peat meets moss, and roughen the painted rim so the six sides show less at 110 m. O1 as a small follow-up (recommended) / O2 before the merge / O3 leave both.
+- **SWQ11.** The remaining cost, about 3.5 ms over Meadow at 1440p and 4 ms at 4K. O1 accept it and look into the unexplained 1.8 ms separately (recommended) / O2 also drop tree and reed reflections from the pools, 0.3 ms at 4K / O3 also use coarser models nearer the camera on every tile, 1.1 to 1.5 ms at 4K in a cut-down test, visible.
+- **SWQ12.** More snow on the winter tufts. O1 no, keep them like the tundra (recommended) / O2 yes, on both.
