@@ -522,3 +522,13 @@ Branch `worktree-agent-a7062cc33769a2f23` (the TUQ4 follow-up, with the one-samp
 - **TTQ1.** Tone. O1 keep the lighter one, the rim shows from the play camera (recommended) / O2 the darker, truer olive, a short rebuild.
 - **TTQ2.** Light winter snow on the tufts. O1 keep, as with the straw (recommended) / O2 more snow.
 - **ANSWER** (owner, 2026-12-25: "approved, merge the tufts with all recommendations"): TTR1 O1 merge; TTQ1 O1 keep the lighter tone; TTQ2 O1 light winter snow accepted.
+
+## Swamp in the game (2026-12-25)
+
+Branch `worktree-agent-a145c2281a0723f66` (both tiles, pools, edges and all six props; gated at `e43c42f`), page https://artifacts.pardev.net/a/01a2afecc46b72259d5bbe5cb213f794. Not merged. `kit-check`, `thumbs`, `checkall-ci` and `web-smoke` passed on MiniMac. Frame time against meadow in the same world (24 swamp tiles, High, high play camera): 9.2 to 12.5 ms at 1440p, 16.2 to 20.3 ms at 4K (`docs/checkpoints/swamp/perf/` on the branch).
+
+- **SWR1.** Merge the swamp, both tiles and all six pieces. O1 approve (recommended) / O2 changes needed.
+- **SWQ5.** Pool colour, brown at the shore and pale sky in the middle. O1 keep (recommended) / O2 darker and clearer, may look like holes from above again.
+- **SWQ6.** Standing dark tufts at the rim and a paler sedge. O1 as a follow-up (recommended) / O2 before the merge / O3 leave both.
+- **SWQ7.** The speckled glint on the peat and the faceted ice. O1 fix in the same follow-up (recommended) / O2 before the merge / O3 leave both.
+- **SWQ8.** 3.3 ms more in the high view at 1440p, 4.1 ms at 4K. O1 merge now, then find and reduce it before the tufts (recommended) / O2 before the merge / O3 accept it.
