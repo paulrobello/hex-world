@@ -546,7 +546,7 @@ Branch `worktree-agent-a102c5c7ccbbee5c6` (rim tufts, paler sedge, frozen pools,
 
 ## Softer swamp ground (2026-12-26)
 
-Branch `worktree-agent-a50dd00e93fcb02a2` at `e4a9912` (SWQ10), page https://artifacts.pardev.net/a/01a2b384f8fb7419bbb9bce20c5116bb. Not merged. Evidence `docs/checkpoints/swamp-blend/README.md` on the branch. Frame time against the live version: 12.92 to 12.87 ms at 1440p, 20.25 to 20.23 ms at 4K.
+Branch `worktree-agent-a50dd00e93fcb02a2` at `e4a9912` (SWQ10), page https://artifacts.pardev.net/a/01a2b384f8fb7419bbb9bce20c5116bb. Not merged. Evidence `docs/checkpoints/swamp-blend/README.md` on the branch. Frame time against the live version, timed again with the timing fix in both builds: 9.92 to 9.91 ms at 1440p, 18.36 to 18.54 ms at 4K (medians; nine 4K pairs differ by 0.01 ms in the median).
 
 - **SWR3.** Merge the softer ground. O1 yes (recommended) / O2 changes needed.
 - **SWQ13.** Hide the six sides further. O1 no, leave them (recommended) / O2 rebuild the swamp ground with a wider rim, a larger job that moves the approved tufts.
