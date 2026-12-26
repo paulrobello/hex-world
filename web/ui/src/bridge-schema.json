@@ -1646,7 +1646,8 @@
           "log_mossy",
           "stump_hollow",
           "roots_bare",
-          "sedge_swamp"
+          "sedge_swamp",
+          "swamp_tuft"
         ],
         "stopped": [
           false,
@@ -1723,7 +1724,8 @@
           "stump_hollow",
           "roots_bare",
           "river_reeds",
-          "sedge_swamp"
+          "sedge_swamp",
+          "swamp_tuft"
         ],
         "stopped": [
           false,

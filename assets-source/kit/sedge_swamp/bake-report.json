@@ -49,7 +49,7 @@
   "device": "none (numpy-drawn atlas, no Cycles bake)",
   "lod2Drops": {},
   "marginPx": 0,
-  "receiverSignature": "0c2ecbaf8151dc9ddd1779640a16337b7ec54be266978373d7d309ae74422613",
+  "receiverSignature": "736efe95b48fbcdc9934338e482c1beaf2e22d1659d6e043b3c3f16f2ee07380",
   "samples": 0,
   "shape": {
     "colliderReach": 0.42,
@@ -70,8 +70,8 @@
   "skipped": false,
   "texelDensityPxPerM": {
     "sedge_swamp_blades": {
-      "max": 879.2,
-      "median": 633.6,
+      "max": 858.9,
+      "median": 619.0,
       "min": 182.8
     }
   }

@@ -1,0 +1,193 @@
+{
+  "command": [
+    "target/release/hex-world",
+    "--script",
+    "docs/checkpoints/swamp-rim/swamp-rim.json",
+    "--size",
+    "1600x1000",
+    "--seed",
+    "1",
+    "--fps",
+    "off",
+    "--tilt",
+    "off",
+    "--scenario",
+    "play",
+    "--clock",
+    "fixed",
+    "--water_clock",
+    "fixed",
+    "--diag"
+  ],
+  "env": {},
+  "attempts": [
+    {
+      "load_before": [
+        12.14,
+        8.4,
+        5.21
+      ],
+      "exit": 0,
+      "timed_out": false,
+      "seconds": 93.2,
+      "load_after": [
+        4.92,
+        6.98,
+        4.99
+      ],
+      "frames": {
+        "one-50": {
+          "mean": 0.2729,
+          "luma": 0.3222,
+          "contrast": 0.0968,
+          "problem": null
+        },
+        "one-110": {
+          "mean": 0.1875,
+          "luma": 0.2173,
+          "contrast": 0.0898,
+          "problem": null
+        },
+        "pool-50": {
+          "mean": 0.3105,
+          "luma": 0.3668,
+          "contrast": 0.0891,
+          "problem": null
+        },
+        "pool-110": {
+          "mean": 0.2223,
+          "luma": 0.2604,
+          "contrast": 0.0843,
+          "problem": null
+        },
+        "ref-angle": {
+          "mean": 0.3002,
+          "luma": 0.3527,
+          "contrast": 0.1106,
+          "problem": null
+        },
+        "group": {
+          "mean": 0.2148,
+          "luma": 0.2368,
+          "contrast": 0.1617,
+          "problem": null
+        },
+        "group-top": {
+          "mean": 0.2545,
+          "luma": 0.2811,
+          "contrast": 0.1324,
+          "problem": null
+        },
+        "rim-close": {
+          "mean": 0.2838,
+          "luma": 0.3284,
+          "contrast": 0.1758,
+          "problem": null
+        },
+        "sedge-26": {
+          "mean": 0.3026,
+          "luma": 0.3545,
+          "contrast": 0.1494,
+          "problem": null
+        },
+        "meadow-seam": {
+          "mean": 0.3087,
+          "luma": 0.353,
+          "contrast": 0.1677,
+          "problem": null
+        },
+        "forest-seam": {
+          "mean": 0.2155,
+          "luma": 0.2445,
+          "contrast": 0.2551,
+          "problem": null
+        },
+        "desert-seam": {
+          "mean": 0.4004,
+          "luma": 0.4371,
+          "contrast": 0.1374,
+          "problem": null
+        },
+        "tundra-seam": {
+          "mean": 0.2843,
+          "luma": 0.315,
+          "contrast": 0.1865,
+          "problem": null
+        },
+        "swamp-seam": {
+          "mean": 0.1836,
+          "luma": 0.2,
+          "contrast": 0.235,
+          "problem": null
+        },
+        "far-180": {
+          "mean": 0.1739,
+          "luma": 0.1933,
+          "contrast": 0.1808,
+          "problem": null
+        },
+        "autumn-close": {
+          "mean": 0.2799,
+          "luma": 0.3246,
+          "contrast": 0.1694,
+          "problem": null
+        },
+        "autumn-group": {
+          "mean": 0.215,
+          "luma": 0.2368,
+          "contrast": 0.1618,
+          "problem": null
+        },
+        "winter-pool-close": {
+          "mean": 0.735,
+          "luma": 0.7346,
+          "contrast": 0.0675,
+          "problem": null
+        },
+        "winter-pool-bank": {
+          "mean": 0.7296,
+          "luma": 0.7301,
+          "contrast": 0.0717,
+          "problem": null
+        },
+        "winter-pool-play": {
+          "mean": 0.7893,
+          "luma": 0.789,
+          "contrast": 0.0369,
+          "problem": null
+        },
+        "winter-one-50": {
+          "mean": 0.6534,
+          "luma": 0.6534,
+          "contrast": 0.0361,
+          "problem": null
+        },
+        "winter-group": {
+          "mean": 0.611,
+          "luma": 0.6118,
+          "contrast": 0.0601,
+          "problem": null
+        },
+        "winter-close": {
+          "mean": 0.7545,
+          "luma": 0.7553,
+          "contrast": 0.0517,
+          "problem": null
+        },
+        "eye-rim": {
+          "mean": 0.279,
+          "luma": 0.3089,
+          "contrast": 0.1474,
+          "problem": null
+        },
+        "eye-peat": {
+          "mean": 0.2297,
+          "luma": 0.2482,
+          "contrast": 0.1587,
+          "problem": null
+        }
+      },
+      "problems": []
+    }
+  ]
+}

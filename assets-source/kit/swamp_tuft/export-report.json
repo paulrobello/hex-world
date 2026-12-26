@@ -1,0 +1,35 @@
+{
+  "blender": "5.2.2 LTS",
+  "generator": {
+    "path": "scripts/blender/kit/swamp_tuft.py",
+    "sha256": "e2d1ea68967bbd05851d9ca56734947ab808a381501e160a6f8e7b9468c266b0"
+  },
+  "generatorDeps": [
+    {
+      "path": "scripts/blender/kit/_desert.py",
+      "sha256": "ed3ce62a7c7ef9fec0356108ada20d597a3b1798af9c129ca47b60a50a6ba1ce"
+    },
+    {
+      "path": "scripts/blender/kit/_sedge_swamp.py",
+      "sha256": "20319fe7743c3668ebaee8c254ff992953c91497cd4d8c702af96a72c9626945"
+    },
+    {
+      "path": "scripts/blender/kit/_swamp_tuft.py",
+      "sha256": "bb6b2dd2f3a7c769f0072c9b94d13d5ff77ac8d2935f286cd9c8fab07836096c"
+    }
+  ],
+  "lodTris": {
+    "swamp_tuft_lod0": 169,
+    "swamp_tuft_lod1": 49,
+    "swamp_tuft_lod2": 15
+  },
+  "nodes": [
+    "swamp_tuft",
+    "swamp_tuft_collider",
+    "swamp_tuft_lod0",
+    "swamp_tuft_lod1",
+    "swamp_tuft_lod2"
+  ],
+  "pieceId": "swamp_tuft",
+  "sockets": []
+}

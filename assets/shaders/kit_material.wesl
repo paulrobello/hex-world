@@ -47,11 +47,14 @@ const WILDFLOWER_SNOW: f32 = 1.0;
 const WILDFLOWER_DULL: vec3<f32> = vec3(1.05, 0.95, 0.75);
 // hex_render::hooks SEASON_AUTUMN_STRAW: the grasses' and crops' autumn index.
 const STRAW_INDEX: u32 = 8u;
-// The film of water on the swamp's open peat, as a reflectance (F0 = 0.16 r^2), where the peat is wettest; how far
-// it levels the peat's relief; and its tint, which takes the blue out of the mirrored sky (on brown peat it would
-// read as purple).
-const PEAT_FILM: f32 = 1.6;
-const PEAT_SMOOTH: f32 = 0.35;
+// The film of water on the swamp's open peat, as a reflectance (F0 = 0.16 r^2); its roughness, of which the peat's
+// own keeps PEAT_GRAIN; how far it levels the peat's relief; and its tint, which takes the blue out of the mirrored
+// sky (on brown peat it would read as purple). The film lies evenly: a film that follows the peat's roughness, or
+// one much brighter, breaks into pale specks toward the sun that read as dry litter.
+const PEAT_FILM: f32 = 0.24;
+const PEAT_FILM_ROUGH: f32 = 0.44;
+const PEAT_GRAIN: f32 = 0.35;
+const PEAT_SMOOTH: f32 = 0.55;
 const PEAT_FILM_TINT: vec3<f32> = vec3(1.0, 0.90, 0.72);
 // Rain stands in the peat's hollows, level and smooth. An even film over all of it would read as dry dust.
 const PEAT_PUDDLE: vec3<f32> = vec3(2.45, 2.36, 2.18);
@@ -155,8 +158,10 @@ fn fragment(in: VertexOutput, @builtin(front_facing) is_front: bool) -> Fragment
         @if(VERTEX_COLORS) {
             tint = select(in.color.rgb, vec3(1.0), boggy);
             if (!kit_common::slot_colors()) {
-                let mean = textureSampleLevel(pbr_bindings::base_color_texture, pbr_bindings::base_color_sampler, f.uv, 16.0);
-                albedo = vec4(mix(mean.rgb, albedo.rgb, select(in.color.a, 1.0, boggy)), albedo.a);
+                if (!boggy) {
+                    let mean = textureSampleLevel(pbr_bindings::base_color_texture, pbr_bindings::base_color_sampler, f.uv, 16.0);
+                    albedo = vec4(mix(mean.rgb, albedo.rgb, in.color.a), albedo.a);
+                }
                 n = kit_common::detail_normal(f, n, in.color.a);
             }
         }
@@ -329,10 +334,10 @@ fn fragment(in: VertexOutput, @builtin(front_facing) is_front: bool) -> Fragment
         if filmed > 0.0 {
             let rough = pbr_input.material.perceptual_roughness;
             let puddle = hollow * live.wetness;
-            let film = mix(PEAT_FILM * (1.0 - smoothstep(0.38, 0.62, rough)) * PEAT_FILM_TINT, PEAT_PUDDLE, puddle);
-            pbr_input.material.reflectance = mix(pbr_input.material.reflectance, max(pbr_input.material.reflectance, film), filmed);
+            let film = mix(PEAT_FILM * PEAT_FILM_TINT, PEAT_PUDDLE, puddle);
+            pbr_input.material.reflectance = mix(pbr_input.material.reflectance, film, filmed);
             pbr_input.N = normalize(mix(pbr_input.N, normalize(in.world_normal), filmed * mix(PEAT_SMOOTH, 0.97, puddle)));
-            pbr_input.material.perceptual_roughness = mix(rough, mix(max(rough, 0.48) * (1.0 - 0.15 * live.wetness), PEAT_PUDDLE_ROUGH, puddle), filmed);
+            pbr_input.material.perceptual_roughness = mix(rough, mix(mix(PEAT_FILM_ROUGH, rough, PEAT_GRAIN) * (1.0 - 0.15 * live.wetness), PEAT_PUDDLE_ROUGH, puddle), filmed);
         }
         pbr_input.material.emissive = vec4(pbr_input.material.emissive.rgb + c0 * m.b * kit_common::kit.night * 4.0, pbr_input.material.emissive.a);
     }

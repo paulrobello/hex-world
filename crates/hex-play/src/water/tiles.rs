@@ -462,6 +462,23 @@ pub fn still_pool_past(pools: &[StillPool], p: Vec2) -> Option<f32> {
         .reduce(f32::min)
 }
 
+/// How far (m) apart two overlapping discs' shores still blend in [`still_pools_shore`].
+const STILL_SHORE_ROUND: f32 = 0.6;
+
+/// How far (m) inside the discs' shore a point lies, negative on the bank, with each disc's distance from its
+/// centre given by `q`: the points of land between two discs rounded, so an outline drawn from it (the snow on
+/// a frozen pool, `water.wesl` `TEA_SNOW_IN`) has no corners.
+fn still_pools_shore(pools: &[StillPool], q: impl Fn(&StillPool) -> f32) -> f32 {
+    pools
+        .iter()
+        .map(|d| d.radius - q(d))
+        .reduce(|a, b| {
+            let h = (STILL_SHORE_ROUND - (a - b).abs()).max(0.0) / STILL_SHORE_ROUND;
+            a.max(b) + 0.25 * STILL_SHORE_ROUND * h * h
+        })
+        .unwrap_or(INLAND)
+}
+
 /// A spring's pool bed (m) at `dist` m from its node.
 pub fn pool_height(dist: f32) -> f32 {
     WATER_Y + carve(LAND, dist, POOL_W)
@@ -1169,12 +1186,16 @@ impl WaterField for TileField<'_> {
                 shore: OPEN_SEA,
             },
             // Still water: river weight 1 (no waves, no swash, the river's rain rings and its
-            // absorption), no flow.
-            WaterKind::Pool(_) => WaterSample {
+            // absorption), no flow. Tea water carries its shore distance, which only its ice reads.
+            WaterKind::Pool(ref discs) => WaterSample {
                 flow: Vec2::ZERO,
                 river: 1.0,
                 depth,
-                shore: INLAND,
+                shore: if self.tea() {
+                    still_pools_shore(discs, |d| self.pool_q(p, d))
+                } else {
+                    INLAND
+                },
             },
         }
     }
@@ -4460,6 +4481,16 @@ mod tests {
                 let s = f.water(w.x, w.z);
                 assert!(s.depth > 0.9 * d.depth, "r{rot} {:?}: {}", d.at, s.depth);
                 assert_eq!((s.river, s.flow), (1.0, Vec2::ZERO));
+                // Only tea water carries its shore distance, which its ice's snow line reads: positive over the
+                // water, negative on the bank.
+                if f.tea() {
+                    assert!(s.shore >= d.radius - 1e-3, "r{rot} {:?}: {}", d.at, s.shore);
+                } else {
+                    assert_eq!(s.shore, INLAND);
+                }
+            }
+            if f.tea() {
+                assert!(f.water(tr.translation.x, tr.translation.z).shore < 0.0);
             }
             let meshes = water_meshes(cw);
             assert_eq!(meshes.len(), 1);

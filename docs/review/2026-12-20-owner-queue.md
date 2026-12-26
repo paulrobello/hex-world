@@ -536,7 +536,7 @@ Branch `worktree-agent-a145c2281a0723f66` (both tiles, pools, edges and all six 
 
 ## Swamp follow-ups (2026-12-26)
 
-Branch `worktree-agent-a102c5c7ccbbee5c6` (rim tufts, paler sedge, frozen pools, with the cost and peat film branch `worktree-agent-a9b22f07532e1f49a` merged in, at `ce3dc97`), page https://artifacts.pardev.net/a/01a2b160bf0870f59b6f77ad02e105a4. Not merged. Frame time of the combined version against the live one (24 swamp tiles, High, high play camera, MiniMac): 12.65 to 12.75 ms at 1440p, 20.41 to 20.12 ms at 4K.
+Branch `worktree-agent-a102c5c7ccbbee5c6` (rim tufts, paler sedge, frozen pools, with the cost and peat film branch `worktree-agent-a9b22f07532e1f49a` merged in, at `ce3dc97`), page https://artifacts.pardev.net/a/01a2b160bf0870f59b6f77ad02e105a4. ANSWER 2026-12-26: approved, merge with all recommendations (SWR2, SWQ9 to SWQ12, all O1). Frame time of the combined version against the live one (24 swamp tiles, High, high play camera, MiniMac): 12.65 to 12.75 ms at 1440p, 20.41 to 20.12 ms at 4K.
 
 - **SWR2.** Merge the follow-ups. O1 approve all (recommended) / O2 changes needed.
 - **SWQ9.** The new peat, dark and even. O1 keep (recommended) / O2 glossier; an earlier glossy version left a pale patch toward the sun.

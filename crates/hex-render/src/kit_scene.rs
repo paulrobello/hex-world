@@ -763,6 +763,7 @@ const SWAMP_PROPS: &[(&str, [f32; 2], f32, f32)] = &[
     ("log_mossy", [-3.4, 2.2], -20.0, 0.257),
     ("sedge_swamp", [0.3, 2.4], 0.0, -0.060),
     ("roots_bare", [2.9, 2.2], 0.0, -0.010),
+    ("swamp_tuft", [-11.6, 0.2], 0.0, 0.0),
 ];
 
 fn block_waterfalls(v: &mut Vec<Placement>) {
@@ -1373,8 +1374,8 @@ mod tests {
     use super::*;
     use hex_assets::parse_manifest;
 
-    const PINNED_LEN: usize = 330;
-    const PINNED_HASH: u64 = 0x3db4_ad1b_b670_b783;
+    const PINNED_LEN: usize = 331;
+    const PINNED_HASH: u64 = 0xe6ef_3bd1_fe52_5063;
 
     /// Every prop, tree and hero piece of the manifest is placed by [`kit_layout`] or has a
     /// `data/pieces.ron` `showcase: NotShowcased(reason)`, and no such piece is placed, so a new

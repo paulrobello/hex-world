@@ -27,6 +27,8 @@
             // Cattails in dense drifts round the pools (`scatter::pool_band`).
             (piece: "river_reeds", density: 7.0, drift: true),
             (piece: "sedge_swamp", density: 1.1, vary: 0.8),
+            // Tufts of tall dark grass along the rim (SWQ6 O1). Last: a rule draws after those before it, so it moves none.
+            (piece: "swamp_tuft", density: 9.0),
         ],
     ),
     // Birds settle on the dead trees' bare branches.

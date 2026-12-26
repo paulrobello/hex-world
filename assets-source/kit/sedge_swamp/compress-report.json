@@ -1,6 +1,6 @@
 {
   "name": "sedge_swamp",
-  "date": "2026-12-25T08:50:45.197Z",
+  "date": "2026-12-26T04:50:51.741Z",
   "toolVersions": {
     "gltfTransform": "4.5.1",
     "meshoptimizer": "1.3.0",
@@ -50,8 +50,8 @@
       "transfer": "srgb",
       "vkFormat": 146,
       "levels": 10,
-      "bytes": 123480,
-      "sha256": "1ffca7db0beeac7aa81044ea3a0018a87a747ea38264df360eb7a4b0055ee493"
+      "bytes": 134888,
+      "sha256": "758f6794152a7da1681e09c7139441dd4e0400767ba2d5db76af5ce1e28473c4"
     },
     {
       "channel": "albedo",
@@ -61,8 +61,8 @@
       "transfer": "srgb",
       "vkFormat": 158,
       "levels": 10,
-      "bytes": 124752,
-      "sha256": "d29e935d5c3ead680d7c6f7a8d3d30addc1e73aacc354ff085c68b892537d345"
+      "bytes": 136418,
+      "sha256": "08d9bcac9dba9d3517fe20e1cd908e585e2fcb4cf5198da3a75e11c786ade727"
     },
     {
       "channel": "albedo",
@@ -70,8 +70,8 @@
       "path": "assets/kit/p1/sedge_swamp/sedge_swamp.albedo.png",
       "format": "PNG",
       "transfer": "srgb",
-      "bytes": 121037,
-      "sha256": "450e6651ba8a4d5d35d250e31272713e551785edbd04a775aab39bfc92acd4f0"
+      "bytes": 132221,
+      "sha256": "6c588c97e2e60461e6274c416167d01301f9f1049d70397f05a2d69a296199a5"
     },
     {
       "channel": "masks",
@@ -171,13 +171,13 @@
     "class": "piece",
     "ktxMax": 1500000,
     "ktxBytes": {
-      "bc7": 197097,
-      "astc": 199826
+      "bc7": 208505,
+      "astc": 211492
     },
-    "glbBytes": 37768
+    "glbBytes": 37832
   },
   "glb": {
-    "bytes": 37768,
-    "sha256": "512a5b1fc27e3ea3e5f5e003c9744156424acbf58f5c070d3ad99d7b7c76de5a"
+    "bytes": 37832,
+    "sha256": "48e88b3917b5cca49a84422e95777b67dce67a7893f905d2b55b420479286658"
   }
 }

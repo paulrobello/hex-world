@@ -1,0 +1,20 @@
+[
+  {
+    "who": "pending (owner)",
+    "when": null,
+    "gate": "piece",
+    "status": "pending",
+    "revision": "swamp rim tufts, first build",
+    "requested": "2026-12-25",
+    "notes": "Pending owner review; not an approval. A standing clump of tall dark grass for the swamp's rim (ref-1), on sedge_swamp's atlas under a dark slot colour. Follow-up the owner asked for with SWQ6 O1 (2026-12-25). Runtime scatter prop, refs assets-source/refs/swamp. Review the sheet docs/checkpoints/swamp-rim/sheet.jpg and the six-view renders in assets-source/kit/swamp_tuft/renders/."
+  },
+  {
+    "who": "Paul Robello (owner)",
+    "when": "2026-12-26",
+    "gate": "piece",
+    "status": "approved",
+    "revision": "swamp rim tufts, first build",
+    "requested": "2026-12-25",
+    "notes": "Approved in chat (\"approved, merge the swamp follow-ups with all recommendations\") on 2026-12-26, after the in-engine review page: SWR2 O1 merge, SWQ9 to SWQ12 all O1. Evidence: docs/checkpoints/swamp-rim/sheet.jpg."
+  }
+]

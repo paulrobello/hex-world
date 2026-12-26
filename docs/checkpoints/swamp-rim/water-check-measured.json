@@ -1,0 +1,82 @@
+{
+ "water-summer-crater-close": {
+  "main_main": [
+   1,
+   0
+  ],
+  "main_branch": [
+   1,
+   0
+  ]
+ },
+ "water-summer-crater-pool": {
+  "main_main": [
+   0,
+   0
+  ],
+  "main_branch": [
+   1,
+   0
+  ]
+ },
+ "water-summer-river": {
+  "main_main": [
+   0,
+   0
+  ],
+  "main_branch": [
+   0,
+   0
+  ]
+ },
+ "water-summer-spring": {
+  "main_main": [
+   1,
+   0
+  ],
+  "main_branch": [
+   1,
+   0
+  ]
+ },
+ "water-winter-crater-close": {
+  "main_main": [
+   0,
+   0
+  ],
+  "main_branch": [
+   2,
+   0
+  ]
+ },
+ "water-winter-crater-pool": {
+  "main_main": [
+   0,
+   0
+  ],
+  "main_branch": [
+   2,
+   0
+  ]
+ },
+ "water-winter-river": {
+  "main_main": [
+   0,
+   0
+  ],
+  "main_branch": [
+   0,
+   0
+  ]
+ },
+ "water-winter-spring": {
+  "main_main": [
+   0,
+   0
+  ],
+  "main_branch": [
+   0,
+   0
+  ]
+ }
+}

@@ -175,6 +175,8 @@ fn vertex(v: Vertex) -> WaterVarying {
     // variant (WATER_FREEZE), so open water runs the approved shader unchanged.
     @if(WATER_FREEZE) {
         p = mix(p, rest, water.freeze * mix(water.freeze_sea, 1.0, river));
+        // A swamp pool's ice stands proud of its water, over the strip of bare bank at the waterline.
+        p.y += select(0.0, TEA_ICE_RISE * water.freeze, calm > 1.5);
     }
     var out: WaterVarying;
     out.skirt = select(0.0, 1.0, skirt);
@@ -269,6 +271,17 @@ const TEA_RIPPLE: f32 = 0.25;
 const ICE_ALBEDO: vec3<f32> = vec3(0.40, 0.55, 0.66);
 const ICE_ROUGHNESS: f32 = 0.3;
 const ICE_COVER: f32 = 0.7;
+// How far (m) a swamp pool's ice stands over its water: enough to meet the bank where the kit's masks give it its
+// full snow (`_swamp_base.py` `dry`), and under the lowest ground round the pools.
+const TEA_ICE_RISE: f32 = 0.045;
+// Snow lies on that ice from the bank in to about here (m from the shore, `TileField::water`'s shore distance on tea
+// water), its edge wandering by the noise, so the pool's outline is the snow's and not the bank mesh's straight cut.
+const TEA_SNOW_IN: vec2<f32> = vec2(0.14, 0.38);
+const TEA_SNOW_WANDER: f32 = 0.55;
+// The share of it the snow covers: winter's snow on the kit (season.rs `season_snow`).
+const TEA_SNOW: f32 = 0.85;
+// The slope of its grain, about the snowed bank's, so the ground runs on over the line where the two meet.
+const TEA_SNOW_GRAIN: f32 = 0.30;
 
 // The sky a tea pool mirrors along `r`: mostly the environment map's own, blurred to soft clouds, and some of its
 // mean overhead. Both maps are bound for the lighting below, so this adds no texture, and they carry the hour.
@@ -323,11 +336,15 @@ fn fragment(in: WaterVarying) -> @location(0) vec4<f32> {
     // Normal: the analytic Gerstner normal, plus ripples. Sea ripples drift in two incommensurate
     // directions; river ripples are advected by the flow in two phases half a period apart, each
     // fading out as it resets (two-phase flow mapping).
-    let g = wc::gerstner(p, t, water.wave_count);
     let tea = in.calm > 1.5;
     let calm = select(in.calm, 0.0, tea);
     let keep = calm_keep(calm);
     let atten = wc::wave_atten(depth, river) * keep;
+    // Every use of the wave sum is scaled by `atten`: rivers and pools have none.
+    var g: wc::Gerstner;
+    if (atten > 0.0) {
+        g = wc::gerstner(p, t, water.wave_count);
+    }
     let n_wave = wc::gerstner_normal(g, atten);
     let sea = (ripple(p + t * vec2(0.21, -0.07), 4.3) + 0.6 * ripple(vec2(p.y, -p.x) + t * vec2(-0.13, 0.19), 1.9)) * mix(1.0, 0.6, calm);
     let speed = length(in.flow);
@@ -531,6 +548,9 @@ fn fragment(in: WaterVarying) -> @location(0) vec4<f32> {
     }
     // How much of the surface is open tea water: none of it under ice.
     var tea_open = select(0.0, 1.0, tea);
+    // The snow banked on a frozen swamp pool's rim, 0 everywhere else.
+    @if(WATER_FREEZE)
+    var banked = 0.0;
     // Freeze: a flat, pale, rough sheet with a trace of the ripple detail (WATER_FREEZE only).
     // Waterfall sheets stay liquid: the ice's upward normal would light a vertical fall as a floor.
     @if(WATER_FREEZE) {
@@ -547,6 +567,16 @@ fn fragment(in: WaterVarying) -> @location(0) vec4<f32> {
         }
         pbr.material.base_color = vec4(mix(pbr.material.base_color.rgb, vec3(0.90, 0.92, 0.95), snowed), 1.0);
         pbr.material.perceptual_roughness = mix(pbr.material.perceptual_roughness, 0.55, snowed);
+        if (tea) {
+            let wander = TEA_SNOW_WANDER * clamp(tea_noise(p, 5.3) - 0.5, -0.2, 0.2);
+            banked = ice * (1.0 - smoothstep(TEA_SNOW_IN.x, TEA_SNOW_IN.y, in.site.z + wander));
+            pbr.material.base_color = vec4(mix(pbr.material.base_color.rgb, vec3(0.90, 0.92, 0.95), TEA_SNOW * banked), 1.0);
+            // At a mip picked by distance, because WebGPU refuses `textureSample` in a per-pixel branch.
+            let mip = clamp(log2(0.18 * distance(wp, vb::view.world_position)), 0.0, 8.0);
+            let grain = TEA_SNOW_GRAIN * (textureSampleLevel(water_noise_texture, water_noise_sampler, p / 1.3, mip).xy * 2.0 - 1.0);
+            pbr.N = normalize(mix(pbr.N, normalize(vec3(grain.x, 1.0, grain.y)), banked));
+            pbr.material.perceptual_roughness = mix(pbr.material.perceptual_roughness, 0.55, banked);
+        }
     }
 
     let n_dot_v = max(dot(n, pbr.V), 1e-4);
@@ -625,9 +655,11 @@ fn fragment(in: WaterVarying) -> @location(0) vec4<f32> {
     let hq = true;
     @else
     let hq = false;
-    under *= 1.0 + 2.4 * wc::caustics(bed.xz * 0.55, t, hq) * fade;
+    if (fade > 0.0) {
+        under *= 1.0 + 2.4 * wc::caustics(bed.xz * 0.55, t, hq) * fade;
+    }
     @if(WATER_FREEZE) {
-        under *= 1.0 - ICE_COVER * water.freeze * mix(water.freeze_sea, 1.0, river) * (1.0 - in.skirt) * (1.0 - in.sheet.x);
+        under *= (1.0 - ICE_COVER * water.freeze * mix(water.freeze_sea, 1.0, river) * (1.0 - in.skirt) * (1.0 - in.sheet.x)) * (1.0 - banked);
     }
     color += under * trans * (1.0 - fresnel) * (1.0 - foam);
     return pbr_functions::main_pass_post_lighting_processing(pbr, vec4(color, 1.0));
@@ -635,7 +667,7 @@ fn fragment(in: WaterVarying) -> @location(0) vec4<f32> {
 @else {
     // Low tier: no transmission texture; blend over the opaque scene with the same transmittance.
     @if(WATER_FREEZE)
-    let tr = dot(trans, vec3(0.3333)) * (1.0 - fresnel) * (1.0 - foam) * (1.0 - ICE_COVER * water.freeze * mix(water.freeze_sea, 1.0, river) * (1.0 - in.skirt) * (1.0 - in.sheet.x));
+    let tr = dot(trans, vec3(0.3333)) * (1.0 - fresnel) * (1.0 - foam) * (1.0 - ICE_COVER * water.freeze * mix(water.freeze_sea, 1.0, river) * (1.0 - in.skirt) * (1.0 - in.sheet.x)) * (1.0 - banked);
     @else
     let tr = dot(trans, vec3(0.3333)) * (1.0 - fresnel) * (1.0 - foam);
     let alpha = clamp(1.0 - tr, 0.02, 1.0);

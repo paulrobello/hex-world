@@ -16,5 +16,23 @@
     "revision": "swamp scatter props, first build",
     "requested": "2026-12-25",
     "notes": "Approved in chat (\"approved, merge the swamp with all recommendations\") on 2026-12-25, after the in-engine review page: SWR1 O1 merge, SWQ6 O1 a paler leaf is a follow-up. Evidence: docs/checkpoints/swamp/sheet.jpg."
+  },
+  {
+    "who": "pending (owner)",
+    "when": null,
+    "gate": "piece",
+    "status": "pending",
+    "revision": "paler, more olive leaf",
+    "requested": "2026-12-25",
+    "notes": "Pending owner review; not an approval. The leaf is repainted paler and more olive so a tussock shows on the moss from 110 m (SWQ6 O1), and each card now ends a few texels below the atlas strip, which drew specks over the tips at a distance. The mesh is otherwise the approved one. Review the sedge rows of docs/checkpoints/swamp-rim/sheet.jpg and the six-view renders in assets-source/kit/sedge_swamp/renders/."
+  },
+  {
+    "who": "Paul Robello (owner)",
+    "when": "2026-12-26",
+    "gate": "piece",
+    "status": "approved",
+    "revision": "paler, more olive leaf",
+    "requested": "2026-12-25",
+    "notes": "Approved in chat (\"approved, merge the swamp follow-ups with all recommendations\") on 2026-12-26, after the in-engine review page: SWR2 O1 merge, SWQ9 to SWQ12 all O1. Evidence: docs/checkpoints/swamp-rim/sheet.jpg."
   }
 ]

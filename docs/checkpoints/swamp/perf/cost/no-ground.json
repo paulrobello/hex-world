@@ -1,0 +1,122 @@
+[
+{
+"round": 0,
+"arm": "swamp-no-ground",
+"view": "group",
+"size": "3840x2160",
+"mean": 13.61,
+"p50": 13.56,
+"p95": 13.86,
+"kit_draws": 387,
+"load_before": 2.78076171875,
+"load_after": 2.5400390625
+},
+{
+"round": 0,
+"arm": "meadow-no-ground",
+"view": "group",
+"size": "3840x2160",
+"mean": 11.41,
+"p50": 11.34,
+"p95": 11.87,
+"kit_draws": 371,
+"load_before": 2.5400390625,
+"load_after": 2.2041015625
+},
+{
+"round": 0,
+"arm": "swamp-no-meadow-tiles",
+"view": "group",
+"size": "3840x2160",
+"mean": 16.82,
+"p50": 16.78,
+"p95": 17.12,
+"kit_draws": 434,
+"load_before": 2.2041015625,
+"load_after": 1.83251953125
+},
+{
+"round": 0,
+"arm": "swamp-asmeadow-noshadow",
+"view": "group",
+"size": "3840x2160",
+"mean": 14.38,
+"p50": 14.35,
+"p95": 14.55,
+"kit_draws": 258,
+"load_before": 1.83251953125,
+"load_after": 2.349609375
+},
+{
+"round": 0,
+"arm": "swamp-asmeadow-lod2",
+"view": "group",
+"size": "3840x2160",
+"mean": 14.86,
+"p50": 14.81,
+"p95": 15.18,
+"kit_draws": 340,
+"load_before": 2.349609375,
+"load_after": 2.0654296875
+},
+{
+"round": 1,
+"arm": "swamp-asmeadow-lod2",
+"view": "group",
+"size": "3840x2160",
+"mean": 14.85,
+"p50": 14.82,
+"p95": 15.15,
+"kit_draws": 340,
+"load_before": 2.0654296875,
+"load_after": 2.2626953125
+},
+{
+"round": 1,
+"arm": "swamp-asmeadow-noshadow",
+"view": "group",
+"size": "3840x2160",
+"mean": 13.78,
+"p50": 13.76,
+"p95": 14.13,
+"kit_draws": 258,
+"load_before": 2.2626953125,
+"load_after": 1.97607421875
+},
+{
+"round": 1,
+"arm": "swamp-no-meadow-tiles",
+"view": "group",
+"size": "3840x2160",
+"mean": 17.01,
+"p50": 16.98,
+"p95": 17.35,
+"kit_draws": 434,
+"load_before": 1.97607421875,
+"load_after": 2.4375
+},
+{
+"round": 1,
+"arm": "meadow-no-ground",
+"view": "group",
+"size": "3840x2160",
+"mean": 11.52,
+"p50": 11.36,
+"p95": 12.49,
+"kit_draws": 371,
+"load_before": 2.4375,
+"load_after": 2.50048828125
+},
+{
+"round": 1,
+"arm": "swamp-no-ground",
+"view": "group",
+"size": "3840x2160",
+"mean": 13.63,
+"p50": 13.58,
+"p95": 13.83,
+"kit_draws": 387,
+"load_before": 2.50048828125,
+"load_after": 3.09912109375
+}
+]

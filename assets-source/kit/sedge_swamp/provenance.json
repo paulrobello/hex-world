@@ -13,7 +13,7 @@
     },
     {
       "path": "scripts/blender/kit/_sedge_swamp.py",
-      "sha256": "fca923494ec23e29f293b9aa7975f00f637a5c3d89110c86ae5c93498b269f98"
+      "sha256": "20319fe7743c3668ebaee8c254ff992953c91497cd4d8c702af96a72c9626945"
     }
   ],
   "authoringAgent": {
@@ -78,7 +78,7 @@
     "device": "none (numpy-drawn atlas, no Cycles bake)",
     "lod2Drops": {},
     "marginPx": 0,
-    "receiverSignature": "0c2ecbaf8151dc9ddd1779640a16337b7ec54be266978373d7d309ae74422613",
+    "receiverSignature": "736efe95b48fbcdc9934338e482c1beaf2e22d1659d6e043b3c3f16f2ee07380",
     "samples": 0,
     "shape": {
       "colliderReach": 0.42,
@@ -99,8 +99,8 @@
     "skipped": false,
     "texelDensityPxPerM": {
       "sedge_swamp_blades": {
-        "max": 879.2,
-        "median": 633.6,
+        "max": 858.9,
+        "median": 619,
         "min": 182.8
       }
     }
@@ -129,8 +129,8 @@
   "pivot": "hex_center",
   "texelDensityPxPerM": {
     "sedge_swamp_blades": {
-      "max": 879.2,
-      "median": 633.6,
+      "max": 858.9,
+      "median": 619,
       "min": 182.8
     }
   },
@@ -140,10 +140,10 @@
       "class": "piece",
       "ktxMax": 1500000,
       "ktxBytes": {
-        "bc7": 197097,
-        "astc": 199826
+        "bc7": 208505,
+        "astc": 211492
       },
-      "glbBytes": 37768
+      "glbBytes": 37832
     },
     "textureEncodes": [
       {
@@ -154,8 +154,8 @@
         "transfer": "srgb",
         "vkFormat": 146,
         "levels": 10,
-        "bytes": 123480,
-        "sha256": "1ffca7db0beeac7aa81044ea3a0018a87a747ea38264df360eb7a4b0055ee493"
+        "bytes": 134888,
+        "sha256": "758f6794152a7da1681e09c7139441dd4e0400767ba2d5db76af5ce1e28473c4"
       },
       {
         "channel": "albedo",
@@ -165,8 +165,8 @@
         "transfer": "srgb",
         "vkFormat": 158,
         "levels": 10,
-        "bytes": 124752,
-        "sha256": "d29e935d5c3ead680d7c6f7a8d3d30addc1e73aacc354ff085c68b892537d345"
+        "bytes": 136418,
+        "sha256": "08d9bcac9dba9d3517fe20e1cd908e585e2fcb4cf5198da3a75e11c786ade727"
       },
       {
         "channel": "albedo",
@@ -174,8 +174,8 @@
         "path": "assets/kit/p1/sedge_swamp/sedge_swamp.albedo.png",
         "format": "PNG",
         "transfer": "srgb",
-        "bytes": 121037,
-        "sha256": "450e6651ba8a4d5d35d250e31272713e551785edbd04a775aab39bfc92acd4f0"
+        "bytes": 132221,
+        "sha256": "6c588c97e2e60461e6274c416167d01301f9f1049d70397f05a2d69a296199a5"
       },
       {
         "channel": "masks",
@@ -275,23 +275,23 @@
   "derivedFiles": [
     {
       "path": "assets/kit/p1/sedge_swamp/sedge_swamp.glb",
-      "sha256": "512a5b1fc27e3ea3e5f5e003c9744156424acbf58f5c070d3ad99d7b7c76de5a",
-      "bytes": 37768
+      "sha256": "48e88b3917b5cca49a84422e95777b67dce67a7893f905d2b55b420479286658",
+      "bytes": 37832
     },
     {
       "path": "assets/kit/p1/sedge_swamp/sedge_swamp.albedo.bc7.ktx2",
-      "sha256": "1ffca7db0beeac7aa81044ea3a0018a87a747ea38264df360eb7a4b0055ee493",
-      "bytes": 123480
+      "sha256": "758f6794152a7da1681e09c7139441dd4e0400767ba2d5db76af5ce1e28473c4",
+      "bytes": 134888
     },
     {
       "path": "assets/kit/p1/sedge_swamp/sedge_swamp.albedo.astc.ktx2",
-      "sha256": "d29e935d5c3ead680d7c6f7a8d3d30addc1e73aacc354ff085c68b892537d345",
-      "bytes": 124752
+      "sha256": "08d9bcac9dba9d3517fe20e1cd908e585e2fcb4cf5198da3a75e11c786ade727",
+      "bytes": 136418
     },
     {
       "path": "assets/kit/p1/sedge_swamp/sedge_swamp.albedo.png",
-      "sha256": "450e6651ba8a4d5d35d250e31272713e551785edbd04a775aab39bfc92acd4f0",
-      "bytes": 121037
+      "sha256": "6c588c97e2e60461e6274c416167d01301f9f1049d70397f05a2d69a296199a5",
+      "bytes": 132221
     },
     {
       "path": "assets/kit/p1/sedge_swamp/sedge_swamp.masks.bc7.ktx2",
@@ -371,7 +371,7 @@
   "license": "MIT (original work, Hex World repo)",
   "validation": {
     "pass": true,
-    "date": "2026-12-25T09:03:04.947Z",
+    "date": "2026-12-26T05:27:24.278Z",
     "checks": [
       "kit_gate geometry",
       "kit_gate textures",
@@ -409,6 +409,24 @@
       "revision": "swamp scatter props, first build",
       "requested": "2026-12-25",
       "notes": "Approved in chat (\"approved, merge the swamp with all recommendations\") on 2026-12-25, after the in-engine review page: SWR1 O1 merge, SWQ6 O1 a paler leaf is a follow-up. Evidence: docs/checkpoints/swamp/sheet.jpg."
+    },
+    {
+      "who": "pending (owner)",
+      "when": null,
+      "gate": "piece",
+      "status": "pending",
+      "revision": "paler, more olive leaf",
+      "requested": "2026-12-25",
+      "notes": "Pending owner review; not an approval. The leaf is repainted paler and more olive so a tussock shows on the moss from 110 m (SWQ6 O1), and each card now ends a few texels below the atlas strip, which drew specks over the tips at a distance. The mesh is otherwise the approved one. Review the sedge rows of docs/checkpoints/swamp-rim/sheet.jpg and the six-view renders in assets-source/kit/sedge_swamp/renders/."
+    },
+    {
+      "who": "Paul Robello (owner)",
+      "when": "2026-12-26",
+      "gate": "piece",
+      "status": "approved",
+      "revision": "paler, more olive leaf",
+      "requested": "2026-12-25",
+      "notes": "Approved in chat (\"approved, merge the swamp follow-ups with all recommendations\") on 2026-12-26, after the in-engine review page: SWR2 O1 merge, SWQ9 to SWQ12 all O1. Evidence: docs/checkpoints/swamp-rim/sheet.jpg."
     }
   ]
 }

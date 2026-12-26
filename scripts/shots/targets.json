@@ -586,6 +586,18 @@
     ]
   },
   {
+    "name": "swamp-rim",
+    "about": "The swamp's rim tufts, paler sedge and frozen pools (P6): one tile and a group, the seams, eye level, autumn, winter, and water that must not change",
+    "doc": "The swamp's rim tufts, paler sedge and smooth frozen pools (P6, owner SWQ6 and SWQ7 O1): runs `docs/checkpoints/swamp-rim/swamp-rim.json` natively under `caffeinate -d -u` with `--clock fixed --water_clock fixed --diag`, over the swamp checkpoint's world. `make_shots.py` there writes the script, a short one for tuning (`swamp-rim-quick.json`, not committed evidence) and `water-check.json` (run by hand through `make shots-piece`), whose frames from two builds `water_check.py` compares. The `before-*.jpg` stills come from the base commit's build. Then `python3 docs/checkpoints/swamp-rim/sheet.py` builds `sheet.jpg` and `pair.jpg`, ref-1 beside the engine",
+    "runs": [
+      {
+        "script": "docs/checkpoints/swamp-rim/swamp-rim.json",
+        "out": "docs/checkpoints/swamp-rim",
+        "args": "--scenario play --clock fixed --water_clock fixed --diag"
+      }
+    ]
+  },
+  {
     "name": "volcano-eruption",
     "about": "Volcano eruption review shots (P6): rest, rumble, burst, flow and cooling at noon and night, and reduced motion",
     "doc": "Volcano eruption review shots (P6): runs `docs/checkpoints/volcano-eruption/volcano-eruption.json` (written by `volcano-eruption.py`) natively under `caffeinate -d -u` with `--clock fixed --water_clock fixed`: a volcano at (0, 3) ringed by Meadow, held with `erupt` at fixed seconds. Per hour (`-noon`, `-night`): the whole tile at rest, rumble, burst, flow, cool and ember (`volcano-<phase>-<hour>`), the cone up close (`volcano-<phase>-close-<hour>`) and the crater from above (`volcano-<phase>-crater-<hour>`); then `volcano-play-distance`, `volcano-reduced-motion` and the state dump. The second script, `volcano-lods.json` (`volcano-lods.py`), shows the lava on each LOD through a long lens (`volcano-lod0`, `-fade`, `-lod1` and `-lod2`, each `-flow` and `-cool`) and a channel's banks from close by (`volcano-bank-along`, `-across`). The eruption is held in every frame, so it replays; two runs of the same build on 2026-12-24 wrote 16 of the first script's 30 frames byte for byte, and its 14 noon frames differed by at most 9/255 in scattered pixels. Booked load-sensitive window only",

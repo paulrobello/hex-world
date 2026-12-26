@@ -20,7 +20,7 @@ use hex_core::piece::PieceTable;
 use hex_core::{AgentKind, SocketKind, World};
 
 use std::{
-    collections::{BTreeMap, HashMap, HashSet},
+    collections::{BTreeMap, BTreeSet, HashMap, HashSet},
     f32::consts::TAU,
 };
 
@@ -3578,24 +3578,27 @@ fn layout_hash(tile: &str, keep: impl Fn(&str) -> bool) -> (usize, String) {
     (n, format!("{h:016x}"))
 }
 
-/// Where the props of the desert and the tundra stood before rim tufts joined their rules
-/// (`ce8632d`, `1e7ac72`), and where the desert's approved straw stands: a later rim piece or a
+/// Where the props of the desert, the tundra and the swamp stood before rim tufts joined their rules
+/// (`ce8632d`, `1e7ac72`, `0627fd5`), and where the approved straw and sedge stand: a later rim piece or a
 /// change to the shared rim rule moves none of them.
 #[test]
 fn rim_tufts_move_no_other_prop() {
     for (tile, n, hash) in [
         ("desert", 2129, "91ada9248318a315"),
         ("tundra", 3082, "50ac9e7ebdf41a26"),
+        ("swamp", 3018, "3b2bde9a96cb1361"),
+        ("swamp_pool", 12266, "857afd5fd9c4d627"),
     ] {
         let got = layout_hash(tile, |p| rim_band(p).is_none());
         assert_eq!((got.0, got.1.as_str()), (n, hash), "{tile}");
     }
-    let straw = layout_hash("desert", |p| rim_band(p).is_some());
-    assert_eq!(
-        (straw.0, straw.1.as_str()),
-        (9188, "b1b9e290b90d7738"),
-        "the straw"
-    );
+    for (tile, n, hash) in [
+        ("desert", 9188, "b1b9e290b90d7738"),
+        ("tundra", 21280, "eb0aa303b5f7c373"),
+    ] {
+        let got = layout_hash(tile, |p| rim_band(p).is_some());
+        assert_eq!((got.0, got.1.as_str()), (n, hash), "{tile}'s tufts");
+    }
 }
 
 /// A tile's rim tufts under `covered` edges on 64 tiles against the same tiles alone: the open
@@ -3604,6 +3607,8 @@ fn rim_tufts_move_no_other_prop() {
 fn no_rim_tuft_stands_on_a_covered_edge() {
     no_tuft_on_a_covered_edge("desert");
     no_tuft_on_a_covered_edge("tundra");
+    no_tuft_on_a_covered_edge("swamp");
+    no_tuft_on_a_covered_edge("swamp_pool");
 }
 
 fn no_tuft_on_a_covered_edge(tile: &str) {
@@ -3672,6 +3677,8 @@ fn no_tuft_on_a_covered_edge(tile: &str) {
 fn rim_tufts_stand_on_the_rim_in_clumps() {
     tufts_in_clumps("desert", "straw_tuft", 0.25..0.7);
     tufts_in_clumps("tundra", "sedge_tuft", 0.12..0.35);
+    tufts_in_clumps("swamp", "swamp_tuft", 0.25..0.6);
+    tufts_in_clumps("swamp_pool", "swamp_tuft", 0.25..0.6);
     let c = catalog();
     for other in c.tiles().iter().filter(|d| rim_family(d)) {
         assert!(
@@ -3742,17 +3749,18 @@ fn tufts_in_clumps(tile: &str, tuft: &str, gaps: std::ops::Range<f32>) {
 /// forest, whose pair pieces change the same way, keeps its layout untouched.
 #[test]
 fn rim_tufts_follow_a_neighbour_placed_and_removed() {
-    tufts_follow_a_neighbour("desert");
-    tufts_follow_a_neighbour("tundra");
+    tufts_follow_a_neighbour("desert", "desert");
+    tufts_follow_a_neighbour("tundra", "tundra");
+    tufts_follow_a_neighbour("swamp", "swamp_pool");
 }
 
-fn tufts_follow_a_neighbour(tile: &str) {
+fn tufts_follow_a_neighbour(tile: &str, beside_it: &str) {
     use super::super::{PlayCatalog, PlayKit, PlaySpawned, PlayTile, PlayView, packs::PlayPacks};
     use hex_render::{ActiveScenario, Scenario};
     let c = catalog();
     let mut state = PlayScatter::default();
     let mut kit: HashMap<String, Vec<KitPart>> = HashMap::new();
-    for id in [tile, "forest"] {
+    for id in BTreeSet::from([tile, beside_it, "forest"]) {
         let def = c.get(id).unwrap();
         kit.extend(
             ground_pieces(def, &c)
@@ -3816,7 +3824,7 @@ fn tufts_follow_a_neighbour(tile: &str) {
     let beside = [
         alone[0],
         alone[1],
-        (east, tile, 4),
+        (east, beside_it, 4),
         (wood_east, "forest", 0),
     ];
     let [closed, trees_beside] = show(&mut app, &beside);
@@ -3837,7 +3845,7 @@ fn tufts_follow_a_neighbour(tile: &str) {
 /// The swamp's dressing sits on the mounds and the pools' banks.
 #[test]
 fn swamp_dressing_is_seated_on_the_mounds() {
-    for (tile, pieces) in [("swamp", 6), ("swamp_pool", 8)] {
+    for (tile, pieces) in [("swamp", 7), ("swamp_pool", 9)] {
         let placed = seated(tile);
         assert_eq!(
             placed.len(),
@@ -3865,6 +3873,9 @@ fn swamp_dressing_is_sparse_and_keeps_to_its_ground() {
             let mut reeds: Vec<Vec2> = vec![];
             for i in &l.instances {
                 let piece = family(def.props.scatter[i.rule as usize].piece.as_str());
+                if rim_band(piece).is_some() {
+                    continue;
+                }
                 *count.entry(piece).or_default() += 1;
                 let p = i.pos.xz();
                 let past = crate::water::tiles::still_pool_past(&def.pools, p);

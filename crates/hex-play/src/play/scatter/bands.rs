@@ -6,7 +6,7 @@ use hex_core::{Biome, Endpoint, KitRef, LEVEL_STEP, NetworkKind, PoolWater, Stil
 
 use super::super::{
     APOTHEM,
-    grass::{SandRim, TundraRim},
+    grass::{SandRim, SwampRim, TundraRim},
 };
 use crate::water::tiles::{BEACH_TOP_S, Coastline};
 
@@ -526,7 +526,7 @@ pub fn level_within(piece: &str) -> Option<f32> {
         "sedge_swamp" => Some(0.08),
         "roots_bare" => Some(0.06),
         // Its outer cards root 0.95 m out and 0.04 m deep, so on a steeper flank their feet would hang.
-        "sedge_tuft" => Some(0.05),
+        "sedge_tuft" | "swamp_tuft" => Some(0.05),
         _ => None,
     }
 }
@@ -732,18 +732,20 @@ pub(super) fn water_stand(
 }
 
 // ---------------------------------------------------------------------------------------------
-// Rim dressing (owner DEQ1 O1 and TUQ4 O1, 2026-12-24): dry straw tufts on the desert and olive sedge
-// tufts on the tundra, where a tile's grass gives way to its open ground. A rule for any tile with such
-// a rim: the piece's family gives the band ([`rim_band`]), the tile's biome gives the line it follows
-// ([`rim_line`]), and an edge under a pair edge piece carries none ([`keep_open_rim`]).
+// Rim dressing (owner DEQ1 O1, TUQ4 O1 and SWQ6 O1): dry straw tufts on the desert, olive sedge tufts on
+// the tundra and tall dark grass on the swamp, where a tile's grass gives way to its open ground. A rule
+// for any tile with such a rim: the piece's family gives the band ([`rim_band`]), the tile's biome gives
+// the line it follows ([`rim_line`]), and an edge under a pair edge piece carries none ([`keep_open_rim`]).
 
 /// The [`excluded_slot`]s the rim dressing stands on: the grass of a base's rim. Only the rim
 /// pieces list them, beside the open ground inside it.
-pub const RIM_FLOORS: [&str; 4] = [
+pub const RIM_FLOORS: [&str; 6] = [
     "desert_base_rim",
     "desert_base_edge",
     "tundra_base_rim",
     "tundra_base_edge",
+    "swamp_rim",
+    "swamp_edge",
 ];
 
 /// Rim pieces of one rule keep this many ground reaches apart, so their tufts run together into
@@ -782,6 +784,14 @@ pub fn rim_band(piece: &str) -> Option<RimBand> {
             taper: 0.34,
             thin: 0.2,
         }),
+        // Fewer stands than the tundra's and of very uneven depth, so the peat's outline is theirs and not the hexagon's.
+        "swamp_tuft" => Some(RimBand {
+            out: 0.80,
+            inner: 3.8,
+            clump: 0.35,
+            taper: 0.24,
+            thin: 0.10,
+        }),
         _ => None,
     }
 }
@@ -792,6 +802,7 @@ pub fn rim_line(def: &TileDef, p: Vec2) -> Option<f32> {
     match def.biome {
         Biome::Desert => Some(SandRim::default().contours(p)[1]),
         Biome::Tundra => Some(TundraRim::default().contours(p)[1]),
+        Biome::Swamp => Some(SwampRim::default().contours(p)[1]),
         _ => None,
     }
 }

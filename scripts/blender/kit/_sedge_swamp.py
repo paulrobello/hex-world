@@ -1,5 +1,5 @@
-"""The swamp's sedge (refs: assets-source/refs/swamp ref-3): a rounded tussock of long arching dark green
-blades. Scripted, no Cycles bake.
+"""The swamp's sedge (refs: assets-source/refs/swamp ref-3): a rounded tussock of long arching olive
+blades, dark at the root and paler to the tip than ref-3's, so it shows on the dark moss from 110 m. Scripted, no Cycles bake.
 
 One alpha-tested slot on a 512 px atlas drawn in numpy: three tall fans of a few wide blades (170 x 440 px,
 growing up from the bottom edge) under an opaque strip. The fans are strips bent along an arch, near-upright
@@ -21,7 +21,8 @@ from lib import materials, scene
 ATLAS, TILE, FAN_H = 512, 170, 440
 STRIP = (FAN_H + 6, ATLAS - FAN_H - 6)  # (first row, rows)
 SIZES = {"albedo": 512, "normal": 512, "orm": 256, "masks": 256}
-ROOT, MID, TIP = (de.srgb(c) for c in ("#1b2110", "#3f4c26", "#6e7741"))
+ROOT, MID, TIP = (de.srgb(c) for c in ("#1f220e", "#5d5f30", "#949158"))
+CARD_V = 418  # a card ends here, a mip-4 texel below the strip, which would draw dark dashes over its tips
 SINK = 0.09
 UP = Vector((0, 0, 1))
 
@@ -146,7 +147,7 @@ def _mesh(name: str, r: float, h: float, mat, *, body: tuple, sides: int, tiers:
                 for s in (-0.5, 0.5):
                     q = p + side * (w * s * (0.55 + 0.45 * t))
                     dome = (q / r * 0.5 + UP).normalized()
-                    pair.append((q, ((tile * TILE + 3 + (TILE - 6) * (0.5 + s * flip)) / ATLAS, (0.5 + (FAN_H - 2) * t) / ATLAS),
+                    pair.append((q, ((tile * TILE + 3 + (TILE - 6) * (0.5 + s * flip)) / ATLAS, (0.5 + CARD_V * t) / ATLAS),
                                  (dome * 0.85 + face * (0.15 if face.dot(dome) >= 0 else -0.15)).normalized(), (wind(q), phase)))
                 line.append(pair)
                 e = l0 + (l1 - l0) * (t + 0.5 / rows) ** 1.15
