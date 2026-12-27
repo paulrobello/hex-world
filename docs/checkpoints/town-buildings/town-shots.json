@@ -1,0 +1,92 @@
+{
+  "command": [
+    "target/release/hex-world",
+    "--script",
+    "docs/checkpoints/town-buildings/town.json",
+    "--size",
+    "1600x1000",
+    "--seed",
+    "1",
+    "--fps",
+    "off",
+    "--tilt",
+    "off",
+    "--tilt",
+    "off"
+  ],
+  "env": {},
+  "attempts": [
+    {
+      "load_before": [
+        8.9,
+        8.46,
+        9.06
+      ],
+      "exit": 0,
+      "timed_out": false,
+      "seconds": 22.3,
+      "load_after": [
+        7.09,
+        8.08,
+        8.9
+      ],
+      "frames": {
+        "town-fronts": {
+          "mean": 0.2236,
+          "luma": 0.2336,
+          "contrast": 0.2079,
+          "problem": null
+        },
+        "town-play": {
+          "mean": 0.3098,
+          "luma": 0.3483,
+          "contrast": 0.1375,
+          "problem": null
+        },
+        "town-eye-house": {
+          "mean": 0.2141,
+          "luma": 0.2226,
+          "contrast": 0.1809,
+          "problem": null
+        },
+        "town-eye-shop": {
+          "mean": 0.194,
+          "luma": 0.2041,
+          "contrast": 0.1772,
+          "problem": null
+        },
+        "town-close-shopfront": {
+          "mean": 0.1835,
+          "luma": 0.1934,
+          "contrast": 0.113,
+          "problem": null
+        },
+        "town-close-house": {
+          "mean": 0.2721,
+          "luma": 0.283,
+          "contrast": 0.135,
+          "problem": null
+        },
+        "town-backs-sun": {
+          "mean": 0.2857,
+          "luma": 0.3129,
+          "contrast": 0.1363,
+          "problem": null
+        },
+        "town-backs-shade": {
+          "mean": 0.1606,
+          "luma": 0.1764,
+          "contrast": 0.1586,
+          "problem": null
+        },
+        "town-scale": {
+          "mean": 0.2175,
+          "luma": 0.2325,
+          "contrast": 0.1864,
+          "problem": null
+        }
+      },
+      "problems": []
+    }
+  ]
+}

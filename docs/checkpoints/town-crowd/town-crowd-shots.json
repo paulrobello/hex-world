@@ -1,0 +1,139 @@
+{
+  "command": [
+    "target/release/hex-world",
+    "--script",
+    "docs/checkpoints/town-crowd/town-crowd.json",
+    "--size",
+    "1600x1000",
+    "--seed",
+    "1",
+    "--fps",
+    "off",
+    "--tilt",
+    "off",
+    "--scenario",
+    "play",
+    "--clock",
+    "fixed",
+    "--water_clock",
+    "fixed",
+    "--diag"
+  ],
+  "env": {},
+  "attempts": [
+    {
+      "load_before": [
+        7.52,
+        6.69,
+        5.06
+      ],
+      "exit": 0,
+      "timed_out": false,
+      "seconds": 59.5,
+      "load_after": [
+        4.67,
+        6.02,
+        4.91
+      ],
+      "frames": {
+        "seam-0": {
+          "mean": 0.2272,
+          "luma": 0.2256,
+          "contrast": 0.1487,
+          "problem": null
+        },
+        "seam-1": {
+          "mean": 0.2254,
+          "luma": 0.2236,
+          "contrast": 0.152,
+          "problem": null
+        },
+        "seam-2": {
+          "mean": 0.223,
+          "luma": 0.221,
+          "contrast": 0.1535,
+          "problem": null
+        },
+        "seam-3": {
+          "mean": 0.2261,
+          "luma": 0.2245,
+          "contrast": 0.1502,
+          "problem": null
+        },
+        "seam-4": {
+          "mean": 0.2263,
+          "luma": 0.2249,
+          "contrast": 0.1503,
+          "problem": null
+        },
+        "seam-5": {
+          "mean": 0.2268,
+          "luma": 0.2254,
+          "contrast": 0.1517,
+          "problem": null
+        },
+        "seam-6": {
+          "mean": 0.2233,
+          "luma": 0.2216,
+          "contrast": 0.1555,
+          "problem": null
+        },
+        "seam-7": {
+          "mean": 0.2234,
+          "luma": 0.2217,
+          "contrast": 0.1556,
+          "problem": null
+        },
+        "dusk-0": {
+          "mean": 0.1501,
+          "luma": 0.1408,
+          "contrast": 0.1624,
+          "problem": null
+        },
+        "dusk-1": {
+          "mean": 0.1508,
+          "luma": 0.1414,
+          "contrast": 0.1687,
+          "problem": null
+        },
+        "dusk-2": {
+          "mean": 0.1509,
+          "luma": 0.1414,
+          "contrast": 0.1698,
+          "problem": null
+        },
+        "dusk-3": {
+          "mean": 0.1507,
+          "luma": 0.1413,
+          "contrast": 0.1695,
+          "problem": null
+        },
+        "dusk-4": {
+          "mean": 0.1506,
+          "luma": 0.1411,
+          "contrast": 0.1694,
+          "problem": null
+        },
+        "dusk-5": {
+          "mean": 0.1505,
+          "luma": 0.141,
+          "contrast": 0.17,
+          "problem": null
+        },
+        "dusk-6": {
+          "mean": 0.1505,
+          "luma": 0.141,
+          "contrast": 0.1696,
+          "problem": null
+        },
+        "dusk-7": {
+          "mean": 0.1508,
+          "luma": 0.1413,
+          "contrast": 0.1705,
+          "problem": null
+        }
+      },
+      "problems": []
+    }
+  ]
+}

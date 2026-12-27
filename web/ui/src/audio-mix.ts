@@ -1087,7 +1087,7 @@ export const PLACE_STINGER = { level: 0.45, cue: (f: StingerFamily): string => `
 
 const FARM_TILES = new Set(["farm", "windmill", "wheat_field"]);
 /** The factory places with the town stinger (owner FQ5 O1, 2026-12-21), ahead of its Road edges. */
-const TOWN_TILES = new Set(["house_cluster", "bakery", "factory"]);
+const TOWN_TILES = new Set(["house_cluster", "bakery", "factory", "town_street", "town_junction"]);
 
 /**
  * A tile def's stinger family, first match: any River edge is water (bridges and river mouths included, as they

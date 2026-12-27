@@ -1,0 +1,19 @@
+[
+  {
+    "who": "pending (owner)",
+    "when": null,
+    "gate": "piece",
+    "status": "pending",
+    "revision": "town building variants, first build",
+    "requested": "2026-12-27",
+    "notes": "Pending owner review; not an approval. town_house mirrored left to right, with a paler limewash and buff pots. Refs assets-source/refs/town_street. Review sheet docs/checkpoints/town-variants/sheet.jpg."
+  },
+  {
+    "who": "Paul Robello (owner)",
+    "when": "2026-12-27",
+    "gate": "piece",
+    "status": "approved",
+    "revision": "town building variants, first build",
+    "notes": "TMR1 O1: \"approved, use all recommendations\" in chat on 2026-12-27, after the review page of the finished town (docs/checkpoints/town-*). Merge approved."
+  }
+]

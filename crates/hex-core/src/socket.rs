@@ -110,6 +110,10 @@ pub struct EdgeSocket {
     pub height: u8,
     #[serde(default)]
     pub profile: EdgeProfile,
+    /// A road edge with town pavements either side (`docs/kit/town-contract.md`). It picks the pair
+    /// edge piece only ([`PairEdgePiece::pavement`]): a paved edge meets whatever a plain one does.
+    #[serde(default)]
+    pub pavement: bool,
 }
 
 impl EdgeSocket {
@@ -121,6 +125,7 @@ impl EdgeSocket {
             land: None,
             height: 0,
             profile: EdgeProfile::Flat,
+            pavement: false,
         }
     }
 
@@ -253,6 +258,35 @@ pub struct PairEdgePiece {
     pub per_base_edge: bool,
     #[serde(default)]
     pub corners: PairCorners,
+    /// The entry is for an edge whose two sockets both carry [`EdgeSocket::pavement`]; an entry
+    /// without it is for every other edge of the pair.
+    #[serde(default)]
+    pub pavement: bool,
+}
+
+/// What a pair entry reads of one side of an edge.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
+pub struct PairSide {
+    pub kind: SocketKind,
+    pub pavement: bool,
+}
+
+impl From<SocketKind> for PairSide {
+    fn from(kind: SocketKind) -> Self {
+        Self {
+            kind,
+            pavement: false,
+        }
+    }
+}
+
+impl From<&EdgeSocket> for PairSide {
+    fn from(s: &EdgeSocket) -> Self {
+        Self {
+            kind: s.kind,
+            pavement: s.pavement,
+        }
+    }
 }
 
 impl PairEdgePiece {
@@ -390,7 +424,7 @@ impl SocketTable {
                 .compatible
                 .get(&p.own)
                 .is_some_and(|k| k.contains(&p.neighbour));
-            if !meets || p.piece.is_empty() || !pairs.insert((p.own, p.neighbour)) {
+            if !meets || p.piece.is_empty() || !pairs.insert((p.own, p.neighbour, p.pavement)) {
                 return Err(SocketTableError::BadPair(p.own, p.neighbour));
             }
         }
@@ -453,11 +487,17 @@ impl SocketTable {
     }
 
     /// The pair entry for an edge whose own socket is `own` and whose neighbour's is `neighbour`.
-    pub fn pair_entry(&self, own: SocketKind, neighbour: SocketKind) -> Option<&PairEdgePiece> {
+    pub fn pair_entry(
+        &self,
+        own: impl Into<PairSide>,
+        neighbour: impl Into<PairSide>,
+    ) -> Option<&PairEdgePiece> {
+        let (own, neighbour) = (own.into(), neighbour.into());
+        let paved = own.pavement && neighbour.pavement;
         self.file
             .pair_edge_pieces
             .iter()
-            .find(|p| p.own == own && p.neighbour == neighbour)
+            .find(|p| p.own == own.kind && p.neighbour == neighbour.kind && p.pavement == paved)
     }
 
     /// The pair edge piece for local edge `local_edge` of a tile (decision D3): the entry for
@@ -466,8 +506,8 @@ impl SocketTable {
     /// `local_edge + 1` carry the same pair) pick a taper variant under [`PairCorners::Taper`].
     pub fn pair_edge_piece(
         &self,
-        own: SocketKind,
-        neighbour: SocketKind,
+        own: impl Into<PairSide>,
+        neighbour: impl Into<PairSide>,
         local_edge: u8,
         prev_same: bool,
         next_same: bool,
@@ -972,7 +1012,8 @@ mod tests {
         }
         assert_eq!(t.pair_edge_piece(Marsh, Snow, 0, true, true), None);
         assert_eq!(t.pair_edge_piece(Grass, Marsh, 0, true, true), None);
-        assert_eq!(t.pair_piece_names().len(), 18);
+        // The six forest edges, four each of desert, tundra and swamp, and the town pavements.
+        assert_eq!(t.pair_piece_names().len(), 19);
     }
 
     #[test]
@@ -983,6 +1024,7 @@ mod tests {
             piece: "f".into(),
             per_base_edge: true,
             corners: PairCorners::Taper,
+            pavement: false,
         };
         assert_eq!(p.name(2, true, true).as_str(), "f_e2");
         assert_eq!(p.name(2, false, true).as_str(), "f_e2_t01");
@@ -996,6 +1038,29 @@ mod tests {
         };
         assert_eq!(plain.name(4, false, false).as_str(), "f");
         assert_eq!(plain.names().len(), 1);
+    }
+
+    /// Town pavements join only across an edge paved on both sides, and paving never decides
+    /// whether two edges may meet.
+    #[test]
+    fn a_paved_road_pairs_only_with_a_paved_road_and_meets_every_road() {
+        let t = table();
+        let plain = EdgeSocket {
+            lane: t.lane(Road),
+            ..EdgeSocket::new(Road)
+        };
+        let paved = EdgeSocket {
+            pavement: true,
+            ..plain
+        };
+        let piece = |a: &EdgeSocket, b: &EdgeSocket| t.pair_edge_piece(a, b, 0, false, false);
+        assert_eq!(piece(&paved, &paved), Some(KitRef("town_town_edge".into())));
+        assert_eq!(piece(&paved, &plain), None);
+        assert_eq!(piece(&plain, &paved), None);
+        assert_eq!(piece(&plain, &plain), None);
+        for (a, b) in [(&paved, &paved), (&paved, &plain), (&plain, &paved)] {
+            assert!(t.edges_compatible(a, 0, b, 0));
+        }
     }
 
     #[test]

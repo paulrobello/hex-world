@@ -1,0 +1,103 @@
+{
+  "command": [
+    "target/release/hex-world",
+    "--script",
+    "docs/checkpoints/town-junction-play/town-junction.json",
+    "--size",
+    "1600x1000",
+    "--seed",
+    "1",
+    "--fps",
+    "off",
+    "--tilt",
+    "off",
+    "--scenario",
+    "play",
+    "--clock",
+    "fixed",
+    "--water_clock",
+    "fixed",
+    "--diag"
+  ],
+  "env": {},
+  "attempts": [
+    {
+      "load_before": [
+        8.03,
+        7.68,
+        7.05
+      ],
+      "exit": 0,
+      "timed_out": false,
+      "seconds": 63.6,
+      "load_after": [
+        3.92,
+        6.54,
+        6.66
+      ],
+      "frames": {
+        "junction-play": {
+          "mean": 0.2562,
+          "luma": 0.2842,
+          "contrast": 0.1636,
+          "problem": null
+        },
+        "junction-close": {
+          "mean": 0.3115,
+          "luma": 0.3273,
+          "contrast": 0.1636,
+          "problem": null
+        },
+        "junction-corner": {
+          "mean": 0.2134,
+          "luma": 0.221,
+          "contrast": 0.1527,
+          "problem": null
+        },
+        "junction-top": {
+          "mean": 0.3134,
+          "luma": 0.3484,
+          "contrast": 0.1176,
+          "problem": null
+        },
+        "junction-join": {
+          "mean": 0.3275,
+          "luma": 0.3432,
+          "contrast": 0.1212,
+          "problem": null
+        },
+        "junction-walk-0": {
+          "mean": 0.2216,
+          "luma": 0.2214,
+          "contrast": 0.1619,
+          "problem": null
+        },
+        "junction-walk-1": {
+          "mean": 0.2273,
+          "luma": 0.2271,
+          "contrast": 0.1614,
+          "problem": null
+        },
+        "junction-walk-2": {
+          "mean": 0.2237,
+          "luma": 0.2235,
+          "contrast": 0.1635,
+          "problem": null
+        },
+        "junction-walk-3": {
+          "mean": 0.2277,
+          "luma": 0.2275,
+          "contrast": 0.1639,
+          "problem": null
+        },
+        "junction-night": {
+          "mean": 0.1682,
+          "luma": 0.1586,
+          "contrast": 0.1985,
+          "problem": null
+        }
+      },
+      "problems": []
+    }
+  ]
+}

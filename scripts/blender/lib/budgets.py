@@ -18,6 +18,7 @@ OPEN_PORTAL_LOD0_MAX = 1800
 OPEN_PORTAL_PROPS = ("rail_tunnel_portal",)
 WILLOW_LOD0_MAX = 3000
 WILLOW_PROPS = ("tree_willow", "tree_willow_b")
+PERSON_LOD0_MAX = 3000
 WATERFALL_LOD0_MAX = 4000
 WATERFALL_PROPS = ("waterfall_l1", "waterfall_l2", "waterfall_l3")
 
@@ -33,6 +34,8 @@ def lod_budget(kind, piece_id="", lane_cut=False, coast_arc=False):
         lod0 = WILLOW_LOD0_MAX
     if kind == "prop" and piece_id in WATERFALL_PROPS:
         lod0 = WATERFALL_LOD0_MAX
+    if kind == "prop" and piece_id.startswith("person_"):
+        lod0 = PERSON_LOD0_MAX
     lod2 = LOD2_MAX_RATIO
     if kind == "base" and lane_cut:
         lod2 = LANE_CUT_LOD2_MAX_RATIO

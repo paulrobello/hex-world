@@ -671,10 +671,12 @@ pub struct KitAblate {
     /// B2 off: play derives no field boundaries (walls, hedges, their hedgerow oaks), so a draw
     /// census can be taken with and without them on one build.
     pub boundaries: bool,
+    /// Nobody walks the town pavements (`hex_play::folk`), so a crowd can be timed on one build.
+    pub folk: bool,
 }
 
 impl KitAblate {
-    /// A comma list of `cascade_clip`, `coalesce` and `boundaries`, or `none`.
+    /// A comma list of `cascade_clip`, `coalesce`, `boundaries` and `folk`, or `none`.
     pub fn parse(s: &str) -> Option<KitAblate> {
         let mut a = KitAblate::default();
         for w in s.split(',').map(str::trim).filter(|w| !w.is_empty()) {
@@ -682,6 +684,7 @@ impl KitAblate {
                 "cascade_clip" => a.cascade_clip = true,
                 "coalesce" => a.coalesce = true,
                 "boundaries" => a.boundaries = true,
+                "folk" => a.folk = true,
                 "none" => {}
                 _ => return None,
             }

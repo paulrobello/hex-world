@@ -1,0 +1,9 @@
+[
+  {"cmd": "scenario", "name": "kit"},
+  {"cmd": "wait", "frames": 150},
+  {"cmd": "camera", "pos": [0.35, 4.2, 5.0], "look_at": [0.35, 4.1, -5.7]},
+  {"cmd": "wait", "frames": 10},
+  {"cmd": "screenshot", "name": "town-night"},
+  {"cmd": "wait", "frames": 10},
+  {"cmd": "exit"}
+]

@@ -19,6 +19,7 @@ pub mod kit_scene;
 mod kit_test;
 pub mod lighthouse;
 pub mod lighting;
+pub mod person;
 pub mod photo_fx;
 pub mod post;
 pub mod precip;
@@ -180,6 +181,7 @@ impl Plugin for HexRenderPlugin {
         bevy::shader::load_shader_library!(app, "grass_common.wesl");
         bevy::shader::load_shader_library!(app, "foliage_wind.wesl");
         bevy::shader::load_shader_library!(app, "animal_motion.wesl");
+        bevy::shader::load_shader_library!(app, "person_motion.wesl");
         bevy::shader::load_shader_library!(app, "shelter.wesl");
         app.insert_resource(ActiveScenario(self.scenario))
             .insert_resource(ClearColor(if grade::graded(self.scenario) {

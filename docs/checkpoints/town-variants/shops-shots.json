@@ -1,0 +1,91 @@
+{
+  "command": [
+    "target/release/hex-world",
+    "--script",
+    "docs/checkpoints/town-variants/shops.json",
+    "--size",
+    "1600x1000",
+    "--seed",
+    "1",
+    "--fps",
+    "off",
+    "--tilt",
+    "off",
+    "--scenario",
+    "play",
+    "--clock",
+    "fixed",
+    "--water_clock",
+    "fixed",
+    "--diag"
+  ],
+  "env": {},
+  "attempts": [
+    {
+      "load_before": [
+        9.77,
+        9.74,
+        7.72
+      ],
+      "exit": 0,
+      "timed_out": false,
+      "seconds": 32.3,
+      "load_after": [
+        7.18,
+        9.14,
+        7.58
+      ],
+      "frames": {
+        "shops-row": {
+          "mean": 0.2237,
+          "luma": 0.2276,
+          "contrast": 0.2196,
+          "problem": null
+        },
+        "shops-sage": {
+          "mean": 0.2544,
+          "luma": 0.264,
+          "contrast": 0.1589,
+          "problem": null
+        },
+        "shops-cream": {
+          "mean": 0.2447,
+          "luma": 0.2494,
+          "contrast": 0.1807,
+          "problem": null
+        },
+        "shops-sage-eye": {
+          "mean": 0.1877,
+          "luma": 0.1937,
+          "contrast": 0.2626,
+          "problem": null
+        },
+        "shops-cream-eye": {
+          "mean": 0.1876,
+          "luma": 0.1915,
+          "contrast": 0.2802,
+          "problem": null
+        },
+        "shops-backs": {
+          "mean": 0.1627,
+          "luma": 0.1764,
+          "contrast": 0.1968,
+          "problem": null
+        },
+        "shops-lod1": {
+          "mean": 0.0765,
+          "luma": 0.0797,
+          "contrast": 0.2229,
+          "problem": null
+        },
+        "shops-night": {
+          "mean": 0.1167,
+          "luma": 0.1148,
+          "contrast": 0.2453,
+          "problem": null
+        }
+      },
+      "problems": []
+    }
+  ]
+}

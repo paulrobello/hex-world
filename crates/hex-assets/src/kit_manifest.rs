@@ -19,8 +19,8 @@ pub const CORE_PACK: &str = "core";
 /// Every pack id, `core` first; the other packs stream after the first interaction in this order
 /// (PRD §10 "Kit content streams in by biome pack"). A pack id outside this list is a manifest
 /// error, so a typo cannot start a pack of its own.
-pub const PACKS: [&str; 9] = [
-    CORE_PACK, "props", "forest", "hero", "village", "water", "desert", "tundra", "swamp",
+pub const PACKS: [&str; 10] = [
+    CORE_PACK, "props", "forest", "hero", "village", "water", "desert", "tundra", "swamp", "town",
 ];
 /// LOD1's triangle count as a fraction of LOD0's, at most (PRD §10 "LOD1 / LOD2"). Mirrors
 /// `scripts/blender/lib/budgets.py`, which `kit_gate` checks.

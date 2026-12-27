@@ -1,0 +1,147 @@
+{
+  "aoDistanceM": 0.6,
+  "blender": "5.2.2 LTS",
+  "channels": {
+    "masks": {
+      "colorspace": "linear",
+      "size": 1024
+    }
+  },
+  "device": "CPU",
+  "layout": {
+    "base": {
+      "path": "scripts/blender/kit/town_house.py",
+      "sha256": "1b36ceb777893e0291091a45671c39cec6dd3a443b87e97d4a8f9fecee5b2be6"
+    },
+    "door": {
+      "sill": 0.35,
+      "width": 0.92,
+      "y": -0.42
+    },
+    "ridge": 7.60220473481726,
+    "stackTop": 9.39,
+    "walls": [
+      -5.35,
+      -2.83,
+      0.1,
+      3.22
+    ]
+  },
+  "lod2Drops": {
+    "town_house_mirror_frame": "casement frames 0.06 m and the door 0.9 m wide between posts: the frames are a fifth of a pixel at 400 m (0.31 m), and the door is drawn in timber",
+    "town_house_mirror_iron": "gutter, downpipes and leads at most 0.1 m wide: a third of a pixel at 400 m (0.31 m)",
+    "town_house_mirror_pots": "chimney pots 0.26 m across: under a pixel at 400 m (0.31 m)"
+  },
+  "lodUvScale": [
+    1.0,
+    0.6,
+    0.4
+  ],
+  "marginPx": 2,
+  "maskStats": {
+    "aoMean": 0.6051314473152161,
+    "aoP05": 0.0,
+    "centroids": {
+      "lod0": {
+        "minA": {
+          "brick": 0.0,
+          "frame": 0.0,
+          "glass": 0.0,
+          "iron": 0.0,
+          "pots": 0.0,
+          "roof": 0.0,
+          "stone": 0.0,
+          "timber": 0.0,
+          "walls": 0.0
+        },
+        "unbakedTris": 0
+      },
+      "lod1": {
+        "minA": {
+          "brick": 0.0,
+          "frame": 0.376,
+          "glass": 0.984,
+          "iron": 0.251,
+          "pots": 0.671,
+          "roof": 0.0,
+          "stone": 0.0,
+          "timber": 0.0,
+          "walls": 0.0
+        },
+        "unbakedTris": 0
+      },
+      "lod2": {
+        "minA": {
+          "brick": 0.141,
+          "glass": 1.0,
+          "roof": 0.0,
+          "stone": 0.455,
+          "timber": 1.0,
+          "walls": 0.0
+        },
+        "unbakedTris": 0
+      }
+    },
+    "coverage": 0.4187812805175781,
+    "filledTexels": 53127,
+    "nightTexels": 6735
+  },
+  "masksDensityBySlot": {
+    "lod0": {
+      "brick": 22.37,
+      "frame": 22.37,
+      "glass": 22.37,
+      "iron": 22.37,
+      "pots": 20.8,
+      "roof": 19.85,
+      "stone": 22.37,
+      "timber": 22.37,
+      "walls": 22.37
+    },
+    "lod1": {
+      "brick": 11.38,
+      "frame": 11.8,
+      "glass": 11.8,
+      "iron": 13.42,
+      "pots": 10.73,
+      "roof": 13.41,
+      "stone": 11.78,
+      "timber": 11.8,
+      "walls": 12.61
+    },
+    "lod2": {
+      "brick": 8.95,
+      "glass": 8.95,
+      "roof": 8.15,
+      "stone": 8.95,
+      "timber": 8.95,
+      "walls": 8.95
+    }
+  },
+  "masksDensityPxPerM": {
+    "town_house_mirror_lod0": {
+      "max": 22.375486142805368,
+      "median": 22.37362302732463,
+      "min": 18.813745222153436
+    },
+    "town_house_mirror_lod1": {
+      "max": 13.424481653098232,
+      "median": 11.799855060870675,
+      "min": 10.65916737261413
+    },
+    "town_house_mirror_lod2": {
+      "max": 8.94956882899147,
+      "median": 8.949499954490935,
+      "min": 7.525552965196649
+    }
+  },
+  "receiverSignature": "671e9678fe3c193b7b9735c243bb3299e67abbffdfd6f2ff8bd1ad38d157e65d",
+  "samples": 64,
+  "skipped": false,
+  "texelDensityPxPerM": {
+    "max": 22.375486142805368,
+    "median": 22.37362302732463,
+    "min": 18.813745222153436
+  },
+  "uvMargin": 0.006
+}

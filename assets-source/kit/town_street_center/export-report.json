@@ -1,0 +1,92 @@
+{
+  "blender": "5.2.2 LTS",
+  "generator": {
+    "path": "scripts/blender/kit/town_street_center.py",
+    "sha256": "5a194f28d75261193753d4b40bded8c65a0fb6232ba60e08874984178491b198"
+  },
+  "generatorDeps": [
+    {
+      "path": "scripts/blender/kit/_road.py",
+      "sha256": "2f8a0c9574ee224b70f79380fab3109ca945697c9a435e505cb41ef4d978fa25"
+    },
+    {
+      "path": "scripts/blender/kit/_town_paving.py",
+      "sha256": "71b2989f8b1772fd4990d646143d1313975ff002740ed0eeb91aa6917f875efb"
+    },
+    {
+      "path": "scripts/blender/kit/_town_street.py",
+      "sha256": "e23c71fbbf5c83abcdd0313276a16bfb4b3da6f919b567d76dfb1310e6772641"
+    }
+  ],
+  "lodTris": {
+    "town_street_center_lod0": 1080,
+    "town_street_center_lod1": 528,
+    "town_street_center_lod2": 158
+  },
+  "nodes": [
+    "anchor-prop-0",
+    "anchor-prop-1",
+    "anchor-prop-2",
+    "anchor-prop-3",
+    "town_street_center",
+    "town_street_center_collider",
+    "town_street_center_lod0",
+    "town_street_center_lod1",
+    "town_street_center_lod2"
+  ],
+  "pieceId": "town_street_center",
+  "sockets": [
+    {
+      "extras": {
+        "kind": "lamp",
+        "radius": 0.18
+      },
+      "name": "anchor-prop-0",
+      "position": [
+        6.400000095367432,
+        0.20000000298023224,
+        -3.619999885559082
+      ],
+      "yaw": 0.0
+    },
+    {
+      "extras": {
+        "kind": "lamp",
+        "radius": 0.18
+      },
+      "name": "anchor-prop-1",
+      "position": [
+        6.400000095367432,
+        0.20000000298023224,
+        3.619999885559082
+      ],
+      "yaw": 0.0
+    },
+    {
+      "extras": {
+        "kind": "lamp",
+        "radius": 0.18
+      },
+      "name": "anchor-prop-2",
+      "position": [
+        -6.400000095367432,
+        0.20000000298023224,
+        -3.619999885559082
+      ],
+      "yaw": 0.0
+    },
+    {
+      "extras": {
+        "kind": "lamp",
+        "radius": 0.18
+      },
+      "name": "anchor-prop-3",
+      "position": [
+        -6.400000095367432,
+        0.20000000298023224,
+        3.619999885559082
+      ],
+      "yaw": 0.0
+    }
+  ]
+}

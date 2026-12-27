@@ -1,0 +1,1496 @@
+[
+ {
+  "round": 0,
+  "arm": "roads",
+  "view": "overview",
+  "mean": 11.77,
+  "p50": 11.73,
+  "p95": 12.17,
+  "visible_tris": 0,
+  "passes": [
+   {
+    "view": "main",
+    "phase": "alpha_mask",
+    "multidraw_sets": 0,
+    "batchable_bins": 0,
+    "unbatchable": 0,
+    "non_mesh": 33
+   },
+   {
+    "view": "main",
+    "phase": "alpha_mask_prepass",
+    "multidraw_sets": 0,
+    "batchable_bins": 0,
+    "unbatchable": 0,
+    "non_mesh": 33
+   },
+   {
+    "view": "main",
+    "phase": "opaque",
+    "multidraw_sets": 14,
+    "batchable_bins": 0,
+    "unbatchable": 0,
+    "non_mesh": 131
+   },
+   {
+    "view": "main",
+    "phase": "prepass",
+    "multidraw_sets": 9,
+    "batchable_bins": 0,
+    "unbatchable": 0,
+    "non_mesh": 131
+   },
+   {
+    "view": "cascade0",
+    "phase": "shadow",
+    "multidraw_sets": 0,
+    "batchable_bins": 0,
+    "unbatchable": 0,
+    "non_mesh": 0
+   },
+   {
+    "view": "cascade1",
+    "phase": "shadow",
+    "multidraw_sets": 9,
+    "batchable_bins": 0,
+    "unbatchable": 0,
+    "non_mesh": 83
+   },
+   {
+    "view": "cascade2",
+    "phase": "shadow",
+    "multidraw_sets": 9,
+    "batchable_bins": 0,
+    "unbatchable": 0,
+    "non_mesh": 228
+   },
+   {
+    "view": "cascade3",
+    "phase": "shadow",
+    "multidraw_sets": 18,
+    "batchable_bins": 0,
+    "unbatchable": 0,
+    "non_mesh": 150
+   }
+  ],
+  "tiles": 2066,
+  "people": 0,
+  "backup": [
+   null,
+   null
+  ],
+  "load_before": 2.3271484375,
+  "load_after": 2.4658203125
+ },
+ {
+  "round": 0,
+  "arm": "roads",
+  "view": "street",
+  "mean": 12.49,
+  "p50": 12.49,
+  "p95": 12.91,
+  "visible_tris": 0,
+  "passes": [
+   {
+    "view": "main",
+    "phase": "alpha_mask",
+    "multidraw_sets": 0,
+    "batchable_bins": 0,
+    "unbatchable": 0,
+    "non_mesh": 47
+   },
+   {
+    "view": "main",
+    "phase": "alpha_mask_prepass",
+    "multidraw_sets": 0,
+    "batchable_bins": 0,
+    "unbatchable": 0,
+    "non_mesh": 47
+   },
+   {
+    "view": "main",
+    "phase": "opaque",
+    "multidraw_sets": 14,
+    "batchable_bins": 0,
+    "unbatchable": 0,
+    "non_mesh": 153
+   },
+   {
+    "view": "main",
+    "phase": "prepass",
+    "multidraw_sets": 9,
+    "batchable_bins": 0,
+    "unbatchable": 0,
+    "non_mesh": 153
+   },
+   {
+    "view": "cascade0",
+    "phase": "shadow",
+    "multidraw_sets": 3,
+    "batchable_bins": 0,
+    "unbatchable": 0,
+    "non_mesh": 45
+   },
+   {
+    "view": "cascade1",
+    "phase": "shadow",
+    "multidraw_sets": 9,
+    "batchable_bins": 0,
+    "unbatchable": 0,
+    "non_mesh": 100
+   },
+   {
+    "view": "cascade2",
+    "phase": "shadow",
+    "multidraw_sets": 9,
+    "batchable_bins": 0,
+    "unbatchable": 0,
+    "non_mesh": 161
+   },
+   {
+    "view": "cascade3",
+    "phase": "shadow",
+    "multidraw_sets": 16,
+    "batchable_bins": 0,
+    "unbatchable": 0,
+    "non_mesh": 76
+   }
+  ],
+  "tiles": 2066,
+  "people": 0,
+  "backup": [
+   null,
+   null
+  ],
+  "load_before": 2.3271484375,
+  "load_after": 2.4658203125
+ },
+ {
+  "round": 0,
+  "arm": "town",
+  "view": "overview",
+  "mean": 12.04,
+  "p50": 12.02,
+  "p95": 12.38,
+  "visible_tris": 0,
+  "passes": [
+   {
+    "view": "main",
+    "phase": "alpha_mask",
+    "multidraw_sets": 0,
+    "batchable_bins": 0,
+    "unbatchable": 0,
+    "non_mesh": 30
+   },
+   {
+    "view": "main",
+    "phase": "alpha_mask_prepass",
+    "multidraw_sets": 0,
+    "batchable_bins": 0,
+    "unbatchable": 0,
+    "non_mesh": 30
+   },
+   {
+    "view": "main",
+    "phase": "opaque",
+    "multidraw_sets": 14,
+    "batchable_bins": 0,
+    "unbatchable": 0,
+    "non_mesh": 167
+   },
+   {
+    "view": "main",
+    "phase": "prepass",
+    "multidraw_sets": 9,
+    "batchable_bins": 0,
+    "unbatchable": 0,
+    "non_mesh": 167
+   },
+   {
+    "view": "cascade0",
+    "phase": "shadow",
+    "multidraw_sets": 0,
+    "batchable_bins": 0,
+    "unbatchable": 0,
+    "non_mesh": 0
+   },
+   {
+    "view": "cascade1",
+    "phase": "shadow",
+    "multidraw_sets": 9,
+    "batchable_bins": 0,
+    "unbatchable": 0,
+    "non_mesh": 95
+   },
+   {
+    "view": "cascade2",
+    "phase": "shadow",
+    "multidraw_sets": 9,
+    "batchable_bins": 0,
+    "unbatchable": 0,
+    "non_mesh": 234
+   },
+   {
+    "view": "cascade3",
+    "phase": "shadow",
+    "multidraw_sets": 18,
+    "batchable_bins": 0,
+    "unbatchable": 0,
+    "non_mesh": 150
+   }
+  ],
+  "tiles": 2066,
+  "people": 0,
+  "backup": [
+   null,
+   null
+  ],
+  "load_before": 2.22705078125,
+  "load_after": 1.56396484375
+ },
+ {
+  "round": 0,
+  "arm": "town",
+  "view": "street",
+  "mean": 10.71,
+  "p50": 10.69,
+  "p95": 11.14,
+  "visible_tris": 0,
+  "passes": [
+   {
+    "view": "main",
+    "phase": "alpha_mask",
+    "multidraw_sets": 0,
+    "batchable_bins": 0,
+    "unbatchable": 0,
+    "non_mesh": 44
+   },
+   {
+    "view": "main",
+    "phase": "alpha_mask_prepass",
+    "multidraw_sets": 0,
+    "batchable_bins": 0,
+    "unbatchable": 0,
+    "non_mesh": 44
+   },
+   {
+    "view": "main",
+    "phase": "opaque",
+    "multidraw_sets": 14,
+    "batchable_bins": 0,
+    "unbatchable": 0,
+    "non_mesh": 189
+   },
+   {
+    "view": "main",
+    "phase": "prepass",
+    "multidraw_sets": 9,
+    "batchable_bins": 0,
+    "unbatchable": 0,
+    "non_mesh": 189
+   },
+   {
+    "view": "cascade0",
+    "phase": "shadow",
+    "multidraw_sets": 0,
+    "batchable_bins": 0,
+    "unbatchable": 0,
+    "non_mesh": 54
+   },
+   {
+    "view": "cascade1",
+    "phase": "shadow",
+    "multidraw_sets": 9,
+    "batchable_bins": 0,
+    "unbatchable": 0,
+    "non_mesh": 133
+   },
+   {
+    "view": "cascade2",
+    "phase": "shadow",
+    "multidraw_sets": 9,
+    "batchable_bins": 0,
+    "unbatchable": 0,
+    "non_mesh": 187
+   },
+   {
+    "view": "cascade3",
+    "phase": "shadow",
+    "multidraw_sets": 16,
+    "batchable_bins": 0,
+    "unbatchable": 0,
+    "non_mesh": 76
+   }
+  ],
+  "tiles": 2066,
+  "people": 0,
+  "backup": [
+   null,
+   null
+  ],
+  "load_before": 2.22705078125,
+  "load_after": 1.56396484375
+ },
+ {
+  "round": 0,
+  "arm": "people",
+  "view": "overview",
+  "mean": 12.39,
+  "p50": 12.38,
+  "p95": 12.74,
+  "visible_tris": 0,
+  "passes": [
+   {
+    "view": "main",
+    "phase": "alpha_mask",
+    "multidraw_sets": 0,
+    "batchable_bins": 0,
+    "unbatchable": 0,
+    "non_mesh": 30
+   },
+   {
+    "view": "main",
+    "phase": "alpha_mask_prepass",
+    "multidraw_sets": 0,
+    "batchable_bins": 0,
+    "unbatchable": 0,
+    "non_mesh": 30
+   },
+   {
+    "view": "main",
+    "phase": "opaque",
+    "multidraw_sets": 20,
+    "batchable_bins": 0,
+    "unbatchable": 0,
+    "non_mesh": 167
+   },
+   {
+    "view": "main",
+    "phase": "prepass",
+    "multidraw_sets": 15,
+    "batchable_bins": 0,
+    "unbatchable": 0,
+    "non_mesh": 167
+   },
+   {
+    "view": "cascade0",
+    "phase": "shadow",
+    "multidraw_sets": 0,
+    "batchable_bins": 0,
+    "unbatchable": 0,
+    "non_mesh": 0
+   },
+   {
+    "view": "cascade1",
+    "phase": "shadow",
+    "multidraw_sets": 15,
+    "batchable_bins": 0,
+    "unbatchable": 0,
+    "non_mesh": 95
+   },
+   {
+    "view": "cascade2",
+    "phase": "shadow",
+    "multidraw_sets": 15,
+    "batchable_bins": 0,
+    "unbatchable": 0,
+    "non_mesh": 234
+   },
+   {
+    "view": "cascade3",
+    "phase": "shadow",
+    "multidraw_sets": 24,
+    "batchable_bins": 0,
+    "unbatchable": 0,
+    "non_mesh": 150
+   }
+  ],
+  "tiles": 2066,
+  "people": 200,
+  "backup": [
+   null,
+   null
+  ],
+  "load_before": 1.8046875,
+  "load_after": 2.0341796875
+ },
+ {
+  "round": 0,
+  "arm": "people",
+  "view": "street",
+  "mean": 11.33,
+  "p50": 11.31,
+  "p95": 11.77,
+  "visible_tris": 0,
+  "passes": [
+   {
+    "view": "main",
+    "phase": "alpha_mask",
+    "multidraw_sets": 0,
+    "batchable_bins": 0,
+    "unbatchable": 0,
+    "non_mesh": 44
+   },
+   {
+    "view": "main",
+    "phase": "alpha_mask_prepass",
+    "multidraw_sets": 0,
+    "batchable_bins": 0,
+    "unbatchable": 0,
+    "non_mesh": 44
+   },
+   {
+    "view": "main",
+    "phase": "opaque",
+    "multidraw_sets": 20,
+    "batchable_bins": 0,
+    "unbatchable": 0,
+    "non_mesh": 189
+   },
+   {
+    "view": "main",
+    "phase": "prepass",
+    "multidraw_sets": 15,
+    "batchable_bins": 0,
+    "unbatchable": 0,
+    "non_mesh": 189
+   },
+   {
+    "view": "cascade0",
+    "phase": "shadow",
+    "multidraw_sets": 4,
+    "batchable_bins": 0,
+    "unbatchable": 0,
+    "non_mesh": 54
+   },
+   {
+    "view": "cascade1",
+    "phase": "shadow",
+    "multidraw_sets": 15,
+    "batchable_bins": 0,
+    "unbatchable": 0,
+    "non_mesh": 133
+   },
+   {
+    "view": "cascade2",
+    "phase": "shadow",
+    "multidraw_sets": 15,
+    "batchable_bins": 0,
+    "unbatchable": 0,
+    "non_mesh": 187
+   },
+   {
+    "view": "cascade3",
+    "phase": "shadow",
+    "multidraw_sets": 22,
+    "batchable_bins": 0,
+    "unbatchable": 0,
+    "non_mesh": 76
+   }
+  ],
+  "tiles": 2066,
+  "people": 200,
+  "backup": [
+   null,
+   null
+  ],
+  "load_before": 1.8046875,
+  "load_after": 2.0341796875
+ },
+ {
+  "round": 1,
+  "arm": "town",
+  "view": "overview",
+  "mean": 12.14,
+  "p50": 12.1,
+  "p95": 12.59,
+  "visible_tris": 0,
+  "passes": [
+   {
+    "view": "main",
+    "phase": "alpha_mask",
+    "multidraw_sets": 0,
+    "batchable_bins": 0,
+    "unbatchable": 0,
+    "non_mesh": 30
+   },
+   {
+    "view": "main",
+    "phase": "alpha_mask_prepass",
+    "multidraw_sets": 0,
+    "batchable_bins": 0,
+    "unbatchable": 0,
+    "non_mesh": 30
+   },
+   {
+    "view": "main",
+    "phase": "opaque",
+    "multidraw_sets": 14,
+    "batchable_bins": 0,
+    "unbatchable": 0,
+    "non_mesh": 167
+   },
+   {
+    "view": "main",
+    "phase": "prepass",
+    "multidraw_sets": 9,
+    "batchable_bins": 0,
+    "unbatchable": 0,
+    "non_mesh": 167
+   },
+   {
+    "view": "cascade0",
+    "phase": "shadow",
+    "multidraw_sets": 0,
+    "batchable_bins": 0,
+    "unbatchable": 0,
+    "non_mesh": 0
+   },
+   {
+    "view": "cascade1",
+    "phase": "shadow",
+    "multidraw_sets": 9,
+    "batchable_bins": 0,
+    "unbatchable": 0,
+    "non_mesh": 95
+   },
+   {
+    "view": "cascade2",
+    "phase": "shadow",
+    "multidraw_sets": 9,
+    "batchable_bins": 0,
+    "unbatchable": 0,
+    "non_mesh": 234
+   },
+   {
+    "view": "cascade3",
+    "phase": "shadow",
+    "multidraw_sets": 18,
+    "batchable_bins": 0,
+    "unbatchable": 0,
+    "non_mesh": 150
+   }
+  ],
+  "tiles": 2066,
+  "people": 0,
+  "backup": [
+   null,
+   null
+  ],
+  "load_before": 1.857421875,
+  "load_after": 2.23291015625
+ },
+ {
+  "round": 1,
+  "arm": "town",
+  "view": "street",
+  "mean": 10.78,
+  "p50": 10.73,
+  "p95": 11.34,
+  "visible_tris": 0,
+  "passes": [
+   {
+    "view": "main",
+    "phase": "alpha_mask",
+    "multidraw_sets": 0,
+    "batchable_bins": 0,
+    "unbatchable": 0,
+    "non_mesh": 44
+   },
+   {
+    "view": "main",
+    "phase": "alpha_mask_prepass",
+    "multidraw_sets": 0,
+    "batchable_bins": 0,
+    "unbatchable": 0,
+    "non_mesh": 44
+   },
+   {
+    "view": "main",
+    "phase": "opaque",
+    "multidraw_sets": 14,
+    "batchable_bins": 0,
+    "unbatchable": 0,
+    "non_mesh": 189
+   },
+   {
+    "view": "main",
+    "phase": "prepass",
+    "multidraw_sets": 9,
+    "batchable_bins": 0,
+    "unbatchable": 0,
+    "non_mesh": 189
+   },
+   {
+    "view": "cascade0",
+    "phase": "shadow",
+    "multidraw_sets": 0,
+    "batchable_bins": 0,
+    "unbatchable": 0,
+    "non_mesh": 54
+   },
+   {
+    "view": "cascade1",
+    "phase": "shadow",
+    "multidraw_sets": 9,
+    "batchable_bins": 0,
+    "unbatchable": 0,
+    "non_mesh": 133
+   },
+   {
+    "view": "cascade2",
+    "phase": "shadow",
+    "multidraw_sets": 9,
+    "batchable_bins": 0,
+    "unbatchable": 0,
+    "non_mesh": 187
+   },
+   {
+    "view": "cascade3",
+    "phase": "shadow",
+    "multidraw_sets": 16,
+    "batchable_bins": 0,
+    "unbatchable": 0,
+    "non_mesh": 76
+   }
+  ],
+  "tiles": 2066,
+  "people": 0,
+  "backup": [
+   null,
+   null
+  ],
+  "load_before": 1.857421875,
+  "load_after": 2.23291015625
+ },
+ {
+  "round": 1,
+  "arm": "people",
+  "view": "overview",
+  "mean": 12.4,
+  "p50": 12.37,
+  "p95": 12.78,
+  "visible_tris": 0,
+  "passes": [
+   {
+    "view": "main",
+    "phase": "alpha_mask",
+    "multidraw_sets": 0,
+    "batchable_bins": 0,
+    "unbatchable": 0,
+    "non_mesh": 30
+   },
+   {
+    "view": "main",
+    "phase": "alpha_mask_prepass",
+    "multidraw_sets": 0,
+    "batchable_bins": 0,
+    "unbatchable": 0,
+    "non_mesh": 30
+   },
+   {
+    "view": "main",
+    "phase": "opaque",
+    "multidraw_sets": 20,
+    "batchable_bins": 0,
+    "unbatchable": 0,
+    "non_mesh": 167
+   },
+   {
+    "view": "main",
+    "phase": "prepass",
+    "multidraw_sets": 15,
+    "batchable_bins": 0,
+    "unbatchable": 0,
+    "non_mesh": 167
+   },
+   {
+    "view": "cascade0",
+    "phase": "shadow",
+    "multidraw_sets": 0,
+    "batchable_bins": 0,
+    "unbatchable": 0,
+    "non_mesh": 0
+   },
+   {
+    "view": "cascade1",
+    "phase": "shadow",
+    "multidraw_sets": 15,
+    "batchable_bins": 0,
+    "unbatchable": 0,
+    "non_mesh": 95
+   },
+   {
+    "view": "cascade2",
+    "phase": "shadow",
+    "multidraw_sets": 15,
+    "batchable_bins": 0,
+    "unbatchable": 0,
+    "non_mesh": 234
+   },
+   {
+    "view": "cascade3",
+    "phase": "shadow",
+    "multidraw_sets": 24,
+    "batchable_bins": 0,
+    "unbatchable": 0,
+    "non_mesh": 150
+   }
+  ],
+  "tiles": 2066,
+  "people": 200,
+  "backup": [
+   null,
+   null
+  ],
+  "load_before": 1.716796875,
+  "load_after": 1.5029296875
+ },
+ {
+  "round": 1,
+  "arm": "people",
+  "view": "street",
+  "mean": 11.32,
+  "p50": 11.32,
+  "p95": 11.69,
+  "visible_tris": 0,
+  "passes": [
+   {
+    "view": "main",
+    "phase": "alpha_mask",
+    "multidraw_sets": 0,
+    "batchable_bins": 0,
+    "unbatchable": 0,
+    "non_mesh": 44
+   },
+   {
+    "view": "main",
+    "phase": "alpha_mask_prepass",
+    "multidraw_sets": 0,
+    "batchable_bins": 0,
+    "unbatchable": 0,
+    "non_mesh": 44
+   },
+   {
+    "view": "main",
+    "phase": "opaque",
+    "multidraw_sets": 20,
+    "batchable_bins": 0,
+    "unbatchable": 0,
+    "non_mesh": 189
+   },
+   {
+    "view": "main",
+    "phase": "prepass",
+    "multidraw_sets": 15,
+    "batchable_bins": 0,
+    "unbatchable": 0,
+    "non_mesh": 189
+   },
+   {
+    "view": "cascade0",
+    "phase": "shadow",
+    "multidraw_sets": 4,
+    "batchable_bins": 0,
+    "unbatchable": 0,
+    "non_mesh": 54
+   },
+   {
+    "view": "cascade1",
+    "phase": "shadow",
+    "multidraw_sets": 15,
+    "batchable_bins": 0,
+    "unbatchable": 0,
+    "non_mesh": 133
+   },
+   {
+    "view": "cascade2",
+    "phase": "shadow",
+    "multidraw_sets": 15,
+    "batchable_bins": 0,
+    "unbatchable": 0,
+    "non_mesh": 187
+   },
+   {
+    "view": "cascade3",
+    "phase": "shadow",
+    "multidraw_sets": 22,
+    "batchable_bins": 0,
+    "unbatchable": 0,
+    "non_mesh": 76
+   }
+  ],
+  "tiles": 2066,
+  "people": 200,
+  "backup": [
+   null,
+   null
+  ],
+  "load_before": 1.716796875,
+  "load_after": 1.5029296875
+ },
+ {
+  "round": 1,
+  "arm": "roads",
+  "view": "overview",
+  "mean": 11.76,
+  "p50": 11.74,
+  "p95": 12.07,
+  "visible_tris": 0,
+  "passes": [
+   {
+    "view": "main",
+    "phase": "alpha_mask",
+    "multidraw_sets": 0,
+    "batchable_bins": 0,
+    "unbatchable": 0,
+    "non_mesh": 33
+   },
+   {
+    "view": "main",
+    "phase": "alpha_mask_prepass",
+    "multidraw_sets": 0,
+    "batchable_bins": 0,
+    "unbatchable": 0,
+    "non_mesh": 33
+   },
+   {
+    "view": "main",
+    "phase": "opaque",
+    "multidraw_sets": 14,
+    "batchable_bins": 0,
+    "unbatchable": 0,
+    "non_mesh": 131
+   },
+   {
+    "view": "main",
+    "phase": "prepass",
+    "multidraw_sets": 9,
+    "batchable_bins": 0,
+    "unbatchable": 0,
+    "non_mesh": 131
+   },
+   {
+    "view": "cascade0",
+    "phase": "shadow",
+    "multidraw_sets": 0,
+    "batchable_bins": 0,
+    "unbatchable": 0,
+    "non_mesh": 0
+   },
+   {
+    "view": "cascade1",
+    "phase": "shadow",
+    "multidraw_sets": 9,
+    "batchable_bins": 0,
+    "unbatchable": 0,
+    "non_mesh": 83
+   },
+   {
+    "view": "cascade2",
+    "phase": "shadow",
+    "multidraw_sets": 9,
+    "batchable_bins": 0,
+    "unbatchable": 0,
+    "non_mesh": 228
+   },
+   {
+    "view": "cascade3",
+    "phase": "shadow",
+    "multidraw_sets": 18,
+    "batchable_bins": 0,
+    "unbatchable": 0,
+    "non_mesh": 150
+   }
+  ],
+  "tiles": 2066,
+  "people": 0,
+  "backup": [
+   null,
+   null
+  ],
+  "load_before": 1.35205078125,
+  "load_after": 1.6416015625
+ },
+ {
+  "round": 1,
+  "arm": "roads",
+  "view": "street",
+  "mean": 12.51,
+  "p50": 12.51,
+  "p95": 12.94,
+  "visible_tris": 0,
+  "passes": [
+   {
+    "view": "main",
+    "phase": "alpha_mask",
+    "multidraw_sets": 0,
+    "batchable_bins": 0,
+    "unbatchable": 0,
+    "non_mesh": 47
+   },
+   {
+    "view": "main",
+    "phase": "alpha_mask_prepass",
+    "multidraw_sets": 0,
+    "batchable_bins": 0,
+    "unbatchable": 0,
+    "non_mesh": 47
+   },
+   {
+    "view": "main",
+    "phase": "opaque",
+    "multidraw_sets": 14,
+    "batchable_bins": 0,
+    "unbatchable": 0,
+    "non_mesh": 153
+   },
+   {
+    "view": "main",
+    "phase": "prepass",
+    "multidraw_sets": 9,
+    "batchable_bins": 0,
+    "unbatchable": 0,
+    "non_mesh": 153
+   },
+   {
+    "view": "cascade0",
+    "phase": "shadow",
+    "multidraw_sets": 3,
+    "batchable_bins": 0,
+    "unbatchable": 0,
+    "non_mesh": 45
+   },
+   {
+    "view": "cascade1",
+    "phase": "shadow",
+    "multidraw_sets": 9,
+    "batchable_bins": 0,
+    "unbatchable": 0,
+    "non_mesh": 100
+   },
+   {
+    "view": "cascade2",
+    "phase": "shadow",
+    "multidraw_sets": 9,
+    "batchable_bins": 0,
+    "unbatchable": 0,
+    "non_mesh": 161
+   },
+   {
+    "view": "cascade3",
+    "phase": "shadow",
+    "multidraw_sets": 16,
+    "batchable_bins": 0,
+    "unbatchable": 0,
+    "non_mesh": 76
+   }
+  ],
+  "tiles": 2066,
+  "people": 0,
+  "backup": [
+   null,
+   null
+  ],
+  "load_before": 1.35205078125,
+  "load_after": 1.6416015625
+ },
+ {
+  "round": 2,
+  "arm": "people",
+  "view": "overview",
+  "mean": 12.38,
+  "p50": 12.36,
+  "p95": 12.68,
+  "visible_tris": 0,
+  "passes": [
+   {
+    "view": "main",
+    "phase": "alpha_mask",
+    "multidraw_sets": 0,
+    "batchable_bins": 0,
+    "unbatchable": 0,
+    "non_mesh": 30
+   },
+   {
+    "view": "main",
+    "phase": "alpha_mask_prepass",
+    "multidraw_sets": 0,
+    "batchable_bins": 0,
+    "unbatchable": 0,
+    "non_mesh": 30
+   },
+   {
+    "view": "main",
+    "phase": "opaque",
+    "multidraw_sets": 20,
+    "batchable_bins": 0,
+    "unbatchable": 0,
+    "non_mesh": 167
+   },
+   {
+    "view": "main",
+    "phase": "prepass",
+    "multidraw_sets": 15,
+    "batchable_bins": 0,
+    "unbatchable": 0,
+    "non_mesh": 167
+   },
+   {
+    "view": "cascade0",
+    "phase": "shadow",
+    "multidraw_sets": 0,
+    "batchable_bins": 0,
+    "unbatchable": 0,
+    "non_mesh": 0
+   },
+   {
+    "view": "cascade1",
+    "phase": "shadow",
+    "multidraw_sets": 15,
+    "batchable_bins": 0,
+    "unbatchable": 0,
+    "non_mesh": 95
+   },
+   {
+    "view": "cascade2",
+    "phase": "shadow",
+    "multidraw_sets": 15,
+    "batchable_bins": 0,
+    "unbatchable": 0,
+    "non_mesh": 234
+   },
+   {
+    "view": "cascade3",
+    "phase": "shadow",
+    "multidraw_sets": 24,
+    "batchable_bins": 0,
+    "unbatchable": 0,
+    "non_mesh": 150
+   }
+  ],
+  "tiles": 2066,
+  "people": 200,
+  "backup": [
+   null,
+   null
+  ],
+  "load_before": 1.587890625,
+  "load_after": 2.35693359375
+ },
+ {
+  "round": 2,
+  "arm": "people",
+  "view": "street",
+  "mean": 11.32,
+  "p50": 11.31,
+  "p95": 11.71,
+  "visible_tris": 0,
+  "passes": [
+   {
+    "view": "main",
+    "phase": "alpha_mask",
+    "multidraw_sets": 0,
+    "batchable_bins": 0,
+    "unbatchable": 0,
+    "non_mesh": 44
+   },
+   {
+    "view": "main",
+    "phase": "alpha_mask_prepass",
+    "multidraw_sets": 0,
+    "batchable_bins": 0,
+    "unbatchable": 0,
+    "non_mesh": 44
+   },
+   {
+    "view": "main",
+    "phase": "opaque",
+    "multidraw_sets": 20,
+    "batchable_bins": 0,
+    "unbatchable": 0,
+    "non_mesh": 189
+   },
+   {
+    "view": "main",
+    "phase": "prepass",
+    "multidraw_sets": 15,
+    "batchable_bins": 0,
+    "unbatchable": 0,
+    "non_mesh": 189
+   },
+   {
+    "view": "cascade0",
+    "phase": "shadow",
+    "multidraw_sets": 4,
+    "batchable_bins": 0,
+    "unbatchable": 0,
+    "non_mesh": 54
+   },
+   {
+    "view": "cascade1",
+    "phase": "shadow",
+    "multidraw_sets": 15,
+    "batchable_bins": 0,
+    "unbatchable": 0,
+    "non_mesh": 133
+   },
+   {
+    "view": "cascade2",
+    "phase": "shadow",
+    "multidraw_sets": 15,
+    "batchable_bins": 0,
+    "unbatchable": 0,
+    "non_mesh": 187
+   },
+   {
+    "view": "cascade3",
+    "phase": "shadow",
+    "multidraw_sets": 22,
+    "batchable_bins": 0,
+    "unbatchable": 0,
+    "non_mesh": 76
+   }
+  ],
+  "tiles": 2066,
+  "people": 200,
+  "backup": [
+   null,
+   null
+  ],
+  "load_before": 1.587890625,
+  "load_after": 2.35693359375
+ },
+ {
+  "round": 2,
+  "arm": "roads",
+  "view": "overview",
+  "mean": 11.75,
+  "p50": 11.74,
+  "p95": 12.06,
+  "visible_tris": 0,
+  "passes": [
+   {
+    "view": "main",
+    "phase": "alpha_mask",
+    "multidraw_sets": 0,
+    "batchable_bins": 0,
+    "unbatchable": 0,
+    "non_mesh": 33
+   },
+   {
+    "view": "main",
+    "phase": "alpha_mask_prepass",
+    "multidraw_sets": 0,
+    "batchable_bins": 0,
+    "unbatchable": 0,
+    "non_mesh": 33
+   },
+   {
+    "view": "main",
+    "phase": "opaque",
+    "multidraw_sets": 14,
+    "batchable_bins": 0,
+    "unbatchable": 0,
+    "non_mesh": 131
+   },
+   {
+    "view": "main",
+    "phase": "prepass",
+    "multidraw_sets": 9,
+    "batchable_bins": 0,
+    "unbatchable": 0,
+    "non_mesh": 131
+   },
+   {
+    "view": "cascade0",
+    "phase": "shadow",
+    "multidraw_sets": 0,
+    "batchable_bins": 0,
+    "unbatchable": 0,
+    "non_mesh": 0
+   },
+   {
+    "view": "cascade1",
+    "phase": "shadow",
+    "multidraw_sets": 9,
+    "batchable_bins": 0,
+    "unbatchable": 0,
+    "non_mesh": 83
+   },
+   {
+    "view": "cascade2",
+    "phase": "shadow",
+    "multidraw_sets": 9,
+    "batchable_bins": 0,
+    "unbatchable": 0,
+    "non_mesh": 228
+   },
+   {
+    "view": "cascade3",
+    "phase": "shadow",
+    "multidraw_sets": 18,
+    "batchable_bins": 0,
+    "unbatchable": 0,
+    "non_mesh": 150
+   }
+  ],
+  "tiles": 2066,
+  "people": 0,
+  "backup": [
+   null,
+   null
+  ],
+  "load_before": 2.0126953125,
+  "load_after": 1.84912109375
+ },
+ {
+  "round": 2,
+  "arm": "roads",
+  "view": "street",
+  "mean": 12.5,
+  "p50": 12.48,
+  "p95": 12.88,
+  "visible_tris": 0,
+  "passes": [
+   {
+    "view": "main",
+    "phase": "alpha_mask",
+    "multidraw_sets": 0,
+    "batchable_bins": 0,
+    "unbatchable": 0,
+    "non_mesh": 47
+   },
+   {
+    "view": "main",
+    "phase": "alpha_mask_prepass",
+    "multidraw_sets": 0,
+    "batchable_bins": 0,
+    "unbatchable": 0,
+    "non_mesh": 47
+   },
+   {
+    "view": "main",
+    "phase": "opaque",
+    "multidraw_sets": 14,
+    "batchable_bins": 0,
+    "unbatchable": 0,
+    "non_mesh": 153
+   },
+   {
+    "view": "main",
+    "phase": "prepass",
+    "multidraw_sets": 9,
+    "batchable_bins": 0,
+    "unbatchable": 0,
+    "non_mesh": 153
+   },
+   {
+    "view": "cascade0",
+    "phase": "shadow",
+    "multidraw_sets": 3,
+    "batchable_bins": 0,
+    "unbatchable": 0,
+    "non_mesh": 45
+   },
+   {
+    "view": "cascade1",
+    "phase": "shadow",
+    "multidraw_sets": 9,
+    "batchable_bins": 0,
+    "unbatchable": 0,
+    "non_mesh": 100
+   },
+   {
+    "view": "cascade2",
+    "phase": "shadow",
+    "multidraw_sets": 9,
+    "batchable_bins": 0,
+    "unbatchable": 0,
+    "non_mesh": 161
+   },
+   {
+    "view": "cascade3",
+    "phase": "shadow",
+    "multidraw_sets": 16,
+    "batchable_bins": 0,
+    "unbatchable": 0,
+    "non_mesh": 76
+   }
+  ],
+  "tiles": 2066,
+  "people": 0,
+  "backup": [
+   null,
+   null
+  ],
+  "load_before": 2.0126953125,
+  "load_after": 1.84912109375
+ },
+ {
+  "round": 2,
+  "arm": "town",
+  "view": "overview",
+  "mean": 12.06,
+  "p50": 12.04,
+  "p95": 12.45,
+  "visible_tris": 0,
+  "passes": [
+   {
+    "view": "main",
+    "phase": "alpha_mask",
+    "multidraw_sets": 0,
+    "batchable_bins": 0,
+    "unbatchable": 0,
+    "non_mesh": 30
+   },
+   {
+    "view": "main",
+    "phase": "alpha_mask_prepass",
+    "multidraw_sets": 0,
+    "batchable_bins": 0,
+    "unbatchable": 0,
+    "non_mesh": 30
+   },
+   {
+    "view": "main",
+    "phase": "opaque",
+    "multidraw_sets": 14,
+    "batchable_bins": 0,
+    "unbatchable": 0,
+    "non_mesh": 167
+   },
+   {
+    "view": "main",
+    "phase": "prepass",
+    "multidraw_sets": 9,
+    "batchable_bins": 0,
+    "unbatchable": 0,
+    "non_mesh": 167
+   },
+   {
+    "view": "cascade0",
+    "phase": "shadow",
+    "multidraw_sets": 0,
+    "batchable_bins": 0,
+    "unbatchable": 0,
+    "non_mesh": 0
+   },
+   {
+    "view": "cascade1",
+    "phase": "shadow",
+    "multidraw_sets": 9,
+    "batchable_bins": 0,
+    "unbatchable": 0,
+    "non_mesh": 95
+   },
+   {
+    "view": "cascade2",
+    "phase": "shadow",
+    "multidraw_sets": 9,
+    "batchable_bins": 0,
+    "unbatchable": 0,
+    "non_mesh": 234
+   },
+   {
+    "view": "cascade3",
+    "phase": "shadow",
+    "multidraw_sets": 18,
+    "batchable_bins": 0,
+    "unbatchable": 0,
+    "non_mesh": 150
+   }
+  ],
+  "tiles": 2066,
+  "people": 0,
+  "backup": [
+   null,
+   null
+  ],
+  "load_before": 1.380859375,
+  "load_after": 2.10400390625
+ },
+ {
+  "round": 2,
+  "arm": "town",
+  "view": "street",
+  "mean": 10.72,
+  "p50": 10.68,
+  "p95": 11.19,
+  "visible_tris": 0,
+  "passes": [
+   {
+    "view": "main",
+    "phase": "alpha_mask",
+    "multidraw_sets": 0,
+    "batchable_bins": 0,
+    "unbatchable": 0,
+    "non_mesh": 44
+   },
+   {
+    "view": "main",
+    "phase": "alpha_mask_prepass",
+    "multidraw_sets": 0,
+    "batchable_bins": 0,
+    "unbatchable": 0,
+    "non_mesh": 44
+   },
+   {
+    "view": "main",
+    "phase": "opaque",
+    "multidraw_sets": 14,
+    "batchable_bins": 0,
+    "unbatchable": 0,
+    "non_mesh": 189
+   },
+   {
+    "view": "main",
+    "phase": "prepass",
+    "multidraw_sets": 9,
+    "batchable_bins": 0,
+    "unbatchable": 0,
+    "non_mesh": 189
+   },
+   {
+    "view": "cascade0",
+    "phase": "shadow",
+    "multidraw_sets": 0,
+    "batchable_bins": 0,
+    "unbatchable": 0,
+    "non_mesh": 54
+   },
+   {
+    "view": "cascade1",
+    "phase": "shadow",
+    "multidraw_sets": 9,
+    "batchable_bins": 0,
+    "unbatchable": 0,
+    "non_mesh": 133
+   },
+   {
+    "view": "cascade2",
+    "phase": "shadow",
+    "multidraw_sets": 9,
+    "batchable_bins": 0,
+    "unbatchable": 0,
+    "non_mesh": 187
+   },
+   {
+    "view": "cascade3",
+    "phase": "shadow",
+    "multidraw_sets": 16,
+    "batchable_bins": 0,
+    "unbatchable": 0,
+    "non_mesh": 76
+   }
+  ],
+  "tiles": 2066,
+  "people": 0,
+  "backup": [
+   null,
+   null
+  ],
+  "load_before": 1.380859375,
+  "load_after": 2.10400390625
+ }
+]

@@ -1,0 +1,39 @@
+{
+  "blender": "5.2.2 LTS",
+  "generator": {
+    "path": "scripts/blender/kit/town_shop.py",
+    "sha256": "d39d42a317802cde36e740e1f31e978e6834ab410363f6dd108a052cf1e88b87"
+  },
+  "generatorDeps": [
+    {
+      "path": "scripts/blender/kit/_factory.py",
+      "sha256": "2b628f965543aa439f89eadfa9593e05d5a48e39a0703288734e8702f198eb7f"
+    },
+    {
+      "path": "scripts/blender/kit/_house.py",
+      "sha256": "54f10f79da191519ad188938a4e948438924c8d0ae632a490b8c2f3922a3f789"
+    },
+    {
+      "path": "scripts/blender/kit/_house_longhouse.py",
+      "sha256": "c4e8805ae0750279370f70cde6c79cec36bf6d734e7c76e56b687c8f5c65a44b"
+    },
+    {
+      "path": "scripts/blender/kit/_town_buildings.py",
+      "sha256": "017b2157e06210b30b2bbd0562b0d095b011657617ddbf89e62472d26c34c8d0"
+    }
+  ],
+  "lodTris": {
+    "town_shop_lod0": 1068,
+    "town_shop_lod1": 482,
+    "town_shop_lod2": 94
+  },
+  "nodes": [
+    "town_shop",
+    "town_shop_collider",
+    "town_shop_lod0",
+    "town_shop_lod1",
+    "town_shop_lod2"
+  ],
+  "pieceId": "town_shop",
+  "sockets": []
+}

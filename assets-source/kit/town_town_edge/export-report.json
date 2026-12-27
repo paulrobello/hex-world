@@ -1,0 +1,51 @@
+{
+  "blender": "5.2.2 LTS",
+  "generator": {
+    "path": "scripts/blender/kit/town_town_edge.py",
+    "sha256": "6e35925fd8e58d430c3f27be37ea31fa9d4e9800336ef7b502890e2dffad52bd"
+  },
+  "generatorDeps": [
+    {
+      "path": "scripts/blender/kit/_road.py",
+      "sha256": "2f8a0c9574ee224b70f79380fab3109ca945697c9a435e505cb41ef4d978fa25"
+    },
+    {
+      "path": "scripts/blender/kit/_town_paving.py",
+      "sha256": "71b2989f8b1772fd4990d646143d1313975ff002740ed0eeb91aa6917f875efb"
+    },
+    {
+      "path": "scripts/blender/kit/_town_street.py",
+      "sha256": "e23c71fbbf5c83abcdd0313276a16bfb4b3da6f919b567d76dfb1310e6772641"
+    }
+  ],
+  "lodTris": {
+    "town_town_edge_lod0": 181,
+    "town_town_edge_lod1": 64,
+    "town_town_edge_lod2": 26
+  },
+  "nodes": [
+    "socket-lane-0",
+    "town_town_edge",
+    "town_town_edge_collider",
+    "town_town_edge_lod0",
+    "town_town_edge_lod1",
+    "town_town_edge_lod2"
+  ],
+  "pieceId": "town_town_edge",
+  "sockets": [
+    {
+      "extras": {
+        "edge": 0,
+        "kind": "pavement",
+        "offset": 0.0
+      },
+      "name": "socket-lane-0",
+      "position": [
+        13.856406211853027,
+        0.0,
+        -0.0
+      ],
+      "yaw": 0.0
+    }
+  ]
+}

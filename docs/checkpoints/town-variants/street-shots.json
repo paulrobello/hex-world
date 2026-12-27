@@ -1,0 +1,67 @@
+{
+  "command": [
+    "target/release/hex-world",
+    "--script",
+    "docs/checkpoints/town-variants/street.json",
+    "--size",
+    "1600x1000",
+    "--seed",
+    "1",
+    "--fps",
+    "off",
+    "--tilt",
+    "off",
+    "--scenario",
+    "play",
+    "--clock",
+    "fixed",
+    "--water_clock",
+    "fixed",
+    "--diag"
+  ],
+  "env": {},
+  "attempts": [
+    {
+      "load_before": [
+        9.05,
+        8.75,
+        8.03
+      ],
+      "exit": 0,
+      "timed_out": false,
+      "seconds": 27.2,
+      "load_after": [
+        7.41,
+        8.37,
+        7.92
+      ],
+      "frames": {
+        "street-play": {
+          "mean": 0.251,
+          "luma": 0.2819,
+          "contrast": 0.1247,
+          "problem": null
+        },
+        "street-north": {
+          "mean": 0.2107,
+          "luma": 0.2235,
+          "contrast": 0.1843,
+          "problem": null
+        },
+        "street-road": {
+          "mean": 0.1471,
+          "luma": 0.1483,
+          "contrast": 0.2465,
+          "problem": null
+        },
+        "street-night": {
+          "mean": 0.0921,
+          "luma": 0.0901,
+          "contrast": 0.263,
+          "problem": null
+        }
+      },
+      "problems": []
+    }
+  ]
+}

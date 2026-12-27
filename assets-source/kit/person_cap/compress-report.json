@@ -1,0 +1,183 @@
+{
+  "name": "person_cap",
+  "date": "2026-12-27T17:25:33.884Z",
+  "toolVersions": {
+    "gltfTransform": "4.5.1",
+    "meshoptimizer": "1.3.0",
+    "ktxSoftware": "ktx version: v4.4.2",
+    "node": "v26.15.1"
+  },
+  "settings": {
+    "meshopt": "EXT_meshopt_compression QUANTIZE (FLOAT attributes)",
+    "uastcQuality": 4,
+    "uastcThreads": 1,
+    "uastcAslrOff": true,
+    "zstd": 18,
+    "rdo": {
+      "albedo": {
+        "srgb": true,
+        "rdo": 0.5,
+        "normalize": false
+      },
+      "emissive": {
+        "srgb": true,
+        "rdo": 0.5,
+        "normalize": false
+      },
+      "normal": {
+        "srgb": false,
+        "rdo": 0.25,
+        "normalize": true
+      },
+      "orm": {
+        "srgb": false,
+        "rdo": 0.5,
+        "normalize": false
+      },
+      "masks": {
+        "srgb": false,
+        "rdo": 0.5,
+        "normalize": false
+      }
+    }
+  },
+  "textureEncodes": [
+    {
+      "channel": "albedo",
+      "family": "bc7",
+      "path": "assets/kit/p1/person_cap/person_cap.albedo.bc7.ktx2",
+      "format": "BC7_SRGB",
+      "transfer": "srgb",
+      "vkFormat": 146,
+      "levels": 11,
+      "bytes": 538357,
+      "sha256": "cd52766beae6729f13d0533f35f4effd6ec5845bfc436579d1dc41c52d56d420"
+    },
+    {
+      "channel": "albedo",
+      "family": "astc",
+      "path": "assets/kit/p1/person_cap/person_cap.albedo.astc.ktx2",
+      "format": "ASTC_SRGB",
+      "transfer": "srgb",
+      "vkFormat": 158,
+      "levels": 11,
+      "bytes": 539369,
+      "sha256": "b63dbc6f6b4cfdaefbd31aa5aacde5ee11ffff3bd4675d81d94d17a23ce00381"
+    },
+    {
+      "channel": "albedo",
+      "family": "png",
+      "path": "assets/kit/p1/person_cap/person_cap.albedo.png",
+      "format": "PNG",
+      "transfer": "srgb",
+      "bytes": 590304,
+      "sha256": "8f88ba2e905791234185535d3e0a6b9eae35df07a89f0c62de893d6d9480acab"
+    },
+    {
+      "channel": "masks",
+      "family": "bc7",
+      "path": "assets/kit/p1/person_cap/person_cap.masks.bc7.ktx2",
+      "format": "BC7_UNORM",
+      "transfer": "linear",
+      "vkFormat": 145,
+      "levels": 10,
+      "bytes": 18246,
+      "sha256": "d9bc6d08cdcd10022d16b510c8f2f724efcfd439c0f5f5cd30b748104befcc86"
+    },
+    {
+      "channel": "masks",
+      "family": "astc",
+      "path": "assets/kit/p1/person_cap/person_cap.masks.astc.ktx2",
+      "format": "ASTC_UNORM",
+      "transfer": "linear",
+      "vkFormat": 157,
+      "levels": 10,
+      "bytes": 18266,
+      "sha256": "a75783a95e3e7f8c570a2d2174b005b19bd5263188e1c6e45b3c9dadec28cd02"
+    },
+    {
+      "channel": "masks",
+      "family": "png",
+      "path": "assets/kit/p1/person_cap/person_cap.masks.png",
+      "format": "PNG",
+      "transfer": "linear",
+      "bytes": 20147,
+      "sha256": "a227e63b6eb94dddf99edcaaac7922d8888bdf84068abcc3174fbade8ca79b91"
+    },
+    {
+      "channel": "normal",
+      "family": "bc7",
+      "path": "assets/kit/p1/person_cap/person_cap.normal.bc7.ktx2",
+      "format": "BC7_UNORM",
+      "transfer": "linear",
+      "vkFormat": 145,
+      "levels": 10,
+      "bytes": 192726,
+      "sha256": "8c671e14c7bee3f737cb40352e0a4a63d714c9e083023b6e70909c4e678998b5"
+    },
+    {
+      "channel": "normal",
+      "family": "astc",
+      "path": "assets/kit/p1/person_cap/person_cap.normal.astc.ktx2",
+      "format": "ASTC_UNORM",
+      "transfer": "linear",
+      "vkFormat": 157,
+      "levels": 10,
+      "bytes": 197070,
+      "sha256": "773abb0c31c105fe99f765ddeadc05758cf30fbe2c9d74469bc4fcffe86fadfc"
+    },
+    {
+      "channel": "normal",
+      "family": "png",
+      "path": "assets/kit/p1/person_cap/person_cap.normal.png",
+      "format": "PNG",
+      "transfer": "linear",
+      "bytes": 266002,
+      "sha256": "e8fe298359a44e6dc15848e155c87e3fa8b04a985e28061b7aaf8d4e59f66222"
+    },
+    {
+      "channel": "orm",
+      "family": "bc7",
+      "path": "assets/kit/p1/person_cap/person_cap.orm.bc7.ktx2",
+      "format": "BC7_UNORM",
+      "transfer": "linear",
+      "vkFormat": 145,
+      "levels": 10,
+      "bytes": 88026,
+      "sha256": "ea9e3680bd63aded9a5ce36bd6c9b92cd5c75152378cea39020931388bf70945"
+    },
+    {
+      "channel": "orm",
+      "family": "astc",
+      "path": "assets/kit/p1/person_cap/person_cap.orm.astc.ktx2",
+      "format": "ASTC_UNORM",
+      "transfer": "linear",
+      "vkFormat": 157,
+      "levels": 10,
+      "bytes": 91393,
+      "sha256": "5a3b5d36cee4f24f2fc0e9eaba61ff1fc320a0f9a12aecf054a07b0c8997b440"
+    },
+    {
+      "channel": "orm",
+      "family": "png",
+      "path": "assets/kit/p1/person_cap/person_cap.orm.png",
+      "format": "PNG",
+      "transfer": "linear",
+      "bytes": 99602,
+      "sha256": "d7c2ee2cfe1cbaadf941b601c8cc2b208671200c6f51cfab1b921540240b3bc0"
+    }
+  ],
+  "budgets": {
+    "class": "piece",
+    "ktxMax": 1500000,
+    "ktxBytes": {
+      "bc7": 837355,
+      "astc": 846098
+    },
+    "glbBytes": 149140
+  },
+  "glb": {
+    "bytes": 149140,
+    "sha256": "e8d2054d5bf378ee57b80e147cc930f70f4f7ff76fecc7257bc7d3f47352b3b8"
+  }
+}

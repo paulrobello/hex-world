@@ -23,7 +23,8 @@ struct KitParams {
     // its blossom coverage times this.
     blossom: vec4<f32>,
     // A FLAG_ANIMAL slot's rig (hex_render::animal): (hipY, front hip z, back hip z, swing rad) and
-    // (neck pivot y, neck pivot z, head rad, bob rad). 0 on other slots.
+    // (neck pivot y, neck pivot z, head rad, bob rad). A FLAG_PERSON slot's legs and arms
+    // (hex_render::person). 0 on other slots.
     animal_rig: vec4<f32>,
     animal_head: vec4<f32>,
 }
@@ -45,6 +46,9 @@ const FLAG_BLOSSOM: u32 = 128u;
 // A farm animal: walks and grazes by its MeshTag motion word (hex_render::animal_motion, in the
 // vertex stage of every pass). Never a foliage slot, so the tag is not a season index there.
 const FLAG_ANIMAL: u32 = 256u;
+// A townsperson: walks by its MeshTag person word (hex_render::person_motion, in the vertex stage of every
+// pass), and that word picks its clothes' colours (kit_material.wesl). Never a foliage or an animal slot.
+const FLAG_PERSON: u32 = 4194304u;
 // The wet band's drying trail (kit_material.wesl), set by water::tick on every tier but Low.
 const FLAG_WET_TRAIL: u32 = 512u;
 // A coalesced slot group (hex-play play::coalesce): COLOR_0 RGB is the vertex's slot colour.

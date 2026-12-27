@@ -12,7 +12,7 @@ use hex_core::{
 use crate::{
     boids::plan::cell_at,
     play::{
-        PlayTile,
+        PlayTile, grass,
         scatter::{self, Surface, TileScatter, Tri, turn},
     },
     water::tiles::{WATER_Y, WaterKind, surface_y, water_kind},
@@ -135,6 +135,9 @@ struct CellGround {
     /// The tile's [`walk_floors`]: rectangles in the tile frame and their tops, which the walker
     /// stands on where they are above the surface.
     floors: Vec<([f32; 4], f32)>,
+    /// The local edges whose seam a town overlay paves ([`grass::covered_edges`]), one bit each: the
+    /// surface holds no overlays.
+    paved: u8,
 }
 
 /// How far (m) from a road lane's centreline a car's wheels reach: the widest lane offset
@@ -324,6 +327,8 @@ pub struct WalkGround {
     boat_shapes: HashMap<String, Arc<PieceShape>>,
     /// The drawn boats and the landing stages' bollards, where `boats::draw` last put them.
     boats: Vec<(Obstacle, Option<PickProp>)>,
+    /// The townspeople where `folk` last drew them.
+    folk: Vec<Obstacle>,
     /// The landing stages' decks: walker ground ([`STAGE_DECK`]), placed by `boats::draw`.
     decks: Vec<Transform>,
     /// Bumped on every rebuild.
@@ -441,6 +446,13 @@ impl WalkGround {
                     .filter(|f| f.tile == def.id)
                     .map(|f| (f.rect, f.top))
                     .collect(),
+                paved: if def.edges.iter().any(|e| e.pavement) {
+                    grass::covered_edges(Some(&hex_core::pair_edge_pieces(catalog, t.cell, |c| {
+                        tile_at.get(&c).map(|&(d, r)| (d, r, None))
+                    })))
+                } else {
+                    0
+                },
             };
             if def.is_mega() {
                 // Each ring cell stands on its own member's ground; until the piece loads, flat at
@@ -631,6 +643,11 @@ impl WalkGround {
             })
             .map(|(_, top)| *top)
             .fold(f32::MIN, f32::max);
+        let floor = if grass::on_paved_seam(g.paved, Vec2::new(l[0], l[2])) {
+            floor.max(crate::folk::PAVEMENT_Y)
+        } else {
+            floor
+        };
         let h = g.y0
             + match &g.surface {
                 Some(s) => s.at(l[0], l[2]).ok_or(Blocked::Edge)?.0,
@@ -808,6 +825,7 @@ impl WalkGround {
             .flatten()
             .chain(self.herd.iter().map(|b| &b.obstacle))
             .chain(self.boats.iter().map(|b| &b.0))
+            .chain(&self.folk)
     }
 
     /// Moves the herd animals to their drawn poses: (cell, hero slot, transform under the tile
@@ -822,6 +840,18 @@ impl WalkGround {
                 b.place(local);
             }
         }
+    }
+
+    /// Puts the townspeople at their drawn feet (piece, world XZ): each blocks as a post of `half` width.
+    pub fn pose_folk<'a>(&mut self, people: impl Iterator<Item = (&'a str, Vec2)>, half: f32) {
+        self.folk = people
+            .map(|(piece, at)| Obstacle {
+                piece: piece.to_owned(),
+                poly: (0..8)
+                    .map(|k| at + half * Vec2::from_angle(k as f32 * std::f32::consts::FRAC_PI_4))
+                    .collect(),
+            })
+            .collect();
     }
 
     /// Moves the boats to their drawn poses (piece, world transform) and the landing stages to
@@ -903,6 +933,7 @@ impl WalkGround {
             .flatten()
             .chain(self.herd.iter().map(|b| &b.obstacle))
             .chain(self.boats.iter().map(|b| &b.0))
+            .chain(&self.folk)
             .find(|o| o.hits(p, BODY_RADIUS))
     }
 

@@ -1,0 +1,74 @@
+{
+  "aoDistanceM": 0.35,
+  "aoOccluder": "pavement plane at z 0",
+  "blender": "5.2.2 LTS",
+  "channels": {
+    "masks": {
+      "colorspace": "linear",
+      "size": 512
+    }
+  },
+  "device": "CPU",
+  "lamp": {
+    "acrossStreetReachM": 0.212,
+    "footRadiusM": 0.165,
+    "glassCentreY": 2.765,
+    "heightM": 3.42
+  },
+  "lodTris": [
+    1264,
+    384,
+    96
+  ],
+  "marginPx": 2,
+  "maskStats": {
+    "aoMean": 0.7567281723022461,
+    "aoP05": 0.019607843831181526,
+    "centroids": {
+      "lod0": {
+        "minA": {
+          "glass": 0.961,
+          "iron": 0.0
+        },
+        "unbakedTris": 0
+      },
+      "lod1": {
+        "minA": {
+          "glass": 0.961,
+          "iron": 0.0
+        },
+        "unbakedTris": 0
+      },
+      "lod2": {
+        "minA": {
+          "glass": 0.976,
+          "iron": 0.012
+        },
+        "unbakedTris": 0
+      }
+    },
+    "coverage": 0.5151481628417969,
+    "filledTexels": 1402,
+    "nightTexels": 16658
+  },
+  "masksDensityPxPerM": {
+    "town_lamp_lod0": {
+      "max": 114.50822148463524,
+      "median": 105.46974415047012,
+      "min": 91.18729443922828
+    },
+    "town_lamp_lod1": {
+      "max": 114.50682579241555,
+      "median": 105.86492167586997,
+      "min": 90.5093622426538
+    },
+    "town_lamp_lod2": {
+      "max": 114.50533212679134,
+      "median": 112.25112067768949,
+      "min": 97.08350406282413
+    }
+  },
+  "receiverSignature": "34ca2422e8473c7a109931878ccf721718fada6863b383bf3c2ab0f5d4a00841",
+  "samples": 128,
+  "skipped": false
+}

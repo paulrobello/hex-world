@@ -1074,6 +1074,8 @@ mod tests {
         assert!(f.kit_ablate.coalesce && !f.kit_ablate.cascade_clip && w.is_empty());
         let (f, w) = flags_from_pairs(&p(&[("kit_ablate", "cascade_clip,coalesce")]));
         assert!(f.kit_ablate.coalesce && f.kit_ablate.cascade_clip && w.is_empty());
+        let (f, w) = flags_from_pairs(&p(&[("kit_ablate", "folk")]));
+        assert!(f.kit_ablate.folk && !f.kit_ablate.coalesce && w.is_empty());
         let (f, w) = flags_from_pairs(&p(&[("kit_ablate", "grass")]));
         assert!(f.kit_ablate == KitAblate::default() && w.len() == 1);
     }

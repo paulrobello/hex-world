@@ -1,0 +1,15 @@
+diff --git a/crates/hex-play/src/walk/tests.rs b/crates/hex-play/src/walk/tests.rs
+index ccf9ca0..756a12d 100644
+--- a/crates/hex-play/src/walk/tests.rs
++++ b/crates/hex-play/src/walk/tests.rs
+@@ -123,8 +123,8 @@ fn every_obstacle_reports_its_own_kind() {
+         ("bakery_shop*", "building"),
+         ("rail_station_shelter", "building"),
+         ("factory_*", "building"),
+-        ("town_house", "building"),
+-        ("town_shop", "building"),
++        ("town_house*", "building"),
++        ("town_shop*", "building"),
+         ("tree_*", "tree"),
+         ("dead_tree*", "tree"),
+         ("stump_*", "tree"),

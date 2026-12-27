@@ -638,6 +638,9 @@ impl TileDef {
                 }
                 _ => {}
             }
+            if edge.pavement && edge.kind != SocketKind::Road {
+                issue(format!("edge {e} {:?} cannot carry pavements", edge.kind));
+            }
         }
 
         for (e, edge) in self.edges.iter().enumerate() {

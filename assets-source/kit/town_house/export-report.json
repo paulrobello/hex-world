@@ -1,0 +1,39 @@
+{
+  "blender": "5.2.2 LTS",
+  "generator": {
+    "path": "scripts/blender/kit/town_house.py",
+    "sha256": "1b36ceb777893e0291091a45671c39cec6dd3a443b87e97d4a8f9fecee5b2be6"
+  },
+  "generatorDeps": [
+    {
+      "path": "scripts/blender/kit/_factory.py",
+      "sha256": "2b628f965543aa439f89eadfa9593e05d5a48e39a0703288734e8702f198eb7f"
+    },
+    {
+      "path": "scripts/blender/kit/_house.py",
+      "sha256": "54f10f79da191519ad188938a4e948438924c8d0ae632a490b8c2f3922a3f789"
+    },
+    {
+      "path": "scripts/blender/kit/_house_longhouse.py",
+      "sha256": "c4e8805ae0750279370f70cde6c79cec36bf6d734e7c76e56b687c8f5c65a44b"
+    },
+    {
+      "path": "scripts/blender/kit/_town_buildings.py",
+      "sha256": "017b2157e06210b30b2bbd0562b0d095b011657617ddbf89e62472d26c34c8d0"
+    }
+  ],
+  "lodTris": {
+    "town_house_lod0": 1494,
+    "town_house_lod1": 675,
+    "town_house_lod2": 144
+  },
+  "nodes": [
+    "town_house",
+    "town_house_collider",
+    "town_house_lod0",
+    "town_house_lod1",
+    "town_house_lod2"
+  ],
+  "pieceId": "town_house",
+  "sockets": []
+}

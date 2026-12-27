@@ -4,7 +4,7 @@ Runs `target/release/hex-world --script <json>` under `caffeinate -d -u` (an idl
 black frames) with `--size 1600x1000 --seed 1 --fps off --tilt off` and any extra flags, never
 waiting on host load: shots are not timing measurements. The frames it expects are the script's
 `screenshot` and `photo_export` names; each is deleted from `target/shots/` first, so a stale frame
-never passes. A frame that is missing, empty, unreadable or black (mean below 0.02 of full scale; a
+never passes. A shader that does not compile is a failure too. A frame that is missing, empty, unreadable or black (mean below 0.02 of full scale; a
 black 1600x1000 frame is about 26 KB with mean 0), a non-zero exit or a timeout re-runs the whole
 script once. If the retry still fails it exits 1 and leaves `<out>` untouched.
 
@@ -42,6 +42,8 @@ VOID_RGB = (14, 15, 17)
 VOID_TOLERANCE = 4
 VOID_FLAT = 3.0
 SHOTS = pathlib.Path("target/shots")
+# What bevy logs when a pipeline's shader fails: the app runs on without it and exits 0.
+SHADER_ERROR = "failed to process shader"
 BASE_FLAGS = ["--seed", "1", "--fps", "off", "--tilt", "off"]
 
 
@@ -163,6 +165,8 @@ def attempt(
         bad.append(f"timed out after {timeout:g} s")
     elif rec["exit"] != 0:
         bad.append(f"exit {rec['exit']}")
+    if SHADER_ERROR in log.read_text(errors="replace"):
+        bad.append("a shader did not compile, so what it draws is missing from the frames")
     rec["problems"] = bad
     return rec
 

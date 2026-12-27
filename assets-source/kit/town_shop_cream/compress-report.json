@@ -1,0 +1,90 @@
+{
+  "name": "town_shop_cream",
+  "date": "2026-12-27T19:16:40.286Z",
+  "toolVersions": {
+    "gltfTransform": "4.5.1",
+    "meshoptimizer": "1.3.0",
+    "ktxSoftware": "ktx version: v4.4.2",
+    "node": "v26.15.1"
+  },
+  "settings": {
+    "meshopt": "EXT_meshopt_compression QUANTIZE (FLOAT attributes)",
+    "uastcQuality": 4,
+    "uastcThreads": 1,
+    "uastcAslrOff": true,
+    "zstd": 18,
+    "rdo": {
+      "albedo": {
+        "srgb": true,
+        "rdo": 0.5,
+        "normalize": false
+      },
+      "emissive": {
+        "srgb": true,
+        "rdo": 0.5,
+        "normalize": false
+      },
+      "normal": {
+        "srgb": false,
+        "rdo": 0.25,
+        "normalize": true
+      },
+      "orm": {
+        "srgb": false,
+        "rdo": 0.5,
+        "normalize": false
+      },
+      "masks": {
+        "srgb": false,
+        "rdo": 0.5,
+        "normalize": false
+      }
+    }
+  },
+  "textureEncodes": [
+    {
+      "channel": "masks",
+      "family": "bc7",
+      "path": "assets/kit/p1/town_shop_cream/town_shop_cream.masks.bc7.ktx2",
+      "format": "BC7_UNORM",
+      "transfer": "linear",
+      "vkFormat": 145,
+      "levels": 11,
+      "bytes": 284607,
+      "sha256": "866f68ce41a193d72e38abb8f920b746992703e0d37d190b2b9ad61831af101f"
+    },
+    {
+      "channel": "masks",
+      "family": "astc",
+      "path": "assets/kit/p1/town_shop_cream/town_shop_cream.masks.astc.ktx2",
+      "format": "ASTC_UNORM",
+      "transfer": "linear",
+      "vkFormat": 157,
+      "levels": 11,
+      "bytes": 274147,
+      "sha256": "db1c3d218e19284b7f6d3d81c8afa61896d16dad53a244fb11af77eb240b0252"
+    },
+    {
+      "channel": "masks",
+      "family": "png",
+      "path": "assets/kit/p1/town_shop_cream/town_shop_cream.masks.png",
+      "format": "PNG",
+      "transfer": "linear",
+      "bytes": 471057,
+      "sha256": "5ea1958c0259015af33be3fb0747c6c298cbe63361cc9e22af1d1c607048b933"
+    }
+  ],
+  "budgets": {
+    "class": "piece",
+    "ktxMax": 1500000,
+    "ktxBytes": {
+      "bc7": 284607,
+      "astc": 274147
+    },
+    "glbBytes": 113668
+  },
+  "glb": {
+    "bytes": 113668,
+    "sha256": "b136571de32c3e73ffe225cb63cdfde63a058364b2c7b7cc4ca4615b9cb3f963"
+  }
+}

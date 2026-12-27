@@ -1,0 +1,146 @@
+{
+  "aoDistanceM": 0.14,
+  "bakeStats": {
+    "albedoLuma": {
+      "mean": 0.619,
+      "p05": 0.1692
+    },
+    "ao": {
+      "mean": 0.8738,
+      "p05": 0.4457
+    },
+    "coverage": 0.808,
+    "degenerateNormalTexels": 0,
+    "lowerLinearMean": 0.5,
+    "normalZ": {
+      "mean": 0.9702,
+      "p01": 0.61
+    },
+    "upperLinearMean": 0.5
+  },
+  "blender": "5.2.2 LTS",
+  "channels": {
+    "albedo": {
+      "colorspace": "srgb",
+      "size": 1024
+    },
+    "masks": {
+      "colorspace": "linear",
+      "size": 512
+    },
+    "normal": {
+      "colorspace": "linear",
+      "size": 512
+    },
+    "orm": {
+      "colorspace": "linear",
+      "size": 512
+    }
+  },
+  "colourSource": "numpy paint and normals from the parts' analytic high surface (no colour bake)",
+  "device": "CPU",
+  "islandPxPerM": {
+    "coat": 523,
+    "collar": 601,
+    "ear": 921,
+    "finger2": 921,
+    "hat": 640,
+    "head": 969,
+    "leg": 485,
+    "palm": 921,
+    "shoe": 601,
+    "sleeve": 504,
+    "thumb": 921
+  },
+  "lodTris": [
+    2896,
+    1272,
+    434
+  ],
+  "marginPx": 0,
+  "packScalePxPerM": 969.22,
+  "person": {
+    "ankleY": 0.085,
+    "elbowY": 1.07,
+    "frame": "runtime +z forward, +y up, +x the person's left; origin on the ground between the feet",
+    "height": 1.763,
+    "hipY": 0.875,
+    "kneeY": 0.478,
+    "partCodes": {
+      "arm_left": 4,
+      "arm_right": 5,
+      "body": 0,
+      "head": 1,
+      "hem": 6,
+      "leg_left": 2,
+      "leg_right": 3
+    },
+    "shoulderY": 1.355,
+    "shoulderZ": -0.012,
+    "tc1": "V = (part + 0.5) / 8; U the weight of the part's top joint"
+  },
+  "personCheck": {
+    "lod0": {
+      "loops": {
+        "ankle": 2,
+        "elbow": 3,
+        "knee": 3
+      },
+      "partVerts": {
+        "arm_left": 306,
+        "arm_right": 306,
+        "body": 248,
+        "head": 609,
+        "hem": 153,
+        "leg_left": 157,
+        "leg_right": 157
+      },
+      "tris": 2890,
+      "verts": 1936
+    },
+    "lod1": {
+      "loops": {
+        "ankle": 3,
+        "elbow": 3,
+        "knee": 2
+      },
+      "partVerts": {
+        "arm_left": 157,
+        "arm_right": 157,
+        "body": 134,
+        "head": 238,
+        "hem": 66,
+        "leg_left": 100,
+        "leg_right": 100
+      },
+      "tris": 1268,
+      "verts": 952
+    },
+    "lod2": {
+      "loops": {
+        "ankle": 5,
+        "elbow": 2,
+        "knee": 1
+      },
+      "partVerts": {
+        "arm_left": 30,
+        "arm_right": 30,
+        "body": 54,
+        "head": 89,
+        "hem": 46,
+        "leg_left": 54,
+        "leg_right": 54
+      },
+      "tris": 428,
+      "verts": 357
+    }
+  },
+  "receiverSignature": "de825047ae9405e729df8b548308a4f8ce897a092515e5ea459b3f4c16538b04",
+  "samples": 64,
+  "skipped": false,
+  "texelDensityPxPerM": {
+    "max": 8797.22255440556,
+    "median": 766.7497284984657,
+    "min": 251.2542547784877
+  }
+}

@@ -1,0 +1,486 @@
+{
+  "pieceId": "person_apron",
+  "version": 1,
+  "route": "scripted",
+  "generator": {
+    "path": "scripts/blender/kit/person_apron.py",
+    "sha256": "f4f4fe84e3996a0087968f6ab3e9473b791ba171e75aabc2441df303921fc29f"
+  },
+  "generatorDeps": [
+    {
+      "path": "scripts/blender/kit/_animals.py",
+      "sha256": "4bbb06309b392df35d771c105a068ace6716f626a051f99ee412764338308c7d"
+    },
+    {
+      "path": "scripts/blender/kit/_fauna.py",
+      "sha256": "184bf0e63afe49ef50c453dec9e881575ef56aa54303340258e74de61f5cd2f1"
+    },
+    {
+      "path": "scripts/blender/kit/_townsfolk.py",
+      "sha256": "5942ab1fd76625cc31bc73a737fb21bcfa345f2db7b72ca56969c7ea62e04783"
+    },
+    {
+      "path": "scripts/blender/kit/_townsfolk_parts.py",
+      "sha256": "e673fe6ec55f7c242c391d89066f6368aa36770c1df8530db8ba8ea7cad31799"
+    }
+  ],
+  "authoringAgent": {
+    "harness": "claude-code",
+    "model": "claude-opus-5-6"
+  },
+  "blender": "5.2.2 LTS",
+  "toolVersions": {
+    "gltfTransform": "4.5.1",
+    "meshoptimizer": "1.3.0",
+    "ktxSoftware": "ktx version: v4.4.2",
+    "node": "v26.15.1"
+  },
+  "bake": {
+    "aoDistanceM": 0.14,
+    "bakeStats": {
+      "albedoLuma": {
+        "mean": 0.6232,
+        "p05": 0.2126
+      },
+      "ao": {
+        "mean": 0.8851,
+        "p05": 0.467
+      },
+      "coverage": 0.8125,
+      "degenerateNormalTexels": 0,
+      "lowerLinearMean": 0.5,
+      "normalZ": {
+        "mean": 0.9822,
+        "p01": 0.725
+      },
+      "upperLinearMean": 0.5
+    },
+    "blender": "5.2.2 LTS",
+    "channels": {
+      "albedo": {
+        "colorspace": "srgb",
+        "size": 1024
+      },
+      "masks": {
+        "colorspace": "linear",
+        "size": 512
+      },
+      "normal": {
+        "colorspace": "linear",
+        "size": 512
+      },
+      "orm": {
+        "colorspace": "linear",
+        "size": 512
+      }
+    },
+    "colourSource": "numpy paint and normals from the parts' analytic high surface (no colour bake)",
+    "device": "CPU",
+    "islandPxPerM": {
+      "apron": 455,
+      "coat": 546,
+      "collar": 564,
+      "ear": 864,
+      "finger2": 864,
+      "forearm": 637,
+      "head": 910,
+      "leg": 419,
+      "palm": 864,
+      "shoe": 564,
+      "sleeve": 500,
+      "thumb": 864
+    },
+    "lodTris": [
+      2990,
+      1414,
+      442
+    ],
+    "marginPx": 0,
+    "packScalePxPerM": 909.81,
+    "person": {
+      "ankleY": 0.085,
+      "elbowY": 1.058,
+      "frame": "runtime +z forward, +y up, +x the person's left; origin on the ground between the feet",
+      "height": 1.735,
+      "hipY": 0.87,
+      "kneeY": 0.475,
+      "partCodes": {
+        "arm_left": 4,
+        "arm_right": 5,
+        "body": 0,
+        "head": 1,
+        "hem": 6,
+        "leg_left": 2,
+        "leg_right": 3
+      },
+      "shoulderY": 1.345,
+      "shoulderZ": -0.012,
+      "tc1": "V = (part + 0.5) / 8; U the weight of the part's top joint"
+    },
+    "personCheck": {
+      "lod0": {
+        "loops": {
+          "ankle": 3,
+          "elbow": 3,
+          "knee": 3
+        },
+        "partVerts": {
+          "arm_left": 333,
+          "arm_right": 333,
+          "body": 393,
+          "head": 482,
+          "hem": 117,
+          "leg_left": 187,
+          "leg_right": 187
+        },
+        "tris": 2984,
+        "verts": 2032
+      },
+      "lod1": {
+        "loops": {
+          "ankle": 3,
+          "elbow": 3,
+          "knee": 3
+        },
+        "partVerts": {
+          "arm_left": 186,
+          "arm_right": 186,
+          "body": 229,
+          "head": 207,
+          "hem": 42,
+          "leg_left": 113,
+          "leg_right": 113
+        },
+        "tris": 1410,
+        "verts": 1076
+      },
+      "lod2": {
+        "loops": {
+          "ankle": 4,
+          "elbow": 3,
+          "knee": 2
+        },
+        "partVerts": {
+          "arm_left": 45,
+          "arm_right": 45,
+          "body": 87,
+          "head": 54,
+          "hem": 30,
+          "leg_left": 62,
+          "leg_right": 62
+        },
+        "tris": 436,
+        "verts": 385
+      }
+    },
+    "receiverSignature": "044744473d1bb05ea4a4502d9d3c430c093877cd6d5f2cbff4473fac0a1da21c",
+    "samples": 64,
+    "skipped": false,
+    "texelDensityPxPerM": {
+      "max": 8257.992356713272,
+      "median": 726.5448753947619,
+      "min": 237.90063921804352
+    }
+  },
+  "lods": [
+    {
+      "lod": 0,
+      "tris": 2990,
+      "ratio": 1
+    },
+    {
+      "lod": 1,
+      "tris": 1414,
+      "ratio": 0.4729096989966555
+    },
+    {
+      "lod": 2,
+      "tris": 442,
+      "ratio": 0.14782608695652175
+    }
+  ],
+  "collider": {
+    "node": "person_apron_collider"
+  },
+  "sockets": [],
+  "pivot": "hex_center",
+  "texelDensityPxPerM": {
+    "max": 8257.992356713272,
+    "median": 726.5448753947619,
+    "min": 237.90063921804352
+  },
+  "compression": {
+    "meshopt": "EXT_meshopt_compression QUANTIZE (FLOAT attributes)",
+    "budgets": {
+      "class": "piece",
+      "ktxMax": 1500000,
+      "ktxBytes": {
+        "bc7": 903541,
+        "astc": 914281
+      },
+      "glbBytes": 148988
+    },
+    "textureEncodes": [
+      {
+        "channel": "albedo",
+        "family": "bc7",
+        "path": "assets/kit/p1/person_apron/person_apron.albedo.bc7.ktx2",
+        "format": "BC7_SRGB",
+        "transfer": "srgb",
+        "vkFormat": 146,
+        "levels": 11,
+        "bytes": 592924,
+        "sha256": "1bd80851736d470e55b068a5ff375ccde8de1deac8ccd7c684e54d5924f9b1c5"
+      },
+      {
+        "channel": "albedo",
+        "family": "astc",
+        "path": "assets/kit/p1/person_apron/person_apron.albedo.astc.ktx2",
+        "format": "ASTC_SRGB",
+        "transfer": "srgb",
+        "vkFormat": 158,
+        "levels": 11,
+        "bytes": 594680,
+        "sha256": "7e6a6ce32ff992b6c8bd855d355b02f91f9c3c3dbb88f3b3644a13e63ba42977"
+      },
+      {
+        "channel": "albedo",
+        "family": "png",
+        "path": "assets/kit/p1/person_apron/person_apron.albedo.png",
+        "format": "PNG",
+        "transfer": "srgb",
+        "bytes": 739671,
+        "sha256": "f8e4684ecbc5f7561ba5b9f5756159b2a3ad6b027caf25f779100af28d444892"
+      },
+      {
+        "channel": "masks",
+        "family": "bc7",
+        "path": "assets/kit/p1/person_apron/person_apron.masks.bc7.ktx2",
+        "format": "BC7_UNORM",
+        "transfer": "linear",
+        "vkFormat": 145,
+        "levels": 10,
+        "bytes": 20057,
+        "sha256": "0a0a4ae641fe47b958ac4608ad1abc593db9368617d85811198d912002ff9b50"
+      },
+      {
+        "channel": "masks",
+        "family": "astc",
+        "path": "assets/kit/p1/person_apron/person_apron.masks.astc.ktx2",
+        "format": "ASTC_UNORM",
+        "transfer": "linear",
+        "vkFormat": 157,
+        "levels": 10,
+        "bytes": 20135,
+        "sha256": "7132f321a8cdf64f649a7a885a8bbe16131abea1a6c35b6c465978bb783cd707"
+      },
+      {
+        "channel": "masks",
+        "family": "png",
+        "path": "assets/kit/p1/person_apron/person_apron.masks.png",
+        "format": "PNG",
+        "transfer": "linear",
+        "bytes": 21568,
+        "sha256": "659461b9a71dee3fc386733b433cabeef7c7d87f08117087a3ebf27d876cc0de"
+      },
+      {
+        "channel": "normal",
+        "family": "bc7",
+        "path": "assets/kit/p1/person_apron/person_apron.normal.bc7.ktx2",
+        "format": "BC7_UNORM",
+        "transfer": "linear",
+        "vkFormat": 145,
+        "levels": 10,
+        "bytes": 199104,
+        "sha256": "4b7601b404544ade8c8b3f55e3a3935828a53fa9b3d0e3bd7630266d5bbbcaf5"
+      },
+      {
+        "channel": "normal",
+        "family": "astc",
+        "path": "assets/kit/p1/person_apron/person_apron.normal.astc.ktx2",
+        "format": "ASTC_UNORM",
+        "transfer": "linear",
+        "vkFormat": 157,
+        "levels": 10,
+        "bytes": 204357,
+        "sha256": "127fe53c0b04c3e250e35a3e530a313ddaee3cddae8d4b30ad663b90a1d24389"
+      },
+      {
+        "channel": "normal",
+        "family": "png",
+        "path": "assets/kit/p1/person_apron/person_apron.normal.png",
+        "format": "PNG",
+        "transfer": "linear",
+        "bytes": 280343,
+        "sha256": "65fe9c4bd73d111d55580e8e953d8b7aade4bcd37fd55b769f636fcf17e6da13"
+      },
+      {
+        "channel": "orm",
+        "family": "bc7",
+        "path": "assets/kit/p1/person_apron/person_apron.orm.bc7.ktx2",
+        "format": "BC7_UNORM",
+        "transfer": "linear",
+        "vkFormat": 145,
+        "levels": 10,
+        "bytes": 91456,
+        "sha256": "88a60e533129d061877ea584ea2222d359d11533d683ee3755050175d8bb88b8"
+      },
+      {
+        "channel": "orm",
+        "family": "astc",
+        "path": "assets/kit/p1/person_apron/person_apron.orm.astc.ktx2",
+        "format": "ASTC_UNORM",
+        "transfer": "linear",
+        "vkFormat": 157,
+        "levels": 10,
+        "bytes": 95109,
+        "sha256": "bde4facdd66a338bd769ff147f91ead6cbf2ee2e074e89e50d4e9bc0cf2ad242"
+      },
+      {
+        "channel": "orm",
+        "family": "png",
+        "path": "assets/kit/p1/person_apron/person_apron.orm.png",
+        "format": "PNG",
+        "transfer": "linear",
+        "bytes": 105391,
+        "sha256": "5cab50616b29e8aeb85a4f097f0e486475463b59c92012c57e1e3e96e0136cf0"
+      }
+    ]
+  },
+  "derivedFiles": [
+    {
+      "path": "assets/kit/p1/person_apron/person_apron.glb",
+      "sha256": "29b87f38a3ff177bbf0e1dd27846a27b111b6519985a0af8d18fb44559782734",
+      "bytes": 148988
+    },
+    {
+      "path": "assets/kit/p1/person_apron/person_apron.albedo.bc7.ktx2",
+      "sha256": "1bd80851736d470e55b068a5ff375ccde8de1deac8ccd7c684e54d5924f9b1c5",
+      "bytes": 592924
+    },
+    {
+      "path": "assets/kit/p1/person_apron/person_apron.albedo.astc.ktx2",
+      "sha256": "7e6a6ce32ff992b6c8bd855d355b02f91f9c3c3dbb88f3b3644a13e63ba42977",
+      "bytes": 594680
+    },
+    {
+      "path": "assets/kit/p1/person_apron/person_apron.albedo.png",
+      "sha256": "f8e4684ecbc5f7561ba5b9f5756159b2a3ad6b027caf25f779100af28d444892",
+      "bytes": 739671
+    },
+    {
+      "path": "assets/kit/p1/person_apron/person_apron.masks.bc7.ktx2",
+      "sha256": "0a0a4ae641fe47b958ac4608ad1abc593db9368617d85811198d912002ff9b50",
+      "bytes": 20057
+    },
+    {
+      "path": "assets/kit/p1/person_apron/person_apron.masks.astc.ktx2",
+      "sha256": "7132f321a8cdf64f649a7a885a8bbe16131abea1a6c35b6c465978bb783cd707",
+      "bytes": 20135
+    },
+    {
+      "path": "assets/kit/p1/person_apron/person_apron.masks.png",
+      "sha256": "659461b9a71dee3fc386733b433cabeef7c7d87f08117087a3ebf27d876cc0de",
+      "bytes": 21568
+    },
+    {
+      "path": "assets/kit/p1/person_apron/person_apron.normal.bc7.ktx2",
+      "sha256": "4b7601b404544ade8c8b3f55e3a3935828a53fa9b3d0e3bd7630266d5bbbcaf5",
+      "bytes": 199104
+    },
+    {
+      "path": "assets/kit/p1/person_apron/person_apron.normal.astc.ktx2",
+      "sha256": "127fe53c0b04c3e250e35a3e530a313ddaee3cddae8d4b30ad663b90a1d24389",
+      "bytes": 204357
+    },
+    {
+      "path": "assets/kit/p1/person_apron/person_apron.normal.png",
+      "sha256": "65fe9c4bd73d111d55580e8e953d8b7aade4bcd37fd55b769f636fcf17e6da13",
+      "bytes": 280343
+    },
+    {
+      "path": "assets/kit/p1/person_apron/person_apron.orm.bc7.ktx2",
+      "sha256": "88a60e533129d061877ea584ea2222d359d11533d683ee3755050175d8bb88b8",
+      "bytes": 91456
+    },
+    {
+      "path": "assets/kit/p1/person_apron/person_apron.orm.astc.ktx2",
+      "sha256": "bde4facdd66a338bd769ff147f91ead6cbf2ee2e074e89e50d4e9bc0cf2ad242",
+      "bytes": 95109
+    },
+    {
+      "path": "assets/kit/p1/person_apron/person_apron.orm.png",
+      "sha256": "5cab50616b29e8aeb85a4f097f0e486475463b59c92012c57e1e3e96e0136cf0",
+      "bytes": 105391
+    }
+  ],
+  "references": [
+    {
+      "path": "assets-source/refs/townsfolk/ref-1.jpg",
+      "sha256": "03863403b3b20be70e3dbed7aea5ea8681ea55c7e04739314ce20f52770242f9",
+      "sourceSha256": "05bfc803a1cc109918b95a23b7d5bc6b8d0f0391491d6879d0fc6ae0a0e7e53c",
+      "provider": "higgsfield",
+      "model": "nano_banana_pro",
+      "jobId": "ada205a1-8d7e-451e-ab16-4ded8823dc49",
+      "prompt": "Six separate stylized-real scale-model townspeople with believable adult proportions, only slightly larger heads and hands, simple friendly faces with small plain features, timeless mid-century English country clothes in broad plain colour areas with a few large folds and no patterns, logos or lettering, sculpted smooth hair or hats, sturdy leather shoes stand well apart in one row on the plain grey studio floor, each with a soft contact shadow, all facing the camera with their arms relaxed at their sides and slightly away from the body, feet a little apart, whole figures in frame from head to shoes. From left to right: a man in a flat cap, tweed jacket and trousers; a woman in a knee-length belted coat and a headscarf; an older man in a long overcoat and a brimmed hat; a young woman in a cardigan, blouse and calf-length skirt; a stocky shopkeeper in a rolled-sleeve shirt and a long canvas apron; and a woman in dungarees, a work shirt and tied-back hair. All six are fully dressed adults of slightly different heights and builds, stylized-real diorama miniature, real PBR materials, slightly exaggerated proportions, soft noon sun, neutral grey studio background"
+    },
+    {
+      "path": "assets-source/refs/townsfolk/ref-2.jpg",
+      "sha256": "4b06a1e770e0c07df68b0ef49fac2fd8288b6831341a2bceebf46635e15641a7",
+      "sourceSha256": "5443f99017435692b51c365e1c54f9270d5a0a2102e0b044932d74cd2b308d23",
+      "provider": "higgsfield",
+      "model": "nano_banana_pro",
+      "jobId": "3e3f5e4a-2fd8-4e71-bbe1-6a0de948de60",
+      "prompt": "One single hand-painted sculpted resin scale-model figure of a townsman, his whole body, face and clothes one smooth solid sculpted surface with matte paint, believable adult proportions, an ordinary small nose, an olive flat cap, a plain brown jacket, plain green trousers and brown shoes, walking toward the left, seen exactly side-on in profile with the camera level with his waist, caught mid-stride: the front leg straight with its heel just touching the floor, the back leg bent at the knee with its heel lifting, the arm opposite the front leg swung forward and the other arm swung back, both elbows slightly bent, the back upright. Broad plain colour areas, no patterns or lettering. The whole figure is centred in frame on the plain grey studio floor with a soft contact shadow and nothing else, stylized-real diorama miniature, real PBR materials, slightly exaggerated proportions, soft noon sun, neutral grey studio background"
+    },
+    {
+      "path": "assets-source/refs/townsfolk/ref-3.jpg",
+      "sha256": "ea617d19cf71eac472579dd79f0cc560f8a83390179cd55e623c26f74ca139a7",
+      "sourceSha256": "73f705ee1a46b624e929713bd5aef163f7f8e7891a1ffba170c570506d808908",
+      "provider": "higgsfield",
+      "model": "nano_banana_pro",
+      "jobId": "b9f818e6-e221-4560-b5f1-66a4b21c2e9f",
+      "prompt": "A high camera looking down at about 55 degrees on a short stretch of an English market-town diorama street: a pavement of worn grey stone slabs with a pale stone kerb, dark asphalt beside it and the foot of a red-brick shopfront. The pavement is very wide and fills the middle of the frame. Six stylized-real scale-model townspeople with believable adult proportions, only slightly larger heads and hands, simple friendly faces with small plain features, timeless mid-century English country clothes in broad plain colour areas with a few large folds and no patterns, logos or lettering, sculpted smooth hair or hats, sturdy leather shoes walk along the middle of the paved slabs in both directions, alone and in one pair, well spaced, every one of them up on the stone slabs behind the kerb, each about 1.7 m tall beside a 2 m tall door, in muted coats, jackets, skirts and trousers of navy, mustard, brick red, moss green, cream and brown, so every figure reads as a clear separate silhouette against the pale slabs with a small soft shadow. The asphalt is only a narrow strip along the bottom of the frame and is completely empty, with nobody on it, stylized-real diorama miniature, real PBR materials, slightly exaggerated proportions, soft noon sun, neutral grey studio background"
+    }
+  ],
+  "license": "MIT (original work, Hex World repo)",
+  "validation": {
+    "pass": true,
+    "date": "2026-12-27T19:54:07.991Z",
+    "checks": [
+      "kit_gate geometry",
+      "kit_gate textures",
+      "kit_gate bevy reimport",
+      "blender reimport sockets",
+      "six-view render"
+    ]
+  },
+  "approvals": [
+    {
+      "who": "Paul Robello (owner)",
+      "when": "2026-12-27",
+      "gate": "reference",
+      "approved": [
+        "assets-source/refs/townsfolk/ref-1.jpg",
+        "assets-source/refs/townsfolk/ref-2.jpg",
+        "assets-source/refs/townsfolk/ref-3.jpg"
+      ],
+      "notes": "TWR2 O1: \"approved, use all recommendations\" in chat on 2026-12-27, after the review page. Faces and proportions come from ref-1 (the six looks) and ref-2 (the walking pose); ref-3 shows people from above and is more cartoon-like, so it is not a guide for faces. Six looks, each with several clothing colours (TWQ2 O1). About six people on a street tile, up to 200 in a world on High (TWQ3 O1). Nobody crosses the road at first (TWQ4 O1)."
+    },
+    {
+      "gate": "piece",
+      "status": "pending",
+      "revision": "first-build",
+      "requested": "2026-12-27",
+      "notes": "Pending owner review; not an approval. The fifth townsperson: a stocky shopkeeper in a canvas apron. Stills to review: docs/checkpoints/townsfolk/six-beside-ref-1.jpg, docs/checkpoints/townsfolk/six-faces-1p5m.jpg, docs/checkpoints/townsfolk/six-walk-side.jpg, docs/checkpoints/townsfolk/six-walk-front.jpg and docs/checkpoints/townsfolk/six-lods.jpg. The controller records the owner's decision."
+    },
+    {
+      "who": "Paul Robello (owner)",
+      "when": "2026-12-27",
+      "gate": "piece",
+      "status": "approved",
+      "revision": "first-build",
+      "notes": "TMR1 O1: \"approved, use all recommendations\" in chat on 2026-12-27, after the review page of the finished town (docs/checkpoints/town-*). Merge approved."
+    }
+  ]
+}

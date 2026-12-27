@@ -12,7 +12,7 @@ use crate::axial::Axial;
 use crate::catalog::{Facing, START_TILE, TileCatalog};
 use crate::footprint;
 use crate::river::{self, RiverTile, Rivers};
-use crate::socket::{EdgeProfile, HeightMeet, SocketKind};
+use crate::socket::{EdgeProfile, HeightMeet, PairSide, SocketKind};
 use crate::tile::{EdgePieces, KitRef, TileDef, local_edge, opposite_edge};
 use crate::tunnel;
 
@@ -1752,8 +1752,8 @@ pub fn pair_edge_pieces<'a>(
         let world = (e + rot) % 6;
         let (n, nrot, ring) = at(cell.neighbor(world))?;
         Some((
-            def.edges[e as usize].kind,
-            n.socket_toward(nrot, ring, opposite_edge(world))?.kind,
+            PairSide::from(&def.edges[e as usize]),
+            PairSide::from(n.socket_toward(nrot, ring, opposite_edge(world))?),
         ))
     };
     std::array::from_fn(|e| {
@@ -2694,6 +2694,8 @@ pub(crate) mod tests {
                 "road_bend_60",
                 "road_junction",
                 "factory",
+                "town_street",
+                "town_junction",
             ]
         );
     }
@@ -3505,6 +3507,7 @@ pub(crate) mod tests {
             piece: "forest_grass_edge".into(),
             per_base_edge: false,
             corners: crate::socket::PairCorners::Straight,
+            pavement: false,
         });
         let c = TileCatalog::new(
             crate::socket::SocketTable::new(file).unwrap(),

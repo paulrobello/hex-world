@@ -1,0 +1,3283 @@
+{
+  "command": [
+    "target/release/hex-world",
+    "--script",
+    "docs/checkpoints/town-people/town-people.json",
+    "--size",
+    "1600x1000",
+    "--seed",
+    "1",
+    "--fps",
+    "off",
+    "--tilt",
+    "off",
+    "--scenario",
+    "play",
+    "--clock",
+    "fixed",
+    "--water_clock",
+    "fixed",
+    "--diag"
+  ],
+  "env": {},
+  "attempts": [
+    {
+      "load_before": [
+        6.98,
+        3.21,
+        2.7
+      ],
+      "exit": 0,
+      "timed_out": false,
+      "seconds": 691.1,
+      "load_after": [
+        2.31,
+        2.72,
+        2.79
+      ],
+      "frames": {
+        "side-00": {
+          "mean": 0.3319,
+          "luma": 0.3396,
+          "contrast": 0.132,
+          "problem": null
+        },
+        "side-01": {
+          "mean": 0.3312,
+          "luma": 0.339,
+          "contrast": 0.132,
+          "problem": null
+        },
+        "side-02": {
+          "mean": 0.3278,
+          "luma": 0.3351,
+          "contrast": 0.1358,
+          "problem": null
+        },
+        "side-03": {
+          "mean": 0.3297,
+          "luma": 0.3371,
+          "contrast": 0.1358,
+          "problem": null
+        },
+        "side-04": {
+          "mean": 0.3281,
+          "luma": 0.3355,
+          "contrast": 0.136,
+          "problem": null
+        },
+        "side-05": {
+          "mean": 0.3279,
+          "luma": 0.3354,
+          "contrast": 0.1347,
+          "problem": null
+        },
+        "side-06": {
+          "mean": 0.3281,
+          "luma": 0.335,
+          "contrast": 0.1328,
+          "problem": null
+        },
+        "side-07": {
+          "mean": 0.3295,
+          "luma": 0.337,
+          "contrast": 0.1313,
+          "problem": null
+        },
+        "side-08": {
+          "mean": 0.3278,
+          "luma": 0.335,
+          "contrast": 0.1357,
+          "problem": null
+        },
+        "side-09": {
+          "mean": 0.3277,
+          "luma": 0.335,
+          "contrast": 0.1377,
+          "problem": null
+        },
+        "side-10": {
+          "mean": 0.3286,
+          "luma": 0.3362,
+          "contrast": 0.1318,
+          "problem": null
+        },
+        "side-11": {
+          "mean": 0.33,
+          "luma": 0.3376,
+          "contrast": 0.1312,
+          "problem": null
+        },
+        "side-12": {
+          "mean": 0.3307,
+          "luma": 0.3383,
+          "contrast": 0.1305,
+          "problem": null
+        },
+        "side-13": {
+          "mean": 0.3308,
+          "luma": 0.3385,
+          "contrast": 0.1308,
+          "problem": null
+        },
+        "side-14": {
+          "mean": 0.331,
+          "luma": 0.3387,
+          "contrast": 0.1314,
+          "problem": null
+        },
+        "side-15": {
+          "mean": 0.3312,
+          "luma": 0.3389,
+          "contrast": 0.1317,
+          "problem": null
+        },
+        "side-16": {
+          "mean": 0.3311,
+          "luma": 0.3388,
+          "contrast": 0.1317,
+          "problem": null
+        },
+        "side-17": {
+          "mean": 0.3309,
+          "luma": 0.3386,
+          "contrast": 0.1315,
+          "problem": null
+        },
+        "side-18": {
+          "mean": 0.3301,
+          "luma": 0.3377,
+          "contrast": 0.1315,
+          "problem": null
+        },
+        "side-19": {
+          "mean": 0.3289,
+          "luma": 0.3365,
+          "contrast": 0.1322,
+          "problem": null
+        },
+        "side-20": {
+          "mean": 0.3268,
+          "luma": 0.3344,
+          "contrast": 0.1396,
+          "problem": null
+        },
+        "side-21": {
+          "mean": 0.3249,
+          "luma": 0.3323,
+          "contrast": 0.1402,
+          "problem": null
+        },
+        "side-22": {
+          "mean": 0.3283,
+          "luma": 0.336,
+          "contrast": 0.1363,
+          "problem": null
+        },
+        "side-23": {
+          "mean": 0.3237,
+          "luma": 0.3313,
+          "contrast": 0.1385,
+          "problem": null
+        },
+        "side-24": {
+          "mean": 0.3238,
+          "luma": 0.3315,
+          "contrast": 0.1399,
+          "problem": null
+        },
+        "side-25": {
+          "mean": 0.3256,
+          "luma": 0.3333,
+          "contrast": 0.1384,
+          "problem": null
+        },
+        "side-26": {
+          "mean": 0.3205,
+          "luma": 0.3279,
+          "contrast": 0.1375,
+          "problem": null
+        },
+        "side-27": {
+          "mean": 0.3262,
+          "luma": 0.3339,
+          "contrast": 0.1351,
+          "problem": null
+        },
+        "side-28": {
+          "mean": 0.3269,
+          "luma": 0.3342,
+          "contrast": 0.1336,
+          "problem": null
+        },
+        "side-29": {
+          "mean": 0.3287,
+          "luma": 0.3363,
+          "contrast": 0.1296,
+          "problem": null
+        },
+        "side-30": {
+          "mean": 0.3244,
+          "luma": 0.3317,
+          "contrast": 0.1372,
+          "problem": null
+        },
+        "side-31": {
+          "mean": 0.322,
+          "luma": 0.3293,
+          "contrast": 0.1366,
+          "problem": null
+        },
+        "side-32": {
+          "mean": 0.3219,
+          "luma": 0.3289,
+          "contrast": 0.1395,
+          "problem": null
+        },
+        "side-33": {
+          "mean": 0.3228,
+          "luma": 0.3298,
+          "contrast": 0.1386,
+          "problem": null
+        },
+        "side-34": {
+          "mean": 0.3268,
+          "luma": 0.3339,
+          "contrast": 0.135,
+          "problem": null
+        },
+        "side-35": {
+          "mean": 0.3261,
+          "luma": 0.3333,
+          "contrast": 0.1358,
+          "problem": null
+        },
+        "side-36": {
+          "mean": 0.3246,
+          "luma": 0.3316,
+          "contrast": 0.1342,
+          "problem": null
+        },
+        "side-37": {
+          "mean": 0.3267,
+          "luma": 0.3336,
+          "contrast": 0.1347,
+          "problem": null
+        },
+        "side-38": {
+          "mean": 0.3273,
+          "luma": 0.3346,
+          "contrast": 0.1331,
+          "problem": null
+        },
+        "side-39": {
+          "mean": 0.3308,
+          "luma": 0.3385,
+          "contrast": 0.131,
+          "problem": null
+        },
+        "side-40": {
+          "mean": 0.3309,
+          "luma": 0.3386,
+          "contrast": 0.131,
+          "problem": null
+        },
+        "side-41": {
+          "mean": 0.3308,
+          "luma": 0.3385,
+          "contrast": 0.1311,
+          "problem": null
+        },
+        "side-42": {
+          "mean": 0.3308,
+          "luma": 0.3386,
+          "contrast": 0.1311,
+          "problem": null
+        },
+        "side-43": {
+          "mean": 0.3308,
+          "luma": 0.3385,
+          "contrast": 0.1318,
+          "problem": null
+        },
+        "side-44": {
+          "mean": 0.33,
+          "luma": 0.3375,
+          "contrast": 0.1346,
+          "problem": null
+        },
+        "side-45": {
+          "mean": 0.3296,
+          "luma": 0.3371,
+          "contrast": 0.1346,
+          "problem": null
+        },
+        "side-46": {
+          "mean": 0.3285,
+          "luma": 0.336,
+          "contrast": 0.1343,
+          "problem": null
+        },
+        "side-47": {
+          "mean": 0.3275,
+          "luma": 0.335,
+          "contrast": 0.1361,
+          "problem": null
+        },
+        "side-48": {
+          "mean": 0.3261,
+          "luma": 0.3332,
+          "contrast": 0.1338,
+          "problem": null
+        },
+        "side-49": {
+          "mean": 0.325,
+          "luma": 0.3325,
+          "contrast": 0.1391,
+          "problem": null
+        },
+        "side-50": {
+          "mean": 0.3208,
+          "luma": 0.3281,
+          "contrast": 0.1437,
+          "problem": null
+        },
+        "side-51": {
+          "mean": 0.3236,
+          "luma": 0.331,
+          "contrast": 0.1395,
+          "problem": null
+        },
+        "side-52": {
+          "mean": 0.3227,
+          "luma": 0.3298,
+          "contrast": 0.1376,
+          "problem": null
+        },
+        "side-53": {
+          "mean": 0.3233,
+          "luma": 0.3309,
+          "contrast": 0.1369,
+          "problem": null
+        },
+        "side-54": {
+          "mean": 0.3244,
+          "luma": 0.3321,
+          "contrast": 0.1329,
+          "problem": null
+        },
+        "side-55": {
+          "mean": 0.3274,
+          "luma": 0.3352,
+          "contrast": 0.1347,
+          "problem": null
+        },
+        "side-56": {
+          "mean": 0.3294,
+          "luma": 0.3371,
+          "contrast": 0.1307,
+          "problem": null
+        },
+        "side-57": {
+          "mean": 0.3304,
+          "luma": 0.3381,
+          "contrast": 0.1302,
+          "problem": null
+        },
+        "side-58": {
+          "mean": 0.3303,
+          "luma": 0.3379,
+          "contrast": 0.1304,
+          "problem": null
+        },
+        "side-59": {
+          "mean": 0.3303,
+          "luma": 0.3379,
+          "contrast": 0.1304,
+          "problem": null
+        },
+        "front-000": {
+          "mean": 0.2656,
+          "luma": 0.2687,
+          "contrast": 0.1417,
+          "problem": null
+        },
+        "front-001": {
+          "mean": 0.2654,
+          "luma": 0.2684,
+          "contrast": 0.1432,
+          "problem": null
+        },
+        "front-002": {
+          "mean": 0.2654,
+          "luma": 0.2685,
+          "contrast": 0.1434,
+          "problem": null
+        },
+        "front-003": {
+          "mean": 0.2654,
+          "luma": 0.2685,
+          "contrast": 0.1436,
+          "problem": null
+        },
+        "front-004": {
+          "mean": 0.2655,
+          "luma": 0.2686,
+          "contrast": 0.1435,
+          "problem": null
+        },
+        "front-005": {
+          "mean": 0.2656,
+          "luma": 0.2687,
+          "contrast": 0.1431,
+          "problem": null
+        },
+        "front-006": {
+          "mean": 0.2656,
+          "luma": 0.2687,
+          "contrast": 0.1428,
+          "problem": null
+        },
+        "front-007": {
+          "mean": 0.2657,
+          "luma": 0.2688,
+          "contrast": 0.1426,
+          "problem": null
+        },
+        "front-008": {
+          "mean": 0.2658,
+          "luma": 0.2689,
+          "contrast": 0.1427,
+          "problem": null
+        },
+        "front-009": {
+          "mean": 0.2659,
+          "luma": 0.269,
+          "contrast": 0.1429,
+          "problem": null
+        },
+        "front-010": {
+          "mean": 0.266,
+          "luma": 0.2691,
+          "contrast": 0.1429,
+          "problem": null
+        },
+        "front-011": {
+          "mean": 0.2661,
+          "luma": 0.2692,
+          "contrast": 0.1433,
+          "problem": null
+        },
+        "front-012": {
+          "mean": 0.2661,
+          "luma": 0.2693,
+          "contrast": 0.1432,
+          "problem": null
+        },
+        "front-013": {
+          "mean": 0.2661,
+          "luma": 0.2693,
+          "contrast": 0.143,
+          "problem": null
+        },
+        "front-014": {
+          "mean": 0.2661,
+          "luma": 0.2692,
+          "contrast": 0.143,
+          "problem": null
+        },
+        "front-015": {
+          "mean": 0.2661,
+          "luma": 0.2693,
+          "contrast": 0.143,
+          "problem": null
+        },
+        "front-016": {
+          "mean": 0.2661,
+          "luma": 0.2693,
+          "contrast": 0.1432,
+          "problem": null
+        },
+        "front-017": {
+          "mean": 0.2662,
+          "luma": 0.2693,
+          "contrast": 0.1432,
+          "problem": null
+        },
+        "front-018": {
+          "mean": 0.2661,
+          "luma": 0.2692,
+          "contrast": 0.1431,
+          "problem": null
+        },
+        "front-019": {
+          "mean": 0.266,
+          "luma": 0.2691,
+          "contrast": 0.1433,
+          "problem": null
+        },
+        "front-020": {
+          "mean": 0.266,
+          "luma": 0.2691,
+          "contrast": 0.1433,
+          "problem": null
+        },
+        "front-021": {
+          "mean": 0.2659,
+          "luma": 0.269,
+          "contrast": 0.1433,
+          "problem": null
+        },
+        "front-022": {
+          "mean": 0.2659,
+          "luma": 0.2689,
+          "contrast": 0.1438,
+          "problem": null
+        },
+        "front-023": {
+          "mean": 0.2659,
+          "luma": 0.2689,
+          "contrast": 0.1439,
+          "problem": null
+        },
+        "front-024": {
+          "mean": 0.2658,
+          "luma": 0.2689,
+          "contrast": 0.1441,
+          "problem": null
+        },
+        "front-025": {
+          "mean": 0.2658,
+          "luma": 0.2689,
+          "contrast": 0.1442,
+          "problem": null
+        },
+        "front-026": {
+          "mean": 0.2658,
+          "luma": 0.2689,
+          "contrast": 0.1438,
+          "problem": null
+        },
+        "front-027": {
+          "mean": 0.2658,
+          "luma": 0.2689,
+          "contrast": 0.1439,
+          "problem": null
+        },
+        "front-028": {
+          "mean": 0.2659,
+          "luma": 0.2689,
+          "contrast": 0.1438,
+          "problem": null
+        },
+        "front-029": {
+          "mean": 0.2658,
+          "luma": 0.2689,
+          "contrast": 0.1439,
+          "problem": null
+        },
+        "front-030": {
+          "mean": 0.2658,
+          "luma": 0.2689,
+          "contrast": 0.1439,
+          "problem": null
+        },
+        "front-031": {
+          "mean": 0.2658,
+          "luma": 0.2689,
+          "contrast": 0.1436,
+          "problem": null
+        },
+        "front-032": {
+          "mean": 0.2658,
+          "luma": 0.2689,
+          "contrast": 0.1437,
+          "problem": null
+        },
+        "front-033": {
+          "mean": 0.2658,
+          "luma": 0.2689,
+          "contrast": 0.144,
+          "problem": null
+        },
+        "front-034": {
+          "mean": 0.2658,
+          "luma": 0.2689,
+          "contrast": 0.1439,
+          "problem": null
+        },
+        "front-035": {
+          "mean": 0.2658,
+          "luma": 0.2689,
+          "contrast": 0.144,
+          "problem": null
+        },
+        "front-036": {
+          "mean": 0.2657,
+          "luma": 0.2688,
+          "contrast": 0.1436,
+          "problem": null
+        },
+        "front-037": {
+          "mean": 0.2657,
+          "luma": 0.2688,
+          "contrast": 0.1437,
+          "problem": null
+        },
+        "front-038": {
+          "mean": 0.2656,
+          "luma": 0.2687,
+          "contrast": 0.144,
+          "problem": null
+        },
+        "front-039": {
+          "mean": 0.2656,
+          "luma": 0.2687,
+          "contrast": 0.144,
+          "problem": null
+        },
+        "front-040": {
+          "mean": 0.2656,
+          "luma": 0.2686,
+          "contrast": 0.1441,
+          "problem": null
+        },
+        "front-041": {
+          "mean": 0.2655,
+          "luma": 0.2686,
+          "contrast": 0.1441,
+          "problem": null
+        },
+        "front-042": {
+          "mean": 0.2655,
+          "luma": 0.2686,
+          "contrast": 0.1439,
+          "problem": null
+        },
+        "front-043": {
+          "mean": 0.2655,
+          "luma": 0.2685,
+          "contrast": 0.144,
+          "problem": null
+        },
+        "front-044": {
+          "mean": 0.2654,
+          "luma": 0.2685,
+          "contrast": 0.144,
+          "problem": null
+        },
+        "front-045": {
+          "mean": 0.2654,
+          "luma": 0.2684,
+          "contrast": 0.1444,
+          "problem": null
+        },
+        "front-046": {
+          "mean": 0.2653,
+          "luma": 0.2684,
+          "contrast": 0.1445,
+          "problem": null
+        },
+        "front-047": {
+          "mean": 0.2653,
+          "luma": 0.2684,
+          "contrast": 0.144,
+          "problem": null
+        },
+        "front-048": {
+          "mean": 0.2653,
+          "luma": 0.2684,
+          "contrast": 0.1439,
+          "problem": null
+        },
+        "front-049": {
+          "mean": 0.2653,
+          "luma": 0.2683,
+          "contrast": 0.1442,
+          "problem": null
+        },
+        "front-050": {
+          "mean": 0.2653,
+          "luma": 0.2684,
+          "contrast": 0.1442,
+          "problem": null
+        },
+        "front-051": {
+          "mean": 0.2653,
+          "luma": 0.2683,
+          "contrast": 0.1444,
+          "problem": null
+        },
+        "front-052": {
+          "mean": 0.2654,
+          "luma": 0.2684,
+          "contrast": 0.1441,
+          "problem": null
+        },
+        "front-053": {
+          "mean": 0.2654,
+          "luma": 0.2685,
+          "contrast": 0.1441,
+          "problem": null
+        },
+        "front-054": {
+          "mean": 0.2654,
+          "luma": 0.2684,
+          "contrast": 0.1443,
+          "problem": null
+        },
+        "front-055": {
+          "mean": 0.2652,
+          "luma": 0.2682,
+          "contrast": 0.144,
+          "problem": null
+        },
+        "front-056": {
+          "mean": 0.265,
+          "luma": 0.2679,
+          "contrast": 0.1436,
+          "problem": null
+        },
+        "front-057": {
+          "mean": 0.2643,
+          "luma": 0.2672,
+          "contrast": 0.1442,
+          "problem": null
+        },
+        "front-058": {
+          "mean": 0.2628,
+          "luma": 0.2656,
+          "contrast": 0.1437,
+          "problem": null
+        },
+        "front-059": {
+          "mean": 0.2611,
+          "luma": 0.2638,
+          "contrast": 0.1435,
+          "problem": null
+        },
+        "front-060": {
+          "mean": 0.258,
+          "luma": 0.2605,
+          "contrast": 0.1432,
+          "problem": null
+        },
+        "front-061": {
+          "mean": 0.2549,
+          "luma": 0.2573,
+          "contrast": 0.1448,
+          "problem": null
+        },
+        "front-062": {
+          "mean": 0.2544,
+          "luma": 0.2567,
+          "contrast": 0.1454,
+          "problem": null
+        },
+        "front-063": {
+          "mean": 0.2542,
+          "luma": 0.2565,
+          "contrast": 0.144,
+          "problem": null
+        },
+        "front-064": {
+          "mean": 0.2542,
+          "luma": 0.2566,
+          "contrast": 0.1447,
+          "problem": null
+        },
+        "front-065": {
+          "mean": 0.2541,
+          "luma": 0.2565,
+          "contrast": 0.1449,
+          "problem": null
+        },
+        "front-066": {
+          "mean": 0.2548,
+          "luma": 0.2574,
+          "contrast": 0.1456,
+          "problem": null
+        },
+        "front-067": {
+          "mean": 0.255,
+          "luma": 0.2577,
+          "contrast": 0.1454,
+          "problem": null
+        },
+        "front-068": {
+          "mean": 0.2556,
+          "luma": 0.2583,
+          "contrast": 0.1458,
+          "problem": null
+        },
+        "front-069": {
+          "mean": 0.2562,
+          "luma": 0.259,
+          "contrast": 0.1461,
+          "problem": null
+        },
+        "front-070": {
+          "mean": 0.2567,
+          "luma": 0.2595,
+          "contrast": 0.1463,
+          "problem": null
+        },
+        "front-071": {
+          "mean": 0.2568,
+          "luma": 0.2596,
+          "contrast": 0.1461,
+          "problem": null
+        },
+        "front-072": {
+          "mean": 0.2568,
+          "luma": 0.2596,
+          "contrast": 0.1469,
+          "problem": null
+        },
+        "front-073": {
+          "mean": 0.2569,
+          "luma": 0.2598,
+          "contrast": 0.1464,
+          "problem": null
+        },
+        "front-074": {
+          "mean": 0.257,
+          "luma": 0.2599,
+          "contrast": 0.1461,
+          "problem": null
+        },
+        "front-075": {
+          "mean": 0.2571,
+          "luma": 0.2599,
+          "contrast": 0.1465,
+          "problem": null
+        },
+        "front-076": {
+          "mean": 0.2571,
+          "luma": 0.26,
+          "contrast": 0.1467,
+          "problem": null
+        },
+        "front-077": {
+          "mean": 0.2571,
+          "luma": 0.26,
+          "contrast": 0.1472,
+          "problem": null
+        },
+        "front-078": {
+          "mean": 0.2573,
+          "luma": 0.2601,
+          "contrast": 0.1469,
+          "problem": null
+        },
+        "front-079": {
+          "mean": 0.2574,
+          "luma": 0.2602,
+          "contrast": 0.1469,
+          "problem": null
+        },
+        "front-080": {
+          "mean": 0.2574,
+          "luma": 0.2601,
+          "contrast": 0.1468,
+          "problem": null
+        },
+        "front-081": {
+          "mean": 0.2575,
+          "luma": 0.2602,
+          "contrast": 0.1468,
+          "problem": null
+        },
+        "front-082": {
+          "mean": 0.2578,
+          "luma": 0.2606,
+          "contrast": 0.1467,
+          "problem": null
+        },
+        "front-083": {
+          "mean": 0.2583,
+          "luma": 0.261,
+          "contrast": 0.1469,
+          "problem": null
+        },
+        "front-084": {
+          "mean": 0.2586,
+          "luma": 0.2614,
+          "contrast": 0.1466,
+          "problem": null
+        },
+        "front-085": {
+          "mean": 0.259,
+          "luma": 0.2617,
+          "contrast": 0.1466,
+          "problem": null
+        },
+        "front-086": {
+          "mean": 0.2592,
+          "luma": 0.262,
+          "contrast": 0.1468,
+          "problem": null
+        },
+        "front-087": {
+          "mean": 0.2596,
+          "luma": 0.2624,
+          "contrast": 0.1464,
+          "problem": null
+        },
+        "front-088": {
+          "mean": 0.2599,
+          "luma": 0.2627,
+          "contrast": 0.1461,
+          "problem": null
+        },
+        "front-089": {
+          "mean": 0.2602,
+          "luma": 0.263,
+          "contrast": 0.1461,
+          "problem": null
+        },
+        "front-090": {
+          "mean": 0.2605,
+          "luma": 0.2633,
+          "contrast": 0.1463,
+          "problem": null
+        },
+        "front-091": {
+          "mean": 0.2608,
+          "luma": 0.2636,
+          "contrast": 0.1464,
+          "problem": null
+        },
+        "front-092": {
+          "mean": 0.2611,
+          "luma": 0.264,
+          "contrast": 0.1461,
+          "problem": null
+        },
+        "front-093": {
+          "mean": 0.2612,
+          "luma": 0.264,
+          "contrast": 0.1461,
+          "problem": null
+        },
+        "front-094": {
+          "mean": 0.2612,
+          "luma": 0.264,
+          "contrast": 0.1463,
+          "problem": null
+        },
+        "front-095": {
+          "mean": 0.2614,
+          "luma": 0.2642,
+          "contrast": 0.1467,
+          "problem": null
+        },
+        "front-096": {
+          "mean": 0.2617,
+          "luma": 0.2645,
+          "contrast": 0.1471,
+          "problem": null
+        },
+        "front-097": {
+          "mean": 0.2617,
+          "luma": 0.2645,
+          "contrast": 0.1472,
+          "problem": null
+        },
+        "front-098": {
+          "mean": 0.2618,
+          "luma": 0.2646,
+          "contrast": 0.1471,
+          "problem": null
+        },
+        "front-099": {
+          "mean": 0.2617,
+          "luma": 0.2645,
+          "contrast": 0.1469,
+          "problem": null
+        },
+        "front-100": {
+          "mean": 0.2617,
+          "luma": 0.2644,
+          "contrast": 0.1462,
+          "problem": null
+        },
+        "front-101": {
+          "mean": 0.2615,
+          "luma": 0.2642,
+          "contrast": 0.1462,
+          "problem": null
+        },
+        "front-102": {
+          "mean": 0.2614,
+          "luma": 0.2641,
+          "contrast": 0.1462,
+          "problem": null
+        },
+        "front-103": {
+          "mean": 0.2614,
+          "luma": 0.264,
+          "contrast": 0.1468,
+          "problem": null
+        },
+        "front-104": {
+          "mean": 0.2614,
+          "luma": 0.264,
+          "contrast": 0.1473,
+          "problem": null
+        },
+        "front-105": {
+          "mean": 0.2613,
+          "luma": 0.2638,
+          "contrast": 0.1473,
+          "problem": null
+        },
+        "front-106": {
+          "mean": 0.2612,
+          "luma": 0.2637,
+          "contrast": 0.1472,
+          "problem": null
+        },
+        "front-107": {
+          "mean": 0.2611,
+          "luma": 0.2637,
+          "contrast": 0.1472,
+          "problem": null
+        },
+        "front-108": {
+          "mean": 0.2612,
+          "luma": 0.2638,
+          "contrast": 0.147,
+          "problem": null
+        },
+        "front-109": {
+          "mean": 0.2614,
+          "luma": 0.264,
+          "contrast": 0.1471,
+          "problem": null
+        },
+        "front-110": {
+          "mean": 0.2613,
+          "luma": 0.264,
+          "contrast": 0.147,
+          "problem": null
+        },
+        "front-111": {
+          "mean": 0.2613,
+          "luma": 0.2639,
+          "contrast": 0.1466,
+          "problem": null
+        },
+        "front-112": {
+          "mean": 0.2614,
+          "luma": 0.264,
+          "contrast": 0.1459,
+          "problem": null
+        },
+        "front-113": {
+          "mean": 0.2615,
+          "luma": 0.2642,
+          "contrast": 0.1462,
+          "problem": null
+        },
+        "front-114": {
+          "mean": 0.2615,
+          "luma": 0.2641,
+          "contrast": 0.1466,
+          "problem": null
+        },
+        "front-115": {
+          "mean": 0.2616,
+          "luma": 0.2642,
+          "contrast": 0.1468,
+          "problem": null
+        },
+        "front-116": {
+          "mean": 0.2616,
+          "luma": 0.2642,
+          "contrast": 0.1469,
+          "problem": null
+        },
+        "front-117": {
+          "mean": 0.2616,
+          "luma": 0.2643,
+          "contrast": 0.1471,
+          "problem": null
+        },
+        "front-118": {
+          "mean": 0.2616,
+          "luma": 0.2642,
+          "contrast": 0.1478,
+          "problem": null
+        },
+        "front-119": {
+          "mean": 0.2616,
+          "luma": 0.2642,
+          "contrast": 0.1483,
+          "problem": null
+        },
+        "front-120": {
+          "mean": 0.2615,
+          "luma": 0.2641,
+          "contrast": 0.1484,
+          "problem": null
+        },
+        "front-121": {
+          "mean": 0.2616,
+          "luma": 0.2642,
+          "contrast": 0.1483,
+          "problem": null
+        },
+        "front-122": {
+          "mean": 0.2617,
+          "luma": 0.2644,
+          "contrast": 0.1486,
+          "problem": null
+        },
+        "front-123": {
+          "mean": 0.2617,
+          "luma": 0.2643,
+          "contrast": 0.1487,
+          "problem": null
+        },
+        "front-124": {
+          "mean": 0.2617,
+          "luma": 0.2643,
+          "contrast": 0.1478,
+          "problem": null
+        },
+        "front-125": {
+          "mean": 0.2618,
+          "luma": 0.2644,
+          "contrast": 0.1477,
+          "problem": null
+        },
+        "front-126": {
+          "mean": 0.262,
+          "luma": 0.2646,
+          "contrast": 0.1478,
+          "problem": null
+        },
+        "front-127": {
+          "mean": 0.2623,
+          "luma": 0.265,
+          "contrast": 0.1475,
+          "problem": null
+        },
+        "front-128": {
+          "mean": 0.2625,
+          "luma": 0.2652,
+          "contrast": 0.1477,
+          "problem": null
+        },
+        "front-129": {
+          "mean": 0.2626,
+          "luma": 0.2653,
+          "contrast": 0.1476,
+          "problem": null
+        },
+        "front-130": {
+          "mean": 0.2627,
+          "luma": 0.2654,
+          "contrast": 0.1472,
+          "problem": null
+        },
+        "front-131": {
+          "mean": 0.2628,
+          "luma": 0.2655,
+          "contrast": 0.1478,
+          "problem": null
+        },
+        "front-132": {
+          "mean": 0.2628,
+          "luma": 0.2655,
+          "contrast": 0.1476,
+          "problem": null
+        },
+        "front-133": {
+          "mean": 0.2628,
+          "luma": 0.2655,
+          "contrast": 0.1479,
+          "problem": null
+        },
+        "front-134": {
+          "mean": 0.2628,
+          "luma": 0.2655,
+          "contrast": 0.1483,
+          "problem": null
+        },
+        "front-135": {
+          "mean": 0.2626,
+          "luma": 0.2653,
+          "contrast": 0.1476,
+          "problem": null
+        },
+        "front-136": {
+          "mean": 0.2625,
+          "luma": 0.2652,
+          "contrast": 0.1482,
+          "problem": null
+        },
+        "front-137": {
+          "mean": 0.2624,
+          "luma": 0.2651,
+          "contrast": 0.1483,
+          "problem": null
+        },
+        "front-138": {
+          "mean": 0.2623,
+          "luma": 0.265,
+          "contrast": 0.1486,
+          "problem": null
+        },
+        "front-139": {
+          "mean": 0.2621,
+          "luma": 0.2648,
+          "contrast": 0.1487,
+          "problem": null
+        },
+        "front-140": {
+          "mean": 0.2621,
+          "luma": 0.2648,
+          "contrast": 0.1491,
+          "problem": null
+        },
+        "front-141": {
+          "mean": 0.2622,
+          "luma": 0.2649,
+          "contrast": 0.1485,
+          "problem": null
+        },
+        "front-142": {
+          "mean": 0.2622,
+          "luma": 0.2648,
+          "contrast": 0.1482,
+          "problem": null
+        },
+        "front-143": {
+          "mean": 0.2621,
+          "luma": 0.2648,
+          "contrast": 0.1481,
+          "problem": null
+        },
+        "front-144": {
+          "mean": 0.2621,
+          "luma": 0.2648,
+          "contrast": 0.1478,
+          "problem": null
+        },
+        "front-145": {
+          "mean": 0.2618,
+          "luma": 0.2645,
+          "contrast": 0.1481,
+          "problem": null
+        },
+        "front-146": {
+          "mean": 0.2612,
+          "luma": 0.2639,
+          "contrast": 0.1479,
+          "problem": null
+        },
+        "front-147": {
+          "mean": 0.2609,
+          "luma": 0.2635,
+          "contrast": 0.1481,
+          "problem": null
+        },
+        "front-148": {
+          "mean": 0.2608,
+          "luma": 0.2634,
+          "contrast": 0.1484,
+          "problem": null
+        },
+        "front-149": {
+          "mean": 0.2607,
+          "luma": 0.2633,
+          "contrast": 0.1492,
+          "problem": null
+        },
+        "front-150": {
+          "mean": 0.2607,
+          "luma": 0.2632,
+          "contrast": 0.1494,
+          "problem": null
+        },
+        "front-151": {
+          "mean": 0.2606,
+          "luma": 0.2632,
+          "contrast": 0.1481,
+          "problem": null
+        },
+        "front-152": {
+          "mean": 0.2605,
+          "luma": 0.263,
+          "contrast": 0.1484,
+          "problem": null
+        },
+        "front-153": {
+          "mean": 0.2606,
+          "luma": 0.2631,
+          "contrast": 0.148,
+          "problem": null
+        },
+        "front-154": {
+          "mean": 0.261,
+          "luma": 0.2635,
+          "contrast": 0.1478,
+          "problem": null
+        },
+        "front-155": {
+          "mean": 0.2613,
+          "luma": 0.2637,
+          "contrast": 0.1481,
+          "problem": null
+        },
+        "front-156": {
+          "mean": 0.2621,
+          "luma": 0.2644,
+          "contrast": 0.148,
+          "problem": null
+        },
+        "front-157": {
+          "mean": 0.2639,
+          "luma": 0.2662,
+          "contrast": 0.1496,
+          "problem": null
+        },
+        "front-158": {
+          "mean": 0.2644,
+          "luma": 0.2667,
+          "contrast": 0.1484,
+          "problem": null
+        },
+        "front-159": {
+          "mean": 0.2655,
+          "luma": 0.2679,
+          "contrast": 0.1484,
+          "problem": null
+        },
+        "front-160": {
+          "mean": 0.2659,
+          "luma": 0.2684,
+          "contrast": 0.1476,
+          "problem": null
+        },
+        "front-161": {
+          "mean": 0.2644,
+          "luma": 0.267,
+          "contrast": 0.1482,
+          "problem": null
+        },
+        "front-162": {
+          "mean": 0.2633,
+          "luma": 0.2659,
+          "contrast": 0.1478,
+          "problem": null
+        },
+        "front-163": {
+          "mean": 0.2633,
+          "luma": 0.266,
+          "contrast": 0.1485,
+          "problem": null
+        },
+        "front-164": {
+          "mean": 0.2635,
+          "luma": 0.2664,
+          "contrast": 0.1486,
+          "problem": null
+        },
+        "front-165": {
+          "mean": 0.2634,
+          "luma": 0.2664,
+          "contrast": 0.1477,
+          "problem": null
+        },
+        "front-166": {
+          "mean": 0.2623,
+          "luma": 0.2654,
+          "contrast": 0.1473,
+          "problem": null
+        },
+        "front-167": {
+          "mean": 0.2627,
+          "luma": 0.2659,
+          "contrast": 0.1464,
+          "problem": null
+        },
+        "front-168": {
+          "mean": 0.2626,
+          "luma": 0.2658,
+          "contrast": 0.1461,
+          "problem": null
+        },
+        "front-169": {
+          "mean": 0.2624,
+          "luma": 0.2656,
+          "contrast": 0.1456,
+          "problem": null
+        },
+        "front-170": {
+          "mean": 0.2621,
+          "luma": 0.2652,
+          "contrast": 0.1458,
+          "problem": null
+        },
+        "front-171": {
+          "mean": 0.2618,
+          "luma": 0.265,
+          "contrast": 0.1461,
+          "problem": null
+        },
+        "front-172": {
+          "mean": 0.2614,
+          "luma": 0.2645,
+          "contrast": 0.1461,
+          "problem": null
+        },
+        "front-173": {
+          "mean": 0.2606,
+          "luma": 0.2638,
+          "contrast": 0.1455,
+          "problem": null
+        },
+        "front-174": {
+          "mean": 0.2604,
+          "luma": 0.2636,
+          "contrast": 0.1458,
+          "problem": null
+        },
+        "front-175": {
+          "mean": 0.2603,
+          "luma": 0.2635,
+          "contrast": 0.1459,
+          "problem": null
+        },
+        "front-176": {
+          "mean": 0.2601,
+          "luma": 0.2632,
+          "contrast": 0.1462,
+          "problem": null
+        },
+        "front-177": {
+          "mean": 0.2599,
+          "luma": 0.263,
+          "contrast": 0.1464,
+          "problem": null
+        },
+        "front-178": {
+          "mean": 0.2599,
+          "luma": 0.263,
+          "contrast": 0.1465,
+          "problem": null
+        },
+        "front-179": {
+          "mean": 0.2612,
+          "luma": 0.2644,
+          "contrast": 0.1462,
+          "problem": null
+        },
+        "front-180": {
+          "mean": 0.2619,
+          "luma": 0.2651,
+          "contrast": 0.1461,
+          "problem": null
+        },
+        "front-181": {
+          "mean": 0.262,
+          "luma": 0.2652,
+          "contrast": 0.1454,
+          "problem": null
+        },
+        "front-182": {
+          "mean": 0.263,
+          "luma": 0.2662,
+          "contrast": 0.145,
+          "problem": null
+        },
+        "front-183": {
+          "mean": 0.2643,
+          "luma": 0.2676,
+          "contrast": 0.1443,
+          "problem": null
+        },
+        "front-184": {
+          "mean": 0.2648,
+          "luma": 0.268,
+          "contrast": 0.1446,
+          "problem": null
+        },
+        "front-185": {
+          "mean": 0.2649,
+          "luma": 0.2681,
+          "contrast": 0.1448,
+          "problem": null
+        },
+        "front-186": {
+          "mean": 0.266,
+          "luma": 0.2691,
+          "contrast": 0.1443,
+          "problem": null
+        },
+        "front-187": {
+          "mean": 0.2667,
+          "luma": 0.2698,
+          "contrast": 0.1448,
+          "problem": null
+        },
+        "front-188": {
+          "mean": 0.2663,
+          "luma": 0.2694,
+          "contrast": 0.1437,
+          "problem": null
+        },
+        "front-189": {
+          "mean": 0.2655,
+          "luma": 0.2686,
+          "contrast": 0.1438,
+          "problem": null
+        },
+        "front-190": {
+          "mean": 0.2654,
+          "luma": 0.2685,
+          "contrast": 0.1434,
+          "problem": null
+        },
+        "front-191": {
+          "mean": 0.2655,
+          "luma": 0.2686,
+          "contrast": 0.143,
+          "problem": null
+        },
+        "front-192": {
+          "mean": 0.2655,
+          "luma": 0.2686,
+          "contrast": 0.143,
+          "problem": null
+        },
+        "front-193": {
+          "mean": 0.2655,
+          "luma": 0.2686,
+          "contrast": 0.1431,
+          "problem": null
+        },
+        "front-194": {
+          "mean": 0.2655,
+          "luma": 0.2686,
+          "contrast": 0.143,
+          "problem": null
+        },
+        "front-195": {
+          "mean": 0.2655,
+          "luma": 0.2686,
+          "contrast": 0.1432,
+          "problem": null
+        },
+        "front-196": {
+          "mean": 0.2655,
+          "luma": 0.2687,
+          "contrast": 0.1431,
+          "problem": null
+        },
+        "front-197": {
+          "mean": 0.2655,
+          "luma": 0.2686,
+          "contrast": 0.1431,
+          "problem": null
+        },
+        "front-198": {
+          "mean": 0.2655,
+          "luma": 0.2686,
+          "contrast": 0.1434,
+          "problem": null
+        },
+        "front-199": {
+          "mean": 0.2655,
+          "luma": 0.2687,
+          "contrast": 0.1432,
+          "problem": null
+        },
+        "front-200": {
+          "mean": 0.2656,
+          "luma": 0.2687,
+          "contrast": 0.1431,
+          "problem": null
+        },
+        "front-201": {
+          "mean": 0.2656,
+          "luma": 0.2687,
+          "contrast": 0.1431,
+          "problem": null
+        },
+        "front-202": {
+          "mean": 0.2656,
+          "luma": 0.2688,
+          "contrast": 0.1429,
+          "problem": null
+        },
+        "front-203": {
+          "mean": 0.2657,
+          "luma": 0.2688,
+          "contrast": 0.143,
+          "problem": null
+        },
+        "front-204": {
+          "mean": 0.2657,
+          "luma": 0.2688,
+          "contrast": 0.1428,
+          "problem": null
+        },
+        "front-205": {
+          "mean": 0.2658,
+          "luma": 0.2689,
+          "contrast": 0.1427,
+          "problem": null
+        },
+        "front-206": {
+          "mean": 0.2658,
+          "luma": 0.269,
+          "contrast": 0.1428,
+          "problem": null
+        },
+        "front-207": {
+          "mean": 0.2659,
+          "luma": 0.269,
+          "contrast": 0.1426,
+          "problem": null
+        },
+        "front-208": {
+          "mean": 0.2659,
+          "luma": 0.2691,
+          "contrast": 0.1426,
+          "problem": null
+        },
+        "front-209": {
+          "mean": 0.266,
+          "luma": 0.2692,
+          "contrast": 0.1427,
+          "problem": null
+        },
+        "front-210": {
+          "mean": 0.2661,
+          "luma": 0.2693,
+          "contrast": 0.1425,
+          "problem": null
+        },
+        "front-211": {
+          "mean": 0.2662,
+          "luma": 0.2693,
+          "contrast": 0.1427,
+          "problem": null
+        },
+        "front-212": {
+          "mean": 0.2663,
+          "luma": 0.2695,
+          "contrast": 0.1425,
+          "problem": null
+        },
+        "front-213": {
+          "mean": 0.2663,
+          "luma": 0.2695,
+          "contrast": 0.1425,
+          "problem": null
+        },
+        "front-214": {
+          "mean": 0.2664,
+          "luma": 0.2696,
+          "contrast": 0.1427,
+          "problem": null
+        },
+        "front-215": {
+          "mean": 0.2665,
+          "luma": 0.2697,
+          "contrast": 0.1425,
+          "problem": null
+        },
+        "front-216": {
+          "mean": 0.2665,
+          "luma": 0.2697,
+          "contrast": 0.1425,
+          "problem": null
+        },
+        "front-217": {
+          "mean": 0.2665,
+          "luma": 0.2697,
+          "contrast": 0.1426,
+          "problem": null
+        },
+        "front-218": {
+          "mean": 0.2666,
+          "luma": 0.2698,
+          "contrast": 0.1425,
+          "problem": null
+        },
+        "front-219": {
+          "mean": 0.2666,
+          "luma": 0.2698,
+          "contrast": 0.1426,
+          "problem": null
+        },
+        "front-220": {
+          "mean": 0.2667,
+          "luma": 0.2699,
+          "contrast": 0.1424,
+          "problem": null
+        },
+        "front-221": {
+          "mean": 0.2667,
+          "luma": 0.2699,
+          "contrast": 0.1423,
+          "problem": null
+        },
+        "front-222": {
+          "mean": 0.2667,
+          "luma": 0.2699,
+          "contrast": 0.1425,
+          "problem": null
+        },
+        "front-223": {
+          "mean": 0.2668,
+          "luma": 0.27,
+          "contrast": 0.1422,
+          "problem": null
+        },
+        "front-224": {
+          "mean": 0.2668,
+          "luma": 0.27,
+          "contrast": 0.1422,
+          "problem": null
+        },
+        "front-225": {
+          "mean": 0.2668,
+          "luma": 0.27,
+          "contrast": 0.1423,
+          "problem": null
+        },
+        "front-226": {
+          "mean": 0.2668,
+          "luma": 0.2701,
+          "contrast": 0.1421,
+          "problem": null
+        },
+        "front-227": {
+          "mean": 0.2668,
+          "luma": 0.2701,
+          "contrast": 0.1423,
+          "problem": null
+        },
+        "front-228": {
+          "mean": 0.2668,
+          "luma": 0.2701,
+          "contrast": 0.1421,
+          "problem": null
+        },
+        "front-229": {
+          "mean": 0.2668,
+          "luma": 0.2701,
+          "contrast": 0.142,
+          "problem": null
+        },
+        "front-230": {
+          "mean": 0.2668,
+          "luma": 0.2701,
+          "contrast": 0.1422,
+          "problem": null
+        },
+        "front-231": {
+          "mean": 0.2668,
+          "luma": 0.2701,
+          "contrast": 0.142,
+          "problem": null
+        },
+        "front-232": {
+          "mean": 0.2668,
+          "luma": 0.2701,
+          "contrast": 0.1419,
+          "problem": null
+        },
+        "front-233": {
+          "mean": 0.2668,
+          "luma": 0.27,
+          "contrast": 0.1421,
+          "problem": null
+        },
+        "front-234": {
+          "mean": 0.2668,
+          "luma": 0.27,
+          "contrast": 0.142,
+          "problem": null
+        },
+        "front-235": {
+          "mean": 0.2668,
+          "luma": 0.27,
+          "contrast": 0.1422,
+          "problem": null
+        },
+        "front-236": {
+          "mean": 0.2668,
+          "luma": 0.27,
+          "contrast": 0.142,
+          "problem": null
+        },
+        "front-237": {
+          "mean": 0.2668,
+          "luma": 0.27,
+          "contrast": 0.142,
+          "problem": null
+        },
+        "front-238": {
+          "mean": 0.2668,
+          "luma": 0.27,
+          "contrast": 0.1422,
+          "problem": null
+        },
+        "front-239": {
+          "mean": 0.2668,
+          "luma": 0.27,
+          "contrast": 0.142,
+          "problem": null
+        },
+        "front-240": {
+          "mean": 0.2668,
+          "luma": 0.2701,
+          "contrast": 0.142,
+          "problem": null
+        },
+        "front-241": {
+          "mean": 0.2668,
+          "luma": 0.2701,
+          "contrast": 0.142,
+          "problem": null
+        },
+        "front-242": {
+          "mean": 0.2669,
+          "luma": 0.2701,
+          "contrast": 0.1418,
+          "problem": null
+        },
+        "front-243": {
+          "mean": 0.2669,
+          "luma": 0.2702,
+          "contrast": 0.1419,
+          "problem": null
+        },
+        "front-244": {
+          "mean": 0.267,
+          "luma": 0.2703,
+          "contrast": 0.1416,
+          "problem": null
+        },
+        "front-245": {
+          "mean": 0.2671,
+          "luma": 0.2703,
+          "contrast": 0.1416,
+          "problem": null
+        },
+        "front-246": {
+          "mean": 0.2671,
+          "luma": 0.2704,
+          "contrast": 0.1417,
+          "problem": null
+        },
+        "front-247": {
+          "mean": 0.2672,
+          "luma": 0.2704,
+          "contrast": 0.1415,
+          "problem": null
+        },
+        "front-248": {
+          "mean": 0.2672,
+          "luma": 0.2705,
+          "contrast": 0.1415,
+          "problem": null
+        },
+        "front-249": {
+          "mean": 0.2672,
+          "luma": 0.2705,
+          "contrast": 0.1416,
+          "problem": null
+        },
+        "front-250": {
+          "mean": 0.2672,
+          "luma": 0.2705,
+          "contrast": 0.1415,
+          "problem": null
+        },
+        "front-251": {
+          "mean": 0.2672,
+          "luma": 0.2705,
+          "contrast": 0.1417,
+          "problem": null
+        },
+        "front-252": {
+          "mean": 0.2671,
+          "luma": 0.2704,
+          "contrast": 0.1416,
+          "problem": null
+        },
+        "front-253": {
+          "mean": 0.2671,
+          "luma": 0.2703,
+          "contrast": 0.1415,
+          "problem": null
+        },
+        "front-254": {
+          "mean": 0.267,
+          "luma": 0.2703,
+          "contrast": 0.1418,
+          "problem": null
+        },
+        "front-255": {
+          "mean": 0.267,
+          "luma": 0.2703,
+          "contrast": 0.1416,
+          "problem": null
+        },
+        "front-256": {
+          "mean": 0.2669,
+          "luma": 0.2702,
+          "contrast": 0.1416,
+          "problem": null
+        },
+        "front-257": {
+          "mean": 0.2669,
+          "luma": 0.2701,
+          "contrast": 0.1417,
+          "problem": null
+        },
+        "front-258": {
+          "mean": 0.2668,
+          "luma": 0.2701,
+          "contrast": 0.1416,
+          "problem": null
+        },
+        "front-259": {
+          "mean": 0.2668,
+          "luma": 0.27,
+          "contrast": 0.1419,
+          "problem": null
+        },
+        "front-260": {
+          "mean": 0.2668,
+          "luma": 0.27,
+          "contrast": 0.1417,
+          "problem": null
+        },
+        "front-261": {
+          "mean": 0.2667,
+          "luma": 0.27,
+          "contrast": 0.1416,
+          "problem": null
+        },
+        "front-262": {
+          "mean": 0.2666,
+          "luma": 0.2699,
+          "contrast": 0.1418,
+          "problem": null
+        },
+        "front-263": {
+          "mean": 0.2666,
+          "luma": 0.2699,
+          "contrast": 0.1416,
+          "problem": null
+        },
+        "front-264": {
+          "mean": 0.2666,
+          "luma": 0.2698,
+          "contrast": 0.1417,
+          "problem": null
+        },
+        "front-265": {
+          "mean": 0.2665,
+          "luma": 0.2698,
+          "contrast": 0.1417,
+          "problem": null
+        },
+        "front-266": {
+          "mean": 0.2665,
+          "luma": 0.2697,
+          "contrast": 0.1416,
+          "problem": null
+        },
+        "front-267": {
+          "mean": 0.2664,
+          "luma": 0.2697,
+          "contrast": 0.1418,
+          "problem": null
+        },
+        "front-268": {
+          "mean": 0.2664,
+          "luma": 0.2696,
+          "contrast": 0.1416,
+          "problem": null
+        },
+        "front-269": {
+          "mean": 0.2664,
+          "luma": 0.2696,
+          "contrast": 0.1417,
+          "problem": null
+        },
+        "front-270": {
+          "mean": 0.2663,
+          "luma": 0.2696,
+          "contrast": 0.1419,
+          "problem": null
+        },
+        "front-271": {
+          "mean": 0.2663,
+          "luma": 0.2696,
+          "contrast": 0.1417,
+          "problem": null
+        },
+        "front-272": {
+          "mean": 0.2663,
+          "luma": 0.2695,
+          "contrast": 0.1417,
+          "problem": null
+        },
+        "front-273": {
+          "mean": 0.2663,
+          "luma": 0.2695,
+          "contrast": 0.1418,
+          "problem": null
+        },
+        "front-274": {
+          "mean": 0.2662,
+          "luma": 0.2695,
+          "contrast": 0.1417,
+          "problem": null
+        },
+        "front-275": {
+          "mean": 0.2662,
+          "luma": 0.2694,
+          "contrast": 0.1419,
+          "problem": null
+        },
+        "front-276": {
+          "mean": 0.2663,
+          "luma": 0.2695,
+          "contrast": 0.1417,
+          "problem": null
+        },
+        "front-277": {
+          "mean": 0.2662,
+          "luma": 0.2694,
+          "contrast": 0.1418,
+          "problem": null
+        },
+        "front-278": {
+          "mean": 0.2662,
+          "luma": 0.2694,
+          "contrast": 0.142,
+          "problem": null
+        },
+        "front-279": {
+          "mean": 0.2662,
+          "luma": 0.2694,
+          "contrast": 0.1418,
+          "problem": null
+        },
+        "front-280": {
+          "mean": 0.2662,
+          "luma": 0.2694,
+          "contrast": 0.1418,
+          "problem": null
+        },
+        "front-281": {
+          "mean": 0.2662,
+          "luma": 0.2694,
+          "contrast": 0.1419,
+          "problem": null
+        },
+        "front-282": {
+          "mean": 0.2662,
+          "luma": 0.2694,
+          "contrast": 0.1418,
+          "problem": null
+        },
+        "front-283": {
+          "mean": 0.2661,
+          "luma": 0.2693,
+          "contrast": 0.1421,
+          "problem": null
+        },
+        "front-284": {
+          "mean": 0.2662,
+          "luma": 0.2693,
+          "contrast": 0.1421,
+          "problem": null
+        },
+        "front-285": {
+          "mean": 0.2661,
+          "luma": 0.2693,
+          "contrast": 0.1423,
+          "problem": null
+        },
+        "front-286": {
+          "mean": 0.2661,
+          "luma": 0.2692,
+          "contrast": 0.1429,
+          "problem": null
+        },
+        "front-287": {
+          "mean": 0.266,
+          "luma": 0.2692,
+          "contrast": 0.1428,
+          "problem": null
+        },
+        "front-288": {
+          "mean": 0.2659,
+          "luma": 0.2691,
+          "contrast": 0.143,
+          "problem": null
+        },
+        "front-289": {
+          "mean": 0.2658,
+          "luma": 0.269,
+          "contrast": 0.1429,
+          "problem": null
+        },
+        "front-290": {
+          "mean": 0.2657,
+          "luma": 0.2689,
+          "contrast": 0.143,
+          "problem": null
+        },
+        "front-291": {
+          "mean": 0.2655,
+          "luma": 0.2686,
+          "contrast": 0.1432,
+          "problem": null
+        },
+        "front-292": {
+          "mean": 0.2654,
+          "luma": 0.2684,
+          "contrast": 0.143,
+          "problem": null
+        },
+        "front-293": {
+          "mean": 0.2651,
+          "luma": 0.2681,
+          "contrast": 0.143,
+          "problem": null
+        },
+        "front-294": {
+          "mean": 0.2649,
+          "luma": 0.2679,
+          "contrast": 0.1434,
+          "problem": null
+        },
+        "front-295": {
+          "mean": 0.2648,
+          "luma": 0.2678,
+          "contrast": 0.1433,
+          "problem": null
+        },
+        "front-296": {
+          "mean": 0.2647,
+          "luma": 0.2676,
+          "contrast": 0.1438,
+          "problem": null
+        },
+        "front-297": {
+          "mean": 0.2646,
+          "luma": 0.2675,
+          "contrast": 0.1441,
+          "problem": null
+        },
+        "front-298": {
+          "mean": 0.2646,
+          "luma": 0.2675,
+          "contrast": 0.1439,
+          "problem": null
+        },
+        "front-299": {
+          "mean": 0.2645,
+          "luma": 0.2675,
+          "contrast": 0.1437,
+          "problem": null
+        },
+        "front-300": {
+          "mean": 0.2646,
+          "luma": 0.2675,
+          "contrast": 0.1435,
+          "problem": null
+        },
+        "front-301": {
+          "mean": 0.2646,
+          "luma": 0.2676,
+          "contrast": 0.1435,
+          "problem": null
+        },
+        "front-302": {
+          "mean": 0.2646,
+          "luma": 0.2676,
+          "contrast": 0.1435,
+          "problem": null
+        },
+        "front-303": {
+          "mean": 0.2647,
+          "luma": 0.2677,
+          "contrast": 0.1436,
+          "problem": null
+        },
+        "front-304": {
+          "mean": 0.2647,
+          "luma": 0.2677,
+          "contrast": 0.1434,
+          "problem": null
+        },
+        "front-305": {
+          "mean": 0.2647,
+          "luma": 0.2676,
+          "contrast": 0.1435,
+          "problem": null
+        },
+        "front-306": {
+          "mean": 0.2646,
+          "luma": 0.2676,
+          "contrast": 0.1438,
+          "problem": null
+        },
+        "front-307": {
+          "mean": 0.2646,
+          "luma": 0.2676,
+          "contrast": 0.1439,
+          "problem": null
+        },
+        "front-308": {
+          "mean": 0.2646,
+          "luma": 0.2676,
+          "contrast": 0.1439,
+          "problem": null
+        },
+        "front-309": {
+          "mean": 0.2647,
+          "luma": 0.2676,
+          "contrast": 0.1439,
+          "problem": null
+        },
+        "front-310": {
+          "mean": 0.2647,
+          "luma": 0.2676,
+          "contrast": 0.144,
+          "problem": null
+        },
+        "front-311": {
+          "mean": 0.2647,
+          "luma": 0.2677,
+          "contrast": 0.1437,
+          "problem": null
+        },
+        "front-312": {
+          "mean": 0.2647,
+          "luma": 0.2677,
+          "contrast": 0.1435,
+          "problem": null
+        },
+        "front-313": {
+          "mean": 0.2648,
+          "luma": 0.2677,
+          "contrast": 0.1434,
+          "problem": null
+        },
+        "front-314": {
+          "mean": 0.2649,
+          "luma": 0.2678,
+          "contrast": 0.1432,
+          "problem": null
+        },
+        "front-315": {
+          "mean": 0.265,
+          "luma": 0.268,
+          "contrast": 0.1431,
+          "problem": null
+        },
+        "front-316": {
+          "mean": 0.2651,
+          "luma": 0.2681,
+          "contrast": 0.143,
+          "problem": null
+        },
+        "front-317": {
+          "mean": 0.2652,
+          "luma": 0.2682,
+          "contrast": 0.1429,
+          "problem": null
+        },
+        "front-318": {
+          "mean": 0.2652,
+          "luma": 0.2682,
+          "contrast": 0.1426,
+          "problem": null
+        },
+        "front-319": {
+          "mean": 0.2653,
+          "luma": 0.2683,
+          "contrast": 0.1421,
+          "problem": null
+        },
+        "front-320": {
+          "mean": 0.2654,
+          "luma": 0.2684,
+          "contrast": 0.1422,
+          "problem": null
+        },
+        "front-321": {
+          "mean": 0.2655,
+          "luma": 0.2685,
+          "contrast": 0.1426,
+          "problem": null
+        },
+        "front-322": {
+          "mean": 0.2656,
+          "luma": 0.2686,
+          "contrast": 0.1426,
+          "problem": null
+        },
+        "front-323": {
+          "mean": 0.2656,
+          "luma": 0.2686,
+          "contrast": 0.1431,
+          "problem": null
+        },
+        "front-324": {
+          "mean": 0.2656,
+          "luma": 0.2686,
+          "contrast": 0.1424,
+          "problem": null
+        },
+        "front-325": {
+          "mean": 0.2656,
+          "luma": 0.2686,
+          "contrast": 0.1424,
+          "problem": null
+        },
+        "front-326": {
+          "mean": 0.2656,
+          "luma": 0.2686,
+          "contrast": 0.1429,
+          "problem": null
+        },
+        "front-327": {
+          "mean": 0.2657,
+          "luma": 0.2687,
+          "contrast": 0.1426,
+          "problem": null
+        },
+        "front-328": {
+          "mean": 0.2657,
+          "luma": 0.2687,
+          "contrast": 0.1428,
+          "problem": null
+        },
+        "front-329": {
+          "mean": 0.2658,
+          "luma": 0.2688,
+          "contrast": 0.1428,
+          "problem": null
+        },
+        "front-330": {
+          "mean": 0.2658,
+          "luma": 0.2688,
+          "contrast": 0.1433,
+          "problem": null
+        },
+        "front-331": {
+          "mean": 0.2659,
+          "luma": 0.2689,
+          "contrast": 0.1436,
+          "problem": null
+        },
+        "front-332": {
+          "mean": 0.2659,
+          "luma": 0.2689,
+          "contrast": 0.1434,
+          "problem": null
+        },
+        "front-333": {
+          "mean": 0.266,
+          "luma": 0.269,
+          "contrast": 0.1431,
+          "problem": null
+        },
+        "front-334": {
+          "mean": 0.2661,
+          "luma": 0.2691,
+          "contrast": 0.1431,
+          "problem": null
+        },
+        "front-335": {
+          "mean": 0.2663,
+          "luma": 0.2694,
+          "contrast": 0.1427,
+          "problem": null
+        },
+        "front-336": {
+          "mean": 0.2665,
+          "luma": 0.2696,
+          "contrast": 0.1422,
+          "problem": null
+        },
+        "front-337": {
+          "mean": 0.2666,
+          "luma": 0.2698,
+          "contrast": 0.1421,
+          "problem": null
+        },
+        "front-338": {
+          "mean": 0.2667,
+          "luma": 0.2698,
+          "contrast": 0.1422,
+          "problem": null
+        },
+        "front-339": {
+          "mean": 0.2665,
+          "luma": 0.2697,
+          "contrast": 0.1425,
+          "problem": null
+        },
+        "front-340": {
+          "mean": 0.2664,
+          "luma": 0.2695,
+          "contrast": 0.1423,
+          "problem": null
+        },
+        "front-341": {
+          "mean": 0.2663,
+          "luma": 0.2693,
+          "contrast": 0.1424,
+          "problem": null
+        },
+        "front-342": {
+          "mean": 0.2662,
+          "luma": 0.2692,
+          "contrast": 0.1434,
+          "problem": null
+        },
+        "front-343": {
+          "mean": 0.2662,
+          "luma": 0.2692,
+          "contrast": 0.1436,
+          "problem": null
+        },
+        "front-344": {
+          "mean": 0.2661,
+          "luma": 0.2692,
+          "contrast": 0.1433,
+          "problem": null
+        },
+        "front-345": {
+          "mean": 0.2661,
+          "luma": 0.2692,
+          "contrast": 0.1431,
+          "problem": null
+        },
+        "front-346": {
+          "mean": 0.2662,
+          "luma": 0.2693,
+          "contrast": 0.1427,
+          "problem": null
+        },
+        "front-347": {
+          "mean": 0.2663,
+          "luma": 0.2694,
+          "contrast": 0.1427,
+          "problem": null
+        },
+        "front-348": {
+          "mean": 0.2664,
+          "luma": 0.2695,
+          "contrast": 0.1426,
+          "problem": null
+        },
+        "front-349": {
+          "mean": 0.2665,
+          "luma": 0.2696,
+          "contrast": 0.1424,
+          "problem": null
+        },
+        "front-350": {
+          "mean": 0.2665,
+          "luma": 0.2696,
+          "contrast": 0.1421,
+          "problem": null
+        },
+        "front-351": {
+          "mean": 0.2665,
+          "luma": 0.2696,
+          "contrast": 0.1421,
+          "problem": null
+        },
+        "front-352": {
+          "mean": 0.2665,
+          "luma": 0.2696,
+          "contrast": 0.1423,
+          "problem": null
+        },
+        "front-353": {
+          "mean": 0.2664,
+          "luma": 0.2695,
+          "contrast": 0.1424,
+          "problem": null
+        },
+        "front-354": {
+          "mean": 0.2664,
+          "luma": 0.2695,
+          "contrast": 0.1422,
+          "problem": null
+        },
+        "front-355": {
+          "mean": 0.2663,
+          "luma": 0.2694,
+          "contrast": 0.1425,
+          "problem": null
+        },
+        "front-356": {
+          "mean": 0.2662,
+          "luma": 0.2693,
+          "contrast": 0.1428,
+          "problem": null
+        },
+        "front-357": {
+          "mean": 0.2662,
+          "luma": 0.2692,
+          "contrast": 0.1431,
+          "problem": null
+        },
+        "front-358": {
+          "mean": 0.2662,
+          "luma": 0.2692,
+          "contrast": 0.1436,
+          "problem": null
+        },
+        "front-359": {
+          "mean": 0.2663,
+          "luma": 0.2693,
+          "contrast": 0.143,
+          "problem": null
+        },
+        "front-360": {
+          "mean": 0.2663,
+          "luma": 0.2694,
+          "contrast": 0.1432,
+          "problem": null
+        },
+        "front-361": {
+          "mean": 0.2663,
+          "luma": 0.2694,
+          "contrast": 0.1431,
+          "problem": null
+        },
+        "front-362": {
+          "mean": 0.2663,
+          "luma": 0.2694,
+          "contrast": 0.1433,
+          "problem": null
+        },
+        "front-363": {
+          "mean": 0.2662,
+          "luma": 0.2693,
+          "contrast": 0.1435,
+          "problem": null
+        },
+        "front-364": {
+          "mean": 0.2661,
+          "luma": 0.2692,
+          "contrast": 0.1436,
+          "problem": null
+        },
+        "front-365": {
+          "mean": 0.266,
+          "luma": 0.2691,
+          "contrast": 0.1437,
+          "problem": null
+        },
+        "front-366": {
+          "mean": 0.2659,
+          "luma": 0.269,
+          "contrast": 0.1437,
+          "problem": null
+        },
+        "front-367": {
+          "mean": 0.2659,
+          "luma": 0.2689,
+          "contrast": 0.1438,
+          "problem": null
+        },
+        "front-368": {
+          "mean": 0.2659,
+          "luma": 0.2689,
+          "contrast": 0.1435,
+          "problem": null
+        },
+        "front-369": {
+          "mean": 0.2659,
+          "luma": 0.2689,
+          "contrast": 0.1433,
+          "problem": null
+        },
+        "front-370": {
+          "mean": 0.2659,
+          "luma": 0.269,
+          "contrast": 0.1431,
+          "problem": null
+        },
+        "front-371": {
+          "mean": 0.266,
+          "luma": 0.269,
+          "contrast": 0.1432,
+          "problem": null
+        },
+        "front-372": {
+          "mean": 0.266,
+          "luma": 0.2691,
+          "contrast": 0.1431,
+          "problem": null
+        },
+        "front-373": {
+          "mean": 0.266,
+          "luma": 0.2691,
+          "contrast": 0.1433,
+          "problem": null
+        },
+        "front-374": {
+          "mean": 0.2661,
+          "luma": 0.2692,
+          "contrast": 0.1432,
+          "problem": null
+        },
+        "front-375": {
+          "mean": 0.2663,
+          "luma": 0.2694,
+          "contrast": 0.1434,
+          "problem": null
+        },
+        "front-376": {
+          "mean": 0.2664,
+          "luma": 0.2695,
+          "contrast": 0.1435,
+          "problem": null
+        },
+        "front-377": {
+          "mean": 0.2666,
+          "luma": 0.2698,
+          "contrast": 0.1439,
+          "problem": null
+        },
+        "front-378": {
+          "mean": 0.2669,
+          "luma": 0.2701,
+          "contrast": 0.1437,
+          "problem": null
+        },
+        "front-379": {
+          "mean": 0.2671,
+          "luma": 0.2703,
+          "contrast": 0.1436,
+          "problem": null
+        },
+        "front-380": {
+          "mean": 0.2674,
+          "luma": 0.2707,
+          "contrast": 0.1433,
+          "problem": null
+        },
+        "front-381": {
+          "mean": 0.2675,
+          "luma": 0.2708,
+          "contrast": 0.143,
+          "problem": null
+        },
+        "front-382": {
+          "mean": 0.2675,
+          "luma": 0.2708,
+          "contrast": 0.1431,
+          "problem": null
+        },
+        "front-383": {
+          "mean": 0.2675,
+          "luma": 0.2707,
+          "contrast": 0.1426,
+          "problem": null
+        },
+        "front-384": {
+          "mean": 0.2674,
+          "luma": 0.2707,
+          "contrast": 0.1424,
+          "problem": null
+        },
+        "front-385": {
+          "mean": 0.2673,
+          "luma": 0.2706,
+          "contrast": 0.1426,
+          "problem": null
+        },
+        "front-386": {
+          "mean": 0.2673,
+          "luma": 0.2706,
+          "contrast": 0.1422,
+          "problem": null
+        },
+        "front-387": {
+          "mean": 0.2674,
+          "luma": 0.2706,
+          "contrast": 0.1422,
+          "problem": null
+        },
+        "front-388": {
+          "mean": 0.2674,
+          "luma": 0.2707,
+          "contrast": 0.1421,
+          "problem": null
+        },
+        "front-389": {
+          "mean": 0.2674,
+          "luma": 0.2707,
+          "contrast": 0.1421,
+          "problem": null
+        },
+        "front-390": {
+          "mean": 0.2674,
+          "luma": 0.2707,
+          "contrast": 0.1423,
+          "problem": null
+        },
+        "front-391": {
+          "mean": 0.2674,
+          "luma": 0.2707,
+          "contrast": 0.142,
+          "problem": null
+        },
+        "front-392": {
+          "mean": 0.2674,
+          "luma": 0.2707,
+          "contrast": 0.142,
+          "problem": null
+        },
+        "front-393": {
+          "mean": 0.2674,
+          "luma": 0.2707,
+          "contrast": 0.1421,
+          "problem": null
+        },
+        "front-394": {
+          "mean": 0.2674,
+          "luma": 0.2707,
+          "contrast": 0.1419,
+          "problem": null
+        },
+        "front-395": {
+          "mean": 0.2674,
+          "luma": 0.2707,
+          "contrast": 0.1421,
+          "problem": null
+        },
+        "front-396": {
+          "mean": 0.2675,
+          "luma": 0.2707,
+          "contrast": 0.142,
+          "problem": null
+        },
+        "front-397": {
+          "mean": 0.2675,
+          "luma": 0.2708,
+          "contrast": 0.1421,
+          "problem": null
+        },
+        "front-398": {
+          "mean": 0.2675,
+          "luma": 0.2707,
+          "contrast": 0.1423,
+          "problem": null
+        },
+        "front-399": {
+          "mean": 0.2675,
+          "luma": 0.2708,
+          "contrast": 0.1421,
+          "problem": null
+        },
+        "front-400": {
+          "mean": 0.2676,
+          "luma": 0.2709,
+          "contrast": 0.142,
+          "problem": null
+        },
+        "front-401": {
+          "mean": 0.2676,
+          "luma": 0.2709,
+          "contrast": 0.1421,
+          "problem": null
+        },
+        "front-402": {
+          "mean": 0.2676,
+          "luma": 0.2709,
+          "contrast": 0.1419,
+          "problem": null
+        },
+        "front-403": {
+          "mean": 0.2676,
+          "luma": 0.2709,
+          "contrast": 0.142,
+          "problem": null
+        },
+        "front-404": {
+          "mean": 0.2676,
+          "luma": 0.2709,
+          "contrast": 0.1418,
+          "problem": null
+        },
+        "front-405": {
+          "mean": 0.2676,
+          "luma": 0.2709,
+          "contrast": 0.1418,
+          "problem": null
+        },
+        "front-406": {
+          "mean": 0.2676,
+          "luma": 0.2709,
+          "contrast": 0.1421,
+          "problem": null
+        },
+        "front-407": {
+          "mean": 0.2676,
+          "luma": 0.2709,
+          "contrast": 0.1419,
+          "problem": null
+        },
+        "front-408": {
+          "mean": 0.2676,
+          "luma": 0.2709,
+          "contrast": 0.1419,
+          "problem": null
+        },
+        "front-409": {
+          "mean": 0.2676,
+          "luma": 0.2709,
+          "contrast": 0.142,
+          "problem": null
+        },
+        "front-410": {
+          "mean": 0.2677,
+          "luma": 0.271,
+          "contrast": 0.1418,
+          "problem": null
+        },
+        "front-411": {
+          "mean": 0.2676,
+          "luma": 0.2709,
+          "contrast": 0.142,
+          "problem": null
+        },
+        "front-412": {
+          "mean": 0.2677,
+          "luma": 0.271,
+          "contrast": 0.1418,
+          "problem": null
+        },
+        "front-413": {
+          "mean": 0.2677,
+          "luma": 0.271,
+          "contrast": 0.1419,
+          "problem": null
+        },
+        "front-414": {
+          "mean": 0.2677,
+          "luma": 0.271,
+          "contrast": 0.1421,
+          "problem": null
+        },
+        "front-415": {
+          "mean": 0.2677,
+          "luma": 0.271,
+          "contrast": 0.1418,
+          "problem": null
+        },
+        "front-416": {
+          "mean": 0.2677,
+          "luma": 0.271,
+          "contrast": 0.1419,
+          "problem": null
+        },
+        "front-417": {
+          "mean": 0.2677,
+          "luma": 0.271,
+          "contrast": 0.1419,
+          "problem": null
+        },
+        "front-418": {
+          "mean": 0.2677,
+          "luma": 0.271,
+          "contrast": 0.1417,
+          "problem": null
+        },
+        "front-419": {
+          "mean": 0.2677,
+          "luma": 0.271,
+          "contrast": 0.1419,
+          "problem": null
+        },
+        "front-420": {
+          "mean": 0.2677,
+          "luma": 0.271,
+          "contrast": 0.1416,
+          "problem": null
+        },
+        "front-421": {
+          "mean": 0.2677,
+          "luma": 0.271,
+          "contrast": 0.1416,
+          "problem": null
+        },
+        "front-422": {
+          "mean": 0.2677,
+          "luma": 0.271,
+          "contrast": 0.1419,
+          "problem": null
+        },
+        "front-423": {
+          "mean": 0.2677,
+          "luma": 0.271,
+          "contrast": 0.1417,
+          "problem": null
+        },
+        "front-424": {
+          "mean": 0.2677,
+          "luma": 0.271,
+          "contrast": 0.1417,
+          "problem": null
+        },
+        "front-425": {
+          "mean": 0.2676,
+          "luma": 0.2709,
+          "contrast": 0.1418,
+          "problem": null
+        },
+        "front-426": {
+          "mean": 0.2676,
+          "luma": 0.2709,
+          "contrast": 0.1417,
+          "problem": null
+        },
+        "front-427": {
+          "mean": 0.2676,
+          "luma": 0.2709,
+          "contrast": 0.1419,
+          "problem": null
+        },
+        "front-428": {
+          "mean": 0.2677,
+          "luma": 0.2709,
+          "contrast": 0.1418,
+          "problem": null
+        },
+        "front-429": {
+          "mean": 0.2676,
+          "luma": 0.2709,
+          "contrast": 0.1419,
+          "problem": null
+        },
+        "front-430": {
+          "mean": 0.2676,
+          "luma": 0.2709,
+          "contrast": 0.1421,
+          "problem": null
+        },
+        "front-431": {
+          "mean": 0.2676,
+          "luma": 0.2709,
+          "contrast": 0.1419,
+          "problem": null
+        },
+        "front-432": {
+          "mean": 0.2676,
+          "luma": 0.2709,
+          "contrast": 0.1419,
+          "problem": null
+        },
+        "front-433": {
+          "mean": 0.2676,
+          "luma": 0.2709,
+          "contrast": 0.1421,
+          "problem": null
+        },
+        "front-434": {
+          "mean": 0.2676,
+          "luma": 0.2709,
+          "contrast": 0.1421,
+          "problem": null
+        },
+        "front-435": {
+          "mean": 0.2676,
+          "luma": 0.2709,
+          "contrast": 0.1423,
+          "problem": null
+        },
+        "front-436": {
+          "mean": 0.2676,
+          "luma": 0.2709,
+          "contrast": 0.1422,
+          "problem": null
+        },
+        "front-437": {
+          "mean": 0.2676,
+          "luma": 0.2709,
+          "contrast": 0.1422,
+          "problem": null
+        },
+        "front-438": {
+          "mean": 0.2675,
+          "luma": 0.2708,
+          "contrast": 0.1424,
+          "problem": null
+        },
+        "front-439": {
+          "mean": 0.2676,
+          "luma": 0.2709,
+          "contrast": 0.1421,
+          "problem": null
+        },
+        "front-440": {
+          "mean": 0.2676,
+          "luma": 0.2709,
+          "contrast": 0.1421,
+          "problem": null
+        },
+        "front-441": {
+          "mean": 0.2675,
+          "luma": 0.2708,
+          "contrast": 0.1422,
+          "problem": null
+        },
+        "front-442": {
+          "mean": 0.2676,
+          "luma": 0.2709,
+          "contrast": 0.1421,
+          "problem": null
+        },
+        "front-443": {
+          "mean": 0.2675,
+          "luma": 0.2708,
+          "contrast": 0.1422,
+          "problem": null
+        },
+        "front-444": {
+          "mean": 0.2675,
+          "luma": 0.2708,
+          "contrast": 0.1421,
+          "problem": null
+        },
+        "front-445": {
+          "mean": 0.2675,
+          "luma": 0.2708,
+          "contrast": 0.1421,
+          "problem": null
+        },
+        "front-446": {
+          "mean": 0.2674,
+          "luma": 0.2707,
+          "contrast": 0.1424,
+          "problem": null
+        },
+        "front-447": {
+          "mean": 0.2674,
+          "luma": 0.2707,
+          "contrast": 0.1422,
+          "problem": null
+        },
+        "front-448": {
+          "mean": 0.2674,
+          "luma": 0.2707,
+          "contrast": 0.1422,
+          "problem": null
+        },
+        "front-449": {
+          "mean": 0.2674,
+          "luma": 0.2707,
+          "contrast": 0.1424,
+          "problem": null
+        },
+        "front-450": {
+          "mean": 0.2674,
+          "luma": 0.2706,
+          "contrast": 0.1422,
+          "problem": null
+        },
+        "front-451": {
+          "mean": 0.2673,
+          "luma": 0.2706,
+          "contrast": 0.1424,
+          "problem": null
+        },
+        "front-452": {
+          "mean": 0.2673,
+          "luma": 0.2706,
+          "contrast": 0.1422,
+          "problem": null
+        },
+        "front-453": {
+          "mean": 0.2673,
+          "luma": 0.2705,
+          "contrast": 0.1421,
+          "problem": null
+        },
+        "front-454": {
+          "mean": 0.2672,
+          "luma": 0.2705,
+          "contrast": 0.1422,
+          "problem": null
+        },
+        "front-455": {
+          "mean": 0.2672,
+          "luma": 0.2705,
+          "contrast": 0.1421,
+          "problem": null
+        },
+        "front-456": {
+          "mean": 0.2671,
+          "luma": 0.2704,
+          "contrast": 0.1421,
+          "problem": null
+        },
+        "front-457": {
+          "mean": 0.2671,
+          "luma": 0.2703,
+          "contrast": 0.1422,
+          "problem": null
+        },
+        "front-458": {
+          "mean": 0.267,
+          "luma": 0.2703,
+          "contrast": 0.142,
+          "problem": null
+        },
+        "front-459": {
+          "mean": 0.267,
+          "luma": 0.2702,
+          "contrast": 0.1423,
+          "problem": null
+        },
+        "front-460": {
+          "mean": 0.2669,
+          "luma": 0.2702,
+          "contrast": 0.1422,
+          "problem": null
+        },
+        "front-461": {
+          "mean": 0.2669,
+          "luma": 0.2701,
+          "contrast": 0.1424,
+          "problem": null
+        },
+        "front-462": {
+          "mean": 0.2668,
+          "luma": 0.27,
+          "contrast": 0.1426,
+          "problem": null
+        },
+        "front-463": {
+          "mean": 0.2668,
+          "luma": 0.27,
+          "contrast": 0.1424,
+          "problem": null
+        },
+        "front-464": {
+          "mean": 0.2668,
+          "luma": 0.27,
+          "contrast": 0.1425,
+          "problem": null
+        },
+        "front-465": {
+          "mean": 0.2667,
+          "luma": 0.2699,
+          "contrast": 0.1427,
+          "problem": null
+        },
+        "front-466": {
+          "mean": 0.2667,
+          "luma": 0.2699,
+          "contrast": 0.1426,
+          "problem": null
+        },
+        "front-467": {
+          "mean": 0.2666,
+          "luma": 0.2698,
+          "contrast": 0.1429,
+          "problem": null
+        },
+        "front-468": {
+          "mean": 0.2666,
+          "luma": 0.2698,
+          "contrast": 0.1426,
+          "problem": null
+        },
+        "front-469": {
+          "mean": 0.2666,
+          "luma": 0.2698,
+          "contrast": 0.1425,
+          "problem": null
+        },
+        "front-470": {
+          "mean": 0.2666,
+          "luma": 0.2697,
+          "contrast": 0.1427,
+          "problem": null
+        },
+        "front-471": {
+          "mean": 0.2666,
+          "luma": 0.2698,
+          "contrast": 0.1425,
+          "problem": null
+        },
+        "front-472": {
+          "mean": 0.2666,
+          "luma": 0.2698,
+          "contrast": 0.1424,
+          "problem": null
+        },
+        "front-473": {
+          "mean": 0.2666,
+          "luma": 0.2697,
+          "contrast": 0.1425,
+          "problem": null
+        },
+        "front-474": {
+          "mean": 0.2666,
+          "luma": 0.2698,
+          "contrast": 0.1424,
+          "problem": null
+        },
+        "front-475": {
+          "mean": 0.2666,
+          "luma": 0.2697,
+          "contrast": 0.1426,
+          "problem": null
+        },
+        "front-476": {
+          "mean": 0.2666,
+          "luma": 0.2698,
+          "contrast": 0.1423,
+          "problem": null
+        },
+        "front-477": {
+          "mean": 0.2666,
+          "luma": 0.2698,
+          "contrast": 0.1424,
+          "problem": null
+        },
+        "front-478": {
+          "mean": 0.2666,
+          "luma": 0.2698,
+          "contrast": 0.1426,
+          "problem": null
+        },
+        "front-479": {
+          "mean": 0.2666,
+          "luma": 0.2698,
+          "contrast": 0.1425,
+          "problem": null
+        }
+      },
+      "problems": []
+    }
+  ]
+}

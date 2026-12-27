@@ -9,6 +9,7 @@ pub mod debug;
 pub mod diag;
 pub mod drive;
 pub mod farm;
+pub mod folk;
 #[cfg(feature = "gate-tools")]
 pub mod fps;
 #[cfg(feature = "gate-tools")]
@@ -39,6 +40,7 @@ impl Plugin for HexPlayPlugin {
                 trains::TrainsPlugin,
                 headlights::HeadlightsPlugin,
                 farm::FarmPlugin,
+                folk::FolkPlugin,
                 boats::BoatsPlugin,
                 volcano::VolcanoPlugin,
                 boids::BoidsPlugin {

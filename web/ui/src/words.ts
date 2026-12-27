@@ -15,6 +15,8 @@ export const TILE_NAMES: Record<string, string> = {
   house_cluster: "House cluster",
   bakery: "Bakery",
   factory: "Factory",
+  town_street: "Town street",
+  town_junction: "Town junction",
   desert: "Desert",
   tundra: "Tundra",
   swamp: "Swamp",

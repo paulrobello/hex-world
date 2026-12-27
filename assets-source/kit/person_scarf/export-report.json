@@ -1,0 +1,39 @@
+{
+  "blender": "5.2.2 LTS",
+  "generator": {
+    "path": "scripts/blender/kit/person_scarf.py",
+    "sha256": "5e2656acd43d6758d84b04ba6e5078d501c9346b4282093b9322c95ea4409597"
+  },
+  "generatorDeps": [
+    {
+      "path": "scripts/blender/kit/_animals.py",
+      "sha256": "4bbb06309b392df35d771c105a068ace6716f626a051f99ee412764338308c7d"
+    },
+    {
+      "path": "scripts/blender/kit/_fauna.py",
+      "sha256": "184bf0e63afe49ef50c453dec9e881575ef56aa54303340258e74de61f5cd2f1"
+    },
+    {
+      "path": "scripts/blender/kit/_townsfolk.py",
+      "sha256": "5942ab1fd76625cc31bc73a737fb21bcfa345f2db7b72ca56969c7ea62e04783"
+    },
+    {
+      "path": "scripts/blender/kit/_townsfolk_parts.py",
+      "sha256": "e673fe6ec55f7c242c391d89066f6368aa36770c1df8530db8ba8ea7cad31799"
+    }
+  ],
+  "lodTris": {
+    "person_scarf_lod0": 2876,
+    "person_scarf_lod1": 1218,
+    "person_scarf_lod2": 398
+  },
+  "nodes": [
+    "person_scarf",
+    "person_scarf_collider",
+    "person_scarf_lod0",
+    "person_scarf_lod1",
+    "person_scarf_lod2"
+  ],
+  "pieceId": "person_scarf",
+  "sockets": []
+}

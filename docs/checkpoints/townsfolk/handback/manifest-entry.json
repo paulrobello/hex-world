@@ -1,0 +1,5 @@
+    { "id": "person_cap", "pack": "town", "kind": "prop", "glb": "p1/person_cap/person_cap.glb",
+      "provenance": "assets-source/kit/person_cap/provenance.json",
+      "slots": { "person_cap_body": { "unique": true, "masks": true } },
+      "maps": { "albedo": "p1/person_cap/person_cap.albedo", "normal": "p1/person_cap/person_cap.normal",
+                "orm": "p1/person_cap/person_cap.orm", "masks": "p1/person_cap/person_cap.masks" } }

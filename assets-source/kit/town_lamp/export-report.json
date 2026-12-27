@@ -1,0 +1,27 @@
+{
+  "blender": "5.2.2 LTS",
+  "generator": {
+    "path": "scripts/blender/kit/town_lamp.py",
+    "sha256": "35a90da4c3067ad66ba41a18b6c7b792f5e2f0921dbab7afec8072bb817a0896"
+  },
+  "generatorDeps": [
+    {
+      "path": "scripts/blender/kit/_house.py",
+      "sha256": "54f10f79da191519ad188938a4e948438924c8d0ae632a490b8c2f3922a3f789"
+    }
+  ],
+  "lodTris": {
+    "town_lamp_lod0": 1264,
+    "town_lamp_lod1": 384,
+    "town_lamp_lod2": 96
+  },
+  "nodes": [
+    "town_lamp",
+    "town_lamp_collider",
+    "town_lamp_lod0",
+    "town_lamp_lod1",
+    "town_lamp_lod2"
+  ],
+  "pieceId": "town_lamp",
+  "sockets": []
+}

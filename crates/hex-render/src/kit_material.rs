@@ -89,6 +89,9 @@ pub const FLAG_BOG_RIM: u32 = 1048576;
 /// A [`FLAG_STRAW`] slot that stays straw in winter too (`hooks::is_winter_straw`: the willows). Only
 /// `crate::season::kit_index` reads it.
 pub const FLAG_WINTER_STRAW: u32 = 2097152;
+/// A townsperson (`crate::person`): its vertex stages walk it by the instance's `MeshTag` person word with
+/// the rig in `KitParams::animal_rig` and `animal_head`, and its two garments take the word's palette colours.
+pub const FLAG_PERSON: u32 = 4194304;
 
 /// The tunnel bore pieces: their interior slots and the road or rail surface they carry are
 /// sheltered from the weather.
@@ -126,9 +129,10 @@ pub struct KitParams {
     /// blossom coverage times this. 0 on other slots.
     pub blossom: Vec4,
     /// An animal slot's (hipY, front hip z, back hip z, swing rad) (`AnimalRig::uniforms`); 0 on
-    /// other slots.
+    /// other slots. A person slot's `PersonRig::uniforms` legs.
     pub animal_rig: Vec4,
-    /// An animal slot's (neck pivot y, neck pivot z, head rad, bob rad); 0 on other slots.
+    /// An animal slot's (neck pivot y, neck pivot z, head rad, bob rad); 0 on other slots. A person
+    /// slot's arms.
     pub animal_head: Vec4,
 }
 
@@ -227,6 +231,8 @@ pub struct SlotRequests {
     pub blossom: Option<Blossom>,
     /// A farm animal's rig (`crate::animal::rig` of the piece).
     pub animal: Option<crate::animal::AnimalRig>,
+    /// A townsperson's rig (`crate::person::rig` of the piece).
+    pub person: Option<crate::person::PersonRig>,
     /// Inside a tunnel bore ([`is_sheltered`]): no live weather on the surface.
     pub sheltered: bool,
 }
@@ -266,6 +272,7 @@ pub fn slot_requests(
         wind: slot.wind.map(|a| (a, p.kind == PieceKind::Tree)),
         blossom: slot.blossom,
         animal: crate::animal::rig(&p.id).copied(),
+        person: crate::person::rig(&p.id).copied(),
         sheltered: p
             .slots
             .iter()
@@ -392,10 +399,17 @@ pub fn params_for(r: &SlotRequests, hooks: KitHooks) -> KitParams {
     if r.animal.is_some() {
         flags |= FLAG_ANIMAL;
     }
+    if r.person.is_some() {
+        flags |= FLAG_PERSON;
+    }
     if r.sheltered {
         flags |= FLAG_SHELTERED;
     }
-    let (animal_rig, animal_head) = r.animal.map_or((Vec4::ZERO, Vec4::ZERO), |a| a.uniforms());
+    let (animal_rig, animal_head) = match (r.animal, r.person) {
+        (Some(a), _) => a.uniforms(),
+        (None, Some(p)) => p.uniforms(),
+        (None, None) => (Vec4::ZERO, Vec4::ZERO),
+    };
     let [snow, wetness, night] = crate::hooks::surface_hooks(hooks);
     KitParams {
         tile_inv_m: r.tile.as_ref().map_or(0.0, |t| t.1),

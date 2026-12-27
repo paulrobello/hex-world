@@ -1,0 +1,17 @@
+[
+  {
+    "gate": "piece",
+    "status": "pending",
+    "revision": "first-build",
+    "requested": "2026-12-27",
+    "notes": "Pending owner review; not an approval. The third townsperson: an older man in an overcoat and trilby. Stills to review: docs/checkpoints/townsfolk/six-beside-ref-1.jpg, docs/checkpoints/townsfolk/six-faces-1p5m.jpg, docs/checkpoints/townsfolk/six-walk-side.jpg, docs/checkpoints/townsfolk/six-walk-front.jpg and docs/checkpoints/townsfolk/six-lods.jpg. The controller records the owner's decision."
+  },
+  {
+    "who": "Paul Robello (owner)",
+    "when": "2026-12-27",
+    "gate": "piece",
+    "status": "approved",
+    "revision": "first-build",
+    "notes": "TMR1 O1: \"approved, use all recommendations\" in chat on 2026-12-27, after the review page of the finished town (docs/checkpoints/town-*). Merge approved."
+  }
+]

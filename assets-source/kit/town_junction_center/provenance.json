@@ -1,0 +1,440 @@
+{
+  "pieceId": "town_junction_center",
+  "version": 1,
+  "route": "scripted",
+  "generator": {
+    "path": "scripts/blender/kit/town_junction_center.py",
+    "sha256": "9480ede2bf0fd476bf28deaa64609ed5fb359435e49d487565c9f1a2e42db6c1"
+  },
+  "generatorDeps": [
+    {
+      "path": "scripts/blender/kit/_road.py",
+      "sha256": "2f8a0c9574ee224b70f79380fab3109ca945697c9a435e505cb41ef4d978fa25"
+    },
+    {
+      "path": "scripts/blender/kit/_road_bend.py",
+      "sha256": "3600718e406beb143a5462ebfcc133e41d6fa38bb209ba7fe702ddc7c71cd041"
+    },
+    {
+      "path": "scripts/blender/kit/_town_junction.py",
+      "sha256": "2d9e7334f8e4e7db8e486c134ba2375492e713035a8f0fc284a12e18bf861b3c"
+    },
+    {
+      "path": "scripts/blender/kit/_town_paving.py",
+      "sha256": "71b2989f8b1772fd4990d646143d1313975ff002740ed0eeb91aa6917f875efb"
+    },
+    {
+      "path": "scripts/blender/kit/_town_street.py",
+      "sha256": "e23c71fbbf5c83abcdd0313276a16bfb4b3da6f919b567d76dfb1310e6772641"
+    }
+  ],
+  "authoringAgent": {
+    "harness": "claude-code",
+    "model": "claude-opus-5-6"
+  },
+  "blender": "5.2.2 LTS",
+  "toolVersions": {
+    "gltfTransform": "4.5.1",
+    "meshoptimizer": "1.3.0",
+    "ktxSoftware": "ktx version: v4.4.2",
+    "node": "v26.15.1"
+  },
+  "bake": {
+    "blender": "5.2.2 LTS",
+    "channels": {
+      "masks": {
+        "colorspace": "linear",
+        "size": 512
+      }
+    },
+    "device": "CPU",
+    "junction": {
+      "edgingTurnsAt": [
+        6.27993834102028,
+        6.320130719884947
+      ],
+      "fanCentre": [
+        4,
+        6.928203230275507
+      ],
+      "fanRadii": [
+        3.6782032302755074,
+        1.7782032302755075
+      ],
+      "filletRadiusM": 3.9282032302755074,
+      "mouthM": 4,
+      "thresholdR": 7.75,
+      "wallR": 8.1
+    },
+    "lanes": [
+      0,
+      2,
+      4
+    ],
+    "marginPx": 12,
+    "pavement": {
+      "arc": [
+        [
+          13,
+          4.1
+        ],
+        [
+          12.97286,
+          4.35377
+        ],
+        [
+          12.89266,
+          4.59607
+        ],
+        [
+          12.76304,
+          4.81592
+        ],
+        [
+          12.58986,
+          5.00339
+        ],
+        [
+          12.38095,
+          5.15
+        ],
+        [
+          12.19668,
+          5.23254
+        ],
+        [
+          12.00119,
+          5.28301
+        ],
+        [
+          11.8,
+          5.3
+        ]
+      ],
+      "edging": 5.15,
+      "endX": 13,
+      "foot": -0.32,
+      "kerbBack": 3.25,
+      "plainRunFromX": 9.89743318610787,
+      "radius": 1.2,
+      "side": 5.300000000000001,
+      "tileM": 3.958973274443148,
+      "tileUvScale": 8,
+      "top": 0.2
+    },
+    "profile": [
+      [
+        -4.6,
+        -0.3
+      ],
+      [
+        -4,
+        0.06
+      ],
+      [
+        -3.25,
+        0.06
+      ],
+      [
+        -3.25,
+        0.2
+      ],
+      [
+        -3,
+        0.2
+      ],
+      [
+        -3,
+        0.08
+      ],
+      [
+        -1.5,
+        0.1
+      ],
+      [
+        0,
+        0.11
+      ],
+      [
+        1.5,
+        0.1
+      ],
+      [
+        3,
+        0.08
+      ],
+      [
+        3,
+        0.2
+      ],
+      [
+        3.25,
+        0.2
+      ],
+      [
+        3.25,
+        0.06
+      ],
+      [
+        4,
+        0.06
+      ],
+      [
+        4.6,
+        -0.3
+      ]
+    ],
+    "receiverSignature": "697f854d34de93bb98eeb7c91c7916b7b0c09e932a9dee71fcab676809038ef5",
+    "samples": 64,
+    "skipped": false,
+    "texelDensityPxPerM": {
+      "max": 259.35212116282395,
+      "median": 258.65280549469566,
+      "min": 257.00368926349176
+    }
+  },
+  "lods": [
+    {
+      "lod": 0,
+      "tris": 2613,
+      "ratio": 1
+    },
+    {
+      "lod": 1,
+      "tris": 1074,
+      "ratio": 0.41102181400688864
+    },
+    {
+      "lod": 2,
+      "tris": 381,
+      "ratio": 0.14580941446613088
+    }
+  ],
+  "collider": {
+    "node": "town_junction_center_collider"
+  },
+  "sockets": [
+    {
+      "extras": {
+        "kind": "lamp",
+        "radius": 0.18
+      },
+      "name": "anchor-prop-0",
+      "position": [
+        9,
+        0.20000000298023224,
+        -3.619999885559082
+      ],
+      "yaw": 0
+    },
+    {
+      "extras": {
+        "kind": "lamp",
+        "radius": 0.18
+      },
+      "name": "anchor-prop-1",
+      "position": [
+        9,
+        0.20000000298023224,
+        3.619999885559082
+      ],
+      "yaw": 0
+    },
+    {
+      "extras": {
+        "kind": "lamp",
+        "radius": 0.18
+      },
+      "name": "anchor-prop-2",
+      "position": [
+        -7.635012149810791,
+        0.20000000298023224,
+        -5.984228610992432
+      ],
+      "yaw": 0
+    },
+    {
+      "extras": {
+        "kind": "lamp",
+        "radius": 0.18
+      },
+      "name": "anchor-prop-3",
+      "position": [
+        -1.364988088607788,
+        0.20000000298023224,
+        -9.604228973388672
+      ],
+      "yaw": 0
+    },
+    {
+      "extras": {
+        "kind": "lamp",
+        "radius": 0.18
+      },
+      "name": "anchor-prop-4",
+      "position": [
+        -1.364988088607788,
+        0.20000000298023224,
+        9.604228973388672
+      ],
+      "yaw": 0
+    },
+    {
+      "extras": {
+        "kind": "lamp",
+        "radius": 0.18
+      },
+      "name": "anchor-prop-5",
+      "position": [
+        -7.635012149810791,
+        0.20000000298023224,
+        5.984228610992432
+      ],
+      "yaw": 0
+    }
+  ],
+  "pivot": "hex_center",
+  "texelDensityPxPerM": {
+    "max": 259.35212116282395,
+    "median": 258.65280549469566,
+    "min": 257.00368926349176
+  },
+  "compression": {
+    "meshopt": "EXT_meshopt_compression QUANTIZE (FLOAT attributes)",
+    "budgets": {
+      "class": "piece",
+      "ktxMax": 1500000,
+      "ktxBytes": {
+        "bc7": 19968,
+        "astc": 19466
+      },
+      "glbBytes": 109716
+    },
+    "textureEncodes": [
+      {
+        "channel": "masks",
+        "family": "bc7",
+        "path": "assets/kit/p1/town_junction_center/town_junction_center.masks.bc7.ktx2",
+        "format": "BC7_UNORM",
+        "transfer": "linear",
+        "vkFormat": 145,
+        "levels": 10,
+        "bytes": 19968,
+        "sha256": "54ed85b6b335c3f3dda7e3270390958acc87ddc71ae932bd3e49e7440799a86a"
+      },
+      {
+        "channel": "masks",
+        "family": "astc",
+        "path": "assets/kit/p1/town_junction_center/town_junction_center.masks.astc.ktx2",
+        "format": "ASTC_UNORM",
+        "transfer": "linear",
+        "vkFormat": 157,
+        "levels": 10,
+        "bytes": 19466,
+        "sha256": "9d5459bbf3045fa767607954fa33e30e5fff3ef8136d5bc149c8052462608485"
+      },
+      {
+        "channel": "masks",
+        "family": "png",
+        "path": "assets/kit/p1/town_junction_center/town_junction_center.masks.png",
+        "format": "PNG",
+        "transfer": "linear",
+        "bytes": 32291,
+        "sha256": "dc73f7b271d746101754411f8747935b5fcccbb0a5d31805e9a92ae7d189be51"
+      }
+    ]
+  },
+  "derivedFiles": [
+    {
+      "path": "assets/kit/p1/town_junction_center/town_junction_center.glb",
+      "sha256": "be5def89022dd51a8ae6877e439a79f788a59d778815f15ab7947d13796abd87",
+      "bytes": 109716
+    },
+    {
+      "path": "assets/kit/p1/town_junction_center/town_junction_center.masks.bc7.ktx2",
+      "sha256": "54ed85b6b335c3f3dda7e3270390958acc87ddc71ae932bd3e49e7440799a86a",
+      "bytes": 19968
+    },
+    {
+      "path": "assets/kit/p1/town_junction_center/town_junction_center.masks.astc.ktx2",
+      "sha256": "9d5459bbf3045fa767607954fa33e30e5fff3ef8136d5bc149c8052462608485",
+      "bytes": 19466
+    },
+    {
+      "path": "assets/kit/p1/town_junction_center/town_junction_center.masks.png",
+      "sha256": "dc73f7b271d746101754411f8747935b5fcccbb0a5d31805e9a92ae7d189be51",
+      "bytes": 32291
+    }
+  ],
+  "references": [
+    {
+      "path": "assets-source/refs/town_street/ref-1.jpg",
+      "sha256": "dd40f7055b1cc45b15771e88edfa855a7594a6dfeaebf15313c6fbf0034b07cb",
+      "sourceSha256": "85d92f8c09f1f68fab36101b6e64b7804286a45849b73f703657a8386fa626ca",
+      "provider": "higgsfield",
+      "model": "nano_banana_pro",
+      "jobId": "4269a411-294f-4f6d-9bd4-f415d942fdcf",
+      "prompt": "A single regular hexagonal diorama tile with exactly six straight flat edges, centred in frame, 32 m across, with the hexagon side walls show a thin grass lip over dark root-filled topsoil that darkens softly downward into a near-black foot, one continuous dark earth. The hexagon is turned so that one corner points straight at the camera at the bottom of the frame and one corner points away at the top, which puts one flat vertical side at the far left and one flat vertical side at the far right. A 6 m wide two-lane dark asphalt street with a faded dashed white centre line and low pale stone kerbs, and on both sides a 2 m wide raised pavement of worn grey stone slabs laid in neat rows runs dead straight across the middle of the tile from the flat left side to the flat right side, crossing both sides square-on at their midpoints, so the cut end of the road and of both pavements shows as a flat face on the left and right sides and the road never touches a corner. On the far side of the street stand two separate small two-storey English market-town buildings about 8 m tall in the same family: one timber-framed with dark oak half-timbering over cream lime-plaster panels, a steep brown clay-tile roof with gables, tall red-brick chimneys with clay pots, and small-paned timber casement windows, one of warm red brick with pale stone sills and a grey slate roof, one in cream lime render with a brown clay-tile roof, each with a small-paned timber shop window and a panelled timber door at street level, chimneys with clay pots, every shopfront plain painted timber with no signs or lettering, their shop windows and front doors opening straight onto the far pavement. On the near side stand two more of the same family, their fronts facing the street too, so the camera sees only their plain back walls, each with one small upstairs window, and their roofs. Exactly four buildings in all, two on each side. There is a gap of grass garden with a low hedge between neighbouring buildings and between every building and the tile's edges, so all four buildings stand well inside the tile. Behind the buildings is lush green meadow grass reaching the other four edges. Two black cast-iron street lamps stand at the kerbs. Five people, each about 1.7 m tall, walk on the pavements, small beside the doors. The road is empty of cars, stylized-real diorama miniature, real PBR materials, slightly exaggerated proportions, soft noon sun, neutral grey studio background, 35 degree three-quarter view"
+    },
+    {
+      "path": "assets-source/refs/town_street/ref-2.jpg",
+      "sha256": "a2ebf9038742ccd80eb2f6f674d39993b97685baa5803994c4d21e0c5690eeea",
+      "sourceSha256": "9fa2926694941888c8fa5a5618d456f576bb3fec1b4ea1d044bcf405e004eb99",
+      "provider": "higgsfield",
+      "model": "nano_banana_pro",
+      "jobId": "79a35cf4-9979-4fcf-b3a7-8907b7d39560",
+      "prompt": "One single solid diorama shaped like four regular hexagons fused together, seen from a high camera looking down at about 60 degrees elevation, its outer border a zig-zag of straight flat sides with the hexagon side walls show a thin grass lip over dark root-filled topsoil that darkens softly downward into a near-black foot, one continuous dark earth, and the top one continuous landscape with no grid lines, grooves, gaps or cracks. A road runs dead straight through the middle of three hexagons in a row. In the first two hexagons it is a town street: a 6 m wide two-lane dark asphalt street with a faded dashed white centre line and low pale stone kerbs, and on both sides a 2 m wide raised pavement of worn grey stone slabs laid in neat rows, lined on both sides with separate small two-storey English market-town buildings about 8 m tall in the same family: one timber-framed with dark oak half-timbering over cream lime-plaster panels, a steep brown clay-tile roof with gables, tall red-brick chimneys with clay pots, and small-paned timber casement windows, one of warm red brick with pale stone sills and a grey slate roof, one in cream lime render with a brown clay-tile roof, each with a small-paned timber shop window and a panelled timber door at street level, chimneys with clay pots, every shopfront plain painted timber with no signs or lettering, the pavements running on without a break from the first hexagon into the second. Where the second hexagon ends, both pavements end in a neat rounded stone kerb, and in the third hexagon the same asphalt carries on at the same width as a plain country road with grass verges and no pavement and no buildings. The fourth hexagon, beside the street, is plain lush meadow with a few wildflowers. A dozen tiny people walk on the pavements only, and one small light grey car drives on the road. Stylized-real diorama miniature, real PBR materials, slightly exaggerated proportions, soft noon sun, neutral grey studio background"
+    },
+    {
+      "path": "assets-source/refs/town_street/ref-3.jpg",
+      "sha256": "7aa91510578b0cf7f24286de3e4b20c8e58ac95eb8129a060d0e6161c111e8c5",
+      "sourceSha256": "ae5df2861f33f5d1809e360e8fc3bcd6ca8d909b0fea8835948d15e43309d21a",
+      "provider": "higgsfield",
+      "model": "nano_banana_pro",
+      "jobId": "6be66ecb-3775-463d-8233-c169528af3cf",
+      "prompt": "Close-up at street level of a stylized-real English market-town shopfront on a diorama: a small-paned timber shop window painted deep green with a few plain clay pots and folded cloth behind the glass, a half-glazed panelled door up one worn stone step, warm red brickwork in neat courses with pale stone sills above, a 2 m wide pavement of worn grey stone slabs in neat rows, a pale stone kerb 12 cm high, a black cast-iron street lamp and the edge of the dark asphalt street. The painted board above the window is plain and blank, with no signs or lettering. Nobody is in the picture, stylized-real diorama miniature, real PBR materials, slightly exaggerated proportions, soft noon sun, neutral grey studio background"
+    }
+  ],
+  "license": "MIT (original work, Hex World repo)",
+  "validation": {
+    "pass": true,
+    "date": "2026-12-27T18:47:15.441Z",
+    "checks": [
+      "kit_gate geometry",
+      "kit_gate textures",
+      "kit_gate bevy reimport",
+      "blender reimport sockets",
+      "six-view render"
+    ]
+  },
+  "approvals": [
+    {
+      "who": "Paul Robello (owner)",
+      "when": "2026-12-27",
+      "gate": "reference",
+      "approved": [
+        "assets-source/refs/town_street/ref-1.jpg",
+        "assets-source/refs/town_street/ref-2.jpg",
+        "assets-source/refs/town_street/ref-3.jpg"
+      ],
+      "notes": "TWR1 O1: \"approved, use all recommendations\" in chat on 2026-12-27, after the review page. ref-1 is one straight street tile with its road leaving through the flat sides; ref-2 is two town streets meeting a country road, with rounded pavement ends; ref-3 is the shopfront, paving, kerb and lamp. First tiles are a straight street and a three-way junction, bends next (TWQ1 O1). The bakery and house tiles stay as they are (TWQ5 O1)."
+    },
+    {
+      "who": "pending (owner)",
+      "when": null,
+      "gate": "piece",
+      "status": "pending",
+      "revision": "town junction, first review build",
+      "requested": "2026-12-27",
+      "notes": "Pending owner review; not an approval. The three-way road junction with a stone pavement and paved forecourt on each corner. Refs assets-source/refs/town_street (TWR1). Review the sheet docs/checkpoints/town-junction/sheet.jpg (Blender stills; no in-engine shots yet)."
+    },
+    {
+      "who": "Paul Robello (owner)",
+      "when": "2026-12-27",
+      "gate": "piece",
+      "status": "approved",
+      "revision": "town junction, first review build",
+      "notes": "TMR1 O1: \"approved, use all recommendations\" in chat on 2026-12-27, after the review page of the finished town (docs/checkpoints/town-*). Merge approved."
+    }
+  ]
+}

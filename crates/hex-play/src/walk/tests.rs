@@ -123,6 +123,8 @@ fn every_obstacle_reports_its_own_kind() {
         ("bakery_shop*", "building"),
         ("rail_station_shelter", "building"),
         ("factory_*", "building"),
+        ("town_house*", "building"),
+        ("town_shop*", "building"),
         ("tree_*", "tree"),
         ("dead_tree*", "tree"),
         ("stump_*", "tree"),
@@ -132,11 +134,13 @@ fn every_obstacle_reports_its_own_kind() {
         ("hedge_*", "tree"),
         ("hay_*", "hay"),
         ("animal_*", "animal"),
+        ("person_*", "person"),
         ("log_*", "log"),
         ("beach_driftwood*", "log"),
         ("fence_*", "fence"),
         ("wall_*", "fence"),
         ("rail_buffer_stop", "buffer_stop"),
+        ("town_lamp", "lamp"),
         ("well_*", "well"),
         ("rock_*", "rock"),
         ("river_stones*", "rock"),
@@ -3195,4 +3199,86 @@ fn shelters_stand_under_what_the_kit_covers_in_the_world() {
             "{id}: only {dry} of {roofed} roofed points are dry"
         );
     }
+}
+
+/// A walker on a town pavement keeps to its paving across the seam to the next street, at every turn, and
+/// steps down to the grass where the pavement ends against a country road.
+#[test]
+fn the_walker_crosses_a_town_seam_on_the_paving() {
+    for rotation in 0..6u8 {
+        let turn = piece_rotation(rotation);
+        let next = Axial::ORIGIN.neighbor(rotation);
+        let at = |x: f32, z: f32| (turn * Vec3::new(x, 0.0, z)).xz();
+        let town = world(&[
+            (0, 0, "town_street", rotation),
+            (next.q, next.r, "town_street", rotation),
+        ]);
+        let road = world(&[
+            (0, 0, "town_street", rotation),
+            (next.q, next.r, "road_straight", rotation),
+        ]);
+        for z in [4.5, 5.2, -4.5, -5.2] {
+            for i in 0..60 {
+                let x = 10.0 + 0.13 * i as f32;
+                let y = town.ground(at(x, z)).unwrap();
+                assert!((y - 0.2).abs() < 0.01, "r{rotation} ({x}, {z}): {y}");
+            }
+            assert!(road.ground(at(13.6, z)).unwrap() < 0.1, "r{rotation} {z}");
+        }
+    }
+}
+
+/// A walker keeps to the paving from a town junction's arm, whichever it is, to the street or junction beyond, all
+/// the way round a corner and up to the shop's threshold.
+#[test]
+fn the_walker_goes_round_a_town_junction_on_the_paving() {
+    for arm in [0u8, 2, 4] {
+        let turn = piece_rotation(arm);
+        let next = Axial::ORIGIN.neighbor(arm);
+        let at = |x: f32, z: f32| (turn * Vec3::new(x, 0.0, z)).xz();
+        for (tile, rotation) in [("town_street", arm), ("town_junction", 1)] {
+            let g = world(&[(0, 0, "town_junction", 0), (next.q, next.r, tile, rotation)]);
+            for z in [4.2, 4.9, -4.2, -4.9] {
+                for i in 0..100 {
+                    let x = 4.0 + 0.13 * i as f32;
+                    let y = g.ground(at(x, z)).unwrap();
+                    assert!((y - 0.2).abs() < 0.01, "{tile} {arm} ({x}, {z}): {y}");
+                }
+            }
+            for i in 0..=60 {
+                for r in [2.295, 1.595] {
+                    let a = (210.0 + i as f32).to_radians();
+                    let y = g
+                        .ground(at(3.75 + r * a.cos(), 6.495 + r * a.sin()))
+                        .unwrap();
+                    assert!((y - 0.2).abs() < 0.01, "{tile} {arm} bend {i} {r}: {y}");
+                }
+            }
+            let y = g.ground(at(7.6 * 0.5, 7.6 * 0.866)).unwrap();
+            assert!((y - 0.2).abs() < 0.01, "{tile} {arm} forecourt: {y}");
+        }
+        let road = world(&[
+            (0, 0, "town_junction", 0),
+            (next.q, next.r, "road_straight", arm),
+        ]);
+        assert!(road.ground(at(13.6, 4.5)).unwrap() < 0.1, "arm {arm}");
+    }
+}
+
+/// A townsperson stops the walker, as a person, and leaves no trace once they have moved on.
+#[test]
+fn a_townsperson_blocks_the_walker() {
+    let mut g = world(&[(0, 0, "town_street", 0)]);
+    let at = Vec2::new(2.0, 4.2);
+    let from = Vec2::new(-1.0, 4.2);
+    assert_eq!(walk(&g, from, Vec2::X, 2.0).blocked, None);
+    g.pose_folk([("person_cap", at)].into_iter(), crate::folk::HALF_WIDTH);
+    // Square on, the walker slides round a body rather than stopping, and is never inside it.
+    for i in 1..=8 {
+        let s = walk(&g, from, Vec2::X, 0.25 * i as f32);
+        assert!(s.pos.xz().distance(at) > BODY_RADIUS + 0.2, "{}", s.pos);
+    }
+    assert_eq!(g.stand(at).unwrap_err().reason(), "person");
+    g.pose_folk([].into_iter(), crate::folk::HALF_WIDTH);
+    assert_eq!(walk(&g, from, Vec2::X, 2.0).blocked, None);
 }

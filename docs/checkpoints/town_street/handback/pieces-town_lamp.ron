@@ -1,0 +1,23 @@
+        // A lamp stands on the pavement, never on the ground: `footprint` is the collider's (0.17 m) and its
+        // lantern and ladder bar pass over the walker's head.
+        (
+            id: "town_lamp",
+            label: Some(Lamp),
+            rise: Building(floors: 1),
+            walk: Some(Obstacle),
+            variants: [],
+            variant_weights: None,
+            verge_variant_weights: None,
+            hero_variants: [],
+            footprint: Some((ground: 0.18, crown: 0.0)),
+            ground_box: None,
+            fence: None,
+            posts: [],
+            declared_parts: None,
+            showcase: NotShowcased("stands on a town street's pavement, which the kit scenario has no tile for: reviewed on the street in docs/checkpoints/town_street"),
+            perches: false,
+            herd: None,
+            rock_base: None,
+            floor_slots: [],
+            grows_through: None,
+        ),

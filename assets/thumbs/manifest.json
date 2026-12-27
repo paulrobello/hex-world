@@ -124,6 +124,22 @@
       "factory-r4.webp",
       "factory-r5.webp"
     ],
+    "town_street": [
+      "town_street-r0.webp",
+      "town_street-r1.webp",
+      "town_street-r2.webp",
+      "town_street-r3.webp",
+      "town_street-r4.webp",
+      "town_street-r5.webp"
+    ],
+    "town_junction": [
+      "town_junction-r0.webp",
+      "town_junction-r1.webp",
+      "town_junction-r2.webp",
+      "town_junction-r3.webp",
+      "town_junction-r4.webp",
+      "town_junction-r5.webp"
+    ],
     "desert": [
       "desert-r0.webp",
       "desert-r1.webp",

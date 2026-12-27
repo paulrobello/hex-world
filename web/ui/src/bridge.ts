@@ -661,6 +661,8 @@ export type PropKind =
   | "fence"
   | "lever"
   | "buffer_stop"
+  | "lamp"
+  | "person"
   | "boat"
   | "stage"
   | "well"

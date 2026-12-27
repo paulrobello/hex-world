@@ -1,0 +1,7 @@
+    { "id": "town_junction_center", "pack": "town", "kind": "center", "glb": "p1/town_junction_center/town_junction_center.glb",
+      "provenance": "assets-source/kit/town_junction_center/provenance.json",
+      "slots": { "road_asphalt": { "tileable": "asphalt", "masks": true }, "road_verge": { "tileable": "grass", "masks": true },
+                 "road_kerb": { "color": [0.42, 0.41, 0.37], "roughness": 0.85, "masks": true },
+                 "road_paint": { "color": [0.8, 0.78, 0.7], "roughness": 0.6, "masks": true },
+                 "town_paving": { "tileable": "paving", "tileUvScale": 8.0, "masks": true } },
+      "maps": { "masks": "p1/town_junction_center/town_junction_center.masks" } }

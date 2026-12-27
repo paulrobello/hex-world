@@ -1,0 +1,41 @@
+diff --git a/crates/hex-assets/src/kit_manifest.rs b/crates/hex-assets/src/kit_manifest.rs
+index dd44225..59e72b5 100644
+--- a/crates/hex-assets/src/kit_manifest.rs
++++ b/crates/hex-assets/src/kit_manifest.rs
+@@ -19,8 +19,8 @@ pub const CORE_PACK: &str = "core";
+ /// Every pack id, `core` first; the other packs stream after the first interaction in this order
+ /// (PRD §10 "Kit content streams in by biome pack"). A pack id outside this list is a manifest
+ /// error, so a typo cannot start a pack of its own.
+-pub const PACKS: [&str; 9] = [
+-    CORE_PACK, "props", "forest", "hero", "village", "water", "desert", "tundra", "swamp",
++pub const PACKS: [&str; 10] = [
++    CORE_PACK, "props", "forest", "hero", "village", "water", "desert", "tundra", "swamp", "town",
+ ];
+ /// LOD1's triangle count as a fraction of LOD0's, at most (PRD §10 "LOD1 / LOD2"). Mirrors
+ /// `scripts/blender/lib/budgets.py`, which `kit_gate` checks.
+diff --git a/crates/hex-play/src/play/packs.rs b/crates/hex-play/src/play/packs.rs
+index 2c2aeae..a5ed860 100644
+--- a/crates/hex-play/src/play/packs.rs
++++ b/crates/hex-play/src/play/packs.rs
+@@ -507,7 +507,7 @@ mod tests {
+             p.order,
+             vec![
+                 CORE_PACK, "props", "forest", "hero", "village", "water", "desert", "tundra",
+-                "swamp"
++                "swamp", "town"
+             ]
+         );
+         assert!(p.packs.values().all(|k| k.state == PackState::Idle));
+diff --git a/crates/hex-play/src/walk/tests.rs b/crates/hex-play/src/walk/tests.rs
+index 36e9dc1..bf97fb2 100644
+--- a/crates/hex-play/src/walk/tests.rs
++++ b/crates/hex-play/src/walk/tests.rs
+@@ -123,6 +123,8 @@ fn every_obstacle_reports_its_own_kind() {
+         ("bakery_shop*", "building"),
+         ("rail_station_shelter", "building"),
+         ("factory_*", "building"),
++        ("town_house", "building"),
++        ("town_shop", "building"),
+         ("tree_*", "tree"),
+         ("dead_tree*", "tree"),
+         ("stump_*", "tree"),

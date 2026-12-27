@@ -507,7 +507,7 @@ mod tests {
             p.order,
             vec![
                 CORE_PACK, "props", "forest", "hero", "village", "water", "desert", "tundra",
-                "swamp"
+                "swamp", "town"
             ]
         );
         assert!(p.packs.values().all(|k| k.state == PackState::Idle));

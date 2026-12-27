@@ -1,0 +1,18 @@
+[
+    { "id": "town_street_center", "pack": "town", "kind": "center", "glb": "p1/town_street_center/town_street_center.glb",
+      "provenance": "assets-source/kit/town_street_center/provenance.json",
+      "slots": { "road_asphalt": { "tileable": "asphalt", "masks": true }, "road_verge": { "tileable": "grass", "masks": true },
+                 "road_kerb": { "color": [0.42, 0.41, 0.37], "roughness": 0.85, "masks": true },
+                 "road_paint": { "color": [0.80, 0.78, 0.70], "roughness": 0.6, "masks": true },
+                 "town_paving": { "tileable": "paving", "tileUvScale": 8.0, "masks": true } },
+      "maps": { "masks": "p1/town_street_center/town_street_center.masks" } },
+    { "id": "town_town_edge", "pack": "town", "kind": "edge", "glb": "p1/town_town_edge/town_town_edge.glb",
+      "provenance": "assets-source/kit/town_town_edge/provenance.json",
+      "slots": { "town_paving": { "tileable": "paving", "tileUvScale": 8.0, "masks": true } },
+      "maps": { "masks": "p1/town_town_edge/town_town_edge.masks" } },
+    { "id": "town_lamp", "pack": "town", "kind": "prop", "glb": "p1/town_lamp/town_lamp.glb",
+      "provenance": "assets-source/kit/town_lamp/provenance.json",
+      "slots": { "town_lamp_iron": { "color": [0.022, 0.022, 0.024], "roughness": 0.5, "masks": true },
+                 "town_lamp_glass": { "color": [0.36, 0.30, 0.20], "roughness": 0.2, "masks": true } },
+      "maps": { "masks": "p1/town_lamp/town_lamp.masks" } }
+]

@@ -1,0 +1,19 @@
+[
+  {
+    "who": "pending (owner)",
+    "when": null,
+    "gate": "piece",
+    "status": "pending",
+    "revision": "town street, first review build",
+    "requested": "2026-12-27",
+    "notes": "Pending owner review; not an approval. The cast-iron street lamp; its glass lights up at night. Refs assets-source/refs/town_street (TWR1). Review the sheet docs/checkpoints/town_street/sheet.jpg (Blender stills; no in-engine shots yet)."
+  },
+  {
+    "who": "Paul Robello (owner)",
+    "when": "2026-12-27",
+    "gate": "piece",
+    "status": "approved",
+    "revision": "town street, first review build",
+    "notes": "TMR1 O1: \"approved, use all recommendations\" in chat on 2026-12-27, after the review page of the finished town (docs/checkpoints/town-*). Merge approved."
+  }
+]

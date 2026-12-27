@@ -1,0 +1,19 @@
+[
+  {
+    "who": "pending (owner)",
+    "when": null,
+    "gate": "piece",
+    "status": "pending",
+    "revision": "town street buildings, first build",
+    "requested": "2026-12-27",
+    "notes": "Pending owner review; not an approval. The brick shop of ref-1 with ref-3's green shopfront: slate roof, two sashes, a recessed door between two display windows. Refs assets-source/refs/town_street. Review the sheet docs/checkpoints/town-buildings/sheet.jpg and the six-view renders in assets-source/kit/town_shop/renders/."
+  },
+  {
+    "who": "Paul Robello (owner)",
+    "when": "2026-12-27",
+    "gate": "piece",
+    "status": "approved",
+    "revision": "town street buildings, first build",
+    "notes": "TMR1 O1: \"approved, use all recommendations\" in chat on 2026-12-27, after the review page of the finished town (docs/checkpoints/town-*). Merge approved."
+  }
+]

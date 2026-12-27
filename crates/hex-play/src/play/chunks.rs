@@ -1739,6 +1739,7 @@ mod tests {
             piece: "forest_grass_edge".into(),
             per_base_edge: false,
             corners: hex_core::socket::PairCorners::Straight,
+            pavement: false,
         });
         hex_core::TileCatalog::new(
             hex_core::SocketTable::new(file).unwrap(),

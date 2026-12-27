@@ -1,0 +1,91 @@
+{
+  "command": [
+    "target/release/hex-world",
+    "--script",
+    "docs/checkpoints/town-street-play/town-street.json",
+    "--size",
+    "1600x1000",
+    "--seed",
+    "1",
+    "--fps",
+    "off",
+    "--tilt",
+    "off",
+    "--scenario",
+    "play",
+    "--clock",
+    "fixed",
+    "--water_clock",
+    "fixed",
+    "--diag"
+  ],
+  "env": {},
+  "attempts": [
+    {
+      "load_before": [
+        1.87,
+        3.56,
+        5.29
+      ],
+      "exit": 0,
+      "timed_out": false,
+      "seconds": 32.5,
+      "load_after": [
+        2.57,
+        3.56,
+        5.23
+      ],
+      "frames": {
+        "town-play": {
+          "mean": 0.2751,
+          "luma": 0.3139,
+          "contrast": 0.1372,
+          "problem": null
+        },
+        "town-close": {
+          "mean": 0.2182,
+          "luma": 0.2299,
+          "contrast": 0.2121,
+          "problem": null
+        },
+        "town-seam": {
+          "mean": 0.3027,
+          "luma": 0.3169,
+          "contrast": 0.1462,
+          "problem": null
+        },
+        "town-end": {
+          "mean": 0.3334,
+          "luma": 0.3558,
+          "contrast": 0.1527,
+          "problem": null
+        },
+        "town-pavement": {
+          "mean": 0.1786,
+          "luma": 0.1807,
+          "contrast": 0.2445,
+          "problem": null
+        },
+        "town-road": {
+          "mean": 0.1514,
+          "luma": 0.1523,
+          "contrast": 0.253,
+          "problem": null
+        },
+        "town-far": {
+          "mean": 0.1068,
+          "luma": 0.1155,
+          "contrast": 0.3917,
+          "problem": null
+        },
+        "town-night": {
+          "mean": 0.0975,
+          "luma": 0.0955,
+          "contrast": 0.2996,
+          "problem": null
+        }
+      },
+      "problems": []
+    }
+  ]
+}

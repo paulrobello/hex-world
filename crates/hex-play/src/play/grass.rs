@@ -581,7 +581,7 @@ pub fn boundary_clears(fences: &[hex_core::boundary::Seg]) -> Vec<Clear> {
         .collect()
 }
 
-/// The local edges of a tile whose rim a desert, tundra or swamp overlay covers, one bit each.
+/// The local edges of a tile whose rim an overlay covers (desert, tundra, swamp or town), one bit each.
 pub fn covered_edges(pairs: Option<&[Option<KitRef>; 6]>) -> u8 {
     pairs
         .into_iter()
@@ -589,13 +589,41 @@ pub fn covered_edges(pairs: Option<&[Option<KitRef>; 6]>) -> u8 {
         .enumerate()
         .fold(0, |m, (e, p)| {
             let over = p.as_ref().is_some_and(|p| {
-                [DESERT_EDGE, TUNDRA_EDGE, SWAMP_EDGE]
+                [DESERT_EDGE, TUNDRA_EDGE, SWAMP_EDGE, TOWN_EDGE]
                     .iter()
                     .any(|e| p.as_str().starts_with(e))
             });
             m | u8::from(over) << e
         })
 }
+
+/// The pavements across the seam of two town streets (`data/sockets.ron` `pair_edge_pieces`).
+pub const TOWN_EDGE: &str = "town_town_edge";
+
+/// The ground a town street's [`TOWN_EDGE`] paves at each edge of `covered`, either side of the road
+/// (`docs/kit/town-contract.md`), as (centre, half extents, axis out through the edge). The tile's ground
+/// surface holds no overlays, so blades keep off it here and the walker stands on it
+/// ([`on_paved_seam`]).
+fn paved_seams(covered: u8) -> impl Iterator<Item = (Vec2, Vec2, Vec2)> {
+    let half = Vec2::new((APOTHEM - PAVED_END) / 2.0, 1.025);
+    (0..6u8)
+        .filter(move |e| covered >> e & 1 == 1)
+        .flat_map(move |e| {
+            let axis = cos_sin_deg(60.0 * f32::from(e));
+            [4.275, -4.275].map(|z| (axis * (PAVED_END + half.x) + axis.perp() * z, half, axis))
+        })
+}
+
+/// Whether tile-frame `p` is on the paving of a seam in `covered`.
+pub fn on_paved_seam(covered: u8, p: Vec2) -> bool {
+    paved_seams(covered).any(|(centre, half, axis)| {
+        let d = p - centre;
+        d.dot(axis).abs() <= half.x && d.dot(axis.perp()).abs() <= half.y
+    })
+}
+
+/// Where a town pavement's rounded end starts (m from the tile's centre).
+const PAVED_END: f32 = 11.8;
 
 /// The overlay between two desert tiles (`data/sockets.ron` `pair_edge_pieces`), and its variants.
 pub const DESERT_EDGE: &str = "desert_desert_edge";
@@ -1575,6 +1603,16 @@ pub fn sync(
             let (centre, half, axis) = r.as_box();
             excluded.push(Clear::Box { centre, half, axis });
         }
+        // A tile without pavements follows its overlays by its [`Rim`].
+        if def.edges.iter().any(|e| e.pavement) {
+            excluded.extend(
+                paved_seams(key.covered).map(|(centre, half, axis)| Clear::Box {
+                    centre,
+                    half,
+                    axis,
+                }),
+            );
+        }
         let units = build_units(&prepared);
         let b = state.built.entry(root).or_insert_with(|| Built {
             key: key.clone(),
@@ -1858,6 +1896,49 @@ mod tests {
             }
         }
         assert!(seen.iter().all(|&n| n > 300), "{seen:?}");
+    }
+
+    /// The paving a town overlay lays across a seam is what [`on_paved_seam`] says, and nothing else.
+    #[test]
+    fn a_paved_seam_is_the_overlay_and_nothing_else() {
+        for (x, z, paved) in [
+            (13.8, 5.2, true),
+            (12.9, 5.25, true),
+            (13.8, 3.3, true),
+            (13.8, 5.4, false),
+            (11.0, 5.0, false),
+        ] {
+            for s in [
+                Vec2::new(1.0, 1.0),
+                Vec2::new(1.0, -1.0),
+                Vec2::new(-1.0, 1.0),
+            ] {
+                let p = Vec2::new(x, z) * s;
+                assert_eq!(on_paved_seam(0b1001, p), paved, "({x}, {z}) {s}");
+                assert!(!on_paved_seam(0, p));
+            }
+        }
+    }
+
+    /// The three arms of a town junction clear the same ground as a street's two ends.
+    #[test]
+    fn a_junctions_paved_seams_are_its_arms() {
+        for arm in 0..6u8 {
+            let turn = cos_sin_deg(60.0 * f32::from(arm));
+            for (x, z, paved) in [
+                (13.8, 5.2, true),
+                (12.9, -5.25, true),
+                (13.8, 5.4, false),
+                (11.0, 5.0, false),
+            ] {
+                let p = turn * x + turn.perp() * z;
+                assert_eq!(
+                    on_paved_seam(0b01_0101, p),
+                    paved && arm % 2 == 0,
+                    "{arm} ({x}, {z})"
+                );
+            }
+        }
     }
 
     /// Blades grow on the desert's rim only, dry toward the sand, and none under an overlay: a tile

@@ -1,0 +1,144 @@
+{
+  "aoDistanceM": 0.6,
+  "blender": "5.2.2 LTS",
+  "channels": {
+    "masks": {
+      "colorspace": "linear",
+      "size": 1024
+    }
+  },
+  "device": "CPU",
+  "layout": {
+    "door": {
+      "sill": 0.2,
+      "width": 0.8,
+      "x": -0.75,
+      "y": 0.0
+    },
+    "ridge": 7.891164978264803,
+    "stackTop": 9.26,
+    "walls": [
+      -5.3,
+      -2.5,
+      0.0,
+      2.5
+    ]
+  },
+  "lod2Drops": {
+    "town_shop_iron": "gutters and downpipes at most 0.1 m wide: a third of a pixel at 400 m (0.31 m)",
+    "town_shop_pots": "chimney pots 0.26 m and window goods at most 0.3 m across: under a pixel at 400 m (0.31 m)",
+    "town_shop_slate_light": "single paler slates 0.27 m deep up the slope: under a pixel at 400 m (0.31 m)"
+  },
+  "lodUvScale": [
+    1.0,
+    0.6,
+    0.4
+  ],
+  "marginPx": 2,
+  "maskStats": {
+    "aoMean": 0.6744046211242676,
+    "aoP05": 0.007843137718737125,
+    "centroids": {
+      "lod0": {
+        "minA": {
+          "brick": 0.0,
+          "cream": 0.0,
+          "glass": 0.529,
+          "iron": 0.047,
+          "paint": 0.0,
+          "pots": 0.0,
+          "slate": 0.0,
+          "slate_light": 0.937,
+          "stone": 0.157
+        },
+        "unbakedTris": 0
+      },
+      "lod1": {
+        "minA": {
+          "brick": 0.0,
+          "cream": 0.545,
+          "glass": 0.545,
+          "iron": 0.251,
+          "paint": 0.0,
+          "pots": 0.486,
+          "slate": 0.0,
+          "slate_light": 0.953,
+          "stone": 0.173
+        },
+        "unbakedTris": 0
+      },
+      "lod2": {
+        "minA": {
+          "brick": 0.0,
+          "cream": 1.0,
+          "glass": 1.0,
+          "paint": 0.016,
+          "slate": 0.204,
+          "stone": 0.439
+        },
+        "unbakedTris": 0
+      }
+    },
+    "coverage": 0.4737844467163086,
+    "filledTexels": 30787,
+    "nightTexels": 17398
+  },
+  "masksDensityBySlot": {
+    "lod0": {
+      "brick": 30.31,
+      "cream": 30.31,
+      "glass": 30.31,
+      "iron": 30.31,
+      "paint": 30.31,
+      "pots": 28.18,
+      "slate": 30.26,
+      "slate_light": 23.36,
+      "stone": 29.1
+    },
+    "lod1": {
+      "brick": 18.19,
+      "cream": 18.19,
+      "glass": 18.19,
+      "iron": 18.19,
+      "paint": 18.19,
+      "pots": 17.83,
+      "slate": 18.18,
+      "slate_light": 15.56,
+      "stone": 18.19
+    },
+    "lod2": {
+      "brick": 12.13,
+      "cream": 12.13,
+      "glass": 12.13,
+      "paint": 12.13,
+      "slate": 12.13,
+      "stone": 12.13
+    }
+  },
+  "masksDensityPxPerM": {
+    "town_shop_lod0": {
+      "max": 30.31596309353156,
+      "median": 30.31071275873212,
+      "min": 23.359726600111046
+    },
+    "town_shop_lod1": {
+      "max": 18.18974320209625,
+      "median": 18.186388716163506,
+      "min": 15.554957304393016
+    },
+    "town_shop_lod2": {
+      "max": 12.12619844402983,
+      "median": 12.12599976577995,
+      "min": 10.014012189275382
+    }
+  },
+  "receiverSignature": "937debae650e11a3e54ef7529a3c33988b260c26b1742ca6e41547ca1b7b1e14",
+  "samples": 64,
+  "skipped": false,
+  "texelDensityPxPerM": {
+    "max": 30.31596309353156,
+    "median": 30.31071275873212,
+    "min": 23.359726600111046
+  },
+  "uvMargin": 0.006
+}

@@ -1,0 +1,3 @@
+{
+  "paving": { "pack": "town", "tileM": 3.9589730, "maps": { "albedo": "p1/materials/paving/paving.albedo", "normal": "p1/materials/paving/paving.normal", "orm": "p1/materials/paving/paving.orm" } }
+}

@@ -213,6 +213,18 @@
         ]
       },
       {
+        "id": "town_street",
+        "tiles": [
+          "town_street"
+        ]
+      },
+      {
+        "id": "town_junction",
+        "tiles": [
+          "town_junction"
+        ]
+      },
+      {
         "id": "desert",
         "tiles": [
           "desert"
@@ -1408,6 +1420,164 @@
             0.0
           ],
           null,
+          null
+        ],
+        "outer": null,
+        "period": 6,
+        "rail": false,
+        "raisable": true,
+        "scatter": [],
+        "stopped": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false
+        ],
+        "top": 0,
+        "tunnel": null
+      },
+      {
+        "edges": [
+          "Road",
+          "Grass",
+          "Grass",
+          "Road",
+          "Grass",
+          "Grass"
+        ],
+        "footprint": false,
+        "heights": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ]
+        ],
+        "id": "town_street",
+        "land": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "lanes": [
+          [
+            0.0,
+            6.0,
+            0.0
+          ],
+          null,
+          null,
+          [
+            0.0,
+            6.0,
+            0.0
+          ],
+          null,
+          null
+        ],
+        "outer": null,
+        "period": 6,
+        "rail": false,
+        "raisable": true,
+        "scatter": [],
+        "stopped": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false
+        ],
+        "top": 0,
+        "tunnel": null
+      },
+      {
+        "edges": [
+          "Road",
+          "Grass",
+          "Road",
+          "Grass",
+          "Road",
+          "Grass"
+        ],
+        "footprint": false,
+        "heights": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ]
+        ],
+        "id": "town_junction",
+        "land": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "lanes": [
+          [
+            0.0,
+            6.0,
+            0.0
+          ],
+          null,
+          [
+            0.0,
+            6.0,
+            0.0
+          ],
+          null,
+          [
+            0.0,
+            6.0,
+            0.0
+          ],
           null
         ],
         "outer": null,

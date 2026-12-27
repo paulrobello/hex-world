@@ -2119,6 +2119,7 @@ pub(crate) mod tests {
             piece: "forest_grass_edge".into(),
             per_base_edge: false,
             corners: PairCorners::Straight,
+            pavement: false,
         });
         let c = TileCatalog::new(
             hex_core::SocketTable::new(file).unwrap(),
@@ -2183,7 +2184,7 @@ pub(crate) mod tests {
     #[test]
     fn every_mvp_tile_resolves_and_biomes_index() {
         let c = PlayCatalog::default();
-        assert_eq!(c.0.tiles().len(), 63);
+        assert_eq!(c.0.tiles().len(), 65);
         let biomes: std::collections::BTreeSet<_> =
             c.0.tiles().iter().map(|t| biome_index(t.biome)).collect();
         assert_eq!(biomes.len(), 7);

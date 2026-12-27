@@ -1,0 +1,39 @@
+{
+  "blender": "5.2.2 LTS",
+  "generator": {
+    "path": "scripts/blender/kit/person_cardigan.py",
+    "sha256": "d36dc7ae25de22a933a1c32c328fc3eaf809fc40dd25a2982bab1f20443f6a6a"
+  },
+  "generatorDeps": [
+    {
+      "path": "scripts/blender/kit/_animals.py",
+      "sha256": "4bbb06309b392df35d771c105a068ace6716f626a051f99ee412764338308c7d"
+    },
+    {
+      "path": "scripts/blender/kit/_fauna.py",
+      "sha256": "184bf0e63afe49ef50c453dec9e881575ef56aa54303340258e74de61f5cd2f1"
+    },
+    {
+      "path": "scripts/blender/kit/_townsfolk.py",
+      "sha256": "5942ab1fd76625cc31bc73a737fb21bcfa345f2db7b72ca56969c7ea62e04783"
+    },
+    {
+      "path": "scripts/blender/kit/_townsfolk_parts.py",
+      "sha256": "e673fe6ec55f7c242c391d89066f6368aa36770c1df8530db8ba8ea7cad31799"
+    }
+  ],
+  "lodTris": {
+    "person_cardigan_lod0": 2786,
+    "person_cardigan_lod1": 1246,
+    "person_cardigan_lod2": 376
+  },
+  "nodes": [
+    "person_cardigan",
+    "person_cardigan_collider",
+    "person_cardigan_lod0",
+    "person_cardigan_lod1",
+    "person_cardigan_lod2"
+  ],
+  "pieceId": "person_cardigan",
+  "sockets": []
+}

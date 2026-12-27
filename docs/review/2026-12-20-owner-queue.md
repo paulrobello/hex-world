@@ -1,5 +1,7 @@
 # Owner queue, 2026-12-20: frame budget decision
 
+> **Review pages removed (2026-12-27, owner: "cleanup any old artifacts").** The published pages of every answered section below were deleted, so their links no longer open. Still published: the towns pages. The evidence itself is in `docs/checkpoints/`.
+
 Two items for Paul. Each names a recommended option.
 
 - **PQ1. Frame budget at High 1440p (card 01a27662d957, blocked-on human, tag `approval`).** The authorized reference run (Apple M4 Max, hardware Chromium 2560×1440 DPR1, High, 2,066 tiles, grass + moving clouds, host load 10.05–10.12, `target/m4-now.gMDyWDf4/result.json`) reads **16.9 / 17.1 / 12.7 ms p95 sky/close/overview** — 0.3/0.5 ms over the PRD §10 budget of 16.6 ms p95. MiniMac M6 sits further over (about 20–23 ms even clear; MiniMac is a perf host, not the desktop target). About ten reduction experiments on the card were each rejected as insufficient or quality-changing. Options:
@@ -596,8 +598,17 @@ Owner, 2026-12-26: "start on towns with pedestrians". Design note `docs/superpow
 
 ## The first townsperson (2026-12-27)
 
-Page https://artifacts.pardev.net/a/01a2b89e0a4b738c86dd67866d43a5ca. Branch `towns` (worktree `.claude/worktrees/towns`, not merged). Card `01a2b62c72ce`. **Waiting on the owner.**
+Page https://artifacts.pardev.net/a/01a2b89e0a4b738c86dd67866d43a5ca. Branch `towns` (worktree `.claude/worktrees/towns`, not merged). Card `01a2b62c72ce`. **Answered 2026-12-27** ("slow walk by 20% use O1 for others"): TPR1 O1, TPQ1 slow the walk by 20 %, TPQ2 O1.
 
 - **TPR1.** Is he right? O1 yes, make the other five to match (recommended) / O2 change something first.
 - **TPQ1.** His walk. O1 keep it (recommended) / O2 change it, for example slower or with a smaller arm swing.
 - **TPQ2.** More buildings, so a long street repeats less. O1 add three versions now: a sage-green shopfront, a cream-painted shop and a mirrored house (recommended) / O2 ship with these two and add more later.
+
+## The finished town (2026-12-27)
+
+Page https://artifacts.pardev.net/a/01a2b947b7b874b091d301635d511021. Card `01a2b62c72ce`. Timing: `docs/perf/town-crowd-2026-12-27/`. **Answered 2026-12-27** ("approved, use all recommendations"): all O1. Merged.
+
+- **TMR1.** Ready to merge? O1 yes, live once every check passes (recommended) / O2 change something first.
+- **TMQ1.** People out at night. O1 about a third by midnight, as built (recommended) / O2 more or fewer.
+- **TMQ2.** Sounds. O1 merge without, then footsteps and street sounds for approval by ear (recommended) / O2 wait for them.
+- **TMQ3.** Next for towns. O1 bends, then crossings where cars stop (recommended) / O2 crossings first / O3 something else.

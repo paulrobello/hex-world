@@ -1,0 +1,73 @@
+{
+  "command": [
+    "target/release/hex-world",
+    "--script",
+    "docs/checkpoints/town-variants/houses.json",
+    "--size",
+    "1600x1000",
+    "--seed",
+    "1",
+    "--fps",
+    "off",
+    "--tilt",
+    "off",
+    "--scenario",
+    "play",
+    "--clock",
+    "fixed",
+    "--water_clock",
+    "fixed",
+    "--diag"
+  ],
+  "env": {},
+  "attempts": [
+    {
+      "load_before": [
+        8.96,
+        8.14,
+        6.28
+      ],
+      "exit": 0,
+      "timed_out": false,
+      "seconds": 27.9,
+      "load_after": [
+        7.41,
+        7.84,
+        6.22
+      ],
+      "frames": {
+        "houses-row": {
+          "mean": 0.2042,
+          "luma": 0.2108,
+          "contrast": 0.2275,
+          "problem": null
+        },
+        "houses-mirror-eye": {
+          "mean": 0.2516,
+          "luma": 0.2596,
+          "contrast": 0.1684,
+          "problem": null
+        },
+        "houses-mirror-stack": {
+          "mean": 0.2119,
+          "luma": 0.2182,
+          "contrast": 0.2253,
+          "problem": null
+        },
+        "houses-backs": {
+          "mean": 0.1774,
+          "luma": 0.1937,
+          "contrast": 0.1918,
+          "problem": null
+        },
+        "houses-night": {
+          "mean": 0.0974,
+          "luma": 0.0967,
+          "contrast": 0.2696,
+          "problem": null
+        }
+      },
+      "problems": []
+    }
+  ]
+}

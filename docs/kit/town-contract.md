@@ -14,10 +14,22 @@ Tile frame, runtime: the road runs along x through edges 0 and 3 (borders at x =
 - **Lamp** `town_lamp`: origin on the pavement top (placed at y = 0.20), about 3.4 m tall, base within 0.18 m of the origin, stands at |z| = 3.62. Lamps stand at x = ±6.4.
 - **Walking band:** |z| from 3.95 to 5.15, always clear. Door steps, signs and shopfront sills stay at |z| >= 5.30.
 
+## Junction
+
+- `town_junction_center`: `road_junction_center`'s road, unchanged, with pavements. Arms leave through edges 0, 2 and 4, 120 degrees apart. The piece is three-fold symmetric about the centre.
+- Every arm's pavement has the street's section and its end: 3.25 to 5.30 from the arm's axis, top y = 0.20, end at 13.0 along the arm with the 1.2 m rounded corner. The overlay `town_town_edge` therefore fits each arm as it is.
+- Each of the three corners between two arms is one continuous pavement: the two strips meet on the bisector, which points at the middle of edge 1, 3 or 5. The kerb side follows the road's own kerb there.
+- **Forecourt:** the pavement also fills the area between the strips and the corner building's threshold, top y = 0.20, no step.
+- **Corner building:** one shop-sized building a corner, centred on the bisector and facing the centre. Its whole footprint, eaves and stacks included, stays inside the tile and at least 5.30 from both arms' axes (threshold) and 5.65 (wall).
+- **Walking band** round a corner: 3.95 to 5.15 from the nearer arm's axis, always clear, with the bend eased to a radius of at least 1 m.
+- **Lamps:** on the kerb line, 3.62 from an arm's axis, clear of the walking band and of the road.
+
 ## Buildings
 
+- **Variants** (owner TPQ2 O1, 2026-12-27): `town_shop_sage` (sage-green shopfront), `town_shop_cream` (cream-painted front) and `town_house_mirror` (mirrored left to right). Each has its original's footprint and origin, so it can stand in any of its places (`hero_variants` in `data/pieces.ron`).
+
 - Prop frame as `house_*`: origin at ground level, front door toward runtime +x at yaw 0.
-- Depth: front wall at local x = 0, nothing in front of x = +0.35, nothing behind x = -5.8 (eaves and stacks included). The front wall stands at |z| = 5.70 on the tile.
+- Depth: front wall at local x = 0, nothing in front of x = +0.35, nothing behind x = -5.8 (eaves and stacks included). The front wall stands at |z| = 5.65 on the tile, so the threshold meets the pavement.
 - Frontage, eaves and stacks included: `town_house` (timber frame) 6.8 m, `town_shop` (brick, shopfront) 5.4 m, each centred on local z = 0. Two storeys, ridge about 7 to 8 m.
 - The ground between the front wall and the pavement is a stone threshold on the building (top y = 0.20).
 - Window glass is an emitter at night (masks B = 1).
@@ -30,5 +42,5 @@ Tile frame, runtime: the road runs along x through edges 0 and 3 (borders at x =
 - **Joints turn about the x axis.** The shader bends the knee, elbow and ankle from the vertex's rest height, so a limb needs at least three edge loops at the knee and the elbow and two at the ankle. The hip, knee and ankle pivots lie at z = 0.
 - The bake report's `person` block gives `hipY`, `kneeY`, `ankleY`, `shoulderY`, `shoulderZ`, `elbowY`, `height`, all in metres, and `partCodes`.
 - **Clothing colour.** masks **B** is 1 on the upper garment and ORM **B** is 1 on the lower garment, 0 elsewhere. On those texels the albedo is a neutral grey of linear mean 0.5 that carries only folds and seams, and the shader multiplies it by twice the palette colour. Skin, hair, hat, shirt and shoes keep their own colour. People are never emitters and never metallic.
-- **`MeshTag`:** bits 0-9 gait phase, 10-15 walk weight, 16-19 upper colour, 20-23 lower colour, 24-31 fade (0 is opaque). 0 is the rest pose in the first colours.
+- **`MeshTag`:** bits 0-9 gait phase, 10-15 walk weight, 16-19 upper colour, 20-23 lower colour (ten each), 24-31 fade (0 is opaque). 0 is the rest pose in the first colours.
 - **First look** `person_cap`: the walker in townsfolk ref-2, first figure in ref-1.

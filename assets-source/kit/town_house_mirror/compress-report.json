@@ -1,0 +1,90 @@
+{
+  "name": "town_house_mirror",
+  "date": "2026-12-27T19:15:32.507Z",
+  "toolVersions": {
+    "gltfTransform": "4.5.1",
+    "meshoptimizer": "1.3.0",
+    "ktxSoftware": "ktx version: v4.4.2",
+    "node": "v26.15.1"
+  },
+  "settings": {
+    "meshopt": "EXT_meshopt_compression QUANTIZE (FLOAT attributes)",
+    "uastcQuality": 4,
+    "uastcThreads": 1,
+    "uastcAslrOff": true,
+    "zstd": 18,
+    "rdo": {
+      "albedo": {
+        "srgb": true,
+        "rdo": 0.5,
+        "normalize": false
+      },
+      "emissive": {
+        "srgb": true,
+        "rdo": 0.5,
+        "normalize": false
+      },
+      "normal": {
+        "srgb": false,
+        "rdo": 0.25,
+        "normalize": true
+      },
+      "orm": {
+        "srgb": false,
+        "rdo": 0.5,
+        "normalize": false
+      },
+      "masks": {
+        "srgb": false,
+        "rdo": 0.5,
+        "normalize": false
+      }
+    }
+  },
+  "textureEncodes": [
+    {
+      "channel": "masks",
+      "family": "bc7",
+      "path": "assets/kit/p1/town_house_mirror/town_house_mirror.masks.bc7.ktx2",
+      "format": "BC7_UNORM",
+      "transfer": "linear",
+      "vkFormat": 145,
+      "levels": 11,
+      "bytes": 328851,
+      "sha256": "51148ba6ee1e828230f620dda9c6d74a99025908d261c7135b978337fdfccdc4"
+    },
+    {
+      "channel": "masks",
+      "family": "astc",
+      "path": "assets/kit/p1/town_house_mirror/town_house_mirror.masks.astc.ktx2",
+      "format": "ASTC_UNORM",
+      "transfer": "linear",
+      "vkFormat": 157,
+      "levels": 11,
+      "bytes": 311460,
+      "sha256": "5a63aa58d131e93c11493363ceef79bc3aad0f544c98eb511de2866ae0ed11a9"
+    },
+    {
+      "channel": "masks",
+      "family": "png",
+      "path": "assets/kit/p1/town_house_mirror/town_house_mirror.masks.png",
+      "format": "PNG",
+      "transfer": "linear",
+      "bytes": 484436,
+      "sha256": "eebca7ef23408cb5ac58840715c2ae6d27b45fa38435f6a9ff9a3fdd11ff6c24"
+    }
+  ],
+  "budgets": {
+    "class": "piece",
+    "ktxMax": 1500000,
+    "ktxBytes": {
+      "bc7": 328851,
+      "astc": 311460
+    },
+    "glbBytes": 146172
+  },
+  "glb": {
+    "bytes": 146172,
+    "sha256": "aeeeeafa59e58f2a2cb23b6537a2593b96ff5df1a006410e57508366ee59dab6"
+  }
+}

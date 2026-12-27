@@ -1,0 +1,251 @@
+{
+ "shops": [
+  {
+   "at": [
+    4.053,
+    7.019
+   ],
+   "yaw_deg": 240.0,
+   "borderClearance": 0.151,
+   "thresholdFromPavements": [
+    0.166,
+    0.166
+   ],
+   "wallFromPavements": [
+    0.404,
+    0.405
+   ],
+   "allFromPavements": [
+    0.166,
+    0.166
+   ]
+  },
+  {
+   "at": [
+    -8.105,
+    0.0
+   ],
+   "yaw_deg": 0.0,
+   "borderClearance": 0.151,
+   "thresholdFromPavements": [
+    0.166,
+    0.166
+   ],
+   "wallFromPavements": [
+    0.405,
+    0.405
+   ],
+   "allFromPavements": [
+    0.166,
+    0.166
+   ]
+  },
+  {
+   "at": [
+    4.053,
+    -7.019
+   ],
+   "yaw_deg": 120.0,
+   "borderClearance": 0.151,
+   "thresholdFromPavements": [
+    0.166,
+    0.166
+   ],
+   "wallFromPavements": [
+    0.405,
+    0.404
+   ],
+   "allFromPavements": [
+    0.166,
+    0.166
+   ]
+  }
+ ],
+ "lamps": [
+  {
+   "at": [
+    9.0,
+    -3.62
+   ],
+   "yaw_deg": 90.0,
+   "fromAxis": 3.62,
+   "axisRangeBelow1.8m": [
+    3.459,
+    3.785
+   ],
+   "clearOfBand": 0.165,
+   "clearOfKerbBack": 0.209
+  },
+  {
+   "at": [
+    9.0,
+    3.62
+   ],
+   "yaw_deg": 270.0,
+   "fromAxis": 3.62,
+   "axisRangeBelow1.8m": [
+    3.459,
+    3.785
+   ],
+   "clearOfBand": 0.165,
+   "clearOfKerbBack": 0.209
+  },
+  {
+   "at": [
+    -1.365,
+    9.604
+   ],
+   "yaw_deg": 210.0,
+   "fromAxis": 3.62,
+   "axisRangeBelow1.8m": [
+    3.459,
+    3.785
+   ],
+   "clearOfBand": 0.165,
+   "clearOfKerbBack": 0.209
+  },
+  {
+   "at": [
+    -7.635,
+    5.984
+   ],
+   "yaw_deg": 30.0,
+   "fromAxis": 3.62,
+   "axisRangeBelow1.8m": [
+    3.459,
+    3.785
+   ],
+   "clearOfBand": 0.165,
+   "clearOfKerbBack": 0.209
+  },
+  {
+   "at": [
+    -7.635,
+    -5.984
+   ],
+   "yaw_deg": 330.0,
+   "fromAxis": 3.62,
+   "axisRangeBelow1.8m": [
+    3.459,
+    3.785
+   ],
+   "clearOfBand": 0.165,
+   "clearOfKerbBack": 0.209
+  },
+  {
+   "at": [
+    -1.365,
+    -9.604
+   ],
+   "yaw_deg": 150.0,
+   "fromAxis": 3.62,
+   "axisRangeBelow1.8m": [
+    3.459,
+    3.785
+   ],
+   "clearOfBand": 0.165,
+   "clearOfKerbBack": 0.209
+  }
+ ],
+ "lanes": {
+  "frame": "corner between edges 0 and 2; turn by 120 and 240 degrees (x toward z) for the others",
+  "lanes": [
+   {
+    "lane": 4.2,
+    "segments": [
+     {
+      "line": [
+       [
+        11.6,
+        4.2
+       ],
+       [
+        3.75,
+        4.2
+       ]
+      ]
+     },
+     {
+      "arc": {
+       "centre": [
+        3.75,
+        6.495
+       ],
+       "radius": 2.295,
+       "fromDeg": 270,
+       "toDeg": 210,
+       "length": 2.404
+      }
+     },
+     {
+      "line": [
+       [
+        1.762,
+        5.348
+       ],
+       [
+        -2.163,
+        12.146
+       ]
+      ]
+     }
+    ],
+    "nearerAxisRange": [
+     4.2,
+     4.507
+    ],
+    "bodyClearOfKerbBack": 0.603,
+    "bodyClearOfThreshold": 0.996,
+    "bodyClearOfLamps": 0.12
+   },
+   {
+    "lane": 4.9,
+    "segments": [
+     {
+      "line": [
+       [
+        11.6,
+        4.9
+       ],
+       [
+        3.75,
+        4.9
+       ]
+      ]
+     },
+     {
+      "arc": {
+       "centre": [
+        3.75,
+        6.495
+       ],
+       "radius": 1.595,
+       "fromDeg": 270,
+       "toDeg": 210,
+       "length": 1.67
+      }
+     },
+     {
+      "line": [
+       [
+        2.369,
+        5.698
+       ],
+       [
+        -1.556,
+        12.496
+       ]
+      ]
+     }
+    ],
+    "nearerAxisRange": [
+     4.9,
+     5.114
+    ],
+    "bodyClearOfKerbBack": 1.303,
+    "bodyClearOfThreshold": 0.194,
+    "bodyClearOfLamps": 0.82
+   }
+  ]
+ }
+}

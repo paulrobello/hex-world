@@ -1,0 +1,17 @@
+[
+  {
+    "gate": "piece",
+    "status": "pending",
+    "revision": "second-build",
+    "requested": "2026-12-27",
+    "notes": "Pending owner review; not an approval. The first townsperson, revised after the coordinator's comparison with ref-1: wider head and neck, rounded shoulders, a slight smile. Stills to review: docs/checkpoints/townsfolk/compare-ref-1.jpg, docs/checkpoints/townsfolk/compare-ref-2.jpg, docs/checkpoints/townsfolk/compare-faces.jpg, docs/checkpoints/townsfolk/face-34-1p5m.jpg, docs/checkpoints/townsfolk/pose-sheet.jpg and docs/checkpoints/townsfolk/colours.jpg. The controller records the owner's decision."
+  },
+  {
+    "who": "Paul Robello (owner)",
+    "when": "2026-12-27",
+    "gate": "piece",
+    "status": "approved",
+    "revision": "second-build",
+    "notes": "TPR1 O1: he is right, make the other five to match. Seen walking in the engine: docs/checkpoints/town-walk/. TPQ1: the walk is slowed by 20 % (crates/hex-play/src/folk.rs SPEED); the model is unchanged."
+  }
+]

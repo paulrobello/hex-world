@@ -1,0 +1,46 @@
+{
+  "command": [
+    "target/release/hex-world",
+    "--script",
+    "docs/checkpoints/town-buildings/town-night.json",
+    "--size",
+    "1600x1000",
+    "--seed",
+    "1",
+    "--fps",
+    "off",
+    "--tilt",
+    "off",
+    "--tilt",
+    "off",
+    "--kit_hooks",
+    "night"
+  ],
+  "env": {},
+  "attempts": [
+    {
+      "load_before": [
+        6.6,
+        7.96,
+        8.86
+      ],
+      "exit": 0,
+      "timed_out": false,
+      "seconds": 8.7,
+      "load_after": [
+        6.31,
+        7.88,
+        8.82
+      ],
+      "frames": {
+        "town-night": {
+          "mean": 0.2662,
+          "luma": 0.2773,
+          "contrast": 0.2214,
+          "problem": null
+        }
+      },
+      "problems": []
+    }
+  ]
+}

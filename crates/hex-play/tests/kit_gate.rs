@@ -1770,6 +1770,9 @@ const OPEN_PORTAL_PROPS: &[&str] = &["rail_tunnel_portal"];
 const WILLOW_LOD0_MAX: usize = 3_000;
 const WILLOW_PROPS: &[&str] = &["tree_willow", "tree_willow_b"];
 
+/// Townspeople (`docs/kit/town-contract.md` People): seen from 1.5 m at eye height, so a tree's ceiling.
+const PERSON_LOD0_MAX: usize = 3_000;
+
 /// The waterfall fall faces (rivers-at-levels spec §7, approved 2026-11-22: "Fall face LOD0 at most
 /// 4k triangles, LOD1 50%, LOD2 15%"): props, since they sit on a cliff column rather than on a tile's
 /// own border ring, with the kit-piece LOD0 ceiling.
@@ -1784,6 +1787,8 @@ fn lod0_budget(p: &PieceEntry) -> usize {
         OPEN_PORTAL_LOD0_MAX
     } else if p.kind == PieceKind::Prop && WILLOW_PROPS.contains(&p.id.as_str()) {
         WILLOW_LOD0_MAX
+    } else if p.kind == PieceKind::Prop && p.id.starts_with("person_") {
+        PERSON_LOD0_MAX
     } else if p.kind == PieceKind::Prop && waterfall_drop(&p.id).is_some() {
         WATERFALL_LOD0_MAX
     } else {
@@ -3856,6 +3861,10 @@ fn budgets_match_blender_lib() {
     );
     assert_eq!(WILLOW_PROPS, ["tree_willow", "tree_willow_b"]);
     assert_eq!(
+        value("PERSON_LOD0_MAX").parse::<usize>().unwrap(),
+        PERSON_LOD0_MAX
+    );
+    assert_eq!(
         value("WATERFALL_LOD0_MAX").parse::<usize>().unwrap(),
         WATERFALL_LOD0_MAX
     );
@@ -4654,6 +4663,7 @@ fn river_dressing_lod0_budget_is_scoped_to_its_props() {
         if !RIVER_DRESSING_PROPS.contains(&id)
             && !OPEN_PORTAL_PROPS.contains(&id)
             && !WILLOW_PROPS.contains(&id)
+            && !id.starts_with("person_")
             && waterfall_drop(id).is_none()
         {
             assert_eq!(lod0_budget(p), p.kind.lod0_budget(), "{}", p.id);
@@ -5633,6 +5643,77 @@ fn overlay_covers_the_base_rim(
         }
     }
     e.truncate(20);
+    fail(e);
+}
+
+/// Townspeople's motion and clothing contract (`docs/kit/town-contract.md` People) on the shipped, compressed
+/// GLBs: one primitive in every LOD with TEXCOORD_1, V a part code, U 0 on the body, each limb on its own
+/// side and reaching weight 1, no triangle joining two limbs, and the pivots of the bake report's `person`
+/// block in order. Once `hex_render::person::RIGS` has the piece, compare it with that block here too.
+#[test]
+fn person_pieces_carry_motion_data_in_every_lod() {
+    let kit = kits().pop().unwrap();
+    let mut e = vec![];
+    for p in kit
+        .manifest
+        .pieces
+        .iter()
+        .filter(|p| p.id.starts_with("person_"))
+    {
+        let report = repo().join(format!("assets-source/kit/{}/bake-report.json", p.id));
+        let report: serde_json::Value =
+            serde_json::from_str(&std::fs::read_to_string(report).unwrap()).unwrap();
+        let y = |k: &str| report["person"][k].as_f64().unwrap();
+        let order = ["ankleY", "kneeY", "hipY", "elbowY", "shoulderY", "height"];
+        if !order.windows(2).all(|w| y(w[0]) < y(w[1])) {
+            e.push(format!("{}: pivots out of order", p.id));
+        }
+        let (doc, buffers, _) = plain(&kit, p).unwrap();
+        for lod in 0..3 {
+            let mesh = format!("{}_lod{lod}", p.id);
+            let Some(m) = mesh_named(&doc, &mesh) else {
+                e.push(format!("{mesh} missing"));
+                continue;
+            };
+            if m.primitives().count() != 1 {
+                e.push(format!("{mesh}: more than one primitive"));
+            }
+            for prim in m.primitives() {
+                let r = prim.reader(|b| Some(&buffers[b.index()]));
+                let pos: Vec<[f32; 3]> = r.read_positions().unwrap().collect();
+                let Some(uv) = r.read_tex_coords(1) else {
+                    e.push(format!("{mesh}: no TEXCOORD_1 (motion)"));
+                    continue;
+                };
+                let motion: Vec<[f32; 2]> = uv.into_f32().collect();
+                let part: Vec<usize> = motion.iter().map(|m| (m[1] * 8.0) as usize).collect();
+                let mut top = [0.0f32; 8];
+                for ((q, [u, v]), &k) in pos.iter().zip(&motion).zip(&part) {
+                    if k > 6 || (v - (k as f32 + 0.5) / 8.0).abs() > 1e-3 {
+                        e.push(format!("{mesh}: V {v} is no part code"));
+                        break;
+                    }
+                    let side_ok = !(2..=5).contains(&k) || (q[0] > 0.0) == k.is_multiple_of(2);
+                    if (k == 0 && *u != 0.0) || !(0.0..=1.0).contains(u) || !side_ok {
+                        e.push(format!("{mesh}: part {k} weight {u} at {q:?}"));
+                        break;
+                    }
+                    top[k] = top[k].max(*u);
+                }
+                if !(2..=5).all(|k| top[k] == 1.0) {
+                    e.push(format!("{mesh}: limb weights reach {top:?}"));
+                }
+                let idx: Vec<u32> = r.read_indices().unwrap().into_u32().collect();
+                let limb = |i: u32| Some(part[i as usize]).filter(|k| (2..=5).contains(k));
+                if idx.as_chunks::<3>().0.iter().any(|t| {
+                    let l: Vec<usize> = t.iter().filter_map(|&i| limb(i)).collect();
+                    l.windows(2).any(|w| w[0] != w[1])
+                }) {
+                    e.push(format!("{mesh}: a triangle joins two limbs"));
+                }
+            }
+        }
+    }
     fail(e);
 }
 
@@ -7179,4 +7260,235 @@ fn volcano_vent_constants_match_the_glb() {
     ] {
         assert!((got - want).abs() < 0.1, "{name} {want}, the GLB's {got}");
     }
+}
+
+/// town_street_center and town_town_edge (docs/kit/town-contract.md, "Street"; `_town_street.py`): in every
+/// LOD the two pieces' paving tops together cover each pavement up to the border once, level with the kerb,
+/// with nothing of the meadow, the verge or the road above it, nothing outside it, and side walls that reach
+/// under the meadow. The overlay turned half round is itself, so any two meet across the border.
+#[test]
+fn town_pavement_is_whole_and_clears_the_ground() {
+    const TOP: f32 = 0.20;
+    const KERB_BACK: f32 = 3.25;
+    const SIDE: f32 = 5.30;
+    let k = kits().pop().unwrap();
+    let slot_tris = |id: &str, lod: usize| {
+        let p = k.manifest.pieces.iter().find(|p| p.id == id).unwrap();
+        let (doc, b, _) = plain(&k, p).unwrap();
+        triangles_with_slot(&mesh_named(&doc, &format!("{id}_lod{lod}")).unwrap(), &b)
+    };
+    let edge = k
+        .manifest
+        .pieces
+        .iter()
+        .find(|p| p.id == "town_town_edge")
+        .unwrap();
+    assert_eq!(edge_kind(&k, edge).as_deref(), Some("pavement"));
+    let mut e = vec![];
+    for lod in 0..3 {
+        let center = slot_tris("town_street_center", lod);
+        let over = slot_tris("town_town_edge", lod);
+        let paving = |tris: &[([[f32; 3]; 3], String)]| {
+            tris.iter()
+                .filter(|(_, s)| s == "town_paving")
+                .cloned()
+                .collect::<Vec<_>>()
+        };
+        let parts = [paving(&center), paving(&over), turned(&paving(&over), 3)];
+        let mut ground = slot_tris("meadow_base", lod);
+        let stub = slot_tris("road_straight_edge", lod);
+        ground.extend(turned(&stub, 3));
+        ground.extend(stub);
+        ground.extend(center.iter().filter(|(_, s)| s != "town_paving").cloned());
+        let foot = parts
+            .iter()
+            .flatten()
+            .flat_map(|(t, _)| t.iter().map(|p| p[1]))
+            .fold(f32::MAX, f32::min);
+        for i in -138..=138 {
+            let x = 0.1 * i as f32 + 0.013;
+            for j in 0..=60 {
+                for side in [1.0, -1.0] {
+                    let z = side * (0.1 * j as f32 + 0.021);
+                    let on = z.abs() > KERB_BACK && z.abs() < SIDE;
+                    let hits: Vec<f32> = parts
+                        .iter()
+                        .filter_map(|t| surface_at(t, x, z).map(|h| h.0))
+                        .collect();
+                    if hits.len() != usize::from(on) || hits.iter().any(|h| (h - TOP).abs() > 1e-4)
+                    {
+                        e.push(format!("LOD{lod}: paving at ({x}, {z}) is {hits:?}"));
+                    }
+                    if on
+                        && let Some((h, slot)) = surface_at(&ground, x, z)
+                        && h > TOP - 0.05
+                    {
+                        e.push(format!(
+                            "LOD{lod}: {slot} at {h} under the paving at ({x}, {z})"
+                        ));
+                    }
+                }
+            }
+            for z in [SIDE, -SIDE] {
+                let h = surface_at(&ground, x, z).map_or(0.0, |h| h.0);
+                if h < foot + 0.02 {
+                    e.push(format!(
+                        "LOD{lod}: the wall's foot {foot} shows over {h} at ({x}, {z})"
+                    ));
+                }
+            }
+        }
+    }
+    e.truncate(20);
+    fail(e);
+}
+
+/// town_junction_center (docs/kit/town-contract.md, "Junction"; `_town_junction.py`) with town_town_edge on its
+/// three arms: in every LOD the paving covers each corner's strips, forecourt and arm ends once, level with the
+/// kerb, with nothing of the meadow, the verge or the road above it or showing between it and the kerb. Each arm's
+/// end is town_street_center's, so the overlay fits, and the piece turned a third round is itself.
+#[test]
+fn town_junction_pavement_is_whole_and_ends_as_the_street() {
+    const TOP: f32 = 0.20;
+    const KERB_BACK: f32 = 3.25;
+    const SIDE: f32 = 5.30;
+    /// The front of the corner building's threshold, from the tile's centre.
+    const FRONT: f32 = 7.75;
+    /// The kerb's back round a corner: centre in the arm's frame, radius.
+    const TURN: (Vec2, f32) = (Vec2::new(4.0, 6.928), 3.678);
+    let k = kits().pop().unwrap();
+    assert_eq!(center_lanes("town_junction_center"), vec![0, 2, 4]);
+    let slot_tris = |id: &str, lod: usize| {
+        let p = k.manifest.pieces.iter().find(|p| p.id == id).unwrap();
+        let (doc, b, _) = plain(&k, p).unwrap();
+        triangles_with_slot(&mesh_named(&doc, &format!("{id}_lod{lod}")).unwrap(), &b)
+    };
+    type Tris = Vec<([[f32; 3]; 3], String)>;
+    let paving = |tris: &Tris, on: bool| -> Tris {
+        tris.iter()
+            .filter(|(_, s)| (s == "town_paving") == on)
+            .cloned()
+            .collect()
+    };
+    // Triangles whose inside holds (x, z); those edge-on are walls.
+    let over = |tris: &Tris, x: f32, z: f32| {
+        tris.iter()
+            .filter(|(t, _)| {
+                let p = Vec2::new(x, z);
+                let c = t.map(|[x, _, z]| Vec2::new(x, z));
+                let area = (c[1] - c[0]).perp_dot(c[2] - c[0]);
+                area.abs() > 1e-6
+                    && (0..3).all(|i| (c[(i + 1) % 3] - c[i]).perp_dot(p - c[i]) / area > 1e-4)
+            })
+            .count()
+    };
+    // The outline of an arm's rounded ends, in the arm's frame.
+    let ends = |tris: &Tris| -> Vec<Vec3> {
+        tris.iter()
+            .flat_map(|(t, _)| t.map(Vec3::from))
+            .filter(|p| {
+                let r = Vec2::new(p.x - 11.8, p.z.abs() - 4.10).length();
+                p.x > 11.8 + 1e-3 && p.z.abs() < 5.31 && (p.x > 13.0 - 1e-3 || r > 1.2 - 1e-3)
+            })
+            .collect()
+    };
+    let apart = |a: &[Vec3], b: &[Vec3]| {
+        a.iter()
+            .map(|p| b.iter().map(|q| p.distance(*q)).fold(f32::MAX, f32::min))
+            .fold(0.0, f32::max)
+    };
+    let (sin, cos) = 60f32.to_radians().sin_cos();
+    let mut e = vec![];
+    for lod in 0..3 {
+        let center = slot_tris("town_junction_center", lod);
+        let pave = paving(&center, true);
+        let street = ends(&paving(&slot_tris("town_street_center", lod), true));
+        assert!(street.len() > 20);
+        let points =
+            |t: &Tris| -> Vec<Vec3> { t.iter().flat_map(|(t, _)| t.map(Vec3::from)).collect() };
+        for arm in [0, 2, 4] {
+            let own = ends(&turned(&pave, 6 - arm));
+            let gap = apart(&own, &street).max(apart(&street, &own));
+            if gap > 1e-4 {
+                e.push(format!("LOD{lod}: arm {arm} ends {gap} m off the street's"));
+            }
+        }
+        let gap = apart(&points(&turned(&pave, 2)), &points(&pave));
+        if gap > 1e-4 {
+            e.push(format!(
+                "LOD{lod}: a third of a turn moves the paving {gap} m"
+            ));
+        }
+        let mut whole = pave.clone();
+        let edge = slot_tris("town_town_edge", lod);
+        let stub = slot_tris("road_straight_edge", lod);
+        let mut ground = slot_tris("meadow_base", lod);
+        ground.extend(paving(&center, false));
+        for arm in [0, 2, 4] {
+            whole.extend(turned(&edge, arm));
+            ground.extend(turned(&stub, arm));
+        }
+        let foot = pave
+            .iter()
+            .flat_map(|(t, _)| t.iter().map(|p| p[1]))
+            .fold(f32::MAX, f32::min);
+        for i in -138..=138 {
+            for j in -138..=138 {
+                let (x, z) = (0.1 * i as f32 + 0.013, 0.1 * j as f32 + 0.021);
+                // Folded onto one side of one corner: `a` along the nearer arm, `d` from its axis.
+                let turn = Vec2::new(x, z).to_angle().to_degrees().rem_euclid(120.0);
+                let q = Vec2::from_angle(turn.min(120.0 - turn).to_radians())
+                    * Vec2::new(x, z).length();
+                let (a, d) = (q.x, q.y);
+                let front = FRONT - (a * cos + d * sin);
+                if a > APOTHEM - 0.02 {
+                    continue;
+                }
+                let kerb = if a >= TURN.0.x {
+                    d - KERB_BACK
+                } else {
+                    TURN.1 - q.distance(TURN.0)
+                };
+                let side = (SIDE - d).max(front);
+                // The coarse kerb's chords cut the turn: there the road and the paving share the ground.
+                let sag = if a < TURN.0.x + 0.05 {
+                    [0.02, 0.03, 0.52][lod]
+                } else {
+                    0.01
+                };
+                let surface = surface_at(&whole, x, z).map(|h| h.0);
+                let under = surface_at(&ground, x, z);
+                if kerb > sag && side > 0.01 {
+                    if surface.is_none_or(|h| (h - TOP).abs() > 1e-4) || over(&whole, x, z) > 1 {
+                        e.push(format!("LOD{lod}: paving at ({x}, {z}) is {surface:?}"));
+                    }
+                    if let Some((h, slot)) = under
+                        && h > TOP - 0.05
+                    {
+                        e.push(format!(
+                            "LOD{lod}: {slot} at {h} under the paving at ({x}, {z})"
+                        ));
+                    }
+                } else if kerb < -sag || side < -0.01 {
+                    if surface.is_some() {
+                        e.push(format!("LOD{lod}: paving outside its place at ({x}, {z})"));
+                    }
+                } else if kerb.abs() <= sag
+                    && surface.is_none()
+                    && under.is_none_or(|(_, s)| s != "road_kerb" && s != "road_asphalt")
+                {
+                    e.push(format!(
+                        "LOD{lod}: {under:?} shows by the kerb at ({x}, {z})"
+                    ));
+                }
+                if side.abs() < 0.15 && under.is_some_and(|(h, _)| h < foot + 0.02) {
+                    e.push(format!(
+                        "LOD{lod}: the wall's foot {foot} shows at ({x}, {z})"
+                    ));
+                }
+            }
+        }
+    }
+    e.truncate(20);
+    fail(e);
 }

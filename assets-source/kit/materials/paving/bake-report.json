@@ -1,0 +1,36 @@
+{
+  "blender": "5.2.2 LTS",
+  "device": "numpy",
+  "generator": "scripts/blender/kit/mat_paving.py",
+  "generatorDeps": [
+    {
+      "path": "scripts/blender/kit/_town_paving.py",
+      "sha256": "71b2989f8b1772fd4990d646143d1313975ff002740ed0eeb91aa6917f875efb"
+    }
+  ],
+  "generatorSha256": "c4c6a759cb4db3b762e4555673eed4b7a4d3666aa6dff08623b69c6c841db9d9",
+  "method": "numpy-drawn",
+  "samples": 0,
+  "set": "paving",
+  "size": 1024,
+  "stats": {
+    "albedoMeanLinear": [
+      0.2426,
+      0.2279,
+      0.1986
+    ],
+    "albedoMeanSrgb": [
+      0.5198,
+      0.5052,
+      0.4742
+    ],
+    "mirrorCorrelation": {
+      "flipU": 0.2777,
+      "flipV": 0.0445
+    },
+    "roughMean": 0.8603,
+    "stoneCover": 0.9595,
+    "stones": 39
+  },
+  "tileM": 3.958973274443148
+}

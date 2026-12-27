@@ -14,7 +14,7 @@ import bevy_pbr::render::mesh_functions;
 import bevy_pbr::render::{mesh_types, pbr_functions};
 @if(KIT_INSTANCED)
 import hex_render::kit_instances;
-import hex_render::{kit_common, hooks, water_common, shelter};
+import hex_render::{kit_common, hooks, water_common, shelter, person_motion};
 import hex_render::weather::receiver_direct_scale;
 @if(VISIBILITY_RANGE_DITHER)
 import bevy_pbr::render::pbr_functions::visibility_range_dither;
@@ -333,8 +333,21 @@ fn fragment(in: VertexOutput, @builtin(front_facing) is_front: bool) -> Fragment
     var snow_r = 1.0;
     @if(VERTEX_UVS_A) {
     if ((kit_common::kit.flags & kit_common::FLAG_MASKS) != 0u) {
-        let m = textureSample(masks_texture, masks_sampler, in.uv);
+        var m = textureSample(masks_texture, masks_sampler, in.uv);
         snow_r = m.r;
+        // A townsperson's clothes (hex_render::person): masks B is the upper garment and the ORM's metallic
+        // the lower one, both neutral grey about 0.5, and the person word picks their colours.
+        if ((kit_common::kit.flags & kit_common::FLAG_PERSON) != 0u) {
+            var word = 0u;
+            @if(VERTEX_OUTPUT_INSTANCE_INDEX && !KIT_INSTANCED) {
+            word = mesh_functions::get_tag(in.instance_index);
+            }
+            let dyed = mix(mix(vec3(1.0), 2.0 * person_motion::upper(word), m.b), 2.0 * person_motion::lower(word), pbr_input.material.metallic);
+            let c = pbr_input.material.base_color;
+            pbr_input.material.base_color = vec4(c.rgb * dyed, c.a);
+            pbr_input.material.metallic = 0.0;
+            m.b = 0.0;
+        }
         pbr_input.diffuse_occlusion *= m.a;
         let cover = m.r * kit_common::kit.snow * smoothstep(0.55, 0.85, pbr_input.N.y);
         let c0 = mix(pbr_input.material.base_color.rgb, vec3(0.90, 0.92, 0.95), cover);

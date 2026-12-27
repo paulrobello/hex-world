@@ -1344,6 +1344,7 @@ pub struct PresentationSnapshot<'w> {
     debug: Res<'w, hex_play::debug::DebugOverlays>,
     debug_report: Res<'w, hex_play::debug::DebugReport>,
     farm: Option<Res<'w, hex_play::farm::FarmHerds>>,
+    folk: Option<Res<'w, hex_play::folk::Folk>>,
     boats: Option<Res<'w, hex_play::boats::Boats>>,
     volcanoes: Res<'w, Volcanoes>,
     tod: Res<'w, TimeOfDay>,
@@ -1434,6 +1435,7 @@ pub fn publish_state(
         debug,
         debug_report,
         farm,
+        folk,
         boats,
         volcanoes,
         tod,
@@ -1496,6 +1498,9 @@ pub fn publish_state(
         crate::walk::extend_play_view(&mut p, &walk);
         if let Some(farm) = &farm {
             p["farm"] = farm.state_json();
+        }
+        if let Some(folk) = &folk {
+            p["folk"] = folk.state_json();
         }
         if let Some(boats) = &boats {
             p["boats"] = boats.state_json();

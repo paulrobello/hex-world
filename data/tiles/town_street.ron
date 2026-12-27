@@ -1,0 +1,36 @@
+// A town street (P6, owner TWQ1 O1, 2026-12-27): the straight road with a stone pavement and a row of
+// a house and a shop on each side (docs/kit/town-contract.md). The road keeps its socket and its
+// profile, so the street joins every road; the `pavement` marker carries the pavements across the seam
+// to another town street (data/sockets.ron). Cars drive through: no destination, so no parking. The
+// tile looks the same turned half round. A front wall stands at |z| 5.65, so its threshold meets the pavement's
+// outer side at 5.3, and the lamps at the kerb. People walk the pavements (hex_play::folk).
+(
+    id: "town_street",
+    biome: Grass,
+    base: "meadow_base",
+    edges: (
+        (kind: Road, lane: Some((offset: 0.0, width: 6.0)), pavement: true),
+        (kind: Grass),
+        (kind: Grass),
+        (kind: Road, lane: Some((offset: 0.0, width: 6.0)), pavement: true),
+        (kind: Grass),
+        (kind: Grass),
+    ),
+    center: Some("town_street_center"),
+    networks: [
+        (kind: Road, from: Edge(0), to: Edge(3)),
+    ],
+    props: (
+        hero: [
+            (piece: "town_house", at: (-3.1, -5.65), yaw_deg: 90.0),
+            (piece: "town_shop", at: (3.8, -5.65), yaw_deg: 90.0),
+            (piece: "town_house", at: (3.1, 5.65), yaw_deg: 270.0),
+            (piece: "town_shop", at: (-3.8, 5.65), yaw_deg: 270.0),
+            (piece: "town_lamp", at: (-6.4, -3.62), y: 0.2, yaw_deg: 90.0),
+            (piece: "town_lamp", at: (6.4, -3.62), y: 0.2, yaw_deg: 90.0),
+            (piece: "town_lamp", at: (-6.4, 3.62), y: 0.2, yaw_deg: 270.0),
+            (piece: "town_lamp", at: (6.4, 3.62), y: 0.2, yaw_deg: 270.0),
+        ],
+    ),
+    raisable: true,
+)

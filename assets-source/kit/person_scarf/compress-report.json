@@ -1,0 +1,183 @@
+{
+  "name": "person_scarf",
+  "date": "2026-12-27T19:45:06.656Z",
+  "toolVersions": {
+    "gltfTransform": "4.5.1",
+    "meshoptimizer": "1.3.0",
+    "ktxSoftware": "ktx version: v4.4.2",
+    "node": "v26.15.1"
+  },
+  "settings": {
+    "meshopt": "EXT_meshopt_compression QUANTIZE (FLOAT attributes)",
+    "uastcQuality": 4,
+    "uastcThreads": 1,
+    "uastcAslrOff": true,
+    "zstd": 18,
+    "rdo": {
+      "albedo": {
+        "srgb": true,
+        "rdo": 0.5,
+        "normalize": false
+      },
+      "emissive": {
+        "srgb": true,
+        "rdo": 0.5,
+        "normalize": false
+      },
+      "normal": {
+        "srgb": false,
+        "rdo": 0.25,
+        "normalize": true
+      },
+      "orm": {
+        "srgb": false,
+        "rdo": 0.5,
+        "normalize": false
+      },
+      "masks": {
+        "srgb": false,
+        "rdo": 0.5,
+        "normalize": false
+      }
+    }
+  },
+  "textureEncodes": [
+    {
+      "channel": "albedo",
+      "family": "bc7",
+      "path": "assets/kit/p1/person_scarf/person_scarf.albedo.bc7.ktx2",
+      "format": "BC7_SRGB",
+      "transfer": "srgb",
+      "vkFormat": 146,
+      "levels": 11,
+      "bytes": 487440,
+      "sha256": "3049954b3e0d2c7197590fb8cc1f2ff737d2c52ff164f22abd82e46066c2c6d8"
+    },
+    {
+      "channel": "albedo",
+      "family": "astc",
+      "path": "assets/kit/p1/person_scarf/person_scarf.albedo.astc.ktx2",
+      "format": "ASTC_SRGB",
+      "transfer": "srgb",
+      "vkFormat": 158,
+      "levels": 11,
+      "bytes": 484293,
+      "sha256": "90c14f0596e3360ac7aa946f651b4b05e0db0029154a1186247a2bfca15f0fca"
+    },
+    {
+      "channel": "albedo",
+      "family": "png",
+      "path": "assets/kit/p1/person_scarf/person_scarf.albedo.png",
+      "format": "PNG",
+      "transfer": "srgb",
+      "bytes": 514295,
+      "sha256": "d3399fda99983cf2e5606167079c1263d1fe8088ec165151e735d25ba34c3543"
+    },
+    {
+      "channel": "masks",
+      "family": "bc7",
+      "path": "assets/kit/p1/person_scarf/person_scarf.masks.bc7.ktx2",
+      "format": "BC7_UNORM",
+      "transfer": "linear",
+      "vkFormat": 145,
+      "levels": 10,
+      "bytes": 15491,
+      "sha256": "db478f8ab0f5ffbef527bdf6a6bd4947807b5546b3730954d1177f29d5af197d"
+    },
+    {
+      "channel": "masks",
+      "family": "astc",
+      "path": "assets/kit/p1/person_scarf/person_scarf.masks.astc.ktx2",
+      "format": "ASTC_UNORM",
+      "transfer": "linear",
+      "vkFormat": 157,
+      "levels": 10,
+      "bytes": 15586,
+      "sha256": "ad137db3f3ca25433251d8cd45224c13debf2e321e53cc694f1e773eda24ee73"
+    },
+    {
+      "channel": "masks",
+      "family": "png",
+      "path": "assets/kit/p1/person_scarf/person_scarf.masks.png",
+      "format": "PNG",
+      "transfer": "linear",
+      "bytes": 17328,
+      "sha256": "e3e7aefdacd09d37b5ff66991a61c0599c36fe40f7aa192c3e88855075641ac0"
+    },
+    {
+      "channel": "normal",
+      "family": "bc7",
+      "path": "assets/kit/p1/person_scarf/person_scarf.normal.bc7.ktx2",
+      "format": "BC7_UNORM",
+      "transfer": "linear",
+      "vkFormat": 145,
+      "levels": 10,
+      "bytes": 174515,
+      "sha256": "5100bf9ca938eb9af78eb469fc2225166d8a48ea49300512bbd447704defd0c1"
+    },
+    {
+      "channel": "normal",
+      "family": "astc",
+      "path": "assets/kit/p1/person_scarf/person_scarf.normal.astc.ktx2",
+      "format": "ASTC_UNORM",
+      "transfer": "linear",
+      "vkFormat": 157,
+      "levels": 10,
+      "bytes": 178398,
+      "sha256": "e6ed7cf3aafdf32cceda821cb50d97a7d202556ff44b59869254def93737e21e"
+    },
+    {
+      "channel": "normal",
+      "family": "png",
+      "path": "assets/kit/p1/person_scarf/person_scarf.normal.png",
+      "format": "PNG",
+      "transfer": "linear",
+      "bytes": 245514,
+      "sha256": "40ce08373785e2404088327a45353228ef3f5bc955e53ac7a1b0bca1f544062d"
+    },
+    {
+      "channel": "orm",
+      "family": "bc7",
+      "path": "assets/kit/p1/person_scarf/person_scarf.orm.bc7.ktx2",
+      "format": "BC7_UNORM",
+      "transfer": "linear",
+      "vkFormat": 145,
+      "levels": 10,
+      "bytes": 77437,
+      "sha256": "d409bf1bf3d01a7a8f51dc4ac60e3cd607c2546ea62d726be7073ca8a733cb4b"
+    },
+    {
+      "channel": "orm",
+      "family": "astc",
+      "path": "assets/kit/p1/person_scarf/person_scarf.orm.astc.ktx2",
+      "format": "ASTC_UNORM",
+      "transfer": "linear",
+      "vkFormat": 157,
+      "levels": 10,
+      "bytes": 80414,
+      "sha256": "7d6cbf66849cbe7f8c74c21464712a3410a9c99aef1c9d1d16927b0804e95a30"
+    },
+    {
+      "channel": "orm",
+      "family": "png",
+      "path": "assets/kit/p1/person_scarf/person_scarf.orm.png",
+      "format": "PNG",
+      "transfer": "linear",
+      "bytes": 90396,
+      "sha256": "4574650007f9720733478ae28f904d9a75fe584226ae14ff325d9663e895d157"
+    }
+  ],
+  "budgets": {
+    "class": "piece",
+    "ktxMax": 1500000,
+    "ktxBytes": {
+      "bc7": 754883,
+      "astc": 758691
+    },
+    "glbBytes": 131844
+  },
+  "glb": {
+    "bytes": 131844,
+    "sha256": "d820797a03571b5d459fe6cf1a0e6abd29a08fdf38641bbb2bc95ac084c6346a"
+  }
+}

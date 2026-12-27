@@ -1,0 +1,90 @@
+{
+  "name": "town_lamp",
+  "date": "2026-12-27T16:25:07.020Z",
+  "toolVersions": {
+    "gltfTransform": "4.5.1",
+    "meshoptimizer": "1.3.0",
+    "ktxSoftware": "ktx version: v4.4.2",
+    "node": "v26.15.1"
+  },
+  "settings": {
+    "meshopt": "EXT_meshopt_compression QUANTIZE (FLOAT attributes)",
+    "uastcQuality": 4,
+    "uastcThreads": 1,
+    "uastcAslrOff": true,
+    "zstd": 18,
+    "rdo": {
+      "albedo": {
+        "srgb": true,
+        "rdo": 0.5,
+        "normalize": false
+      },
+      "emissive": {
+        "srgb": true,
+        "rdo": 0.5,
+        "normalize": false
+      },
+      "normal": {
+        "srgb": false,
+        "rdo": 0.25,
+        "normalize": true
+      },
+      "orm": {
+        "srgb": false,
+        "rdo": 0.5,
+        "normalize": false
+      },
+      "masks": {
+        "srgb": false,
+        "rdo": 0.5,
+        "normalize": false
+      }
+    }
+  },
+  "textureEncodes": [
+    {
+      "channel": "masks",
+      "family": "bc7",
+      "path": "assets/kit/p1/town_lamp/town_lamp.masks.bc7.ktx2",
+      "format": "BC7_UNORM",
+      "transfer": "linear",
+      "vkFormat": 145,
+      "levels": 10,
+      "bytes": 102084,
+      "sha256": "69b1633b8302f3dcdd10e89398b225232e33f5e890e523a8dc95af3f74774da7"
+    },
+    {
+      "channel": "masks",
+      "family": "astc",
+      "path": "assets/kit/p1/town_lamp/town_lamp.masks.astc.ktx2",
+      "format": "ASTC_UNORM",
+      "transfer": "linear",
+      "vkFormat": 157,
+      "levels": 10,
+      "bytes": 99754,
+      "sha256": "5f54c39cf64b4569a2bc6493a15e329559c7a63a6e5c9785dead84fb2bb5f70b"
+    },
+    {
+      "channel": "masks",
+      "family": "png",
+      "path": "assets/kit/p1/town_lamp/town_lamp.masks.png",
+      "format": "PNG",
+      "transfer": "linear",
+      "bytes": 157685,
+      "sha256": "54b4bb15a6d5c2d3390c43c47753e190f992936306ecb3b60955645aff2af701"
+    }
+  ],
+  "budgets": {
+    "class": "piece",
+    "ktxMax": 1500000,
+    "ktxBytes": {
+      "bc7": 102084,
+      "astc": 99754
+    },
+    "glbBytes": 84460
+  },
+  "glb": {
+    "bytes": 84460,
+    "sha256": "3c873ba7526d6da89fb80b01b167aa85b7b116f6b53bb3eea1fda3e87bd5ef0a"
+  }
+}

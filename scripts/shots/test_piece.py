@@ -25,6 +25,8 @@ marker.write_text("ran")
 colour = (0, 0, 0) if first and os.environ.get("BLACK_ONCE") else (90, 140, 60)
 for n in sys.argv[3:]:
     Image.new("RGB", (64, 40), colour).save(shots / f"{n}.png")
+if os.environ.get("BAD_SHADER"):
+    print("ERROR failed to process shader error:")
 sys.exit(int(os.environ.get("EXIT", "0")))
 """
 
@@ -188,6 +190,10 @@ class Shoot(unittest.TestCase):
     def test_a_failing_exit_is_a_failed_attempt(self) -> None:
         tries = self.run_app(["a"], ["a"], {"EXIT": "3"})
         self.assertEqual(tries[-1]["problems"], ["exit 3"])
+
+    def test_a_shader_that_does_not_compile_fails_the_run(self) -> None:
+        tries = self.run_app(["a"], ["a"], {"BAD_SHADER": "1"})
+        self.assertIn("a shader did not compile", tries[-1]["problems"][0])
 
     def test_a_hang_times_out_and_retries_once(self) -> None:
         tries = piece.shoot(["sleep", "5"], ["a"], [], self.shots, 0.3, self.log)

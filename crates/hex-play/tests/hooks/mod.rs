@@ -868,6 +868,10 @@ const SHADER_EXEMPT: &[(&str, &str)] = &[
         "vertex pose library (farm animal walk and graze): no surface",
     ),
     (
+        "crates/hex-render/src/person_motion.wesl",
+        "vertex pose library and clothes palette (townspeople): kit_material.wesl owns the surface",
+    ),
+    (
         "assets/shaders/water_terrain.wesl",
         "placeholder bed, drawn only while a water tile's base piece is missing from the kit (water contract)",
     ),
