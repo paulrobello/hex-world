@@ -582,7 +582,9 @@ Branch `worktree-agent-aae9dec4be652b6dd` at `d9e90eb`, page https://artifacts.p
 
 ## Towns with pedestrians (2026-12-26)
 
-Owner, 2026-12-26: "start on towns with pedestrians". Design note `docs/superpowers/specs/2026-12-26-towns-design.md`, references `assets-source/refs/town_street/` and `assets-source/refs/townsfolk/`, page https://artifacts.pardev.net/a/01a2b630b17b77afb5a0c15120ea57aa. Card `01a2b62c72ce`. No modelling before approval.
+Owner, 2026-12-26: "start on towns with pedestrians". Design note `docs/superpowers/specs/2026-12-26-towns-design.md`, references `assets-source/refs/town_street/` and `assets-source/refs/townsfolk/`, page https://artifacts.pardev.net/a/01a2b630b17b77afb5a0c15120ea57aa. Card `01a2b62c72ce`.
+
+**Answered 2026-12-27: all O1** ("approved, use all recommendations"). The owner sees one walking person before the other looks are made.
 
 - **TWR1.** Use the three street pictures. O1 yes (recommended) / O2 redo some.
 - **TWR2.** Use the three people pictures (faces and proportions from ref-1 and ref-2, as ref-3 is more cartoon-like). O1 yes (recommended) / O2 redo some.

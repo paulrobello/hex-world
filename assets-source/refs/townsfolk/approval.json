@@ -1,0 +1,11 @@
+{
+  "who": "Paul Robello (owner)",
+  "when": "2026-12-27",
+  "gate": "reference",
+  "approved": [
+    "assets-source/refs/townsfolk/ref-1.jpg",
+    "assets-source/refs/townsfolk/ref-2.jpg",
+    "assets-source/refs/townsfolk/ref-3.jpg"
+  ],
+  "notes": "TWR2 O1: \"approved, use all recommendations\" in chat on 2026-12-27, after the review page. Faces and proportions come from ref-1 (the six looks) and ref-2 (the walking pose); ref-3 shows people from above and is more cartoon-like, so it is not a guide for faces. Six looks, each with several clothing colours (TWQ2 O1). About six people on a street tile, up to 200 in a world on High (TWQ3 O1). Nobody crosses the road at first (TWQ4 O1)."
+}

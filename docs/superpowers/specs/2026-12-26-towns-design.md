@@ -1,6 +1,6 @@
 # Towns with pedestrians (P6): design note
 
-Status: **waiting for the owner** (TWR1, TWR2 and TWQ1 to TWQ5 in `docs/review/2026-12-20-owner-queue.md`). Asked for by the owner on 2026-12-26. Nothing is built. References: `assets-source/refs/town_street/` and `assets-source/refs/townsfolk/`.
+Status: **approved, all O1** (owner, 2026-12-27: TWR1, TWR2 and TWQ1 to TWQ5 in `docs/review/2026-12-20-owner-queue.md`). Asked for by the owner on 2026-12-26. References: `assets-source/refs/town_street/` and `assets-source/refs/townsfolk/`.
 
 ## What the player gets
 
@@ -45,6 +45,8 @@ Town street tiles: the road the game already has, with a stone pavement and a ro
 - What a crossing costs in the car code: cars give way only to cars and closed rail crossings today.
 
 ## Questions for the owner
+
+Approved by the owner on 2026-12-27, all O1 ("approved, use all recommendations").
 
 - **TWR1. Street pictures.** O1 (recommended): use them. O2: redo some.
 - **TWR2. People pictures.** O1 (recommended): use them. O2: redo some.

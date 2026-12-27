@@ -1,0 +1,11 @@
+{
+  "who": "Paul Robello (owner)",
+  "when": "2026-12-27",
+  "gate": "reference",
+  "approved": [
+    "assets-source/refs/town_street/ref-1.jpg",
+    "assets-source/refs/town_street/ref-2.jpg",
+    "assets-source/refs/town_street/ref-3.jpg"
+  ],
+  "notes": "TWR1 O1: \"approved, use all recommendations\" in chat on 2026-12-27, after the review page. ref-1 is one straight street tile with its road leaving through the flat sides; ref-2 is two town streets meeting a country road, with rounded pavement ends; ref-3 is the shopfront, paving, kerb and lamp. First tiles are a straight street and a three-way junction, bends next (TWQ1 O1). The bakery and house tiles stay as they are (TWQ5 O1)."
+}
