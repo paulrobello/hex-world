@@ -593,3 +593,11 @@ Owner, 2026-12-26: "start on towns with pedestrians". Design note `docs/superpow
 - **TWQ3.** How busy. O1 about six people on a street tile, up to 200 in a world on High (recommended) / O2 about three a tile, up to 100.
 - **TWQ4.** Crossing the road. O1 not at first, crossings where cars stop come next (recommended) / O2 in the first version.
 - **TWQ5.** The bakery and house tiles. O1 leave them for now (recommended) / O2 add pavements in the first version.
+
+## The first townsperson (2026-12-27)
+
+Page https://artifacts.pardev.net/a/01a2b89e0a4b738c86dd67866d43a5ca. Branch `towns` (worktree `.claude/worktrees/towns`, not merged). Card `01a2b62c72ce`. **Waiting on the owner.**
+
+- **TPR1.** Is he right? O1 yes, make the other five to match (recommended) / O2 change something first.
+- **TPQ1.** His walk. O1 keep it (recommended) / O2 change it, for example slower or with a smaller arm swing.
+- **TPQ2.** More buildings, so a long street repeats less. O1 add three versions now: a sage-green shopfront, a cream-painted shop and a mirrored house (recommended) / O2 ship with these two and add more later.
