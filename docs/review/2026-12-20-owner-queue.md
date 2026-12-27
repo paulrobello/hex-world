@@ -579,3 +579,15 @@ Branch `worktree-agent-aae9dec4be652b6dd` at `d9e90eb`, page https://artifacts.p
 - **WLQ5.** Winter leaves. O1 a dull straw colour with snow on top, changed before the merge and shown to the owner (recommended) / O2 keep the oaks' rust red.
 - **WLQ6.** Frame cost. O1 accept (recommended) / O2 fewer leaves first, which thins the crowns.
 - **ANSWER** (owner, 2026-12-26: "approved, merge the willows with all recommendations"): WLR2, WLQ5 and WLQ6, all O1. The winter leaves turn straw before the merge.
+
+## Towns with pedestrians (2026-12-26)
+
+Owner, 2026-12-26: "start on towns with pedestrians". Design note `docs/superpowers/specs/2026-12-26-towns-design.md`, references `assets-source/refs/town_street/` and `assets-source/refs/townsfolk/`, page https://artifacts.pardev.net/a/01a2b630b17b77afb5a0c15120ea57aa. Card `01a2b62c72ce`. No modelling before approval.
+
+- **TWR1.** Use the three street pictures. O1 yes (recommended) / O2 redo some.
+- **TWR2.** Use the three people pictures (faces and proportions from ref-1 and ref-2, as ref-3 is more cartoon-like). O1 yes (recommended) / O2 redo some.
+- **TWQ1.** First tiles. O1 a straight street and a three-way junction, bends next (recommended) / O2 only the straight street / O3 also bends and a market square before anything ships.
+- **TWQ2.** Looks. O1 six, each with several clothing colours (recommended) / O2 three.
+- **TWQ3.** How busy. O1 about six people on a street tile, up to 200 in a world on High (recommended) / O2 about three a tile, up to 100.
+- **TWQ4.** Crossing the road. O1 not at first, crossings where cars stop come next (recommended) / O2 in the first version.
+- **TWQ5.** The bakery and house tiles. O1 leave them for now (recommended) / O2 add pavements in the first version.
