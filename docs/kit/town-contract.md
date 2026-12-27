@@ -24,6 +24,19 @@ Tile frame, runtime: the road runs along x through edges 0 and 3 (borders at x =
 - **Walking band** round a corner: 3.95 to 5.15 from the nearer arm's axis, always clear, with the bend eased to a radius of at least 1 m.
 - **Lamps:** on the kerb line, 3.62 from an arm's axis, clear of the walking band and of the road.
 
+## Bends
+
+Approved by the owner as the next town tiles (TWQ1 O1 and TMQ3 O1, 2026-12-27). Same references and same pieces as the street and the junction. Both keep the country bend's road, stubs, dashes and car path unchanged (`_road_bend.py`): arc centre C = (6, rho) in the runtime frame, rho = 10.392 m (wide, edges 0 and 2) and 3.464 m (sharp, edges 0 and 1).
+
+- `town_bend_120_center` and `town_bend_60_center`: the road of `road_bend_120_center` and `road_bend_60_center` with a pavement on both sides. The sharp tile keeps `road_bend_60_edge_e0` and `_e1` as its edge pieces.
+- Along each arm the pavement has the street's section and end: 3.25 to 5.30 from the arm's axis, top y = 0.20, end at 13.0 with the 1.2 m rounded corner, so `town_town_edge` fits each arm as it is.
+- **Wide, inside:** the pavement follows the arc, radii 7.142 down to 5.092 about C. **Wide, outside:** radii 13.642 to 15.692.
+- **Sharp, inside:** the two arms' pavements meet on the bisector (30 degrees). The kerb turns at its own corner, 6.5 m from the tile's centre, and the backs meet 10.6 m from it. There is no building: the ground behind stays meadow. **Sharp, outside:** radii 6.714 to 8.764 about C.
+- **Forecourt:** as at the junction, paving at y = 0.20 fills the area between the pavement and a building's straight threshold, no step.
+- **Walking band:** 3.95 to 5.15 from the road's centre line, on the arms and round both arcs, always clear. On the sharp inside it is 3.95 to 5.15 from the nearer arm's axis, eased to a radius of at least 1 m.
+- **Buildings:** the existing five, each on its own forecourt, fronts facing the road. Threshold at least 5.30 and wall at least 5.65 from the road's centre line everywhere, whole footprint (eaves and stacks included) inside the tile and clear of the others. Wide, inside: one shop, placed as at the junction (front wall 8.105 m from the centre on the bisector). Outside: as many as stand well without crowding, turned to follow the curve.
+- **Lamps:** on the kerb line, 3.62 from the road's centre line, clear of the walking band and the road.
+
 ## Buildings
 
 - **Variants** (owner TPQ2 O1, 2026-12-27): `town_shop_sage` (sage-green shopfront), `town_shop_cream` (cream-painted front) and `town_house_mirror` (mirrored left to right). Each has its original's footprint and origin, so it can stand in any of its places (`hero_variants` in `data/pieces.ron`).
