@@ -577,3 +577,4 @@ Branch `worktree-agent-aae9dec4be652b6dd` at `d9e90eb`, page https://artifacts.p
 - **WLR2.** Use the willows as they are. O1 yes (recommended) / O2 another round first: rounder arches, smoother joins at the trunk, lighter leaves.
 - **WLQ5.** Winter leaves. O1 a dull straw colour with snow on top, changed before the merge and shown to the owner (recommended) / O2 keep the oaks' rust red.
 - **WLQ6.** Frame cost. O1 accept (recommended) / O2 fewer leaves first, which thins the crowns.
+- **ANSWER** (owner, 2026-12-26: "approved, merge the willows with all recommendations"): WLR2, WLQ5 and WLQ6, all O1. The winter leaves turn straw before the merge.
