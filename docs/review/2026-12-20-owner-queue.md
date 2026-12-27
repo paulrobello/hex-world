@@ -569,6 +569,7 @@ Owner request, 2026-12-26: "I really love willow trees. Can we add some to the s
 Report `docs/perf/retime-2026-12-26/README.md`. The saved 2,066-tile world at 2560x1440, High, on the MiniMac, 12 rounds with the timing fix and an idle GPU. A storm takes the typical frame from 17.71 to 18.17 ms (+0.46) and the p95 frame from 18.15 to 18.90 ms (+0.75). The limit is 0.75 ms at p95. Single rounds read +0.21 to +1.29, 4 of 12 over, and the likely range is +0.39 to +1.04, so it is neither a pass nor a fail.
 
 - **SCQ3.** The storm's p95. O1 accept the storm as it is, and time it again before adding any storm cost (recommended) / O2 make the storm cheaper until p95 is clearly under 0.75 ms, which may change its look / O3 time more rounds first.
+- **ANSWER** (owner, 2026-12-26: "o1"): O1. The storm stays as it is. Time it again before adding any storm cost.
 
 ## Swamp willows in the game (2026-12-26)
 
