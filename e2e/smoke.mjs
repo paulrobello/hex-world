@@ -769,11 +769,27 @@ for (const query of ["?scenario=water_kit&kit_src=fixture_tiled&post=full", "?sc
       const w = s.tier?.warm;
       return s.tiles === 5 && s.play?.rising.length === 0 && w?.runs > r0 && !w.active;
     }, runs0, { timeout: 90_000, polling: 250 }).then(() => true, () => false);
-    // Fish and birds keep arriving after the tiles: switch only once the latest warm-up covers them.
-    const current = await page.waitForFunction(() => window.hexWorld.state().tier?.warm?.current === true,
-      null, { timeout: 60_000, polling: 100 }).then(() => true, () => false);
-    if (!current) fail(`${tag}: the warm-up never caught up with the pipelines: ${JSON.stringify((await page.evaluate(() => window.hexWorld.state())).tier?.warm)}`);
-    const before = await page.evaluate(() => ({ sampled: window.__sampledTextures, state: window.hexWorld.state() }));
+    // The other packs, the fish and the birds keep arriving after the tiles, and each adds pipelines:
+    // switch once all are in and the warm-up has covered them for 90 frames, longer than the idle time
+    // that starts a warm-up (STABLE_FRAMES), so a warm-up that starts with the change shows. The switch is
+    // made in the frame that saw this: pipelines arriving between two calls would be counted against it.
+    const before = await page.waitForFunction(() => {
+      const state = window.hexWorld.state();
+      const w = state.tier?.warm;
+      const settled = w?.current === true && state.boids?.pieces === "ready" && state.boids.dispatched > 0
+        && Object.values(state.packs).every((p) => p === "ready") && window.__warmPipelines === w.pipelines;
+      window.__warmPipelines = w?.pipelines;
+      window.__warmHeld = settled ? (window.__warmHeld ?? 0) + 1 : 0;
+      if (window.__warmHeld < 90) return false;
+      const sampled = structuredClone(window.__sampledTextures);
+      window.hexWorld.cmd({ cmd: "set_tier", tier: "medium" });
+      return { sampled, state };
+    }, null, { timeout: 60_000, polling: "raf" }).then((h) => h.jsonValue(), () => null);
+    if (!before) {
+      const s = await page.evaluate(() => window.hexWorld.state());
+      fail(`${tag}: the warm-up never caught up with the pipelines: ${JSON.stringify({ warm: s.tier?.warm, packs: s.packs, boids: s.boids?.pieces })}`);
+      return;
+    }
     const warm = before.state.tier?.warm;
     console.log(`${tag}: warm-up ${JSON.stringify(warm)}; kit pipelines ${JSON.stringify(before.sampled.kit.map(({ groups, ...k }) => k))}, ` +
       `water pipelines ${JSON.stringify(before.sampled.water)}`);
@@ -786,7 +802,6 @@ for (const query of ["?scenario=water_kit&kit_src=fixture_tiled&post=full", "?sc
       fail(`${tag}: no Medium water pipeline (${WATER_SAMPLED.medium.water} sampled) was warmed: ${JSON.stringify(before.sampled.water)}`);
     if (!(before.sampled.max <= clamp)) fail(`${tag}: a pipeline layout uses ${before.sampled.max} sampled textures`);
     const created = before.sampled.created;
-    await page.evaluate(() => window.hexWorld.cmd({ cmd: "set_tier", tier: "medium" }));
     // Counted when the change is drawn: the warm-up of High's pipelines that follows once play is
     // idle again creates its own.
     const drawnAt = await page.waitForFunction(() => {

@@ -39,7 +39,7 @@ use hex_render::{
 
 /// No warm-up before READY (`diag::READY_FRAME`), so it never delays it.
 pub const WARM_AFTER_FRAME: u32 = 120;
-/// Frames the pipeline count must hold, with none being created, before a warm-up starts.
+/// Frames the pipeline count and the tier must hold, with none being created, before a warm-up starts.
 pub const STABLE_FRAMES: u32 = 60;
 /// Frames a warm camera draws at least, and at most while pipelines are still being created. A new
 /// view's key gains the environment map a frame or two after it first draws (Bevy gathers its light
@@ -120,12 +120,32 @@ struct Live {
     had_sample: bool,
 }
 
+/// Frames play has drawn with no pipeline created or waiting, and no quality change.
+#[derive(Default)]
+struct Idle {
+    last: Option<(usize, QualityTier)>,
+    frames: u32,
+}
+
+impl Idle {
+    /// A quality change restarts the count: a warm-up that started with it would compile pipelines
+    /// inside the change, and for the old water variant, which trails it (`super::WaterRetier`).
+    fn tick(&mut self, cached: usize, waiting: usize, tier: QualityTier) {
+        let now = Some((cached, tier));
+        if self.last != now || waiting > 0 {
+            self.last = now;
+            self.frames = 0;
+        } else {
+            self.frames = self.frames.saturating_add(1);
+        }
+    }
+}
+
 #[derive(Default)]
 pub(super) struct WarmState {
     /// The cache size and tier the latest warm-up finished at.
     done: Option<(usize, QualityTier)>,
-    last: usize,
-    stable: u32,
+    idle: Idle,
     live: Option<Live>,
     target: Option<Handle<Image>>,
 }
@@ -255,7 +275,7 @@ pub(super) fn warm(
                 w.tiers, w.added, w.frames
             );
             state.done = Some((cached, live.from));
-            state.stable = 0;
+            state.idle.frames = 0;
             report(&mut choice, false, warmed(state.done));
         } else {
             report(&mut choice, true, false);
@@ -264,19 +284,14 @@ pub(super) fn warm(
     }
     if !restarting {
         report(&mut choice, false, warmed(state.done));
-        if cached != state.last || waiting > 0 {
-            state.last = cached;
-            state.stable = 0;
-        } else {
-            state.stable = state.stable.saturating_add(1);
-        }
+        state.idle.tick(cached, waiting, config.tier);
         let idle = config.tier_warm
             && active.0 == hex_render::Scenario::Play
             && frame.0 > WARM_AFTER_FRAME
             && matches!(kit.as_deref(), Some(PlayKit::Ready(_)))
             && !choice.rebuilding()
             && !paused.is_some_and(|p| p.0)
-            && state.stable >= STABLE_FRAMES;
+            && state.idle.frames >= STABLE_FRAMES;
         if !idle || warmed(state.done) {
             return;
         }
@@ -412,8 +427,7 @@ pub fn season_warm_key(current: WaterKey) -> WaterKey {
 pub(super) struct SeasonWarmState {
     warmed: Vec<(QualityTier, WaterKey)>,
     live: Option<(Vec<Entity>, u32, u32, (QualityTier, WaterKey))>,
-    last: usize,
-    stable: u32,
+    idle: Idle,
     switch: Option<(usize, u32)>,
     target: Option<Handle<Image>>,
 }
@@ -495,18 +509,13 @@ pub(super) fn season_warm(
         }
         return;
     }
-    if cached != state.last || waiting > 0 {
-        state.last = cached;
-        state.stable = 0;
-    } else {
-        state.stable = state.stable.saturating_add(1);
-    }
+    state.idle.tick(cached, waiting, tier);
     let idle = skip.is_none()
         && config.season_warm
         && active.0 == hex_render::Scenario::Play
         && frame.0 > WARM_AFTER_FRAME
         && matches!(kit.as_deref(), Some(PlayKit::Ready(_)))
-        && state.stable >= STABLE_FRAMES;
+        && state.idle.frames >= STABLE_FRAMES;
     let (Some(want), Some((mesh, mat)), true) = (want, sample, idle) else {
         return;
     };
@@ -602,6 +611,22 @@ mod target_tests {
                 );
             }
         }
+    }
+
+    #[test]
+    fn a_quality_change_or_a_new_pipeline_restarts_the_idle_count() {
+        let mut idle = Idle::default();
+        let mut run = |cached, waiting, tier, frames| {
+            for _ in 0..frames {
+                idle.tick(cached, waiting, tier);
+            }
+            idle.frames
+        };
+        assert!(run(9, 0, High, STABLE_FRAMES + 1) >= STABLE_FRAMES);
+        assert_eq!(run(9, 0, Medium, 1), 0, "the change itself");
+        assert_eq!(run(9, 0, Medium, 5), 5);
+        assert_eq!(run(10, 0, Medium, 1), 0, "a new pipeline");
+        assert_eq!(run(10, 1, Medium, 3), 0, "one still waiting");
     }
 
     #[test]
