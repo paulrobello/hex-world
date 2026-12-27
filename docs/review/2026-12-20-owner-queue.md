@@ -612,3 +612,11 @@ Page https://artifacts.pardev.net/a/01a2b947b7b874b091d301635d511021. Card `01a2
 - **TMQ1.** People out at night. O1 about a third by midnight, as built (recommended) / O2 more or fewer.
 - **TMQ2.** Sounds. O1 merge without, then footsteps and street sounds for approval by ear (recommended) / O2 wait for them.
 - **TMQ3.** Next for towns. O1 bends, then crossings where cars stop (recommended) / O2 crossings first / O3 something else.
+
+## Town sounds (2026-12-27)
+
+Page https://artifacts.pardev.net/a/01a2b9ef3eda764bb19cfaea0172d16d. Branch `town-sounds`, not merged. Card `01a2b9dccc3d`. **Waiting on the owner.**
+
+- **TSR1.** Footsteps, five. O1 approve all (recommended) / O2 reject, with what is wrong.
+- **TSR2.** Street sounds: milk can, window, apple crate, pigeons. O1 approve all four (recommended) / O2 name the ones to reject.
+- **TSQ1.** Footstep level beside the player. O1 as in the previews (recommended) / O2 quieter / O3 louder.
