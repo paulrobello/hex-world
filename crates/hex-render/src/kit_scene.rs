@@ -753,6 +753,10 @@ fn block_swamp_props(v: &mut Vec<Placement>) {
             ..hero(piece, 8, 1, at, yaw_deg)
         });
     }
+    // The weeping willows (refs approved 2026-12-26), as in their ref-1: crowns too wide for the rows.
+    v.push(place("swamp_base", 9, 1, 0));
+    v.push(hero("tree_willow", 9, 1, [-4.0, -1.5], 0.0));
+    v.push(hero("tree_willow_b", 9, 1, [7.0, 3.0], 180.0));
 }
 
 /// (piece, at, yaw, height) of the swamp props at (8, 1).
@@ -1374,8 +1378,8 @@ mod tests {
     use super::*;
     use hex_assets::parse_manifest;
 
-    const PINNED_LEN: usize = 331;
-    const PINNED_HASH: u64 = 0xe6ef_3bd1_fe52_5063;
+    const PINNED_LEN: usize = 334;
+    const PINNED_HASH: u64 = 0xa78f_7c0f_6706_b967;
 
     /// Every prop, tree and hero piece of the manifest is placed by [`kit_layout`] or has a
     /// `data/pieces.ron` `showcase: NotShowcased(reason)`, and no such piece is placed, so a new

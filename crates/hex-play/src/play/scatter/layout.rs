@@ -18,6 +18,7 @@ use super::bands::{
     pool_dry, pool_side, rim_band, rim_keep, ring_band, river_band, seabed, spring_nodes, sunk,
     swamp, tea, tundra, verge_band, water_prop, water_stand,
 };
+use super::lean::{LEAN_ATTEMPTS, lean_dir, leaning};
 use super::surface::{Surface, Tri, member_tris};
 use super::tables::{
     FENCE_HALF, Footprint, LANDFORMS, family, fence, fence_lines, footprint, group_footprint,
@@ -315,7 +316,11 @@ fn mask(
     // from a footprint point to the nearest sample. `stand` then checks the footprint exactly.
     let r = fp.ground + RASTER * std::f32::consts::SQRT_2;
     let disc = footprint_disc(r);
-    let border = border_reach(fp);
+    // A leaning crown is held to the border by its own outline at the dart ([`leaning`]).
+    let border = border_reach(match leaning(piece) {
+        Some(_) => Footprint { crown: 0.0, ..fp },
+        None => fp,
+    });
     // A fence hero is kept clear by its line after the darts (`layout`), not here: a mask change
     // would reshuffle every dart of the tile, the ones far from the fence too.
     let heroes: Vec<(Vec2, f32)> = def
@@ -951,7 +956,8 @@ pub(super) fn every_dart(def: &TileDef, seed: u64, ground: &Prepared) -> Layout 
         let reeds = shore.is_some() && family(piece) == "river_reeds";
         let water = water_prop(piece);
         let mut n = 0;
-        for _ in 0..ATTEMPTS * want + 64 {
+        let attempts = leaning(piece).map_or(ATTEMPTS, |_| LEAN_ATTEMPTS);
+        for _ in 0..attempts * want + 64 {
             if n == want {
                 break;
             }
@@ -1045,11 +1051,20 @@ pub(super) fn every_dart(def: &TileDef, seed: u64, ground: &Prepared) -> Layout 
                 y - sunk(def, piece)
             };
             let u = rng.unit();
+            let lean = leaning(variant_piece(piece, variant)).map(|l| (l, lean_dir(def, p, u)));
+            if lean.is_some_and(|(l, dir)| {
+                let scales = (1.0 - jitter, 1.0 + jitter);
+                !l.fits(def, &ground.surface, &out.instances, (p, y), dir, scales)
+            }) {
+                continue;
+            }
             let yaw = match (bank.is_some() || reeds || along_contour(piece))
                 .then(|| contour(&ground.surface, p))
                 .flatten()
             {
                 Some(t) => along_yaw(t, u),
+                // Quat::from_rotation_y(yaw) turns the piece's +x to (cos yaw, -sin yaw) in (x, z).
+                None if let Some((_, d)) = lean => portable_atan2(-d.y, d.x),
                 None if water && !lily(piece) => {
                     uphill_yaw(&ground.surface, p, u).unwrap_or(u * TAU)
                 }

@@ -1,7 +1,8 @@
 // Two builds' frame time on the 24-tile swamp group from the high play camera, launches alternating, uncapped, High,
 // noon: docs/checkpoints/tundra/ab.mjs over docs/checkpoints/swamp/timing.mjs's world. Each arm runs in its own
 // checkout, because a build reads assets/ from disk. A sample whose 1-minute load is over 15 before or after reruns.
-// Usage: node docs/checkpoints/swamp-rim/ab.mjs <before-checkout> <after-checkout> <out.json>   Env: ROUNDS (4), SIZE (3840x2160)
+// Usage: node docs/checkpoints/swamp-rim/ab.mjs <before-checkout> <after-checkout> <out.json>   Env: ROUNDS (4), SIZE (3840x2160),
+// CAMERA ('[[x,y,z],[x,y,z]]', position and target; the high play camera)
 import { execSync, spawn } from "node:child_process";
 import { readFile, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
@@ -11,12 +12,13 @@ const [before, after, out] = process.argv.slice(2).map((p) => resolve(p));
 const BIN = "target/release/hex-world";
 const ROUNDS = Number(process.env.ROUNDS ?? 4);
 const SIZE = process.env.SIZE ?? "3840x2160";
+const [pos, look_at] = JSON.parse(process.env.CAMERA ?? "[[142.56,78,92],[138.56,0,8]]");
 const RING = 600;
 const shots = JSON.parse(await readFile("docs/checkpoints/swamp/swamp.json", "utf8"));
 const script = resolve("target/ab.json");
 await writeFile(script, JSON.stringify([...shots.slice(0, shots.findIndex((c) => c.cmd === "camera")),
   { cmd: "set_time_of_day", hour: 12, auto: false },
-  { cmd: "camera", pos: [142.56, 78, 92.0], look_at: [138.56, 0, 8.0] },
+  { cmd: "camera", pos, look_at },
   { cmd: "wait", frames: RING + 180 }, { cmd: "dump_state", name: "ab" }, { cmd: "exit" }]));
 const BUSY = ["cargo", "rustc", "Runner.Worker", "Blender", "trunk", "toktx", "ktx"];
 const busy = () => BUSY.filter((n) => execSync(`pgrep -x ${n} || true`).toString().trim()).join(", ");

@@ -1765,18 +1765,25 @@ const RIVER_DRESSING_PROPS: &[&str] = &["river_spring_center", "reed_bed"];
 const OPEN_PORTAL_LOD0_MAX: usize = 1_800;
 const OPEN_PORTAL_PROPS: &[&str] = &["rail_tunnel_portal"];
 
+/// The swamp's weeping willows: trees at a tree's ceiling, but props, because a tree leans from its base in the wind
+/// (`foliage_wind.wesl`), which would swing a willow's top more than the tips of its curtains.
+const WILLOW_LOD0_MAX: usize = 3_000;
+const WILLOW_PROPS: &[&str] = &["tree_willow", "tree_willow_b"];
+
 /// The waterfall fall faces (rivers-at-levels spec §7, approved 2026-11-22: "Fall face LOD0 at most
 /// 4k triangles, LOD1 50%, LOD2 15%"): props, since they sit on a cliff column rather than on a tile's
 /// own border ring, with the kit-piece LOD0 ceiling.
 const WATERFALL_LOD0_MAX: usize = 4_000;
 
 /// A piece's LOD0 triangle ceiling: its kind's, `RIVER_DRESSING_LOD0_MAX` for a river dressing prop,
-/// `OPEN_PORTAL_LOD0_MAX` for an open-tunnel portal, or `WATERFALL_LOD0_MAX` for a fall face.
+/// `OPEN_PORTAL_LOD0_MAX` for an open-tunnel portal, `WILLOW_LOD0_MAX` for a willow, or `WATERFALL_LOD0_MAX` for a fall face.
 fn lod0_budget(p: &PieceEntry) -> usize {
     if p.kind == PieceKind::Prop && RIVER_DRESSING_PROPS.contains(&p.id.as_str()) {
         RIVER_DRESSING_LOD0_MAX
     } else if p.kind == PieceKind::Prop && OPEN_PORTAL_PROPS.contains(&p.id.as_str()) {
         OPEN_PORTAL_LOD0_MAX
+    } else if p.kind == PieceKind::Prop && WILLOW_PROPS.contains(&p.id.as_str()) {
+        WILLOW_LOD0_MAX
     } else if p.kind == PieceKind::Prop && waterfall_drop(&p.id).is_some() {
         WATERFALL_LOD0_MAX
     } else {
@@ -3840,6 +3847,15 @@ fn budgets_match_blender_lib() {
     assert_eq!(value("OPEN_PORTAL_PROPS"), "(\"rail_tunnel_portal\",)");
     assert_eq!(OPEN_PORTAL_PROPS, ["rail_tunnel_portal"]);
     assert_eq!(
+        value("WILLOW_LOD0_MAX").parse::<usize>().unwrap(),
+        WILLOW_LOD0_MAX
+    );
+    assert_eq!(
+        value("WILLOW_PROPS"),
+        "(\"tree_willow\", \"tree_willow_b\")"
+    );
+    assert_eq!(WILLOW_PROPS, ["tree_willow", "tree_willow_b"]);
+    assert_eq!(
         value("WATERFALL_LOD0_MAX").parse::<usize>().unwrap(),
         WATERFALL_LOD0_MAX
     );
@@ -4637,6 +4653,7 @@ fn river_dressing_lod0_budget_is_scoped_to_its_props() {
         let id = p.id.as_str();
         if !RIVER_DRESSING_PROPS.contains(&id)
             && !OPEN_PORTAL_PROPS.contains(&id)
+            && !WILLOW_PROPS.contains(&id)
             && waterfall_drop(id).is_none()
         {
             assert_eq!(lod0_budget(p), p.kind.lod0_budget(), "{}", p.id);

@@ -86,6 +86,9 @@ pub const FLAG_OLD_SNOW: u32 = 262144;
 pub const FLAG_BOG: u32 = 524288;
 /// The dark grass outside the swamp's peat, which its moss spills over (`Slot::bog_rim`, `kit_common.wesl` `bog_spill`).
 pub const FLAG_BOG_RIM: u32 = 1048576;
+/// A [`FLAG_STRAW`] slot that stays straw in winter too (`hooks::is_winter_straw`: the willows). Only
+/// `crate::season::kit_index` reads it.
+pub const FLAG_WINTER_STRAW: u32 = 2097152;
 
 /// The tunnel bore pieces: their interior slots and the road or rail surface they carry are
 /// sheltered from the weather.
@@ -212,6 +215,8 @@ pub struct SlotRequests {
     pub wildflower: bool,
     /// Grass or crop foliage that turns straw in autumn (`hooks::is_straw`).
     pub straw: bool,
+    /// Straw foliage that stays straw in winter (`hooks::is_winter_straw`).
+    pub winter_straw: bool,
     /// Takes the live wet band (`Slot::wet_band`).
     pub wet_band: bool,
     /// The band's seabed side (`Slot::wet_band_seabed`).
@@ -255,6 +260,7 @@ pub fn slot_requests(
                 .iter()
                 .any(|(name, s)| std::ptr::eq(s, slot) && crate::hooks::is_wildflower(p, name)),
         straw: crate::hooks::is_foliage(p, slot) && crate::hooks::is_straw(p),
+        winter_straw: crate::hooks::is_foliage(p, slot) && crate::hooks::is_winter_straw(p),
         wet_band: slot.wet_band,
         wet_seabed: slot.wet_band && slot.wet_band_seabed,
         wind: slot.wind.map(|a| (a, p.kind == PieceKind::Tree)),
@@ -365,6 +371,9 @@ pub fn params_for(r: &SlotRequests, hooks: KitHooks) -> KitParams {
     }
     if r.straw {
         flags |= FLAG_STRAW;
+    }
+    if r.winter_straw {
+        flags |= FLAG_WINTER_STRAW;
     }
     if r.wet_band {
         flags |= FLAG_WET_BAND;
@@ -1016,15 +1025,21 @@ mod tests {
         let station = |slot: &str| flags_of("rail_station_platform", "rail_station_flowers", slot);
         assert_ne!(station("rail_station_flowers") & FLAG_WILDFLOWER, 0);
         assert_eq!(station("b_cap") & FLAG_WILDFLOWER, 0, "the platform itself");
-        // The grasses and crops turn straw (owner SQ3 O1); leafy plants and flowers do not.
+        // The grasses and crops turn straw (owner SQ3 O1), and so do the willows' yellow leaves; other leafy
+        // plants and flowers do not.
         for id in [
             "wheat_field",
             "beach_dunegrass_b",
             "river_reeds",
             "reed_bed",
+            "tree_willow",
+            "tree_willow_b",
         ] {
             assert_ne!(flags(id, "b_tree") & FLAG_STRAW, 0, "{id}");
             assert_eq!(flags(id, "b_cap") & FLAG_STRAW, 0, "{id} cap");
+            // Only the willows stay straw in winter (owner WLQ5 O1).
+            let winter = flags(id, "b_tree") & FLAG_WINTER_STRAW != 0;
+            assert_eq!(winter, id.starts_with("tree_willow"), "{id} in winter");
         }
         for id in ["tree_oak", "hedge_run", "fern_clump", "wildflower_clump"] {
             assert_eq!(flags(id, "b_tree") & FLAG_STRAW, 0, "{id}");

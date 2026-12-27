@@ -1386,4 +1386,16 @@
     { "id": "roots_bare", "pack": "swamp", "kind": "prop", "glb": "p1/roots_bare/roots_bare.glb",
       "provenance": "assets-source/kit/roots_bare/provenance.json",
       "slots": { "roots_bare_wood": { "unique": true, "masks": true } },
-      "maps": { "albedo": "p1/dead_tree/dead_tree.albedo", "normal": "p1/dead_tree/dead_tree.normal", "orm": "p1/dead_tree/dead_tree.orm", "masks": "p1/dead_tree/dead_tree.masks" } } ] }
+      "maps": { "albedo": "p1/dead_tree/dead_tree.albedo", "normal": "p1/dead_tree/dead_tree.normal", "orm": "p1/dead_tree/dead_tree.orm", "masks": "p1/dead_tree/dead_tree.masks" } },
+    { "id": "tree_willow", "pack": "swamp", "kind": "prop", "glb": "p1/tree_willow/tree_willow.glb",
+      "provenance": "assets-source/kit/tree_willow/provenance.json",
+      "slots": {
+        "tree_willow_bark": { "unique": true, "masks": true, "wind": 0.55 },
+        "tree_willow_leaves": { "unique": true, "masks": true, "alphaCutoff": 0.5, "wind": 0.55 } },
+      "maps": { "albedo": "p1/tree_willow/tree_willow.albedo", "normal": "p1/tree_willow/tree_willow.normal", "orm": "p1/tree_willow/tree_willow.orm", "masks": "p1/tree_willow/tree_willow.masks" } },
+    { "id": "tree_willow_b", "pack": "swamp", "kind": "prop", "glb": "p1/tree_willow_b/tree_willow_b.glb",
+      "provenance": "assets-source/kit/tree_willow_b/provenance.json",
+      "slots": {
+        "tree_willow_b_bark": { "unique": true, "masks": true, "wind": 0.55 },
+        "tree_willow_b_leaves": { "unique": true, "masks": true, "alphaCutoff": 0.5, "wind": 0.55 } },
+      "maps": { "albedo": "p1/tree_willow/tree_willow.albedo", "normal": "p1/tree_willow/tree_willow.normal", "orm": "p1/tree_willow/tree_willow.orm", "masks": "p1/tree_willow/tree_willow.masks" } } ] }

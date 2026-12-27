@@ -1,0 +1,368 @@
+{
+  "pieceId": "tree_willow_b",
+  "version": 1,
+  "route": "scripted",
+  "generator": {
+    "path": "scripts/blender/kit/tree_willow_b.py",
+    "sha256": "f7b6f7fd4b37e24a66c6ba55fe6ba89157e5f2b1be90aa6e3dc6305635c45f47"
+  },
+  "generatorDeps": [
+    {
+      "path": "scripts/blender/kit/_deadwood.py",
+      "sha256": "c368f7b14ae01af88fa91adc035925a74b58f6e39098b000dccc54cce3599663"
+    },
+    {
+      "path": "scripts/blender/kit/_desert.py",
+      "sha256": "ed3ce62a7c7ef9fec0356108ada20d597a3b1798af9c129ca47b60a50a6ba1ce"
+    },
+    {
+      "path": "scripts/blender/kit/_willow.py",
+      "sha256": "2e2e306d15520ac7fa3527be8e97185e5eaa2c5fd3ee925c175628aa98e93b2e"
+    }
+  ],
+  "authoringAgent": {
+    "harness": "claude-code",
+    "model": "claude-opus-5-6"
+  },
+  "blender": "5.2.2 LTS",
+  "toolVersions": {
+    "gltfTransform": "4.5.1",
+    "meshoptimizer": "1.3.0",
+    "ktxSoftware": "ktx version: v4.4.2",
+    "node": "v26.15.1"
+  },
+  "bake": {
+    "bakeStats": {
+      "alphaCoverageByMip": {
+        "body_0": [
+          0.312,
+          0.407,
+          0.467,
+          0.56,
+          0.625,
+          0.65
+        ],
+        "body_1": [
+          0.322,
+          0.416,
+          0.481,
+          0.558,
+          0.591,
+          0.675
+        ],
+        "body_2": [
+          0.273,
+          0.356,
+          0.408,
+          0.493,
+          0.523,
+          0.575
+        ],
+        "body_3": [
+          0.303,
+          0.39,
+          0.448,
+          0.531,
+          0.58,
+          0.525
+        ],
+        "tip_0": [
+          0.268,
+          0.346,
+          0.393,
+          0.456,
+          0.492,
+          0.578,
+          0.438
+        ],
+        "tip_1": [
+          0.263,
+          0.341,
+          0.388,
+          0.453,
+          0.504,
+          0.531,
+          0.438
+        ],
+        "tip_2": [
+          0.213,
+          0.277,
+          0.321,
+          0.389,
+          0.426,
+          0.391,
+          0.375
+        ],
+        "tip_3": [
+          0.277,
+          0.362,
+          0.418,
+          0.5,
+          0.551,
+          0.453,
+          0.562
+        ]
+      },
+      "buryM": 0.45,
+      "cards": [
+        111,
+        68,
+        32
+      ],
+      "cleanBarkLuma": 0.402,
+      "slotTris": [
+        [
+          944,
+          1046
+        ],
+        [
+          455,
+          408
+        ],
+        [
+          140,
+          128
+        ]
+      ]
+    },
+    "blender": "5.2.2 LTS",
+    "channels": {
+      "albedo": {
+        "colorspace": "srgb",
+        "size": 1024
+      },
+      "masks": {
+        "colorspace": "linear",
+        "size": 256
+      },
+      "normal": {
+        "colorspace": "linear",
+        "size": 512
+      },
+      "orm": {
+        "colorspace": "linear",
+        "size": 512
+      }
+    },
+    "device": "none (numpy-drawn atlas, no Cycles bake)",
+    "lod2Drops": {},
+    "marginPx": 0,
+    "receiverSignature": "30aa4021ec53ebd00d7df45c540c401c3882a83a04b7d1b948b57b3fb4e6962e",
+    "samples": 0,
+    "shape": {
+      "colliderReach": 0.88,
+      "reach": 4.386,
+      "x": [
+        -3.02,
+        3.957
+      ],
+      "y": [
+        -3.452,
+        3.424
+      ],
+      "z": [
+        -0.45,
+        5.896
+      ]
+    },
+    "skipped": false,
+    "texelDensityPxPerM": {
+      "tree_willow_b_bark": {
+        "max": 684.1,
+        "median": 393,
+        "min": 186
+      },
+      "tree_willow_b_leaves": {
+        "max": 630.5,
+        "median": 306.4,
+        "min": 267.2
+      }
+    }
+  },
+  "lods": [
+    {
+      "lod": 0,
+      "tris": 1990,
+      "ratio": 1
+    },
+    {
+      "lod": 1,
+      "tris": 863,
+      "ratio": 0.43366834170854274
+    },
+    {
+      "lod": 2,
+      "tris": 268,
+      "ratio": 0.13467336683417086
+    }
+  ],
+  "collider": {
+    "node": "tree_willow_b_collider"
+  },
+  "sockets": [],
+  "pivot": "hex_center",
+  "texelDensityPxPerM": {
+    "tree_willow_b_bark": {
+      "max": 684.1,
+      "median": 393,
+      "min": 186
+    },
+    "tree_willow_b_leaves": {
+      "max": 630.5,
+      "median": 306.4,
+      "min": 267.2
+    }
+  },
+  "compression": {
+    "meshopt": "EXT_meshopt_compression QUANTIZE (FLOAT attributes)",
+    "budgets": {
+      "class": "piece",
+      "ktxMax": 1500000,
+      "ktxBytes": {
+        "bc7": 0,
+        "astc": 0
+      },
+      "glbBytes": 176440
+    },
+    "textureEncodes": []
+  },
+  "derivedFiles": [
+    {
+      "path": "assets/kit/p1/tree_willow_b/tree_willow_b.glb",
+      "sha256": "af3647eb30bae5bf7e65a8bf387216ead34e41e631f5520eb6ff4887a36323b8",
+      "bytes": 176440
+    },
+    {
+      "path": "assets/kit/p1/tree_willow/tree_willow.albedo.bc7.ktx2",
+      "sha256": "551baf469bd2a2a9040fd10943b71e522ede5403dcb3555b16c577cffda16c62",
+      "bytes": 852402
+    },
+    {
+      "path": "assets/kit/p1/tree_willow/tree_willow.albedo.astc.ktx2",
+      "sha256": "646082d3af19df64cbe7382a20ed080767ff951d2994993639f2f01271f01440",
+      "bytes": 868514
+    },
+    {
+      "path": "assets/kit/p1/tree_willow/tree_willow.albedo.png",
+      "sha256": "87910a70bc29feddcd4011c7c8bb10d4481f8793066c9159d2a20a751246df04",
+      "bytes": 1410432
+    },
+    {
+      "path": "assets/kit/p1/tree_willow/tree_willow.masks.bc7.ktx2",
+      "sha256": "4f9b2fa552df7a4c915730ea077786f9eb6274f33d00163c72ace85ea693a1bf",
+      "bytes": 9676
+    },
+    {
+      "path": "assets/kit/p1/tree_willow/tree_willow.masks.astc.ktx2",
+      "sha256": "815e75a90618d42d4e32dd8fbcc53412bf06a0b6e7b5b9bf15d20aa521737f48",
+      "bytes": 10068
+    },
+    {
+      "path": "assets/kit/p1/tree_willow/tree_willow.masks.png",
+      "sha256": "9db9bbbf12793afe67e6071cacea66b73e394724f460d552ef91d504f13179be",
+      "bytes": 12036
+    },
+    {
+      "path": "assets/kit/p1/tree_willow/tree_willow.normal.bc7.ktx2",
+      "sha256": "9f0257df34672341dc459846ff35534aec5651d4a2abe12ab99370732b5dd766",
+      "bytes": 259291
+    },
+    {
+      "path": "assets/kit/p1/tree_willow/tree_willow.normal.astc.ktx2",
+      "sha256": "ba91e4f7c599bfa716e8de04da2fd5b1d71935b9c84829fd51559d0ab2354c7f",
+      "bytes": 255979
+    },
+    {
+      "path": "assets/kit/p1/tree_willow/tree_willow.normal.png",
+      "sha256": "930efaea818f78cda1f059ea54fa0f92abc939b1faa47521c3f0a5bc5d79088e",
+      "bytes": 492972
+    },
+    {
+      "path": "assets/kit/p1/tree_willow/tree_willow.orm.bc7.ktx2",
+      "sha256": "1c89e6f1945b8ccfbaf21e5f4f04605b37d194fc4863bdfd8f21d8887fb877dd",
+      "bytes": 142694
+    },
+    {
+      "path": "assets/kit/p1/tree_willow/tree_willow.orm.astc.ktx2",
+      "sha256": "bfbd8d1e662e5ffc974ba326ce20990d3e5f176481a302f475296705878925df",
+      "bytes": 146810
+    },
+    {
+      "path": "assets/kit/p1/tree_willow/tree_willow.orm.png",
+      "sha256": "1f9fc0a671029e8f2be29e744722e7cf418def29f9f2f2a1777f71833fb02277",
+      "bytes": 203351
+    }
+  ],
+  "references": [
+    {
+      "path": "assets-source/refs/swamp_willow/ref-1.jpg",
+      "sha256": "a61619105176161007033be8ecab82cd92b0b1b0c3f197811d09e0deac3747b9",
+      "sourceSha256": "65a3d17dce7275c80533278e0a8736c6c7b17cfa14d8e3f0b94f778b45f0d109",
+      "provider": "higgsfield",
+      "model": "nano_banana_pro",
+      "jobId": "f628cc06-56f8-418d-b7c8-ae8f28346ee7",
+      "prompt": "Two separate weeping willow trees stand well apart on the plain grey studio floor, each with a soft contact shadow and nothing else around them. The left tree is an old broad weeping willow with a short thick leaning trunk in deeply furrowed grey-brown bark, moss low on the trunk, flared roots, a few heavy limbs that arch up and outward, and a broad domed crown. The right tree is a smaller weeping willow, about two thirds as tall, with a slimmer trunk that leans more and a lopsided, thinner crown. From every limb of both trees hang many long thin drooping twigs, and each twig carries dozens of small narrow pointed willow leaves in soft olive green, so the crown is a full, feathery fall of fine foliage that reaches almost to the ground, gathered into soft clumps with gaps where the trunk and limbs show through. Both whole trees are centred in frame, seen from the front-left from a slightly raised three-quarter angle. The picture shows only the two trees on the plain backdrop, a clean photoreal 3D computer graphics render, stylized-real diorama miniature, real PBR materials, slightly exaggerated proportions, soft noon sun, neutral grey studio background"
+    },
+    {
+      "path": "assets-source/refs/swamp_willow/ref-2.jpg",
+      "sha256": "c4a5cbe00eaa14d5aa19f080df006e2c267c3c9d001b9ad6aa852dfa51ae3f0e",
+      "sourceSha256": "b19c21c18f749ace728f7ff4924e65967e00d79bcc7473003664b741c197f57d",
+      "provider": "higgsfield",
+      "model": "nano_banana_pro",
+      "jobId": "a77cf481-ab59-4c5d-9c84-6dab081a1dcc",
+      "prompt": "A single regular hexagonal diorama tile with exactly six straight flat edges, centred in frame, 32 m across, flat-topped so one flat side faces the camera along the bottom of the frame. The whole middle of the tile is low wet swamp ground, dark brown-black peat with a damp sheen under a broken carpet of deep green moss, and a few still shallow pools of dark tea-coloured water with mirror-calm surfaces and soft irregular mossy banks. A narrow irregular band of lush green meadow grass runs all the way round the tile along all six edges and grows taller, patchier and darker where it meets the peat. At the edge of the largest pool stands one old weeping willow with a short thick leaning trunk in deeply furrowed grey-brown bark, moss low on the trunk, flared roots, a few heavy limbs that arch up and outward, and a broad domed crown from which long slender curtains of narrow soft olive-green leaves hang almost to the ground, the curtains parting in places so the trunk and limbs show between them, about 9 m tall, its leaves trailing just above the water and mirrored in it. Across the tile stand one bare grey dead tree about 6 m tall, a few clumps of reeds and cattails at the pool edges and a fallen mossy log, with plenty of open ground and water between them. Under the ground, the hexagon side walls show a thin grass lip over dark root-filled topsoil that darkens softly downward into a near-black foot, one continuous dark earth. One small hiker figure about 1.7 m tall in a red jacket stands on the moss for scale. The whole tile is a clean photoreal 3D computer graphics render, stylized-real diorama miniature, real PBR materials, slightly exaggerated proportions, soft noon sun, neutral grey studio background, high camera looking down at about 65 degrees elevation so all six hexagon edges read clearly, soil strata visible on the front side walls"
+    },
+    {
+      "path": "assets-source/refs/swamp_willow/ref-3.jpg",
+      "sha256": "5441f88ed425523bf207b4b4d944e379b0879e0f21c9cdd09abd9d198f9e68fe",
+      "sourceSha256": "9c24e312ac8f2577bdf3035f350b220f8acd754cd4730e324c5871453e208eb9",
+      "provider": "higgsfield",
+      "model": "nano_banana_pro",
+      "jobId": "a85c6607-379d-41a0-886d-ccb098d61365",
+      "prompt": "Close-up of the lower crown and trunk of a stylized-real weeping willow on a plain neutral grey studio backdrop: deeply furrowed grey-brown bark with patches of green moss, a heavy arching limb, and long hanging twigs, each carrying many narrow pointed leaves, soft olive green on top and paler silvery green underneath, gathered into clear separate ribbons with gaps between them. A clean photoreal 3D computer graphics render, stylized-real diorama miniature, real PBR materials, slightly exaggerated proportions, soft noon sun, neutral grey studio background"
+    }
+  ],
+  "license": "MIT (original work, Hex World repo)",
+  "validation": {
+    "pass": true,
+    "date": "2026-12-27T01:06:14.105Z",
+    "checks": [
+      "kit_gate geometry",
+      "kit_gate textures",
+      "kit_gate bevy reimport",
+      "blender reimport sockets",
+      "six-view render"
+    ]
+  },
+  "approvals": [
+    {
+      "who": "Paul Robello (owner)",
+      "when": "2026-12-26",
+      "gate": "reference",
+      "approved": [
+        "assets-source/refs/swamp_willow/ref-1.jpg",
+        "assets-source/refs/swamp_willow/ref-2.jpg",
+        "assets-source/refs/swamp_willow/ref-3.jpg"
+      ],
+      "notes": "WLR1 and WLQ1 to WLQ4, all O1: \"approved, build the willows with all recommendations\" in chat, after the review page. Two trees as in ref-1: the old broad one about 9 m tall and the smaller leaning one about 6 m. ref-2 shows the broad one beside a pool with its leaves trailing over the water; ref-3 is the bark, the moss and the hanging leaves. Runtime scatter, never baked into the tile: about one willow on every two swamp tiles, mostly beside the pools and leaning over the water where there is room, now and then on the plain tile."
+    },
+    {
+      "who": "pending (owner)",
+      "when": null,
+      "gate": "piece",
+      "status": "pending",
+      "revision": "swamp willows, first review build",
+      "requested": "2026-12-26",
+      "notes": "Pending owner review; not an approval. The smaller leaning, lopsided willow, about 6 m tall; it borrows tree_willow's maps. Runtime scatter prop, refs assets-source/refs/swamp_willow (WLR1, WLQ1 to WLQ4). Review the sheet docs/checkpoints/swamp-willow/sheet.jpg and pair.jpg. The six-view renders draw the leaf cards solid, without their cut-out."
+    },
+    {
+      "who": "Paul Robello (owner)",
+      "when": "2026-12-26",
+      "gate": "piece",
+      "status": "approved",
+      "revision": "swamp willows, first review build",
+      "requested": "2026-12-26",
+      "notes": "Approved in chat (\"approved, merge the willows with all recommendations\") on 2026-12-26, after the in-engine review page: WLR2, WLQ5 and WLQ6, all O1. The winter leaves turned a dull straw afterwards (WLQ5), in the shader only. Evidence: docs/checkpoints/swamp-willow/sheet.jpg."
+    }
+  ]
+}

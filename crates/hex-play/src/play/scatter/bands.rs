@@ -527,6 +527,8 @@ pub fn level_within(piece: &str) -> Option<f32> {
         "roots_bare" => Some(0.06),
         // Its outer cards root 0.95 m out and 0.04 m deep, so on a steeper flank their feet would hang.
         "sedge_tuft" | "swamp_tuft" => Some(0.05),
+        // A willow's roots run 0.55 m deep, 0.45 the small one's (`_willow.py` `bury`).
+        "tree_willow" => Some(0.22),
         _ => None,
     }
 }
@@ -565,9 +567,14 @@ pub fn swamp(piece: &str) -> bool {
 }
 
 /// On a tile with tea pools, how far (m) past the nearest waterline `piece`'s centre lies: a mossy log lies along a
-/// pool's bank (ref-1), where an end may dip into the water.
+/// pool's bank (ref-1), where an end may dip into the water, and a willow stands dry behind it, near enough to lean over.
 pub fn pool_side(def: &TileDef, piece: &str) -> Option<(f32, f32)> {
-    (tea(def) && family(piece) == "log_mossy").then_some((0.45, 1.0))
+    match family(piece) {
+        _ if !tea(def) => None,
+        "log_mossy" => Some((0.45, 1.0)),
+        "tree_willow" => Some((0.9, 2.6)),
+        _ => None,
+    }
 }
 
 /// Whether `def`'s still pools are the swamp's.

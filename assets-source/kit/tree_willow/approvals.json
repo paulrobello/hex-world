@@ -1,0 +1,20 @@
+[
+  {
+    "who": "pending (owner)",
+    "when": null,
+    "gate": "piece",
+    "status": "pending",
+    "revision": "swamp willows, first review build",
+    "requested": "2026-12-26",
+    "notes": "Pending owner review; not an approval. The old broad weeping willow, about 9 m tall, leaning over its pool. Runtime scatter prop, refs assets-source/refs/swamp_willow (WLR1, WLQ1 to WLQ4). Review the sheet docs/checkpoints/swamp-willow/sheet.jpg and pair.jpg. The six-view renders draw the leaf cards solid, without their cut-out."
+  },
+  {
+    "who": "Paul Robello (owner)",
+    "when": "2026-12-26",
+    "gate": "piece",
+    "status": "approved",
+    "revision": "swamp willows, first review build",
+    "requested": "2026-12-26",
+    "notes": "Approved in chat (\"approved, merge the willows with all recommendations\") on 2026-12-26, after the in-engine review page: WLR2, WLQ5 and WLQ6, all O1. The winter leaves turned a dull straw afterwards (WLQ5), in the shader only. Evidence: docs/checkpoints/swamp-willow/sheet.jpg."
+  }
+]

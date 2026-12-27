@@ -1,0 +1,319 @@
+{
+  "command": [
+    "target/release/hex-world",
+    "--script",
+    "/Users/probello/scratch/hexw-willow/docs/checkpoints/swamp-willow/swamp-willow.json",
+    "--size",
+    "1600x1000",
+    "--seed",
+    "1",
+    "--fps",
+    "off",
+    "--tilt",
+    "off",
+    "--scenario",
+    "play",
+    "--clock",
+    "fixed",
+    "--water_clock",
+    "fixed",
+    "--diag"
+  ],
+  "env": {},
+  "attempts": [
+    {
+      "load_before": [
+        17.6,
+        15.81,
+        8.77
+      ],
+      "exit": 0,
+      "timed_out": false,
+      "seconds": 155.2,
+      "load_after": [
+        4.4,
+        10.91,
+        7.94
+      ],
+      "frames": {
+        "ref-angle": {
+          "mean": 0.221,
+          "luma": 0.241,
+          "contrast": 0.2137,
+          "problem": null
+        },
+        "ref-angle-back": {
+          "mean": 0.1472,
+          "luma": 0.1565,
+          "contrast": 0.2946,
+          "problem": null
+        },
+        "broad-side": {
+          "mean": 0.172,
+          "luma": 0.1848,
+          "contrast": 0.253,
+          "problem": null
+        },
+        "broad-2": {
+          "mean": 0.1343,
+          "luma": 0.1453,
+          "contrast": 0.2811,
+          "problem": null
+        },
+        "small": {
+          "mean": 0.1797,
+          "luma": 0.1987,
+          "contrast": 0.2409,
+          "problem": null
+        },
+        "plain-tile": {
+          "mean": 0.1627,
+          "luma": 0.177,
+          "contrast": 0.2879,
+          "problem": null
+        },
+        "lone-pool-50": {
+          "mean": 0.306,
+          "luma": 0.3613,
+          "contrast": 0.0852,
+          "problem": null
+        },
+        "lone-pool-110": {
+          "mean": 0.2208,
+          "luma": 0.2585,
+          "contrast": 0.0835,
+          "problem": null
+        },
+        "broad-50": {
+          "mean": 0.2928,
+          "luma": 0.3193,
+          "contrast": 0.1257,
+          "problem": null
+        },
+        "broad-110": {
+          "mean": 0.2286,
+          "luma": 0.2464,
+          "contrast": 0.1355,
+          "problem": null
+        },
+        "broad-180-lod1": {
+          "mean": 0.1437,
+          "luma": 0.1541,
+          "contrast": 0.1677,
+          "problem": null
+        },
+        "broad-440-lod2": {
+          "mean": 0.0885,
+          "luma": 0.0936,
+          "contrast": 0.2419,
+          "problem": null
+        },
+        "group": {
+          "mean": 0.2136,
+          "luma": 0.236,
+          "contrast": 0.1528,
+          "problem": null
+        },
+        "over-water": {
+          "mean": 0.1856,
+          "luma": 0.2022,
+          "contrast": 0.2391,
+          "problem": null
+        },
+        "wind-0": {
+          "mean": 0.1856,
+          "luma": 0.2022,
+          "contrast": 0.2545,
+          "problem": null
+        },
+        "wind-1": {
+          "mean": 0.1849,
+          "luma": 0.2014,
+          "contrast": 0.2461,
+          "problem": null
+        },
+        "wind-2": {
+          "mean": 0.1854,
+          "luma": 0.2019,
+          "contrast": 0.2413,
+          "problem": null
+        },
+        "wind-3": {
+          "mean": 0.1845,
+          "luma": 0.201,
+          "contrast": 0.2432,
+          "problem": null
+        },
+        "over-water-low": {
+          "mean": 0.198,
+          "luma": 0.2166,
+          "contrast": 0.2346,
+          "problem": null
+        },
+        "eye-under": {
+          "mean": 0.1431,
+          "luma": 0.1452,
+          "contrast": 0.2664,
+          "problem": null
+        },
+        "eye-trunk": {
+          "mean": 0.1464,
+          "luma": 0.151,
+          "contrast": 0.2407,
+          "problem": null
+        },
+        "eye-away": {
+          "mean": 0.2082,
+          "luma": 0.2082,
+          "contrast": 0.1847,
+          "problem": null
+        },
+        "seam-swamp": {
+          "mean": 0.199,
+          "luma": 0.22,
+          "contrast": 0.2268,
+          "problem": null
+        },
+        "seam-meadow": {
+          "mean": 0.2753,
+          "luma": 0.3145,
+          "contrast": 0.1879,
+          "problem": null
+        },
+        "seam-forest": {
+          "mean": 0.2031,
+          "luma": 0.2305,
+          "contrast": 0.2651,
+          "problem": null
+        },
+        "seam-desert": {
+          "mean": 0.3358,
+          "luma": 0.364,
+          "contrast": 0.1502,
+          "problem": null
+        },
+        "seam-tundra": {
+          "mean": 0.2343,
+          "luma": 0.257,
+          "contrast": 0.1854,
+          "problem": null
+        },
+        "seam-road": {
+          "mean": 0.2331,
+          "luma": 0.2609,
+          "contrast": 0.1905,
+          "problem": null
+        },
+        "seam-road-plain": {
+          "mean": 0.2576,
+          "luma": 0.2909,
+          "contrast": 0.2136,
+          "problem": null
+        },
+        "raised": {
+          "mean": 0.1747,
+          "luma": 0.1935,
+          "contrast": 0.1686,
+          "problem": null
+        },
+        "rain-ref-angle": {
+          "mean": 0.1403,
+          "luma": 0.1496,
+          "contrast": 0.2215,
+          "problem": null
+        },
+        "rain-group": {
+          "mean": 0.1602,
+          "luma": 0.1724,
+          "contrast": 0.2261,
+          "problem": null
+        },
+        "night-ref-angle": {
+          "mean": 0.0769,
+          "luma": 0.0776,
+          "contrast": 0.1914,
+          "problem": null
+        },
+        "night-group": {
+          "mean": 0.0763,
+          "luma": 0.0784,
+          "contrast": 0.1419,
+          "problem": null
+        },
+        "spring-ref-angle": {
+          "mean": 0.2218,
+          "luma": 0.243,
+          "contrast": 0.2092,
+          "problem": null
+        },
+        "spring-broad-50": {
+          "mean": 0.2931,
+          "luma": 0.3198,
+          "contrast": 0.1238,
+          "problem": null
+        },
+        "spring-group": {
+          "mean": 0.2148,
+          "luma": 0.2373,
+          "contrast": 0.1583,
+          "problem": null
+        },
+        "summer-ref-angle": {
+          "mean": 0.2219,
+          "luma": 0.2419,
+          "contrast": 0.2114,
+          "problem": null
+        },
+        "summer-broad-50": {
+          "mean": 0.2929,
+          "luma": 0.3194,
+          "contrast": 0.1238,
+          "problem": null
+        },
+        "summer-group": {
+          "mean": 0.2142,
+          "luma": 0.2366,
+          "contrast": 0.1578,
+          "problem": null
+        },
+        "autumn-ref-angle": {
+          "mean": 0.2223,
+          "luma": 0.2419,
+          "contrast": 0.2095,
+          "problem": null
+        },
+        "autumn-broad-50": {
+          "mean": 0.293,
+          "luma": 0.3194,
+          "contrast": 0.123,
+          "problem": null
+        },
+        "autumn-group": {
+          "mean": 0.2147,
+          "luma": 0.2368,
+          "contrast": 0.158,
+          "problem": null
+        },
+        "winter-ref-angle": {
+          "mean": 0.5075,
+          "luma": 0.5082,
+          "contrast": 0.1301,
+          "problem": null
+        },
+        "winter-broad-50": {
+          "mean": 0.6092,
+          "luma": 0.6115,
+          "contrast": 0.0588,
+          "problem": null
+        },
+        "winter-group": {
+          "mean": 0.6023,
+          "luma": 0.6032,
+          "contrast": 0.0673,
+          "problem": null
+        }
+      },
+      "problems": []
+    }
+  ]
+}

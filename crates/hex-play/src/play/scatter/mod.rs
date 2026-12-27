@@ -61,6 +61,8 @@
 //!   `swamp_pool`'s pools ([`pool_band`]), and its mossy logs lie along a bank ([`pool_side`]). Dead trees, stumps,
 //!   roots and sedge ([`swamp`], P6) stand on the open peat and moss ([`PEAT_FLOOR`]). All but the cattails keep their
 //!   whole footprint [`PEAT_BORDER`] inside the border.
+//!   Weeping willows ([`leaning`], owner WLR1) stand on a bank and lean over its pool, on a few tiles without one
+//!   any way; their whole crown keeps inside the tile, off the dead trees and over the ground and the water.
 //! - **Ground.** An instance stands only on its piece's floor slots ([`floor_slots`]) of the topmost
 //!   LOD0 surface of the tile's base, centre and lane edge pieces, sampled the way the kit gate's
 //!   `surface_at` does: trees on `forest_base_floor` (the litter), rocks and wildflowers on either
@@ -90,6 +92,7 @@
 mod bands;
 mod falls;
 mod layout;
+mod lean;
 mod surface;
 mod sync;
 mod tables;
@@ -125,6 +128,7 @@ pub use layout::{
     lane_clearance, lanes, layout, prepare, ring_seed, turn, vary_noise,
 };
 pub(crate) use layout::{Rng, polyline_distance, portable_atan2};
+pub use lean::{CROWN_BORDER, HEM_GAP, Leaning, leaning};
 pub use surface::{Surface, Tri, ground_pieces, member_tris};
 pub(crate) use surface::{ground_tris, kit_tris};
 pub(crate) use sync::Ground;

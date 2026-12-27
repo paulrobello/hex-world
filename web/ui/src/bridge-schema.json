@@ -1647,7 +1647,8 @@
           "stump_hollow",
           "roots_bare",
           "sedge_swamp",
-          "swamp_tuft"
+          "swamp_tuft",
+          "tree_willow"
         ],
         "stopped": [
           false,
@@ -1725,7 +1726,8 @@
           "roots_bare",
           "river_reeds",
           "sedge_swamp",
-          "swamp_tuft"
+          "swamp_tuft",
+          "tree_willow"
         ],
         "stopped": [
           false,

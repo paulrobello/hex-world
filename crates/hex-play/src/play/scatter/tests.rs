@@ -28,7 +28,7 @@ use bevy::prelude::*;
 use hex_core::{Axial, HEX_RADIUS, NetworkKind, ScatterRule, TileCatalog, TileDef, cell_seed};
 
 use super::super::{APOTHEM, KitPart};
-use super::{bands::*, falls::*, layout::*, surface::*, sync::*, tables::*};
+use super::{bands::*, falls::*, layout::*, lean::*, surface::*, sync::*, tables::*};
 use crate::water::tiles::Coastline;
 use hex_render::kit_runtime::{MANIFEST, piece_rotation};
 
@@ -791,7 +791,12 @@ fn no_instance_on_an_excluded_slot_for_every_mvp_tile_and_rotation() {
                         }
                     }
                     let p = inst.pos.xz();
-                    assert!(hex_reach(p) <= border_reach(fp) + 0.2, "{} border", def.id);
+                    // A leaning crown is no disc: `willows_find_room_and_lean_over_the_pools` holds its outline in.
+                    let rim = match leaning(inst.piece(piece)) {
+                        Some(_) => Footprint { crown: 0.0, ..fp },
+                        None => fp,
+                    };
+                    assert!(hex_reach(p) <= border_reach(rim) + 0.2, "{} border", def.id);
                     // Every piece a hero slot may draw at any cell is cleared, a fence by
                     // its line.
                     for line in fence_lines(&def) {
@@ -3579,8 +3584,8 @@ fn layout_hash(tile: &str, keep: impl Fn(&str) -> bool) -> (usize, String) {
 }
 
 /// Where the props of the desert, the tundra and the swamp stood before rim tufts joined their rules
-/// (`ce8632d`, `1e7ac72`, `0627fd5`), and where the approved straw and sedge stand: a later rim piece or a
-/// change to the shared rim rule moves none of them.
+/// (`ce8632d`, `1e7ac72`, `0627fd5`), and where the approved straw, sedge and swamp tufts stand (the last at
+/// `d4a48c6`, before the willows): a later rim piece, a change to the shared rim rule or a willow moves none of them.
 #[test]
 fn rim_tufts_move_no_other_prop() {
     for (tile, n, hash) in [
@@ -3589,12 +3594,14 @@ fn rim_tufts_move_no_other_prop() {
         ("swamp", 3018, "3b2bde9a96cb1361"),
         ("swamp_pool", 12266, "857afd5fd9c4d627"),
     ] {
-        let got = layout_hash(tile, |p| rim_band(p).is_none());
+        let got = layout_hash(tile, |p| rim_band(p).is_none() && leaning(p).is_none());
         assert_eq!((got.0, got.1.as_str()), (n, hash), "{tile}");
     }
     for (tile, n, hash) in [
         ("desert", 9188, "b1b9e290b90d7738"),
         ("tundra", 21280, "eb0aa303b5f7c373"),
+        ("swamp", 15325, "2080c74b3bb68a6c"),
+        ("swamp_pool", 15330, "ac96dfab137c25e4"),
     ] {
         let got = layout_hash(tile, |p| rim_band(p).is_some());
         assert_eq!((got.0, got.1.as_str()), (n, hash), "{tile}'s tufts");
@@ -3845,7 +3852,7 @@ fn tufts_follow_a_neighbour(tile: &str, beside_it: &str) {
 /// The swamp's dressing sits on the mounds and the pools' banks.
 #[test]
 fn swamp_dressing_is_seated_on_the_mounds() {
-    for (tile, pieces) in [("swamp", 7), ("swamp_pool", 9)] {
+    for (tile, pieces) in [("swamp", 9), ("swamp_pool", 11)] {
         let placed = seated(tile);
         assert_eq!(
             placed.len(),
@@ -3878,8 +3885,9 @@ fn swamp_dressing_is_sparse_and_keeps_to_its_ground() {
                 }
                 *count.entry(piece).or_default() += 1;
                 let p = i.pos.xz();
+                let piece = i.piece(piece);
                 let past = crate::water::tiles::still_pool_past(&def.pools, p);
-                if piece == "river_reeds" {
+                if family(piece) == "river_reeds" {
                     assert!((-0.3..=POOL_REACH).contains(&past.unwrap()), "{past:?}");
                     reeds.push(p);
                     continue;
@@ -3923,4 +3931,140 @@ fn swamp_dressing_is_sparse_and_keeps_to_its_ground() {
             assert!(near * 10 > count["river_reeds"] * 8, "{near} in clumps");
         }
     }
+}
+
+/// Each leaning crown's outline holds every LOD of its piece, within 0.1 m on every side, and no curtain hangs lower
+/// than its hem says.
+#[test]
+fn crowns_match_the_kit() {
+    for piece in ["tree_willow", "tree_willow_b"] {
+        let crown = leaning(piece).unwrap();
+        for k in 0..12 {
+            let d = Quat::from_rotation_y(-(k as f32) * std::f32::consts::PI / 6.0) * Vec3::X;
+            let along = |q: Vec2| q.dot(d.xz());
+            let kit = (0..3)
+                .flat_map(|l| glb_mesh_tris(piece, &format!("lod{l}")).unwrap())
+                .flat_map(|(t, _)| t)
+                .map(|p| along(Vec2::new(p[0], p[2])))
+                .fold(f32::MIN, f32::max);
+            let ours = crown.crown.map(|q| along(Vec2::from(q)));
+            let ours = ours.into_iter().fold(f32::MIN, f32::max);
+            assert!(
+                (kit..kit + 0.1).contains(&ours),
+                "{piece} {k}: {ours} for {kit}"
+            );
+        }
+        for (t, slot) in (0..3).flat_map(|l| glb_mesh_tris(piece, &format!("lod{l}")).unwrap()) {
+            for p in t.iter().filter(|_| slot.ends_with("_leaves")) {
+                assert!(p[1] >= crown.hem_at(p[0]) - 1e-3, "{piece}: {p:?}");
+            }
+        }
+    }
+}
+
+/// The willows (owner WLR1, WLQ1 to WLQ4) over 256 tiles of each kind: about one on every two swamp tiles, most of
+/// them by a pool and leaning over it with a dry trunk; every crown inside its tile, off the dead trees, and no leaf of
+/// any LOD in the ground or the water.
+#[test]
+fn willows_find_room_and_lean_over_the_pools() {
+    let c = catalog();
+    let tiles = 256;
+    let mut on = BTreeMap::new();
+    let leaves: BTreeMap<&str, Vec<Vec3>> = ["tree_willow", "tree_willow_b"]
+        .into_iter()
+        .map(|piece| {
+            let all = (0..3).flat_map(|l| glb_mesh_tris(piece, &format!("lod{l}")).unwrap());
+            let all = all.filter(|(_, slot)| slot.ends_with("_leaves"));
+            (piece, all.flat_map(|(t, _)| t).map(Vec3::from).collect())
+        })
+        .collect();
+    for id in ["swamp", "swamp_pool"] {
+        let def = c.get(id).unwrap();
+        let g = prepared(def).unwrap();
+        let rule = rule_of(def, "tree_willow");
+        assert_eq!(
+            usize::from(rule) + 1,
+            def.props.scatter.len(),
+            "the last rule"
+        );
+        let mut without = def.clone();
+        without.props.scatter.pop();
+        let bare = prepared(&without).unwrap();
+        let water = def.pools.iter().map(|d| d.waterline).reduce(f32::max);
+        let (mut planned, mut placed, mut over) = (0, [0, 0], 0);
+        for q in 0..tiles {
+            let seed = cell_seed(1, Axial::new(q, 2 * q));
+            let l = layout(def, seed, &g);
+            planned += l.planned[usize::from(rule)];
+            // Every other prop stands where it stands on a tile without the rule; only the rise's ranks differ.
+            let still = |l: Layout| -> Vec<Instance> {
+                let all = l.instances.into_iter().filter(|i| i.rule != rule);
+                all.map(|i| Instance { order: 0, ..i }).collect()
+            };
+            assert_eq!(still(l.clone()), still(layout(&without, seed, &bare)));
+            for i in l.instances.iter().filter(|i| i.rule == rule) {
+                let piece = i.piece("tree_willow");
+                placed[usize::from(i.variant)] += 1;
+                let crown = leaning(piece).unwrap();
+                let dir = (i.rotation() * Vec3::X).xz();
+                let rim = crown
+                    .crown
+                    .map(|q| Leaning::place(i.pos.xz(), dir, i.scale, q.into()));
+                for q in rim {
+                    assert!(hex_reach(q) <= APOTHEM - CROWN_BORDER + 1e-3, "{piece} {q}");
+                }
+                for d in l.instances.iter().filter(|d| {
+                    def.props.scatter[usize::from(d.rule)]
+                        .piece
+                        .as_str()
+                        .starts_with("dead_tree")
+                }) {
+                    assert!(
+                        (0..12).any(|k| {
+                            let (a, b) = (rim[k], rim[(k + 1) % 12]);
+                            (b - a).perp_dot(d.pos.xz() - a)
+                                * (rim[1] - rim[0]).perp_dot(rim[2] - rim[0])
+                                < 0.0
+                        }),
+                        "a dead tree in {piece}'s crown"
+                    );
+                }
+                for p in &leaves[piece] {
+                    let p = i.transform().transform_point(*p);
+                    let ground = g.surface.at(p.x, p.z).map_or(0.0, |(h, _)| h);
+                    let under = water.map_or(ground, |w| ground.max(w));
+                    assert!(
+                        p.y > under,
+                        "{piece} at {}: a leaf at {p} over {under}",
+                        i.pos
+                    );
+                }
+                if water.is_some() {
+                    let past =
+                        crate::water::tiles::still_pool_past(&def.pools, i.pos.xz()).unwrap();
+                    assert!((0.9..=2.6).contains(&past), "{past}");
+                    let hangs = |r: f32| i.pos.xz() + r * dir;
+                    over += usize::from((1..=6).any(|r| {
+                        crate::water::tiles::still_pool_past(&def.pools, hangs(r as f32)).unwrap()
+                            < 0.0
+                    }));
+                }
+            }
+        }
+        println!(
+            "{id}: {placed:?} placed of {planned} planned on {tiles} tiles, {over} over a pool"
+        );
+        assert!(
+            placed[0] * 3 > placed[1] && placed[1] * 3 > placed[0],
+            "{placed:?}"
+        );
+        on.insert(id, (placed[0] + placed[1], over));
+    }
+    let ((plain, _), (pool, over)) = (on["swamp"], on["swamp_pool"]);
+    let each = (plain + pool) as f32 / (2 * tiles) as f32;
+    assert!((0.42..0.58).contains(&each), "{each} willows a tile");
+    assert!(
+        pool > 3 * plain && over == pool,
+        "{pool} by a pool, {plain} without, {over} over one"
+    );
 }

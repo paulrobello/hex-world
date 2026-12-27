@@ -53,7 +53,7 @@ fn surface(input: pbr_types::PbrInput, m: vec4<f32>, snow: f32, wetness: f32, ni
 // cold cast: their winter look is kit_material.wesl's snow on the needles), 6 and 7 autumn and
 // winter grass, 8 autumn straw on the grasses and crops (FLAG_STRAW: a straw hue of unit
 // luminance, which kit_material.wesl applies after moving the texel 0.75 of the way to its
-// luminance, owner SQ3 O1).
+// luminance, owner SQ3 O1), 9 winter straw on the willows, applied the same way (owner WLQ5 O1).
 fn season_tint(index: u32) -> vec3<f32> {
     switch index {
         case 1u: {
@@ -79,6 +79,9 @@ fn season_tint(index: u32) -> vec3<f32> {
         }
         case 8u: {
             return vec3(1.42, 0.96, 0.30);
+        }
+        case 9u: {
+            return vec3(1.25, 0.98, 0.58);
         }
         default: {
             return vec3(1.0);

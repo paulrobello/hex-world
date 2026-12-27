@@ -1,0 +1,148 @@
+{
+  "bakeStats": {
+    "alphaCoverageByMip": {
+      "body_0": [
+        0.312,
+        0.407,
+        0.467,
+        0.56,
+        0.625,
+        0.65
+      ],
+      "body_1": [
+        0.322,
+        0.416,
+        0.481,
+        0.558,
+        0.591,
+        0.675
+      ],
+      "body_2": [
+        0.273,
+        0.356,
+        0.408,
+        0.493,
+        0.523,
+        0.575
+      ],
+      "body_3": [
+        0.303,
+        0.39,
+        0.448,
+        0.531,
+        0.58,
+        0.525
+      ],
+      "tip_0": [
+        0.268,
+        0.346,
+        0.393,
+        0.456,
+        0.492,
+        0.578,
+        0.438
+      ],
+      "tip_1": [
+        0.263,
+        0.341,
+        0.388,
+        0.453,
+        0.504,
+        0.531,
+        0.438
+      ],
+      "tip_2": [
+        0.213,
+        0.277,
+        0.321,
+        0.389,
+        0.426,
+        0.391,
+        0.375
+      ],
+      "tip_3": [
+        0.277,
+        0.362,
+        0.418,
+        0.5,
+        0.551,
+        0.453,
+        0.562
+      ]
+    },
+    "buryM": 0.45,
+    "cards": [
+      111,
+      68,
+      32
+    ],
+    "cleanBarkLuma": 0.402,
+    "slotTris": [
+      [
+        944,
+        1046
+      ],
+      [
+        455,
+        408
+      ],
+      [
+        140,
+        128
+      ]
+    ]
+  },
+  "blender": "5.2.2 LTS",
+  "channels": {
+    "albedo": {
+      "colorspace": "srgb",
+      "size": 1024
+    },
+    "masks": {
+      "colorspace": "linear",
+      "size": 256
+    },
+    "normal": {
+      "colorspace": "linear",
+      "size": 512
+    },
+    "orm": {
+      "colorspace": "linear",
+      "size": 512
+    }
+  },
+  "device": "none (numpy-drawn atlas, no Cycles bake)",
+  "lod2Drops": {},
+  "marginPx": 0,
+  "receiverSignature": "30aa4021ec53ebd00d7df45c540c401c3882a83a04b7d1b948b57b3fb4e6962e",
+  "samples": 0,
+  "shape": {
+    "colliderReach": 0.88,
+    "reach": 4.386,
+    "x": [
+      -3.02,
+      3.957
+    ],
+    "y": [
+      -3.452,
+      3.424
+    ],
+    "z": [
+      -0.45,
+      5.896
+    ]
+  },
+  "skipped": false,
+  "texelDensityPxPerM": {
+    "tree_willow_b_bark": {
+      "max": 684.1,
+      "median": 393.0,
+      "min": 186.0
+    },
+    "tree_willow_b_leaves": {
+      "max": 630.5,
+      "median": 306.4,
+      "min": 267.2
+    }
+  }
+}

@@ -1,0 +1,35 @@
+{
+  "blender": "5.2.2 LTS",
+  "generator": {
+    "path": "scripts/blender/kit/tree_willow.py",
+    "sha256": "fe1f8ca21dcfaa216749b62d062143b3260a2f9be3ff3633477068f6050e0472"
+  },
+  "generatorDeps": [
+    {
+      "path": "scripts/blender/kit/_deadwood.py",
+      "sha256": "c368f7b14ae01af88fa91adc035925a74b58f6e39098b000dccc54cce3599663"
+    },
+    {
+      "path": "scripts/blender/kit/_desert.py",
+      "sha256": "ed3ce62a7c7ef9fec0356108ada20d597a3b1798af9c129ca47b60a50a6ba1ce"
+    },
+    {
+      "path": "scripts/blender/kit/_willow.py",
+      "sha256": "2e2e306d15520ac7fa3527be8e97185e5eaa2c5fd3ee925c175628aa98e93b2e"
+    }
+  ],
+  "lodTris": {
+    "tree_willow_lod0": 2931,
+    "tree_willow_lod1": 1174,
+    "tree_willow_lod2": 404
+  },
+  "nodes": [
+    "tree_willow",
+    "tree_willow_collider",
+    "tree_willow_lod0",
+    "tree_willow_lod1",
+    "tree_willow_lod2"
+  ],
+  "pieceId": "tree_willow",
+  "sockets": []
+}

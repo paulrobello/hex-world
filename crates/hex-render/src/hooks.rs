@@ -60,8 +60,11 @@ pub const GRASS_WINTER: u32 = 7;
 /// (scaled by the tint dial), so the wheat stays gold and the green reeds turn straw (owner SQ3 O1,
 /// 2026-12-22).
 pub const SEASON_AUTUMN_STRAW: u32 = 8;
+/// Winter on the willows (`FLAG_WINTER_STRAW`): a paler, duller straw than autumn's, applied the same way, not the
+/// oaks' rust (owner WLQ5 O1, 2026-12-26).
+pub const SEASON_WINTER_STRAW: u32 = 9;
 /// Every index `hooks.wesl` `season_tint` has an arm for (0 is its default arm).
-pub const SEASON_INDICES: [u32; 8] = [
+pub const SEASON_INDICES: [u32; 9] = [
     SEASON_AUTUMN[0],
     SEASON_AUTUMN[1],
     SEASON_SPRING,
@@ -70,6 +73,7 @@ pub const SEASON_INDICES: [u32; 8] = [
     GRASS_AUTUMN,
     GRASS_WINTER,
     SEASON_AUTUMN_STRAW,
+    SEASON_WINTER_STRAW,
 ];
 /// The tileable set of tree bark: the one tree slot that is not foliage.
 pub const BARK_SET: &str = "bark";
@@ -385,8 +389,9 @@ pub fn is_wildflower(p: &PieceEntry, slot: &str) -> bool {
 }
 
 /// The grasses and crops that turn straw in autumn rather than orange and red (owner SQ3 O1,
-/// 2026-12-22): the wheat, the marram, the reeds and the tundra's and swamp's sedge.
-pub const STRAW_PIECES: [&str; 7] = [
+/// 2026-12-22): the wheat, the marram, the reeds and the tundra's and swamp's sedge. The willows too, whose
+/// leaves turn yellow, not the oak's orange and red.
+pub const STRAW_PIECES: [&str; 8] = [
     "wheat_field",
     "beach_dunegrass",
     "river_reeds",
@@ -394,12 +399,19 @@ pub const STRAW_PIECES: [&str; 7] = [
     "sedge_swamp",
     "swamp_tuft",
     "sedge_tuft",
+    "tree_willow",
 ];
 
 /// A slot that takes the straw autumn index ([`SEASON_AUTUMN_STRAW`]) instead of the leaf ones: a
 /// slot of a [`STRAW_PIECES`] piece or its variants. Callers also require [`is_foliage`].
 pub fn is_straw(p: &PieceEntry) -> bool {
     STRAW_PIECES.iter().any(|c| piece_or_variant(&p.id, c))
+}
+
+/// A slot that also stays straw in winter ([`SEASON_WINTER_STRAW`]): the willows' (owner WLQ5 O1). The other
+/// [`STRAW_PIECES`] take the winter leaf index. Callers also require [`is_foliage`].
+pub fn is_winter_straw(p: &PieceEntry) -> bool {
+    piece_or_variant(&p.id, "tree_willow")
 }
 
 /// Scenarios lit by the look-dev sun, IBL and exposure (`scene::setup`); P0 scenarios keep theirs.

@@ -1,0 +1,183 @@
+{
+  "name": "tree_willow",
+  "date": "2026-12-27T00:27:48.252Z",
+  "toolVersions": {
+    "gltfTransform": "4.5.1",
+    "meshoptimizer": "1.3.0",
+    "ktxSoftware": "ktx version: v4.4.2",
+    "node": "v26.15.1"
+  },
+  "settings": {
+    "meshopt": "EXT_meshopt_compression QUANTIZE (FLOAT attributes)",
+    "uastcQuality": 4,
+    "uastcThreads": 1,
+    "uastcAslrOff": true,
+    "zstd": 18,
+    "rdo": {
+      "albedo": {
+        "srgb": true,
+        "rdo": 0.5,
+        "normalize": false
+      },
+      "emissive": {
+        "srgb": true,
+        "rdo": 0.5,
+        "normalize": false
+      },
+      "normal": {
+        "srgb": false,
+        "rdo": 0.25,
+        "normalize": true
+      },
+      "orm": {
+        "srgb": false,
+        "rdo": 0.5,
+        "normalize": false
+      },
+      "masks": {
+        "srgb": false,
+        "rdo": 0.5,
+        "normalize": false
+      }
+    }
+  },
+  "textureEncodes": [
+    {
+      "channel": "albedo",
+      "family": "bc7",
+      "path": "assets/kit/p1/tree_willow/tree_willow.albedo.bc7.ktx2",
+      "format": "BC7_SRGB",
+      "transfer": "srgb",
+      "vkFormat": 146,
+      "levels": 11,
+      "bytes": 852402,
+      "sha256": "551baf469bd2a2a9040fd10943b71e522ede5403dcb3555b16c577cffda16c62"
+    },
+    {
+      "channel": "albedo",
+      "family": "astc",
+      "path": "assets/kit/p1/tree_willow/tree_willow.albedo.astc.ktx2",
+      "format": "ASTC_SRGB",
+      "transfer": "srgb",
+      "vkFormat": 158,
+      "levels": 11,
+      "bytes": 868514,
+      "sha256": "646082d3af19df64cbe7382a20ed080767ff951d2994993639f2f01271f01440"
+    },
+    {
+      "channel": "albedo",
+      "family": "png",
+      "path": "assets/kit/p1/tree_willow/tree_willow.albedo.png",
+      "format": "PNG",
+      "transfer": "srgb",
+      "bytes": 1410432,
+      "sha256": "87910a70bc29feddcd4011c7c8bb10d4481f8793066c9159d2a20a751246df04"
+    },
+    {
+      "channel": "masks",
+      "family": "bc7",
+      "path": "assets/kit/p1/tree_willow/tree_willow.masks.bc7.ktx2",
+      "format": "BC7_UNORM",
+      "transfer": "linear",
+      "vkFormat": 145,
+      "levels": 9,
+      "bytes": 9676,
+      "sha256": "4f9b2fa552df7a4c915730ea077786f9eb6274f33d00163c72ace85ea693a1bf"
+    },
+    {
+      "channel": "masks",
+      "family": "astc",
+      "path": "assets/kit/p1/tree_willow/tree_willow.masks.astc.ktx2",
+      "format": "ASTC_UNORM",
+      "transfer": "linear",
+      "vkFormat": 157,
+      "levels": 9,
+      "bytes": 10068,
+      "sha256": "815e75a90618d42d4e32dd8fbcc53412bf06a0b6e7b5b9bf15d20aa521737f48"
+    },
+    {
+      "channel": "masks",
+      "family": "png",
+      "path": "assets/kit/p1/tree_willow/tree_willow.masks.png",
+      "format": "PNG",
+      "transfer": "linear",
+      "bytes": 12036,
+      "sha256": "9db9bbbf12793afe67e6071cacea66b73e394724f460d552ef91d504f13179be"
+    },
+    {
+      "channel": "normal",
+      "family": "bc7",
+      "path": "assets/kit/p1/tree_willow/tree_willow.normal.bc7.ktx2",
+      "format": "BC7_UNORM",
+      "transfer": "linear",
+      "vkFormat": 145,
+      "levels": 10,
+      "bytes": 259291,
+      "sha256": "9f0257df34672341dc459846ff35534aec5651d4a2abe12ab99370732b5dd766"
+    },
+    {
+      "channel": "normal",
+      "family": "astc",
+      "path": "assets/kit/p1/tree_willow/tree_willow.normal.astc.ktx2",
+      "format": "ASTC_UNORM",
+      "transfer": "linear",
+      "vkFormat": 157,
+      "levels": 10,
+      "bytes": 255979,
+      "sha256": "ba91e4f7c599bfa716e8de04da2fd5b1d71935b9c84829fd51559d0ab2354c7f"
+    },
+    {
+      "channel": "normal",
+      "family": "png",
+      "path": "assets/kit/p1/tree_willow/tree_willow.normal.png",
+      "format": "PNG",
+      "transfer": "linear",
+      "bytes": 492972,
+      "sha256": "930efaea818f78cda1f059ea54fa0f92abc939b1faa47521c3f0a5bc5d79088e"
+    },
+    {
+      "channel": "orm",
+      "family": "bc7",
+      "path": "assets/kit/p1/tree_willow/tree_willow.orm.bc7.ktx2",
+      "format": "BC7_UNORM",
+      "transfer": "linear",
+      "vkFormat": 145,
+      "levels": 10,
+      "bytes": 142694,
+      "sha256": "1c89e6f1945b8ccfbaf21e5f4f04605b37d194fc4863bdfd8f21d8887fb877dd"
+    },
+    {
+      "channel": "orm",
+      "family": "astc",
+      "path": "assets/kit/p1/tree_willow/tree_willow.orm.astc.ktx2",
+      "format": "ASTC_UNORM",
+      "transfer": "linear",
+      "vkFormat": 157,
+      "levels": 10,
+      "bytes": 146810,
+      "sha256": "bfbd8d1e662e5ffc974ba326ce20990d3e5f176481a302f475296705878925df"
+    },
+    {
+      "channel": "orm",
+      "family": "png",
+      "path": "assets/kit/p1/tree_willow/tree_willow.orm.png",
+      "format": "PNG",
+      "transfer": "linear",
+      "bytes": 203351,
+      "sha256": "1f9fc0a671029e8f2be29e744722e7cf418def29f9f2f2a1777f71833fb02277"
+    }
+  ],
+  "budgets": {
+    "class": "piece",
+    "ktxMax": 1500000,
+    "ktxBytes": {
+      "bc7": 1264063,
+      "astc": 1281371
+    },
+    "glbBytes": 261348
+  },
+  "glb": {
+    "bytes": 261348,
+    "sha256": "ee8cbef47165a9c7f9fd3ffb67e0fce5d97f8dc8eed7130f5905dffcb99c69a3"
+  }
+}

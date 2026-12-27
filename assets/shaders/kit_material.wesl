@@ -45,8 +45,10 @@ const NEEDLE_SNOW: f32 = 0.2;
 const WILDFLOWER_SNOW: f32 = 1.0;
 // The dull straw a wildflower's petals fade to under snow, per unit of their luminance.
 const WILDFLOWER_DULL: vec3<f32> = vec3(1.05, 0.95, 0.75);
-// hex_render::hooks SEASON_AUTUMN_STRAW: the grasses' and crops' autumn index.
+// hex_render::hooks SEASON_AUTUMN_STRAW, the grasses' and crops' autumn index, and SEASON_WINTER_STRAW, the willows'
+// winter one.
 const STRAW_INDEX: u32 = 8u;
+const WINTER_STRAW_INDEX: u32 = 9u;
 // The film of water on the swamp's open peat, as a reflectance (F0 = 0.16 r^2); its roughness, of which the peat's
 // own keeps PEAT_GRAIN; how far it levels the peat's relief; and its tint, which takes the blue out of the mirrored
 // sky (on brown peat it would read as purple). The film lies evenly: a film that follows the peat's roughness, or
@@ -297,8 +299,8 @@ fn fragment(in: VertexOutput, @builtin(front_facing) is_front: bool) -> Fragment
             }
             // Grasses and crops (FLAG_STRAW) in autumn: the texel goes most of the way to its own
             // luminance before the straw tint, so green reeds and marram turn straw and the wheat
-            // stays gold (owner SQ3 O1).
-            if ((kit_common::kit.flags & kit_common::FLAG_STRAW) != 0u && season == STRAW_INDEX) {
+            // stays gold (owner SQ3 O1). The willows do the same in winter (owner WLQ5 O1).
+            if ((kit_common::kit.flags & kit_common::FLAG_STRAW) != 0u && (season == STRAW_INDEX || season == WINTER_STRAW_INDEX)) {
                 let grey = vec3(dot(c.rgb, vec3(0.2126, 0.7152, 0.0722)));
                 // The tint dial scales it too, so `season_tint=0` still shows summer's colours.
                 c = vec4(mix(c.rgb, grey, min(STRAW_DESATURATE * kit_weather.surface.z, 1.0)), c.a);
