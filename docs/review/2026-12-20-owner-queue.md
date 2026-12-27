@@ -569,3 +569,11 @@ Owner request, 2026-12-26: "I really love willow trees. Can we add some to the s
 Report `docs/perf/retime-2026-12-26/README.md`. The saved 2,066-tile world at 2560x1440, High, on the MiniMac, 12 rounds with the timing fix and an idle GPU. A storm takes the typical frame from 17.71 to 18.17 ms (+0.46) and the p95 frame from 18.15 to 18.90 ms (+0.75). The limit is 0.75 ms at p95. Single rounds read +0.21 to +1.29, 4 of 12 over, and the likely range is +0.39 to +1.04, so it is neither a pass nor a fail.
 
 - **SCQ3.** The storm's p95. O1 accept the storm as it is, and time it again before adding any storm cost (recommended) / O2 make the storm cheaper until p95 is clearly under 0.75 ms, which may change its look / O3 time more rounds first.
+
+## Swamp willows in the game (2026-12-26)
+
+Branch `worktree-agent-aae9dec4be652b6dd` at `d9e90eb`, page https://artifacts.pardev.net/a/01a2b50aef7d71b09772bbae4738c6e3. Not merged. Evidence `docs/checkpoints/swamp-willow/README.md` on the branch. Median frame, High, MiniMac: the 24-tile group 9.91 to 10.08 ms at 1440p and 18.24 to 18.48 ms at 4K, a willow close up 7.78 to 8.51 ms at 1440p and 14.89 to 16.50 ms at 4K. No large world with many willows was timed.
+
+- **WLR2.** Use the willows as they are. O1 yes (recommended) / O2 another round first: rounder arches, smoother joins at the trunk, lighter leaves.
+- **WLQ5.** Winter leaves. O1 a dull straw colour with snow on top, changed before the merge and shown to the owner (recommended) / O2 keep the oaks' rust red.
+- **WLQ6.** Frame cost. O1 accept (recommended) / O2 fewer leaves first, which thins the crowns.
