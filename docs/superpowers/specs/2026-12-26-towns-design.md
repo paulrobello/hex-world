@@ -6,6 +6,8 @@ Status: **approved, all O1** (owner, 2026-12-27: TWR1, TWR2 and TWQ1 to TWQ5 in 
 
 Town street tiles: the road the game already has, with a stone pavement and a row of small shops and houses on each side. People walk the pavements. Town streets join each other and every existing road.
 
+Measurements every town piece is built to: `docs/kit/town-contract.md`.
+
 ## The street
 
 - **Joining.** A town street keeps the `Road` socket and the road's cross-section at the tile border, so it meets every road, bridge, crossing and tunnel already in the game. Its own pavement stops just inside the border with a rounded end.

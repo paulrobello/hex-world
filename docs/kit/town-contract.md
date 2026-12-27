@@ -1,0 +1,34 @@
+# Town contract (P6)
+
+Shared measurements for the town pieces. Plan and owner answers: `docs/superpowers/specs/2026-12-26-towns-design.md`. References: `assets-source/refs/town_street/`, `assets-source/refs/townsfolk/`. All town pieces are in the `town` pack, which loads the texture sets its own pieces name.
+
+Tile frame, runtime: the road runs along x through edges 0 and 3 (borders at x = ±13.856), y is up, z is across the road. In Blender (x, y, z) a point is runtime (x, z, -y).
+
+## Street
+
+- The road is `scripts/blender/kit/_road.py` `PROFILE`, unchanged. `town_street_center` replaces `road_straight_center` over |x| <= 6, and the derived `road_straight_edge` pieces still draw the road from |x| = 6 to the border.
+- **Pavement**, both sides: |z| from 3.25 (the back of the road's kerb) to 5.30, top at y = 0.20 (`KERB_TOP`), flat. It is part of `town_street_center` and runs past the centre piece to |x| = 13.0, above the edge pieces' verge. Its open sides drop below the meadow relief (y <= -0.30). It has no face against the kerb and never lies in the plane of another surface.
+- **End:** the outer corner is rounded, radius 1.2 (centre |x| = 11.8, |z| = 4.10), and the end is straight at |x| = 13.0 from |z| = 3.25 to 4.10. The arc has the same vertices in every LOD and in the overlay.
+- **Overlay** `town_town_edge`, drawn by each of two neighbouring town tiles in its own frame at edge 0: exactly the pavement area the end leaves out, up to the border at x = 13.856. It never overlaps the pavement. Top y = 0.20. At the border the section is identical and mirror-symmetric about z = 0. It appears only between two town streets.
+- Paving joints line up across the border. The kerb stays the road's.
+- **Lamp** `town_lamp`: origin on the pavement top (placed at y = 0.20), about 3.4 m tall, base within 0.18 m of the origin, stands at |z| = 3.62. Lamps stand at x = ±6.4.
+- **Walking band:** |z| from 3.95 to 5.15, always clear. Door steps, signs and shopfront sills stay at |z| >= 5.30.
+
+## Buildings
+
+- Prop frame as `house_*`: origin at ground level, front door toward runtime +x at yaw 0.
+- Depth: front wall at local x = 0, nothing in front of x = +0.35, nothing behind x = -5.8 (eaves and stacks included). The front wall stands at |z| = 5.70 on the tile.
+- Frontage, eaves and stacks included: `town_house` (timber frame) 6.8 m, `town_shop` (brick, shopfront) 5.4 m, each centred on local z = 0. Two storeys, ridge about 7 to 8 m.
+- The ground between the front wall and the pavement is a stone threshold on the building (top y = 0.20).
+- Window glass is an emitter at night (masks B = 1).
+
+## People
+
+- Frame as the farm animals: runtime +z forward, +y up, origin on the ground between the feet. Standing straight, feet together under the hips, arms relaxed at the sides with a small gap to the body.
+- **One material slot** `<id>_body`, one mesh per LOD. LOD0 <= 3,000 triangles, LOD1 <= 50 %, LOD2 <= 15 %.
+- **TEXCOORD_1 on every primitive of every LOD.** V is the part, `(k + 0.5) / 8`: 0 body, 1 head, 2 left leg, 3 right leg, 4 left arm, 5 right arm, 6 skirt, coat or apron hem that follows both legs, 7 unused. U is the weight of the part's top joint: 0 where it joins the body, rising to 1 within about 6 cm for a limb, and 0 at the waist to 1 at the hem for part 6. A hand in a pocket makes that arm part 0. Body vertices have U = 0. No triangle joins two different limbs, and a limb's top ring is shared with the body at U = 0.
+- **Joints turn about the x axis.** The shader bends the knee, elbow and ankle from the vertex's rest height, so a limb needs at least three edge loops at the knee and the elbow and two at the ankle. The hip, knee and ankle pivots lie at z = 0.
+- The bake report's `person` block gives `hipY`, `kneeY`, `ankleY`, `shoulderY`, `shoulderZ`, `elbowY`, `height`, all in metres, and `partCodes`.
+- **Clothing colour.** masks **B** is 1 on the upper garment and ORM **B** is 1 on the lower garment, 0 elsewhere. On those texels the albedo is a neutral grey of linear mean 0.5 that carries only folds and seams, and the shader multiplies it by twice the palette colour. Skin, hair, hat, shirt and shoes keep their own colour. People are never emitters and never metallic.
+- **`MeshTag`:** bits 0-9 gait phase, 10-15 walk weight, 16-19 upper colour, 20-23 lower colour, 24-31 fade (0 is opaque). 0 is the rest pose in the first colours.
+- **First look** `person_cap`: the walker in townsfolk ref-2, first figure in ref-1.
