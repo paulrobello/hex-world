@@ -621,6 +621,14 @@ Page https://artifacts.pardev.net/a/01a2b9ef3eda764bb19cfaea0172d16d. Card `01a2
 - **TSR2.** Street sounds: milk can, window, apple crate, pigeons. O1 approve all four (recommended) / O2 name the ones to reject.
 - **TSQ1.** Footstep level beside the player. O1 as in the previews (recommended) / O2 quieter / O3 louder.
 
+## Town crossings in the game (2026-12-28)
+
+Page https://artifacts.pardev.net/a/01a2bbcef27673809b2dc679fb5786e8. Branch `town-crossing`, not merged. Card `01a2b9dccfcd`. **Waiting on the owner.**
+
+- **TXR1.** Ready to merge? O1 yes, live once every check passes and the frame rate has been measured (recommended) / O2 change something first.
+- **TXQ1.** The beacons' bands blur together from about 140 m, since the approved post is slim. O1 keep it (recommended) / O2 a thicker post, less like the approved picture.
+- **TXQ2.** Cars stuck in a jam. O1 fade out after 90 seconds and reappear parked where they were going, never while the player drives (recommended) / O2 leave them stuck.
+
 ## Town crossings: pictures and plan (2026-12-27)
 
 Page https://artifacts.pardev.net/a/01a2bb488422749a992fd538c8a65526. Plan `docs/superpowers/specs/2026-12-27-town-crossings-design.md`. Card `01a2b9dccfcd`. **Answered by the owner on 2026-12-27: "Approved", taken as O1 for all five.**
