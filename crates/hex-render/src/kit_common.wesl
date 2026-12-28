@@ -116,9 +116,9 @@ fn kit_normal_basis(m: mat3x3<f32>) -> mat3x3<f32> {
 // Constraints: AO comes from masks.A, never the tile ORM's R; there is no back-face normal flip
 // (tileable slots must be single-sided and opaque, enforced by `slot_requests`); the basis switches
 // hard at |N.y| = 0.5, so slopes near 60 degrees show a UV/normal seam. The planned caps and sides
-// avoid all three. `uv` turns with N about the world origin, so on curved ground a directional set
-// bends into rings, more the farther from the origin; a FLAG_PLANAR set (the desert's sand ripples)
-// takes plain world x and z instead, the same on level ground.
+// avoid all three. Up-facing ground takes plain world x and z for `uv`: a `uv` turned with N about the
+// world origin smears on curved ground, more the farther from the origin (gravel river banks 144 m out).
+// Walls keep the turned `uv`; a FLAG_PLANAR set takes world x and z there too.
 struct TileFrame {
     T: vec3<f32>,
     B: vec3<f32>,
@@ -135,7 +135,7 @@ fn tile_frame(world_normal: vec3<f32>, world_position: vec3<f32>) -> TileFrame {
     let B = normalize(up - N * dot(N, up));
     let T = cross(B, N);
     let turned = vec2(dot(world_position, T), -dot(world_position, B));
-    let uv = select(turned, world_position.xz, (kit.flags & FLAG_PLANAR) != 0u);
+    let uv = select(turned, world_position.xz, abs(N.y) >= 0.5 || (kit.flags & FLAG_PLANAR) != 0u);
     return TileFrame(T, B, N, uv * kit.tile_inv_m);
 }
 

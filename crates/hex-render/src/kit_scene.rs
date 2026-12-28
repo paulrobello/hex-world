@@ -1920,4 +1920,25 @@ mod tests {
             "assets/kit/p1/fixture_tile holds unexpected files"
         );
     }
+
+    /// `KIT_LAYOUT=<file>` writes the kit scenario's placements as JSON, for close-up capture scripts
+    /// (`docs/checkpoints/closeup/make_shots.py`).
+    #[test]
+    fn the_layout_can_be_exported() {
+        let rows: Vec<_> = kit_layout()
+            .iter()
+            .map(|p| {
+                let c = p.cell.to_world(HEX_RADIUS);
+                let q = placement_rotation(p);
+                let o = piece_rotation(p.rot) * Vec3::new(p.offset[0], 0.0, p.offset[1]);
+                let x = q * Vec3::X;
+                serde_json::json!({"piece": p.piece, "x": c[0] + o.x, "z": c[1] + o.z, "y": p.y,
+                    "yaw": (-x.z).atan2(x.x)})
+            })
+            .collect();
+        assert!(rows.len() > 100);
+        if let Ok(f) = std::env::var("KIT_LAYOUT") {
+            std::fs::write(f, serde_json::to_string(&rows).unwrap()).unwrap();
+        }
+    }
 }
