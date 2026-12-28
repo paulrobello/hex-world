@@ -1,0 +1,11 @@
+{
+  "who": "Paul Robello (owner)",
+  "when": "2026-12-27",
+  "gate": "reference",
+  "approved": [
+    "assets-source/refs/town_crossing/ref-1.jpg",
+    "assets-source/refs/town_crossing/ref-2.jpg",
+    "assets-source/refs/town_crossing/ref-3.jpg"
+  ],
+  "notes": "TCR1 O1: \"Approved\" in chat on 2026-12-27, after the review page. ref-1 sets the layout, ref-2 the paint and the dropped kerb. ref-3 is for the beacon's paint and glass only: its post is too short and thick. Crossings are a tile of their own (TCQ1 O1) and the beacons glow a steady amber at night (TCQ4 O1)."
+}

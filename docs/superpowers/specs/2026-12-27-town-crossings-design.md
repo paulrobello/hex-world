@@ -1,6 +1,6 @@
 # Town crossings (P6): design note
 
-Status: **waiting on the owner** (TCR1 and TCQ1 to TCQ4 in `docs/review/2026-12-20-owner-queue.md`). The owner chose crossings as the step after the street bends (TWQ4 and TMQ3 O1, 2026-12-27). Card `01a2b9dccfcd`. References: `assets-source/refs/town_crossing/`.
+Status: **approved, all O1** (owner, 2026-12-27: TCR1 and TCQ1 to TCQ4 in `docs/review/2026-12-20-owner-queue.md`). The owner chose crossings as the step after the street bends (TWQ4 and TMQ3 O1, 2026-12-27). Card `01a2b9dccfcd`. References: `assets-source/refs/town_crossing/`.
 
 ## What the player gets
 

@@ -623,7 +623,7 @@ Page https://artifacts.pardev.net/a/01a2b9ef3eda764bb19cfaea0172d16d. Card `01a2
 
 ## Town crossings: pictures and plan (2026-12-27)
 
-Page https://artifacts.pardev.net/a/01a2bb488422749a992fd538c8a65526. Plan `docs/superpowers/specs/2026-12-27-town-crossings-design.md`. Card `01a2b9dccfcd`. Nothing is modelled yet. **Waiting on the owner.**
+Page https://artifacts.pardev.net/a/01a2bb488422749a992fd538c8a65526. Plan `docs/superpowers/specs/2026-12-27-town-crossings-design.md`. Card `01a2b9dccfcd`. **Answered by the owner on 2026-12-27: "Approved", taken as O1 for all five.**
 
 - **TCR1.** Use the three pictures? O1 yes (recommended) / O2 redo some.
 - **TCQ1.** Where crossings are. O1 a new tile, so the player decides (recommended) / O2 every straight town street.
