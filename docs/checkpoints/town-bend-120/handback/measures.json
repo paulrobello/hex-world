@@ -1,0 +1,343 @@
+{
+ "buildings": [
+  {
+   "piece": "town_shop",
+   "at": [
+    4.053,
+    7.019
+   ],
+   "yaw_deg": 240.0,
+   "side": "inside",
+   "borderClearance": 0.151,
+   "nearestToCentreLine": 5.466,
+   "wallToCentreLine": 5.719
+  },
+  {
+   "piece": "town_shop",
+   "at": [
+    -7.432,
+    0.987
+   ],
+   "yaw_deg": 35.0,
+   "side": "outside",
+   "borderClearance": 0.357,
+   "nearestToCentreLine": 5.781,
+   "wallToCentreLine": 6.005
+  },
+  {
+   "piece": "town_house",
+   "at": [
+    -2.199,
+    -3.808
+   ],
+   "yaw_deg": 60.0,
+   "side": "outside",
+   "borderClearance": 3.739,
+   "nearestToCentreLine": 5.661,
+   "wallToCentreLine": 6.005
+  },
+  {
+   "piece": "town_shop",
+   "at": [
+    4.571,
+    -5.943
+   ],
+   "yaw_deg": 85.0,
+   "side": "outside",
+   "borderClearance": 0.357,
+   "nearestToCentreLine": 5.782,
+   "wallToCentreLine": 6.006
+  }
+ ],
+ "lamps": [
+  {
+   "at": [
+    9.0,
+    3.62
+   ],
+   "yaw_deg": 270.0,
+   "fromCentreLine": 3.62,
+   "rangeBelow1.8m": [
+    3.459,
+    3.785
+   ],
+   "clearOfBand": 0.165,
+   "clearOfKerbBack": 0.209
+  },
+  {
+   "at": [
+    -1.365,
+    9.604
+   ],
+   "yaw_deg": 210.0,
+   "fromCentreLine": 3.62,
+   "rangeBelow1.8m": [
+    3.459,
+    3.785
+   ],
+   "clearOfBand": 0.165,
+   "clearOfKerbBack": 0.209
+  },
+  {
+   "at": [
+    11.0,
+    -3.62
+   ],
+   "yaw_deg": 90.0,
+   "fromCentreLine": 3.62,
+   "rangeBelow1.8m": [
+    3.459,
+    3.785
+   ],
+   "clearOfBand": 0.165,
+   "clearOfKerbBack": 0.209
+  },
+  {
+   "at": [
+    -8.635,
+    7.716
+   ],
+   "yaw_deg": 30.0,
+   "fromCentreLine": 3.62,
+   "rangeBelow1.8m": [
+    3.459,
+    3.785
+   ],
+   "clearOfBand": 0.165,
+   "clearOfKerbBack": 0.209
+  },
+  {
+   "at": [
+    1.786,
+    -2.971
+   ],
+   "yaw_deg": 72.5,
+   "fromCentreLine": 3.62,
+   "rangeBelow1.8m": [
+    3.459,
+    3.785
+   ],
+   "clearOfBand": 0.165,
+   "clearOfKerbBack": 0.209
+  },
+  {
+   "at": [
+    -3.467,
+    0.061
+   ],
+   "yaw_deg": 47.5,
+   "fromCentreLine": 3.621,
+   "rangeBelow1.8m": [
+    3.46,
+    3.786
+   ],
+   "clearOfBand": 0.164,
+   "clearOfKerbBack": 0.21
+  }
+ ],
+ "buildingGaps": {
+  "0-1": 11.144,
+  "0-2": 11.802,
+  "0-3": 11.144,
+  "1-2": 1.147,
+  "1-3": 8.769,
+  "2-3": 1.152
+ },
+ "paving": {
+  "lod0": {
+   "bandPoints": 10400,
+   "bandPointsNotPavedOnce": 0,
+   "offLevelM": 0.0,
+   "armEndsOffTheStreetsM": 7e-07
+  },
+  "lod1": {
+   "bandPoints": 10400,
+   "bandPointsNotPavedOnce": 0,
+   "offLevelM": 0.0,
+   "armEndsOffTheStreetsM": 7e-07
+  },
+  "lod2": {
+   "bandPoints": 10400,
+   "bandPointsNotPavedOnce": 0,
+   "offLevelM": 0.0,
+   "armEndsOffTheStreetsM": 7e-07
+  }
+ },
+ "lanes": {
+  "frame": "tile; outside passes edges 3, 4 and 5, inside edge 1; each runs from edge 0 to edge 2",
+  "lanes": [
+   {
+    "side": "outside",
+    "lane": 4.2,
+    "bodyClearOfLamps": 0.12,
+    "segments": [
+     {
+      "line": [
+       [
+        11.6,
+        -4.2
+       ],
+       [
+        6.0,
+        -4.2
+       ]
+      ]
+     },
+     {
+      "arc": {
+       "centre": [
+        6.0,
+        10.392
+       ],
+       "radius": 14.592,
+       "fromDeg": 270,
+       "toDeg": 210,
+       "length": 15.281
+      }
+     },
+     {
+      "line": [
+       [
+        -6.637,
+        3.096
+       ],
+       [
+        -9.437,
+        7.946
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "side": "outside",
+    "lane": 4.9,
+    "bodyClearOfLamps": 0.82,
+    "segments": [
+     {
+      "line": [
+       [
+        11.6,
+        -4.9
+       ],
+       [
+        6.0,
+        -4.9
+       ]
+      ]
+     },
+     {
+      "arc": {
+       "centre": [
+        6.0,
+        10.392
+       ],
+       "radius": 15.292,
+       "fromDeg": 270,
+       "toDeg": 210,
+       "length": 16.014
+      }
+     },
+     {
+      "line": [
+       [
+        -7.244,
+        2.746
+       ],
+       [
+        -10.044,
+        7.596
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "side": "inside",
+    "lane": 4.2,
+    "bodyClearOfLamps": 0.12,
+    "segments": [
+     {
+      "line": [
+       [
+        11.6,
+        4.2
+       ],
+       [
+        6.0,
+        4.2
+       ]
+      ]
+     },
+     {
+      "arc": {
+       "centre": [
+        6.0,
+        10.392
+       ],
+       "radius": 6.192,
+       "fromDeg": 270,
+       "toDeg": 210,
+       "length": 6.485
+      }
+     },
+     {
+      "line": [
+       [
+        0.637,
+        7.296
+       ],
+       [
+        -2.163,
+        12.146
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "side": "inside",
+    "lane": 4.9,
+    "bodyClearOfLamps": 0.82,
+    "segments": [
+     {
+      "line": [
+       [
+        11.6,
+        4.9
+       ],
+       [
+        6.0,
+        4.9
+       ]
+      ]
+     },
+     {
+      "arc": {
+       "centre": [
+        6.0,
+        10.392
+       ],
+       "radius": 5.492,
+       "fromDeg": 270,
+       "toDeg": 210,
+       "length": 5.752
+      }
+     },
+     {
+      "line": [
+       [
+        1.244,
+        7.646
+       ],
+       [
+        -1.556,
+        12.496
+       ]
+      ]
+     }
+    ]
+   }
+  ]
+ }
+}

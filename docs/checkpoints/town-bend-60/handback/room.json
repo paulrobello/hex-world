@@ -1,0 +1,237 @@
+{
+ "cornerGap": {
+  "endToEnd": 2.62,
+  "overlayToOverlay": 2.62
+ },
+ "insideKerbBack": {
+  "onBisector": 6.7141,
+  "contract": 6.5,
+  "radiusAboutC": [
+   0.2141,
+   0.2141
+  ]
+ },
+ "insideLanes": [
+  {
+   "option": "contract as written: radius 1.0, backs meet at 10.6",
+   "arcsStartAlongArm": 10.219,
+   "lane4.2": {
+    "radius": 1.7,
+    "fromNearerAxis": [
+     4.2,
+     5.05
+    ],
+    "inBand": true,
+    "bodyToBack": 0.11,
+    "bodyToKerbBack": 0.67
+   },
+   "lane4.9": {
+    "radius": 1.0,
+    "fromNearerAxis": [
+     4.9,
+     5.4
+    ],
+    "inBand": false,
+    "bodyToBack": -0.24,
+    "bodyToKerbBack": 1.37
+   },
+   "extraPavingM2": 0.0
+  },
+  {
+   "option": "O1 radius 0.35, backs meet at 10.6",
+   "arcsStartAlongArm": 9.093,
+   "lane4.2": {
+    "radius": 1.05,
+    "fromNearerAxis": [
+     4.2,
+     4.725
+    ],
+    "inBand": true,
+    "bodyToBack": 0.435,
+    "bodyToKerbBack": 0.67
+   },
+   "lane4.9": {
+    "radius": 0.35,
+    "fromNearerAxis": [
+     4.9,
+     5.075
+    ],
+    "inBand": true,
+    "bodyToBack": 0.085,
+    "bodyToKerbBack": 1.37
+   },
+   "extraPavingM2": 0.0
+  },
+  {
+   "option": "O2 radius 0.5, backs meet at 10.6",
+   "arcsStartAlongArm": 9.353,
+   "lane4.2": {
+    "radius": 1.2,
+    "fromNearerAxis": [
+     4.2,
+     4.8
+    ],
+    "inBand": true,
+    "bodyToBack": 0.36,
+    "bodyToKerbBack": 0.67
+   },
+   "lane4.9": {
+    "radius": 0.5,
+    "fromNearerAxis": [
+     4.9,
+     5.15
+    ],
+    "inBand": true,
+    "bodyToBack": 0.01,
+    "bodyToKerbBack": 1.37
+   },
+   "extraPavingM2": 0.0
+  },
+  {
+   "option": "O3 radius 1.0, the back's corner rounded, radius 0.6",
+   "arcsStartAlongArm": 10.219,
+   "lane4.2": {
+    "radius": 1.7,
+    "fromNearerAxis": [
+     4.2,
+     5.05
+    ],
+    "inBand": true,
+    "bodyToBack": 0.6,
+    "bodyToKerbBack": 0.67
+   },
+   "lane4.9": {
+    "radius": 1.0,
+    "fromNearerAxis": [
+     4.9,
+     5.4
+    ],
+    "inBand": false,
+    "bodyToBack": 0.12,
+    "bodyToKerbBack": 1.37
+   },
+   "extraPavingM2": 0.247
+  },
+  {
+   "option": "O4 radius 1.0, the back's corner cut square at 11.3",
+   "arcsStartAlongArm": 10.219,
+   "lane4.2": {
+    "radius": 1.7,
+    "fromNearerAxis": [
+     4.2,
+     5.05
+    ],
+    "inBand": true,
+    "bodyToBack": 0.677,
+    "bodyToKerbBack": 0.67
+   },
+   "lane4.9": {
+    "radius": 1.0,
+    "fromNearerAxis": [
+     4.9,
+     5.4
+    ],
+    "inBand": false,
+    "bodyToBack": 0.068,
+    "bodyToKerbBack": 1.37
+   },
+   "extraPavingM2": 0.283
+  },
+  {
+   "option": "O5 radius 1.0, backs meet at 10.6, both lanes 0.38 nearer the kerb",
+   "arcsStartAlongArm": 9.561,
+   "lane4.2": {
+    "radius": 1.7,
+    "fromNearerAxis": [
+     3.82,
+     4.67
+    ],
+    "inBand": false,
+    "bodyToBack": 0.49,
+    "bodyToKerbBack": 0.29
+   },
+   "lane4.9": {
+    "radius": 1.0,
+    "fromNearerAxis": [
+     4.52,
+     5.02
+    ],
+    "inBand": true,
+    "bodyToBack": 0.14,
+    "bodyToKerbBack": 0.99
+   },
+   "extraPavingM2": 0.0
+  }
+ ],
+ "outsideFronts": {
+  "town_shop": {
+   "alongFromMiddle": [
+    0.0,
+    3.4
+   ],
+   "tries": 18,
+   "atMiddle": {
+    "border": 5.819,
+    "road": 5.431
+   }
+  },
+  "town_house": {
+   "alongFromMiddle": [
+    0.0,
+    3.2
+   ],
+   "tries": 17,
+   "atMiddle": {
+    "border": 5.33,
+    "road": 5.312
+   }
+  }
+ },
+ "threeBuildings": [
+  {
+   "shopsAt": 2.6,
+   "gapToHouse": [
+    1.298,
+    0.957
+   ],
+   "border": 1.931,
+   "road": 5.312
+  },
+  {
+   "shopsAt": 2.8,
+   "gapToHouse": [
+    1.826,
+    1.494
+   ],
+   "border": 1.431,
+   "road": 5.312
+  },
+  {
+   "shopsAt": 3.0,
+   "gapToHouse": [
+    2.346,
+    2.026
+   ],
+   "border": 0.973,
+   "road": 5.312
+  },
+  {
+   "shopsAt": 3.2,
+   "gapToHouse": [
+    2.858,
+    2.55
+   ],
+   "border": 0.557,
+   "road": 5.312
+  },
+  {
+   "shopsAt": 3.4,
+   "gapToHouse": [
+    3.36,
+    3.064
+   ],
+   "border": 0.186,
+   "road": 5.312
+  }
+ ]
+}

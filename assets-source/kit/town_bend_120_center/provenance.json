@@ -1,0 +1,532 @@
+{
+  "pieceId": "town_bend_120_center",
+  "version": 1,
+  "route": "scripted",
+  "generator": {
+    "path": "scripts/blender/kit/town_bend_120_center.py",
+    "sha256": "c6b4bd4e3f53ed863d199bc49cffd1904689c726889c07ae95c6396db2b9f831"
+  },
+  "generatorDeps": [
+    {
+      "path": "scripts/blender/kit/_road.py",
+      "sha256": "2f8a0c9574ee224b70f79380fab3109ca945697c9a435e505cb41ef4d978fa25"
+    },
+    {
+      "path": "scripts/blender/kit/_road_bend.py",
+      "sha256": "3600718e406beb143a5462ebfcc133e41d6fa38bb209ba7fe702ddc7c71cd041"
+    },
+    {
+      "path": "scripts/blender/kit/_town_bend_wide.py",
+      "sha256": "e8b6aadcdd9f1b643d2670409624ef69cd3acba4fcaf4912182088e1142288e2"
+    },
+    {
+      "path": "scripts/blender/kit/_town_junction.py",
+      "sha256": "2d9e7334f8e4e7db8e486c134ba2375492e713035a8f0fc284a12e18bf861b3c"
+    },
+    {
+      "path": "scripts/blender/kit/_town_paving.py",
+      "sha256": "71b2989f8b1772fd4990d646143d1313975ff002740ed0eeb91aa6917f875efb"
+    },
+    {
+      "path": "scripts/blender/kit/_town_street.py",
+      "sha256": "e23c71fbbf5c83abcdd0313276a16bfb4b3da6f919b567d76dfb1310e6772641"
+    }
+  ],
+  "authoringAgent": {
+    "harness": "claude-code",
+    "model": "claude-opus-5-6"
+  },
+  "blender": "5.2.2 LTS",
+  "toolVersions": {
+    "gltfTransform": "4.5.1",
+    "meshoptimizer": "1.3.0",
+    "ktxSoftware": "ktx version: v4.4.2",
+    "node": "v26.15.1"
+  },
+  "bake": {
+    "bend": {
+      "buildings": [
+        [
+          -60,
+          4.052500000000001,
+          -7.019135897672875
+        ],
+        [
+          95,
+          4.570880717138232,
+          5.942603304581521
+        ],
+        [
+          120,
+          -2.198652422706628,
+          3.8081777043122944
+        ],
+        [
+          145,
+          -7.431885784950067,
+          -0.9871971664193833
+        ]
+      ],
+      "centre": [
+        6,
+        -10.39230484541326
+      ],
+      "edge": 2,
+      "edgingTurnsAt": [
+        [
+          9.071005487592865,
+          9.094763153641544
+        ],
+        [
+          6.27993834102028,
+          6.320130719884947
+        ]
+      ],
+      "frontR": 16.042304845413263,
+      "insideFront": 7.75,
+      "lamps": [
+        [
+          9,
+          -3.62
+        ],
+        [
+          -1.3649880383003299,
+          -9.604228634059947
+        ],
+        [
+          11,
+          3.62
+        ],
+        [
+          -8.635011961699666,
+          -7.716279441628827
+        ],
+        [
+          1.7864186685624048,
+          2.9714678047088814
+        ],
+        [
+          -3.466575939686667,
+          -0.06135004641537378
+        ]
+      ],
+      "outline": [
+        [
+          [
+            9.094763153641544,
+            5.300000000000001
+          ],
+          [
+            7.440975895375126,
+            5.8373480535897775
+          ],
+          [
+            1.058861176066794,
+            5.278985366328363
+          ],
+          [
+            -5.101166021480059,
+            1.7224920056092732
+          ],
+          [
+            -8.775779652827953,
+            -3.5254001275476328
+          ],
+          [
+            -9.137316216878295,
+            -5.226295932456251
+          ]
+        ],
+        [
+          [
+            1.429869280115053,
+            -8.123393758658796
+          ],
+          [
+            6.320130719884951,
+            -5.300000000000001
+          ]
+        ]
+      ],
+      "radiusM": 10.39230484541326,
+      "stepDeg": 25
+    },
+    "blender": "5.2.2 LTS",
+    "channels": {
+      "masks": {
+        "colorspace": "linear",
+        "size": 512
+      }
+    },
+    "device": "CPU",
+    "lanes": [
+      0,
+      2
+    ],
+    "marginPx": 12,
+    "pavement": {
+      "arc": [
+        [
+          13,
+          4.1
+        ],
+        [
+          12.97286,
+          4.35377
+        ],
+        [
+          12.89266,
+          4.59607
+        ],
+        [
+          12.76304,
+          4.81592
+        ],
+        [
+          12.58986,
+          5.00339
+        ],
+        [
+          12.38095,
+          5.15
+        ],
+        [
+          12.19668,
+          5.23254
+        ],
+        [
+          12.00119,
+          5.28301
+        ],
+        [
+          11.8,
+          5.3
+        ]
+      ],
+      "edging": 5.15,
+      "endX": 13,
+      "foot": -0.32,
+      "kerbBack": 3.25,
+      "plainRunFromX": 9.89743318610787,
+      "radius": 1.2,
+      "side": 5.300000000000001,
+      "tileM": 3.958973274443148,
+      "tileUvScale": 8,
+      "top": 0.2
+    },
+    "profile": [
+      [
+        -4.6,
+        -0.3
+      ],
+      [
+        -4,
+        0.06
+      ],
+      [
+        -3.25,
+        0.06
+      ],
+      [
+        -3.25,
+        0.2
+      ],
+      [
+        -3,
+        0.2
+      ],
+      [
+        -3,
+        0.08
+      ],
+      [
+        -1.5,
+        0.1
+      ],
+      [
+        0,
+        0.11
+      ],
+      [
+        1.5,
+        0.1
+      ],
+      [
+        3,
+        0.08
+      ],
+      [
+        3,
+        0.2
+      ],
+      [
+        3.25,
+        0.2
+      ],
+      [
+        3.25,
+        0.06
+      ],
+      [
+        4,
+        0.06
+      ],
+      [
+        4.6,
+        -0.3
+      ]
+    ],
+    "receiverSignature": "9baf7820c7b9d910ed6c7739e1896c1c93607ae3fe5324398cfda7aa96b387a8",
+    "samples": 64,
+    "skipped": false,
+    "texelDensityPxPerM": {
+      "max": 259.67986403802803,
+      "median": 258.6529112183417,
+      "min": 256.9981828857615
+    }
+  },
+  "lods": [
+    {
+      "lod": 0,
+      "tris": 1681,
+      "ratio": 1
+    },
+    {
+      "lod": 1,
+      "tris": 648,
+      "ratio": 0.3854848304580607
+    },
+    {
+      "lod": 2,
+      "tris": 246,
+      "ratio": 0.14634146341463414
+    }
+  ],
+  "collider": {
+    "node": "town_bend_120_center_collider"
+  },
+  "sockets": [
+    {
+      "extras": {
+        "kind": "lamp",
+        "radius": 0.18
+      },
+      "name": "anchor-prop-0",
+      "position": [
+        9,
+        0.20000000298023224,
+        3.619999885559082
+      ],
+      "yaw": 0
+    },
+    {
+      "extras": {
+        "kind": "lamp",
+        "radius": 0.18
+      },
+      "name": "anchor-prop-1",
+      "position": [
+        -1.364988088607788,
+        0.20000000298023224,
+        9.604228973388672
+      ],
+      "yaw": 0
+    },
+    {
+      "extras": {
+        "kind": "lamp",
+        "radius": 0.18
+      },
+      "name": "anchor-prop-2",
+      "position": [
+        11,
+        0.20000000298023224,
+        -3.619999885559082
+      ],
+      "yaw": 0
+    },
+    {
+      "extras": {
+        "kind": "lamp",
+        "radius": 0.18
+      },
+      "name": "anchor-prop-3",
+      "position": [
+        -8.635011672973633,
+        0.20000000298023224,
+        7.71627950668335
+      ],
+      "yaw": 0
+    },
+    {
+      "extras": {
+        "kind": "lamp",
+        "radius": 0.18
+      },
+      "name": "anchor-prop-4",
+      "position": [
+        1.7864186763763428,
+        0.20000000298023224,
+        -2.9714677333831787
+      ],
+      "yaw": 0
+    },
+    {
+      "extras": {
+        "kind": "lamp",
+        "radius": 0.18
+      },
+      "name": "anchor-prop-5",
+      "position": [
+        -3.466575860977173,
+        0.20000000298023224,
+        0.06135004758834839
+      ],
+      "yaw": 0
+    }
+  ],
+  "pivot": "hex_center",
+  "texelDensityPxPerM": {
+    "max": 259.67986403802803,
+    "median": 258.6529112183417,
+    "min": 256.9981828857615
+  },
+  "compression": {
+    "meshopt": "EXT_meshopt_compression QUANTIZE (FLOAT attributes)",
+    "budgets": {
+      "class": "piece",
+      "ktxMax": 1500000,
+      "ktxBytes": {
+        "bc7": 15160,
+        "astc": 14770
+      },
+      "glbBytes": 88420
+    },
+    "textureEncodes": [
+      {
+        "channel": "masks",
+        "family": "bc7",
+        "path": "assets/kit/p1/town_bend_120_center/town_bend_120_center.masks.bc7.ktx2",
+        "format": "BC7_UNORM",
+        "transfer": "linear",
+        "vkFormat": 145,
+        "levels": 10,
+        "bytes": 15160,
+        "sha256": "38002721b636571339d11a7f7d953f2e22ee68f2251d320c33c9871a8cbd3be4"
+      },
+      {
+        "channel": "masks",
+        "family": "astc",
+        "path": "assets/kit/p1/town_bend_120_center/town_bend_120_center.masks.astc.ktx2",
+        "format": "ASTC_UNORM",
+        "transfer": "linear",
+        "vkFormat": 157,
+        "levels": 10,
+        "bytes": 14770,
+        "sha256": "bd0bb1c90bd45e23086276420511a00c8b07c963668813093131c39a55745e1a"
+      },
+      {
+        "channel": "masks",
+        "family": "png",
+        "path": "assets/kit/p1/town_bend_120_center/town_bend_120_center.masks.png",
+        "format": "PNG",
+        "transfer": "linear",
+        "bytes": 26140,
+        "sha256": "a4a246fe278544608221e772d45e5e0887edf74b53a103db2cd6ddf58ec0e0b1"
+      }
+    ]
+  },
+  "derivedFiles": [
+    {
+      "path": "assets/kit/p1/town_bend_120_center/town_bend_120_center.glb",
+      "sha256": "a1c264c5a1a22e6dcb610f1707b4fc7fb3e4080bb785ed90e27845b4b3514f08",
+      "bytes": 88420
+    },
+    {
+      "path": "assets/kit/p1/town_bend_120_center/town_bend_120_center.masks.bc7.ktx2",
+      "sha256": "38002721b636571339d11a7f7d953f2e22ee68f2251d320c33c9871a8cbd3be4",
+      "bytes": 15160
+    },
+    {
+      "path": "assets/kit/p1/town_bend_120_center/town_bend_120_center.masks.astc.ktx2",
+      "sha256": "bd0bb1c90bd45e23086276420511a00c8b07c963668813093131c39a55745e1a",
+      "bytes": 14770
+    },
+    {
+      "path": "assets/kit/p1/town_bend_120_center/town_bend_120_center.masks.png",
+      "sha256": "a4a246fe278544608221e772d45e5e0887edf74b53a103db2cd6ddf58ec0e0b1",
+      "bytes": 26140
+    }
+  ],
+  "references": [
+    {
+      "path": "assets-source/refs/town_street/ref-1.jpg",
+      "sha256": "dd40f7055b1cc45b15771e88edfa855a7594a6dfeaebf15313c6fbf0034b07cb",
+      "sourceSha256": "85d92f8c09f1f68fab36101b6e64b7804286a45849b73f703657a8386fa626ca",
+      "provider": "higgsfield",
+      "model": "nano_banana_pro",
+      "jobId": "4269a411-294f-4f6d-9bd4-f415d942fdcf",
+      "prompt": "A single regular hexagonal diorama tile with exactly six straight flat edges, centred in frame, 32 m across, with the hexagon side walls show a thin grass lip over dark root-filled topsoil that darkens softly downward into a near-black foot, one continuous dark earth. The hexagon is turned so that one corner points straight at the camera at the bottom of the frame and one corner points away at the top, which puts one flat vertical side at the far left and one flat vertical side at the far right. A 6 m wide two-lane dark asphalt street with a faded dashed white centre line and low pale stone kerbs, and on both sides a 2 m wide raised pavement of worn grey stone slabs laid in neat rows runs dead straight across the middle of the tile from the flat left side to the flat right side, crossing both sides square-on at their midpoints, so the cut end of the road and of both pavements shows as a flat face on the left and right sides and the road never touches a corner. On the far side of the street stand two separate small two-storey English market-town buildings about 8 m tall in the same family: one timber-framed with dark oak half-timbering over cream lime-plaster panels, a steep brown clay-tile roof with gables, tall red-brick chimneys with clay pots, and small-paned timber casement windows, one of warm red brick with pale stone sills and a grey slate roof, one in cream lime render with a brown clay-tile roof, each with a small-paned timber shop window and a panelled timber door at street level, chimneys with clay pots, every shopfront plain painted timber with no signs or lettering, their shop windows and front doors opening straight onto the far pavement. On the near side stand two more of the same family, their fronts facing the street too, so the camera sees only their plain back walls, each with one small upstairs window, and their roofs. Exactly four buildings in all, two on each side. There is a gap of grass garden with a low hedge between neighbouring buildings and between every building and the tile's edges, so all four buildings stand well inside the tile. Behind the buildings is lush green meadow grass reaching the other four edges. Two black cast-iron street lamps stand at the kerbs. Five people, each about 1.7 m tall, walk on the pavements, small beside the doors. The road is empty of cars, stylized-real diorama miniature, real PBR materials, slightly exaggerated proportions, soft noon sun, neutral grey studio background, 35 degree three-quarter view"
+    },
+    {
+      "path": "assets-source/refs/town_street/ref-2.jpg",
+      "sha256": "a2ebf9038742ccd80eb2f6f674d39993b97685baa5803994c4d21e0c5690eeea",
+      "sourceSha256": "9fa2926694941888c8fa5a5618d456f576bb3fec1b4ea1d044bcf405e004eb99",
+      "provider": "higgsfield",
+      "model": "nano_banana_pro",
+      "jobId": "79a35cf4-9979-4fcf-b3a7-8907b7d39560",
+      "prompt": "One single solid diorama shaped like four regular hexagons fused together, seen from a high camera looking down at about 60 degrees elevation, its outer border a zig-zag of straight flat sides with the hexagon side walls show a thin grass lip over dark root-filled topsoil that darkens softly downward into a near-black foot, one continuous dark earth, and the top one continuous landscape with no grid lines, grooves, gaps or cracks. A road runs dead straight through the middle of three hexagons in a row. In the first two hexagons it is a town street: a 6 m wide two-lane dark asphalt street with a faded dashed white centre line and low pale stone kerbs, and on both sides a 2 m wide raised pavement of worn grey stone slabs laid in neat rows, lined on both sides with separate small two-storey English market-town buildings about 8 m tall in the same family: one timber-framed with dark oak half-timbering over cream lime-plaster panels, a steep brown clay-tile roof with gables, tall red-brick chimneys with clay pots, and small-paned timber casement windows, one of warm red brick with pale stone sills and a grey slate roof, one in cream lime render with a brown clay-tile roof, each with a small-paned timber shop window and a panelled timber door at street level, chimneys with clay pots, every shopfront plain painted timber with no signs or lettering, the pavements running on without a break from the first hexagon into the second. Where the second hexagon ends, both pavements end in a neat rounded stone kerb, and in the third hexagon the same asphalt carries on at the same width as a plain country road with grass verges and no pavement and no buildings. The fourth hexagon, beside the street, is plain lush meadow with a few wildflowers. A dozen tiny people walk on the pavements only, and one small light grey car drives on the road. Stylized-real diorama miniature, real PBR materials, slightly exaggerated proportions, soft noon sun, neutral grey studio background"
+    },
+    {
+      "path": "assets-source/refs/town_street/ref-3.jpg",
+      "sha256": "7aa91510578b0cf7f24286de3e4b20c8e58ac95eb8129a060d0e6161c111e8c5",
+      "sourceSha256": "ae5df2861f33f5d1809e360e8fc3bcd6ca8d909b0fea8835948d15e43309d21a",
+      "provider": "higgsfield",
+      "model": "nano_banana_pro",
+      "jobId": "6be66ecb-3775-463d-8233-c169528af3cf",
+      "prompt": "Close-up at street level of a stylized-real English market-town shopfront on a diorama: a small-paned timber shop window painted deep green with a few plain clay pots and folded cloth behind the glass, a half-glazed panelled door up one worn stone step, warm red brickwork in neat courses with pale stone sills above, a 2 m wide pavement of worn grey stone slabs in neat rows, a pale stone kerb 12 cm high, a black cast-iron street lamp and the edge of the dark asphalt street. The painted board above the window is plain and blank, with no signs or lettering. Nobody is in the picture, stylized-real diorama miniature, real PBR materials, slightly exaggerated proportions, soft noon sun, neutral grey studio background"
+    }
+  ],
+  "license": "MIT (original work, Hex World repo)",
+  "validation": {
+    "pass": true,
+    "date": "2026-12-28T00:38:17.029Z",
+    "checks": [
+      "kit_gate geometry",
+      "kit_gate textures",
+      "kit_gate bevy reimport",
+      "blender reimport sockets",
+      "six-view render"
+    ]
+  },
+  "approvals": [
+    {
+      "who": "Paul Robello (owner)",
+      "when": "2026-12-27",
+      "gate": "reference",
+      "approved": [
+        "assets-source/refs/town_street/ref-1.jpg",
+        "assets-source/refs/town_street/ref-2.jpg",
+        "assets-source/refs/town_street/ref-3.jpg"
+      ],
+      "notes": "TWR1 O1: \"approved, use all recommendations\" in chat on 2026-12-27, after the review page. ref-1 is one straight street tile with its road leaving through the flat sides; ref-2 is two town streets meeting a country road, with rounded pavement ends; ref-3 is the shopfront, paving, kerb and lamp. First tiles are a straight street and a three-way junction, bends next (TWQ1 O1). The bakery and house tiles stay as they are (TWQ5 O1)."
+    },
+    {
+      "who": "pending (owner)",
+      "when": null,
+      "gate": "piece",
+      "status": "pending",
+      "revision": "wide town bend, first review build",
+      "requested": "2026-12-27",
+      "notes": "Pending owner review; not an approval. The wide road bend with a stone pavement on both sides and paved forecourts for one building inside and three outside. Refs assets-source/refs/town_street (TWR1). Review the sheet docs/checkpoints/town-bend-120/sheet.jpg (Blender stills; no in-engine shots yet)."
+    },
+    {
+      "who": "Paul Robello (owner)",
+      "when": "2026-12-27",
+      "gate": "piece",
+      "status": "approved",
+      "revision": "wide town bend, first review build",
+      "notes": "TBR1, TBQ1 and TBQ2 O1: \"Approved\" in chat on 2026-12-27, after the review page of the street bends in the game (docs/checkpoints/town-bends-play). Merge approved."
+    }
+  ]
+}

@@ -204,6 +204,8 @@ export const TOWN_MURMUR_TILES: readonly string[] = [
   "rail_station",
   "town_street",
   "town_junction",
+  "town_bend_120",
+  "town_bend_60",
 ];
 
 const isTownTile = (_biome: Biome, _scatter: readonly string[], id: string): boolean => TOWN_MURMUR_TILES.includes(id);
@@ -1201,7 +1203,15 @@ export const PLACE_STINGER = { level: 0.45, cue: (f: StingerFamily): string => `
 
 const FARM_TILES = new Set(["farm", "windmill", "wheat_field"]);
 /** The factory places with the town stinger (owner FQ5 O1, 2026-12-21), ahead of its Road edges. */
-const TOWN_TILES = new Set(["house_cluster", "bakery", "factory", "town_street", "town_junction"]);
+const TOWN_TILES = new Set([
+  "house_cluster",
+  "bakery",
+  "factory",
+  "town_street",
+  "town_junction",
+  "town_bend_120",
+  "town_bend_60",
+]);
 
 /**
  * A tile def's stinger family, first match: any River edge is water (bridges and river mouths included, as they

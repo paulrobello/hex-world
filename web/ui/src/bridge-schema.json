@@ -225,6 +225,18 @@
         ]
       },
       {
+        "id": "town_bend_120",
+        "tiles": [
+          "town_bend_120"
+        ]
+      },
+      {
+        "id": "town_bend_60",
+        "tiles": [
+          "town_bend_60"
+        ]
+      },
+      {
         "id": "desert",
         "tiles": [
           "desert"
@@ -1578,6 +1590,160 @@
             6.0,
             0.0
           ],
+          null
+        ],
+        "outer": null,
+        "period": 6,
+        "rail": false,
+        "raisable": true,
+        "scatter": [],
+        "stopped": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false
+        ],
+        "top": 0,
+        "tunnel": null
+      },
+      {
+        "edges": [
+          "Road",
+          "Grass",
+          "Road",
+          "Grass",
+          "Grass",
+          "Grass"
+        ],
+        "footprint": false,
+        "heights": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ]
+        ],
+        "id": "town_bend_120",
+        "land": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "lanes": [
+          [
+            0.0,
+            6.0,
+            0.0
+          ],
+          null,
+          [
+            0.0,
+            6.0,
+            0.0
+          ],
+          null,
+          null,
+          null
+        ],
+        "outer": null,
+        "period": 6,
+        "rail": false,
+        "raisable": true,
+        "scatter": [],
+        "stopped": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false
+        ],
+        "top": 0,
+        "tunnel": null
+      },
+      {
+        "edges": [
+          "Road",
+          "Road",
+          "Grass",
+          "Grass",
+          "Grass",
+          "Grass"
+        ],
+        "footprint": false,
+        "heights": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ]
+        ],
+        "id": "town_bend_60",
+        "land": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "lanes": [
+          [
+            0.0,
+            6.0,
+            0.0
+          ],
+          [
+            0.0,
+            6.0,
+            0.0
+          ],
+          null,
+          null,
+          null,
           null
         ],
         "outer": null,

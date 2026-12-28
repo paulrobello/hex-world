@@ -1735,7 +1735,8 @@ pub(crate) fn footprint_index(
 /// footprint's ring cell reads the footprint's outer socket ([`TileDef::socket_toward`]). An edge
 /// gets a piece when the (own socket, neighbour socket) pair across it has an entry; its corner
 /// flags say whether the local edges either side carry the same pair. A tile that lists its edge
-/// pieces explicitly gets none, and so does a ring cell.
+/// pieces explicitly gets them on its paved edges only (the pavements lie beside the road's own
+/// piece), and a ring cell gets none.
 pub fn pair_edge_pieces<'a>(
     catalog: &'a TileCatalog,
     cell: Axial,
@@ -1744,9 +1745,7 @@ pub fn pair_edge_pieces<'a>(
     let Some((def, rot, None)) = at(cell) else {
         return Default::default();
     };
-    if def.edge_pieces != EdgePieces::Derived {
-        return Default::default();
-    }
+    let explicit = def.edge_pieces != EdgePieces::Derived;
     let sockets = catalog.sockets();
     let pair = |e: u8| {
         let world = (e + rot) % 6;
@@ -1757,6 +1756,9 @@ pub fn pair_edge_pieces<'a>(
         ))
     };
     std::array::from_fn(|e| {
+        if explicit && !def.edges[e].pavement {
+            return None;
+        }
         let e = e as u8;
         let (own, neighbour) = pair(e)?;
         sockets.pair_entry(own, neighbour)?;
@@ -2696,6 +2698,8 @@ pub(crate) mod tests {
                 "factory",
                 "town_street",
                 "town_junction",
+                "town_bend_120",
+                "town_bend_60",
             ]
         );
     }
@@ -3492,6 +3496,32 @@ pub(crate) mod tests {
         let t = &w.tiles()[&anchor];
         let ring = (cell != anchor).then(|| (0..6).find(|&d| anchor.neighbor(d) == cell));
         Some((c.get(&t.def)?, t.rotation, ring.flatten()))
+    }
+
+    /// The sharp town bend lists its trimmed stubs, and still carries its pavements over a paved seam on either arm.
+    /// The country bend, with the same stubs, gets no pair piece.
+    #[test]
+    fn a_tile_with_its_own_edge_pieces_still_joins_pavements() {
+        let c = catalog();
+        for (tile, paved) in [("town_bend_60", true), ("road_bend_60", false)] {
+            for arm in [0u8, 1] {
+                let at = |cell: Axial| {
+                    let (id, rot) = if cell == Axial::ORIGIN {
+                        (tile, 0)
+                    } else if cell == Axial::ORIGIN.neighbor(arm) {
+                        ("town_street", arm)
+                    } else {
+                        return None;
+                    };
+                    Some((c.get(id)?, rot, None))
+                };
+                let pieces = pair_edge_pieces(&c, Axial::ORIGIN, at);
+                for (e, p) in pieces.iter().enumerate() {
+                    let want = (paved && e == usize::from(arm)).then_some("town_town_edge");
+                    assert_eq!(p.as_ref().map(KitRef::as_str), want, "{tile} {arm} {e}");
+                }
+            }
+        }
     }
 
     /// A forest beside a massif's ring cells reads the massif's outer socket there, as

@@ -140,6 +140,22 @@
       "town_junction-r4.webp",
       "town_junction-r5.webp"
     ],
+    "town_bend_120": [
+      "town_bend_120-r0.webp",
+      "town_bend_120-r1.webp",
+      "town_bend_120-r2.webp",
+      "town_bend_120-r3.webp",
+      "town_bend_120-r4.webp",
+      "town_bend_120-r5.webp"
+    ],
+    "town_bend_60": [
+      "town_bend_60-r0.webp",
+      "town_bend_60-r1.webp",
+      "town_bend_60-r2.webp",
+      "town_bend_60-r3.webp",
+      "town_bend_60-r4.webp",
+      "town_bend_60-r5.webp"
+    ],
     "desert": [
       "desert-r0.webp",
       "desert-r1.webp",

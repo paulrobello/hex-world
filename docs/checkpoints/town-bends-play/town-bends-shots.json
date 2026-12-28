@@ -1,0 +1,2275 @@
+{
+  "command": [
+    "target/release/hex-world",
+    "--script",
+    "docs/checkpoints/town-bends-play/town-bends.json",
+    "--size",
+    "1600x1000",
+    "--seed",
+    "1",
+    "--fps",
+    "off",
+    "--tilt",
+    "off",
+    "--scenario",
+    "play",
+    "--clock",
+    "fixed",
+    "--water_clock",
+    "fixed",
+    "--diag"
+  ],
+  "env": {},
+  "attempts": [
+    {
+      "load_before": [
+        70.13,
+        84.41,
+        70.16
+      ],
+      "exit": 0,
+      "timed_out": false,
+      "seconds": 740.3,
+      "load_after": [
+        71.95,
+        75.53,
+        74.3
+      ],
+      "frames": {
+        "bends-play": {
+          "mean": 0.2303,
+          "luma": 0.26,
+          "contrast": 0.1687,
+          "problem": null
+        },
+        "wide-close": {
+          "mean": 0.3221,
+          "luma": 0.3483,
+          "contrast": 0.1568,
+          "problem": null
+        },
+        "wide-back": {
+          "mean": 0.2601,
+          "luma": 0.2849,
+          "contrast": 0.181,
+          "problem": null
+        },
+        "wide-top": {
+          "mean": 0.3215,
+          "luma": 0.3624,
+          "contrast": 0.0986,
+          "problem": null
+        },
+        "sharp-close": {
+          "mean": 0.3088,
+          "luma": 0.3343,
+          "contrast": 0.1751,
+          "problem": null
+        },
+        "sharp-back": {
+          "mean": 0.2173,
+          "luma": 0.244,
+          "contrast": 0.1858,
+          "problem": null
+        },
+        "sharp-top": {
+          "mean": 0.3078,
+          "luma": 0.3491,
+          "contrast": 0.1018,
+          "problem": null
+        },
+        "wide-fronts": {
+          "mean": 0.185,
+          "luma": 0.1891,
+          "contrast": 0.2488,
+          "problem": null
+        },
+        "wide-eye": {
+          "mean": 0.1935,
+          "luma": 0.1953,
+          "contrast": 0.225,
+          "problem": null
+        },
+        "sharp-fronts": {
+          "mean": 0.262,
+          "luma": 0.2696,
+          "contrast": 0.2082,
+          "problem": null
+        },
+        "sharp-eye": {
+          "mean": 0.2562,
+          "luma": 0.2621,
+          "contrast": 0.2052,
+          "problem": null
+        },
+        "wide-walk-000": {
+          "mean": 0.2505,
+          "luma": 0.2545,
+          "contrast": 0.2276,
+          "problem": null
+        },
+        "wide-walk-001": {
+          "mean": 0.2498,
+          "luma": 0.2538,
+          "contrast": 0.2271,
+          "problem": null
+        },
+        "wide-walk-002": {
+          "mean": 0.2497,
+          "luma": 0.2537,
+          "contrast": 0.2274,
+          "problem": null
+        },
+        "wide-walk-003": {
+          "mean": 0.2498,
+          "luma": 0.2538,
+          "contrast": 0.2271,
+          "problem": null
+        },
+        "wide-walk-004": {
+          "mean": 0.2498,
+          "luma": 0.2537,
+          "contrast": 0.2269,
+          "problem": null
+        },
+        "wide-walk-005": {
+          "mean": 0.2498,
+          "luma": 0.2538,
+          "contrast": 0.2261,
+          "problem": null
+        },
+        "wide-walk-006": {
+          "mean": 0.2499,
+          "luma": 0.2538,
+          "contrast": 0.2268,
+          "problem": null
+        },
+        "wide-walk-007": {
+          "mean": 0.2499,
+          "luma": 0.2539,
+          "contrast": 0.2265,
+          "problem": null
+        },
+        "wide-walk-008": {
+          "mean": 0.2499,
+          "luma": 0.2538,
+          "contrast": 0.2268,
+          "problem": null
+        },
+        "wide-walk-009": {
+          "mean": 0.2499,
+          "luma": 0.2539,
+          "contrast": 0.2268,
+          "problem": null
+        },
+        "wide-walk-010": {
+          "mean": 0.2498,
+          "luma": 0.2537,
+          "contrast": 0.2273,
+          "problem": null
+        },
+        "wide-walk-011": {
+          "mean": 0.2497,
+          "luma": 0.2537,
+          "contrast": 0.2273,
+          "problem": null
+        },
+        "wide-walk-012": {
+          "mean": 0.2497,
+          "luma": 0.2536,
+          "contrast": 0.2273,
+          "problem": null
+        },
+        "wide-walk-013": {
+          "mean": 0.2496,
+          "luma": 0.2536,
+          "contrast": 0.2272,
+          "problem": null
+        },
+        "wide-walk-014": {
+          "mean": 0.2494,
+          "luma": 0.2534,
+          "contrast": 0.2284,
+          "problem": null
+        },
+        "wide-walk-015": {
+          "mean": 0.2494,
+          "luma": 0.2534,
+          "contrast": 0.2281,
+          "problem": null
+        },
+        "wide-walk-016": {
+          "mean": 0.2494,
+          "luma": 0.2534,
+          "contrast": 0.2282,
+          "problem": null
+        },
+        "wide-walk-017": {
+          "mean": 0.2496,
+          "luma": 0.2535,
+          "contrast": 0.2279,
+          "problem": null
+        },
+        "wide-walk-018": {
+          "mean": 0.2496,
+          "luma": 0.2535,
+          "contrast": 0.2283,
+          "problem": null
+        },
+        "wide-walk-019": {
+          "mean": 0.2497,
+          "luma": 0.2537,
+          "contrast": 0.2283,
+          "problem": null
+        },
+        "wide-walk-020": {
+          "mean": 0.2496,
+          "luma": 0.2536,
+          "contrast": 0.2284,
+          "problem": null
+        },
+        "wide-walk-021": {
+          "mean": 0.2496,
+          "luma": 0.2536,
+          "contrast": 0.2278,
+          "problem": null
+        },
+        "wide-walk-022": {
+          "mean": 0.2495,
+          "luma": 0.2535,
+          "contrast": 0.2281,
+          "problem": null
+        },
+        "wide-walk-023": {
+          "mean": 0.2496,
+          "luma": 0.2536,
+          "contrast": 0.2277,
+          "problem": null
+        },
+        "wide-walk-024": {
+          "mean": 0.2496,
+          "luma": 0.2536,
+          "contrast": 0.2283,
+          "problem": null
+        },
+        "wide-walk-025": {
+          "mean": 0.2496,
+          "luma": 0.2536,
+          "contrast": 0.2287,
+          "problem": null
+        },
+        "wide-walk-026": {
+          "mean": 0.2495,
+          "luma": 0.2535,
+          "contrast": 0.229,
+          "problem": null
+        },
+        "wide-walk-027": {
+          "mean": 0.2495,
+          "luma": 0.2535,
+          "contrast": 0.2282,
+          "problem": null
+        },
+        "wide-walk-028": {
+          "mean": 0.2495,
+          "luma": 0.2535,
+          "contrast": 0.2286,
+          "problem": null
+        },
+        "wide-walk-029": {
+          "mean": 0.2495,
+          "luma": 0.2535,
+          "contrast": 0.2285,
+          "problem": null
+        },
+        "wide-walk-030": {
+          "mean": 0.2494,
+          "luma": 0.2534,
+          "contrast": 0.2284,
+          "problem": null
+        },
+        "wide-walk-031": {
+          "mean": 0.2492,
+          "luma": 0.2532,
+          "contrast": 0.2282,
+          "problem": null
+        },
+        "wide-walk-032": {
+          "mean": 0.2491,
+          "luma": 0.2531,
+          "contrast": 0.2288,
+          "problem": null
+        },
+        "wide-walk-033": {
+          "mean": 0.2491,
+          "luma": 0.2531,
+          "contrast": 0.2282,
+          "problem": null
+        },
+        "wide-walk-034": {
+          "mean": 0.2492,
+          "luma": 0.2532,
+          "contrast": 0.2284,
+          "problem": null
+        },
+        "wide-walk-035": {
+          "mean": 0.2492,
+          "luma": 0.2532,
+          "contrast": 0.2275,
+          "problem": null
+        },
+        "wide-walk-036": {
+          "mean": 0.2492,
+          "luma": 0.2532,
+          "contrast": 0.228,
+          "problem": null
+        },
+        "wide-walk-037": {
+          "mean": 0.2493,
+          "luma": 0.2533,
+          "contrast": 0.2277,
+          "problem": null
+        },
+        "wide-walk-038": {
+          "mean": 0.2492,
+          "luma": 0.2532,
+          "contrast": 0.2282,
+          "problem": null
+        },
+        "wide-walk-039": {
+          "mean": 0.2492,
+          "luma": 0.2532,
+          "contrast": 0.2276,
+          "problem": null
+        },
+        "wide-walk-040": {
+          "mean": 0.2492,
+          "luma": 0.2532,
+          "contrast": 0.2278,
+          "problem": null
+        },
+        "wide-walk-041": {
+          "mean": 0.2493,
+          "luma": 0.2533,
+          "contrast": 0.2273,
+          "problem": null
+        },
+        "wide-walk-042": {
+          "mean": 0.2493,
+          "luma": 0.2533,
+          "contrast": 0.2275,
+          "problem": null
+        },
+        "wide-walk-043": {
+          "mean": 0.2493,
+          "luma": 0.2533,
+          "contrast": 0.2267,
+          "problem": null
+        },
+        "wide-walk-044": {
+          "mean": 0.2493,
+          "luma": 0.2533,
+          "contrast": 0.2271,
+          "problem": null
+        },
+        "wide-walk-045": {
+          "mean": 0.2493,
+          "luma": 0.2533,
+          "contrast": 0.2268,
+          "problem": null
+        },
+        "wide-walk-046": {
+          "mean": 0.2492,
+          "luma": 0.2532,
+          "contrast": 0.227,
+          "problem": null
+        },
+        "wide-walk-047": {
+          "mean": 0.2492,
+          "luma": 0.2532,
+          "contrast": 0.2269,
+          "problem": null
+        },
+        "wide-walk-048": {
+          "mean": 0.249,
+          "luma": 0.253,
+          "contrast": 0.2271,
+          "problem": null
+        },
+        "wide-walk-049": {
+          "mean": 0.2489,
+          "luma": 0.2529,
+          "contrast": 0.2269,
+          "problem": null
+        },
+        "wide-walk-050": {
+          "mean": 0.2488,
+          "luma": 0.2528,
+          "contrast": 0.2279,
+          "problem": null
+        },
+        "wide-walk-051": {
+          "mean": 0.2488,
+          "luma": 0.2528,
+          "contrast": 0.2276,
+          "problem": null
+        },
+        "wide-walk-052": {
+          "mean": 0.2488,
+          "luma": 0.2528,
+          "contrast": 0.2279,
+          "problem": null
+        },
+        "wide-walk-053": {
+          "mean": 0.2487,
+          "luma": 0.2527,
+          "contrast": 0.2278,
+          "problem": null
+        },
+        "wide-walk-054": {
+          "mean": 0.2486,
+          "luma": 0.2526,
+          "contrast": 0.2274,
+          "problem": null
+        },
+        "wide-walk-055": {
+          "mean": 0.2485,
+          "luma": 0.2524,
+          "contrast": 0.2271,
+          "problem": null
+        },
+        "wide-walk-056": {
+          "mean": 0.2483,
+          "luma": 0.2523,
+          "contrast": 0.2281,
+          "problem": null
+        },
+        "wide-walk-057": {
+          "mean": 0.2482,
+          "luma": 0.2522,
+          "contrast": 0.2286,
+          "problem": null
+        },
+        "wide-walk-058": {
+          "mean": 0.2482,
+          "luma": 0.2522,
+          "contrast": 0.2289,
+          "problem": null
+        },
+        "wide-walk-059": {
+          "mean": 0.2482,
+          "luma": 0.2521,
+          "contrast": 0.228,
+          "problem": null
+        },
+        "wide-walk-060": {
+          "mean": 0.2481,
+          "luma": 0.2521,
+          "contrast": 0.2279,
+          "problem": null
+        },
+        "wide-walk-061": {
+          "mean": 0.2482,
+          "luma": 0.2521,
+          "contrast": 0.2278,
+          "problem": null
+        },
+        "wide-walk-062": {
+          "mean": 0.2481,
+          "luma": 0.2521,
+          "contrast": 0.2291,
+          "problem": null
+        },
+        "wide-walk-063": {
+          "mean": 0.2481,
+          "luma": 0.252,
+          "contrast": 0.2289,
+          "problem": null
+        },
+        "wide-walk-064": {
+          "mean": 0.248,
+          "luma": 0.2519,
+          "contrast": 0.2287,
+          "problem": null
+        },
+        "wide-walk-065": {
+          "mean": 0.2478,
+          "luma": 0.2518,
+          "contrast": 0.2281,
+          "problem": null
+        },
+        "wide-walk-066": {
+          "mean": 0.2478,
+          "luma": 0.2518,
+          "contrast": 0.2284,
+          "problem": null
+        },
+        "wide-walk-067": {
+          "mean": 0.2479,
+          "luma": 0.2519,
+          "contrast": 0.2284,
+          "problem": null
+        },
+        "wide-walk-068": {
+          "mean": 0.2479,
+          "luma": 0.2519,
+          "contrast": 0.2283,
+          "problem": null
+        },
+        "wide-walk-069": {
+          "mean": 0.248,
+          "luma": 0.252,
+          "contrast": 0.2285,
+          "problem": null
+        },
+        "wide-walk-070": {
+          "mean": 0.248,
+          "luma": 0.252,
+          "contrast": 0.2285,
+          "problem": null
+        },
+        "wide-walk-071": {
+          "mean": 0.2481,
+          "luma": 0.252,
+          "contrast": 0.2282,
+          "problem": null
+        },
+        "wide-walk-072": {
+          "mean": 0.2481,
+          "luma": 0.252,
+          "contrast": 0.2282,
+          "problem": null
+        },
+        "wide-walk-073": {
+          "mean": 0.2482,
+          "luma": 0.2521,
+          "contrast": 0.2275,
+          "problem": null
+        },
+        "wide-walk-074": {
+          "mean": 0.2483,
+          "luma": 0.2522,
+          "contrast": 0.2273,
+          "problem": null
+        },
+        "wide-walk-075": {
+          "mean": 0.2484,
+          "luma": 0.2523,
+          "contrast": 0.2274,
+          "problem": null
+        },
+        "wide-walk-076": {
+          "mean": 0.2484,
+          "luma": 0.2523,
+          "contrast": 0.228,
+          "problem": null
+        },
+        "wide-walk-077": {
+          "mean": 0.2484,
+          "luma": 0.2523,
+          "contrast": 0.2282,
+          "problem": null
+        },
+        "wide-walk-078": {
+          "mean": 0.2484,
+          "luma": 0.2523,
+          "contrast": 0.2272,
+          "problem": null
+        },
+        "wide-walk-079": {
+          "mean": 0.2484,
+          "luma": 0.2523,
+          "contrast": 0.2271,
+          "problem": null
+        },
+        "wide-walk-080": {
+          "mean": 0.2483,
+          "luma": 0.2522,
+          "contrast": 0.2276,
+          "problem": null
+        },
+        "wide-walk-081": {
+          "mean": 0.2481,
+          "luma": 0.252,
+          "contrast": 0.2271,
+          "problem": null
+        },
+        "wide-walk-082": {
+          "mean": 0.248,
+          "luma": 0.2519,
+          "contrast": 0.2274,
+          "problem": null
+        },
+        "wide-walk-083": {
+          "mean": 0.248,
+          "luma": 0.252,
+          "contrast": 0.2273,
+          "problem": null
+        },
+        "wide-walk-084": {
+          "mean": 0.2482,
+          "luma": 0.2521,
+          "contrast": 0.2273,
+          "problem": null
+        },
+        "wide-walk-085": {
+          "mean": 0.2484,
+          "luma": 0.2523,
+          "contrast": 0.2264,
+          "problem": null
+        },
+        "wide-walk-086": {
+          "mean": 0.2485,
+          "luma": 0.2524,
+          "contrast": 0.2266,
+          "problem": null
+        },
+        "wide-walk-087": {
+          "mean": 0.2486,
+          "luma": 0.2525,
+          "contrast": 0.2259,
+          "problem": null
+        },
+        "wide-walk-088": {
+          "mean": 0.2485,
+          "luma": 0.2525,
+          "contrast": 0.2267,
+          "problem": null
+        },
+        "wide-walk-089": {
+          "mean": 0.2485,
+          "luma": 0.2524,
+          "contrast": 0.2267,
+          "problem": null
+        },
+        "wide-walk-090": {
+          "mean": 0.2484,
+          "luma": 0.2523,
+          "contrast": 0.2272,
+          "problem": null
+        },
+        "wide-walk-091": {
+          "mean": 0.2483,
+          "luma": 0.2522,
+          "contrast": 0.2269,
+          "problem": null
+        },
+        "wide-walk-092": {
+          "mean": 0.248,
+          "luma": 0.2519,
+          "contrast": 0.2276,
+          "problem": null
+        },
+        "wide-walk-093": {
+          "mean": 0.2478,
+          "luma": 0.2518,
+          "contrast": 0.2275,
+          "problem": null
+        },
+        "wide-walk-094": {
+          "mean": 0.2477,
+          "luma": 0.2516,
+          "contrast": 0.2272,
+          "problem": null
+        },
+        "wide-walk-095": {
+          "mean": 0.2476,
+          "luma": 0.2515,
+          "contrast": 0.2267,
+          "problem": null
+        },
+        "wide-walk-096": {
+          "mean": 0.2475,
+          "luma": 0.2514,
+          "contrast": 0.2269,
+          "problem": null
+        },
+        "wide-walk-097": {
+          "mean": 0.2472,
+          "luma": 0.2511,
+          "contrast": 0.2266,
+          "problem": null
+        },
+        "wide-walk-098": {
+          "mean": 0.2469,
+          "luma": 0.2508,
+          "contrast": 0.2277,
+          "problem": null
+        },
+        "wide-walk-099": {
+          "mean": 0.2466,
+          "luma": 0.2505,
+          "contrast": 0.2278,
+          "problem": null
+        },
+        "wide-walk-100": {
+          "mean": 0.2464,
+          "luma": 0.2503,
+          "contrast": 0.2283,
+          "problem": null
+        },
+        "wide-walk-101": {
+          "mean": 0.2464,
+          "luma": 0.2503,
+          "contrast": 0.2282,
+          "problem": null
+        },
+        "wide-walk-102": {
+          "mean": 0.2463,
+          "luma": 0.2502,
+          "contrast": 0.2285,
+          "problem": null
+        },
+        "wide-walk-103": {
+          "mean": 0.2462,
+          "luma": 0.2501,
+          "contrast": 0.2289,
+          "problem": null
+        },
+        "wide-walk-104": {
+          "mean": 0.2461,
+          "luma": 0.25,
+          "contrast": 0.2291,
+          "problem": null
+        },
+        "wide-walk-105": {
+          "mean": 0.2461,
+          "luma": 0.2499,
+          "contrast": 0.2291,
+          "problem": null
+        },
+        "wide-walk-106": {
+          "mean": 0.246,
+          "luma": 0.2499,
+          "contrast": 0.2293,
+          "problem": null
+        },
+        "wide-walk-107": {
+          "mean": 0.2459,
+          "luma": 0.2498,
+          "contrast": 0.2298,
+          "problem": null
+        },
+        "wide-walk-108": {
+          "mean": 0.2457,
+          "luma": 0.2496,
+          "contrast": 0.23,
+          "problem": null
+        },
+        "wide-walk-109": {
+          "mean": 0.2456,
+          "luma": 0.2494,
+          "contrast": 0.2299,
+          "problem": null
+        },
+        "wide-walk-110": {
+          "mean": 0.2456,
+          "luma": 0.2494,
+          "contrast": 0.2298,
+          "problem": null
+        },
+        "wide-walk-111": {
+          "mean": 0.2457,
+          "luma": 0.2495,
+          "contrast": 0.229,
+          "problem": null
+        },
+        "wide-walk-112": {
+          "mean": 0.2456,
+          "luma": 0.2495,
+          "contrast": 0.229,
+          "problem": null
+        },
+        "wide-walk-113": {
+          "mean": 0.2456,
+          "luma": 0.2494,
+          "contrast": 0.2285,
+          "problem": null
+        },
+        "wide-walk-114": {
+          "mean": 0.2455,
+          "luma": 0.2493,
+          "contrast": 0.229,
+          "problem": null
+        },
+        "wide-walk-115": {
+          "mean": 0.2454,
+          "luma": 0.2492,
+          "contrast": 0.2285,
+          "problem": null
+        },
+        "wide-walk-116": {
+          "mean": 0.2453,
+          "luma": 0.2491,
+          "contrast": 0.2291,
+          "problem": null
+        },
+        "wide-walk-117": {
+          "mean": 0.2453,
+          "luma": 0.2492,
+          "contrast": 0.2296,
+          "problem": null
+        },
+        "wide-walk-118": {
+          "mean": 0.2454,
+          "luma": 0.2492,
+          "contrast": 0.23,
+          "problem": null
+        },
+        "wide-walk-119": {
+          "mean": 0.2454,
+          "luma": 0.2492,
+          "contrast": 0.2296,
+          "problem": null
+        },
+        "wide-walk-120": {
+          "mean": 0.2453,
+          "luma": 0.2492,
+          "contrast": 0.2296,
+          "problem": null
+        },
+        "wide-walk-121": {
+          "mean": 0.2453,
+          "luma": 0.2491,
+          "contrast": 0.2297,
+          "problem": null
+        },
+        "wide-walk-122": {
+          "mean": 0.2452,
+          "luma": 0.2491,
+          "contrast": 0.2297,
+          "problem": null
+        },
+        "wide-walk-123": {
+          "mean": 0.2451,
+          "luma": 0.2489,
+          "contrast": 0.2296,
+          "problem": null
+        },
+        "wide-walk-124": {
+          "mean": 0.2449,
+          "luma": 0.2487,
+          "contrast": 0.2306,
+          "problem": null
+        },
+        "wide-walk-125": {
+          "mean": 0.2448,
+          "luma": 0.2486,
+          "contrast": 0.2301,
+          "problem": null
+        },
+        "wide-walk-126": {
+          "mean": 0.2448,
+          "luma": 0.2486,
+          "contrast": 0.2303,
+          "problem": null
+        },
+        "wide-walk-127": {
+          "mean": 0.2449,
+          "luma": 0.2487,
+          "contrast": 0.2295,
+          "problem": null
+        },
+        "wide-walk-128": {
+          "mean": 0.2449,
+          "luma": 0.2487,
+          "contrast": 0.2301,
+          "problem": null
+        },
+        "wide-walk-129": {
+          "mean": 0.2449,
+          "luma": 0.2487,
+          "contrast": 0.2304,
+          "problem": null
+        },
+        "wide-walk-130": {
+          "mean": 0.2448,
+          "luma": 0.2486,
+          "contrast": 0.2309,
+          "problem": null
+        },
+        "wide-walk-131": {
+          "mean": 0.2447,
+          "luma": 0.2485,
+          "contrast": 0.2311,
+          "problem": null
+        },
+        "wide-walk-132": {
+          "mean": 0.2446,
+          "luma": 0.2484,
+          "contrast": 0.2312,
+          "problem": null
+        },
+        "wide-walk-133": {
+          "mean": 0.2447,
+          "luma": 0.2484,
+          "contrast": 0.2303,
+          "problem": null
+        },
+        "wide-walk-134": {
+          "mean": 0.2447,
+          "luma": 0.2484,
+          "contrast": 0.2301,
+          "problem": null
+        },
+        "wide-walk-135": {
+          "mean": 0.2448,
+          "luma": 0.2485,
+          "contrast": 0.2302,
+          "problem": null
+        },
+        "wide-walk-136": {
+          "mean": 0.2448,
+          "luma": 0.2485,
+          "contrast": 0.2307,
+          "problem": null
+        },
+        "wide-walk-137": {
+          "mean": 0.2448,
+          "luma": 0.2485,
+          "contrast": 0.2309,
+          "problem": null
+        },
+        "wide-walk-138": {
+          "mean": 0.2446,
+          "luma": 0.2484,
+          "contrast": 0.2318,
+          "problem": null
+        },
+        "wide-walk-139": {
+          "mean": 0.2445,
+          "luma": 0.2483,
+          "contrast": 0.2308,
+          "problem": null
+        },
+        "wide-walk-140": {
+          "mean": 0.2443,
+          "luma": 0.2481,
+          "contrast": 0.2309,
+          "problem": null
+        },
+        "wide-walk-141": {
+          "mean": 0.2443,
+          "luma": 0.248,
+          "contrast": 0.2308,
+          "problem": null
+        },
+        "wide-walk-142": {
+          "mean": 0.2443,
+          "luma": 0.248,
+          "contrast": 0.2312,
+          "problem": null
+        },
+        "wide-walk-143": {
+          "mean": 0.2443,
+          "luma": 0.248,
+          "contrast": 0.2308,
+          "problem": null
+        },
+        "wide-walk-144": {
+          "mean": 0.2442,
+          "luma": 0.2479,
+          "contrast": 0.2312,
+          "problem": null
+        },
+        "wide-walk-145": {
+          "mean": 0.2441,
+          "luma": 0.2478,
+          "contrast": 0.2303,
+          "problem": null
+        },
+        "wide-walk-146": {
+          "mean": 0.244,
+          "luma": 0.2477,
+          "contrast": 0.2309,
+          "problem": null
+        },
+        "wide-walk-147": {
+          "mean": 0.2439,
+          "luma": 0.2476,
+          "contrast": 0.2308,
+          "problem": null
+        },
+        "wide-walk-148": {
+          "mean": 0.2437,
+          "luma": 0.2474,
+          "contrast": 0.2313,
+          "problem": null
+        },
+        "wide-walk-149": {
+          "mean": 0.2435,
+          "luma": 0.2472,
+          "contrast": 0.2318,
+          "problem": null
+        },
+        "wide-walk-150": {
+          "mean": 0.2435,
+          "luma": 0.2472,
+          "contrast": 0.2317,
+          "problem": null
+        },
+        "wide-walk-151": {
+          "mean": 0.2435,
+          "luma": 0.2472,
+          "contrast": 0.2313,
+          "problem": null
+        },
+        "wide-walk-152": {
+          "mean": 0.2434,
+          "luma": 0.2471,
+          "contrast": 0.2321,
+          "problem": null
+        },
+        "wide-walk-153": {
+          "mean": 0.2434,
+          "luma": 0.2471,
+          "contrast": 0.2321,
+          "problem": null
+        },
+        "wide-walk-154": {
+          "mean": 0.2433,
+          "luma": 0.247,
+          "contrast": 0.2323,
+          "problem": null
+        },
+        "wide-walk-155": {
+          "mean": 0.2432,
+          "luma": 0.2469,
+          "contrast": 0.2311,
+          "problem": null
+        },
+        "wide-walk-156": {
+          "mean": 0.2431,
+          "luma": 0.2468,
+          "contrast": 0.2319,
+          "problem": null
+        },
+        "wide-walk-157": {
+          "mean": 0.243,
+          "luma": 0.2467,
+          "contrast": 0.232,
+          "problem": null
+        },
+        "wide-walk-158": {
+          "mean": 0.243,
+          "luma": 0.2466,
+          "contrast": 0.2318,
+          "problem": null
+        },
+        "wide-walk-159": {
+          "mean": 0.243,
+          "luma": 0.2466,
+          "contrast": 0.2324,
+          "problem": null
+        },
+        "wide-walk-160": {
+          "mean": 0.2431,
+          "luma": 0.2468,
+          "contrast": 0.232,
+          "problem": null
+        },
+        "wide-walk-161": {
+          "mean": 0.2432,
+          "luma": 0.2468,
+          "contrast": 0.2314,
+          "problem": null
+        },
+        "wide-walk-162": {
+          "mean": 0.2431,
+          "luma": 0.2468,
+          "contrast": 0.2316,
+          "problem": null
+        },
+        "wide-walk-163": {
+          "mean": 0.2432,
+          "luma": 0.2469,
+          "contrast": 0.2314,
+          "problem": null
+        },
+        "wide-walk-164": {
+          "mean": 0.2432,
+          "luma": 0.2468,
+          "contrast": 0.2312,
+          "problem": null
+        },
+        "wide-walk-165": {
+          "mean": 0.2432,
+          "luma": 0.2469,
+          "contrast": 0.2313,
+          "problem": null
+        },
+        "wide-walk-166": {
+          "mean": 0.2432,
+          "luma": 0.2469,
+          "contrast": 0.2321,
+          "problem": null
+        },
+        "wide-walk-167": {
+          "mean": 0.2433,
+          "luma": 0.247,
+          "contrast": 0.2321,
+          "problem": null
+        },
+        "wide-walk-168": {
+          "mean": 0.2432,
+          "luma": 0.2469,
+          "contrast": 0.2318,
+          "problem": null
+        },
+        "wide-walk-169": {
+          "mean": 0.2432,
+          "luma": 0.2469,
+          "contrast": 0.2319,
+          "problem": null
+        },
+        "wide-walk-170": {
+          "mean": 0.2432,
+          "luma": 0.2469,
+          "contrast": 0.2327,
+          "problem": null
+        },
+        "wide-walk-171": {
+          "mean": 0.2431,
+          "luma": 0.2468,
+          "contrast": 0.2332,
+          "problem": null
+        },
+        "wide-walk-172": {
+          "mean": 0.243,
+          "luma": 0.2467,
+          "contrast": 0.2326,
+          "problem": null
+        },
+        "wide-walk-173": {
+          "mean": 0.243,
+          "luma": 0.2466,
+          "contrast": 0.232,
+          "problem": null
+        },
+        "wide-walk-174": {
+          "mean": 0.243,
+          "luma": 0.2467,
+          "contrast": 0.2323,
+          "problem": null
+        },
+        "wide-walk-175": {
+          "mean": 0.2432,
+          "luma": 0.2468,
+          "contrast": 0.2321,
+          "problem": null
+        },
+        "wide-walk-176": {
+          "mean": 0.2432,
+          "luma": 0.2469,
+          "contrast": 0.2318,
+          "problem": null
+        },
+        "wide-walk-177": {
+          "mean": 0.2433,
+          "luma": 0.247,
+          "contrast": 0.2319,
+          "problem": null
+        },
+        "wide-walk-178": {
+          "mean": 0.2434,
+          "luma": 0.2471,
+          "contrast": 0.2329,
+          "problem": null
+        },
+        "wide-walk-179": {
+          "mean": 0.2435,
+          "luma": 0.2472,
+          "contrast": 0.2327,
+          "problem": null
+        },
+        "sharp-walk-000": {
+          "mean": 0.3078,
+          "luma": 0.3176,
+          "contrast": 0.1885,
+          "problem": null
+        },
+        "sharp-walk-001": {
+          "mean": 0.3067,
+          "luma": 0.3165,
+          "contrast": 0.1886,
+          "problem": null
+        },
+        "sharp-walk-002": {
+          "mean": 0.3063,
+          "luma": 0.3161,
+          "contrast": 0.1885,
+          "problem": null
+        },
+        "sharp-walk-003": {
+          "mean": 0.3062,
+          "luma": 0.3159,
+          "contrast": 0.1886,
+          "problem": null
+        },
+        "sharp-walk-004": {
+          "mean": 0.3061,
+          "luma": 0.3158,
+          "contrast": 0.1885,
+          "problem": null
+        },
+        "sharp-walk-005": {
+          "mean": 0.3061,
+          "luma": 0.3158,
+          "contrast": 0.1885,
+          "problem": null
+        },
+        "sharp-walk-006": {
+          "mean": 0.3062,
+          "luma": 0.3159,
+          "contrast": 0.1885,
+          "problem": null
+        },
+        "sharp-walk-007": {
+          "mean": 0.3061,
+          "luma": 0.3159,
+          "contrast": 0.1885,
+          "problem": null
+        },
+        "sharp-walk-008": {
+          "mean": 0.3062,
+          "luma": 0.3159,
+          "contrast": 0.1886,
+          "problem": null
+        },
+        "sharp-walk-009": {
+          "mean": 0.3061,
+          "luma": 0.3159,
+          "contrast": 0.1887,
+          "problem": null
+        },
+        "sharp-walk-010": {
+          "mean": 0.3062,
+          "luma": 0.3159,
+          "contrast": 0.1886,
+          "problem": null
+        },
+        "sharp-walk-011": {
+          "mean": 0.3062,
+          "luma": 0.3159,
+          "contrast": 0.1888,
+          "problem": null
+        },
+        "sharp-walk-012": {
+          "mean": 0.3062,
+          "luma": 0.3159,
+          "contrast": 0.1886,
+          "problem": null
+        },
+        "sharp-walk-013": {
+          "mean": 0.3063,
+          "luma": 0.3159,
+          "contrast": 0.1886,
+          "problem": null
+        },
+        "sharp-walk-014": {
+          "mean": 0.3063,
+          "luma": 0.316,
+          "contrast": 0.1886,
+          "problem": null
+        },
+        "sharp-walk-015": {
+          "mean": 0.3064,
+          "luma": 0.3161,
+          "contrast": 0.1884,
+          "problem": null
+        },
+        "sharp-walk-016": {
+          "mean": 0.3065,
+          "luma": 0.3162,
+          "contrast": 0.1882,
+          "problem": null
+        },
+        "sharp-walk-017": {
+          "mean": 0.3065,
+          "luma": 0.3162,
+          "contrast": 0.1882,
+          "problem": null
+        },
+        "sharp-walk-018": {
+          "mean": 0.3065,
+          "luma": 0.3162,
+          "contrast": 0.1881,
+          "problem": null
+        },
+        "sharp-walk-019": {
+          "mean": 0.3065,
+          "luma": 0.3162,
+          "contrast": 0.1882,
+          "problem": null
+        },
+        "sharp-walk-020": {
+          "mean": 0.3065,
+          "luma": 0.3162,
+          "contrast": 0.1881,
+          "problem": null
+        },
+        "sharp-walk-021": {
+          "mean": 0.3064,
+          "luma": 0.3162,
+          "contrast": 0.1883,
+          "problem": null
+        },
+        "sharp-walk-022": {
+          "mean": 0.3065,
+          "luma": 0.3163,
+          "contrast": 0.1881,
+          "problem": null
+        },
+        "sharp-walk-023": {
+          "mean": 0.3065,
+          "luma": 0.3163,
+          "contrast": 0.1879,
+          "problem": null
+        },
+        "sharp-walk-024": {
+          "mean": 0.3066,
+          "luma": 0.3164,
+          "contrast": 0.1876,
+          "problem": null
+        },
+        "sharp-walk-025": {
+          "mean": 0.3066,
+          "luma": 0.3164,
+          "contrast": 0.1878,
+          "problem": null
+        },
+        "sharp-walk-026": {
+          "mean": 0.3066,
+          "luma": 0.3165,
+          "contrast": 0.1878,
+          "problem": null
+        },
+        "sharp-walk-027": {
+          "mean": 0.3067,
+          "luma": 0.3166,
+          "contrast": 0.1874,
+          "problem": null
+        },
+        "sharp-walk-028": {
+          "mean": 0.3068,
+          "luma": 0.3166,
+          "contrast": 0.1873,
+          "problem": null
+        },
+        "sharp-walk-029": {
+          "mean": 0.3067,
+          "luma": 0.3166,
+          "contrast": 0.1876,
+          "problem": null
+        },
+        "sharp-walk-030": {
+          "mean": 0.3066,
+          "luma": 0.3165,
+          "contrast": 0.1877,
+          "problem": null
+        },
+        "sharp-walk-031": {
+          "mean": 0.3066,
+          "luma": 0.3164,
+          "contrast": 0.1879,
+          "problem": null
+        },
+        "sharp-walk-032": {
+          "mean": 0.3066,
+          "luma": 0.3164,
+          "contrast": 0.1879,
+          "problem": null
+        },
+        "sharp-walk-033": {
+          "mean": 0.3065,
+          "luma": 0.3164,
+          "contrast": 0.1882,
+          "problem": null
+        },
+        "sharp-walk-034": {
+          "mean": 0.3065,
+          "luma": 0.3163,
+          "contrast": 0.1881,
+          "problem": null
+        },
+        "sharp-walk-035": {
+          "mean": 0.3065,
+          "luma": 0.3163,
+          "contrast": 0.1882,
+          "problem": null
+        },
+        "sharp-walk-036": {
+          "mean": 0.3065,
+          "luma": 0.3164,
+          "contrast": 0.1882,
+          "problem": null
+        },
+        "sharp-walk-037": {
+          "mean": 0.3065,
+          "luma": 0.3163,
+          "contrast": 0.1883,
+          "problem": null
+        },
+        "sharp-walk-038": {
+          "mean": 0.3065,
+          "luma": 0.3163,
+          "contrast": 0.1882,
+          "problem": null
+        },
+        "sharp-walk-039": {
+          "mean": 0.3065,
+          "luma": 0.3163,
+          "contrast": 0.1881,
+          "problem": null
+        },
+        "sharp-walk-040": {
+          "mean": 0.3066,
+          "luma": 0.3164,
+          "contrast": 0.188,
+          "problem": null
+        },
+        "sharp-walk-041": {
+          "mean": 0.3066,
+          "luma": 0.3165,
+          "contrast": 0.1879,
+          "problem": null
+        },
+        "sharp-walk-042": {
+          "mean": 0.3067,
+          "luma": 0.3166,
+          "contrast": 0.1878,
+          "problem": null
+        },
+        "sharp-walk-043": {
+          "mean": 0.3067,
+          "luma": 0.3166,
+          "contrast": 0.1879,
+          "problem": null
+        },
+        "sharp-walk-044": {
+          "mean": 0.3068,
+          "luma": 0.3167,
+          "contrast": 0.1878,
+          "problem": null
+        },
+        "sharp-walk-045": {
+          "mean": 0.3068,
+          "luma": 0.3167,
+          "contrast": 0.1879,
+          "problem": null
+        },
+        "sharp-walk-046": {
+          "mean": 0.3069,
+          "luma": 0.3168,
+          "contrast": 0.1878,
+          "problem": null
+        },
+        "sharp-walk-047": {
+          "mean": 0.3069,
+          "luma": 0.3168,
+          "contrast": 0.1879,
+          "problem": null
+        },
+        "sharp-walk-048": {
+          "mean": 0.3069,
+          "luma": 0.3169,
+          "contrast": 0.1877,
+          "problem": null
+        },
+        "sharp-walk-049": {
+          "mean": 0.307,
+          "luma": 0.3169,
+          "contrast": 0.1877,
+          "problem": null
+        },
+        "sharp-walk-050": {
+          "mean": 0.307,
+          "luma": 0.3169,
+          "contrast": 0.1874,
+          "problem": null
+        },
+        "sharp-walk-051": {
+          "mean": 0.307,
+          "luma": 0.3169,
+          "contrast": 0.1875,
+          "problem": null
+        },
+        "sharp-walk-052": {
+          "mean": 0.3071,
+          "luma": 0.317,
+          "contrast": 0.1875,
+          "problem": null
+        },
+        "sharp-walk-053": {
+          "mean": 0.307,
+          "luma": 0.3169,
+          "contrast": 0.1878,
+          "problem": null
+        },
+        "sharp-walk-054": {
+          "mean": 0.307,
+          "luma": 0.3169,
+          "contrast": 0.1878,
+          "problem": null
+        },
+        "sharp-walk-055": {
+          "mean": 0.307,
+          "luma": 0.3169,
+          "contrast": 0.1878,
+          "problem": null
+        },
+        "sharp-walk-056": {
+          "mean": 0.3071,
+          "luma": 0.317,
+          "contrast": 0.1877,
+          "problem": null
+        },
+        "sharp-walk-057": {
+          "mean": 0.3071,
+          "luma": 0.317,
+          "contrast": 0.1881,
+          "problem": null
+        },
+        "sharp-walk-058": {
+          "mean": 0.3072,
+          "luma": 0.3171,
+          "contrast": 0.1879,
+          "problem": null
+        },
+        "sharp-walk-059": {
+          "mean": 0.3071,
+          "luma": 0.317,
+          "contrast": 0.1879,
+          "problem": null
+        },
+        "sharp-walk-060": {
+          "mean": 0.3071,
+          "luma": 0.317,
+          "contrast": 0.1879,
+          "problem": null
+        },
+        "sharp-walk-061": {
+          "mean": 0.3071,
+          "luma": 0.317,
+          "contrast": 0.1885,
+          "problem": null
+        },
+        "sharp-walk-062": {
+          "mean": 0.307,
+          "luma": 0.3169,
+          "contrast": 0.1883,
+          "problem": null
+        },
+        "sharp-walk-063": {
+          "mean": 0.307,
+          "luma": 0.3169,
+          "contrast": 0.1883,
+          "problem": null
+        },
+        "sharp-walk-064": {
+          "mean": 0.307,
+          "luma": 0.3169,
+          "contrast": 0.1883,
+          "problem": null
+        },
+        "sharp-walk-065": {
+          "mean": 0.307,
+          "luma": 0.3169,
+          "contrast": 0.1883,
+          "problem": null
+        },
+        "sharp-walk-066": {
+          "mean": 0.3071,
+          "luma": 0.317,
+          "contrast": 0.1882,
+          "problem": null
+        },
+        "sharp-walk-067": {
+          "mean": 0.3071,
+          "luma": 0.317,
+          "contrast": 0.1882,
+          "problem": null
+        },
+        "sharp-walk-068": {
+          "mean": 0.3072,
+          "luma": 0.3171,
+          "contrast": 0.1879,
+          "problem": null
+        },
+        "sharp-walk-069": {
+          "mean": 0.3072,
+          "luma": 0.3171,
+          "contrast": 0.1877,
+          "problem": null
+        },
+        "sharp-walk-070": {
+          "mean": 0.3072,
+          "luma": 0.3171,
+          "contrast": 0.1874,
+          "problem": null
+        },
+        "sharp-walk-071": {
+          "mean": 0.3072,
+          "luma": 0.3171,
+          "contrast": 0.1876,
+          "problem": null
+        },
+        "sharp-walk-072": {
+          "mean": 0.3072,
+          "luma": 0.3171,
+          "contrast": 0.1876,
+          "problem": null
+        },
+        "sharp-walk-073": {
+          "mean": 0.3074,
+          "luma": 0.3173,
+          "contrast": 0.1876,
+          "problem": null
+        },
+        "sharp-walk-074": {
+          "mean": 0.3076,
+          "luma": 0.3175,
+          "contrast": 0.1874,
+          "problem": null
+        },
+        "sharp-walk-075": {
+          "mean": 0.3076,
+          "luma": 0.3176,
+          "contrast": 0.1876,
+          "problem": null
+        },
+        "sharp-walk-076": {
+          "mean": 0.3077,
+          "luma": 0.3176,
+          "contrast": 0.1879,
+          "problem": null
+        },
+        "sharp-walk-077": {
+          "mean": 0.3077,
+          "luma": 0.3176,
+          "contrast": 0.1879,
+          "problem": null
+        },
+        "sharp-walk-078": {
+          "mean": 0.3077,
+          "luma": 0.3176,
+          "contrast": 0.1879,
+          "problem": null
+        },
+        "sharp-walk-079": {
+          "mean": 0.3076,
+          "luma": 0.3175,
+          "contrast": 0.1882,
+          "problem": null
+        },
+        "sharp-walk-080": {
+          "mean": 0.3076,
+          "luma": 0.3175,
+          "contrast": 0.1879,
+          "problem": null
+        },
+        "sharp-walk-081": {
+          "mean": 0.3075,
+          "luma": 0.3174,
+          "contrast": 0.1882,
+          "problem": null
+        },
+        "sharp-walk-082": {
+          "mean": 0.3075,
+          "luma": 0.3175,
+          "contrast": 0.1883,
+          "problem": null
+        },
+        "sharp-walk-083": {
+          "mean": 0.3075,
+          "luma": 0.3174,
+          "contrast": 0.1882,
+          "problem": null
+        },
+        "sharp-walk-084": {
+          "mean": 0.3075,
+          "luma": 0.3175,
+          "contrast": 0.1882,
+          "problem": null
+        },
+        "sharp-walk-085": {
+          "mean": 0.3075,
+          "luma": 0.3174,
+          "contrast": 0.188,
+          "problem": null
+        },
+        "sharp-walk-086": {
+          "mean": 0.3075,
+          "luma": 0.3174,
+          "contrast": 0.1878,
+          "problem": null
+        },
+        "sharp-walk-087": {
+          "mean": 0.3074,
+          "luma": 0.3173,
+          "contrast": 0.188,
+          "problem": null
+        },
+        "sharp-walk-088": {
+          "mean": 0.3073,
+          "luma": 0.3173,
+          "contrast": 0.188,
+          "problem": null
+        },
+        "sharp-walk-089": {
+          "mean": 0.3072,
+          "luma": 0.3171,
+          "contrast": 0.1881,
+          "problem": null
+        },
+        "sharp-walk-090": {
+          "mean": 0.3072,
+          "luma": 0.3171,
+          "contrast": 0.1878,
+          "problem": null
+        },
+        "sharp-walk-091": {
+          "mean": 0.3072,
+          "luma": 0.3171,
+          "contrast": 0.188,
+          "problem": null
+        },
+        "sharp-walk-092": {
+          "mean": 0.3071,
+          "luma": 0.317,
+          "contrast": 0.1879,
+          "problem": null
+        },
+        "sharp-walk-093": {
+          "mean": 0.3071,
+          "luma": 0.3169,
+          "contrast": 0.188,
+          "problem": null
+        },
+        "sharp-walk-094": {
+          "mean": 0.3071,
+          "luma": 0.317,
+          "contrast": 0.1879,
+          "problem": null
+        },
+        "sharp-walk-095": {
+          "mean": 0.307,
+          "luma": 0.3169,
+          "contrast": 0.1879,
+          "problem": null
+        },
+        "sharp-walk-096": {
+          "mean": 0.307,
+          "luma": 0.3169,
+          "contrast": 0.188,
+          "problem": null
+        },
+        "sharp-walk-097": {
+          "mean": 0.307,
+          "luma": 0.3169,
+          "contrast": 0.1882,
+          "problem": null
+        },
+        "sharp-walk-098": {
+          "mean": 0.307,
+          "luma": 0.3168,
+          "contrast": 0.1882,
+          "problem": null
+        },
+        "sharp-walk-099": {
+          "mean": 0.3069,
+          "luma": 0.3168,
+          "contrast": 0.1883,
+          "problem": null
+        },
+        "sharp-walk-100": {
+          "mean": 0.3069,
+          "luma": 0.3168,
+          "contrast": 0.1884,
+          "problem": null
+        },
+        "sharp-walk-101": {
+          "mean": 0.3069,
+          "luma": 0.3168,
+          "contrast": 0.1884,
+          "problem": null
+        },
+        "sharp-walk-102": {
+          "mean": 0.3069,
+          "luma": 0.3167,
+          "contrast": 0.1883,
+          "problem": null
+        },
+        "sharp-walk-103": {
+          "mean": 0.3068,
+          "luma": 0.3166,
+          "contrast": 0.1886,
+          "problem": null
+        },
+        "sharp-walk-104": {
+          "mean": 0.3067,
+          "luma": 0.3166,
+          "contrast": 0.1885,
+          "problem": null
+        },
+        "sharp-walk-105": {
+          "mean": 0.3066,
+          "luma": 0.3165,
+          "contrast": 0.1885,
+          "problem": null
+        },
+        "sharp-walk-106": {
+          "mean": 0.3066,
+          "luma": 0.3164,
+          "contrast": 0.1887,
+          "problem": null
+        },
+        "sharp-walk-107": {
+          "mean": 0.3065,
+          "luma": 0.3163,
+          "contrast": 0.1887,
+          "problem": null
+        },
+        "sharp-walk-108": {
+          "mean": 0.3065,
+          "luma": 0.3163,
+          "contrast": 0.1886,
+          "problem": null
+        },
+        "sharp-walk-109": {
+          "mean": 0.3065,
+          "luma": 0.3163,
+          "contrast": 0.1887,
+          "problem": null
+        },
+        "sharp-walk-110": {
+          "mean": 0.3066,
+          "luma": 0.3164,
+          "contrast": 0.1884,
+          "problem": null
+        },
+        "sharp-walk-111": {
+          "mean": 0.3065,
+          "luma": 0.3164,
+          "contrast": 0.1884,
+          "problem": null
+        },
+        "sharp-walk-112": {
+          "mean": 0.3065,
+          "luma": 0.3163,
+          "contrast": 0.1886,
+          "problem": null
+        },
+        "sharp-walk-113": {
+          "mean": 0.3065,
+          "luma": 0.3163,
+          "contrast": 0.1885,
+          "problem": null
+        },
+        "sharp-walk-114": {
+          "mean": 0.3065,
+          "luma": 0.3163,
+          "contrast": 0.1887,
+          "problem": null
+        },
+        "sharp-walk-115": {
+          "mean": 0.3065,
+          "luma": 0.3163,
+          "contrast": 0.1891,
+          "problem": null
+        },
+        "sharp-walk-116": {
+          "mean": 0.3065,
+          "luma": 0.3163,
+          "contrast": 0.1892,
+          "problem": null
+        },
+        "sharp-walk-117": {
+          "mean": 0.3066,
+          "luma": 0.3164,
+          "contrast": 0.1889,
+          "problem": null
+        },
+        "sharp-walk-118": {
+          "mean": 0.3068,
+          "luma": 0.3166,
+          "contrast": 0.1886,
+          "problem": null
+        },
+        "sharp-walk-119": {
+          "mean": 0.3067,
+          "luma": 0.3165,
+          "contrast": 0.189,
+          "problem": null
+        },
+        "sharp-walk-120": {
+          "mean": 0.3067,
+          "luma": 0.3165,
+          "contrast": 0.1891,
+          "problem": null
+        },
+        "sharp-walk-121": {
+          "mean": 0.3066,
+          "luma": 0.3164,
+          "contrast": 0.1889,
+          "problem": null
+        },
+        "sharp-walk-122": {
+          "mean": 0.3066,
+          "luma": 0.3164,
+          "contrast": 0.1885,
+          "problem": null
+        },
+        "sharp-walk-123": {
+          "mean": 0.3065,
+          "luma": 0.3163,
+          "contrast": 0.1884,
+          "problem": null
+        },
+        "sharp-walk-124": {
+          "mean": 0.3065,
+          "luma": 0.3163,
+          "contrast": 0.1886,
+          "problem": null
+        },
+        "sharp-walk-125": {
+          "mean": 0.3065,
+          "luma": 0.3164,
+          "contrast": 0.1884,
+          "problem": null
+        },
+        "sharp-walk-126": {
+          "mean": 0.3066,
+          "luma": 0.3165,
+          "contrast": 0.1884,
+          "problem": null
+        },
+        "sharp-walk-127": {
+          "mean": 0.3066,
+          "luma": 0.3165,
+          "contrast": 0.1883,
+          "problem": null
+        },
+        "sharp-walk-128": {
+          "mean": 0.3066,
+          "luma": 0.3166,
+          "contrast": 0.1885,
+          "problem": null
+        },
+        "sharp-walk-129": {
+          "mean": 0.3067,
+          "luma": 0.3167,
+          "contrast": 0.1884,
+          "problem": null
+        },
+        "sharp-walk-130": {
+          "mean": 0.3068,
+          "luma": 0.3167,
+          "contrast": 0.1882,
+          "problem": null
+        },
+        "sharp-walk-131": {
+          "mean": 0.3068,
+          "luma": 0.3168,
+          "contrast": 0.1881,
+          "problem": null
+        },
+        "sharp-walk-132": {
+          "mean": 0.3069,
+          "luma": 0.3169,
+          "contrast": 0.1879,
+          "problem": null
+        },
+        "sharp-walk-133": {
+          "mean": 0.307,
+          "luma": 0.3169,
+          "contrast": 0.1878,
+          "problem": null
+        },
+        "sharp-walk-134": {
+          "mean": 0.3071,
+          "luma": 0.317,
+          "contrast": 0.1878,
+          "problem": null
+        },
+        "sharp-walk-135": {
+          "mean": 0.3071,
+          "luma": 0.317,
+          "contrast": 0.1879,
+          "problem": null
+        },
+        "sharp-walk-136": {
+          "mean": 0.3072,
+          "luma": 0.3171,
+          "contrast": 0.1877,
+          "problem": null
+        },
+        "sharp-walk-137": {
+          "mean": 0.3072,
+          "luma": 0.3171,
+          "contrast": 0.1877,
+          "problem": null
+        },
+        "sharp-walk-138": {
+          "mean": 0.3072,
+          "luma": 0.3172,
+          "contrast": 0.1876,
+          "problem": null
+        },
+        "sharp-walk-139": {
+          "mean": 0.3073,
+          "luma": 0.3172,
+          "contrast": 0.1876,
+          "problem": null
+        },
+        "sharp-walk-140": {
+          "mean": 0.3073,
+          "luma": 0.3173,
+          "contrast": 0.1873,
+          "problem": null
+        },
+        "sharp-walk-141": {
+          "mean": 0.3073,
+          "luma": 0.3173,
+          "contrast": 0.1872,
+          "problem": null
+        },
+        "sharp-walk-142": {
+          "mean": 0.3073,
+          "luma": 0.3173,
+          "contrast": 0.1871,
+          "problem": null
+        },
+        "sharp-walk-143": {
+          "mean": 0.3073,
+          "luma": 0.3173,
+          "contrast": 0.1871,
+          "problem": null
+        },
+        "sharp-walk-144": {
+          "mean": 0.3074,
+          "luma": 0.3173,
+          "contrast": 0.1869,
+          "problem": null
+        },
+        "sharp-walk-145": {
+          "mean": 0.3074,
+          "luma": 0.3173,
+          "contrast": 0.1869,
+          "problem": null
+        },
+        "sharp-walk-146": {
+          "mean": 0.3074,
+          "luma": 0.3173,
+          "contrast": 0.1869,
+          "problem": null
+        },
+        "sharp-walk-147": {
+          "mean": 0.3073,
+          "luma": 0.3173,
+          "contrast": 0.1869,
+          "problem": null
+        },
+        "sharp-walk-148": {
+          "mean": 0.3074,
+          "luma": 0.3173,
+          "contrast": 0.1868,
+          "problem": null
+        },
+        "sharp-walk-149": {
+          "mean": 0.3073,
+          "luma": 0.3172,
+          "contrast": 0.1869,
+          "problem": null
+        },
+        "sharp-walk-150": {
+          "mean": 0.3073,
+          "luma": 0.3172,
+          "contrast": 0.1869,
+          "problem": null
+        },
+        "sharp-walk-151": {
+          "mean": 0.3072,
+          "luma": 0.3171,
+          "contrast": 0.1869,
+          "problem": null
+        },
+        "sharp-walk-152": {
+          "mean": 0.3071,
+          "luma": 0.3171,
+          "contrast": 0.1868,
+          "problem": null
+        },
+        "sharp-walk-153": {
+          "mean": 0.3071,
+          "luma": 0.317,
+          "contrast": 0.1869,
+          "problem": null
+        },
+        "sharp-walk-154": {
+          "mean": 0.3071,
+          "luma": 0.317,
+          "contrast": 0.1869,
+          "problem": null
+        },
+        "sharp-walk-155": {
+          "mean": 0.3071,
+          "luma": 0.3169,
+          "contrast": 0.1869,
+          "problem": null
+        },
+        "sharp-walk-156": {
+          "mean": 0.3071,
+          "luma": 0.317,
+          "contrast": 0.1867,
+          "problem": null
+        },
+        "sharp-walk-157": {
+          "mean": 0.307,
+          "luma": 0.3169,
+          "contrast": 0.1868,
+          "problem": null
+        },
+        "sharp-walk-158": {
+          "mean": 0.307,
+          "luma": 0.3168,
+          "contrast": 0.1866,
+          "problem": null
+        },
+        "sharp-walk-159": {
+          "mean": 0.3069,
+          "luma": 0.3168,
+          "contrast": 0.1866,
+          "problem": null
+        },
+        "sharp-walk-160": {
+          "mean": 0.3069,
+          "luma": 0.3168,
+          "contrast": 0.1865,
+          "problem": null
+        },
+        "sharp-walk-161": {
+          "mean": 0.3069,
+          "luma": 0.3168,
+          "contrast": 0.1867,
+          "problem": null
+        },
+        "sharp-walk-162": {
+          "mean": 0.3069,
+          "luma": 0.3168,
+          "contrast": 0.1866,
+          "problem": null
+        },
+        "sharp-walk-163": {
+          "mean": 0.3068,
+          "luma": 0.3167,
+          "contrast": 0.1867,
+          "problem": null
+        },
+        "sharp-walk-164": {
+          "mean": 0.3068,
+          "luma": 0.3166,
+          "contrast": 0.1865,
+          "problem": null
+        },
+        "sharp-walk-165": {
+          "mean": 0.3067,
+          "luma": 0.3166,
+          "contrast": 0.1868,
+          "problem": null
+        },
+        "sharp-walk-166": {
+          "mean": 0.3067,
+          "luma": 0.3166,
+          "contrast": 0.1866,
+          "problem": null
+        },
+        "sharp-walk-167": {
+          "mean": 0.3067,
+          "luma": 0.3166,
+          "contrast": 0.1866,
+          "problem": null
+        },
+        "sharp-walk-168": {
+          "mean": 0.3067,
+          "luma": 0.3166,
+          "contrast": 0.1864,
+          "problem": null
+        },
+        "sharp-walk-169": {
+          "mean": 0.3067,
+          "luma": 0.3165,
+          "contrast": 0.1865,
+          "problem": null
+        },
+        "sharp-walk-170": {
+          "mean": 0.3066,
+          "luma": 0.3165,
+          "contrast": 0.1864,
+          "problem": null
+        },
+        "sharp-walk-171": {
+          "mean": 0.3066,
+          "luma": 0.3164,
+          "contrast": 0.1864,
+          "problem": null
+        },
+        "sharp-walk-172": {
+          "mean": 0.3065,
+          "luma": 0.3164,
+          "contrast": 0.1862,
+          "problem": null
+        },
+        "sharp-walk-173": {
+          "mean": 0.3064,
+          "luma": 0.3163,
+          "contrast": 0.1863,
+          "problem": null
+        },
+        "sharp-walk-174": {
+          "mean": 0.3064,
+          "luma": 0.3163,
+          "contrast": 0.1862,
+          "problem": null
+        },
+        "sharp-walk-175": {
+          "mean": 0.3064,
+          "luma": 0.3162,
+          "contrast": 0.1862,
+          "problem": null
+        },
+        "sharp-walk-176": {
+          "mean": 0.3063,
+          "luma": 0.3162,
+          "contrast": 0.186,
+          "problem": null
+        },
+        "sharp-walk-177": {
+          "mean": 0.3062,
+          "luma": 0.316,
+          "contrast": 0.186,
+          "problem": null
+        },
+        "sharp-walk-178": {
+          "mean": 0.3062,
+          "luma": 0.316,
+          "contrast": 0.1859,
+          "problem": null
+        },
+        "sharp-walk-179": {
+          "mean": 0.3061,
+          "luma": 0.3159,
+          "contrast": 0.1862,
+          "problem": null
+        },
+        "bends-night": {
+          "mean": 0.0943,
+          "luma": 0.0973,
+          "contrast": 0.1943,
+          "problem": null
+        }
+      },
+      "problems": []
+    }
+  ]
+}

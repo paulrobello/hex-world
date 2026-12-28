@@ -1064,7 +1064,15 @@ test("the stone well's windlass: a quiet, rare row at house_cluster tiles over a
 
 test("town murmur: an ambience one-shot pool at houses, the bakery, the station and town streets, never a loop", () => {
   const row = rowNamed("town-murmur");
-  const where = ["bakery", "house_cluster", "rail_station", "town_junction", "town_street"];
+  const where = [
+    "bakery",
+    "house_cluster",
+    "rail_station",
+    "town_bend_120",
+    "town_bend_60",
+    "town_junction",
+    "town_street",
+  ];
   assert.deepEqual([...oneShotDefs(row, schema.catalog.tiles)].sort(), where);
   assert.deepEqual([...TOWN_MURMUR_TILES].sort(), where);
   const variants = manifest.cues.filter((c) => c.pool === "town-murmur");
@@ -1098,6 +1106,8 @@ test("placement stingers: every catalog tile has a family whose stinger is a mas
     factory: "town",
     town_street: "town",
     town_junction: "town",
+    town_bend_60: "town",
+    town_bend_120: "town",
     desert: "meadow", // silent ground until its own stinger is approved by ear
     tundra: "meadow",
     swamp: "meadow",
@@ -1215,6 +1225,8 @@ test("placement: a water tile selects the slosh pool and a land tile does not", 
     "factory",
     "town_street",
     "town_junction",
+    "town_bend_60",
+    "town_bend_120",
   ];
   land.push("desert", "tundra", "swamp", "swamp_pool");
   land.push("road_straight", "road_bend_120", "road_bend_60", "road_junction", "road_ramp", "road_tunnel_portal");
@@ -1739,7 +1751,12 @@ test("footsteps and street sounds: decoded ambience one-shots, approved by the o
     assert.equal(poolGate(pool, null), null, `${pool} plays, approved by the owner 2026-12-27`);
   }
   const row = rowNamed("town-street");
-  assert.deepEqual([...oneShotDefs(row, schema.catalog.tiles)].sort(), ["town_junction", "town_street"]);
+  assert.deepEqual([...oneShotDefs(row, schema.catalog.tiles)].sort(), [
+    "town_bend_120",
+    "town_bend_60",
+    "town_junction",
+    "town_street",
+  ]);
   assert.ok(!ONE_SHOTS.some((r) => r.pool === STEP_CUE.pool), "footsteps follow people, never a timer");
 });
 

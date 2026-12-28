@@ -1,0 +1,132 @@
+{
+  "blender": "5.2.2 LTS",
+  "generator": {
+    "path": "scripts/blender/kit/town_bend_120_center.py",
+    "sha256": "c6b4bd4e3f53ed863d199bc49cffd1904689c726889c07ae95c6396db2b9f831"
+  },
+  "generatorDeps": [
+    {
+      "path": "scripts/blender/kit/_road.py",
+      "sha256": "2f8a0c9574ee224b70f79380fab3109ca945697c9a435e505cb41ef4d978fa25"
+    },
+    {
+      "path": "scripts/blender/kit/_road_bend.py",
+      "sha256": "3600718e406beb143a5462ebfcc133e41d6fa38bb209ba7fe702ddc7c71cd041"
+    },
+    {
+      "path": "scripts/blender/kit/_town_bend_wide.py",
+      "sha256": "e8b6aadcdd9f1b643d2670409624ef69cd3acba4fcaf4912182088e1142288e2"
+    },
+    {
+      "path": "scripts/blender/kit/_town_junction.py",
+      "sha256": "2d9e7334f8e4e7db8e486c134ba2375492e713035a8f0fc284a12e18bf861b3c"
+    },
+    {
+      "path": "scripts/blender/kit/_town_paving.py",
+      "sha256": "71b2989f8b1772fd4990d646143d1313975ff002740ed0eeb91aa6917f875efb"
+    },
+    {
+      "path": "scripts/blender/kit/_town_street.py",
+      "sha256": "e23c71fbbf5c83abcdd0313276a16bfb4b3da6f919b567d76dfb1310e6772641"
+    }
+  ],
+  "lodTris": {
+    "town_bend_120_center_lod0": 1681,
+    "town_bend_120_center_lod1": 648,
+    "town_bend_120_center_lod2": 246
+  },
+  "nodes": [
+    "anchor-prop-0",
+    "anchor-prop-1",
+    "anchor-prop-2",
+    "anchor-prop-3",
+    "anchor-prop-4",
+    "anchor-prop-5",
+    "town_bend_120_center",
+    "town_bend_120_center_collider",
+    "town_bend_120_center_lod0",
+    "town_bend_120_center_lod1",
+    "town_bend_120_center_lod2"
+  ],
+  "pieceId": "town_bend_120_center",
+  "sockets": [
+    {
+      "extras": {
+        "kind": "lamp",
+        "radius": 0.18
+      },
+      "name": "anchor-prop-0",
+      "position": [
+        9.0,
+        0.20000000298023224,
+        3.619999885559082
+      ],
+      "yaw": 0.0
+    },
+    {
+      "extras": {
+        "kind": "lamp",
+        "radius": 0.18
+      },
+      "name": "anchor-prop-1",
+      "position": [
+        -1.364988088607788,
+        0.20000000298023224,
+        9.604228973388672
+      ],
+      "yaw": 0.0
+    },
+    {
+      "extras": {
+        "kind": "lamp",
+        "radius": 0.18
+      },
+      "name": "anchor-prop-2",
+      "position": [
+        11.0,
+        0.20000000298023224,
+        -3.619999885559082
+      ],
+      "yaw": 0.0
+    },
+    {
+      "extras": {
+        "kind": "lamp",
+        "radius": 0.18
+      },
+      "name": "anchor-prop-3",
+      "position": [
+        -8.635011672973633,
+        0.20000000298023224,
+        7.71627950668335
+      ],
+      "yaw": 0.0
+    },
+    {
+      "extras": {
+        "kind": "lamp",
+        "radius": 0.18
+      },
+      "name": "anchor-prop-4",
+      "position": [
+        1.7864186763763428,
+        0.20000000298023224,
+        -2.9714677333831787
+      ],
+      "yaw": 0.0
+    },
+    {
+      "extras": {
+        "kind": "lamp",
+        "radius": 0.18
+      },
+      "name": "anchor-prop-5",
+      "position": [
+        -3.466575860977173,
+        0.20000000298023224,
+        0.06135004758834839
+      ],
+      "yaw": 0.0
+    }
+  ]
+}

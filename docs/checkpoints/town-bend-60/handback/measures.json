@@ -1,0 +1,288 @@
+{
+ "buildings": [
+  {
+   "piece": "town_house",
+   "at": [
+    -1.897,
+    -1.095
+   ],
+   "yaw_deg": 30.0,
+   "border": 5.331,
+   "roadToAnyPart": 5.312,
+   "roadToWall": 5.655
+  },
+  {
+   "piece": "town_shop",
+   "at": [
+    4.7,
+    -5.655
+   ],
+   "yaw_deg": 90.0,
+   "border": 0.469,
+   "roadToAnyPart": 5.305,
+   "roadToWall": 5.655
+  },
+  {
+   "piece": "town_shop",
+   "at": [
+    -2.547,
+    6.898
+   ],
+   "yaw_deg": 330.0,
+   "border": 0.469,
+   "roadToAnyPart": 5.305,
+   "roadToWall": 5.655
+  }
+ ],
+ "lamps": [
+  {
+   "at": [
+    9.0,
+    -3.62
+   ],
+   "yaw_deg": 90.0,
+   "fromCentreLine": 3.62,
+   "clearOfBand": 0.169,
+   "clearOfKerbBack": 0.209
+  },
+  {
+   "at": [
+    1.365,
+    9.604
+   ],
+   "yaw_deg": 330.0,
+   "fromCentreLine": 3.62,
+   "clearOfBand": 0.169,
+   "clearOfKerbBack": 0.209
+  },
+  {
+   "at": [
+    2.299,
+    -2.576
+   ],
+   "yaw_deg": 58.5,
+   "fromCentreLine": 3.62,
+   "clearOfBand": 0.169,
+   "clearOfKerbBack": 0.209
+  },
+  {
+   "at": [
+    -1.082,
+    3.279
+   ],
+   "yaw_deg": 1.5,
+   "fromCentreLine": 3.62,
+   "clearOfBand": 0.169,
+   "clearOfKerbBack": 0.21
+  },
+  {
+   "at": [
+    6.27,
+    3.62
+   ],
+   "yaw_deg": 210.0,
+   "fromCentreLine": 3.62,
+   "clearOfBand": 0.254,
+   "clearOfKerbBack": 0.205
+  }
+ ],
+ "buildingGaps": [
+  2.383,
+  2.384,
+  11.381
+ ],
+ "lanes": {
+  "frame": "runtime tile frame, edge 0 along +x, edge 1 at 60 degrees (x toward z); angles x toward z",
+  "outside": [
+   {
+    "lane": 4.2,
+    "segments": [
+     {
+      "line": [
+       [
+        11.6,
+        -4.2
+       ],
+       [
+        6.0,
+        -4.2
+       ]
+      ]
+     },
+     {
+      "arc": {
+       "centre": [
+        6.0,
+        3.4641
+       ],
+       "radius": 7.6641,
+       "fromDeg": 270,
+       "toDeg": 150,
+       "length": 16.0517
+      }
+     },
+     {
+      "line": [
+       [
+        -0.6373,
+        7.2962
+       ],
+       [
+        2.1627,
+        12.1459
+       ]
+      ]
+     }
+    ],
+    "fromCentreLineOrNearerAxis": [
+     4.2,
+     4.2
+    ],
+    "bodyClearOfObstacles": 0.139
+   },
+   {
+    "lane": 4.9,
+    "segments": [
+     {
+      "line": [
+       [
+        11.6,
+        -4.9
+       ],
+       [
+        6.0,
+        -4.9
+       ]
+      ]
+     },
+     {
+      "arc": {
+       "centre": [
+        6.0,
+        3.4641
+       ],
+       "radius": 8.3641,
+       "fromDeg": 270,
+       "toDeg": 150,
+       "length": 17.5177
+      }
+     },
+     {
+      "line": [
+       [
+        -1.2435,
+        7.6462
+       ],
+       [
+        1.5565,
+        12.4959
+       ]
+      ]
+     }
+    ],
+    "fromCentreLineOrNearerAxis": [
+     4.9,
+     4.9
+    ],
+    "bodyClearOfObstacles": 0.154
+   }
+  ],
+  "inside": [
+   {
+    "lane": 4.2,
+    "segments": [
+     {
+      "line": [
+       [
+        11.6,
+        4.2
+       ],
+       [
+        9.0933,
+        4.2
+       ]
+      ]
+     },
+     {
+      "arc": {
+       "centre": [
+        9.0933,
+        5.25
+       ],
+       "radius": 1.05,
+       "fromDeg": 270,
+       "toDeg": 150,
+       "length": 2.1991
+      }
+     },
+     {
+      "line": [
+       [
+        8.1839,
+        5.775
+       ],
+       [
+        9.4373,
+        7.9459
+       ]
+      ]
+     }
+    ],
+    "fromCentreLineOrNearerAxis": [
+     4.2,
+     4.725
+    ],
+    "bodyClearOfObstacles": 1.769
+   },
+   {
+    "lane": 4.9,
+    "segments": [
+     {
+      "line": [
+       [
+        11.6,
+        4.9
+       ],
+       [
+        9.0933,
+        4.9
+       ]
+      ]
+     },
+     {
+      "arc": {
+       "centre": [
+        9.0933,
+        5.25
+       ],
+       "radius": 0.35,
+       "fromDeg": 270,
+       "toDeg": 150,
+       "length": 0.733
+      }
+     },
+     {
+      "line": [
+       [
+        8.7902,
+        5.425
+       ],
+       [
+        10.0435,
+        7.5959
+       ]
+      ]
+     }
+    ],
+    "fromCentreLineOrNearerAxis": [
+     4.9,
+     5.075
+    ],
+    "bodyClearOfObstacles": 2.469
+   }
+  ]
+ },
+ "armEndsOffTheStreetsM": 7e-07,
+ "innerEndsApartM": 2.62,
+ "errors": []
+}

@@ -43,8 +43,12 @@ pub const LANES: [f32; 2] = [4.2, 4.9];
 pub const LANE_END: f32 = 11.6;
 /// The shop lane's radius round a junction's corner (m); the kerb lane is concentric.
 const CORNER: f32 = 1.595;
+/// The shop lane's radius at the inside corner of the sharp bend (m), as at an open end.
+const SHARP_CORNER: f32 = 0.35;
 /// The tile's border along an arm (m).
 const BORDER: f32 = HEX_RADIUS * 0.866_025_4;
+/// How far out along its arms a bend's road starts to turn (m): `_road_bend.py` JOINT.
+const ROAD_JOINT: f32 = 6.0;
 /// People at home on a town tile (owner TWQ3 O1: about six a tile).
 pub const PER_TILE: usize = 6;
 /// People in a world on High (owner TWQ3 O1).
@@ -102,18 +106,15 @@ pub fn crowd(homes: usize, tier: QualityTier, night: f32) -> usize {
 }
 
 /// The pavement strips of a tile paved at the edges of `paved` (one bit each): from each paved arm to the
-/// next one round. None unless the arms are 120 or 180 degrees apart.
+/// next one round. None for a single paved arm.
 pub fn strips_of(paved: u8) -> Vec<[u8; 2]> {
     let arms: Vec<u8> = (0..6).filter(|e| paved >> e & 1 == 1).collect();
-    let strips: Vec<[u8; 2]> = (0..arms.len())
-        .map(|i| [arms[i], arms[(i + 1) % arms.len()]])
-        .collect();
-    let walkable = |[a, b]: &[u8; 2]| matches!((b + 6 - a) % 6, 2 | 3);
-    if strips.iter().all(walkable) {
-        strips
-    } else {
-        vec![]
+    if arms.len() < 2 {
+        return vec![];
     }
+    (0..arms.len())
+        .map(|i| [arms[i], arms[(i + 1) % arms.len()]])
+        .collect()
 }
 
 /// The paved edges of `def`, one bit each.
@@ -155,29 +156,54 @@ fn arm(e: u8) -> Vec2 {
     Vec2::from_angle((60.0 * f32::from(e)).to_radians())
 }
 
-/// A strip's lane `d` from the arms, walked from arm a to arm b: its length, and the tile-frame point and
-/// heading at `s`.
-fn along_strip([a, b]: [u8; 2], d: f32, s: f32) -> (f32, Vec2, Vec2) {
-    let half = (30.0 * f32::from((b + 6 - a) % 6)).to_radians();
+/// How a tile's pavement turns between two arms: the distance from both arms' axes to the centre it turns
+/// about, and which side of the lanes that is.
+///
+/// A junction's corner and the sharp bend's inside turn about a point behind the shop lane. A bend's other
+/// pavements follow its road's arc, whose centre lies on the inside of the bend: `_road_bend.py` JOINT along
+/// each arm.
+fn turning(steps: u8, bend: bool) -> Option<(f32, f32)> {
+    let half = (30.0 * f32::from(steps)).to_radians();
+    let road = ROAD_JOINT * half.tan().abs();
+    match steps {
+        1 => Some((LANES[1] + SHARP_CORNER, 1.0)),
+        2 if bend => Some((road, 1.0)),
+        2 => Some((LANES[1] + CORNER, 1.0)),
+        3 => None,
+        _ => Some((road, -1.0)),
+    }
+}
+
+/// A strip's lane `d` from the arms, walked from arm a to arm b, on a tile that is a bend or not: its length,
+/// and the tile-frame point and heading at `s`.
+fn along_strip([a, b]: [u8; 2], bend: bool, d: f32, s: f32) -> (f32, Vec2, Vec2) {
+    let steps = (b + 6 - a) % 6;
     let (ua, ub) = (arm(a), arm(b));
-    // The corner's centre, on the building side; opposite arms have no corner.
-    let bend = half < 1.5;
-    let depth = LANES[1] + CORNER;
-    let (r, foot) = if bend {
-        (depth - d, depth / half.tan())
-    } else {
-        (0.0, 0.0)
+    // The turn's centre is `depth` to the lane's side of both axes, or to the other side round the outside.
+    let (r, foot, side, angle) = match turning(steps, bend) {
+        Some((depth, side)) => {
+            let half = (30.0 * f32::from(steps)).to_radians();
+            (
+                depth - side * d,
+                depth / half.tan().abs(),
+                side,
+                (std::f32::consts::PI - 2.0 * half).abs(),
+            )
+        }
+        None => (0.0, 0.0, 1.0, 0.0),
     };
     let run = LANE_END - foot;
-    let arc = r * (std::f32::consts::PI - 2.0 * half);
+    let arc = r * angle;
     let len = 2.0 * run + arc;
-    let (p, h) = if s < run || !bend && s < len / 2.0 {
+    let (p, h) = if s < run || angle == 0.0 && s < len / 2.0 {
         (ua * (LANE_END - s) + ua.perp() * d, -ua)
     } else if s < run + arc {
-        let centre = ua * foot + ua.perp() * depth;
-        // Walking in along a and out along b turns against the arms' order.
-        let turn = Vec2::from_angle(-(s - run) / r);
-        (centre + turn.rotate(-ua.perp()) * r, turn.rotate(-ua))
+        let centre = ua * foot + ua.perp() * side * (r + side * d);
+        let turn = Vec2::from_angle(-side * (s - run) / r);
+        (
+            centre + turn.rotate(-ua.perp() * side) * r,
+            turn.rotate(-ua),
+        )
     } else {
         (ub * (LANE_END - (len - s)) - ub.perp() * d, ub)
     };
@@ -191,6 +217,13 @@ pub struct Street {
     pub rotation: u8,
     pub level: u8,
     pub strips: Vec<[u8; 2]>,
+}
+
+impl Street {
+    /// Whether the road turns: two arms, not opposite.
+    fn bend(&self) -> bool {
+        matches!(self.strips[..], [[a, b], _] if (b + 6 - a) % 6 != 3)
+    }
 }
 
 /// The lanes of every town tile, joined across the paved seams.
@@ -212,10 +245,11 @@ impl Lanes {
     }
 
     fn length(&self, (cell, strip, leg): (Axial, u8, Leg)) -> f32 {
-        let strip = self.streets[&cell].strips[strip as usize];
+        let t = &self.streets[&cell];
+        let strip = t.strips[strip as usize];
         match leg {
-            Leg::Kerb => along_strip(strip, LANES[0], 0.0).0,
-            Leg::Shop => along_strip(strip, LANES[1], 0.0).0,
+            Leg::Kerb => along_strip(strip, t.bend(), LANES[0], 0.0).0,
+            Leg::Shop => along_strip(strip, t.bend(), LANES[1], 0.0).0,
             Leg::KerbTurn | Leg::ShopTurn => std::f32::consts::PI * (LANES[1] - LANES[0]) / 2.0,
             Leg::KerbOut | Leg::ShopOut => 2.0 * (BORDER - LANE_END),
         }
@@ -284,11 +318,11 @@ impl Lanes {
         let (at, dir) = match p.leg {
             Leg::Kerb => {
                 let len = self.length(p.lane());
-                let (_, at, dir) = along_strip(strip, LANES[0], len - p.s);
+                let (_, at, dir) = along_strip(strip, t.bend(), LANES[0], len - p.s);
                 (at, -dir)
             }
             Leg::Shop => {
-                let (_, at, dir) = along_strip(strip, LANES[1], p.s);
+                let (_, at, dir) = along_strip(strip, t.bend(), LANES[1], p.s);
                 (at, dir)
             }
             Leg::KerbTurn => turn(arm(strip[0]), 1.0),
@@ -825,6 +859,9 @@ mod tests {
 
     const STREET: u8 = 0b001001;
     const JUNCTION: u8 = 0b010101;
+    /// The bends: edges 0 and 2, and 0 and 1.
+    const WIDE: u8 = 0b000101;
+    const SHARP: u8 = 0b000011;
 
     /// A world of town tiles: (q, r, paved edges, rotation).
     fn world(tiles: &[(i32, i32, u8, u8)]) -> Folk {
@@ -856,6 +893,16 @@ mod tests {
             (2, 0, STREET, 3),
             (-1, 1, STREET, 2),
             (0, -1, STREET, 1),
+        ])
+    }
+
+    /// A street into a wide bend, a street, and a sharp bend.
+    fn bends() -> Folk {
+        world(&[
+            (-1, 0, STREET, 0),
+            (0, 0, WIDE, 3),
+            (1, -1, STREET, 2),
+            (2, -2, SHARP, 2),
         ])
     }
 
@@ -906,6 +953,8 @@ mod tests {
     fn the_town_tiles_have_strips_and_country_roads_have_none() {
         assert_eq!(strips_of(STREET), [[0, 3], [3, 0]]);
         assert_eq!(strips_of(JUNCTION), [[0, 2], [2, 4], [4, 0]]);
+        assert_eq!(strips_of(WIDE), [[0, 2], [2, 0]]);
+        assert_eq!(strips_of(SHARP), [[0, 1], [1, 0]]);
         assert!(strips_of(0).is_empty());
         assert!(strips_of(1).is_empty());
         let c = PlayCatalog::default().0;
@@ -929,7 +978,7 @@ mod tests {
             (4.2, 2.295, [1.762, 5.348], [-2.163, 12.146]),
             (4.9, 1.595, [2.369, 5.698], [-1.556, 12.496]),
         ] {
-            let len = along_strip([0, 2], d, 0.0).0;
+            let len = along_strip([0, 2], false, d, 0.0).0;
             let run = 11.6 - 3.75;
             let arc = r * std::f32::consts::FRAC_PI_3;
             for (s, want) in [
@@ -938,7 +987,7 @@ mod tests {
                 (run + arc, turn_out),
                 (len, end),
             ] {
-                let p = along_strip([0, 2], d, s).1;
+                let p = along_strip([0, 2], false, d, s).1;
                 assert!(p.distance(want.into()) < 2e-3, "{d} at {s}: {p} {want:?}");
             }
         }
@@ -951,6 +1000,9 @@ mod tests {
         for mut f in [
             world(&[(0, 0, STREET, 0)]),
             world(&[(0, 0, JUNCTION, 1)]),
+            world(&[(0, 0, WIDE, 4)]),
+            world(&[(0, 0, SHARP, 2)]),
+            bends(),
             town(),
         ] {
             f.join(&|_| true);
@@ -1027,6 +1079,85 @@ mod tests {
                 }
             }
         }
+    }
+
+    /// How far `p` is from the road's centre line on a bend between edges 0 and `b` (`_road_bend.py`): the two
+    /// arms in to 6 m and the arc between them.
+    fn from_the_road(p: Vec2, b: u8) -> f32 {
+        let rho = ROAD_JOINT * (30.0 * f32::from(b)).to_radians().tan();
+        let c = Vec2::new(ROAD_JOINT, rho);
+        let on_arm = |u: Vec2| (p.dot(u) >= ROAD_JOINT).then(|| p.perp_dot(u).abs());
+        let arc = (p.distance(c) - rho).abs();
+        let arms = [on_arm(arm(0)), on_arm(arm(b))].into_iter().flatten();
+        let between = (p - c).dot(-c) > 0.0 && on_arm(arm(0)).is_none() && on_arm(arm(b)).is_none();
+        arms.chain(between.then_some(arc)).fold(f32::MAX, f32::min)
+    }
+
+    /// Round both bends everyone faces the way they walk and keeps between the kerb and the shops
+    /// (`docs/kit/town-contract.md`, "Bends"): on the sharp inside, by the nearer arm's axis.
+    #[test]
+    fn the_lanes_follow_the_bends() {
+        for (paved, b) in [(WIDE, 2), (SHARP, 1)] {
+            let f = world(&[(0, 0, paved, 0)]);
+            let l = &f.lanes;
+            for (cell, strip, leg) in lanes_of(l) {
+                if !matches!(leg, Leg::Kerb | Leg::Shop) {
+                    continue;
+                }
+                let n = 2000;
+                let step = l.length((cell, strip, leg)) / n as f32;
+                let at = |i| {
+                    let s = i as f32 * step;
+                    l.pose(Place {
+                        cell,
+                        strip,
+                        leg,
+                        s,
+                    })
+                };
+                for i in 0..n {
+                    let ((p, d), (q, _)) = (at(i), at(i + 1));
+                    let (p, q) = (p.xz(), q.xz());
+                    assert!(
+                        (q - p - d * step).length() < 0.02 * step + 1e-4,
+                        "{paved:b} {strip} {leg:?} {i}"
+                    );
+                    let inside = strip == 0;
+                    let z = if paved == SHARP && inside {
+                        p.perp_dot(arm(0)).abs().min(p.perp_dot(arm(1)).abs())
+                    } else {
+                        from_the_road(p, b)
+                    };
+                    let want = if leg == Leg::Kerb { LANES[0] } else { LANES[1] };
+                    // The sharp corner rounds a little to the outside of the lanes' lines.
+                    let over = if paved == SHARP && inside { 0.53 } else { 2e-3 };
+                    assert!(
+                        z > want - 2e-3 && z < want + over,
+                        "{paved:b} {strip} {leg:?} at {p}: {z}"
+                    );
+                    assert!(
+                        z + HALF_WIDTH < 5.36,
+                        "{paved:b} {strip} {leg:?} at {p}: {z}"
+                    );
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn people_walk_through_the_bends_and_never_touch() {
+        let mut f = bends();
+        let mut seen: HashMap<Townsperson, BTreeSet<Axial>> = default();
+        for t in 0..9000 {
+            f.tick(ALL, None, |_| true);
+            if t % 10 == 0 {
+                assert_apart(&f, "bends");
+                for p in &f.people {
+                    seen.entry(p.who).or_default().insert(p.at.cell);
+                }
+            }
+        }
+        assert!(seen.values().any(|c| c.len() == 4), "{seen:?}");
     }
 
     #[test]

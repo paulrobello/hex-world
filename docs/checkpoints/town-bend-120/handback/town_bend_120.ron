@@ -1,0 +1,38 @@
+// The wide town bend (P6, owner TWQ1 O1 and TMQ3 O1, 2026-12-27): road_bend_120 with a stone pavement on both sides
+// (docs/kit/town-contract.md, "Bends"). The road keeps its sockets and car path, so an arm joins every road; the
+// `pavement` marker carries the pavements on to a town street, junction or bend (data/sockets.ron). Inside, a shop
+// stands as at the junction, its front wall 8.105 m from the centre. Outside, a house and two shops stand 25 degrees
+// apart round the arc's centre (6, 10.392), their thresholds 0.35 m behind the pavement on their own forecourts. Every
+// threshold is 5 mm behind the paving. Lamps stand at the kerb. No car destination, so no parking.
+(
+    id: "town_bend_120",
+    biome: Grass,
+    base: "meadow_base",
+    edges: (
+        (kind: Road, lane: Some((offset: 0.0, width: 6.0)), pavement: true),
+        (kind: Grass),
+        (kind: Road, lane: Some((offset: 0.0, width: 6.0)), pavement: true),
+        (kind: Grass),
+        (kind: Grass),
+        (kind: Grass),
+    ),
+    center: Some("town_bend_120_center"),
+    networks: [
+        (kind: Road, from: Edge(0), to: Edge(2), points: [(6.000, 0.000), (4.195, 0.158), (2.446, 0.627), (0.804, 1.392), (-0.680, 2.431), (-1.961, 3.712), (-3.000, 5.196)]),
+    ],
+    props: (
+        hero: [
+            (piece: "town_shop", at: (4.053, 7.019), yaw_deg: 240.0),
+            (piece: "town_shop", at: (-7.432, 0.987), yaw_deg: 35.0),
+            (piece: "town_house", at: (-2.199, -3.808), yaw_deg: 60.0),
+            (piece: "town_shop", at: (4.571, -5.943), yaw_deg: 85.0),
+            (piece: "town_lamp", at: (9.000, 3.620), y: 0.2, yaw_deg: 270),
+            (piece: "town_lamp", at: (-1.365, 9.604), y: 0.2, yaw_deg: 210),
+            (piece: "town_lamp", at: (11.000, -3.620), y: 0.2, yaw_deg: 90),
+            (piece: "town_lamp", at: (-8.635, 7.716), y: 0.2, yaw_deg: 30),
+            (piece: "town_lamp", at: (1.786, -2.971), y: 0.2, yaw_deg: 72.5),
+            (piece: "town_lamp", at: (-3.467, 0.061), y: 0.2, yaw_deg: 47.5),
+        ],
+    ),
+    raisable: true,
+)

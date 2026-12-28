@@ -1,0 +1,37 @@
+// The sharp town bend (P6, owner TWQ1 O1 and TMQ3 O1, 2026-12-27): road_bend_60's road, trimmed stubs and car path with
+// a stone pavement on both sides (docs/kit/town-contract.md, "Bends"). The `pavement` markers carry the pavements on to
+// a town street, junction or bend (data/sockets.ron). A house stands outside the middle of the bend and a shop toward
+// each arm, their front walls 5.655 m from the road's centre line, 5 mm behind the forecourts. Inside the bend the two
+// pavements meet and the ground behind them stays meadow. Lamps stand at the kerb. No car destination, so no parking.
+(
+    id: "town_bend_60",
+    biome: Grass,
+    base: "meadow_base",
+    edges: (
+        (kind: Road, lane: Some((offset: 0.0, width: 6.0)), pavement: true),
+        (kind: Road, lane: Some((offset: 0.0, width: 6.0)), pavement: true),
+        (kind: Grass),
+        (kind: Grass),
+        (kind: Grass),
+        (kind: Grass),
+    ),
+    center: Some("town_bend_60_center"),
+    // The stubs trimmed at the inner bisector, as road_bend_60's.
+    edge_pieces: Explicit((Some("road_bend_60_edge_e0"), Some("road_bend_60_edge_e1"), None, None, None, None)),
+    networks: [
+        (kind: Road, from: Edge(0), to: Edge(1), points: [(6.000, 0.000), (5.398, 0.053), (4.815, 0.209), (4.268, 0.464), (3.773, 0.810), (3.346, 1.237), (3.000, 1.732), (2.745, 2.279), (2.589, 2.863), (2.536, 3.464), (2.589, 4.066), (2.745, 4.649), (3.000, 5.196)]),
+    ],
+    props: (
+        hero: [
+            (piece: "town_house", at: (-1.897, -1.095), yaw_deg: 30.0),
+            (piece: "town_shop", at: (4.700, -5.655), yaw_deg: 90.0),
+            (piece: "town_shop", at: (-2.547, 6.898), yaw_deg: 330.0),
+            (piece: "town_lamp", at: (9.000, -3.620), y: 0.2, yaw_deg: 90.0),
+            (piece: "town_lamp", at: (1.365, 9.604), y: 0.2, yaw_deg: 330.0),
+            (piece: "town_lamp", at: (2.299, -2.576), y: 0.2, yaw_deg: 58.5),
+            (piece: "town_lamp", at: (-1.082, 3.279), y: 0.2, yaw_deg: 1.5),
+            (piece: "town_lamp", at: (6.270, 3.620), y: 0.2, yaw_deg: 210.0),
+        ],
+    ),
+    raisable: true,
+)

@@ -623,7 +623,7 @@ Page https://artifacts.pardev.net/a/01a2b9ef3eda764bb19cfaea0172d16d. Card `01a2
 
 ## Street bends (2026-12-27)
 
-Page https://artifacts.pardev.net/a/01a2ba600fb272d996df8201491b0bf3. Branch `town-bends`, not merged. Card `01a2b9dcce4d`. **Waiting on the owner.**
+Page https://artifacts.pardev.net/a/01a2ba600fb272d996df8201491b0bf3. Card `01a2b9dcce4d`. **Answered by the owner on 2026-12-27: "Approved", taken as O1 for all three.** Merged.
 
 - **TBR1.** Ready to merge? O1 yes, live once every check passes (recommended) / O2 change something first.
 - **TBQ1.** The sharp bend's outer pavement. O1 keep the straight back edges, one for each building (recommended) / O2 a smooth curve, with small gaps of grass in front of the buildings.

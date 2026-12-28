@@ -1,0 +1,19 @@
+[
+  {
+    "who": "pending (owner)",
+    "when": null,
+    "gate": "piece",
+    "status": "pending",
+    "revision": "sharp town bend, first review build",
+    "requested": "2026-12-27",
+    "notes": "Pending owner review; not an approval. The sharp road bend with a stone pavement on both sides, forecourts for a house and two shops outside it, and meadow inside. Refs assets-source/refs/town_street (TWR1). Review the sheet docs/checkpoints/town-bend-60/sheet.jpg (Blender stills; no in-engine shots yet)."
+  },
+  {
+    "who": "Paul Robello (owner)",
+    "when": "2026-12-27",
+    "gate": "piece",
+    "status": "approved",
+    "revision": "sharp town bend, first review build",
+    "notes": "TBR1, TBQ1 and TBQ2 O1: \"Approved\" in chat on 2026-12-27, after the review page of the street bends in the game (docs/checkpoints/town-bends-play). Merge approved."
+  }
+]
