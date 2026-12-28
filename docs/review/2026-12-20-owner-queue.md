@@ -621,6 +621,16 @@ Page https://artifacts.pardev.net/a/01a2b9ef3eda764bb19cfaea0172d16d. Card `01a2
 - **TSR2.** Street sounds: milk can, window, apple crate, pigeons. O1 approve all four (recommended) / O2 name the ones to reject.
 - **TSQ1.** Footstep level beside the player. O1 as in the previews (recommended) / O2 quieter / O3 louder.
 
+## Town crossings: pictures and plan (2026-12-27)
+
+Page https://artifacts.pardev.net/a/01a2bb488422749a992fd538c8a65526. Plan `docs/superpowers/specs/2026-12-27-town-crossings-design.md`. Card `01a2b9dccfcd`. Nothing is modelled yet. **Waiting on the owner.**
+
+- **TCR1.** Use the three pictures? O1 yes (recommended) / O2 redo some.
+- **TCQ1.** Where crossings are. O1 a new tile, so the player decides (recommended) / O2 every straight town street.
+- **TCQ2.** Do cars stop for the player on foot at a crossing? O1 yes (recommended) / O2 only for townspeople.
+- **TCQ3.** The player's own car. O1 held at the bars while someone is crossing (recommended) / O2 the player must stop it.
+- **TCQ4.** The beacons at night. O1 a steady amber glow (recommended) / O2 a slow blink, which needs new shader work.
+
 ## Street bends (2026-12-27)
 
 Page https://artifacts.pardev.net/a/01a2ba600fb272d996df8201491b0bf3. Card `01a2b9dcce4d`. **Answered by the owner on 2026-12-27: "Approved", taken as O1 for all three.** Merged.
