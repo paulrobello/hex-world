@@ -13,7 +13,7 @@
     "endSeconds": 157.41
   },
   "playback": "stream",
-  "channels": 2,
+  "channels": 4,
   "provider": {
     "name": "Suno",
     "endpoint": null,
@@ -118,17 +118,28 @@
       "trimDb": 0.0
     },
     {
+      "step": "night-mix",
+      "source": {
+        "store": "local:assets-source/audio/music",
+        "key": "meadow-day/meadow-day.night.wav",
+        "sha256": "1ec7fd008c5451e4ae86e7ca58d274673de752046f3e5590f2be09633aa9532a",
+        "bytes": 69120088
+      },
+      "gainDb": -3.1,
+      "channels": "the day mix on 0 and 1, the night mix on 2 and 3"
+    },
+    {
       "step": "encode-webm",
-      "bitrate": "128k"
+      "bitrate": "256k"
     },
     {
       "step": "encode-m4a",
-      "bitrate": "160k"
+      "bitrate": "320k"
     }
   ],
   "master": {
     "path": "target/audio-master/music/meadow-day.wav",
-    "sha256": "ecb75ae95fa51b926f4ae0bc11a26e296d35fb879a9aecef5db4db7bed294791",
+    "sha256": "045f37cee5d1f424571d480e43a7d832c569a541a02e6a08ddf1f220175455cb",
     "frames": 7555680,
     "sampleRate": 48000,
     "format": "WAV float32 (target/, not committed; rebuilt by make audio-master)"
@@ -136,11 +147,11 @@
   "runtime": [
     {
       "path": "assets/audio/music/meadow-day.webm",
-      "sha256": "05f33d68b5a5e714c3598593a1a49eee4db6bb858893ff766442c574ec6ff127",
-      "bytes": 2889689,
+      "sha256": "34cca8d09eb685c6e565a245960c756d3496fef5be9dc1eda50cb2897e1d624d",
+      "bytes": 5623974,
       "codec": "opus",
-      "bitrate": "128k",
-      "channels": 2,
+      "bitrate": "256k",
+      "channels": 4,
       "sampleRate": 48000,
       "durationSeconds": 157.418,
       "decodedFrames": 7555680,
@@ -149,15 +160,20 @@
         "lra": 2.8,
         "truePeak": -6.4
       },
-      "command": "ffmpeg -nostdin -y -v error -i target/audio-master/music/meadow-day.wav -map_metadata -1 -fflags +bitexact -flags:a +bitexact -ac 2 -ar 48000 -c:a libopus -b:a 128k -vbr on -compression_level 10 -application audio -frame_duration 20 assets/audio/music/meadow-day.webm"
+      "nightLoudness": {
+        "integrated": -21.0,
+        "lra": 7.4,
+        "truePeak": -6.8
+      },
+      "command": "ffmpeg -nostdin -y -v error -i target/audio-master/music/meadow-day.wav -map_metadata -1 -fflags +bitexact -flags:a +bitexact -af channelmap=0-FL|1-FR|2-BL|3-BR:quad -ar 48000 -c:a libopus -b:a 256k -vbr on -compression_level 10 -application audio -frame_duration 20 assets/audio/music/meadow-day.webm"
     },
     {
       "path": "assets/audio/music/meadow-day.m4a",
-      "sha256": "000048eac57c0af89ad1e9969183a216d36bba9ff0d0114726d4e4d0d1c28a08",
-      "bytes": 3253412,
+      "sha256": "e7911d4f01fc164a3f32719cb29813ef3c8844f0a2f1f3e2af40ee0dd23b9335",
+      "bytes": 6328034,
       "codec": "aac",
-      "bitrate": "160k",
-      "channels": 2,
+      "bitrate": "320k",
+      "channels": 4,
       "sampleRate": 48000,
       "durationSeconds": 157.41,
       "decodedFrames": 7555680,
@@ -166,22 +182,27 @@
         "lra": 2.8,
         "truePeak": -6.8
       },
-      "command": "ffmpeg -nostdin -y -v error -i target/audio-master/music/meadow-day.wav -map_metadata -1 -fflags +bitexact -flags:a +bitexact -ac 2 -ar 48000 -c:a aac -b:a 160k -movflags +faststart assets/audio/music/meadow-day.m4a"
+      "nightLoudness": {
+        "integrated": -21.0,
+        "lra": 7.3,
+        "truePeak": -6.8
+      },
+      "command": "ffmpeg -nostdin -y -v error -i target/audio-master/music/meadow-day.wav -map_metadata -1 -fflags +bitexact -flags:a +bitexact -af channelmap=0-FL|1-FR|2-BL|3-BR:quad -ar 48000 -c:a aac -b:a 320k -movflags +faststart assets/audio/music/meadow-day.m4a"
     }
   ],
-  "decodedBytes": 60445440,
+  "decodedBytes": 120890880,
   "toolVersions": {
-    "ffmpeg": "9.0.2",
-    "libavcodec": "63.1.102",
-    "libavformat": "63.1.102",
-    "libavfilter": "12.1.102",
+    "ffmpeg": "9.1",
+    "libavcodec": "63.24.100",
+    "libavformat": "63.16.100",
+    "libavfilter": "12.8.100",
     "libopus": "1.6.1",
     "aacEncoder": "ffmpeg native aac",
-    "python": "3.14.8",
+    "python": "3.12.8",
     "scripts": {
-      "scripts/audio/audio_lib.py": "634b6392f1bf646433dfc88ad7af196ad046a88543db85fece4d1b2b83849d75",
-      "scripts/audio/master.py": "6584166c626b52ca849d0c1d19e4530348bad05b8a8adbe7e8d771815778e5b3",
-      "scripts/audio/review.py": "7d4660219b1ff716c81c00920b6e7c2f6b9a6573fca9ab7d29a34ac7a1d97b53"
+      "scripts/audio/audio_lib.py": "fbe1981da2c7d816747c5312e263eebf38bc57ba4e19f3762b5d22400163b2c4",
+      "scripts/audio/master.py": "818e1842fd0a9901ff89166fe6a2c37c9bc46bc41d5df4acdba67115e9911332",
+      "scripts/audio/review.py": "9946ab0c0bc4fcd1db813ab40ec94d97484a0b211997d9b0815b688ed2f5fbff"
     }
   },
   "license": "Generated with the owner's paid Suno Pro subscription. Per PRD D21 the owner holds the rights to this audio, so it is committed to the public Hex World repository and served from hex-world.pardev.net. Rights basis: the owner's D21 attestation; the provider's current terms were not re-verified by the mastering script.",

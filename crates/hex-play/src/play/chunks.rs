@@ -22,7 +22,7 @@ use hex_render::{
     kit_runtime::KitRotor,
     lighthouse::LighthouseLamp,
     scene::{Lod, LodCover, lod_cover_range, lod_range},
-    season::kit_index,
+    season::SeasonTurn,
     volcano::VolcanoLava,
     wind::Season,
 };
@@ -478,7 +478,7 @@ pub(super) fn settle(
     ),
     (herd, season): (
         Query<(), With<crate::farm::HerdAnimal>>,
-        Option<Res<Season>>,
+        (Option<Res<Season>>, Option<Res<SeasonTurn>>),
     ),
 ) {
     let Some(spawned) = spawned else { return };
@@ -587,7 +587,13 @@ pub(super) fn settle(
             &mut meshes,
             &materials,
             families,
-            (proxies, season.map_or(Season::Summer, |s| *s)),
+            (
+                proxies,
+                (
+                    season.0.map_or(Season::Summer, |s| *s),
+                    season.1.map_or_else(SeasonTurn::default, |t| *t),
+                ),
+            ),
         );
     }
     update_report(&chunks, &mut report);
@@ -601,7 +607,7 @@ fn rebuild(
     meshes: &mut Assets<Mesh>,
     materials: &Assets<KitMaterial>,
     families: &KitFamilies,
-    (proxies_on, season): (bool, Season),
+    (proxies_on, season): (bool, (Season, SeasonTurn)),
 ) {
     chunks.dirty.clear();
     for e in chunks
@@ -880,12 +886,12 @@ fn rebuild(
 fn season_tag(
     materials: &Assets<KitMaterial>,
     material: &Handle<KitMaterial>,
-    season: Season,
+    (season, turn): (Season, SeasonTurn),
     at: Vec3,
 ) -> u32 {
-    materials
-        .get(material)
-        .map_or(0, |m| kit_index(m.extension.params.flags, season, at.xz()))
+    materials.get(material).map_or(0, |m| {
+        turn.kit_tag(m.extension.params.flags, season, at.xz())
+    })
 }
 
 /// The instance set with every record's season tag for `season`, sharing everything else with
@@ -894,7 +900,7 @@ fn season_tag(
 pub(super) fn retag(
     set: &KitInstanceSetData,
     materials: &Assets<KitMaterial>,
-    season: Season,
+    (season, turn): (Season, SeasonTurn),
 ) -> Option<KitInstanceSetData> {
     let flags: Vec<u32> = set
         .slots
@@ -911,7 +917,7 @@ pub(super) fn retag(
         for (_, range) in list {
             for r in &mut pieces[range.start as usize..range.end as usize] {
                 let t = Vec3::from_array(r.translation);
-                let tag = kit_index(flags[si], season, t.xz());
+                let tag = turn.kit_tag(flags[si], season, t.xz());
                 if r.tag != tag {
                     r.tag = tag;
                     changed = true;
@@ -925,18 +931,23 @@ pub(super) fn retag(
     })
 }
 
-/// Rewrites the settled records' season tags when the season changes.
+/// Rewrites the settled records' season tags when the season changes, and again when it has turned.
 pub(super) fn retag_season(
     mut commands: Commands,
     season: Res<Season>,
+    turn: Option<Res<SeasonTurn>>,
+    mut seen: Local<Option<(Season, Option<Season>)>>,
     set: Option<Res<KitInstanceSet>>,
     materials: Res<Assets<KitMaterial>>,
 ) {
-    if !season.is_changed() {
+    let turn = turn.map_or_else(SeasonTurn::default, |t| *t);
+    let key = Some((*season, turn.from));
+    if *seen == key {
         return;
     }
+    *seen = key;
     let Some(set) = set else { return };
-    if let Some(next) = retag(&set.0, &materials, *season) {
+    if let Some(next) = retag(&set.0, &materials, (*season, turn)) {
         commands.insert_resource(KitInstanceSet(Arc::new(next)));
     }
 }
@@ -1294,7 +1305,7 @@ mod tests {
             retag(
                 &back,
                 app.world().resource::<Assets<KitMaterial>>(),
-                Season::Summer
+                (Season::Summer, SeasonTurn::default())
             )
             .map(|_| ()),
             None

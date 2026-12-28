@@ -80,8 +80,13 @@ fn fragment(in: GrassOut) -> FragmentOutput {
     var c = in.color * mix(ROOT_SHADE, 1.0, smoothstep(0.0, 0.6, a));
     c = mix(c, tip, TIP_MIX * a) * (1.0 + GUST_LIFT * in.along_gust.y * (0.35 + 0.65 * a));
     // §9.4 seasonal tint by the group's MeshTag, else the season's grass index; 0 (summer) skips it.
+    // While a season turns, the old season's tint still shows by `grass.turn`.
     if (in.season != 0u) {
-        c *= max(mix(vec3(1.0), hooks::season_tint(in.season), gc::grass.tint), vec3(0.0));
+        var season = hooks::season_tint(hooks::season_to(in.season));
+        if (gc::grass.turn > 0.0) {
+            season = mix(season, hooks::season_tint(hooks::season_from(in.season)), gc::grass.turn);
+        }
+        c *= max(mix(vec3(1.0), season, gc::grass.tint), vec3(0.0));
     }
     // Snow on the stubble (`grass.press` shortens the blades): the whole stub that clears
     // it carries it, its tip a little less, so the bed reads as the snow it stands in rather than

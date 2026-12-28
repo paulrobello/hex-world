@@ -117,6 +117,16 @@ try {
   check(audioRequests.some((u) => /\/assets\/audio\/music\/meadow-day\.webm$/.test(u)), "meadow-day.webm is fetched after the gesture");
   check(!audioRequests.some((u) => /\/music\/(photo-mode|coast-breeze|hearth-town)\./.test(u)),
     "no music the mix does not ask for is fetched");
+  // The night mix (owner, 2026-12-28): one file carries both, and only the hour's own is heard.
+  await waitFor(async () => (await track("meadow-day"))?.night?.dayRms > 0.001, "the day mix is heard at noon");
+  const noon = (await track("meadow-day")).night;
+  check(noon.gain < 0.01 && noon.nightRms < 0.0005, `no night mix at noon ${JSON.stringify(noon)}`);
+  await cmd({ cmd: "set_time_of_day", hour: 23, auto: false });
+  await waitFor(async () => { const n = (await track("meadow-day"))?.night; return n?.gain > 0.98 && n.nightRms > 0.001; }, "the night mix is heard at 23:00", 15_000);
+  const late = await track("meadow-day");
+  check(late.night.dayRms < 0.002 && late.time > m1.time, `the day mix is out and the track plays on ${JSON.stringify(late)}`);
+  save("night-mix", { noon, late });
+  await cmd({ cmd: "set_time_of_day", hour: 12, auto: false });
   // Photo mode (D7) switches to its own cue at once and back to the mood's pick when it closes.
   await cmd({ cmd: "toggle", what: "photo" });
   await waitFor(async () => (await play()).photo_mode === true, "photo mode opens");

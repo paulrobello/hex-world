@@ -6119,7 +6119,10 @@
       "on"
     ],
     "set_season": [
-      "season"
+      "auto",
+      "length",
+      "season",
+      "turn"
     ],
     "set_season_look": [
       "grass_press",
@@ -6390,6 +6393,11 @@
       "spring",
       "summer",
       "winter"
+    ],
+    "season_length": [
+      "min2",
+      "min20",
+      "min5"
     ],
     "shape_step": [
       "next",

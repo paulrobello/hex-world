@@ -416,7 +416,7 @@ export class Hud {
     this.rebuild.render(state.tier);
     this.photo.render(st.photo_mode, state.photo, st.time_of_day, st.weather);
     this.clock.render(st.time_of_day);
-    this.weather.render(st.weather);
+    this.weather.render(st.weather, state.season);
     if (st.photo_mode || st.walk_mode) {
       this.toggleClock(false);
       this.toggleWeather(false);
@@ -632,7 +632,9 @@ export class Hud {
     const hint = HINTS[this.hint];
     const shown = this.callout.classList.contains("is-shown");
     if (!hint) return;
-    const anchor = !this.hidden && hint.when(st) ? hint.anchor(this, st) : null;
+    // The clock and weather popovers open where a callout may sit.
+    const covered = this.hidden || this.weather.open || this.clock.open;
+    const anchor = !covered && hint.when(st) ? hint.anchor(this, st) : null;
     if (!anchor) {
       if (shown) {
         this.callout.classList.remove("is-shown");

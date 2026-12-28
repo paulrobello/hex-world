@@ -30,6 +30,8 @@ export interface Cue {
   pool?: string;
   playback?: "decode" | "stream";
   channels?: number;
+  /** Four channels: the day mix on the front pair and the night mix, in step with it, on the back pair. */
+  night?: boolean;
   loop?: LoopPoints | null;
   durationSeconds?: number;
   decodedBytes?: number;

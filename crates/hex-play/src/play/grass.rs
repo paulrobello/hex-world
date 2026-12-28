@@ -1182,6 +1182,9 @@ pub struct GrassParams {
     /// The rain's wetness on the world (`hex_render::surface_weather::SurfaceWeather::wetness`):
     /// blades darken and smooth under it. 0 when dry.
     pub wetness: f32,
+    /// The share of the old season still showing while a season turns
+    /// (`hex_render::season::SeasonTurn::left`). 0 at rest.
+    pub turn: f32,
 }
 
 impl GrassParams {
@@ -1203,6 +1206,7 @@ impl GrassParams {
             press: hex_render::season::GRASS_PRESS,
             tint: 1.0,
             wetness: 0.0,
+            turn: 0.0,
         }
     }
 }

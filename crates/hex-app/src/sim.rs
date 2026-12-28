@@ -1209,7 +1209,11 @@ mod tests {
             let mut g = GameState::new(1);
             let mut set = vec![];
             for c in parse_script(json).unwrap() {
-                if let Command::SetSeason { season } = &c {
+                if let Command::SetSeason {
+                    season: Some(season),
+                    ..
+                } = &c
+                {
                     set.push(*season);
                 }
                 if let Some(a) = c.action() {

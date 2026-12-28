@@ -21,7 +21,7 @@ use crate::{
     ActiveScenario,
     hooks::{self, TimeOfDay},
     precip::Precipitation,
-    season::SeasonLook,
+    season::{SeasonLook, SeasonTurn},
     surface_weather::{SurfaceWeather, drive_surface},
     water::{TerrainMaterial, WaterMaterial},
     weather::{RECEIVER_MAX_DIM, WeatherFrame, receiver_shadow},
@@ -148,9 +148,9 @@ fn write_all<A: Asset, V: PartialEq + Copy>(
 /// The kit's shared weather buffer (binding 103, `kit_material.wesl` `KitWeather`, 32 bytes): the
 /// receivers' cloud uniform, then the surface word (x: the published [`SurfaceWeather::snow`], y:
 /// its wetness, z: the season tint's strength [`SeasonLook::tint`], read only by a season-tinted
-/// instance; w: 0).
-pub fn kit_weather_buffer(cloud: Vec4, surface: Vec4, tint: f32) -> ShaderBuffer {
-    let word = [surface.x, surface.y, tint, 0.0];
+/// instance; w: the share of the old season still showing while a season turns, 0 at rest).
+pub fn kit_weather_buffer(cloud: Vec4, surface: Vec4, tint: f32, turn: f32) -> ShaderBuffer {
+    let word = [surface.x, surface.y, tint, turn];
     ShaderBuffer::new(vec![cloud.to_array(), word], default())
 }
 
@@ -161,19 +161,24 @@ pub fn apply_receiver_weather(
     weather: Res<ReceiverWeather>,
     surface: Res<ReceiverSurface>,
     fallen: Option<Res<SurfaceWeather>>,
-    look: Option<Res<SeasonLook>>,
+    (look, turn): (Option<Res<SeasonLook>>, Option<Res<SeasonTurn>>),
     mut buffers: ResMut<Assets<ShaderBuffer>>,
     water: Option<ResMut<Assets<WaterMaterial>>>,
     terrain: Option<ResMut<Assets<TerrainMaterial>>>,
 ) {
     let uniform = weather.0;
     let moved = weather.is_changed();
-    if moved || surface.is_changed() || look.as_ref().is_some_and(|l| l.is_changed()) {
+    if moved
+        || surface.is_changed()
+        || look.as_ref().is_some_and(|l| l.is_changed())
+        || turn.as_ref().is_some_and(|t| t.is_changed())
+    {
+        let turn = turn.as_deref().map_or(0.0, SeasonTurn::left);
         let tint = look.as_deref().copied().unwrap_or_default().tint;
         buffers
             .insert(
                 KIT_WEATHER.id(),
-                kit_weather_buffer(uniform, surface.0, tint),
+                kit_weather_buffer(uniform, surface.0, tint, turn),
             )
             .expect("fixed UUID");
     }
@@ -281,7 +286,7 @@ impl Plugin for ReceiverWeatherPlugin {
             .resource_mut::<Assets<ShaderBuffer>>()
             .insert(
                 KIT_WEATHER.id(),
-                kit_weather_buffer(Vec4::ZERO, Vec4::ZERO, SeasonLook::default().tint),
+                kit_weather_buffer(Vec4::ZERO, Vec4::ZERO, SeasonLook::default().tint, 0.0),
             )
             .expect("fixed UUID");
     }

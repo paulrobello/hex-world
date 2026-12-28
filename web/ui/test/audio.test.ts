@@ -83,6 +83,8 @@ import {
   thunderIdle,
   thunderStep,
   weatherScale,
+  windScale,
+  nightMix,
   pickEmitters,
   pickOneShotTile,
   PLACE_SLOSH,
@@ -1815,4 +1817,28 @@ test("footsteps: only the nearest few people are heard, the nearest loudest", ()
   );
   assert.ok(stepGain(1, 0, onFoot) > stepGain(5, 0, onFoot) && stepGain(5, 0, onFoot) > 0);
   assert.equal(stepGain(STEP_CUE.range, 0, onFoot), 0);
+});
+
+test("leaves: the rustle keeps its approved rate and level in a clear summer and grows with the wind", () => {
+  assert.deepEqual(windScale(1), { rate: 1, gain: 1 });
+  assert.deepEqual(windScale(undefined), { rate: 1, gain: 1 });
+  assert.deepEqual(windScale(Number.NaN), { rate: 1, gain: 1 });
+  assert.deepEqual(windScale(1.5), windScale(9));
+  close(windScale(1.5).rate, 2);
+  close(windScale(1.5).gain, 1.4);
+  assert.ok(windScale(1.3).rate > windScale(1.1).rate);
+  close(windScale(1.5, true).rate, 1);
+  assert.deepEqual(
+    ONE_SHOTS.filter((r) => r.wind).map((r) => r.name),
+    ["forest-leaves"],
+  );
+});
+
+test("music: the night mix is out by day, full at night and eased at dawn and dusk", () => {
+  for (const h of [7, 9, 12, 17, 17.25]) assert.equal(nightMix(h), 0, `${h}`);
+  for (const h of [0, 3, 5.25, 18.75, 21, 24, -1]) assert.equal(nightMix(h), 1, `${h}`);
+  close(nightMix(6), 0.5);
+  close(nightMix(18), 0.5);
+  assert.equal(nightMix(Number.NaN), 0);
+  for (let h = 0; h < 24; h += 0.01) assert.ok(Math.abs(nightMix(h + 0.01) - nightMix(h)) < 0.02, `no jump at ${h}`);
 });

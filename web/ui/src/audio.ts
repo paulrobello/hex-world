@@ -68,6 +68,7 @@ import {
   musicIdle,
   musicPin,
   musicStep,
+  nightMix,
   nearestOneShotTile,
   oneShotDefs,
   oneShotGate,
@@ -77,6 +78,7 @@ import {
   pickOneShotTile,
   poolGate,
   rainNow,
+  windScale,
   rainStep,
   PLACE_SLOSH,
   PLACE_STINGER,
@@ -196,10 +198,21 @@ interface Voice {
   level: number;
 }
 
+/** The level an analyser hears now. */
+function rmsOf(a: AnalyserNode): number {
+  const buf = new Float32Array(a.fftSize);
+  a.getFloatTimeDomainData(buf);
+  let s = 0;
+  for (const x of buf) s += x * x;
+  return Math.sqrt(s / buf.length);
+}
+
 interface Track {
   el: HTMLAudioElement;
   gain: GainNode;
   level: number;
+  /** The day and night mixes' gains, for a cue that carries both. */
+  mixes: { day: GainNode; night: GainNode; heard: { day: AnalyserNode; night: AnalyserNode } } | null;
 }
 
 interface Pending {
@@ -249,7 +262,14 @@ export interface AudioDebug {
     current: string | null;
     previous: string | null;
     /** Per streamed track: its playlist gain, and whether its media element plays and where it is (seconds). */
-    gains: { id: string; gain: number; paused: boolean; time: number }[];
+    /** `night`: how far a track with a night mix has moved to it, and the level measured on each mix; null without one. */
+    gains: {
+      id: string;
+      gain: number;
+      paused: boolean;
+      time: number;
+      night: { gain: number; dayRms: number; nightRms: number } | null;
+    }[];
     /** The title cue's phase, for a New world or a first visit (`TitlePhase` in audio-mix.ts). */
     title: TitlePhase;
   };
@@ -451,6 +471,10 @@ export class GameAudio {
   private volcanoPools = new Map<string, string[]>();
   /** The rain falling now (`rainNow` of `play.weather`), read each update. */
   private rain = 0;
+  /** How far the music has moved to its night mix (`nightMix` of the hour), read each update. */
+  private night = 0;
+  /** The live wind over the leaves (`windScale` of `state().season`), read each update. */
+  private wind = windScale(1);
   /** Parks drained since the last update, for the shop bell. */
   private parks: Omit<BellRequest, "dueAt">[] = [];
   /** The shop-bell pool's variants from the manifest, in manifest order. */
@@ -861,6 +885,8 @@ export class GameAudio {
     const v: View = { camera: cam.pos, focus: play.focus, zoom: play.zoom, radius: RADIUS };
     this.view = v;
     this.rain = rainNow(play.weather);
+    this.night = nightMix(play.time_of_day.hour);
+    this.wind = windScale(state.season?.wind, state.season?.name === "winter");
     this.listener(ctx, cam.pos, cam.forward);
 
     const placed: PlacedTile[] = [];
@@ -1027,6 +1053,7 @@ export class GameAudio {
         if (step.play) this.play(step.play.cue, row.name, null, 1, step.play.gain, false);
         continue;
       }
+      const wind = row.wind ? this.wind : { rate: 1, gain: 1 };
       const step = oneShotStep(
         row,
         st,
@@ -1035,12 +1062,13 @@ export class GameAudio {
         () => pickOneShotTile(row, tiles, v, Math.random),
         variants,
         Math.random,
+        wind.rate,
       );
       this.oneShots.set(row.name, step.state);
       // Not recorded in `recent`: a one-shot is ambience, and the event-cue history stays deterministic for tests.
       if (step.play) {
         const { tile, cue } = step.play;
-        this.play(cue, row.name, tile, 1, row.level * emitterGain(tile.x, tile.z, v), false);
+        this.play(cue, row.name, tile, 1, row.level * wind.gain * emitterGain(tile.x, tile.z, v), false);
       }
     }
   }
@@ -1370,6 +1398,10 @@ export class GameAudio {
       if (!tr) continue;
       tr.level = g;
       this.glide(tr.gain.gain, g, 0.25);
+      if (tr.mixes) {
+        this.glide(tr.mixes.day.gain, 1 - this.night, 1);
+        this.glide(tr.mixes.night.gain, this.night, 1);
+      }
       if (tr.el.paused && g > 0) tr.el.play().catch(() => {});
     }
     for (const [id, tr] of this.tracks)
@@ -1391,8 +1423,28 @@ export class GameAudio {
     el.preload = "auto";
     const gain = ctx.createGain();
     gain.gain.value = 0;
-    ctx.createMediaElementSource(el).connect(gain).connect(this.buses.get("music")!);
-    const tr = { el, gain, level: 0 };
+    const src = ctx.createMediaElementSource(el);
+    let mixes: Track["mixes"] = null;
+    if (this.cues.get(id)?.night) {
+      const split = ctx.createChannelSplitter(4);
+      src.connect(split);
+      const pair = (left: number, level: number) => {
+        const merge = ctx.createChannelMerger(2);
+        const g = ctx.createGain();
+        split.connect(merge, left, 0);
+        split.connect(merge, left + 1, 1);
+        g.gain.value = level;
+        merge.connect(g).connect(gain);
+        const heard = ctx.createAnalyser();
+        heard.fftSize = 2048;
+        g.connect(heard);
+        return { g, heard };
+      };
+      const [day, night] = [pair(0, 1 - this.night), pair(2, this.night)];
+      mixes = { day: day.g, night: night.g, heard: { day: day.heard, night: night.heard } };
+    } else src.connect(gain);
+    gain.connect(this.buses.get("music")!);
+    const tr: Track = { el, gain, level: 0, mixes };
     this.tracks.set(id, tr);
     return tr;
   }
@@ -1426,13 +1478,7 @@ export class GameAudio {
 
   // ---------- Debug hook ----------
   private rms(): number {
-    const a = this.analyser;
-    if (!a) return 0;
-    const buf = new Float32Array(a.fftSize);
-    a.getFloatTimeDomainData(buf);
-    let s = 0;
-    for (const x of buf) s += x * x;
-    return Math.sqrt(s / buf.length);
+    return this.analyser ? rmsOf(this.analyser) : 0;
   }
 
   private debug(): AudioDebug {
@@ -1504,6 +1550,11 @@ export class GameAudio {
           gain: round(tr.level),
           paused: tr.el.paused,
           time: round(tr.el.currentTime, 3),
+          night: tr.mixes && {
+            gain: round(tr.mixes.night.gain.value),
+            dayRms: round(rmsOf(tr.mixes.heard.day), 6),
+            nightRms: round(rmsOf(tr.mixes.heard.night), 6),
+          },
         })),
         title: this.title,
       },

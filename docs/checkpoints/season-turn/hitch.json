@@ -1,0 +1,206 @@
+[
+ {
+  "arm": "none",
+  "season": "autumn",
+  "tiles": 2066,
+  "diag": {
+   "mean": 16.67,
+   "p50": 16.64,
+   "p95": 17.16,
+   "p99": 18.81,
+   "max": 19.82,
+   "samples": 600
+  },
+  "added": null,
+  "now": "summer",
+  "load_before": 3.13134765625,
+  "load_after": 2.8212890625
+ },
+ {
+  "arm": "none",
+  "season": "winter",
+  "tiles": 2066,
+  "diag": {
+   "mean": 16.67,
+   "p50": 16.64,
+   "p95": 17.12,
+   "p99": 18.52,
+   "max": 30.76,
+   "samples": 600
+  },
+  "added": null,
+  "now": "summer",
+  "load_before": 3.13134765625,
+  "load_after": 2.8212890625
+ },
+ {
+  "arm": "none",
+  "season": "spring",
+  "tiles": 2066,
+  "diag": {
+   "mean": 16.67,
+   "p50": 16.65,
+   "p95": 17.18,
+   "p99": 18.95,
+   "max": 29.02,
+   "samples": 600
+  },
+  "added": null,
+  "now": "summer",
+  "load_before": 3.13134765625,
+  "load_after": 2.8212890625
+ },
+ {
+  "arm": "none",
+  "season": "summer",
+  "tiles": 2066,
+  "diag": {
+   "mean": 16.67,
+   "p50": 16.64,
+   "p95": 17.41,
+   "p99": 18.66,
+   "max": 29.28,
+   "samples": 600
+  },
+  "added": null,
+  "now": "summer",
+  "load_before": 3.13134765625,
+  "load_after": 2.8212890625
+ },
+ {
+  "arm": "turn",
+  "season": "autumn",
+  "tiles": 2066,
+  "diag": {
+   "mean": 16.67,
+   "p50": 16.65,
+   "p95": 17.31,
+   "p99": 18.77,
+   "max": 29.14,
+   "samples": 600
+  },
+  "added": 0,
+  "now": "autumn",
+  "load_before": 2.5107421875,
+  "load_after": 2.5625
+ },
+ {
+  "arm": "turn",
+  "season": "winter",
+  "tiles": 2066,
+  "diag": {
+   "mean": 16.67,
+   "p50": 16.64,
+   "p95": 18.01,
+   "p99": 18.76,
+   "max": 31.03,
+   "samples": 600
+  },
+  "added": 0,
+  "now": "winter",
+  "load_before": 2.5107421875,
+  "load_after": 2.5625
+ },
+ {
+  "arm": "turn",
+  "season": "spring",
+  "tiles": 2066,
+  "diag": {
+   "mean": 16.67,
+   "p50": 16.62,
+   "p95": 18.33,
+   "p99": 18.59,
+   "max": 30.89,
+   "samples": 600
+  },
+  "added": 0,
+  "now": "spring",
+  "load_before": 2.5107421875,
+  "load_after": 2.5625
+ },
+ {
+  "arm": "turn",
+  "season": "summer",
+  "tiles": 2066,
+  "diag": {
+   "mean": 16.66,
+   "p50": 16.64,
+   "p95": 18.22,
+   "p99": 18.52,
+   "max": 19.28,
+   "samples": 600
+  },
+  "added": 0,
+  "now": "summer",
+  "load_before": 2.5107421875,
+  "load_after": 2.5625
+ },
+ {
+  "arm": "cut",
+  "season": "autumn",
+  "tiles": 2066,
+  "diag": {
+   "mean": 16.66,
+   "p50": 16.66,
+   "p95": 17.24,
+   "p99": 18.75,
+   "max": 30.47,
+   "samples": 600
+  },
+  "added": 0,
+  "now": "autumn",
+  "load_before": 1.99560546875,
+  "load_after": 3.515625
+ },
+ {
+  "arm": "cut",
+  "season": "winter",
+  "tiles": 2066,
+  "diag": {
+   "mean": 16.67,
+   "p50": 16.66,
+   "p95": 17.46,
+   "p99": 18.79,
+   "max": 28.89,
+   "samples": 600
+  },
+  "added": 0,
+  "now": "winter",
+  "load_before": 1.99560546875,
+  "load_after": 3.515625
+ },
+ {
+  "arm": "cut",
+  "season": "spring",
+  "tiles": 2066,
+  "diag": {
+   "mean": 16.67,
+   "p50": 16.62,
+   "p95": 19.34,
+   "p99": 20.03,
+   "max": 30.49,
+   "samples": 600
+  },
+  "added": 0,
+  "now": "spring",
+  "load_before": 1.99560546875,
+  "load_after": 3.515625
+ },
+ {
+  "arm": "cut",
+  "season": "summer",
+  "tiles": 2066,
+  "diag": {
+   "mean": 16.66,
+   "p50": 16.52,
+   "p95": 19.78,
+   "p99": 21.66,
+   "max": 31.75,
+   "samples": 600
+  },
+  "added": 0,
+  "now": "summer",
+  "load_before": 1.99560546875,
+  "load_after": 3.515625
+ }
+]

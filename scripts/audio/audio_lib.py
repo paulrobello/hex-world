@@ -215,6 +215,36 @@ def loudness(path: Path) -> dict:
     return {k: float(v.group(1)) for k, v in found.items()}
 
 
+def pair(samples: array.array, first: int) -> array.array:
+    """One stereo pair of a four-channel night cue: 0 the day mix, 2 the night mix."""
+    out = array.array("f", bytes(4 * (len(samples) // 2)))
+    out[0::2] = samples[first::4]
+    out[1::2] = samples[first + 1::4]
+    return out
+
+
+def join_pairs(day: array.array, night: array.array) -> array.array:
+    """The day mix on channels 0 and 1, the night mix on 2 and 3."""
+    if len(day) != len(night):
+        raise ValueError(f"day and night mixes differ in length: {len(day)} and {len(night)} samples")
+    out = array.array("f", bytes(8 * len(day)))
+    for i, (src, c) in enumerate(((day, 0), (day, 1), (night, 0), (night, 1))):
+        out[i::4] = src[c::2]
+    return out
+
+
+def residual_db(want: array.array, got: array.array) -> float:
+    """How far `got` is from `want`, in dB relative to `want`, over 10 s from the middle: an encode stays well under
+    -10, a mix of two different signals does not."""
+    n = min(len(want), len(got))
+    a = max(0, n // 4 * 2 - 5 * RATE * 2)
+    power = err = 1e-12
+    for w, g in zip(want[a:a + 10 * RATE * 2], got[a:a + 10 * RATE * 2]):
+        power += w * w
+        err += (w - g) * (w - g)
+    return 10 * math.log10(err / power)
+
+
 def mono_fold(samples: array.array, channels: int) -> array.array:
     if channels == 1:
         return samples

@@ -222,9 +222,16 @@ pub enum Command {
     /// The season the wind follows (`hex_render::wind::Season`: `spring`, `summer`, `autumn` or
     /// `winter`; a name outside these fails the script at parse time). The wind's strength, gust
     /// frequency and direction ease to the season's and the cloud cover's over a few seconds of game
-    /// time. Session state like the weather: not saved, and the HUD does not send it yet.
+    /// time. Every field is optional. `season` switches at once, or over
+    /// `hex_render::season::TURN_SECS` with `turn` (the HUD's picks); `auto` lets the seasons change
+    /// on their own, each lasting `length` (`min2`, `min5` or `min20` of play), always turning. A
+    /// pick, and switching `auto` on, start the season's time again. Session state like the weather:
+    /// not saved.
     SetSeason {
-        season: Season,
+        season: Option<Season>,
+        turn: Option<bool>,
+        auto: Option<bool>,
+        length: Option<hex_render::season::SeasonLength>,
     },
     /// The season's review dials (`hex_render::season::SeasonLook`; owner Q6): `snow_cover`, the
     /// snow winter lays (0..1, default 0.85), `grass_press`, the share of a blade full snow buries
@@ -569,7 +576,11 @@ pub struct CommandSettings<'w> {
     frame_cap: ResMut<'w, crate::frame_cap::FrameCap>,
     tod: ResMut<'w, TimeOfDay>,
     weather: ResMut<'w, WeatherFrame>,
-    season: ResMut<'w, Season>,
+    season: (
+        ResMut<'w, Season>,
+        ResMut<'w, hex_render::season::SeasonTurn>,
+        ResMut<'w, hex_render::season::SeasonClock>,
+    ),
     look: ResMut<'w, hex_render::season::SeasonLook>,
     precip: (
         ResMut<'w, Precipitation>,
@@ -618,7 +629,7 @@ pub fn run_commands(
         mut frame_cap,
         mut tod,
         mut weather,
-        mut season,
+        season: (mut season, mut season_turn, mut season_clock),
         mut look,
         precip: (mut precip, mut surface, mut base),
     } = settings;
@@ -678,8 +689,29 @@ pub fn run_commands(
                 },
             );
         }
-        Command::SetSeason { season: s } => {
-            season.set_if_neq(s);
+        Command::SetSeason {
+            season: s,
+            turn,
+            auto,
+            length,
+        } => {
+            if let Some(s) = s {
+                let mut next = *season_turn;
+                if turn == Some(true) {
+                    next.begin(*season, s);
+                } else {
+                    next = default();
+                }
+                season_turn.set_if_neq(next);
+                season.set_if_neq(s);
+            }
+            let mut next = *season_clock;
+            if s.is_some() || (auto == Some(true) && !next.auto) {
+                next.elapsed = 0.0;
+            }
+            next.auto = auto.unwrap_or(next.auto);
+            next.length = length.unwrap_or(next.length);
+            season_clock.set_if_neq(next);
         }
         Command::SetSeasonLook {
             snow_cover,
@@ -1250,11 +1282,21 @@ pub fn season_json(
     surface: Option<&hex_render::surface_weather::SurfaceWeather>,
     warm: Option<&hex_play::tier::SeasonWarmReport>,
     look: Option<&hex_render::season::SeasonLook>,
+    (clock, turn): (
+        Option<&hex_render::season::SeasonClock>,
+        Option<&hex_render::season::SeasonTurn>,
+    ),
+    wind: Option<&hex_render::wind::WindState>,
 ) -> serde_json::Value {
+    let clock = clock.copied().unwrap_or_default();
     let surface = surface.copied().unwrap_or_default();
     let look = look.copied().unwrap_or_default();
     serde_json::json!({
         "name": season.copied().unwrap_or_default().name(),
+        "auto": clock.auto,
+        "length": clock.length,
+        "turning": turn.map_or(0.0, hex_render::season::SeasonTurn::left),
+        "wind": wind.map_or(1.0, |w| w.now.peak()),
         "snow": surface.snow(),
         "season_snow": surface.season_snow,
         "look": {
@@ -1361,6 +1403,9 @@ type SeasonSnapshot<'w> = (
     Option<Res<'w, hex_render::surface_weather::SurfaceWeather>>,
     Option<Res<'w, hex_play::tier::SeasonWarmReport>>,
     Option<Res<'w, hex_render::season::SeasonLook>>,
+    Option<Res<'w, hex_render::season::SeasonClock>>,
+    Option<Res<'w, hex_render::season::SeasonTurn>>,
+    Option<Res<'w, hex_render::wind::WindState>>,
 );
 
 #[derive(bevy::ecs::system::SystemParam)]
@@ -1535,6 +1580,8 @@ pub fn publish_state(
             season.1.as_deref(),
             season.2.as_deref(),
             season.3.as_deref(),
+            (season.4.as_deref(), season.5.as_deref()),
+            season.6.as_deref(),
         ),
         "grade": grade,
         "photo": photo_state,

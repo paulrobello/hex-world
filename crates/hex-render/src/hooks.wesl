@@ -89,6 +89,16 @@ fn season_tint(index: u32) -> vec3<f32> {
     }
 }
 
+// A season tag's two indices (hex_render::season `SeasonTurn`): the season in force in the low four
+// bits, and above them the one it turns from, read only while a season turns.
+fn season_to(tag: u32) -> u32 {
+    return tag & 15u;
+}
+
+fn season_from(tag: u32) -> u32 {
+    return (tag >> 4u) & 15u;
+}
+
 // Seasonal blossom on a blossom slot (FLAG_BLOSSOM) by the same season index: shown in summer (0,
 // the MVP look) and spring (3), hidden in autumn (1, 2) and winter (4) (owner, 2026-10-20: the
 // hawthorn verge bush does not blossom in autumn and winter). hex_render::season `blossom_shown`

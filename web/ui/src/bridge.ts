@@ -39,6 +39,8 @@ export const GRASS_DISTANCE = ["near", "medium", "far", "very-far"] as const;
 export type GrassDistanceName = (typeof GRASS_DISTANCE)[number];
 /** World-clock speeds: `off` holds the clock, the others are the real minutes one game day takes (`hex_core::DaySpeed`). */
 export type DaySpeed = "off" | "min1" | "min5" | "min20";
+/** How long a season lasts while the seasons change on their own (`hex_render::season::SeasonLength`), in minutes of play. */
+export type SeasonLength = "min2" | "min5" | "min20";
 /** The season the wind follows (`hex_render::wind::Season`); summer is the default. */
 export type Season = "spring" | "summer" | "autumn" | "winter";
 /** Where the tier in force came from (`docs/agent-operability.md`, "Quality tier"). */
@@ -136,8 +138,14 @@ export type Command =
       snow_lying?: number | null;
       lightning?: boolean | null;
     }
-  /** The season the wind follows: strength, gust frequency and direction ease to it on game time. Not saved; the HUD does not send it yet. */
-  | { cmd: "set_season"; season: Season }
+  /** The season: at once, or eased over about 12 s with `turn`. `auto` lets the seasons change on their own, each lasting `length`. Not saved. */
+  | {
+      cmd: "set_season";
+      season?: Season | null;
+      turn?: boolean | null;
+      auto?: boolean | null;
+      length?: SeasonLength | null;
+    }
   | { cmd: "set_season_look"; snow_cover?: number | null; grass_press?: number | null; tint?: number | null }
   /**
    * A volcano erupts now: the one covering `(q, r)`, or every one with the cell omitted. `at` starts it that many
@@ -966,6 +974,13 @@ export interface State {
  * share plus fallen snow) and the season warm-up that keeps a change from compiling a pipeline. */
 export interface SeasonState {
   name: Season;
+  /** The seasons change on their own, each lasting `length`. */
+  auto: boolean;
+  length: SeasonLength;
+  /** The share of the old season still showing while one turns: 1 as it starts, 0 at rest. */
+  turning: number;
+  /** The live wind's strongest push over a clear summer's: 1 there, at most 1.5. */
+  wind: number;
   snow: number;
   season_snow: number;
   /** The review dials (`set_season_look`, `snow_cover=`, `grass_press=`, `season_tint=`). */
@@ -1081,7 +1096,7 @@ export const COMMAND_FIELDS: { [K in Command["cmd"]]: string[] } = {
     snow_lying: true,
     lightning: true,
   }),
-  set_season: keys<CommandOf<"set_season">>({ season: true }),
+  set_season: keys<CommandOf<"set_season">>({ season: true, turn: true, auto: true, length: true }),
   set_season_look: keys<CommandOf<"set_season_look">>({ snow_cover: true, grass_press: true, tint: true }),
   erupt: keys<CommandOf<"erupt">>({ q: true, r: true, at: true, hold: true }),
   exit: keys<CommandOf<"exit">>({}),
@@ -1208,6 +1223,7 @@ export const ENUMS = {
   grass_distance: [...GRASS_DISTANCE],
   day_speed: keys<Record<DaySpeed, true>>({ off: true, min1: true, min5: true, min20: true }),
   season: keys<Record<Season, true>>({ spring: true, summer: true, autumn: true, winter: true }),
+  season_length: keys<Record<SeasonLength, true>>({ min2: true, min5: true, min20: true }),
 };
 
 export const STATE_FIELDS = {

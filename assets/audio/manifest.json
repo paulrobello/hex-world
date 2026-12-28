@@ -1577,9 +1577,10 @@
       "kind": "music",
       "class": "music",
       "status": "mastered",
+      "night": true,
       "events": [],
       "playback": "stream",
-      "channels": 2,
+      "channels": 4,
       "loop": {
         "startSample": 0,
         "endSample": 7555680,
@@ -1588,18 +1589,18 @@
         "endSeconds": 157.41
       },
       "durationSeconds": 157.41,
-      "decodedBytes": 60445440,
+      "decodedBytes": 120890880,
       "targetLufs": -18.0,
       "files": {
         "webm": {
           "path": "music/meadow-day.webm",
-          "sha256": "05f33d68b5a5e714c3598593a1a49eee4db6bb858893ff766442c574ec6ff127",
-          "bytes": 2889689
+          "sha256": "34cca8d09eb685c6e565a245960c756d3496fef5be9dc1eda50cb2897e1d624d",
+          "bytes": 5623974
         },
         "m4a": {
           "path": "music/meadow-day.m4a",
-          "sha256": "000048eac57c0af89ad1e9969183a216d36bba9ff0d0114726d4e4d0d1c28a08",
-          "bytes": 3253412
+          "sha256": "e7911d4f01fc164a3f32719cb29813ef3c8844f0a2f1f3e2af40ee0dd23b9335",
+          "bytes": 6328034
         }
       },
       "provenance": "assets-source/audio/music/meadow-day/provenance.json"
@@ -1609,9 +1610,10 @@
       "kind": "music",
       "class": "music",
       "status": "mastered",
+      "night": true,
       "events": [],
       "playback": "stream",
-      "channels": 2,
+      "channels": 4,
       "loop": {
         "startSample": 0,
         "endSample": 7133280,
@@ -1620,18 +1622,18 @@
         "endSeconds": 148.61
       },
       "durationSeconds": 148.61,
-      "decodedBytes": 57066240,
+      "decodedBytes": 114132480,
       "targetLufs": -18.0,
       "files": {
         "webm": {
           "path": "music/coast-breeze.webm",
-          "sha256": "2c19b1a5f6f6eb8f803d7823a090ae0454939d291523944ab6ca52f2b794b683",
-          "bytes": 2707977
+          "sha256": "1fe69f773fcacaaa977762ffb3fca15a3de029dd0180271fb564ba098773a0e9",
+          "bytes": 5309686
         },
         "m4a": {
           "path": "music/coast-breeze.m4a",
-          "sha256": "71dc4f933e4d65041df731d5d13b619bb6e64d5842fc5bf5b4f71c30665d0f7d",
-          "bytes": 3023950
+          "sha256": "25ec5687ccf46203b764fff7f2f5b41bbae9cb58bcbf53db069b5bf493bf8e36",
+          "bytes": 5974320
         }
       },
       "provenance": "assets-source/audio/music/coast-breeze/provenance.json"
@@ -1641,9 +1643,10 @@
       "kind": "music",
       "class": "music",
       "status": "mastered",
+      "night": true,
       "events": [],
       "playback": "stream",
-      "channels": 2,
+      "channels": 4,
       "loop": {
         "startSample": 0,
         "endSample": 7893120,
@@ -1652,18 +1655,18 @@
         "endSeconds": 164.44
       },
       "durationSeconds": 164.44,
-      "decodedBytes": 63144960,
+      "decodedBytes": 126289920,
       "targetLufs": -18.0,
       "files": {
         "webm": {
           "path": "music/hearth-town.webm",
-          "sha256": "b01007c465ab8f31ddb8777f70c6a1cb1300d96451ea605e570f5b8620e07ac1",
-          "bytes": 2942107
+          "sha256": "5bc7b8fefecf7b3e036a98aa6ecfb14a74d20f43ff0437808acf83c851eababb",
+          "bytes": 5792399
         },
         "m4a": {
           "path": "music/hearth-town.m4a",
-          "sha256": "89e1f10a5811cafe4179aabc8ae9a0124d5d12fe294a651fb58038838923bb2f",
-          "bytes": 3372401
+          "sha256": "a23f9e44e16456b19200c5b495bda68b63aad268b1a1411ff57064eaacec963f",
+          "bytes": 6610805
         }
       },
       "provenance": "assets-source/audio/music/hearth-town/provenance.json"

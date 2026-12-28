@@ -13,7 +13,7 @@
     "endSeconds": 164.44
   },
   "playback": "stream",
-  "channels": 2,
+  "channels": 4,
   "provider": {
     "name": "Suno",
     "endpoint": null,
@@ -70,9 +70,9 @@
         "truePeak": -5.1
       },
       "m4a": {
-        "integrated": -18.1,
+        "integrated": -18.0,
         "lra": 2.3,
-        "truePeak": -5.4
+        "truePeak": -5.5
       }
     }
   },
@@ -118,17 +118,28 @@
       "trimDb": 0.0
     },
     {
+      "step": "night-mix",
+      "source": {
+        "store": "local:assets-source/audio/music",
+        "key": "hearth-town/hearth-town.night.wav",
+        "sha256": "2ad1d8b315e76e303c4f947811827b0ab896167fdf3b5bd0ddf3d9942f4f63bd",
+        "bytes": 68720728
+      },
+      "gainDb": -2.8,
+      "channels": "the day mix on 0 and 1, the night mix on 2 and 3"
+    },
+    {
       "step": "encode-webm",
-      "bitrate": "128k"
+      "bitrate": "256k"
     },
     {
       "step": "encode-m4a",
-      "bitrate": "160k"
+      "bitrate": "320k"
     }
   ],
   "master": {
     "path": "target/audio-master/music/hearth-town.wav",
-    "sha256": "bdac49be9e50710ad6901df58558d5d1b514f4398402d791cc63b9e5aed6f303",
+    "sha256": "c05498141587f0a565bc862333f0d5e36d843a7a40f1234b9d35d6df338ad49b",
     "frames": 7893120,
     "sampleRate": 48000,
     "format": "WAV float32 (target/, not committed; rebuilt by make audio-master)"
@@ -136,11 +147,11 @@
   "runtime": [
     {
       "path": "assets/audio/music/hearth-town.webm",
-      "sha256": "b01007c465ab8f31ddb8777f70c6a1cb1300d96451ea605e570f5b8620e07ac1",
-      "bytes": 2942107,
+      "sha256": "5bc7b8fefecf7b3e036a98aa6ecfb14a74d20f43ff0437808acf83c851eababb",
+      "bytes": 5792399,
       "codec": "opus",
-      "bitrate": "128k",
-      "channels": 2,
+      "bitrate": "256k",
+      "channels": 4,
       "sampleRate": 48000,
       "durationSeconds": 164.448,
       "decodedFrames": 7893120,
@@ -149,39 +160,49 @@
         "lra": 2.3,
         "truePeak": -5.1
       },
-      "command": "ffmpeg -nostdin -y -v error -i target/audio-master/music/hearth-town.wav -map_metadata -1 -fflags +bitexact -flags:a +bitexact -ac 2 -ar 48000 -c:a libopus -b:a 128k -vbr on -compression_level 10 -application audio -frame_duration 20 assets/audio/music/hearth-town.webm"
+      "nightLoudness": {
+        "integrated": -23.2,
+        "lra": 2.4,
+        "truePeak": -9.5
+      },
+      "command": "ffmpeg -nostdin -y -v error -i target/audio-master/music/hearth-town.wav -map_metadata -1 -fflags +bitexact -flags:a +bitexact -af channelmap=0-FL|1-FR|2-BL|3-BR:quad -ar 48000 -c:a libopus -b:a 256k -vbr on -compression_level 10 -application audio -frame_duration 20 assets/audio/music/hearth-town.webm"
     },
     {
       "path": "assets/audio/music/hearth-town.m4a",
-      "sha256": "89e1f10a5811cafe4179aabc8ae9a0124d5d12fe294a651fb58038838923bb2f",
-      "bytes": 3372401,
+      "sha256": "a23f9e44e16456b19200c5b495bda68b63aad268b1a1411ff57064eaacec963f",
+      "bytes": 6610805,
       "codec": "aac",
-      "bitrate": "160k",
-      "channels": 2,
+      "bitrate": "320k",
+      "channels": 4,
       "sampleRate": 48000,
       "durationSeconds": 164.44,
       "decodedFrames": 7893120,
       "loudness": {
-        "integrated": -18.1,
+        "integrated": -18.0,
         "lra": 2.3,
-        "truePeak": -5.4
+        "truePeak": -5.5
       },
-      "command": "ffmpeg -nostdin -y -v error -i target/audio-master/music/hearth-town.wav -map_metadata -1 -fflags +bitexact -flags:a +bitexact -ac 2 -ar 48000 -c:a aac -b:a 160k -movflags +faststart assets/audio/music/hearth-town.m4a"
+      "nightLoudness": {
+        "integrated": -23.2,
+        "lra": 2.4,
+        "truePeak": -9.1
+      },
+      "command": "ffmpeg -nostdin -y -v error -i target/audio-master/music/hearth-town.wav -map_metadata -1 -fflags +bitexact -flags:a +bitexact -af channelmap=0-FL|1-FR|2-BL|3-BR:quad -ar 48000 -c:a aac -b:a 320k -movflags +faststart assets/audio/music/hearth-town.m4a"
     }
   ],
-  "decodedBytes": 63144960,
+  "decodedBytes": 126289920,
   "toolVersions": {
-    "ffmpeg": "9.0.2",
-    "libavcodec": "63.1.102",
-    "libavformat": "63.1.102",
-    "libavfilter": "12.1.102",
+    "ffmpeg": "9.1",
+    "libavcodec": "63.24.100",
+    "libavformat": "63.16.100",
+    "libavfilter": "12.8.100",
     "libopus": "1.6.1",
     "aacEncoder": "ffmpeg native aac",
-    "python": "3.14.8",
+    "python": "3.12.8",
     "scripts": {
-      "scripts/audio/audio_lib.py": "634b6392f1bf646433dfc88ad7af196ad046a88543db85fece4d1b2b83849d75",
-      "scripts/audio/master.py": "6584166c626b52ca849d0c1d19e4530348bad05b8a8adbe7e8d771815778e5b3",
-      "scripts/audio/review.py": "7d4660219b1ff716c81c00920b6e7c2f6b9a6573fca9ab7d29a34ac7a1d97b53"
+      "scripts/audio/audio_lib.py": "fbe1981da2c7d816747c5312e263eebf38bc57ba4e19f3762b5d22400163b2c4",
+      "scripts/audio/master.py": "818e1842fd0a9901ff89166fe6a2c37c9bc46bc41d5df4acdba67115e9911332",
+      "scripts/audio/review.py": "9946ab0c0bc4fcd1db813ab40ec94d97484a0b211997d9b0815b688ed2f5fbff"
     }
   },
   "license": "Generated with the owner's paid Suno Pro subscription. Per PRD D21 the owner holds the rights to this audio, so it is committed to the public Hex World repository and served from hex-world.pardev.net. Rights basis: the owner's D21 attestation; the provider's current terms were not re-verified by the mastering script.",

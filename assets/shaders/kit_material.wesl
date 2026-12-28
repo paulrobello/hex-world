@@ -72,13 +72,39 @@ const STRAW_DESATURATE: f32 = 0.75;
 // The shared weather buffer (hex_render::receivers `kit_weather_buffer`, `KIT_WEATHER`): the
 // receivers' cloud uniform, and the surface word (x: hex_render::surface_weather `snow()`, the one
 // owner of the snow lying on the world; y: the rain's wetness; z: the season tint's strength,
-// hex_render::season `SeasonLook::tint`, read only by a season-tinted instance). x and y are 0 in
+// hex_render::season `SeasonLook::tint`, and w: the share of the old season still showing while a season
+// turns, `SeasonTurn::left`; both read only by a season-tinted instance). x and y are 0 in
 // summer under a clear sky over a dry surface.
 struct KitWeather {
     cloud: vec4<f32>,
     surface: vec4<f32>,
 }
 @group(constants::MATERIAL_BIND_GROUP) @binding(103) var<storage, read> kit_weather: KitWeather;
+
+// A foliage texel in the season of index `season` (0 is summer and leaves it alone). Out of season a
+// blossom slot shifts each texel by its `blossom` coverage x (leaf - flower) before the tint.
+fn seasoned(texel: vec3<f32>, blossom: f32, season: u32) -> vec3<f32> {
+    var c = texel;
+    if (season != 0u) {
+        if (!hooks::blossom_shown(season)) {
+            c = max(c.rgb + blossom * kit_common::kit.blossom.rgb, vec3(0.0));
+        }
+        // Grasses and crops (FLAG_STRAW) in autumn: the texel goes most of the way to its own
+        // luminance before the straw tint, so green reeds and marram turn straw and the wheat
+        // stays gold (owner SQ3 O1). The willows do the same in winter (owner WLQ5 O1).
+        if ((kit_common::kit.flags & kit_common::FLAG_STRAW) != 0u && (season == STRAW_INDEX || season == WINTER_STRAW_INDEX)) {
+            let grey = vec3(dot(c, vec3(0.2126, 0.7152, 0.0722)));
+            // The tint dial scales it too, so `season_tint=0` still shows summer's colours.
+            c = mix(c, grey, min(STRAW_DESATURATE * kit_weather.surface.z, 1.0));
+        }
+        // The tint's strength is a review dial (`season_tint=`, kit_weather.surface.z): 1 the
+        // authored tint, 0 summer's colours. Past 1 a strong channel cut would go negative. The
+        // autumn red boost would lift bright slots (wheat, petals) past an albedo of 1.
+        let tint = max(mix(vec3(1.0), hooks::season_tint(season), kit_weather.surface.z), vec3(0.0));
+        c = min(c * tint, vec3(1.0));
+    }
+    return c;
+}
 
 @fragment
 fn fragment(in: VertexOutput, @builtin(front_facing) is_front: bool) -> FragmentOutput {
@@ -293,23 +319,13 @@ fn fragment(in: VertexOutput, @builtin(front_facing) is_front: bool) -> Fragment
         let season = mesh_functions::get_tag(in.instance_index);
         }
         if (season != 0u) {
-            var c = pbr_input.material.base_color;
-            if (!hooks::blossom_shown(season)) {
-                c = vec4(max(c.rgb + blossom * kit_common::kit.blossom.rgb, vec3(0.0)), c.a);
+            let c = pbr_input.material.base_color;
+            var look = seasoned(c.rgb, blossom, hooks::season_to(season));
+            // While a season turns, the old season still shows by kit_weather.surface.w.
+            if (kit_weather.surface.w > 0.0) {
+                look = mix(look, seasoned(c.rgb, blossom, hooks::season_from(season)), kit_weather.surface.w);
             }
-            // Grasses and crops (FLAG_STRAW) in autumn: the texel goes most of the way to its own
-            // luminance before the straw tint, so green reeds and marram turn straw and the wheat
-            // stays gold (owner SQ3 O1). The willows do the same in winter (owner WLQ5 O1).
-            if ((kit_common::kit.flags & kit_common::FLAG_STRAW) != 0u && (season == STRAW_INDEX || season == WINTER_STRAW_INDEX)) {
-                let grey = vec3(dot(c.rgb, vec3(0.2126, 0.7152, 0.0722)));
-                // The tint dial scales it too, so `season_tint=0` still shows summer's colours.
-                c = vec4(mix(c.rgb, grey, min(STRAW_DESATURATE * kit_weather.surface.z, 1.0)), c.a);
-            }
-            // The tint's strength is a review dial (`season_tint=`, kit_weather.surface.z): 1 the
-            // authored tint, 0 summer's colours. Past 1 a strong channel cut would go negative. The
-            // autumn red boost would lift bright slots (wheat, petals) past an albedo of 1.
-            let tint = max(mix(vec3(1.0), hooks::season_tint(season), kit_weather.surface.z), vec3(0.0));
-            pbr_input.material.base_color = vec4(min(c.rgb * tint, vec3(1.0)), c.a);
+            pbr_input.material.base_color = vec4(look, c.a);
         }
     }
     }

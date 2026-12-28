@@ -47,11 +47,13 @@
   "bitrates": {
     "webm": {
       "1": "64k",
-      "2": "128k"
+      "2": "128k",
+      "4": "256k"
     },
     "m4a": {
       "1": "96k",
-      "2": "160k"
+      "2": "160k",
+      "4": "320k"
     }
   },
   "cues": [
@@ -3068,6 +3070,7 @@
       "class": "music",
       "channels": 2,
       "loop": true,
+      "night": true,
       "loopEndSeconds": 159.41,
       "loopCrossfadeSeconds": 2.0,
       "use": "Music when grass, meadow and forest dominate the view.",
@@ -3081,6 +3084,7 @@
       "class": "music",
       "channels": 2,
       "loop": true,
+      "night": true,
       "loopEndSeconds": 150.61,
       "loopCrossfadeSeconds": 2.0,
       "use": "Music when beach and ocean dominate the view.",
@@ -3094,6 +3098,7 @@
       "class": "music",
       "channels": 2,
       "loop": true,
+      "night": true,
       "loopEndSeconds": 166.44,
       "loopCrossfadeSeconds": 2.0,
       "use": "Music when houses and roads dominate the view.",

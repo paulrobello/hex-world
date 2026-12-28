@@ -64,7 +64,7 @@ use bevy::{
 
 use hex_render::{
     receivers::ReceiverWeather,
-    season::{SeasonLook, grass_index},
+    season::{SeasonLook, SeasonTurn},
     surface_weather::SurfaceWeather,
     wind::{Season, WindUniform},
 };
@@ -143,10 +143,11 @@ fn extract_grass(
     clock: Extract<Res<GrassClock>>,
     receivers: Extract<Option<Res<ReceiverWeather>>>,
     wind: Extract<Option<Res<WindUniform>>>,
-    (season, surface, look): (
+    (season, surface, look, turn): (
         Extract<Option<Res<Season>>>,
         Extract<Option<Res<SurfaceWeather>>>,
         Extract<Option<Res<SeasonLook>>>,
+        Extract<Option<Res<SeasonTurn>>>,
     ),
     groups: Extract<
         Query<(
@@ -165,6 +166,7 @@ fn extract_grass(
         surface.as_deref(),
         look.as_deref(),
     );
+    out.params = with_turn(out.params, season.as_deref(), turn.as_deref());
     out.groups.clear();
     out.groups
         .extend(groups.iter().map(|(e, re, g, t, v, tag)| ExtractedGroup {
@@ -209,12 +211,28 @@ fn with_season(
 ) -> GrassParams {
     let look = look.copied().unwrap_or_default();
     GrassParams {
-        season: season.map_or(0, |s| grass_index(*s)),
+        season: season.map_or(0, |s| hex_render::season::grass_index(*s)),
         snow: surface.map_or(0.0, SurfaceWeather::snow),
         press: look.grass_press,
         tint: look.tint,
         wetness: surface.map_or(0.0, |s| s.wetness.clamp(0.0, 1.0)),
         ..params
+    }
+}
+
+/// `params` carrying the season it is turning from, while one turns.
+fn with_turn(
+    params: GrassParams,
+    season: Option<&Season>,
+    turn: Option<&SeasonTurn>,
+) -> GrassParams {
+    match (season, turn) {
+        (Some(season), Some(turn)) => GrassParams {
+            season: turn.grass_tag(*season),
+            turn: turn.left(),
+            ..params
+        },
+        _ => params,
     }
 }
 

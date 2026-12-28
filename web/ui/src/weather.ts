@@ -2,10 +2,11 @@
 // weather popover, two `WeatherPanel`s over one engine weather (`play.weather`), each sending
 // `set_weather` through `weather-model.ts`. The bar button and popover follow the clock's
 // (`clock.ts`): a tool bar button showing the weather, a small popover under it.
-import type { HexWorld, WeatherState } from "./bridge.ts";
+import type { HexWorld, SeasonState, WeatherState } from "./bridge.ts";
 import { h } from "./dom.ts";
 import { icon } from "./icons.ts";
 import { type Slider, setSlider, slider } from "./photo.ts";
+import { SeasonPanel } from "./season.ts";
 import { DIAL_STEP, DIALS, type Dial, dialLabel, WeatherControl, weatherIcon, weatherLabel } from "./weather-model.ts";
 
 /** The Weather fields over one `WeatherControl`: four intensity sliders and the lightning switch. */
@@ -80,6 +81,7 @@ export class WeatherBar {
   /** The popover: a direct child of the HUD root, which `hud.css` gives pointer events. */
   readonly el: HTMLElement;
   private readonly panel: WeatherPanel;
+  private readonly season: SeasonPanel;
   private readonly glyph: HTMLElement;
   private shownIcon = "";
   private shownLabel = "";
@@ -87,6 +89,7 @@ export class WeatherBar {
 
   constructor(hw: Pick<HexWorld, "cmd">) {
     this.panel = new WeatherPanel(hw);
+    this.season = new SeasonPanel(hw);
     this.glyph = h("span", { class: "weather__icon" });
     this.btn = h(
       "button",
@@ -94,14 +97,19 @@ export class WeatherBar {
         class: "tool weather",
         type: "button",
         "data-action": "weather",
-        "data-tip": "Weather||Rain, snow, fog and storms",
+        "data-tip": "Weather||Rain, snow, fog, storms and season",
         "aria-label": "Weather, Clear",
         "aria-expanded": "false",
         "aria-haspopup": "dialog",
       },
       this.glyph,
     );
-    this.el = h("section", { class: "clock-pop", role: "dialog", "aria-label": "Weather" }, ...this.panel.fields);
+    this.el = h(
+      "section",
+      { class: "clock-pop", role: "dialog", "aria-label": "Weather and season" },
+      ...this.panel.fields,
+      ...this.season.fields,
+    );
     this.paint(undefined);
   }
 
@@ -117,6 +125,7 @@ export class WeatherBar {
     this.btn.setAttribute("aria-expanded", String(v));
     if (v) {
       this.panel.reset();
+      this.season.reset();
       const r = this.btn.getBoundingClientRect();
       this.el.style.left = `${Math.round(Math.max(8, r.right - this.el.offsetWidth))}px`;
       this.el.style.top = `${Math.round(r.bottom + 10)}px`;
@@ -128,9 +137,10 @@ export class WeatherBar {
   }
 
   /** Engine state for this frame: the button always, the fields while open. */
-  render(st: WeatherState | undefined): void {
+  render(st: WeatherState | undefined, season?: SeasonState): void {
     this.paint(st);
     if (this.isOpen && st) this.panel.follow(st);
+    if (this.isOpen && season) this.season.follow(season);
   }
 
   private paint(st: WeatherState | undefined): void {

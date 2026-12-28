@@ -143,6 +143,147 @@ pub fn kit_index(flags: u32, season: Season, xz: Vec2) -> u32 {
     foliage_index(season, flags & FLAG_EVERGREEN != 0, xz)
 }
 
+/// Game seconds a turning season takes ([`SeasonTurn`]).
+pub const TURN_SECS: f32 = 12.0;
+/// Bits a season index takes in a tag: the season turned to sits in the low ones, the one it turns
+/// from above them (`hooks.wesl` `season_to` and `season_from`).
+pub const TAG_BITS: u32 = 4;
+
+/// A season change in progress. The foliage and grass carry both seasons' indices in their tag and
+/// the shaders mix the two by [`SeasonTurn::left`], a uniform, so the tags are written once as the
+/// turn starts and once as it ends. At rest `from` is `None` and every tag is the plain index.
+#[derive(Resource, Clone, Copy, Debug, Default, PartialEq)]
+pub struct SeasonTurn {
+    /// The season it turns from.
+    pub from: Option<Season>,
+    /// Game seconds left of [`TURN_SECS`].
+    pub secs_left: f32,
+}
+
+impl SeasonTurn {
+    /// The share of the old season still showing: 1 as the turn starts, 0 at rest, eased at both
+    /// ends.
+    pub fn left(&self) -> f32 {
+        if self.from.is_none() {
+            return 0.0;
+        }
+        let t = (self.secs_left / TURN_SECS).clamp(0.0, 1.0);
+        t * t * (3.0 - 2.0 * t)
+    }
+
+    /// Starts turning from `now` to `next`. Turning back to the season it came from reverses in
+    /// place; any other pick during a turn leaves from whichever season shows more.
+    pub fn begin(&mut self, now: Season, next: Season) {
+        if now == next {
+            return;
+        }
+        if self.from == Some(next) {
+            *self = Self {
+                from: Some(now),
+                secs_left: TURN_SECS - self.secs_left,
+            };
+            return;
+        }
+        let from = match self.from {
+            Some(old) if self.left() > 0.5 && old != next => old,
+            _ => now,
+        };
+        *self = Self {
+            from: Some(from),
+            secs_left: TURN_SECS,
+        };
+    }
+
+    /// The turn after `dt` s of game time.
+    pub fn step(self, dt: f32) -> Self {
+        if self.from.is_none() || !dt.is_finite() || dt <= 0.0 {
+            return self;
+        }
+        let secs_left = self.secs_left - dt;
+        if secs_left > 0.0 {
+            Self { secs_left, ..self }
+        } else {
+            Self::default()
+        }
+    }
+
+    /// `index` of the season in force, carrying the season it turns from above it.
+    fn tag(&self, now: Season, index: impl Fn(Season) -> u32) -> u32 {
+        index(now) | self.from.map_or(0, |f| index(f) << TAG_BITS)
+    }
+
+    /// The tag of a kit material's foliage at world `xz` ([`kit_index`]).
+    pub fn kit_tag(&self, flags: u32, now: Season, xz: Vec2) -> u32 {
+        self.tag(now, |s| kit_index(flags, s, xz))
+    }
+
+    /// The grass's shared season word ([`grass_index`]).
+    pub fn grass_tag(&self, now: Season) -> u32 {
+        self.tag(now, grass_index)
+    }
+
+    /// A value of the season in force, mixed with the old season's while it turns.
+    fn mix(&self, now: Season, value: impl Fn(Season) -> f32) -> f32 {
+        match self.from {
+            Some(f) => value(now) + (value(f) - value(now)) * self.left(),
+            None => value(now),
+        }
+    }
+}
+
+/// How long a season lasts while the seasons change on their own: real minutes of play.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, serde::Deserialize, serde::Serialize)]
+#[serde(rename_all = "snake_case")]
+pub enum SeasonLength {
+    Min2,
+    #[default]
+    Min5,
+    Min20,
+}
+
+impl SeasonLength {
+    pub fn secs(self) -> f32 {
+        match self {
+            SeasonLength::Min2 => 120.0,
+            SeasonLength::Min5 => 300.0,
+            SeasonLength::Min20 => 1200.0,
+        }
+    }
+}
+
+/// Seasons that change on their own (owner, 2026-12-28), off by default. Session state like the
+/// season itself, never saved.
+#[derive(Resource, Clone, Copy, Debug, Default, PartialEq)]
+pub struct SeasonClock {
+    pub auto: bool,
+    pub length: SeasonLength,
+    /// Game seconds since the season last changed, counted while `auto` is on.
+    pub elapsed: f32,
+}
+
+/// Runs the season clock and the turn on game time (`Time`, virtual: a held capture holds them).
+/// Runs with the advances, before the scripted commands. Touches a resource only when it moves.
+pub fn advance_season(
+    time: Res<Time>,
+    mut clock: ResMut<SeasonClock>,
+    mut turn: ResMut<SeasonTurn>,
+    mut season: ResMut<Season>,
+) {
+    let dt = time.delta_secs();
+    let next = turn.step(dt);
+    turn.set_if_neq(next);
+    if !clock.auto || dt <= 0.0 {
+        return;
+    }
+    clock.elapsed += dt;
+    if clock.elapsed >= clock.length.secs() {
+        clock.elapsed = 0.0;
+        let to = season.next();
+        turn.begin(*season, to);
+        *season = to;
+    }
+}
+
 /// Marks an entity whose `MeshTag` the season wrote, so a later season (summer included) can
 /// rewrite it without touching a tag another system owns.
 #[derive(Component, Clone, Copy, Debug)]
@@ -152,9 +293,10 @@ pub struct SeasonTagged;
 fn apply_season_snow(
     season: Res<Season>,
     look: Res<SeasonLook>,
+    turn: Res<SeasonTurn>,
     mut surface: ResMut<SurfaceWeather>,
 ) {
-    let want = season_snow(*season, &look);
+    let want = turn.mix(*season, |s| season_snow(s, &look));
     if surface.season_snow != want {
         surface.season_snow = want;
     }
@@ -165,11 +307,12 @@ fn apply_season_snow(
 /// (`hex_play::tier::warm`) keeps its key.
 fn apply_season_freeze(
     season: Res<Season>,
+    turn: Res<SeasonTurn>,
     water: Option<ResMut<Assets<WaterMaterial>>>,
     surfaces: Query<&MeshMaterial3d<WaterMaterial>, With<WaterSurface>>,
 ) {
     let Some(mut water) = water else { return };
-    let f = season_freeze(*season);
+    let f = turn.mix(*season, season_freeze);
     let mut stale: Vec<_> = surfaces
         .iter()
         .map(|m| m.0.id())
@@ -198,7 +341,8 @@ fn apply_season_freeze(
 #[allow(clippy::type_complexity)]
 fn tag_foliage(
     mut commands: Commands,
-    season: Res<Season>,
+    (season, turn): (Res<Season>, Res<SeasonTurn>),
+    mut seen: Local<Option<(Season, Option<Season>)>>,
     kit: Option<Res<Assets<KitMaterial>>>,
     untagged: Query<
         (Entity, Ref<MeshMaterial3d<KitMaterial>>, &GlobalTransform),
@@ -211,11 +355,13 @@ fn tag_foliage(
 ) {
     let Some(kit) = kit else { return };
     let s = *season;
-    let changed = season.is_changed();
-    if s != Season::Summer {
+    let key = Some((s, turn.from));
+    let changed = *seen != key;
+    *seen = key;
+    if s != Season::Summer || turn.from.is_some() {
         for (e, m, t) in untagged.iter().filter(|(_, m, _)| changed || m.is_added()) {
             let Some(mat) = kit.get(&m.0) else { continue };
-            let i = kit_index(mat.extension.params.flags, s, t.translation().xz());
+            let i = turn.kit_tag(mat.extension.params.flags, s, t.translation().xz());
             if i != SEASON_SUMMER {
                 commands.entity(e).insert((MeshTag::new(i), SeasonTagged));
             }
@@ -226,7 +372,7 @@ fn tag_foliage(
     }
     for (m, t, mut tag) in &mut tagged {
         let i = kit.get(&m.0).map_or(SEASON_SUMMER, |mat| {
-            kit_index(mat.extension.params.flags, s, t.translation().xz())
+            turn.kit_tag(mat.extension.params.flags, s, t.translation().xz())
         });
         if tag.value != i {
             tag.value = i;
@@ -246,6 +392,14 @@ impl Plugin for SeasonPlugin {
         app.init_resource::<Season>()
             .init_resource::<SurfaceWeather>()
             .init_resource::<SeasonLook>()
+            .init_resource::<SeasonTurn>()
+            .init_resource::<SeasonClock>()
+            .add_systems(
+                Update,
+                advance_season
+                    .after(crate::hooks::advance_time_of_day)
+                    .before(crate::hooks::apply_time_of_day),
+            )
             .add_systems(Update, apply_season_snow)
             .add_systems(
                 Update,
@@ -278,6 +432,90 @@ mod tests {
         assert_eq!(grass_index(Season::Summer), SEASON_SUMMER);
         assert_eq!(season_snow(Season::Summer, &SeasonLook::default()), 0.0);
         assert_eq!(season_freeze(Season::Summer), 0.0);
+    }
+
+    #[test]
+    fn a_turn_eases_from_the_old_season_and_ends_at_rest() {
+        let mut t = SeasonTurn::default();
+        assert_eq!((t.left(), t.grass_tag(Season::Summer)), (0.0, 0));
+        t.begin(Season::Summer, Season::Autumn);
+        assert_eq!(t.left(), 1.0);
+        assert_eq!(t.grass_tag(Season::Autumn), GRASS_AUTUMN);
+        let mut last = t.left();
+        let mut frames = 0;
+        while t.from.is_some() {
+            t = t.step(0.1);
+            assert!(t.left() <= last && last - t.left() < 0.02, "no jump");
+            last = t.left();
+            frames += 1;
+        }
+        assert!((119..=122).contains(&frames), "{frames}");
+        assert_eq!(t, SeasonTurn::default());
+    }
+
+    #[test]
+    fn a_turn_carries_both_seasons_and_reverses_in_place() {
+        let mut t = SeasonTurn::default();
+        t.begin(Season::Autumn, Season::Winter);
+        let tag = t.grass_tag(Season::Winter);
+        assert_eq!(tag & 15, GRASS_WINTER);
+        assert_eq!(tag >> TAG_BITS, GRASS_AUTUMN);
+        const { assert!(SEASON_INDICES_FIT) };
+        let look = SeasonLook::default();
+        assert_eq!(t.mix(Season::Winter, |s| season_snow(s, &look)), 0.0);
+        t = t.step(3.0);
+        let left = t.left();
+        t.begin(Season::Winter, Season::Autumn);
+        assert_eq!(t.from, Some(Season::Winter));
+        assert!(
+            (t.left() - (1.0 - left)).abs() < 1e-5,
+            "no jump turning back"
+        );
+        t.begin(Season::Autumn, Season::Autumn);
+        assert_eq!(
+            t.from,
+            Some(Season::Winter),
+            "the season in force is no change"
+        );
+    }
+
+    const SEASON_INDICES_FIT: bool = {
+        let mut i = 0;
+        while i < crate::hooks::SEASON_INDICES.len() {
+            assert!(crate::hooks::SEASON_INDICES[i] < 1 << TAG_BITS);
+            i += 1;
+        }
+        true
+    };
+
+    #[test]
+    fn the_season_clock_is_off_by_default_and_goes_round_the_year() {
+        use bevy::time::{TimePlugin, TimeUpdateStrategy};
+        let mut app = App::new();
+        app.add_plugins(TimePlugin)
+            .insert_resource(TimeUpdateStrategy::ManualDuration(
+                std::time::Duration::from_millis(200),
+            ))
+            .init_resource::<Season>()
+            .init_resource::<SeasonTurn>()
+            .init_resource::<SeasonClock>()
+            .add_systems(Update, advance_season);
+        for _ in 0..2000 {
+            app.update();
+        }
+        assert_eq!(*app.world().resource::<Season>(), Season::Summer);
+        app.world_mut().resource_mut::<SeasonClock>().auto = true;
+        app.world_mut().resource_mut::<SeasonClock>().length = SeasonLength::Min2;
+        let mut seen = vec![Season::Summer];
+        for _ in 0..2600 {
+            app.update();
+            let s = *app.world().resource::<Season>();
+            if seen.last() != Some(&s) {
+                seen.push(s);
+            }
+        }
+        use Season::*;
+        assert_eq!(seen, [Summer, Autumn, Winter, Spring, Summer]);
     }
 
     #[test]

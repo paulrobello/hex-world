@@ -69,6 +69,16 @@ impl Season {
         }
     }
 
+    /// The season after this one.
+    pub fn next(self) -> Season {
+        match self {
+            Season::Spring => Season::Summer,
+            Season::Summer => Season::Autumn,
+            Season::Autumn => Season::Winter,
+            Season::Winter => Season::Spring,
+        }
+    }
+
     pub fn parse(s: &str) -> Option<Season> {
         Season::ALL.into_iter().find(|v| v.name() == s)
     }

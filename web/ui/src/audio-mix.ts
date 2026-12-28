@@ -229,6 +229,8 @@ export interface OneShotRow {
    * divided and its level multiplied by `rateAt` and `gainAt` of the rain (`weatherScale`).
    */
   weather?: "rain";
+  /** Its rate and level follow the live wind (`windScale`). */
+  wind?: true;
 }
 
 /**
@@ -251,10 +253,28 @@ export function weatherScale(r: number): { rate: number; gain: number } {
   return { rate: 0.35 + 0.65 * x, gain: 0.45 + 0.55 * x };
 }
 
+/**
+ * A wind row's rate and gain at wind `w` (`state().season.wind`: 1 is a clear summer's, 1.5 the engine's strongest):
+ * the row's own delay and level in a clear summer, up to twice as often and 1.4 times as loud. Halved in rate in
+ * winter, when only the conifers still have leaves.
+ */
+export function windScale(w: number | undefined, winter = false): { rate: number; gain: number } {
+  const x = Number.isFinite(w) ? Math.min(1, Math.max(0, ((w as number) - 1) / 0.5)) : 0;
+  return { rate: (1 + x) * (winter ? 0.5 : 1), gain: 1 + 0.4 * x };
+}
+
 export const ONE_SHOTS: readonly OneShotRow[] = [
   { name: "bees", pool: "meadow-bees", tile: isFlowerTile, delay: [45, 120], rangeSteps: 3, level: 0.35 },
   { name: "forest-birds", pool: "forest-birds", tile: isForestTile, delay: [12, 40], rangeSteps: 3, level: 0.4 },
-  { name: "forest-leaves", pool: "forest-leaves", tile: isForestTile, delay: [20, 60], rangeSteps: 3, level: 0.3 },
+  {
+    name: "forest-leaves",
+    pool: "forest-leaves",
+    tile: isForestTile,
+    delay: [20, 60],
+    rangeSteps: 3,
+    level: 0.3,
+    wind: true,
+  },
   { name: "farm-cow", pool: "farm-cow", tile: isTileId("farm"), delay: [30, 90], rangeSteps: 3, level: 0.25 },
   { name: "farm-sheep", pool: "farm-sheep", tile: isTileId("farm"), delay: [30, 90], rangeSteps: 3, level: 0.25 },
   {
@@ -429,7 +449,7 @@ export const oneShotIdle = (): OneShotState => ({
 /**
  * One scheduler step at audio time `now`. When a play is due it sounds a variant (from the decoded `variants`)
  * at a picked tile unless gated; either way the next one is drawn from the row's delay, so a gated play is
- * skipped rather than queued.
+ * skipped rather than queued. `rate` divides the delay (`windScale`).
  */
 export function oneShotStep(
   row: OneShotRow,
@@ -439,10 +459,11 @@ export function oneShotStep(
   pick: () => OneShotTile | null,
   variants: readonly string[],
   rand: () => number,
+  rate = 1,
 ): { state: OneShotState; play: { tile: OneShotTile; cue: string } | null } {
-  if (st.nextAt === null) return { state: { ...st, nextAt: now + oneShotDelay(row, rand) }, play: null };
+  if (st.nextAt === null) return { state: { ...st, nextAt: now + oneShotDelay(row, rand) / rate }, play: null };
   if (now < st.nextAt) return { state: st, play: null };
-  const next = now + oneShotDelay(row, rand);
+  const next = now + oneShotDelay(row, rand) / rate;
   if (gate) return { state: { ...st, nextAt: next, gatedBy: gate }, play: null };
   const tile = pick();
   if (!tile) return { state: { ...st, nextAt: next, gatedBy: "no-tile" }, play: null };
@@ -1334,6 +1355,20 @@ export function bellStep(
 }
 
 // ---------- Music playlist (§8.2) ----------
+
+/**
+ * How far a track with a night mix (`Cue.night`) has moved to it at `hour`: 0 by day, 1 at night, eased over the hour
+ * and a half around 06:00 and 18:00. The two mixes share their layers, so they are added linearly, never at equal power.
+ */
+export function nightMix(hour: number): number {
+  if (!Number.isFinite(hour)) return 0;
+  const h = ((hour % 24) + 24) % 24;
+  const ease = (a: number) => {
+    const x = Math.min(1, Math.max(0, (h - a) / 1.5));
+    return x * x * (3 - 2 * x);
+  };
+  return h < 12 ? 1 - ease(5.25) : ease(17.25);
+}
 
 /**
  * The biomes each playlist cue scores on. The manifest carries no mood yet, so it lives here; cues not

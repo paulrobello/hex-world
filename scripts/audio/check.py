@@ -30,6 +30,8 @@ from pathlib import Path
 import audio_lib as A
 
 EXPECTED_CODEC = {"webm": "opus", "m4a": "aac"}
+# A 0.1 s window of a night mix this far under the same window of its day mix is a gap (dB).
+NIGHT_GAP_DB = -24.0
 REQUIRED = {
     "provider.name", "provider.model", "provider.subscription", "generation.id", "source.sha256",
     "loudness.before", "loudness.after", "toolVersions.ffmpeg", "license", "approvals", "runtime",
@@ -120,9 +122,21 @@ def check_cue(layout: A.Layout, reg: dict, cue: dict, manifest: dict, rows: list
             fail(f"{ext}: codec {info['codec']}, expected {EXPECTED_CODEC[ext]}")
         if info["sampleRate"] != A.RATE:
             fail(f"{ext}: sample rate {info['sampleRate']}, expected {A.RATE}")
-        if ch != cue["channels"]:
-            fail(f"{ext}: {ch} channels, expected {cue['channels']}")
-        m = A.loudness(path)
+        night = bool(cue.get("night"))
+        want_ch = 4 if night else cue["channels"]
+        if ch != want_ch:
+            fail(f"{ext}: {ch} channels, expected {want_ch}")
+            continue
+        day = samples
+        if night:
+            day = A.pair(samples, 0)
+            tmp = layout.work / "tmp" / f"{cid}.check.wav"
+            A.write_wav(tmp, A.pair(samples, 2), 2)
+            peak = A.loudness(tmp)["truePeak"]
+            if peak > ceiling:
+                fail(f"{ext}: the night mix's true peak {peak:.1f} dBTP exceeds the {ceiling} dBTP ceiling")
+            A.write_wav(tmp, day, 2)
+        m = A.loudness(tmp if night else path)
         if abs(m["integrated"] - target) > tol:
             fail(f"{ext}: integrated {m['integrated']:.1f} LUFS is more than {tol} LU from the {target} {cue['class']} target")
         if m["truePeak"] > ceiling:
@@ -142,7 +156,17 @@ def check_cue(layout: A.Layout, reg: dict, cue: dict, manifest: dict, rows: list
             if frames < end:
                 fail(f"{ext}: decodes to {frames} frames, short of the loop end {end}")
             else:
-                report = A.loop_report(A.mono_fold(samples, ch), start, end)
+                report = A.loop_report(A.mono_fold(day, 2 if night else ch), start, end)
+                if night:
+                    dark = A.mono_fold(A.pair(samples, 2), 2)
+                    # A pause in the tune is as quiet by night as by day: only a gap the day mix lacks is a dropout.
+                    problems = [p for p in A.loop_report(dark, start, end)["problems"] if "interior dropout" not in p]
+                    window = int(A.LOOP_WINDOW_S * A.RATE)
+                    pairs = zip(A.window_db(A.mono_fold(day, 2)[start:end], window), A.window_db(dark[start:end], window))
+                    gaps = [round(i * A.LOOP_WINDOW_S, 1) for i, (d, n) in enumerate(pairs) if d > -50 and n < d + NIGHT_GAP_DB]
+                    if gaps:
+                        problems.append(f"over {-NIGHT_GAP_DB:.0f} dB under the day mix at {gaps[:4]} s ({len(gaps)} windows)")
+                    report["problems"] = [*report["problems"], *(f"night mix: {p}" for p in problems)]
                 seam = f"wrap {report['wrapStep']:.4f}/{report['stepP999']:.4f} head {report['headDb']} tail {report['tailDb']}"
                 for problem in report["problems"]:
                     fail(f"{ext} loop: {problem}")
@@ -154,8 +178,8 @@ def check_cue(layout: A.Layout, reg: dict, cue: dict, manifest: dict, rows: list
                     f"1.5-9k {b['1500to9k']}% >9k {b['above9k']}%")
             for problem in fl["problems"]:
                 fail(f"{ext} floor: {problem}")
-        if ch == 2:
-            side = A.side_ratio_db(samples)
+        if ch == 2 or night:
+            side = A.side_ratio_db(day)
             if side > 0:
                 fail(f"{ext}: side energy {side:.1f} dB over mid; a mono fold loses more than half the power")
         if ext == "webm":

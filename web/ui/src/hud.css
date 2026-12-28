@@ -399,6 +399,9 @@
 .lod-swatch--1 { background: var(--lod-1); }
 .lod-swatch--2 { background: var(--lod-2); }
 .field--force .seg { grid-column: 1 / -1; }
+/* Four season names share a 280 px field. */
+.field--season .seg { grid-auto-columns: minmax(0, 1fr); }
+.field--season .seg button { padding: 0 2px; }
 .debug-perf { position: fixed; left: var(--s-5); top: calc(var(--s-5) + 56px + var(--s-3)); z-index: 18; transition: opacity var(--t-slow) var(--ease); display: grid; gap: 2px; min-width: 248px; max-width: calc(100vw - 2 * var(--s-5)); padding: 10px 12px; background: var(--sheet); border-radius: var(--r); box-shadow: var(--shadow-1); font-size: var(--fs-2); pointer-events: none; }
 .debug-perf[hidden] { display: none; }
 .debug-perf__row { display: grid; grid-template-columns: 96px 1fr; gap: 8px; color: var(--ink-2); font-weight: 600; }

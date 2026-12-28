@@ -323,8 +323,11 @@ def encode(master: Path, out: Path, ext: str, channels: int, bitrate: str, loop:
         samples, ch = A.decode(master)
         src = master.with_name(master.stem + ".lead-in.wav")
         A.write_wav(src, samples[-lead * ch:] + samples, ch)
+    # A four-channel WAV reads as 4.0 (front, centre, back), which Opus has no mapping for, and `-ac 4` asks for it again.
+    # `pan` folds the centre into the front pair on its way in: only `channelmap` relabels the channels untouched.
+    layout = ["-af", "channelmap=0-FL|1-FR|2-BL|3-BR:quad"] if channels == 4 else ["-ac", str(channels)]
     args = ["ffmpeg", "-nostdin", "-y", "-v", "error", "-i", str(src), "-map_metadata", "-1",
-            "-fflags", "+bitexact", "-flags:a", "+bitexact", "-ac", str(channels), "-ar", str(A.RATE),
+            "-fflags", "+bitexact", "-flags:a", "+bitexact", *layout, "-ar", str(A.RATE),
             *codec, str(out)]
     res = subprocess.run(args, capture_output=True)
     if res.returncode != 0 or res.stderr.strip():
@@ -361,6 +364,22 @@ def source_record(layout: A.Layout, reg: dict, cue: dict, source: Path) -> dict:
     if folder.parent.name in A.STORE_KINDS:
         return A.store_record(source, sid)
     return A.file_record(layout, source)
+
+
+def night_mix(layout: A.Layout, reg: dict, cue: dict, steps: list[dict]) -> tuple[array.array, dict]:
+    """The night mix of a `night` cue (scripts/audio/night_mix.py), through the day mix's own gain, trim and loop
+    fold, so the two stay in step and at the balance the owner heard."""
+    sid = source_dir(layout, reg, cue)[1]
+    path = layout.stored(f"{sid}/{sid}.night.wav")
+    if path is None:
+        raise ValueError(f"{cue['id']}: no {sid}.night.wav in the music store")
+    samples, _ = A.decode(path, 2)
+    if cue.get("loopEndSeconds"):
+        samples, _ = trim_loop_end(samples, 2, float(cue["loopEndSeconds"]))
+    gain = sum(s.get("limiterInputGainDb", s.get("gainDb", 0.0)) + s.get("trimDb", 0.0) for s in steps)
+    samples, _ = crossfade_loop(scale(samples, gain), 2, cue.get("loopCrossfadeSeconds") or DEFAULT_LOOP_CROSSFADE_S)
+    return samples, {"step": "night-mix", "source": A.store_record(path, sid), "gainDb": round(gain, 2),
+                     "channels": "the day mix on 0 and 1, the night mix on 2 and 3"}
 
 
 def trim_loop_end(samples: array.array, channels: int, seconds: float) -> tuple[array.array, dict]:
@@ -454,6 +473,10 @@ def master_cue(layout: A.Layout, reg: dict, cue: dict, tools: dict, script_hashe
     samples, info = settle(layout, cue["id"], samples, channels, target, ceiling)
     steps.append(info)
 
+    if cue.get("night"):
+        night, info = night_mix(layout, reg, cue, steps)
+        steps.append(info)
+        samples, channels = A.join_pairs(samples, night), 4
     frames = len(samples) // channels
     master = layout.work / cue["kind"] / f"{cue['id']}.wav"
     if cue["loop"]:
@@ -475,20 +498,28 @@ def master_cue(layout: A.Layout, reg: dict, cue: dict, tools: dict, script_hashe
             args = encode(master, out, ext, channels, bitrate, loop=decoded_loop)
             info = A.probe(out)
             decoded, _ = A.decode(out, channels)
+            if cue.get("night"):
+                for first in (0, 2):
+                    err = A.residual_db(A.pair(samples, first), A.pair(decoded, first))
+                    if err > -10:
+                        raise ValueError(f"{out}: channels {first} and {first + 1} differ from the master by {err:.1f} dB")
+            pairs = [measure(layout, f"{cue['id']}.{ext}.{first}", A.pair(decoded, first), 2) for first in (0, 2)] \
+                if cue.get("night") else [A.loudness(out)]
             runtime.append({**A.file_record(layout, out), "codec": info["codec"], "bitrate": bitrate,
                             "channels": info["channels"], "sampleRate": A.RATE, "durationSeconds": info["durationSeconds"],
-                            "decodedFrames": len(decoded) // channels, "loudness": A.loudness(out),
+                            "decodedFrames": len(decoded) // channels, "loudness": pairs[0],
+                            **({"nightLoudness": pairs[1]} if cue.get("night") else {}),
                             **({"floor": A.floor_report(out, (cue.get("cut") or {}).get("fadeInSeconds", 0.0),
                                                         (cue.get("cut") or {}).get("fadeOutSeconds", 0.0))}
                                if cue.get("pool") else {}),
                             "command": " ".join(a if " " not in a else f"'{a}'" for a in args).replace(str(layout.root) + "/", "")})
-        worst = max(r["loudness"]["truePeak"] for r in runtime)
+        worst = max(r[k]["truePeak"] for r in runtime for k in ("loudness", "nightLoudness") if k in r)
         over = worst - (contract - ENCODE_MARGIN_DB)
         if over <= 0:
             break
         samples = scale(samples, -over)
         steps.append({"step": "encode-overshoot-trim", "encodedTruePeakDb": worst, "trimDb": round(-over, 2)})
-    master_lufs = A.loudness(master)
+    master_lufs = measure(layout, f"{cue['id']}.master-day", A.pair(samples, 0), 2) if cue.get("night") else A.loudness(master)
     for r in runtime:
         steps.append({"step": f"encode-{r['path'].rsplit('.', 1)[1]}", "bitrate": r["bitrate"]})
 
@@ -540,6 +571,7 @@ def master_cue(layout: A.Layout, reg: dict, cue: dict, tools: dict, script_hashe
             "status": "candidate" if cue.get("candidateFor") else "mastered",
             **({"candidateFor": cue["candidateFor"]} if cue.get("candidateFor") else {}),
             **({"pool": cue["pool"]} if cue.get("pool") else {}),
+            **({"night": True} if cue.get("night") else {}),
             "events": cue["events"], "playback": cue.get("playback") or cls["playback"], "channels": channels, "loop": loop,
             "durationSeconds": round(frames / A.RATE, 6), "decodedBytes": frames * channels * 4,
             "targetLufs": target,
