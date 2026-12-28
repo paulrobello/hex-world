@@ -37,6 +37,18 @@ Approved by the owner as the next town tiles (TWQ1 O1 and TMQ3 O1, 2026-12-27). 
 - **Buildings:** the existing five, each on its own forecourt, fronts facing the road. Threshold at least 5.30 and wall at least 5.65 from the road's centre line everywhere, whole footprint (eaves and stacks included) inside the tile and clear of the others. Wide, inside: one shop, placed as at the junction (front wall 8.105 m from the centre on the bisector). Outside: as many as stand well without crowding, turned to follow the curve.
 - **Lamps:** on the kerb line, 3.62 from the road's centre line, clear of the walking band and the road.
 
+## Crossing
+
+Approved by the owner on 2026-12-27 (TCR1 and TCQ1 to TCQ4, all O1). Plan `docs/superpowers/specs/2026-12-27-town-crossings-design.md`, references `assets-source/refs/town_crossing/` (ref-1 the layout, ref-2 the paint and the dropped kerb, ref-3 the beacon's paint and glass only). Everything looks the same turned 180 degrees about the tile's centre.
+
+- `town_crossing_center`: `town_street_center` with the changes below and no others. The section at |x| = 6 and the pavement's ends are the street's, so the edge pieces and `town_town_edge` fit as they are.
+- **Bars:** six, painted, each 0.50 wide across the road, centred at z = ±0.5, ±1.5 and ±2.5, over |x| <= 1.5. They follow the road's crown at the dashes' height over it. The centre-line dash at x = 0 is left out; the others stay.
+- **Dropped kerb**, both sides: the kerb's top is y = 0.10 over |x| <= 1.9 and rises to 0.20 at |x| = 2.4. Behind it the paving rises from 0.10 at |z| = 3.25 to 0.20 at |z| = 3.90, with the same ramps at its ends. From |z| = 3.90 outward the pavement is the street's, flat at 0.20.
+- **Beacon** `town_beacon`: origin on the pavement top (placed at y = 0.20), 2.6 m tall, a globe about 0.30 across, foot within 0.15 of the origin. One a side at (-2.65, 3.62) and (2.65, -3.62). The globe is an emitter at night (masks B = 1), a steady amber.
+- **Crossing lanes:** x = -0.75 walked from z > 0 to z < 0, and x = 0.75 the other way. Each leaves its kerb lane before the other joins it. The turns between kerb lane and crossing lane have a 0.40 radius. People wait at |z| = 3.55, 0.65 clear of the kerb lane.
+- **Cars** hold with their centre 5.2 from x = 0, the nose 1.0 short of the bars.
+- **Kept clear:** |x| <= 1.5 from 5.30 to 5.30 across the tile, but for the beacons outside it. Lamps and buildings stand as on the street.
+
 ## Buildings
 
 - **Variants** (owner TPQ2 O1, 2026-12-27): `town_shop_sage` (sage-green shopfront), `town_shop_cream` (cream-painted front) and `town_house_mirror` (mirrored left to right). Each has its original's footprint and origin, so it can stand in any of its places (`hero_variants` in `data/pieces.ron`).
