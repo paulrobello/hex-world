@@ -620,3 +620,11 @@ Page https://artifacts.pardev.net/a/01a2b9ef3eda764bb19cfaea0172d16d. Card `01a2
 - **TSR1.** Footsteps, five. O1 approve all (recommended) / O2 reject, with what is wrong.
 - **TSR2.** Street sounds: milk can, window, apple crate, pigeons. O1 approve all four (recommended) / O2 name the ones to reject.
 - **TSQ1.** Footstep level beside the player. O1 as in the previews (recommended) / O2 quieter / O3 louder.
+
+## Street bends (2026-12-27)
+
+Page https://artifacts.pardev.net/a/01a2ba600fb272d996df8201491b0bf3. Branch `town-bends`, not merged. Card `01a2b9dcce4d`. **Waiting on the owner.**
+
+- **TBR1.** Ready to merge? O1 yes, live once every check passes (recommended) / O2 change something first.
+- **TBQ1.** The sharp bend's outer pavement. O1 keep the straight back edges, one for each building (recommended) / O2 a smooth curve, with small gaps of grass in front of the buildings.
+- **TBQ2.** The inside of the sharp bend. O1 open grass, no room for a building (recommended) / O2 something small, such as a tree or a bench.
