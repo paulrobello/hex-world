@@ -1,10 +1,17 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import type { DrivingState, JunctionAhead, WalkState } from "../src/bridge.ts";
+import type { DrivingState, JunctionAhead, SteeredBoat, WalkState } from "../src/bridge.ts";
 import { lostLine, refusedLine, walkHint } from "../src/walk-hint.ts";
 
 const text = (h: ReturnType<typeof walkHint>) => h.keys.map(([k, l]) => `${k} ${l}`).join(" · ");
-const at = (w: Partial<WalkState>) => ({ riding: null, boards: null, driving: null, ...w });
+const at = (w: Partial<WalkState>) => ({
+  riding: null,
+  boards: null,
+  driving: null,
+  boards_boat: null,
+  boat: null,
+  ...w,
+});
 const CAR: DrivingState = {
   speed: 0,
   reversing: false,
@@ -77,6 +84,25 @@ test("driving, the hint says what holds the car only where that helps", () => {
     assert.equal(drive({ limit, junctions }).line, "Right at the next junction", limit);
   const no = refusedLine("no_room", "car");
   assert.equal(drive({ limit: "crossing" }, no).line, "No room to get out here");
+});
+
+test("in a boat the hint has the helm keys and what stops it", () => {
+  const boat = (b: Partial<SteeredBoat>, refused: string | null = null) =>
+    walkHint(
+      at({ riding: "boat", boat: { kind: "rowing", speed: 1, ahead: 1, turn: 0, stop: null, ...b } }),
+      true,
+      refused,
+    );
+  assert.equal(text(boat({})), "W row · S back · A D turn · E go ashore · P photo");
+  assert.ok(text(boat({ kind: "sailing" })).startsWith("W sail · "));
+  assert.equal(boat({}).line, "Mouse looks around");
+  assert.equal(boat({ stop: "bridge" }).line, "The bridge is too low for the boat");
+  assert.equal(boat({ stop: "bridge", ahead: 0 }).line, "Mouse looks around");
+  assert.equal(boat({ stop: "shore" }).line, "Mouse looks around");
+  assert.equal(boat({ stop: "edge" }, refusedLine("no_shore", "boat")).line, "No shore in reach to step onto");
+  const near = (boards_boat: "rowing" | "sailing") => text(walkHint(at({ boards: "boat", boards_boat }), true));
+  assert.ok(near("rowing").startsWith("E row a boat · WASD walk"));
+  assert.ok(near("sailing").startsWith("E sail a boat · WASD walk"));
 });
 
 test("refusals are worded for where the player is", () => {

@@ -202,6 +202,8 @@ export type Command =
   /** Driving: a null pedal stays as it is; both hold until the next `drive` or a pedal key. */
   | { cmd: "drive"; throttle: number | null; brake: number | null; exit: DriveExit | null }
   | { cmd: "turn_round" }
+  /** In a boat: a null part stays as it is; both hold until the next `helm` or a helm key. */
+  | { cmd: "helm"; ahead: number | null; turn: number | null }
   /** The paint of the car the player drives, now and later. */
   | { cmd: "set_car_paint"; paint: CarPaint }
   /** Developer overlays: each switch given is set, omitted ones keep theirs. Never saved. */
@@ -710,18 +712,23 @@ export type PropKind =
 export type WalkBlocked = PropKind | "water" | "edge" | "steep";
 
 /** What the walker rides or E would board. */
-export type MountKind = "train" | "car";
+export type MountKind = "train" | "car" | "boat";
+
+export type BoatKindName = "rowing" | "sailing";
 
 /** Why boarding, getting off, turning round or a `walk_step` aboard was refused. */
 export type RideRefusal =
   | "nothing_in_reach"
   | "not_riding"
   | "not_driving"
+  | "not_steering"
   | "riding"
   | "tunnel"
   | "viaduct"
   | "bridge"
   | "no_room"
+  /** In a boat, no ground in reach to step onto. */
+  | "no_shore"
   /** No car here: another is in the way, its pieces are still loading, or cars turn in and out here. */
   | "road_busy"
   | "loading"
@@ -793,6 +800,20 @@ export interface DrivingState {
   wish: DriveExit | null;
 }
 
+/** What bars the boat's way. */
+export type BoatStop = "shore" | "bridge" | "waterfall" | "edge" | "boat";
+
+/** `state().walk.boat`: the boat while steering it. */
+export interface SteeredBoat {
+  kind: BoatKindName;
+  /** m/s along the bow, negative astern. */
+  speed: number;
+  /** The helm: -1 astern to 1 ahead, and -1 to port to 1 to starboard. */
+  ahead: number;
+  turn: number;
+  stop: BoatStop | null;
+}
+
 /** `state().walk`: first-person walk mode (PRD P8). Position fields are null while it is off. */
 export interface WalkState {
   on: boolean;
@@ -825,10 +846,14 @@ export interface WalkState {
   boards: MountKind | null;
   boards_vehicle: number | null;
   boards_train: number | null;
+  /** The kind of boat E would take, when that is what it would board. */
+  boards_boat: BoatKindName | null;
   /** The last refusal, until a boarding or getting off succeeds. */
   ride_refused: RideRefusal | null;
   /** The car while driving, else null. */
   driving: DrivingState | null;
+  /** The boat while steering one, else null. */
+  boat: SteeredBoat | null;
   /** Why the last car went from under its driver, until the next boarding or leaving walk mode. */
   car_lost: CarLost | null;
   /** The paint setting, reported whether driving or not. */
@@ -1143,6 +1168,7 @@ export const COMMAND_FIELDS: { [K in Command["cmd"]]: string[] } = {
   ride_look: keys<CommandOf<"ride_look">>({ yaw: true, pitch: true }),
   drive: keys<CommandOf<"drive">>({ throttle: true, brake: true, exit: true }),
   turn_round: keys<CommandOf<"turn_round">>({}),
+  helm: keys<CommandOf<"helm">>({ ahead: true, turn: true }),
   set_car_paint: keys<CommandOf<"set_car_paint">>({ paint: true }),
   debug: keys<CommandOf<"debug">>({
     lod_tint: true,
@@ -1372,8 +1398,10 @@ export const STATE_FIELDS = {
     boards: true,
     boards_vehicle: true,
     boards_train: true,
+    boards_boat: true,
     ride_refused: true,
     driving: true,
+    boat: true,
     car_lost: true,
     car_paint: true,
     walk_speed: true,
@@ -1392,6 +1420,7 @@ export const STATE_FIELDS = {
     junctions: true,
     wish: true,
   }),
+  boat: keys<SteeredBoat>({ kind: true, speed: true, ahead: true, turn: true, stop: true }),
   junction_ahead: keys<JunctionAhead>({ distance: true, exits: true, chosen: true, locked: true }),
   grade: keys<GradeState>({ name: true, default: true, presets: true }),
   grade_preset: keys<GradePreset>({ name: true, detail: true }),

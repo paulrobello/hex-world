@@ -1,6 +1,15 @@
 // What the walk hint says: its first line and its keys, for the walker's state. Free of the DOM so
 // Node tests read it directly.
-import type { CarLost, DriveExit, DrivingState, MountKind, RideRefusal, WalkState } from "./bridge.ts";
+import type {
+  BoatStop,
+  CarLost,
+  DriveExit,
+  DrivingState,
+  MountKind,
+  RideRefusal,
+  SteeredBoat,
+  WalkState,
+} from "./bridge.ts";
 
 /** A key and what it does. */
 export type HintKey = readonly [key: string, label: string];
@@ -34,6 +43,10 @@ const IN_CAR: Lines = {
   turn_crossing: "No turning round at a crossing",
 };
 
+const IN_BOAT: Lines = {
+  no_shore: "No shore in reach to step onto",
+};
+
 const ON_FOOT: Lines = {
   road_busy: "No car here, one is in the way",
   crossing: "No car here, too close to a crossing",
@@ -43,7 +56,7 @@ const ON_FOOT: Lines = {
 
 /** The hint's words for a refusal; null for one the player needs no telling about (E with nothing near). */
 export function refusedLine(reason: string, riding: MountKind | null): string | null {
-  const lines = riding === "car" ? IN_CAR : riding === "train" ? ON_TRAIN : ON_FOOT;
+  const lines = riding === "car" ? IN_CAR : riding === "train" ? ON_TRAIN : riding === "boat" ? IN_BOAT : ON_FOOT;
   return lines[reason as RideRefusal] ?? null;
 }
 
@@ -90,15 +103,34 @@ const DRIVE_KEYS: readonly HintKey[] = [
   ["P", "photo"],
 ];
 
-/** The hint while walking, riding or driving. `refused` is a refusal's words while they show. */
+const STOPPED: Partial<Record<BoatStop, string>> = {
+  bridge: "The bridge is too low for the boat",
+  waterfall: "No way past the waterfall",
+  edge: "The world ends here",
+};
+
+/** What stops the boat, where the player cannot see it plainly; a shore or another boat speaks for itself. */
+const boatLine = ({ stop, ahead }: SteeredBoat): string | null => (stop && ahead ? (STOPPED[stop] ?? null) : null);
+
+const boatKeys = (kind: SteeredBoat["kind"] | undefined): readonly HintKey[] => [
+  ["W", kind === "sailing" ? "sail" : "row"],
+  ["S", "back"],
+  ["A D", "turn"],
+  ["E", "go ashore"],
+  ["P", "photo"],
+];
+
+/** The hint while walking, riding, driving or in a boat. `refused` is a refusal's words while they show. */
 export function walkHint(
-  walk: Pick<WalkState, "riding" | "boards" | "driving"> | null | undefined,
+  walk: Pick<WalkState, "riding" | "boards" | "driving" | "boards_boat" | "boat"> | null | undefined,
   locked: boolean,
   refused: string | null = null,
 ): WalkHint {
   const look = refused ?? (locked ? "Mouse looks around" : "Click to look around");
   if (walk?.riding === "car")
     return { line: refused ?? (walk.driving && drivingLine(walk.driving, locked)) ?? look, keys: DRIVE_KEYS };
+  if (walk?.riding === "boat")
+    return { line: refused ?? (walk.boat && boatLine(walk.boat)) ?? look, keys: boatKeys(walk.boat?.kind) };
   if (walk?.riding)
     return {
       line: look,
@@ -113,6 +145,7 @@ export function walkHint(
     ["Space", "hop"],
     ["P", "photo"],
   ];
-  if (walk?.boards) keys.unshift(["E", walk.boards === "car" ? "drive a car" : "board the train"]);
+  if (walk?.boards === "boat") keys.unshift(["E", walk.boards_boat === "sailing" ? "sail a boat" : "row a boat"]);
+  else if (walk?.boards) keys.unshift(["E", walk.boards === "car" ? "drive a car" : "board the train"]);
   return { line: look, keys };
 }

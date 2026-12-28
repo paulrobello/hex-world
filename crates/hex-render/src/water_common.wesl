@@ -15,10 +15,6 @@ const WAVE_AMP_PER_M: f32 = 0.015;
 // Sum of Q k A over all waves: below 1, so crests sharpen without looping over.
 const WAVE_STEEPNESS: f32 = 0.8;
 
-fn hash11(n: f32) -> f32 {
-    return fract(sin(n * 127.1 + 31.7) * 43758.5453);
-}
-
 fn hash22(p: vec2<f32>) -> vec2<f32> {
     let q = vec2(dot(p, vec2(127.1, 311.7)), dot(p, vec2(269.5, 183.3)));
     return fract(sin(q) * 43758.5453);
@@ -66,22 +62,28 @@ struct Gerstner {
     pinch: f32,
 }
 
+// Each wave's draw for its heading and for its phase, as the approved sea had them. A table, not a
+// hash of `sin`: a GPU's `sin` is only roughly the CPU's, and the boats ride a CPU copy of these
+// waves (hex_play::boats `gerstner`, the same numbers).
+const WAVE_HEADING = array<f32, 8>(0.96875, 0.91534424, 0.171875, 0.115234375, 0.796875, 0.8203125, 0.59765625, 0.08984375);
+const WAVE_PHASE = array<f32, 8>(0.37890625, 0.865234375, 0.08984375, 0.904296875, 0.5703125, 0.9140625, 0.8183594, 0.06640625);
+
 fn gerstner(p: vec2<f32>, t: f32, count: u32) -> Gerstner {
     var g: Gerstner;
     g.disp = vec3(0.0);
     g.slope = vec2(0.0);
     g.pinch = 0.0;
     let n = f32(count);
-    for (var i = 0u; i < count; i++) {
+    for (var i = 0u; i < min(count, 8u); i++) {
         let fi = f32(i);
-        let a = WIND_ANGLE + (hash11(fi + 1.0) - 0.5) * 1.4;
+        let a = WIND_ANGLE + (WAVE_HEADING[i] - 0.5) * 1.4;
         let d = vec2(cos(a), sin(a));
         let l = WAVE_L0 * pow(WAVE_RATIO, fi);
         let k = TAU / l;
         let w = sqrt(GRAVITY * k);
         let amp = WAVE_AMP_PER_M * l;
         let q = min(WAVE_STEEPNESS / (k * amp * n), 1.0);
-        let f = k * dot(d, p) - w * t + hash11(fi + 7.3) * TAU;
+        let f = k * dot(d, p) - w * t + WAVE_PHASE[i] * TAU;
         let c = cos(f);
         let s = sin(f);
         g.disp += vec3(q * amp * d.x * c, amp * s, q * amp * d.y * c);

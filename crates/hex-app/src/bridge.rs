@@ -413,6 +413,7 @@ mod schema {
         r#"{"cmd":"ride_look","yaw":-90,"pitch":0}"#,
         r#"{"cmd":"drive","throttle":1,"brake":0,"exit":"left"}"#,
         r#"{"cmd":"turn_round"}"#,
+        r#"{"cmd":"helm","ahead":1,"turn":-0.5}"#,
         r#"{"cmd":"set_car_paint","paint":"red"}"#,
         r#"{"cmd":"debug","lod_tint":true,"force_lod":"auto","perf":true,"grid":false,"sockets":false,"colliders":false,"scatter":false,"networks":false}"#,
     ];
@@ -467,6 +468,7 @@ mod schema {
             Command::RideLook { .. } => "ride_look",
             Command::Drive { .. } => "drive",
             Command::TurnRound => "turn_round",
+            Command::Helm { .. } => "helm",
             Command::SetCarPaint { .. } => "set_car_paint",
             Command::Debug { .. } => "debug",
         }
@@ -790,6 +792,7 @@ mod schema {
                     junctions: vec![Default::default()],
                     ..Default::default()
                 }),
+                boat: Some(Default::default()),
                 ..Default::default()
             },
             &hex_play::walk::WalkGround::default(),
@@ -798,6 +801,7 @@ mod schema {
             "frame_cap": keys(&crate::frame_cap::FrameCap(Some(60)).json()),
             "walk": keys(&walk),
             "driving": keys(&walk["driving"]),
+            "boat": keys(&walk["boat"]),
             "junction_ahead": keys(&walk["driving"]["junctions"][0]),
             "grade": keys(&grade),
             "grass": keys(&grass),

@@ -25,6 +25,7 @@ use crate::actions::Action;
 use crate::camera::{focus, free_rotation, yaw_pitch};
 use crate::drive::{DriveKeys, DriveState};
 use crate::game::GameState;
+use crate::helm::BoatState;
 use crate::ride::{InReach, Mount, RideRequest};
 
 /// Eye height above the feet (m).
@@ -164,6 +165,8 @@ pub struct WalkSession {
     pub keys: DriveKeys,
     /// The car's state while driving.
     pub driving: Option<DriveState>,
+    /// The boat's state while steering one.
+    pub boat: Option<BoatState>,
     /// Why the last car went from under its driver, until the next one.
     pub car_lost: Option<&'static str>,
 }
@@ -180,6 +183,7 @@ impl WalkSession {
         self.in_reach = None;
         self.ride_refused = None;
         self.driving = None;
+        self.boat = None;
         self.car_lost = None;
     }
 
@@ -191,6 +195,7 @@ impl WalkSession {
             Action::Hop => self.hop = true,
             Action::Pedals(p) => self.keys.pedals = Some(p),
             Action::Steer(n) => self.keys.steer += n,
+            Action::Helm(h) => self.keys.helm = Some(h),
             Action::Repaint => self.paint = self.paint.next(),
             Action::TurnRound => self
                 .requests
@@ -545,8 +550,10 @@ pub fn state_json(s: &WalkSession, ground: &WalkGround) -> Value {
         "boards": s.in_reach.as_ref().map(InReach::kind),
         "boards_vehicle": s.in_reach.and_then(|b| b.train()).map(|b| b.0),
         "boards_train": s.in_reach.and_then(|b| b.train()).map(|b| b.1),
+        "boards_boat": s.in_reach.and_then(|b| b.boat()),
         "ride_refused": s.ride_refused,
         "driving": s.driving,
+        "boat": s.boat,
         "car_lost": s.car_lost,
         "car_paint": s.paint.name(),
         "walk_speed": round(s.speed.walk()),

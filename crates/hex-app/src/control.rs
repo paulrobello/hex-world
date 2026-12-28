@@ -393,8 +393,8 @@ pub enum Command {
         heading: Option<f32>,
         pitch: Option<f32>,
     },
-    /// Walk mode: `on: true` boards the train vehicle in reach, else takes a car on the road beside
-    /// the walker, `false` gets off, omitted does whichever applies (the E key). A refusal leaves the walker as it is and says why in
+    /// Walk mode: `on: true` boards the train vehicle in reach, else takes the boat in reach, a car on
+    /// the road beside the walker or a boat brought to the bank, `false` gets off, omitted does whichever applies (the E key). A refusal leaves the walker as it is and says why in
     /// `walk.ride_refused`.
     Ride {
         on: Option<bool>,
@@ -415,6 +415,12 @@ pub enum Command {
     },
     /// Driving: turn round in the road (the R key), from rest.
     TurnRound,
+    /// In a boat: hold the helm until the next `helm`, a helm key, photo mode or going ashore:
+    /// `ahead` from -1 (astern) to 1, `turn` from -1 (to port) to 1 (an omitted one stays as it is).
+    Helm {
+        ahead: Option<f32>,
+        turn: Option<f32>,
+    },
     /// The paint of the car the player drives (`hex_play::cars::PAINT_NAMES`), at once and for the
     /// cars taken later. An unknown one is logged and skipped.
     SetCarPaint {
@@ -811,6 +817,9 @@ pub fn run_commands(
         Command::TurnRound => walk
             .requests
             .push_back(WalkRequest::Ride(RideRequest::TurnRound)),
+        Command::Helm { ahead, turn } => walk
+            .requests
+            .push_back(WalkRequest::Ride(RideRequest::Helm { ahead, turn })),
         Command::SetCarPaint { paint } => match hex_play::cars::PlayerPaint::named(&paint) {
             Some(p) => walk.paint = p,
             None => warn!("set_car_paint command: no paint {paint:?}, skipped"),
@@ -1158,8 +1167,10 @@ fn cmd_walk(
 ) {
     if let Some(lock) = pointer_lock {
         walk.pointer_lock = lock;
-        if !lock && let Some(crate::ride::Mount::Car(r)) = &mut walk.mount {
-            r.held = Vec2::ZERO;
+        match &mut walk.mount {
+            Some(crate::ride::Mount::Car(r)) if !lock => r.held = Vec2::ZERO,
+            Some(crate::ride::Mount::Boat(r)) if !lock => r.held = Vec2::ZERO,
+            _ => {}
         }
     }
     if let Some(on) = on {

@@ -91,6 +91,8 @@ pub enum Action {
     Pedals(Vec2),
     /// Driving: A (-1) or D (1) steps the exit taken at the next junction.
     Steer(i32),
+    /// In a boat: the helm (x to starboard, y ahead, -1 to 1) while W, S, A or D is down.
+    Helm(Vec2),
     /// Driving: R turns the car round.
     TurnRound,
     /// Driving: C gives the car its next paint.
@@ -118,6 +120,7 @@ impl Action {
                 | Action::Ride
                 | Action::Pedals(_)
                 | Action::Steer(_)
+                | Action::Helm(_)
                 | Action::TurnRound
                 | Action::Repaint
         )
@@ -232,16 +235,25 @@ pub fn map_photo_input(f: &InputFrame) -> Vec<Action> {
     out
 }
 
+/// What the movement keys work in walk mode.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Seated {
+    /// On foot, or a passenger.
+    No,
+    Car,
+    Boat,
+}
+
 /// Walk mode's bindings (PRD P8): F or Esc leaves, P opens photo mode from the walker's eye, WASD
 /// or the arrows walk at the `speed` setting (Shift sprints at twice it), Space hops, E boards the
 /// vehicle in reach or gets off, and the mouse
-/// looks while a button is held or the page holds the pointer lock. `driving`, W and S are the
-/// pedals, A and D step the next junction's exit, R turns round and C changes the paint. Nothing places or rotates.
+/// looks while a button is held or the page holds the pointer lock. In a car W and S are the
+/// pedals, A and D step the next junction's exit, R turns round and C changes the paint. In a boat WASD is the helm. Nothing places or rotates.
 pub fn map_walk_input(
     f: &InputFrame,
     pointer_lock: bool,
     speed: crate::walk::WalkSpeed,
-    driving: bool,
+    at: Seated,
 ) -> Vec<Action> {
     let mut out = vec![];
     let ctrl = f.ctrl_or_cmd();
@@ -252,7 +264,7 @@ pub fn map_walk_input(
     } else if f.pressed(KeyCode::KeyP) && !ctrl {
         out.push(Action::TogglePhoto);
     }
-    if f.pressed(KeyCode::Space) && !driving {
+    if f.pressed(KeyCode::Space) && at == Seated::No {
         out.push(Action::Hop);
     }
     if f.pressed(KeyCode::KeyE) && !ctrl {
@@ -279,7 +291,11 @@ pub fn map_walk_input(
                 &[KeyCode::KeyS, KeyCode::ArrowDown],
             ),
         );
-        if driving {
+        if at == Seated::Boat {
+            if dir != Vec2::ZERO {
+                out.push(Action::Helm(dir));
+            }
+        } else if at == Seated::Car {
             let pedals = Vec2::new(
                 f32::from(f.held_any(&[KeyCode::KeyW, KeyCode::ArrowUp])),
                 f32::from(f.held_any(&[KeyCode::KeyS, KeyCode::ArrowDown])),
@@ -491,13 +507,14 @@ pub fn read_input(
         queue.0.extend(map_photo_input(&frame));
     } else if game.walk_mode {
         *rotate_wheel = 0.0;
-        let driving = matches!(walk.mount, Some(crate::ride::Mount::Car(_)));
-        queue.0.extend(map_walk_input(
-            &frame,
-            walk.pointer_lock,
-            walk.speed,
-            driving,
-        ));
+        let at = match walk.mount {
+            Some(crate::ride::Mount::Car(_)) => Seated::Car,
+            Some(crate::ride::Mount::Boat(_)) => Seated::Boat,
+            _ => Seated::No,
+        };
+        queue
+            .0
+            .extend(map_walk_input(&frame, walk.pointer_lock, walk.speed, at));
     } else {
         queue.0.extend(map_input(&frame, &mut rotate_wheel));
     }
@@ -548,7 +565,7 @@ mod tests {
     fn walk_mode_walks_sprints_hops_looks_and_leaves() {
         use crate::walk::WalkSpeed;
         let map_walk_input =
-            |f: &InputFrame, lock: bool| map_walk_input(f, lock, WalkSpeed::default(), false);
+            |f: &InputFrame, lock: bool| map_walk_input(f, lock, WalkSpeed::default(), Seated::No);
         let f = InputFrame {
             held: vec![KeyCode::KeyW],
             dt: 0.5,
@@ -571,12 +588,12 @@ mod tests {
         );
         let set = WalkSpeed::new(6.0).unwrap();
         assert_eq!(
-            super::map_walk_input(&f, false, set, false),
+            super::map_walk_input(&f, false, set, Seated::No),
             [Action::Stride(Vec2::new(0.0, 3.0))],
             "the setting changes the walk"
         );
         assert_eq!(
-            super::map_walk_input(&sprint, false, set, false),
+            super::map_walk_input(&sprint, false, set, Seated::No),
             [Action::Stride(Vec2::new(12.0, 0.0))],
             "and the sprint stays twice it"
         );
@@ -604,6 +621,20 @@ mod tests {
             [Action::TogglePhoto],
             "P opens photo mode from the walker's eye"
         );
+        let aboard = |held: Vec<KeyCode>| {
+            let f = InputFrame { held, ..default() };
+            super::map_walk_input(&f, false, set, Seated::Boat)
+        };
+        assert_eq!(
+            aboard(vec![KeyCode::KeyW, KeyCode::KeyD]),
+            [Action::Helm(Vec2::ONE)],
+            "W and D held steer a boat ahead and to starboard"
+        );
+        assert_eq!(
+            aboard(vec![KeyCode::KeyS, KeyCode::ArrowLeft]),
+            [Action::Helm(-Vec2::ONE)]
+        );
+        assert!(aboard(vec![]).is_empty(), "a script's helm holds");
         for k in [
             KeyCode::KeyR,
             KeyCode::KeyT,

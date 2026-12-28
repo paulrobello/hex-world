@@ -16,6 +16,36 @@ Two items for Paul. Each names a recommended option.
 
 Filed by the hex-world /dbl session (claude-4086@macdaddy).
 
+## Rowing and sailing (2026-12-28)
+
+Page https://artifacts.pardev.net/a/01a2beca883275f3b00de1f824c68e41. Card `01a2be3f78c4`. **Answered by the owner on 2026-12-28: "approved all Implementing all recommendations.", taken as O1 for all.**
+
+- **BTR1.** The boats as shown. O1 approve and merge (recommended) / O2 change something.
+- **BTQ1.** The sailing boat going up rivers. O1 leave it free (recommended) / O2 keep it to the sea.
+- **BTQ2.** Bridges. O1 boats come right up to the arch (recommended) / O2 they stop about 10 m short.
+- **BTQ3.** Winter ice. O1 boats go on (recommended) / O2 boats stop on frozen rivers.
+
+## The steam drifter (2026-12-28)
+
+Page https://artifacts.pardev.net/a/01a2bea135a274c2ac2e9d370df1dbb2. Card `01a2be3f7aaf`. **Answered by the owner on 2026-12-28: "approved all Implementing all recommendations.", taken as O1 for all.**
+
+- **SDR1.** The model. O1 approve (recommended) / O2 change something.
+- **SDQ1.** The mast straight ahead of the wheel. O1 keep it (recommended) / O2 move the wheel.
+- **SDQ2.** Light in the wheelhouse. O1 a small lamp for dusk and night and slightly lighter inside paint (recommended) / O2 leave it.
+
+## Close-up check (2026-12-28)
+
+Page https://artifacts.pardev.net/a/01a2be63e45c70c7be89d94b0411c79f. Card `01a2be3f7e0c`. **Answered by the owner on 2026-12-28: "approved all Implementing all recommendations.", taken as O1 for all.**
+
+- **CUR1.** Texture fix on river banks and hillsides. O1 approve the look (recommended) / O2 leave it.
+- **CUQ1.** Black patches in wildflowers and dune grass. O1 fix (recommended) / O2 leave.
+- **CUQ2.** River, spring and seabed stones. O1 rebuild to match the granite rocks (recommended) / O2 leave.
+- **CUQ3.** Lily pads. O1 redo (recommended) / O2 leave.
+- **CUQ4.** Lighthouse and windmills. O1 add surface texture, same shape (recommended) / O2 leave.
+- **CUQ5.** Wheat row ends. O1 fix (recommended) / O2 leave.
+- **CUQ6.** Hedge junctions, one spruce sapling, beach pebbles. O1 fix all three (recommended) / O2 leave.
+- **CUQ7.** Cars and trains. O1 later, as their own project (recommended) / O2 now.
+
 ## P5 precipitation (card 01a2962f7557)
 
 Design draft: `docs/superpowers/specs/2026-12-20-p5-precipitation-design.md`. Plan: `docs/superpowers/plans/2026-12-20-p5-precipitation.md`. Nothing is implemented. Clear stays the default and leaves every thumbnail unchanged whatever you pick. Each item names a recommended option.

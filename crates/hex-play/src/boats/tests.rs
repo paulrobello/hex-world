@@ -3,14 +3,17 @@ use std::collections::BTreeSet;
 use bevy::prelude::*;
 use hex_core::{Axial, SaveData, TileCatalog, World};
 
-use super::{hull_ellipse, oar_angles, plan::*, ride, sail_angles, same_body, surface_y};
+use super::{
+    HULL_HEIGHTS, HULL_SECTIONS, HULL_TOP, WAVE_HEADING, WAVE_PHASE, hull_clip, hull_holds,
+    hull_span, oar_angles, plan::*, ride, sail_angles, same_body, surface_y,
+};
 use crate::{
     play::PlayTile,
     walk::tests as walk_tests,
     water::tiles::{WaterKind, layout},
 };
 
-fn catalog() -> TileCatalog {
+pub(crate) fn catalog() -> TileCatalog {
     TileCatalog::builtin().unwrap()
 }
 
@@ -38,7 +41,7 @@ fn river_world() -> Vec<PlayTile> {
 }
 
 /// A sea of `ring` hex rings of ocean round (0, 0).
-fn sea_world(ring: i32) -> Vec<PlayTile> {
+pub(crate) fn sea_world(ring: i32) -> Vec<PlayTile> {
     let mut t = vec![];
     for q in -ring..=ring {
         for r in -ring..=ring {
@@ -515,64 +518,248 @@ fn boats_ride_the_surface() {
     assert!((t.translation.y - mid).abs() < 0.2);
 }
 
-/// The water's hull clip stays inside each hull's waterline planform (LOD0 vertices within 4 cm of
-/// the waterline), so no water is cut away outside a hull. `HULL_PROFILE` (any value) prints the
-/// interpolated half breadth at 25 stations along each hull.
+/// The hull's half breadth at `x` along the bow and `y` over the origin.
+fn breadth(tris: &[([[f32; 3]; 3], String)], x: f32, y: f32) -> f32 {
+    let mut out = 0.0f32;
+    for (t, _) in tris.iter() {
+        let v = t.map(Vec3::from);
+        let cut: Vec<Vec3> = (0..3)
+            .map(|k| (v[k], v[(k + 1) % 3]))
+            .filter(|(a, b)| (a.x - x) * (b.x - x) < 0.0)
+            .map(|(a, b)| a.lerp(b, (x - a.x) / (b.x - a.x)))
+            .collect();
+        if let [a, b] = cut[..]
+            && (a.y - y) * (b.y - y) < 0.0
+        {
+            out = out.max(a.lerp(b, (y - a.y) / (b.y - a.y)).z.abs());
+        }
+    }
+    out
+}
+
+/// The sections the water leaves out lie inside each hull, so no gap shows beside it, and within a
+/// few centimetres of its planking, so no swell shows on its floor.
 #[test]
-fn hull_ellipses_lie_inside_the_hulls() {
+fn the_hull_sections_follow_the_planking() {
     for kind in [BoatKind::Rowing, BoatKind::Sailing] {
         let tris = walk_tests::mesh_tris(kind.piece(), "lod0").expect("lod0");
-        let (hl, hb, off, top) = hull_ellipse(kind);
-        let pts: Vec<Vec3> = tris
-            .iter()
-            .flat_map(|(t, _)| t.iter().map(|p| Vec3::from(*p)))
-            .filter(|p| p.y.abs() < 0.04)
-            .collect();
-        assert!(!pts.is_empty());
-        // The planform's half breadth near each station x: the most outboard waterline vertex.
-        // The waterline vertices lie on the loft's stations: the half breadth between two stations
-        // is the chord between theirs (inside the convex planform).
-        let mut stations: std::collections::BTreeMap<i32, f32> = Default::default();
-        for p in &pts {
-            let e = stations.entry((p.x * 50.0).round() as i32).or_insert(0.0);
-            *e = e.max(p.z.abs());
-        }
-        let st: Vec<(f32, f32)> = stations
-            .iter()
-            .map(|(k, z)| (*k as f32 / 50.0, *z))
-            .collect();
-        let breadth = |x: f32| {
-            st.windows(2)
-                .find(|w| w[0].0 <= x && x <= w[1].0)
-                .map_or(0.0, |w| {
-                    let t = (x - w[0].0) / (w[1].0 - w[0].0).max(1e-6);
-                    w[0].1 + (w[1].1 - w[0].1) * t
-                })
-        };
-        let (x0, x1) = pts
-            .iter()
-            .fold((f32::MAX, f32::MIN), |(a, b), p| (a.min(p.x), b.max(p.x)));
-        if std::env::var("HULL_PROFILE").is_ok() {
-            for i in 0..=24 {
-                let x = x0 + (x1 - x0) * i as f32 / 24.0;
-                eprintln!("{kind:?} x {x:.2} half breadth {:.3}", breadth(x));
+        let (stern, bow) = hull_span(kind);
+        for y in [-0.09, -0.03, 0.03, 0.1, 0.2, 0.3, 0.39] {
+            for i in 1..60 {
+                let x = stern + (bow - stern) * i as f32 / 60.0 + 0.0003;
+                let hull = breadth(&tris, x, y + 0.0003);
+                let clip = (0..1000)
+                    .map(|k| k as f32 * 0.001)
+                    .take_while(|z| hull_holds(kind, Vec3::new(x, y, *z)))
+                    .last()
+                    .unwrap_or(0.0);
+                // Below the origin a chord may cut the turn of the bilge, under the flare that hides it.
+                let slack = if y < 0.0 { 0.03 } else { 0.001 };
+                assert!(
+                    clip <= hull + slack,
+                    "{kind:?} x {x} y {y}: clip {clip} > hull {hull}"
+                );
+                if y > 0.0 {
+                    assert!(
+                        hull - clip < 0.045,
+                        "{kind:?} x {x} y {y}: {clip} of {hull}"
+                    );
+                }
             }
         }
-        assert!(
-            off - hl > x0 && off + hl < x1,
-            "{kind:?}: {x0}..{x1} vs {}",
-            hl
-        );
-        for i in 1..20 {
-            let x = off - hl + 2.0 * hl * i as f32 / 20.0;
-            let e = hb * (1.0 - ((x - off) / hl).powi(2)).sqrt();
-            assert!(
-                e < breadth(x),
-                "{kind:?} x {x}: ellipse {e} > hull {}",
-                breadth(x)
-            );
+    }
+}
+
+/// What the water shader has as its own copy is this module's.
+#[test]
+fn the_shader_has_the_same_hulls_and_waves() {
+    let shader = include_str!("../../../../assets/shaders/water.wesl");
+    let common = include_str!("../../../hex-render/src/water_common.wesl");
+    let list = |v: &[f32]| {
+        v.iter()
+            .map(|x| format!("{x:?}"))
+            .collect::<Vec<_>>()
+            .join(", ")
+    };
+    for row in HULL_SECTIONS {
+        let row = row.map(|v| format!("{v:.3}")).join(", ");
+        assert!(shader.contains(&format!("    vec4({row}),\n")), "{row}");
+    }
+    assert!(shader.contains(&format!(
+        "const HULL_HEIGHTS = vec4({});",
+        list(&HULL_HEIGHTS)
+    )));
+    assert!(shader.contains(&format!("const HULL_TOP: f32 = {HULL_TOP:?};")));
+    let ((a, b), (c, d)) = (hull_span(BoatKind::Rowing), hull_span(BoatKind::Sailing));
+    assert!(shader.contains(&format!(
+        "select(vec2({a}, {b}), vec2({c}, {d}), kind == 1u)"
+    )));
+    for (name, v) in [("WAVE_HEADING", WAVE_HEADING), ("WAVE_PHASE", WAVE_PHASE)] {
+        let (_, row) = common
+            .split_once(&format!("const {name} = array<f32, 8>("))
+            .unwrap();
+        let row: Vec<f32> = row
+            .split_once(')')
+            .unwrap()
+            .0
+            .split(", ")
+            .map(|n| n.parse().unwrap())
+            .collect();
+        assert_eq!(row, v, "{name}");
+    }
+}
+
+/// A hull's packed heading, pitch and roll give the frame it is drawn in, as `inside_hull` undoes it.
+#[test]
+fn the_packed_hull_is_the_drawn_one() {
+    let tr = Transform::from_xyz(3.0, -1.3, 7.0).with_rotation(
+        Quat::from_rotation_y(-2.3) * Quat::from_rotation_z(0.2) * Quat::from_rotation_x(-0.3),
+    );
+    let [a, b] = hull_clip(BoatKind::Sailing, &tr);
+    let local = Vec3::new(1.1, 0.2, -0.6);
+    let w = tr.transform_point(local);
+    let d = Vec3::new(w.x - a.x, w.y - b.z, w.z - a.y);
+    let (along, side) = (d.xz().dot(a.zw()), d.xz().dot(Vec2::new(-a.w, a.z)));
+    let up = d.y * b.y.cos() - along * b.y.sin();
+    let p = Vec3::new(
+        along * b.y.cos() + d.y * b.y.sin(),
+        up * b.w.cos() + side * b.w.sin(),
+        side * b.w.cos() - up * b.w.sin(),
+    );
+    assert!(p.distance(local) < 1e-4, "{p}");
+}
+
+/// No sea shows over a boat's floor. The sea is the drawn one: its meshes, moved as the shader moves
+/// them. First the frame that showed a band of it on the starboard bilge (the owner's review still
+/// `boat-no-shore`, its pose as logged), then headings and places over the sea, heeled to leeward as
+/// a boat with full way on.
+#[test]
+fn no_sea_shows_on_the_floor() {
+    let w = checkpoint_world();
+    let tiles: Vec<PlayTile> = w
+        .tiles()
+        .iter()
+        .map(|(c, t)| PlayTile {
+            cell: *c,
+            tile: t.def.clone(),
+            rotation: t.rotation,
+            level: t.level,
+        })
+        .collect();
+    let plan = BoatPlan::new(&tiles, &catalog(), 1);
+    for kind in [BoatKind::Rowing, BoatKind::Sailing] {
+        let hull: Vec<[Vec3; 3]> = walk_tests::mesh_tris(kind.piece(), "lod0")
+            .unwrap()
+            .iter()
+            .map(|(t, _)| t.map(Vec3::from))
+            .collect();
+        let mut floor = vec![];
+        for i in -23..=23 {
+            for j in -18..=18 {
+                let (x, z) = (i as f32 * 0.1, j as f32 * 0.05);
+                floor.extend(top_at(&hull, x, z).map(|y| Vec3::new(x, y, z)));
+            }
         }
-        assert!(top > 0.0);
+        let shows = |tr: &Transform, sea: &[[Vec3; 3]]| {
+            let back = tr.compute_affine().inverse();
+            floor
+                .iter()
+                .filter_map(|p| {
+                    let w = tr.transform_point(*p);
+                    let y = top_at(sea, w.x, w.z)?;
+                    let q = back.transform_point3(Vec3::new(w.x, y, w.z));
+                    (y > w.y && !hull_holds(kind, q)).then_some((y - w.y, *p))
+                })
+                .max_by(|a, b| a.0.total_cmp(&b.0))
+        };
+        if kind == BoatKind::Sailing {
+            let tr = Transform::from_xyz(175.75195, -1.3728957, 40.356586).with_rotation(
+                Quat::from_xyzw(0.124_814_056, -0.3587202, 0.037_680_835, 0.924_295_07),
+            );
+            let sea = DrawnSea::round(&plan, tr.translation.xz(), 4.0).at(50.999565);
+            assert_eq!(shows(&tr, &sea), None, "the reported frame");
+        }
+        let (mut wet, mut worst) = (0, (0.0, Vec3::ZERO));
+        for (n, at) in [(175.75, 40.36), (200.0, 30.0), (165.0, 45.0), (172.0, 28.0)]
+            .map(Vec2::from)
+            .into_iter()
+            .enumerate()
+        {
+            let sea = DrawnSea::round(&plan, at, 4.0);
+            for k in 0..160 {
+                let t = 11.0 + k as f32 * 0.61 + n as f32 * 7.0;
+                let h = Vec2::from_angle(k as f32 * 0.7);
+                let heel = match kind {
+                    BoatKind::Sailing => 0.1 * leeward(h, 1.0),
+                    BoatKind::Rowing => 0.0,
+                };
+                let tr = ride(kind, at, h, heel, |q| surface_y(&plan.cells, q, t, 8));
+                if let Some(s) = shows(&tr, &sea.at(t)) {
+                    wet += 1;
+                    if s.0 > worst.0 {
+                        worst = s;
+                    }
+                }
+            }
+        }
+        assert_eq!(wet, 0, "{kind:?}: worst {worst:?}");
+    }
+}
+
+/// `BoatPlan::tick` with nobody steering a boat moves the boats as it did before the player could:
+/// poses on every 200th tick of three worlds, recorded from that version (`HULL_GOLDEN=1` prints).
+#[test]
+fn the_other_boats_move_as_they_did() {
+    let world = checkpoint_world();
+    let tiles: Vec<PlayTile> = world
+        .tiles()
+        .iter()
+        .map(|(c, t)| PlayTile {
+            cell: *c,
+            tile: t.def.clone(),
+            rotation: t.rotation,
+            level: t.level,
+        })
+        .collect();
+    let mut out = vec![];
+    for (name, tiles) in [
+        ("checkpoint", tiles),
+        ("river", river_world()),
+        ("sea", sea_world(3)),
+    ] {
+        for seed in [1u64, 7] {
+            let mut plan = BoatPlan::new(&tiles, &catalog(), seed);
+            let mut cues = 0;
+            for n in 1..=3000 {
+                cues += plan.tick().len();
+                if n % 200 == 0 {
+                    for (id, kind, p, h) in plan.poses() {
+                        out.push((
+                            format!("{name} {seed} {n} {id} {} {cues}", kind.name()),
+                            [p.x, p.y, h.x, h.y],
+                        ));
+                    }
+                }
+            }
+        }
+    }
+    if std::env::var("HULL_GOLDEN").is_ok() {
+        for (k, v) in &out {
+            println!("GOLD {k} {:.3} {:.3} {:.3} {:.3}", v[0], v[1], v[2], v[3]);
+        }
+        return;
+    }
+    let want: Vec<&str> = include_str!("motion_golden.txt").lines().collect();
+    assert_eq!(want.len(), out.len());
+    for (w, (k, v)) in want.iter().zip(&out) {
+        let rest = w
+            .strip_prefix(k.as_str())
+            .unwrap_or_else(|| panic!("{w} vs {k}"));
+        let near = rest
+            .split_whitespace()
+            .zip(v)
+            .all(|(a, b)| (a.parse::<f32>().unwrap() - b).abs() < 0.02);
+        assert!(near, "{w} vs {v:?}");
     }
 }
 
@@ -1312,4 +1499,81 @@ fn a_boat_of_another_kind_is_redrawn() {
         !same_body(Some(Rowing), Rowing, false),
         "a boat entity is no stage"
     );
+}
+
+/// The sea as `water.wesl` draws it: the cells' own meshes, each vertex moved sideways and up by the
+/// Gerstner sum and the swash.
+struct DrawnSea {
+    /// Rest world XZ, depth, river, shore and calm of each vertex, by triangle.
+    tris: Vec<[(Vec2, crate::water::WaterSample, f32); 3]>,
+    level: f32,
+}
+
+impl DrawnSea {
+    fn round(plan: &BoatPlan, at: Vec2, reach: f32) -> Self {
+        use crate::water::WaterField;
+        use bevy::mesh::VertexAttributeValues::Float32x3;
+        let (mut tris, mut level) = (vec![], 0.0);
+        for (c, w) in &plan.cells {
+            let centre = Vec2::from(c.to_world(hex_core::HEX_RADIUS));
+            if centre.distance(at) > hex_core::HEX_RADIUS + reach {
+                continue;
+            }
+            let field = w.field();
+            level = field.level();
+            let m = hex_render::water::surface_mesh(&field, *c, 0);
+            let Some(Float32x3(pos)) = m.attribute(Mesh::ATTRIBUTE_POSITION) else {
+                panic!("positions")
+            };
+            let t = hex_render::water::cell_transform(*c, 0);
+            let idx: Vec<usize> = m.indices().unwrap().iter().collect();
+            for tri in idx.chunks(3) {
+                let v = [0, 1, 2].map(|k| {
+                    let p = t.transform_point(Vec3::from(pos[tri[k]])).xz();
+                    (p, field.water(p.x, p.y), field.calm(p.x, p.y))
+                });
+                if v.iter().any(|v| v.0.distance(at) < reach) {
+                    tris.push(v);
+                }
+            }
+        }
+        Self { tris, level }
+    }
+
+    /// The displaced triangles at water time `t`.
+    fn at(&self, t: f32) -> Vec<[Vec3; 3]> {
+        self.tris
+            .iter()
+            .map(|tri| {
+                tri.map(|(p, s, calm)| {
+                    let (a, wash) = super::damping(&s, calm);
+                    let g = super::gerstner(p, t, 8) * a;
+                    Vec3::new(
+                        p.x + g.x,
+                        self.level + g.y + super::WASH_AMP * super::swash(s.shore, t) * wash,
+                        p.y + g.z,
+                    )
+                })
+            })
+            .collect()
+    }
+}
+
+/// The topmost height of `tris` over world XZ (`x`, `z`).
+fn top_at(tris: &[[Vec3; 3]], x: f32, z: f32) -> Option<f32> {
+    let mut top: Option<f32> = None;
+    for [a, b, c] in tris {
+        let d = (b.z - c.z) * (a.x - c.x) + (c.x - b.x) * (a.z - c.z);
+        if d.abs() < 1e-9 {
+            continue;
+        }
+        let u = ((b.z - c.z) * (x - c.x) + (c.x - b.x) * (z - c.z)) / d;
+        let v = ((c.z - a.z) * (x - c.x) + (a.x - c.x) * (z - c.z)) / d;
+        let w = 1.0 - u - v;
+        if u >= 0.0 && v >= 0.0 && w >= 0.0 {
+            let y = u * a.y + v * b.y + w * c.y;
+            top = Some(top.map_or(y, |t| t.max(y)));
+        }
+    }
+    top
 }

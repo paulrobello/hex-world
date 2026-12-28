@@ -584,7 +584,7 @@ fn river_junction(def: &TileDef, id: &str) -> bool {
         >= 2
 }
 
-fn edge_dir(e: u8) -> Vec2 {
+pub(crate) fn edge_dir(e: u8) -> Vec2 {
     let a = (60.0 * (e % 6) as f32).to_radians();
     Vec2::new(a.cos(), a.sin())
 }

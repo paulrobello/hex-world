@@ -18,6 +18,8 @@
 //!   heading (main up to 70°, jib 45°), and the sailing boat heels a little to leeward.
 //! - **Walker.** Each drawn boat blocks as `boat` by its collider footprint, the landing stage's
 //!   deck is ground ([`WalkGround::pose_boats`]) and its bollards block as `stage`.
+//! - **The player's boat.** [`player`] steers one, kept here beside the plan. It is drawn, clipped,
+//!   lit and heard like the others under its own id, and it always has one of the clip's hulls.
 //! - **Lamps.** At night each boat shows a lamp rig parented to its hull ([`lamps`]).
 use std::collections::{BTreeMap, HashMap, HashSet};
 
@@ -30,6 +32,9 @@ use hex_core::Axial;
 
 pub mod lamps;
 pub mod plan;
+pub mod player;
+
+use player::{PLAYER_BOAT, PlayerBoat, Waters};
 
 use plan::{BoatCue, BoatKind, BoatPlan, Motion, TICK_SECONDS};
 
@@ -38,8 +43,8 @@ use crate::{
     play::{PlayCatalog, PlayKit, PlaySystems, PlayView, packs::PlayPacks, rise::PlayRises},
     walk::WalkGround,
     water::{
-        HULL_SLOTS, MAX_HULLS, WASH_AMP, WaterClock, WaterField, WaterMaterial, tiles::WATER_Y,
-        tiles::water_kind,
+        HULL_SLOTS, MAX_HULLS, WASH_AMP, WaterClock, WaterField, WaterMaterial, WaterSample,
+        tiles::WATER_Y, tiles::water_kind,
     },
 };
 use hex_render::{
@@ -51,14 +56,99 @@ use hex_render::{
 /// The landing stage piece.
 pub const STAGE_PIECE: &str = "landing_stage";
 
-/// Plan-view hull ellipses the water clips (half length, half beam, centre offset along the bow),
-/// inside each hull's waterline planform (`hull_ellipses_lie_inside_the_hulls`), and the height
-/// over the boat's origin below which the water is clipped (under the sheer).
-pub fn hull_ellipse(kind: BoatKind) -> (f32, f32, f32, f32) {
+/// Stations along each hull in [`HULL_SECTIONS`], from [`hull_span`]'s stern to its bow.
+pub const HULL_STATIONS: usize = 17;
+/// The heights over a boat's origin (m) each section is measured at.
+pub const HULL_HEIGHTS: [f32; 4] = [-0.1, 0.0, 0.15, 0.4];
+/// Water this far (m) over a boat's origin is over its sheer.
+pub const HULL_TOP: f32 = 0.6;
+
+/// Each hull's half breadth (m) at [`HULL_HEIGHTS`], station by station, the rowing boat's then the
+/// sailing boat's: 12 mm inside the planking (`the_hull_sections_follow_the_planking`). The water
+/// draws nothing in them (`water.wesl` `HULL_SECTIONS`, the same numbers).
+pub const HULL_SECTIONS: [[f32; 4]; 2 * HULL_STATIONS] = [
+    [0.018, 0.193, 0.323, 0.388],
+    [0.018, 0.246, 0.398, 0.464],
+    [0.018, 0.296, 0.460, 0.529],
+    [0.018, 0.350, 0.512, 0.586],
+    [0.018, 0.385, 0.549, 0.626],
+    [0.018, 0.418, 0.580, 0.659],
+    [0.018, 0.439, 0.598, 0.677],
+    [0.018, 0.447, 0.603, 0.682],
+    [0.018, 0.443, 0.596, 0.674],
+    [0.018, 0.417, 0.564, 0.639],
+    [0.018, 0.372, 0.516, 0.587],
+    [0.018, 0.317, 0.458, 0.524],
+    [0.018, 0.254, 0.385, 0.449],
+    [0.018, 0.179, 0.298, 0.370],
+    [0.018, 0.109, 0.216, 0.288],
+    [0.000, 0.050, 0.123, 0.196],
+    [0.000, 0.018, 0.026, 0.088],
+    [0.205, 0.343, 0.458, 0.552],
+    [0.258, 0.421, 0.539, 0.642],
+    [0.314, 0.493, 0.616, 0.725],
+    [0.360, 0.545, 0.684, 0.795],
+    [0.401, 0.587, 0.735, 0.848],
+    [0.440, 0.623, 0.779, 0.890],
+    [0.457, 0.639, 0.797, 0.907],
+    [0.466, 0.644, 0.800, 0.909],
+    [0.460, 0.633, 0.783, 0.889],
+    [0.425, 0.591, 0.735, 0.836],
+    [0.382, 0.537, 0.675, 0.769],
+    [0.332, 0.477, 0.594, 0.684],
+    [0.258, 0.397, 0.494, 0.583],
+    [0.186, 0.304, 0.401, 0.479],
+    [0.082, 0.212, 0.294, 0.372],
+    [0.028, 0.112, 0.183, 0.257],
+    [0.028, 0.030, 0.073, 0.133],
+];
+
+/// Where along the bow (m) a hull's sections start and end.
+pub fn hull_span(kind: BoatKind) -> (f32, f32) {
     match kind {
-        BoatKind::Rowing => (1.2, 0.42, -0.25, 0.40),
-        BoatKind::Sailing => (1.85, 0.5, -0.35, 0.55),
+        BoatKind::Rowing => (-1.6, 1.6),
+        BoatKind::Sailing => (-2.32, 2.16),
     }
+}
+
+/// Whether the water leaves out `p`, in the boat's own frame: `inside_hull` in `water.wesl`.
+pub fn hull_holds(kind: BoatKind, p: Vec3) -> bool {
+    let (stern, bow) = hull_span(kind);
+    let u = (p.x - stern) / (bow - stern) * (HULL_STATIONS - 1) as f32;
+    if !(0.0..(HULL_STATIONS - 1) as f32).contains(&u) || p.y >= HULL_TOP {
+        return false;
+    }
+    let first = if kind == BoatKind::Rowing {
+        0
+    } else {
+        HULL_STATIONS
+    };
+    let k = first + u as usize;
+    let at = |i: usize| {
+        HULL_SECTIONS[k][i] + (HULL_SECTIONS[k + 1][i] - HULL_SECTIONS[k][i]) * u.fract()
+    };
+    let [h0, h1, h2, h3] = HULL_HEIGHTS;
+    let part = |a: f32, b: f32| ((p.y - a) / (b - a)).clamp(0.0, 1.0);
+    let mut w = at(0) * part(2.0 * h0 - h1, h0);
+    w += (at(1) - at(0)) * part(h0, h1);
+    w += (at(2) - at(1)) * part(h1, h2);
+    w += (at(3) - at(2)) * part(h2, h3);
+    p.z.abs() < w
+}
+
+/// A drawn hull's two vectors for the water ([`hex_render::water::WaterParams::hulls`]).
+fn hull_clip(kind: BoatKind, tr: &Transform) -> [Vec4; 2] {
+    let fwd = tr.rotation * Vec3::X;
+    let h = Vec2::new(fwd.x, fwd.z).normalize_or(Vec2::X);
+    let pitch = fwd.y.clamp(-1.0, 1.0).asin();
+    let roll = (-(tr.rotation * Vec3::Z).y / pitch.cos())
+        .clamp(-1.0, 1.0)
+        .asin();
+    let first = if kind == BoatKind::Rowing { 0.0 } else { 1.0 };
+    [
+        Vec4::new(tr.translation.x, tr.translation.z, h.x, h.y),
+        Vec4::new(first, pitch, tr.translation.y, roll),
+    ]
 }
 
 /// The boats of the view, re-derived when its water changes.
@@ -70,17 +160,115 @@ pub struct Boats {
     key: Vec<(Axial, String, u8)>,
     epoch: u64,
     seed: u64,
+    /// The boat the player steers, and its position, heading, stroke and helmsman's side before
+    /// the latest tick.
+    player: Option<PlayerBoat>,
+    player_prev: Option<PlayerBoat>,
+    /// The player's helm: x to starboard, y ahead.
+    pub helm: Vec2,
+    /// When the boats were last drawn: the fixed step's fraction (held while the agents pause), the
+    /// water clock and the water's wave count.
+    frac: f32,
+    water_t: f32,
+    waves: u32,
 }
 
 impl Boats {
+    /// The boats of `plan`, with none of the player's.
+    pub fn of(plan: BoatPlan) -> Self {
+        Self {
+            plan,
+            ..Self::default()
+        }
+    }
+
+    pub fn player(&self) -> Option<&PlayerBoat> {
+        self.player.as_ref()
+    }
+
+    /// Gives the player `boat`, in place of any it had.
+    pub fn board(&mut self, boat: PlayerBoat) {
+        self.player_prev = Some(boat.clone());
+        self.player = Some(boat);
+        self.helm = Vec2::ZERO;
+    }
+
+    /// The player's boat is gone; one taken from the plan is the plan's again.
+    pub fn give_up(&mut self) {
+        self.player = None;
+        self.player_prev = None;
+        self.helm = Vec2::ZERO;
+    }
+
+    /// Stops the player's boat where it lies.
+    pub fn moor(&mut self) {
+        self.helm = Vec2::ZERO;
+        if let Some(b) = &mut self.player {
+            (b.speed, b.yaw_rate) = (0.0, 0.0);
+            self.player_prev = self.player.clone();
+        }
+    }
+
+    /// The water as the player's boat meets it.
+    pub fn waters<'a>(&'a self, ground: &'a WalkGround) -> Waters<'a> {
+        Waters {
+            plan: &self.plan,
+            ground: Some(ground),
+            taken: self.player.as_ref().and_then(|b| b.taken),
+        }
+    }
+
+    /// The player's boat as it is drawn this frame.
+    fn player_transform(&self) -> Option<Transform> {
+        let (b, p, h) = self.player_between()?;
+        Some(ride(b.kind, p, h, player_heel(b), |q| {
+            surface_y(&self.plan.cells, q, self.water_t, self.waves)
+        }))
+    }
+
+    /// The player's eye aboard, the boat's drawn heading and the view's tip (rad, up at the bow):
+    /// the seat on the drawn boat. The boat's roll is left out and its pitch damped, which would
+    /// rock the horizon.
+    pub fn player_eye(&self) -> Option<(Vec3, Vec2, f32)> {
+        let tr = self.player_transform()?;
+        let (b, _, h) = self.player_between()?;
+        let was = self
+            .player_prev
+            .as_ref()
+            .map_or(b.seat_side, |q| q.seat_side);
+        let seat = player::seat(b.kind, was + (b.seat_side - was) * self.frac);
+        let across = h.perp() * seat.z + h * seat.x;
+        let pitch = (tr.rotation * Vec3::X).y.clamp(-1.0, 1.0).asin();
+        Some((
+            tr.translation + Vec3::new(across.x, seat.y, across.y),
+            h,
+            0.3 * pitch,
+        ))
+    }
+
+    /// The player's boat with its position and heading between the last two ticks.
+    fn player_between(&self) -> Option<(&PlayerBoat, Vec2, Vec2)> {
+        let b = self.player.as_ref()?;
+        let was = self.player_prev.as_ref().unwrap_or(b);
+        Some((
+            b,
+            was.pos.lerp(b.pos, self.frac),
+            was.heading
+                .lerp(b.heading, self.frac)
+                .normalize_or(b.heading),
+        ))
+    }
+
     /// `play.boats` in the state JSON: every boat's kind, state, cell and world position, and the
     /// landing stages.
     pub fn state_json(&self) -> serde_json::Value {
         let round = |v: f32| (v * 1000.0).round() / 1000.0;
+        let taken = self.player.as_ref().and_then(|b| b.taken);
         let list: Vec<serde_json::Value> = self
             .plan
             .boats
             .iter()
+            .filter(|b| Some(b.id) != taken)
             .map(|b| {
                 let (p, h) = self.plan.pose(b);
                 let c = cell_at(p);
@@ -172,6 +360,10 @@ pub struct SailSwing(HashMap<u64, (f32, f32)>);
 
 pub struct BoatsPlugin;
 
+/// The boats of a frame: after it [`Boats::player_eye`] is on the boat as drawn.
+#[derive(SystemSet, Clone, Copy, Debug, PartialEq, Eq, Hash)]
+pub struct BoatSystems;
+
 impl Plugin for BoatsPlugin {
     fn build(&self, app: &mut App) {
         app.init_resource::<Boats>()
@@ -184,6 +376,7 @@ impl Plugin for BoatsPlugin {
                 Update,
                 (sync, build_parts, draw, lamps::attach, lamps::update)
                     .chain()
+                    .in_set(BoatSystems)
                     .after(PlaySystems)
                     .after(crate::walk::sync),
             );
@@ -233,24 +426,45 @@ pub fn sync(
     let plan = BoatPlan::new(&view.tiles, &catalog.0, view.world_seed);
     boats.prev = plan.poses().iter().map(|p| (p.2, p.3)).collect();
     boats.plan = plan;
+    let same_world = boats.epoch == view.epoch && boats.seed == view.world_seed;
     boats.key = key;
     boats.epoch = view.epoch;
     boats.seed = view.world_seed;
+    // Another world has none of this one's boats; an edit moves it off what was placed on it.
+    // The walk ground is a frame behind the view, so it is left out here: `player` boats clear
+    // what it adds by themselves.
+    let boats = &mut *boats;
+    if let Some(b) = &mut boats.player
+        && (!same_world || !b.refloat(&boats.plan, None))
+    {
+        boats.give_up();
+    }
 }
 
 /// The fixed tick, while the play scenario runs and photo mode has not paused the agents.
 pub fn tick(
     active: Res<ActiveScenario>,
     paused: Res<AgentsPaused>,
+    ground: Option<Res<WalkGround>>,
     mut boats: ResMut<Boats>,
     mut cues: ResMut<BoatCues>,
 ) {
-    if active.0 != Scenario::Play || paused.0 || boats.plan.boats.is_empty() {
+    if active.0 != Scenario::Play
+        || paused.0
+        || (boats.plan.boats.is_empty() && boats.player.is_none())
+    {
         return;
     }
+    let boats = &mut *boats;
     boats.prev = boats.plan.poses().iter().map(|p| (p.2, p.3)).collect();
-    let out = boats.plan.tick();
-    cues.0.extend(out);
+    if let Some(b) = &mut boats.player {
+        boats.player_prev = Some(b.clone());
+        // No drawn tile is ground yet: the hull still sounds the plan's water.
+        let ground = ground.as_deref().filter(|g| !g.is_empty());
+        cues.0.extend(b.tick(&boats.plan, ground, boats.helm));
+    }
+    let hull = boats.player.as_ref().map(PlayerBoat::hull);
+    cues.0.extend(boats.plan.tick_around(hull.as_ref()));
     if cues.0.len() > 64 {
         let n = cues.0.len() - 64;
         cues.0.drain(..n);
@@ -354,35 +568,58 @@ fn build_parts(
 
 // --- The water surface (a CPU port of `water_common.wesl`) ---
 
-fn hash11(n: f32) -> f32 {
-    let x = (n * 127.1 + 31.7).sin() * 43758.547;
-    x - x.floor()
-}
-
 fn smoothstep(e0: f32, e1: f32, x: f32) -> f32 {
     let t = ((x - e0) / (e1 - e0)).clamp(0.0, 1.0);
     t * t * (3.0 - 2.0 * t)
 }
 
-/// The Gerstner sum's height at rest point `p` and time `t` over `count` waves.
-pub fn gerstner_height(p: Vec2, t: f32, count: u32) -> f32 {
+/// Each wave's draw for its heading and its phase, `water_common.wesl`'s numbers.
+pub const WAVE_HEADING: [f32; 8] = [
+    0.96875,
+    0.91534424,
+    0.171875,
+    0.115234375,
+    0.796875,
+    0.8203125,
+    0.59765625,
+    0.08984375,
+];
+pub const WAVE_PHASE: [f32; 8] = [
+    0.37890625, 0.8652344, 0.08984375, 0.9042969, 0.5703125, 0.9140625, 0.8183594, 0.06640625,
+];
+
+/// The Gerstner sum's displacement of rest point `p` at time `t` over `count` waves.
+pub fn gerstner(p: Vec2, t: f32, count: u32) -> Vec3 {
     const WIND_ANGLE: f32 = 2.8;
     const WAVE_L0: f32 = 7.5;
     const WAVE_RATIO: f32 = 0.74;
     const WAVE_AMP_PER_M: f32 = 0.015;
-    let mut y = 0.0;
-    for i in 0..count {
+    const WAVE_STEEPNESS: f32 = 0.8;
+    let mut out = Vec3::ZERO;
+    for i in 0..(count as usize).min(8) {
         let fi = i as f32;
-        let a = WIND_ANGLE + (hash11(fi + 1.0) - 0.5) * 1.4;
+        let a = WIND_ANGLE + (WAVE_HEADING[i] - 0.5) * 1.4;
         let d = Vec2::new(a.cos(), a.sin());
         let l = WAVE_L0 * WAVE_RATIO.powf(fi);
         let k = std::f32::consts::TAU / l;
         let w = (9.81 * k).sqrt();
         let amp = WAVE_AMP_PER_M * l;
-        let f = k * d.dot(p) - w * t + hash11(fi + 7.3) * std::f32::consts::TAU;
-        y += amp * f.sin();
+        let q = (WAVE_STEEPNESS / (k * amp * count as f32)).min(1.0);
+        let f = k * d.dot(p) - w * t + WAVE_PHASE[i] * std::f32::consts::TAU;
+        let (s, c) = f.sin_cos();
+        out += Vec3::new(q * amp * d.x * c, amp * s, q * amp * d.y * c);
     }
-    y
+    out
+}
+
+/// How much of the waves and of the swash the water shows at a sample `calm` by the harbour's works.
+fn damping(s: &WaterSample, calm: f32) -> (f32, f32) {
+    // A harbour basin's calm damps the waves and swash as `water.wesl` does.
+    let keep = (1.0 - (1.0 - crate::harbor::CALM_KEEP) * calm) * (1.0 - s.river);
+    (
+        smoothstep(0.05, 2.5, s.depth) * keep,
+        (1.0 - smoothstep(0.3, 2.5, s.depth)) * keep,
+    )
 }
 
 /// The beach swash (`water_common::swash`).
@@ -403,11 +640,8 @@ pub fn surface_y(
     };
     let field = cw.field();
     let s = field.water(p.x, p.y);
-    // A harbour basin's calm damps the waves and swash as `water.wesl` does.
-    let keep = 1.0 - (1.0 - crate::harbor::CALM_KEEP) * field.calm(p.x, p.y);
-    let atten = smoothstep(0.05, 2.5, s.depth) * (1.0 - s.river) * keep;
-    let wash = (1.0 - smoothstep(0.3, 2.5, s.depth)) * (1.0 - s.river) * keep;
-    field.level() + gerstner_height(p, t, count) * atten + WASH_AMP * swash(s.shore, t) * wash
+    let (atten, wash) = damping(&s, field.calm(p.x, p.y));
+    field.level() + gerstner(p, t, count).y * atten + WASH_AMP * swash(s.shore, t) * wash
 }
 
 /// A boat's transform riding the surface at `p` heading `h`: heaved to the mean of its bow,
@@ -466,6 +700,28 @@ fn same_body(hull: Option<BoatKind>, kind: BoatKind, boat: bool) -> bool {
     }
 }
 
+/// Puts the player's hull first in the water's clip. When that is full, the hull farthest from it
+/// gives up its place.
+fn clip_first(hulls: &mut Vec<(BoatKind, Transform)>, own: (BoatKind, Transform)) {
+    let far = |h: &(BoatKind, Transform)| h.1.translation.distance_squared(own.1.translation);
+    if hulls.len() >= MAX_HULLS
+        && let Some(i) = (0..hulls.len()).max_by(|a, b| far(&hulls[*a]).total_cmp(&far(&hulls[*b])))
+    {
+        hulls.remove(i);
+    }
+    hulls.insert(0, own);
+}
+
+/// How far (rad, + to starboard) the player's boat heels: the sailing boat to leeward with its way.
+fn player_heel(b: &PlayerBoat) -> f32 {
+    match b.kind {
+        BoatKind::Rowing => 0.0,
+        BoatKind::Sailing => {
+            0.1 * b.seat_side * (b.speed / player::handling(b.kind).ahead).max(0.0)
+        }
+    }
+}
+
 fn swing(kind: PartKind, oar: (f32, f32), sail: (f32, f32)) -> Quat {
     let (sweep, dip) = (oar.0.to_radians(), oar.1.to_radians());
     match kind {
@@ -486,7 +742,7 @@ fn draw(
     paused: Res<AgentsPaused>,
     fixed: Res<Time<Fixed>>,
     time: Res<Time>,
-    boats: Res<Boats>,
+    mut boats: ResMut<Boats>,
     kit: Option<Res<PlayKit>>,
     parts: Res<BoatParts>,
     rises: Res<PlayRises>,
@@ -502,18 +758,20 @@ fn draw(
     )>,
     mut part_q: Query<(&BoatPart, &ChildOf, &mut Transform), Without<BoatEntity>>,
     ground: Option<ResMut<WalkGround>>,
-    mut held: Local<f32>,
 ) {
     let pieces = match kit.as_deref() {
         Some(PlayKit::Ready(p)) if active.0 == Scenario::Play => Some(p),
         _ => None,
     };
-    if !paused.0 {
-        *held = fixed.overstep_fraction();
-    }
-    let frac = *held;
     let t = clock.map_or(0.0, |c| c.t);
     let count = water.iter().next().map_or(8, |(_, m)| m.params.wave_count);
+    let boats = boats.bypass_change_detection();
+    if !paused.0 {
+        boats.frac = fixed.overstep_fraction();
+    }
+    (boats.water_t, boats.waves) = (t, count);
+    let boats = &*boats;
+    let frac = boats.frac;
     let cells = &boats.plan.cells;
     // Wanted entities: boats by id, stages by u64::MAX - index.
     let mut want: HashMap<u64, (Transform, BoatKind, Option<(f32, f32, f32, f32)>, bool)> =
@@ -533,7 +791,11 @@ fn draw(
             want.insert(u64::MAX - i as u64, (tr, BoatKind::Rowing, None, shown));
         }
         let dt = time.delta_secs().min(0.1);
+        let taken = boats.player.as_ref().and_then(|b| b.taken);
         for (i, b) in boats.plan.boats.iter().enumerate() {
+            if Some(b.id) == taken {
+                continue;
+            }
             let (p1, h1) = boats.plan.pose(b);
             let (p0, h0) = boats.prev.get(i).copied().unwrap_or((p1, h1));
             let p = p0 + (p1 - p0) * frac;
@@ -566,6 +828,34 @@ fn draw(
                 b.id,
                 (tr, b.kind, Some((oar.0, oar.1, sail.0, sail.1)), shown),
             );
+        }
+        if let (Some(b), Some(tr)) = (&boats.player, boats.player_transform()) {
+            let was = boats.player_prev.as_ref().unwrap_or(b);
+            let (oar, sail) = match b.kind {
+                BoatKind::Rowing => {
+                    // The short way round from the catch.
+                    let step = (b.stroke - was.stroke + 0.5).rem_euclid(1.0) - 0.5;
+                    let phase = (was.stroke + step * frac).rem_euclid(1.0);
+                    let trail = was.trail + (b.trail - was.trail) * frac;
+                    (oar_angles(phase, trail), (0.0, 0.0))
+                }
+                BoatKind::Sailing => {
+                    let wanted = sail_angles(b.heading, b.boom);
+                    let cur = swing_state.0.entry(PLAYER_BOAT).or_insert(wanted);
+                    let step = 70f32.to_radians() * dt;
+                    cur.0 += (wanted.0 - cur.0).clamp(-step, step);
+                    cur.1 += (wanted.1 - cur.1).clamp(-step, step);
+                    ((0.0, 0.0), *cur)
+                }
+            };
+            clip_first(&mut hulls, (b.kind, tr));
+            posed.push((b.kind.piece(), tr));
+            want.insert(
+                PLAYER_BOAT,
+                (tr, b.kind, Some((oar.0, oar.1, sail.0, sail.1)), true),
+            );
+        } else {
+            swing_state.0.remove(&PLAYER_BOAT);
         }
     }
     // Despawn the unwanted; move the rest.
@@ -666,11 +956,7 @@ fn draw(
     let mut packed = [Vec4::ZERO; HULL_SLOTS];
     let n = hulls.len().min(MAX_HULLS);
     for (i, (kind, tr)) in hulls.iter().take(MAX_HULLS).enumerate() {
-        let (hl, hb, off, top) = hull_ellipse(*kind);
-        let fwd = tr.rotation * Vec3::X;
-        let h = Vec2::new(fwd.x, fwd.z).normalize_or(Vec2::X);
-        packed[2 * i] = Vec4::new(tr.translation.x, tr.translation.z, h.x, h.y);
-        packed[2 * i + 1] = Vec4::new(hl, hb, tr.translation.y + top, off);
+        [packed[2 * i], packed[2 * i + 1]] = hull_clip(*kind, tr);
     }
     let stale: Vec<_> = water
         .iter()

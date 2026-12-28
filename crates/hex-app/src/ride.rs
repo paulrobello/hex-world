@@ -1,6 +1,6 @@
 //! Riding a vehicle from walk mode (PRD P8): the mount inside [`WalkSession`]. E (or the `ride`
-//! command) boards the train vehicle in reach, else takes a car ([`crate::drive`]), and gets off
-//! again. While mounted the walker's feet and eye are the vehicle's drawn transform times its seat,
+//! command) boards the train vehicle in reach, else takes a boat ([`crate::helm`]) or a car
+//! ([`crate::drive`]), and gets off again. While mounted the walker's feet and eye are the vehicle's drawn transform times its seat,
 //! and the mouse turns the view as an offset from the vehicle's yaw, so the view turns with the
 //! vehicle.
 //!
@@ -8,6 +8,7 @@
 //! published, so the eye and the drawn vehicle use the same pose in the same frame.
 use bevy::prelude::*;
 use hex_play::{
+    boats::{BoatSystems, Boats},
     ride::{self, NoStepOff, Seat},
     trains::{StockPose, TrainKit, TrainsView, placed},
     walk::WalkGround,
@@ -17,6 +18,7 @@ use hex_render::{ActiveScenario, Scenario};
 use crate::app_plugins::AppSet;
 use crate::drive::{CarRide, Cars};
 use crate::game::{GameEvent, GameState};
+use crate::helm::{self, Bank, BoatOffer, BoatRide};
 use crate::walk::{
     self, EYE_HEIGHT, LOOK_RAD_PER_PX, MAX_PITCH, WalkRequest, WalkSession, Walker, yaw_of_heading,
 };
@@ -26,6 +28,7 @@ use crate::walk::{
 pub enum Mount {
     Train(TrainRide),
     Car(CarRide),
+    Boat(BoatRide),
 }
 
 impl Mount {
@@ -34,13 +37,14 @@ impl Mount {
         match self {
             Mount::Train(_) => "train",
             Mount::Car(_) => "car",
+            Mount::Boat(_) => "boat",
         }
     }
 
     pub fn train(&self) -> Option<&TrainRide> {
         match self {
             Mount::Train(r) => Some(r),
-            Mount::Car(_) => None,
+            Mount::Car(_) | Mount::Boat(_) => None,
         }
     }
 }
@@ -57,10 +61,11 @@ pub struct TrainRide {
 }
 
 /// What E would board: the train vehicle with the seat, or a car of the walker's own.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, PartialEq)]
 pub enum InReach {
     Train { vehicle: u64, train: u64 },
     Car,
+    Boat(BoatOffer),
 }
 
 impl InReach {
@@ -69,6 +74,7 @@ impl InReach {
         match self {
             InReach::Train { .. } => "train",
             InReach::Car => "car",
+            InReach::Boat(_) => "boat",
         }
     }
 
@@ -76,7 +82,15 @@ impl InReach {
     pub fn train(&self) -> Option<(u64, u64)> {
         match *self {
             InReach::Train { vehicle, train } => Some((vehicle, train)),
-            InReach::Car => None,
+            InReach::Car | InReach::Boat(_) => None,
+        }
+    }
+
+    /// The kind of boat it would take.
+    pub fn boat(&self) -> Option<&'static str> {
+        match self {
+            InReach::Boat(b) => Some(b.kind().name()),
+            _ => None,
         }
     }
 }
@@ -101,6 +115,11 @@ pub enum RideRequest {
     },
     /// Driving: turn round in the road.
     TurnRound,
+    /// In a boat: hold the helm (-1 to 1; `None` keeps one as it is).
+    Helm {
+        ahead: Option<f32>,
+        turn: Option<f32>,
+    },
 }
 
 /// The pitch (radians) a rider boards at.
@@ -153,6 +172,8 @@ pub fn sync(
     ground: Res<WalkGround>,
     mut session: ResMut<WalkSession>,
     mut cars: Cars,
+    mut boats: Option<ResMut<Boats>>,
+    mut bank: Local<Bank>,
     mut cams: Query<&mut Transform, hex_render::post::GameCamera>,
 ) {
     let s = &mut *session;
@@ -170,10 +191,20 @@ pub fn sync(
     if !matches!(s.mount, Some(Mount::Car(_))) {
         cars.abandon();
     }
+    if (!walking || !play)
+        && let Some(b) = &mut boats
+        && b.player().is_some()
+    {
+        b.give_up();
+    }
     if !walking {
         return;
     }
     if game.photo_mode {
+        if let (Some(Mount::Boat(r)), Some(b)) = (&mut s.mount, &mut boats) {
+            r.held = Vec2::ZERO;
+            b.helm = Vec2::ZERO;
+        }
         if let Some(Mount::Car(r)) = &mut s.mount {
             r.held = Vec2::ZERO;
             r.getting_out = None;
@@ -189,23 +220,35 @@ pub fn sync(
         if play {
             cars.request_kit();
         }
-        s.in_reach = match near {
-            Some((v, _)) => Some(InReach::Train {
+        // A train, a boat that lies here, a car, a boat brought to the bank: the last is on offer
+        // along every shore, so it gives way to all that is there already.
+        let sea = boats.as_deref().filter(|_| play && !ground.is_empty());
+        s.in_reach = near
+            .map(|(v, _)| InReach::Train {
                 vehicle: v.id,
                 train: v.train,
-            }),
-            None => (play && cars.offers(&s.walker, &ground)).then_some(InReach::Car),
-        };
+            })
+            .or_else(|| helm::in_reach(sea?, &s.walker, &ground).map(InReach::Boat))
+            .or_else(|| (play && cars.offers(&s.walker, &ground)).then_some(InReach::Car))
+            .or_else(|| helm::at_bank(sea?, &s.walker, &ground, &mut bank).map(InReach::Boat));
         if let Some(WalkRequest::Ride(r)) = s.requests.front().copied() {
             s.requests.pop_front();
             match (r, near) {
                 (RideRequest::Toggle | RideRequest::Board, Some((v, seat))) => board(s, v, seat),
-                (RideRequest::Toggle | RideRequest::Board, None) if play => cars.board(s, &ground),
+                (RideRequest::Toggle | RideRequest::Board, None) if play => {
+                    match (s.in_reach, &mut boats) {
+                        (Some(InReach::Boat(offer)), Some(b)) => {
+                            helm::board(b, s, &ground, offer);
+                        }
+                        _ => cars.board(s, &ground),
+                    }
+                }
                 (RideRequest::Toggle | RideRequest::Board, None) => refuse(s, "nothing_in_reach"),
                 (RideRequest::Leave | RideRequest::Look { .. }, _) => refuse(s, "not_riding"),
                 (RideRequest::Drive { .. } | RideRequest::TurnRound, _) => {
                     refuse(s, "not_driving");
                 }
+                (RideRequest::Helm { .. }, _) => refuse(s, "not_steering"),
             }
         }
     }
@@ -219,6 +262,10 @@ pub fn sync(
             }
         },
         Some(Mount::Car(mut r)) => cars.drive_on(s, &mut r, keys, vehicles, &ground),
+        Some(Mount::Boat(mut r)) => match &mut boats {
+            Some(b) => helm::steer_on(b, s, &mut r, keys.helm, &ground),
+            None => s.mount = None,
+        },
         None => {}
     }
     if (was.is_some() || s.mount.is_some())
@@ -246,6 +293,7 @@ fn board(s: &mut WalkSession, v: &StockPose, seat: Seat) {
 pub(crate) fn put_down(s: &mut WalkSession, feet: Vec3) {
     s.mount = None;
     s.driving = None;
+    s.boat = None;
     s.ride_refused = None;
     s.walker = Walker {
         feet,
@@ -288,6 +336,7 @@ fn ride_on(
             WalkRequest::Ride(RideRequest::Drive { .. } | RideRequest::TurnRound) => {
                 refuse(s, "not_driving");
             }
+            WalkRequest::Ride(RideRequest::Helm { .. }) => refuse(s, "not_steering"),
             WalkRequest::Ride(RideRequest::Look { yaw, pitch }) => {
                 if let Some(y) = yaw.filter(|y| y.is_finite()) {
                     r.look = yaw_of_heading(y);
@@ -342,6 +391,7 @@ pub fn add(app: &mut App) {
             .after(walk::sync)
             .after(crate::sim::publish_trains)
             .after(crate::sim::publish_cars)
+            .after(BoatSystems)
             .after(hex_play::walk::sync),
     );
 }

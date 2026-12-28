@@ -6028,6 +6028,10 @@
       "r"
     ],
     "exit": [],
+    "helm": [
+      "ahead",
+      "turn"
+    ],
     "hover": [
       "q",
       "r"
@@ -6576,6 +6580,13 @@
     "hex_world_take_shot"
   ],
   "state": {
+    "boat": [
+      "ahead",
+      "kind",
+      "speed",
+      "stop",
+      "turn"
+    ],
     "bulldoze": [
       "allowed",
       "q",
@@ -6813,8 +6824,10 @@
       "blocked",
       "blocked_by",
       "boards",
+      "boards_boat",
       "boards_train",
       "boards_vehicle",
+      "boat",
       "car_lost",
       "car_paint",
       "cell",

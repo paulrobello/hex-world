@@ -38,7 +38,7 @@ struct WaterParams {
     // wc::rain_ring. 0 under a clear sky, which adds exactly nothing.
     rain: f32,
     // Boat hulls (water.rs `WaterParams::hulls`, hex_play::boats): two per boat, (centre xz,
-    // heading xz) then (half length, half beam, top y, centre offset along the heading).
+    // heading xz) then (kind, pitch, origin y, roll), in radians.
     hulls: array<vec4<f32>, 12>,
     boat_count: u32,
     // The snow that fell (hex_render::surface_weather `snow_accum`, not the season's): a white,
@@ -310,15 +310,79 @@ fn soft_sky(r: vec3<f32>) -> vec3<f32> {
     return vec3(0.0);
 }
 
-// Whether world point `wp` lies inside a boat hull's plan ellipse, below its top.
+// The hulls' half breadths (m) at HULL_HEIGHTS over a boat's origin, by station from stern to bow, the
+// rowing boat's then the sailing boat's (boats.rs, the same names and numbers).
+const HULL_STATIONS: u32 = 17u;
+const HULL_HEIGHTS = vec4(-0.1, 0.0, 0.15, 0.4);
+const HULL_TOP: f32 = 0.6;
+
+// A constant, not a local array: with the table a `var` in `in_hull`, Metal drew the pixels the clip discards.
+const HULL_SECTIONS = array<vec4<f32>, 34>(
+    vec4(0.018, 0.193, 0.323, 0.388),
+    vec4(0.018, 0.246, 0.398, 0.464),
+    vec4(0.018, 0.296, 0.460, 0.529),
+    vec4(0.018, 0.350, 0.512, 0.586),
+    vec4(0.018, 0.385, 0.549, 0.626),
+    vec4(0.018, 0.418, 0.580, 0.659),
+    vec4(0.018, 0.439, 0.598, 0.677),
+    vec4(0.018, 0.447, 0.603, 0.682),
+    vec4(0.018, 0.443, 0.596, 0.674),
+    vec4(0.018, 0.417, 0.564, 0.639),
+    vec4(0.018, 0.372, 0.516, 0.587),
+    vec4(0.018, 0.317, 0.458, 0.524),
+    vec4(0.018, 0.254, 0.385, 0.449),
+    vec4(0.018, 0.179, 0.298, 0.370),
+    vec4(0.018, 0.109, 0.216, 0.288),
+    vec4(0.000, 0.050, 0.123, 0.196),
+    vec4(0.000, 0.018, 0.026, 0.088),
+    vec4(0.205, 0.343, 0.458, 0.552),
+    vec4(0.258, 0.421, 0.539, 0.642),
+    vec4(0.314, 0.493, 0.616, 0.725),
+    vec4(0.360, 0.545, 0.684, 0.795),
+    vec4(0.401, 0.587, 0.735, 0.848),
+    vec4(0.440, 0.623, 0.779, 0.890),
+    vec4(0.457, 0.639, 0.797, 0.907),
+    vec4(0.466, 0.644, 0.800, 0.909),
+    vec4(0.460, 0.633, 0.783, 0.889),
+    vec4(0.425, 0.591, 0.735, 0.836),
+    vec4(0.382, 0.537, 0.675, 0.769),
+    vec4(0.332, 0.477, 0.594, 0.684),
+    vec4(0.258, 0.397, 0.494, 0.583),
+    vec4(0.186, 0.304, 0.401, 0.479),
+    vec4(0.082, 0.212, 0.294, 0.372),
+    vec4(0.028, 0.112, 0.183, 0.257),
+    vec4(0.028, 0.030, 0.073, 0.133),
+);
+
+// Whether point `p` of a boat's own frame (bow +x, starboard +z) lies in the hull of kind `kind`.
+fn in_hull(kind: u32, p: vec3<f32>) -> bool {
+    let span = select(vec2(-1.6, 1.6), vec2(-2.32, 2.16), kind == 1u);
+    let u = (p.x - span.x) / (span.y - span.x) * f32(HULL_STATIONS - 1u);
+    if (u < 0.0 || u >= f32(HULL_STATIONS - 1u) || p.y >= HULL_TOP) {
+        return false;
+    }
+    let k = kind * HULL_STATIONS + u32(u);
+    let s = mix(HULL_SECTIONS[k], HULL_SECTIONS[k + 1u], fract(u));
+    let h = HULL_HEIGHTS;
+    let part = clamp((vec4(p.y) - vec4(2.0 * h.x - h.y, h.xyz)) / vec4(h.y - h.x, h.yzw - h.xyz), vec4(0.0), vec4(1.0));
+    return abs(p.z) < dot(vec4(s.x, s.yzw - s.xyz), part);
+}
+
+// Whether world point `wp` lies inside a boat's hull, in its frame as drawn: heading, pitch, roll.
 fn inside_hull(wp: vec3<f32>) -> bool {
     for (var i = 0u; i < min(water.boat_count, 6u); i++) {
         let a = water.hulls[2u * i];
         let b = water.hulls[2u * i + 1u];
-        let d = wp.xz - a.xy;
-        let x = (dot(d, a.zw) - b.w) / b.x;
-        let z = dot(d, vec2(-a.w, a.z)) / b.y;
-        if (x * x + z * z < 1.0 && wp.y < b.z) {
+        let d = vec3(wp.x - a.x, wp.y - b.z, wp.z - a.y);
+        if (dot(d, d) > 9.0) {
+            continue;
+        }
+        let along = dot(d.xz, a.zw);
+        let side = dot(d.xz, vec2(-a.w, a.z));
+        let x = along * cos(b.y) + d.y * sin(b.y);
+        let up = d.y * cos(b.y) - along * sin(b.y);
+        let p = vec3(x, up * cos(b.w) + side * sin(b.w), side * cos(b.w) - up * sin(b.w));
+        if (in_hull(u32(b.x), p)) {
             return true;
         }
     }

@@ -46,6 +46,8 @@ pub struct DriveKeys {
     pub pedals: Option<Vec2>,
     /// Presses of the exit keys: -1 one exit to the left, 1 to the right.
     pub steer: i32,
+    /// In a boat: the helm (x to starboard, y ahead), while any of its keys is down.
+    pub helm: Option<Vec2>,
 }
 
 /// `state().walk.driving`.
@@ -386,6 +388,7 @@ impl Cars<'_, '_> {
                 WalkRequest::Ride(RideRequest::Board) | WalkRequest::Step { .. } => {
                     refuse(s, "riding");
                 }
+                WalkRequest::Ride(RideRequest::Helm { .. }) => refuse(s, "not_steering"),
                 WalkRequest::Ride(RideRequest::Look { yaw, pitch }) => {
                     if let Some(y) = yaw.filter(|y| y.is_finite()) {
                         r.look = yaw_of_heading(y);

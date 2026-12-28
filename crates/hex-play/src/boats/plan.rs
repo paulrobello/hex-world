@@ -37,6 +37,7 @@ use std::collections::{BTreeMap, BTreeSet};
 use bevy::math::Vec2;
 use hex_core::{Axial, HEX_RADIUS, NetworkKind, TileCatalog, TileDef, cell_seed};
 
+use super::player;
 use crate::{
     boids::plan::{FishWorld, Rng, cell_at},
     harbor,
@@ -728,6 +729,8 @@ pub struct BoatPlan {
     pub routes: Vec<Line>,
     pub stages: Vec<Stage>,
     pub boats: Vec<Boat>,
+    /// The bridge tiles over the rivers: too low for a boat ([`bridge`]).
+    pub bridges: BTreeSet<Axial>,
     /// Ticks run.
     pub ticks: u64,
 }
@@ -781,6 +784,11 @@ impl BoatPlan {
             .collect();
         let mut plan = BoatPlan {
             cells: cells.clone(),
+            bridges: cells
+                .iter()
+                .filter(|(_, w)| catalog.get(&w.tile.tile).is_some_and(bridge))
+                .map(|(c, _)| *c)
+                .collect(),
             runs,
             ..Default::default()
         };
@@ -989,11 +997,21 @@ impl BoatPlan {
 
     /// Advances every moving boat one tick, returning the cues it asks for.
     pub fn tick(&mut self) -> Vec<BoatCue> {
+        self.tick_around(None)
+    }
+
+    /// [`BoatPlan::tick`] round the player's boat: the boat it was taken from lies still, and a
+    /// boat whose way its hull bars holds where it is.
+    pub fn tick_around(&mut self, player: Option<&PlayerHull>) -> Vec<BoatCue> {
         self.ticks += 1;
         let dt = TICK_SECONDS;
         let mut cues = vec![];
         let stages = &self.stages;
         for b in &mut self.boats {
+            if player.is_some_and(|p| p.taken == Some(b.id)) {
+                continue;
+            }
+            let before = player.map(|_| (b.motion.clone(), cues.len()));
             match &mut b.motion {
                 Motion::Rowing(r) => {
                     let runs = &self.runs;
@@ -1078,6 +1096,21 @@ impl BoatPlan {
                 }
                 _ => {}
             }
+            if let (Some(hull), Some((was, heard))) = (player, before) {
+                let at = |m: &Motion| pose_of(stages, &self.runs, &self.routes, m);
+                let ((p0, _), (p1, h1)) = (at(&was), at(&b.motion));
+                let nearer = p1.distance_squared(hull.at) < p0.distance_squared(hull.at);
+                if nearer
+                    && player::overlap(&player::hull(b.kind, p1, h1, HOLD_GAP), &hull.poly) > 0.0
+                {
+                    b.motion = was;
+                    cues.truncate(heard);
+                    // Its oars trail while it waits.
+                    if let Motion::Rowing(r) = &mut b.motion {
+                        r.trail = (r.trail + dt / TRAIL_SECONDS).min(1.0);
+                    }
+                }
+            }
         }
         cues
     }
@@ -1095,14 +1128,30 @@ impl BoatPlan {
 
     /// A boat's world XZ and unit heading on the current tick.
     pub fn pose(&self, b: &Boat) -> (Vec2, Vec2) {
-        match &b.motion {
-            Motion::Moored { stage } => self.stages[*stage].mooring(),
-            Motion::Anchored { pos, heading } | Motion::Berthed { pos, heading, .. } => {
-                (*pos, *heading)
-            }
-            Motion::Rowing(r) => rower_pose(&self.runs[r.run].line, r),
-            Motion::Sailing(s) => self.routes[s.route].at(s.s),
+        pose_of(&self.stages, &self.runs, &self.routes, &b.motion)
+    }
+}
+
+/// The player's boat as the others see it.
+#[derive(Clone, Debug, PartialEq)]
+pub struct PlayerHull {
+    pub at: Vec2,
+    pub poly: Vec<Vec2>,
+    /// The plan boat it was, if any.
+    pub taken: Option<u64>,
+}
+
+/// How far (m) round its hull a moving boat keeps clear of the player's.
+pub const HOLD_GAP: f32 = 0.7;
+
+fn pose_of(stages: &[Stage], runs: &[Run], routes: &[Line], m: &Motion) -> (Vec2, Vec2) {
+    match m {
+        Motion::Moored { stage } => stages[*stage].mooring(),
+        Motion::Anchored { pos, heading } | Motion::Berthed { pos, heading, .. } => {
+            (*pos, *heading)
         }
+        Motion::Rowing(r) => rower_pose(&runs[r.run].line, r),
+        Motion::Sailing(s) => routes[s.route].at(s.s),
     }
 }
 

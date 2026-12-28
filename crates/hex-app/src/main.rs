@@ -19,6 +19,7 @@ mod drive;
 mod exit_guard;
 mod frame_cap;
 mod game;
+mod helm;
 #[cfg(not(target_arch = "wasm32"))]
 mod offscreen;
 mod persist;

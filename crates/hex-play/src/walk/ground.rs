@@ -924,6 +924,16 @@ impl WalkGround {
         self.sample(p).map_or(0.0, |(_, d)| d)
     }
 
+    /// The footprints that never move on the tile under `p` and those round it: no herd, boat or
+    /// person.
+    pub fn fixed_obstacles(&self, p: Vec2) -> impl Iterator<Item = &Obstacle> {
+        let cell = cell_at(p);
+        std::iter::once(cell)
+            .chain((0..6).map(move |e| cell.neighbor(e)))
+            .filter_map(|c| self.obstacles.get(&c))
+            .flatten()
+    }
+
     /// The obstacle a body at `p` overlaps, if any.
     pub fn obstacle(&self, p: Vec2) -> Option<&Obstacle> {
         let cell = cell_at(p);

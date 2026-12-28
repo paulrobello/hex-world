@@ -216,9 +216,11 @@ pub fn glow_mesh(half_len: f32, half_width: f32, peak: f32) -> Mesh {
 pub fn attach(
     mut commands: Commands,
     assets: Res<BoatLampAssets>,
-    boats: Query<(Entity, &BoatHull), Without<BoatLamps>>,
+    boats: Query<(Entity, &BoatHull, &super::BoatEntity), Without<BoatLamps>>,
 ) {
-    for (e, hull) in &boats {
+    for (e, hull, id) in &boats {
+        // From aboard, the flat glow would cut through the floor and the bank alongside.
+        let glows = id.0 != super::player::PLAYER_BOAT;
         let rig = rig(hull.0);
         commands.entity(e).insert(BoatLamps).with_children(|p| {
             p.spawn((BoatLampRig, Transform::IDENTITY, Visibility::Hidden))
@@ -240,6 +242,9 @@ pub fn attach(
                                 .with_scale(Vec3::new(1.0, height, 1.0)),
                             NotShadowCaster,
                         ));
+                    }
+                    if !glows {
+                        return;
                     }
                     r.spawn((
                         BoatGlow,

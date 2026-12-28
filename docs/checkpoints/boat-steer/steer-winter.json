@@ -1,0 +1,23 @@
+[
+  {"cmd": "load", "path": "docs/checkpoints/boats-play/boats.hexworld"},
+  {"cmd": "wait", "frames": 900},
+  {"cmd": "walk", "on": true, "pointer_lock": null},
+  {"cmd": "wait", "frames": 5},
+  {"cmd": "set_season", "season": "winter", "turn": false, "auto": false, "length": null},
+  {"cmd": "wait", "frames": 900},
+  {"cmd": "walk_to", "x": 41.569, "z": 28.2, "heading": 0, "pitch": -25},
+  {"cmd": "wait", "frames": 40},
+  {"cmd": "ride", "on": null},
+  {"cmd": "wait", "frames": 20},
+  {"cmd": "helm", "ahead": 1, "turn": 0},
+  {"cmd": "wait", "frames": 160},
+  {"cmd": "dump_state", "name": "boat-winter"},
+  {"cmd": "screenshot", "name": "boat-winter"},
+  {"cmd": "wait", "frames": 3},
+  {"cmd": "ride_look", "yaw": 180, "pitch": -10},
+  {"cmd": "wait", "frames": 3},
+  {"cmd": "dump_state", "name": "boat-winter-wake"},
+  {"cmd": "screenshot", "name": "boat-winter-wake"},
+  {"cmd": "wait", "frames": 3},
+  {"cmd": "exit"}
+]
