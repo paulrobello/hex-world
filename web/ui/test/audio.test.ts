@@ -13,6 +13,14 @@ import {
   BOAT_OAR_VOICES,
   BOAT_RATE_SPREAD,
   type BoatEvent,
+  STEP_AHEAD_S,
+  STEP_CUE,
+  STEP_WALKERS,
+  type StepState,
+  stepGain,
+  stepIdle,
+  stepStep,
+  type Walker,
   type BoatState,
   boatIdle,
   boatInRange,
@@ -254,6 +262,8 @@ test("biomes come from the catalog edges", () => {
   assert.equal(b("beach"), "coast");
   assert.equal(b("ocean"), "coast");
   assert.equal(b("house_cluster"), "town");
+  assert.equal(b("town_street"), "town");
+  assert.equal(b("town_junction"), "town");
   const cues = (id: string) => {
     const t = schema.catalog.tiles.find((x) => x.id === id)!;
     return emitterCues(t.id, t.edges);
@@ -583,6 +593,7 @@ test("one-shot rows: bees at flower tiles, forest birds and leaves at forest til
       ["wheat-rustle", "wheat-rustle", [20, 60], 3, 0.3],
       ["well-windlass", "well-windlass", [40, 110], 3, 0.25],
       ["town-murmur", "town-murmur", [30, 80], 3, 0.25],
+      ["town-street", "town-street", [25, 70], 3, 0.2],
       ["harbor-gulls", "harbor-gulls", [25, 70], 3, 0.25],
       ["harbor-rope", "harbor-rope", [30, 80], 3, 0.2],
       ["factory-works", "factory-works", [35, 90], 3, 0.2],
@@ -1051,10 +1062,11 @@ test("the stone well's windlass: a quiet, rare row at house_cluster tiles over a
   assert.deepEqual(tile && [tile.q, tile.r], [0, 0], "a well in range, not one four steps out");
 });
 
-test("town murmur: an ambience one-shot pool at houses, the bakery and the station, never a loop", () => {
+test("town murmur: an ambience one-shot pool at houses, the bakery, the station and town streets, never a loop", () => {
   const row = rowNamed("town-murmur");
-  assert.deepEqual([...oneShotDefs(row, schema.catalog.tiles)].sort(), ["bakery", "house_cluster", "rail_station"]);
-  assert.deepEqual([...TOWN_MURMUR_TILES].sort(), ["bakery", "house_cluster", "rail_station"]);
+  const where = ["bakery", "house_cluster", "rail_station", "town_junction", "town_street"];
+  assert.deepEqual([...oneShotDefs(row, schema.catalog.tiles)].sort(), where);
+  assert.deepEqual([...TOWN_MURMUR_TILES].sort(), where);
   const variants = manifest.cues.filter((c) => c.pool === "town-murmur");
   assert.ok(variants.length >= 4, `several variants (${variants.length})`);
   assert.deepEqual(
@@ -1693,4 +1705,93 @@ test("weather and factory cues: decoded ambience one-shots routed by the runtime
   assert.deepEqual([...oneShotDefs(works, schema.catalog.tiles)], ["factory"]);
   assert.ok(works.level <= rowNamed("windmill-creak").level, "soft: no louder than the windmill");
   assert.equal(stingerFamily("factory", ["Road", "Grass", "Grass", "Road", "Grass", "Grass"]), "town", "FQ5 O1");
+});
+
+// ---------- Footsteps and street sounds (P6 towns) ----------
+
+const onFoot: View = { camera: [0, 1.6, 0], focus: [0, 0, 0], zoom: 1.6, radius: 16 };
+const walkerAt = (index: number, x: number, over: Partial<Walker> = {}): Walker => ({
+  home: [2, -1],
+  index,
+  pos: [x, 0],
+  speed: 1,
+  phase: 0,
+  stride: 1.2,
+  opacity: 1,
+  ...over,
+});
+const STEPS = ["step-a", "step-b", "step-c"];
+const steps = (st: StepState, now: number, w: Walker[], v = onFoot, gate: OneShotGate = null) =>
+  stepStep(st, now, w, v, gate, STEPS, () => 0.5);
+
+test("footsteps and street sounds: decoded ambience one-shots, approved by the owner's ear", () => {
+  for (const [pool, n] of [
+    ["town-step", 5],
+    ["town-street", 4],
+  ] as const) {
+    const variants = manifest.cues.filter((c) => c.pool === pool);
+    assert.equal(variants.length, n, `${pool} variants`);
+    for (const c of variants) {
+      assert.ok(c.status === "mastered" && !c.loop && c.playback === "decode", `${c.id} is a decoded one-shot`);
+      assert.equal(busOf(c), "ambience", `${c.id} plays on the ambience bus`);
+      assert.deepEqual(c.events, [], `${c.id} is routed by the runtime`);
+    }
+    assert.equal(poolGate(pool, null), null, `${pool} plays, approved by the owner 2026-12-27`);
+  }
+  const row = rowNamed("town-street");
+  assert.deepEqual([...oneShotDefs(row, schema.catalog.tiles)].sort(), ["town_junction", "town_street"]);
+  assert.ok(!ONE_SHOTS.some((r) => r.pool === STEP_CUE.pool), "footsteps follow people, never a timer");
+});
+
+test("footsteps: every foot of a walking person lands once, on time, never the same variant twice running", () => {
+  const [speed, stride, dt] = [1, 1.2, 0.1];
+  let st = stepIdle();
+  const at: number[] = [];
+  const cues: string[] = [];
+  for (let i = 0; i < 100; i++) {
+    const t = i * dt;
+    const r = steps(st, t, [walkerAt(0, 2, { speed, stride, phase: (0.1 + (t * speed) / stride) % 1 })]);
+    st = r.state;
+    for (const p of r.play) {
+      assert.ok(p.at >= t && p.at <= t + STEP_AHEAD_S, "scheduled ahead, never late");
+      at.push(p.at);
+      cues.push(p.cue);
+    }
+  }
+  // Half a cycle is 0.6 s: feet land at 0.48, 1.08, ... and the last update, at 9.9 s, schedules the one at 10.08 s.
+  assert.equal(at.length, 17);
+  at.forEach((t, i) => {
+    close(t, 0.48 + 0.6 * i);
+  });
+  assert.ok(cues.every((c, i) => i === 0 || c !== cues[i - 1]));
+  assert.equal(st.plays, 17);
+});
+
+test("footsteps: silent for people who stand, fade out or are far away, from above and while held back", () => {
+  const due = { phase: 0.45 };
+  assert.equal(steps(stepIdle(), 0, [walkerAt(0, 2, due)]).play.length, 1);
+  for (const [why, w] of [
+    ["standing", walkerAt(0, 2, { ...due, speed: 0 })],
+    ["stopping", walkerAt(0, 2, { ...due, speed: 0.2 })],
+    ["fading", walkerAt(0, 2, { ...due, opacity: 0.3 })],
+    ["far", walkerAt(0, STEP_CUE.range + 1, due)],
+  ] as const)
+    assert.equal(steps(stepIdle(), 0, [w]).play.length, 0, why);
+  const above: View = { camera: [0, 60, 80], focus: [0, 0, 0], zoom: 100, radius: 16 };
+  const high = steps(stepIdle(), 0, [walkerAt(0, 2, due)], above);
+  assert.deepEqual([high.play.length, high.state.gatedBy], [0, "out-of-range"]);
+  const held = steps(stepIdle(), 0, [walkerAt(0, 2, due)], onFoot, "owner-pending");
+  assert.deepEqual([held.play.length, held.state.gatedBy], [0, "owner-pending"]);
+});
+
+test("footsteps: only the nearest few people are heard, the nearest loudest", () => {
+  const crowd = [9, 3, 7, 1, 5].map((x, i) => walkerAt(i, x, { phase: 0.45 }));
+  const r = steps(stepIdle(), 0, crowd);
+  assert.equal(r.play.length, STEP_WALKERS);
+  assert.deepEqual(
+    r.play.map((p) => p.x),
+    [1, 3, 5],
+  );
+  assert.ok(stepGain(1, 0, onFoot) > stepGain(5, 0, onFoot) && stepGain(5, 0, onFoot) > 0);
+  assert.equal(stepGain(STEP_CUE.range, 0, onFoot), 0);
 });

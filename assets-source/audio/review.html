@@ -28,8 +28,125 @@ button { font:inherit; font-size:13px; padding:6px 10px; border-radius:6px; bord
 measured on the WebM by <code>make audio-master</code>. Loop cues have a gapless Web Audio player that loops at the
 manifest loop points, as the game will; the plain player's <code>loop</code> attribute can gap between repeats in some browsers.
 Serve the repo root over http (<code>python3 -m http.server</code>) for the gapless player.</p>
-<p class=lead>Generation attempts logged: 120 of 120. No owner approval pending.</p>
-<h2>Round 13: new one-shot pools to audition</h2><p class=lead>Owner, 2026-12-24, after listening again: &quot;shop-bell-1 sounds like more of a digital beeping&quot; and &quot;shop-bell-2 has a weird reverb&quot; (read as shop-bell-3, the second bell on this page). Three replacement takes of a real, dry, hand-sized brass bell. All three were approved by the owner 2026-12-24 and play in the pool; the two old bells are retired.</p><h2>New one-shot pool: shop-bell (3 variants)</h2><p class=lead>A small shop-door bell, one ElevenLabs take each, high-passed at 250 Hz. shop-bell-1 to -3 were retired by the owner (see each retiredNote); shop-bell-4 to -6 were approved 2026-12-24. Not on a timer: the game rings one 1.2 s after a car parks at a bakery (its door closes first), at the spot, within 3 hex steps of the focus, at level 0.35. The floor numbers are the owner's 2026-10-14 criterion: the quietest interior 50 ms windows at least 40 dB under the loudest, and not a hiss.</p><p><button onclick="randomVariant(this, 'shop-bell')">Play a random variant</button> <span class=meta data-now='shop-bell'></span></p><div class=grid data-pool='shop-bell'><div class=card><h3>shop-bell-4</h3>
+<p class=lead>Generation attempts logged: 128 of 128. No owner approval pending.</p>
+<h2>Round 14: new one-shot pools to audition</h2><p class=lead>Owner, 2026-12-27 (TMQ2 O1): footsteps for the townspeople and a few quiet street sounds, approved by the owner the same day (&quot;sounds approved&quot;).</p><h2>New one-shot pool: town-step (5 variants)</h2><p class=lead>One footstep each, five steps cut from one ElevenLabs take (town-step-5&#x27;s retake, attempt 128), high-passed at 70 Hz and gated. The game plays one as each foot of the three nearest walking townspeople lands, within 18 m of the camera, at level 0.6 and at each person&#x27;s own pitch. Approved by the owner 2026-12-27. The floor numbers are the owner's 2026-10-14 criterion: the quietest interior 50 ms windows at least 40 dB under the loudest, and not a hiss.</p><p><button onclick="randomVariant(this, 'town-step')">Play a random variant</button> <span class=meta data-now='town-step'></span></p><div class=grid data-pool='town-step'><div class=card><h3>town-step-2</h3>
+<p class=meta>ambience · 1 ch · decode · events: none (continuous emitter or bed)</p>
+<audio controls preload=none><source src="../../assets/audio/ambience/town-step-2.webm" type="audio/webm; codecs=opus"><source src="../../assets/audio/ambience/town-step-2.m4a" type="audio/mp4"></audio>
+
+<div class=nums><span>length <b>0.50 s</b></span>
+<span>WebM <b>-28.2 LUFS</b> / <b>-2.0 dBTP</b></span>
+<span>m4a <b>-28.2</b> / <b>-2.0</b></span>
+<span>source <b>-32.5 LUFS</b></span>
+<span>runtime <b>12 KB</b></span></div>
+<p class=meta>limited 0.5 dB on 4.0% of 20 ms windows</p><div class=nums><span>webm floor <b>87.5 dB</b> under peak (pass), &lt;1.5k 58.8% · 1.5–9k 18.5% · &gt;9k 22.7%</span><span>m4a floor <b>87.7 dB</b> under peak (pass), &lt;1.5k 57.4% · 1.5–9k 18.8% · &gt;9k 23.9%</span></div><p class=meta>Use: One footstep of the town-step pool: positional at a townsperson as their foot lands, near the camera only, on the ambience bus, or on demand (hexWorld.audio.play).</p>
+<details><summary>Prompt and generation</summary><p>Foley, close microphone, dry: single slow footsteps of ordinary leather shoes on dry stone paving slabs, one step every second. Each step is a light natural heel-then-toe tap with a little grit under the sole, crisp but soft. Complete silence between steps. No high heels, no boots, no bass thump, no echo, no reverb, no voices, no music.</p><p>prompt influence 0.75</p>
+<p>ElevenLabs · eleven_text_to_sound_v2 · attempt 128 ·
+id <code>0aca5963ea0b31ae0203476303b22448</code> · <a href="ambience/town-step-5/town-step-5.mp3">source</a></p></details>
+</div><div class=card><h3>town-step-3</h3>
+<p class=meta>ambience · 1 ch · decode · events: none (continuous emitter or bed)</p>
+<audio controls preload=none><source src="../../assets/audio/ambience/town-step-3.webm" type="audio/webm; codecs=opus"><source src="../../assets/audio/ambience/town-step-3.m4a" type="audio/mp4"></audio>
+
+<div class=nums><span>length <b>0.50 s</b></span>
+<span>WebM <b>-28.0 LUFS</b> / <b>-2.2 dBTP</b></span>
+<span>m4a <b>-28.0</b> / <b>-2.1</b></span>
+<span>source <b>-32.5 LUFS</b></span>
+<span>runtime <b>13 KB</b></span></div>
+<p class=meta>limited 0.5 dB on 4.0% of 20 ms windows</p><div class=nums><span>webm floor <b>83.3 dB</b> under peak (pass), &lt;1.5k 86.9% · 1.5–9k 4.6% · &gt;9k 8.5%</span><span>m4a floor <b>90.1 dB</b> under peak (pass), &lt;1.5k 37.6% · 1.5–9k 24.2% · &gt;9k 38.3%</span></div><p class=meta>Use: One footstep of the town-step pool: positional at a townsperson as their foot lands, near the camera only, on the ambience bus, or on demand (hexWorld.audio.play).</p>
+<details><summary>Prompt and generation</summary><p>Foley, close microphone, dry: single slow footsteps of ordinary leather shoes on dry stone paving slabs, one step every second. Each step is a light natural heel-then-toe tap with a little grit under the sole, crisp but soft. Complete silence between steps. No high heels, no boots, no bass thump, no echo, no reverb, no voices, no music.</p><p>prompt influence 0.75</p>
+<p>ElevenLabs · eleven_text_to_sound_v2 · attempt 128 ·
+id <code>0aca5963ea0b31ae0203476303b22448</code> · <a href="ambience/town-step-5/town-step-5.mp3">source</a></p></details>
+</div><div class=card><h3>town-step-4</h3>
+<p class=meta>ambience · 1 ch · decode · events: none (continuous emitter or bed)</p>
+<audio controls preload=none><source src="../../assets/audio/ambience/town-step-4.webm" type="audio/webm; codecs=opus"><source src="../../assets/audio/ambience/town-step-4.m4a" type="audio/mp4"></audio>
+
+<div class=nums><span>length <b>0.50 s</b></span>
+<span>WebM <b>-28.6 LUFS</b> / <b>-2.1 dBTP</b></span>
+<span>m4a <b>-28.6</b> / <b>-2.0</b></span>
+<span>source <b>-32.5 LUFS</b></span>
+<span>runtime <b>13 KB</b></span></div>
+<p class=meta>limited 1.8 dB on 4.0% of 20 ms windows</p><div class=nums><span>webm floor <b>78.7 dB</b> under peak (pass), &lt;1.5k 83.8% · 1.5–9k 6.5% · &gt;9k 9.8%</span><span>m4a floor <b>84.6 dB</b> under peak (pass), &lt;1.5k 35.8% · 1.5–9k 26.3% · &gt;9k 37.9%</span></div><p class=meta>Use: One footstep of the town-step pool: positional at a townsperson as their foot lands, near the camera only, on the ambience bus, or on demand (hexWorld.audio.play).</p>
+<details><summary>Prompt and generation</summary><p>Foley, close microphone, dry: single slow footsteps of ordinary leather shoes on dry stone paving slabs, one step every second. Each step is a light natural heel-then-toe tap with a little grit under the sole, crisp but soft. Complete silence between steps. No high heels, no boots, no bass thump, no echo, no reverb, no voices, no music.</p><p>prompt influence 0.75</p>
+<p>ElevenLabs · eleven_text_to_sound_v2 · attempt 128 ·
+id <code>0aca5963ea0b31ae0203476303b22448</code> · <a href="ambience/town-step-5/town-step-5.mp3">source</a></p></details>
+</div><div class=card><h3>town-step-6</h3>
+<p class=meta>ambience · 1 ch · decode · events: none (continuous emitter or bed)</p>
+<audio controls preload=none><source src="../../assets/audio/ambience/town-step-6.webm" type="audio/webm; codecs=opus"><source src="../../assets/audio/ambience/town-step-6.m4a" type="audio/mp4"></audio>
+
+<div class=nums><span>length <b>0.50 s</b></span>
+<span>WebM <b>-28.6 LUFS</b> / <b>-1.8 dBTP</b></span>
+<span>m4a <b>-28.7</b> / <b>-2.0</b></span>
+<span>source <b>-32.5 LUFS</b></span>
+<span>runtime <b>14 KB</b></span></div>
+<p class=meta>limited 2.0 dB on 4.0% of 20 ms windows</p><div class=nums><span>webm floor <b>80.1 dB</b> under peak (pass), &lt;1.5k 81.6% · 1.5–9k 7.6% · &gt;9k 10.8%</span><span>m4a floor <b>83.0 dB</b> under peak (pass), &lt;1.5k 62.9% · 1.5–9k 15.3% · &gt;9k 21.7%</span></div><p class=meta>Use: One footstep of the town-step pool: positional at a townsperson as their foot lands, near the camera only, on the ambience bus, or on demand (hexWorld.audio.play).</p>
+<details><summary>Prompt and generation</summary><p>Foley, close microphone, dry: single slow footsteps of ordinary leather shoes on dry stone paving slabs, one step every second. Each step is a light natural heel-then-toe tap with a little grit under the sole, crisp but soft. Complete silence between steps. No high heels, no boots, no bass thump, no echo, no reverb, no voices, no music.</p><p>prompt influence 0.75</p>
+<p>ElevenLabs · eleven_text_to_sound_v2 · attempt 128 ·
+id <code>0aca5963ea0b31ae0203476303b22448</code> · <a href="ambience/town-step-5/town-step-5.mp3">source</a></p></details>
+</div><div class=card><h3>town-step-5</h3>
+<p class=meta>ambience · 1 ch · decode · events: none (continuous emitter or bed)</p>
+<audio controls preload=none><source src="../../assets/audio/ambience/town-step-5.webm" type="audio/webm; codecs=opus"><source src="../../assets/audio/ambience/town-step-5.m4a" type="audio/mp4"></audio>
+
+<div class=nums><span>length <b>0.50 s</b></span>
+<span>WebM <b>-28.9 LUFS</b> / <b>-2.0 dBTP</b></span>
+<span>m4a <b>-28.9</b> / <b>-2.0</b></span>
+<span>source <b>-32.5 LUFS</b></span>
+<span>runtime <b>14 KB</b></span></div>
+<p class=meta>limited 1.9 dB on 4.0% of 20 ms windows</p><div class=nums><span>webm floor <b>80.9 dB</b> under peak (pass), &lt;1.5k 85.0% · 1.5–9k 7.0% · &gt;9k 8.0%</span><span>m4a floor <b>85.6 dB</b> under peak (pass), &lt;1.5k 62.7% · 1.5–9k 15.3% · &gt;9k 22.0%</span></div><p class=meta>Use: One footstep of the town-step pool: positional at a townsperson as their foot lands, near the camera only, on the ambience bus, or on demand (hexWorld.audio.play).</p>
+<details><summary>Prompt and generation</summary><p>Foley, close microphone, dry: single slow footsteps of ordinary leather shoes on dry stone paving slabs, one step every second. Each step is a light natural heel-then-toe tap with a little grit under the sole, crisp but soft. Complete silence between steps. No high heels, no boots, no bass thump, no echo, no reverb, no voices, no music.</p><p>prompt influence 0.75</p>
+<p>ElevenLabs · eleven_text_to_sound_v2 · attempt 128 ·
+id <code>0aca5963ea0b31ae0203476303b22448</code> · <a href="ambience/town-step-5/town-step-5.mp3">source</a></p></details>
+</div></div><h2>New one-shot pool: town-street (4 variants)</h2><p class=lead>Occasional street sounds: a milk can set down (1), a sash window closing (2), a crate of apples (3) and pigeons taking off (4). The game plays one at a town street or junction within 3 hex steps of the focus every 25-70 s, at level 0.2. Approved by the owner 2026-12-27. The floor numbers are the owner's 2026-10-14 criterion: the quietest interior 50 ms windows at least 40 dB under the loudest, and not a hiss.</p><p><button onclick="randomVariant(this, 'town-street')">Play a random variant</button> <span class=meta data-now='town-street'></span></p><div class=grid data-pool='town-street'><div class=card><h3>town-street-1</h3>
+<p class=meta>ambience · 1 ch · decode · events: none (continuous emitter or bed)</p>
+<audio controls preload=none><source src="../../assets/audio/ambience/town-street-1.webm" type="audio/webm; codecs=opus"><source src="../../assets/audio/ambience/town-street-1.m4a" type="audio/mp4"></audio>
+
+<div class=nums><span>length <b>2.00 s</b></span>
+<span>WebM <b>-16.0 LUFS</b> / <b>-1.5 dBTP</b></span>
+<span>m4a <b>-16.1</b> / <b>-2.0</b></span>
+<span>source <b>-38.8 LUFS</b></span>
+<span>runtime <b>57 KB</b></span></div>
+<p class=meta>limited 13.6 dB on 7.0% of 20 ms windows</p><div class=nums><span>webm floor <b>43.8 dB</b> under peak (pass), &lt;1.5k 86.4% · 1.5–9k 12.4% · &gt;9k 1.2%</span><span>m4a floor <b>43.6 dB</b> under peak (pass), &lt;1.5k 86.7% · 1.5–9k 12.2% · &gt;9k 1.1%</span></div><p class=meta>Use: One street sound (milk can) of the town-street pool: positional at a town_street or town_junction tile within 3 hex steps of the camera focus, at random, on the ambience bus, or on demand (hexWorld.audio.play).</p>
+<details><summary>Prompt and generation</summary><p>Foley, dry: a small metal milk can is set down gently on a stone doorstep: one soft dull metal clunk and a tiny rattle of its loose lid, then silence. Warm and low, a short distance away. Not bright, no ringing, no crash, no echo, no reverb, no footsteps, no voices, no music.</p><p>prompt influence 0.7</p>
+<p>ElevenLabs · eleven_text_to_sound_v2 · attempt 127 ·
+id <code>47b395af8bb8245b21d9b3a821408466</code> · <a href="ambience/town-street-1/town-street-1.mp3">source</a></p></details>
+</div><div class=card><h3>town-street-2</h3>
+<p class=meta>ambience · 1 ch · decode · events: none (continuous emitter or bed)</p>
+<audio controls preload=none><source src="../../assets/audio/ambience/town-street-2.webm" type="audio/webm; codecs=opus"><source src="../../assets/audio/ambience/town-street-2.m4a" type="audio/mp4"></audio>
+
+<div class=nums><span>length <b>2.32 s</b></span>
+<span>WebM <b>-16.0 LUFS</b> / <b>-2.0 dBTP</b></span>
+<span>m4a <b>-16.0</b> / <b>-2.4</b></span>
+<span>source <b>-31.6 LUFS</b></span>
+<span>runtime <b>64 KB</b></span></div>
+<p class=meta>limited 8.8 dB on 4.3% of 20 ms windows</p><div class=nums><span>webm floor <b>62.6 dB</b> under peak (pass), &lt;1.5k 98.7% · 1.5–9k 1.2% · &gt;9k 0.1%</span><span>m4a floor <b>63.1 dB</b> under peak (pass), &lt;1.5k 98.8% · 1.5–9k 1.1% · &gt;9k 0.1%</span></div><p class=meta>Use: One street sound (window) of the town-street pool: positional at a town_street or town_junction tile within 3 hex steps of the camera focus, at random, on the ambience bus, or on demand (hexWorld.audio.play).</p>
+<details><summary>Prompt and generation</summary><p>Foley, dry: an old wooden sash window is slid shut in a house across a quiet street: a short soft wooden slide, then one dull low wooden thump as it closes. Warm and muffled. No squeak, no screech, no glass rattle, no echo, no reverb, no voices, no music. Silence before and after.</p><p>prompt influence 0.7</p>
+<p>ElevenLabs · eleven_text_to_sound_v2 · attempt 124 ·
+id <code>e770954150b098eb550b97342f9e35fc</code> · <a href="ambience/town-street-2/town-street-2.mp3">source</a></p></details>
+</div><div class=card><h3>town-street-3</h3>
+<p class=meta>ambience · 1 ch · decode · events: none (continuous emitter or bed)</p>
+<audio controls preload=none><source src="../../assets/audio/ambience/town-street-3.webm" type="audio/webm; codecs=opus"><source src="../../assets/audio/ambience/town-street-3.m4a" type="audio/mp4"></audio>
+
+<div class=nums><span>length <b>2.23 s</b></span>
+<span>WebM <b>-16.5 LUFS</b> / <b>-1.5 dBTP</b></span>
+<span>m4a <b>-16.5</b> / <b>-2.0</b></span>
+<span>source <b>-24.9 LUFS</b></span>
+<span>runtime <b>58 KB</b></span></div>
+<p class=meta>limited 10.4 dB on 1.8% of 20 ms windows</p><div class=nums><span>webm floor <b>67.1 dB</b> under peak (pass), &lt;1.5k 96.3% · 1.5–9k 3.2% · &gt;9k 0.4%</span><span>m4a floor <b>66.9 dB</b> under peak (pass), &lt;1.5k 96.5% · 1.5–9k 3.1% · &gt;9k 0.4%</span></div><p class=meta>Use: One street sound (crate) of the town-street pool: positional at a town_street or town_junction tile within 3 hex steps of the camera focus, at random, on the ambience bus, or on demand (hexWorld.audio.play).</p>
+<details><summary>Prompt and generation</summary><p>Foley, dry: a shopkeeper sets a wooden crate of apples down on stone paving: one soft wooden knock, then a brief gentle tumble of a few apples settling, then silence. Warm and low, a short distance away. No crash, no echo, no reverb, no voices, no music.</p><p>prompt influence 0.7</p>
+<p>ElevenLabs · eleven_text_to_sound_v2 · attempt 125 ·
+id <code>f947250a6bec3ade4980b85fa824d7e4</code> · <a href="ambience/town-street-3/town-street-3.mp3">source</a></p></details>
+</div><div class=card><h3>town-street-4</h3>
+<p class=meta>ambience · 1 ch · decode · events: none (continuous emitter or bed)</p>
+<audio controls preload=none><source src="../../assets/audio/ambience/town-street-4.webm" type="audio/webm; codecs=opus"><source src="../../assets/audio/ambience/town-street-4.m4a" type="audio/mp4"></audio>
+
+<div class=nums><span>length <b>2.08 s</b></span>
+<span>WebM <b>-16.3 LUFS</b> / <b>-1.4 dBTP</b></span>
+<span>m4a <b>-16.3</b> / <b>-1.9</b></span>
+<span>source <b>-26.1 LUFS</b></span>
+<span>runtime <b>57 KB</b></span></div>
+<p class=meta>limited 7.3 dB on 2.9% of 20 ms windows</p><div class=nums><span>webm floor <b>68.2 dB</b> under peak (pass), &lt;1.5k 92.2% · 1.5–9k 5.8% · &gt;9k 2.0%</span><span>m4a floor <b>68.0 dB</b> under peak (pass), &lt;1.5k 92.4% · 1.5–9k 5.7% · &gt;9k 2.0%</span></div><p class=meta>Use: One street sound (pigeons) of the town-street pool: positional at a town_street or town_junction tile within 3 hex steps of the camera focus, at random, on the ambience bus, or on demand (hexWorld.audio.play).</p>
+<details><summary>Prompt and generation</summary><p>Two pigeons take off from a rooftop: a short burst of soft, feathery wing flaps, about one second, moving away and fading into silence. Natural and close to dry. No cooing, no other birds, no echo, no reverb, no wind, no voices, no music.</p><p>prompt influence 0.6</p>
+<p>ElevenLabs · eleven_text_to_sound_v2 · attempt 126 ·
+id <code>92f9c9e04c3583481395258d47811b2f</code> · <a href="ambience/town-street-4/town-street-4.mp3">source</a></p></details>
+</div></div><h2>Earlier one-shot pools</h2><h2>One-shot pool: shop-bell (3 variants)</h2><p class=lead>A small shop-door bell, one ElevenLabs take each, high-passed at 250 Hz. shop-bell-1 to -3 were retired by the owner (see each retiredNote); shop-bell-4 to -6 were approved 2026-12-24. Not on a timer: the game rings one 1.2 s after a car parks at a bakery (its door closes first), at the spot, within 3 hex steps of the focus, at level 0.35. The floor numbers are the owner's 2026-10-14 criterion: the quietest interior 50 ms windows at least 40 dB under the loudest, and not a hiss.</p><p><button onclick="randomVariant(this, 'shop-bell')">Play a random variant</button> <span class=meta data-now='shop-bell'></span></p><div class=grid data-pool='shop-bell'><div class=card><h3>shop-bell-4</h3>
 <p class=meta>ambience · 1 ch · decode · events: none (continuous emitter or bed)</p>
 <audio controls preload=none><source src="../../assets/audio/ambience/shop-bell-4.webm" type="audio/webm; codecs=opus"><source src="../../assets/audio/ambience/shop-bell-4.m4a" type="audio/mp4"></audio>
 
@@ -68,7 +185,7 @@ id <code>abb69a12e7a54633a85f743f9bbd7e60</code> · <a href="ambience/shop-bell-
 <details><summary>Prompt and generation</summary><p>A hand-sized antique brass bell shaken twice by hand, recorded very close in a small carpeted room: clattering clapper strikes with a warm, slightly dull metallic body and a short natural decay. Uneven timing, real metal on metal. Completely dry, no echo, no reverb, not a synthesizer, not a phone or a beep.</p><p>prompt influence 0.7</p>
 <p>ElevenLabs · eleven_text_to_sound_v2 · attempt 120 ·
 id <code>1ce6dd7af196e748edefab0ad2db2def</code> · <a href="ambience/shop-bell-6/shop-bell-6.mp3">source</a></p></details>
-</div></div><h2>Earlier one-shot pools</h2><h2>One-shot pool: volcano-rumble (1 variants)</h2><p class=lead> The floor numbers are the owner's 2026-10-14 criterion: the quietest interior 50 ms windows at least 40 dB under the loudest, and not a hiss.</p><p><button onclick="randomVariant(this, 'volcano-rumble')">Play a random variant</button> <span class=meta data-now='volcano-rumble'></span></p><div class=grid data-pool='volcano-rumble'><div class=card><h3>volcano-rumble-1</h3>
+</div></div><h2>One-shot pool: volcano-rumble (1 variants)</h2><p class=lead> The floor numbers are the owner's 2026-10-14 criterion: the quietest interior 50 ms windows at least 40 dB under the loudest, and not a hiss.</p><p><button onclick="randomVariant(this, 'volcano-rumble')">Play a random variant</button> <span class=meta data-now='volcano-rumble'></span></p><div class=grid data-pool='volcano-rumble'><div class=card><h3>volcano-rumble-1</h3>
 <p class=meta>ambience · 1 ch · decode · events: none (continuous emitter or bed)</p>
 <audio controls preload=none><source src="../../assets/audio/ambience/volcano-rumble-1.webm" type="audio/webm; codecs=opus"><source src="../../assets/audio/ambience/volcano-rumble-1.m4a" type="audio/mp4"></audio>
 

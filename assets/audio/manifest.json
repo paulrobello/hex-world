@@ -2237,6 +2237,249 @@
         }
       },
       "provenance": "assets-source/audio/ambience/shop-bell-6/provenance.json"
+    },
+    {
+      "id": "town-step-2",
+      "kind": "ambience",
+      "class": "step",
+      "status": "mastered",
+      "pool": "town-step",
+      "events": [],
+      "playback": "decode",
+      "channels": 1,
+      "loop": null,
+      "durationSeconds": 0.5,
+      "decodedBytes": 96000,
+      "targetLufs": -28.0,
+      "files": {
+        "webm": {
+          "path": "ambience/town-step-2.webm",
+          "sha256": "1ff09091fb712332481af713ec244f8e59775a04bdf3da80c79e496006d1a4f8",
+          "bytes": 4590
+        },
+        "m4a": {
+          "path": "ambience/town-step-2.m4a",
+          "sha256": "a10b2b9b0e86e9d965d501db245ab43c33f34e4f65968957270ffc53d3aac694",
+          "bytes": 7829
+        }
+      },
+      "provenance": "assets-source/audio/ambience/town-step-2/provenance.json"
+    },
+    {
+      "id": "town-step-3",
+      "kind": "ambience",
+      "class": "step",
+      "status": "mastered",
+      "pool": "town-step",
+      "events": [],
+      "playback": "decode",
+      "channels": 1,
+      "loop": null,
+      "durationSeconds": 0.5,
+      "decodedBytes": 96000,
+      "targetLufs": -28.0,
+      "files": {
+        "webm": {
+          "path": "ambience/town-step-3.webm",
+          "sha256": "01d3762715ef763c0417a30eb003a26680d9e0717d84ef9b9a1c2ef542403574",
+          "bytes": 4661
+        },
+        "m4a": {
+          "path": "ambience/town-step-3.m4a",
+          "sha256": "b5122d9ee969335c0b8fec16fda9a10d61c50689f15ac63a8996e00a06074620",
+          "bytes": 8683
+        }
+      },
+      "provenance": "assets-source/audio/ambience/town-step-3/provenance.json"
+    },
+    {
+      "id": "town-step-4",
+      "kind": "ambience",
+      "class": "step",
+      "status": "mastered",
+      "pool": "town-step",
+      "events": [],
+      "playback": "decode",
+      "channels": 1,
+      "loop": null,
+      "durationSeconds": 0.5,
+      "decodedBytes": 96000,
+      "targetLufs": -28.0,
+      "files": {
+        "webm": {
+          "path": "ambience/town-step-4.webm",
+          "sha256": "e998d5e19611f81254c70441f3dd042c5148c6023771c3ecb12ee0ea479cffdf",
+          "bytes": 4219
+        },
+        "m4a": {
+          "path": "ambience/town-step-4.m4a",
+          "sha256": "2aca970ad1397e6544cf6f376eb3aeab9a9f759afd4ea562f68a25a6857c53af",
+          "bytes": 9291
+        }
+      },
+      "provenance": "assets-source/audio/ambience/town-step-4/provenance.json"
+    },
+    {
+      "id": "town-step-6",
+      "kind": "ambience",
+      "class": "step",
+      "status": "mastered",
+      "pool": "town-step",
+      "events": [],
+      "playback": "decode",
+      "channels": 1,
+      "loop": null,
+      "durationSeconds": 0.5,
+      "decodedBytes": 96000,
+      "targetLufs": -28.0,
+      "files": {
+        "webm": {
+          "path": "ambience/town-step-6.webm",
+          "sha256": "9fc7762014636d90a1b3625f4d7754966d58373e82898d69d84ee634e8b674c7",
+          "bytes": 4713
+        },
+        "m4a": {
+          "path": "ambience/town-step-6.m4a",
+          "sha256": "7d3ae33596958416af4b1b7f0ed31daddba5fe32369fd70cc947a4d190c695f3",
+          "bytes": 9706
+        }
+      },
+      "provenance": "assets-source/audio/ambience/town-step-6/provenance.json"
+    },
+    {
+      "id": "town-step-5",
+      "kind": "ambience",
+      "class": "step",
+      "status": "mastered",
+      "pool": "town-step",
+      "events": [],
+      "playback": "decode",
+      "channels": 1,
+      "loop": null,
+      "durationSeconds": 0.5,
+      "decodedBytes": 96000,
+      "targetLufs": -28.0,
+      "files": {
+        "webm": {
+          "path": "ambience/town-step-5.webm",
+          "sha256": "0dfaac665e1dcc8e46492a8ac64f069cbad5029a900f09d0a417fd404c02fe21",
+          "bytes": 4286
+        },
+        "m4a": {
+          "path": "ambience/town-step-5.m4a",
+          "sha256": "488077a74c3d2450c79f2d78170991718d8e6124b0e3fcb03f419cd9f6bbcf61",
+          "bytes": 9962
+        }
+      },
+      "provenance": "assets-source/audio/ambience/town-step-5/provenance.json"
+    },
+    {
+      "id": "town-street-1",
+      "kind": "ambience",
+      "class": "sfx",
+      "status": "mastered",
+      "pool": "town-street",
+      "events": [],
+      "playback": "decode",
+      "channels": 1,
+      "loop": null,
+      "durationSeconds": 2.0,
+      "decodedBytes": 384000,
+      "targetLufs": -16.0,
+      "files": {
+        "webm": {
+          "path": "ambience/town-street-1.webm",
+          "sha256": "43d337bd73ad0fd49eb40e80ca683f7a26a3e0d288b082c7090c2e54ed30fb92",
+          "bytes": 17244
+        },
+        "m4a": {
+          "path": "ambience/town-street-1.m4a",
+          "sha256": "27766ebd40986ccfaf9d166ec104c4052bf1635bcae1eafec5e8e2a8036fb7fd",
+          "bytes": 41290
+        }
+      },
+      "provenance": "assets-source/audio/ambience/town-street-1/provenance.json"
+    },
+    {
+      "id": "town-street-2",
+      "kind": "ambience",
+      "class": "sfx",
+      "status": "mastered",
+      "pool": "town-street",
+      "events": [],
+      "playback": "decode",
+      "channels": 1,
+      "loop": null,
+      "durationSeconds": 2.315937,
+      "decodedBytes": 444660,
+      "targetLufs": -16.0,
+      "files": {
+        "webm": {
+          "path": "ambience/town-street-2.webm",
+          "sha256": "7cb1bce83fa1669a31d293d10441025962640a359a1f07fb25d09708a22e6134",
+          "bytes": 18413
+        },
+        "m4a": {
+          "path": "ambience/town-street-2.m4a",
+          "sha256": "e9403a6decc3761865a4d375cd9cb6ca73440fd3c2933fa54ef953b3fa29fddb",
+          "bytes": 47015
+        }
+      },
+      "provenance": "assets-source/audio/ambience/town-street-2/provenance.json"
+    },
+    {
+      "id": "town-street-3",
+      "kind": "ambience",
+      "class": "sfx",
+      "status": "mastered",
+      "pool": "town-street",
+      "events": [],
+      "playback": "decode",
+      "channels": 1,
+      "loop": null,
+      "durationSeconds": 2.233667,
+      "decodedBytes": 428864,
+      "targetLufs": -16.0,
+      "files": {
+        "webm": {
+          "path": "ambience/town-street-3.webm",
+          "sha256": "8dc189a3aa30c8fc91ea81ab7203a43af59822d9b3b21da2c6cece7a0262d789",
+          "bytes": 16853
+        },
+        "m4a": {
+          "path": "ambience/town-street-3.m4a",
+          "sha256": "42cf667069b54e66f379858d3de0c410e826e4d392c8b137d7d0216531bdafb1",
+          "bytes": 42286
+        }
+      },
+      "provenance": "assets-source/audio/ambience/town-street-3/provenance.json"
+    },
+    {
+      "id": "town-street-4",
+      "kind": "ambience",
+      "class": "sfx",
+      "status": "mastered",
+      "pool": "town-street",
+      "events": [],
+      "playback": "decode",
+      "channels": 1,
+      "loop": null,
+      "durationSeconds": 2.078292,
+      "decodedBytes": 399032,
+      "targetLufs": -16.0,
+      "files": {
+        "webm": {
+          "path": "ambience/town-street-4.webm",
+          "sha256": "21270b402babfab366d5d920d06d9439fce39a830fbd53ee62442e6ff240a620",
+          "bytes": 15263
+        },
+        "m4a": {
+          "path": "ambience/town-street-4.m4a",
+          "sha256": "49137627eaec4b84c3910567e57b5a2940b6ee1afb5074ec58aa69c6c5528593",
+          "bytes": 43086
+        }
+      },
+      "provenance": "assets-source/audio/ambience/town-street-4/provenance.json"
     }
   ],
   "candidates": []

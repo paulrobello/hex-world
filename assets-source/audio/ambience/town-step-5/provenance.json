@@ -1,0 +1,227 @@
+{
+  "cueId": "town-step-5",
+  "kind": "ambience",
+  "class": "step",
+  "version": 1,
+  "use": "One footstep of the town-step pool: positional at a townsperson as their foot lands, near the camera only, on the ambience bus, or on demand (hexWorld.audio.play).",
+  "events": [],
+  "loop": null,
+  "playback": "decode",
+  "channels": 1,
+  "provider": {
+    "name": "ElevenLabs",
+    "endpoint": "POST /v1/sound-generation",
+    "model": "eleven_text_to_sound_v2",
+    "subscription": "ElevenLabs Starter (paid, owner account; tier from GET /v1/user/subscription)",
+    "outputFormat": "mp3_44100_128"
+  },
+  "prompt": "Foley, close microphone, dry: single slow footsteps of ordinary leather shoes on dry stone paving slabs, one step every second. Each step is a light natural heel-then-toe tap with a little grit under the sole, crisp but soft. Complete silence between steps. No high heels, no boots, no bass thump, no echo, no reverb, no voices, no music.",
+  "promptFile": null,
+  "parameters": {
+    "text": "Foley, close microphone, dry: single slow footsteps of ordinary leather shoes on dry stone paving slabs, one step every second. Each step is a light natural heel-then-toe tap with a little grit under the sole, crisp but soft. Complete silence between steps. No high heels, no boots, no bass thump, no echo, no reverb, no voices, no music.",
+    "model_id": "eleven_text_to_sound_v2",
+    "duration_seconds": 6.0,
+    "prompt_influence": 0.75
+  },
+  "generation": {
+    "id": "0aca5963ea0b31ae0203476303b22448",
+    "generatedAt": "2026-12-27T23:38:44+00:00",
+    "attempt": 128,
+    "creditsCharged": 60,
+    "record": {
+      "path": "assets-source/audio/ambience/town-step-5/generation.json",
+      "sha256": "dc490d4f9a027b67865b878121ec6c41f2ce8a0935e77d13476e0c5835bef1c7",
+      "bytes": 2196
+    }
+  },
+  "source": {
+    "path": "assets-source/audio/ambience/town-step-5/town-step-5.mp3",
+    "sha256": "b64fd710c5dda8e4dc26669062dbf8ed257c2bd37cd1aa9256ce74ca1d0a598b",
+    "bytes": 97009,
+    "codec": "mp3",
+    "sampleRate": 44100,
+    "channels": 2,
+    "durationSeconds": 6.0
+  },
+  "loudness": {
+    "targetLufs": -28.0,
+    "toleranceLu": 1.0,
+    "truePeakCeilingDb": -1.0,
+    "masterTruePeakDb": -2.0,
+    "before": {
+      "integrated": -32.5,
+      "lra": 2.7,
+      "truePeak": -2.0
+    },
+    "master": {
+      "integrated": -28.9,
+      "lra": 0.0,
+      "truePeak": -2.0
+    },
+    "after": {
+      "webm": {
+        "integrated": -28.9,
+        "lra": 0.0,
+        "truePeak": -2.0
+      },
+      "m4a": {
+        "integrated": -28.9,
+        "lra": 0.0,
+        "truePeak": -2.0
+      }
+    }
+  },
+  "processing": [
+    {
+      "step": "decode",
+      "to": "48000 Hz float, 1 ch",
+      "fold": "pan=mono|c0=0.5*c0+0.5*c1"
+    },
+    {
+      "step": "filter",
+      "spec": {
+        "highpassHz": 70,
+        "stages": 2
+      },
+      "chain": "highpass=f=70:poles=2,highpass=f=70:poles=2",
+      "circularPadFrames": 0
+    },
+    {
+      "step": "cut",
+      "startSeconds": 5.15,
+      "seconds": 0.5,
+      "fadeInSeconds": 0.01,
+      "fadeOutSeconds": 0.2,
+      "frames": 24000
+    },
+    {
+      "step": "gate",
+      "thresholdDbBelowPeak": 24,
+      "ratio": 4,
+      "rangeDb": 40,
+      "attackMs": 2,
+      "releaseMs": 60,
+      "peakWindowDb": -21.7,
+      "thresholdDb": -45.7,
+      "closedPct": 87.4
+    },
+    {
+      "step": "loudness",
+      "pass1": {
+        "integrated": -30.8,
+        "lra": 0.0,
+        "truePeak": -2.9
+      },
+      "targetLufs": -28.0,
+      "gainDb": 2.8,
+      "requiredPeakReductionDb": 1.9,
+      "mode": "limited",
+      "limiterInputGainDb": 10.0,
+      "limiterPasses": 4,
+      "limiterCeilingDb": -2.5,
+      "windowsOverCeilingPct": 4.0
+    },
+    {
+      "step": "settle",
+      "trimDb": 0.5
+    },
+    {
+      "step": "encode-webm",
+      "bitrate": "64k"
+    },
+    {
+      "step": "encode-m4a",
+      "bitrate": "160k"
+    }
+  ],
+  "master": {
+    "path": "target/audio-master/ambience/town-step-5.wav",
+    "sha256": "9baf71ca254fae02b5834eb5f43f4bd18e14ae2e4e54040f08aa131374a60ae1",
+    "frames": 24000,
+    "sampleRate": 48000,
+    "format": "WAV float32 (target/, not committed; rebuilt by make audio-master)"
+  },
+  "runtime": [
+    {
+      "path": "assets/audio/ambience/town-step-5.webm",
+      "sha256": "0dfaac665e1dcc8e46492a8ac64f069cbad5029a900f09d0a417fd404c02fe21",
+      "bytes": 4286,
+      "codec": "opus",
+      "bitrate": "64k",
+      "channels": 1,
+      "sampleRate": 48000,
+      "durationSeconds": 0.508,
+      "decodedFrames": 24000,
+      "loudness": {
+        "integrated": -28.9,
+        "lra": 0.0,
+        "truePeak": -2.0
+      },
+      "floor": {
+        "peakWindowDb": -20.0,
+        "floorDb": -100.9,
+        "floorBelowPeakDb": 80.9,
+        "floorBandPct": {
+          "below1500": 85.0,
+          "1500to9k": 7.0,
+          "above9k": 8.0
+        },
+        "interiorWindows": 5,
+        "problems": []
+      },
+      "command": "ffmpeg -nostdin -y -v error -i target/audio-master/ambience/town-step-5.wav -map_metadata -1 -fflags +bitexact -flags:a +bitexact -ac 1 -ar 48000 -c:a libopus -b:a 64k -vbr on -compression_level 10 -application audio -frame_duration 20 assets/audio/ambience/town-step-5.webm"
+    },
+    {
+      "path": "assets/audio/ambience/town-step-5.m4a",
+      "sha256": "488077a74c3d2450c79f2d78170991718d8e6124b0e3fcb03f419cd9f6bbcf61",
+      "bytes": 9962,
+      "codec": "aac",
+      "bitrate": "160k",
+      "channels": 1,
+      "sampleRate": 48000,
+      "durationSeconds": 0.5,
+      "decodedFrames": 24000,
+      "loudness": {
+        "integrated": -28.9,
+        "lra": 0.0,
+        "truePeak": -2.0
+      },
+      "floor": {
+        "peakWindowDb": -19.9,
+        "floorDb": -105.6,
+        "floorBelowPeakDb": 85.6,
+        "floorBandPct": {
+          "below1500": 62.7,
+          "1500to9k": 15.3,
+          "above9k": 22.0
+        },
+        "interiorWindows": 5,
+        "problems": []
+      },
+      "command": "ffmpeg -nostdin -y -v error -i target/audio-master/ambience/town-step-5.wav -map_metadata -1 -fflags +bitexact -flags:a +bitexact -ac 1 -ar 48000 -c:a aac -b:a 160k -movflags +faststart assets/audio/ambience/town-step-5.m4a"
+    }
+  ],
+  "decodedBytes": 96000,
+  "toolVersions": {
+    "ffmpeg": "9.1",
+    "libavcodec": "63.24.100",
+    "libavformat": "63.16.100",
+    "libavfilter": "12.8.100",
+    "libopus": "1.6.1",
+    "aacEncoder": "ffmpeg native aac",
+    "python": "3.15.3",
+    "scripts": {
+      "scripts/audio/audio_lib.py": "1b2e937c201c0e7f363d058a534fc68cd7d30b1997b34adda7f6156fed9bcd6d",
+      "scripts/audio/master.py": "5d94a6bf79d3808c47a53ce1c4904d465720ea98d42d7a519d13d2a5be576bc9",
+      "scripts/audio/review.py": "9946ab0c0bc4fcd1db813ab40ec94d97484a0b211997d9b0815b688ed2f5fbff"
+    }
+  },
+  "license": "Generated with the owner's paid ElevenLabs Starter subscription. Per PRD D21 the owner holds the rights to this audio, so it is committed to the public Hex World repository and served from hex-world.pardev.net. Rights basis: the owner's D21 attestation; the provider's current terms were not re-verified by the mastering script.",
+  "deviation": null,
+  "approvals": {
+    "technical": "make audio-check",
+    "creative": "owner audition 2026-12-27 (https://artifacts.pardev.net/a/01a2b9ef3eda764bb19cfaea0172d16d, round 14)",
+    "rights": "owner attestation, PRD D21",
+    "owner": "approved (Paul Robello, 2026-12-27: \"sounds approved\")"
+  }
+}

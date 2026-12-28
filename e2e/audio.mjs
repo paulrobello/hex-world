@@ -282,6 +282,15 @@ try {
   const murmur = await playCue("town-murmur");
   check(murmurs.includes(murmur.played) && murmur.pool === "town-murmur" && houses.some((h) => same(murmur.at, h.q, h.r)),
     `play("town-murmur") sounds a variant at a house ${JSON.stringify(murmur)}`);
+  // Footsteps (P6 towns): the pool is decoded and plays on demand; with no town tile in play none is due.
+  const stepIds = manifest.cues.filter((c) => c.pool === "town-step").map((c) => c.id);
+  a = await audio();
+  check(stepIds.length === 5 && JSON.stringify(a.steps.variants) === JSON.stringify(stepIds) && a.steps.plays === 0,
+    `footsteps armed ${JSON.stringify(a.steps)}`);
+  for (const pool of ["town-step", "town-street"]) {
+    const p = await playCue(pool);
+    check(manifest.cues.some((c) => c.pool === pool && c.id === p.played), `play("${pool}") sounds a variant ${JSON.stringify(p)}`);
+  }
   const pools =Object.fromEntries(["car-start", "car-door", "car-drive"]
     .map((p) => [p, manifest.cues.filter((c) => c.pool === p && c.status === "mastered").map((c) => c.id)]));
   a = await audio();
@@ -330,6 +339,30 @@ try {
     check(f.gain > 0 && f.gain <= 0.45, `${f.id} at focus-mix gain ${f.gain}`);
   check(a.trains.voices.length <= 3, `never more than three train voices (${a.trains.voices.length})`);
   check(a.recent.every((f) => !f.id.startsWith("train-")), "train cues stay out of the event-cue history");
+
+  // Footsteps (P6 towns, owner 2026-12-27): on foot on a town street, the steps of the people near the player
+  // sound as their feet land, each at its own time and never the same variant twice running for one person; from
+  // the building view none does.
+  await cmd({ cmd: "new_world" });
+  await waitFor(async () => (await tiles()) === 1, "a new world for the town");
+  await cmd([{ cmd: "select_tile", id: "town_street" }, { cmd: "place", q: 1, r: 0 }]);
+  await waitFor(async () => (await play()).folk.list.filter((p) => p.opacity === 1).length >= 4, "people are out on the street", 30_000);
+  const above = (await audio()).steps.plays;
+  await page.waitForTimeout(1500);
+  a = await audio();
+  check(a.steps.plays === above && a.steps.gatedBy === "out-of-range", `no footstep from the building view ${JSON.stringify(a.steps)}`);
+  await cmd({ cmd: "walk", on: true, pointer_lock: false });
+  const someone = (await play()).folk.list[0];
+  await cmd({ cmd: "walk_to", x: someone.pos[0], z: someone.pos[1], heading: null, pitch: null });
+  await waitFor(async () => (await audio()).steps.plays >= above + 8, "footsteps play beside the player", 30_000);
+  a = await audio();
+  save("footsteps", { steps: a.steps, folk: (await play()).folk, walk: await page.evaluate(() => window.hexWorld.state().walk) });
+  check(a.steps.recent.every((f) => a.steps.variants.includes(f.id) && f.gain > 0 && f.gain <= 0.7), "each at a footstep's gain");
+  for (const who of new Set(a.steps.recent.map((f) => f.walker))) {
+    const own = a.steps.recent.filter((f) => f.walker === who);
+    check(own.every((f, i) => i === 0 || (f.t - own[i - 1].t > 0.4 && f.id !== own[i - 1].id)), `${who} steps one foot at a time`);
+  }
+  await cmd({ cmd: "walk", on: false, pointer_lock: null });
 
   // The New world title (owner A37 O1): the Worlds sheet's New world plays title-theme over the start meadow,
   // photo mode still takes over from it, and the first tile fades it into meadow-day after its 30 s dwell.

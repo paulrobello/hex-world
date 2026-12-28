@@ -615,7 +615,7 @@ Page https://artifacts.pardev.net/a/01a2b947b7b874b091d301635d511021. Card `01a2
 
 ## Town sounds (2026-12-27)
 
-Page https://artifacts.pardev.net/a/01a2b9ef3eda764bb19cfaea0172d16d. Branch `town-sounds`, not merged. Card `01a2b9dccc3d`. **Waiting on the owner.**
+Page https://artifacts.pardev.net/a/01a2b9ef3eda764bb19cfaea0172d16d. Card `01a2b9dccc3d`. **Answered 2026-12-27** ("sounds approved"): TSR1 and TSR2 O1. TSQ1 was not answered on its own, so the level stays as in the previews.
 
 - **TSR1.** Footsteps, five. O1 approve all (recommended) / O2 reject, with what is wrong.
 - **TSR2.** Street sounds: milk can, window, apple crate, pigeons. O1 approve all four (recommended) / O2 name the ones to reject.

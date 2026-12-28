@@ -757,6 +757,7 @@ mod schema {
         );
         crate::control::extend_play_orbit(&mut place, Some(&view));
         place["volcanoes"] = hex_play::volcano::Volcanoes::sample().state_json();
+        place["folk"] = hex_play::folk::Folk::sample().state_json();
         g.apply(Action::SetTool(Tool::Bulldoze));
         g.apply(Action::Hover(Some(Axial::new(1, 0))));
         let bulldoze = g.state_json();
@@ -815,6 +816,8 @@ mod schema {
             "time_of_day": keys(&place["time_of_day"]),
             "weather": keys(&place["weather"]),
             "volcano": keys(&place["volcanoes"][0]),
+            "folk": keys(&place["folk"]),
+            "folk_person": keys(&place["folk"]["list"][0]),
             "cell": keys(&place["hovered"]),
             "hovered_kind": ["empty", "slot", "tile"],
             "photo": keys(&photo),

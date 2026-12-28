@@ -611,6 +611,39 @@ impl Folk {
         }
     }
 
+    /// One person on one street, for the state's shape in the bridge schema.
+    pub fn sample() -> Self {
+        let now = Shown {
+            pos: Vec3::ZERO,
+            dir: Vec2::X,
+            phase: 0.0,
+            walk: 1.0,
+            opacity: 1.0,
+        };
+        Self {
+            people: vec![Person {
+                who: Townsperson {
+                    cell: Axial::ORIGIN,
+                    index: 0,
+                },
+                piece: PIECES[0],
+                at: Place {
+                    cell: Axial::ORIGIN,
+                    strip: 0,
+                    leg: Leg::Kerb,
+                    s: 0.0,
+                },
+                speed: SPEED.0,
+                pace: SPEED.0,
+                upper: 0,
+                lower: 0,
+                now,
+                before: now,
+            }],
+            ..default()
+        }
+    }
+
     /// `play.folk` in the state JSON.
     pub fn state_json(&self) -> serde_json::Value {
         let round = |v: f32| (v * 1000.0).round() / 1000.0;
@@ -619,13 +652,17 @@ impl Folk {
             .iter()
             .map(|p| {
                 let (pos, dir, _, opacity) = p.pose(1.0);
+                let stride = person::rig(p.piece).map_or(0.0, |r| r.stride(p.now.walk));
                 serde_json::json!({
                     "cell": [p.at.cell.q, p.at.cell.r],
                     "home": [p.who.cell.q, p.who.cell.r],
+                    "index": p.who.index,
                     "piece": p.piece,
                     "pos": [round(pos.x), round(pos.z)],
                     "dir": [round(dir.x), round(dir.y)],
                     "speed": round(p.speed),
+                    "phase": round(p.now.phase),
+                    "stride": round(stride),
                     "opacity": round(opacity),
                 })
             })

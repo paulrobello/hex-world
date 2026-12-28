@@ -6355,6 +6355,23 @@
       "orientations",
       "refusal"
     ],
+    "folk": [
+      "homes",
+      "list",
+      "people"
+    ],
+    "folk_person": [
+      "cell",
+      "dir",
+      "home",
+      "index",
+      "opacity",
+      "phase",
+      "piece",
+      "pos",
+      "speed",
+      "stride"
+    ],
     "frame_cap": [
       "fps",
       "interval_ms",
@@ -6474,6 +6491,7 @@
       "falls",
       "fits",
       "focus",
+      "folk",
       "frontier",
       "ghost",
       "hovered",

@@ -5,8 +5,8 @@
   "masterTruePeak": -2.0,
   "lufsTolerance": 1.0,
   "decodedBudgetBytes": 96000000,
-  "generationCap": 120,
-  "generationCapNote": "Shop bells again, 2026-12-24, owner request after listening again (shop-bell-1 a \"digital beeping\", the other bell \"a weird reverb\"): the cap was raised from the 117 attempts logged by at most 6 (three takes, at most two attempts each). Three were spent (attempts 118-120, 75 credits), one first take each, and the cap is set to the 120 attempts logged. Before that, Volcano eruption, 2026-12-24, under the owner's standing approval for new sounds (2026-10-19) and the volcano spec (a rumble, a burst and a lava hiss, each approved by ear): the cap was raised from the 113 attempts logged by at most 6 (three one-shots, at most two attempts each). Four were spent (attempts 114-117, 230 credits): one first take each and one retake of volcano-hiss-1, whose first take was near-silent. The cap is set to the 117 attempts logged. Before that, Owner audition retakes, 2026-12-22, under the owner's standing approval for new sounds (2026-10-19): the owner rejected thunder-3 (\"thunder3 starts with a funky clicking\") and shop-bell-2 (\"shop bell 2 has no sound\") and approved every other pending cue. The cap was raised from the 111 attempts logged by at most 4 for one replacement each (round 11 candidates thunder-4 and shop-bell-3, at most two attempts each). Two were spent (attempts 112-113, 85 credits): one first take each. thunder-4's first take had a soft onset (no click) but a long decay (floor 25.0 dB under the peak window, needs 40), saved by a gate with a 40 ms attack that keeps the onset soft rather than a retake; shop-bell-3's first take passed as it came. The cap is set to the 113 attempts logged. Before that, Rain, thunder and factory works, 2026-12-21, under the owner's standing approval for new sounds (2026-10-19), PQ7 O1 and PQ-D O1 (one-shot rain patter and thunder at the flash) and FQ5 O1 (a soft occasional works pool at the factory): the cap was raised from the 99 attempts logged by at most 18 for the rain-patter, thunder and factory-works pools (three short one-shots each, at most two attempts each). Twelve were spent (attempts 100-111, 540 credits): one first take per cue and one retake of each rain-patter variant, whose first takes had no quiet interior (floors 20.8-29.0 dB under the peak window, needs 40). rain-patter-1 and -2 were saved by gates; rain-patter-3's retake was a flat hiss and was retired, so the pool has two variants. thunder-2, factory-works-2 and factory-works-3 were saved by gates instead of retakes. The cap is set to the 111 attempts logged. Before that, Harbour, 2026-12-21, under the owner's standing approval for new sounds (2026-10-19) and the harbour integration note (an occasional gull and rope one-shot pool): the cap was raised from 94 by at most 8 for the harbor-gulls and harbor-rope pools (two short one-shots each, at most two attempts each). Five were spent (attempts 95-99, 190 credits): one first take each and one retake of harbor-rope-1, so the cap stayed at 102 with three slots unspent. Before that, Waterfall, 2026-11-23, rivers-at-levels Task 13, under the owner's standing approval for new sounds (2026-10-19): the cap was raised from 92 by at most 2 for the waterfall loop (RQ10 O1, a quiet positional loop at each fall's pool), at most two paid takes. Both were spent (attempts 93-94, 240 credits): attempt 93 held 1.6% of its power under 300 Hz against a low, broad plunge, so it was retaken and attempt 94 was kept, and the cap is set to the 94 attempts logged. Before that, Owner audition, 2026-10-27: town-murmur-2 (attempt 81, the cottage door) was rejected (\"i dont like the high pitch screetch at the start\"); the other four town-murmur variants and the eight placement stingers were approved. Under the 2026-10-19 standing approval for new sounds the cap was raised from 89 by at most 3 for round-9 retakes of town-murmur-2. All three were spent (attempts 90-92, 90 credits), and attempt 90 was kept, so the cap is set to the 92 attempts logged. Before that, Town murmur and placement stingers, 2026-10-27, under the owner's standing approval for new sounds (2026-10-19): the cap was raised from 71 by at most 24 for the town-murmur pool and the eight place-stinger-<family> cues, at most two paid takes per cue. Eighteen attempts were logged (72-89), 17 ok, 355 credits charged: one first take for each of the eight stingers and town-murmur-1 to -4 (72-83), then retakes of place-stinger-road (its first take, attempt 78, held all its energy under 300 Hz, in the thunk's band), town-murmur-1 (an unbroken murmur with no quiet floor) and town-murmur-4 (no silence before it and a -40 dB rumble tail). Attempt 84, the first road retake, was refused by the API with HTTP 400 (prompt 469 characters, over the 450 limit) and charged no credits that the response reported; the shortened prompt went out as attempt 87, whose log reason was corrected by hand because the script had already moved attempt 78 to rejected/ and logged 87 as a first take. The chatter retake failed the same way, so town-murmur-1 was retired and two new variants took its place (town-murmur-5, a call and laugh, and -6, a smithy; attempts 88-89). town-murmur-4's retake was saved by a gate instead of a third take. The cap is set to the 89 attempts logged. Before that, Stone well, 2026-10-20, under the owner's standing approval for new sounds (2026-10-19): the cap was raised from 68 by at most 4 for the well-windlass pool (two short one-shots for the stone well on every house_cluster tile, at most two attempts each). Three were spent (attempts 69-71, 120 credits): one first take per variant and one retake of well-windlass-2, whose first take (attempt 70) started mid-creak with no silence before it, had no splash at its end and cleared the floor criterion by only 0.3 dB. well-windlass-1's slow decay left its floor 35.7 dB under the peak window, so it was saved by a gate instead of a retake, and the cap is set to the 71 attempts logged. Before that, Landing, 2026-10-20: three branches each numbered their new attempts from 57 (buffer-clunk 2026-10-20T23:39-23:40, boats 23:49-23:51 and the train-whistle-1 retakes 2026-10-21T00:48-00:49), so the merged log was renumbered chronologically by requestedAt: buffer-clunk is attempts 57-59 (30 credits, unchanged), the boat-oar and boat-sail pools 60-65 (150 credits, were 57-62) and the train-whistle-1 retakes 66-68 (120 credits, were 57-59). Each of the three raised the cap from 56 under the 2026-10-19 standing approval for new sounds, and 12 attempts were spent in all, so the cap is set to the 68 attempts logged. The train-whistle-1 retakes: Owner audition, 2026-10-20: every round-3 cue was approved except train-whistle-1 (attempt 50, no reason given), so under the 2026-10-19 standing approval for new sounds the cap was raised from 56 by at most 3 for round-4 retakes of train-whistle-1. All three were spent (attempts 66-68, 120 credits), and attempt 66 was kept, so the cap was set to the 59 attempts logged on its branch. The boats: Boats, 2026-10-20, under the owner's standing approval for new sounds (2026-10-19): the cap was raised from 56 by at most 10 for the boat-oar pool (three short one-shots) and the boat-sail pool (two), at most two attempts each. Six were spent (attempts 60-65, 150 credits): one first take per variant and one retake of boat-sail-2, whose first take flapped and blew wind for the whole 3 s (floor 21.1 dB under the peak window). boat-sail-1 was saved by a gate instead of a retake, so the cap was set to the 62 attempts logged on its branch. The buffer clunk: Owner D2-Q5, 2026-10-20 (a soft buffer clunk when a train comes to rest at a line end), under the standing approval for new sounds: the cap was raised from 56 by at most 4 for the buffer-clunk pool (two short one-shots, at most two attempts each). Three were spent (attempts 57-59, 30 credits): one first take per variant and one retake of buffer-clunk-1, whose first take was a flat hiss burst, not a clunk. The retake's rumble tail was held down by a gate instead of a second retake, so the cap was set to the 59 attempts logged on its branch. Before that, Owner request, 2026-10-20 (\"a slosh sound when placing water tiles would be nice\"), under the standing approval for new sounds: the cap was raised from 53 by at most 6 for the place-slosh pool (three short one-shots, at most two attempts each). Three were spent (attempts 54-56, 60 credits), one first take per variant, all passing the floor criterion, so the cap is set to the 56 attempts logged. Before that, owner, 2026-10-19 (\"you have standing approval to generate any new sounds needed for the new items\"): the cap was raised from 39 by at most 18 for short non-loop ElevenLabs one-shots for the P3 items (farm-cow, farm-sheep, windmill-creak, wheat-rustle and shop-bell pools, and the unwired train-whistle and train-chuff). Fourteen were spent (attempts 40-53, 520 credits): one first take per cue and one retake of wheat-rustle-1, whose first take was a flat rustle with no swell. farm-sheep-2 and wheat-rustle-2 were saved by a cut and a gate instead of a retake, so the cap is set to the 53 attempts logged. Before that, owner request, 2026-10-14 (\"also add some sfx for the cars\"): the cap was raised from 30 by at most 10 for short non-loop ElevenLabs car takes (car-door, car-start and car-drive pools, and an optional rare car-horn). Nine were spent (attempts 31-39, 295 credits); the horn was not generated, so the cap is set to the 39 attempts logged. Before that, the forest and meadow loop beds were retired and the forests got one-shot pools: the cap was raised from 27 for short forest-leaves takes, three were spent (attempts 28-30, 40 credits each), and it was set to the 30 attempts logged.",
+  "generationCap": 128,
+  "generationCapNote": "Town footsteps and street sounds, 2026-12-27, under the owner's TMQ2 O1 and the standing approval for new sounds (2026-10-19): the cap was raised from the 120 attempts logged by at most 10. Eight were spent (attempts 121-128, 285 credits): six first takes, then retakes of town-step-5 (its first take held 99.5% of its power under 300 Hz) and town-street-1 (a broom, steady hiss with a floor only 14 dB under its peak, replaced by a milk can). The cap is set to the 128 attempts logged. Before that, Shop bells again, 2026-12-24, owner request after listening again (shop-bell-1 a \"digital beeping\", the other bell \"a weird reverb\"): the cap was raised from the 117 attempts logged by at most 6 (three takes, at most two attempts each). Three were spent (attempts 118-120, 75 credits), one first take each, and the cap is set to the 120 attempts logged. Before that, Volcano eruption, 2026-12-24, under the owner's standing approval for new sounds (2026-10-19) and the volcano spec (a rumble, a burst and a lava hiss, each approved by ear): the cap was raised from the 113 attempts logged by at most 6 (three one-shots, at most two attempts each). Four were spent (attempts 114-117, 230 credits): one first take each and one retake of volcano-hiss-1, whose first take was near-silent. The cap is set to the 117 attempts logged. Before that, Owner audition retakes, 2026-12-22, under the owner's standing approval for new sounds (2026-10-19): the owner rejected thunder-3 (\"thunder3 starts with a funky clicking\") and shop-bell-2 (\"shop bell 2 has no sound\") and approved every other pending cue. The cap was raised from the 111 attempts logged by at most 4 for one replacement each (round 11 candidates thunder-4 and shop-bell-3, at most two attempts each). Two were spent (attempts 112-113, 85 credits): one first take each. thunder-4's first take had a soft onset (no click) but a long decay (floor 25.0 dB under the peak window, needs 40), saved by a gate with a 40 ms attack that keeps the onset soft rather than a retake; shop-bell-3's first take passed as it came. The cap is set to the 113 attempts logged. Before that, Rain, thunder and factory works, 2026-12-21, under the owner's standing approval for new sounds (2026-10-19), PQ7 O1 and PQ-D O1 (one-shot rain patter and thunder at the flash) and FQ5 O1 (a soft occasional works pool at the factory): the cap was raised from the 99 attempts logged by at most 18 for the rain-patter, thunder and factory-works pools (three short one-shots each, at most two attempts each). Twelve were spent (attempts 100-111, 540 credits): one first take per cue and one retake of each rain-patter variant, whose first takes had no quiet interior (floors 20.8-29.0 dB under the peak window, needs 40). rain-patter-1 and -2 were saved by gates; rain-patter-3's retake was a flat hiss and was retired, so the pool has two variants. thunder-2, factory-works-2 and factory-works-3 were saved by gates instead of retakes. The cap is set to the 111 attempts logged. Before that, Harbour, 2026-12-21, under the owner's standing approval for new sounds (2026-10-19) and the harbour integration note (an occasional gull and rope one-shot pool): the cap was raised from 94 by at most 8 for the harbor-gulls and harbor-rope pools (two short one-shots each, at most two attempts each). Five were spent (attempts 95-99, 190 credits): one first take each and one retake of harbor-rope-1, so the cap stayed at 102 with three slots unspent. Before that, Waterfall, 2026-11-23, rivers-at-levels Task 13, under the owner's standing approval for new sounds (2026-10-19): the cap was raised from 92 by at most 2 for the waterfall loop (RQ10 O1, a quiet positional loop at each fall's pool), at most two paid takes. Both were spent (attempts 93-94, 240 credits): attempt 93 held 1.6% of its power under 300 Hz against a low, broad plunge, so it was retaken and attempt 94 was kept, and the cap is set to the 94 attempts logged. Before that, Owner audition, 2026-10-27: town-murmur-2 (attempt 81, the cottage door) was rejected (\"i dont like the high pitch screetch at the start\"); the other four town-murmur variants and the eight placement stingers were approved. Under the 2026-10-19 standing approval for new sounds the cap was raised from 89 by at most 3 for round-9 retakes of town-murmur-2. All three were spent (attempts 90-92, 90 credits), and attempt 90 was kept, so the cap is set to the 92 attempts logged. Before that, Town murmur and placement stingers, 2026-10-27, under the owner's standing approval for new sounds (2026-10-19): the cap was raised from 71 by at most 24 for the town-murmur pool and the eight place-stinger-<family> cues, at most two paid takes per cue. Eighteen attempts were logged (72-89), 17 ok, 355 credits charged: one first take for each of the eight stingers and town-murmur-1 to -4 (72-83), then retakes of place-stinger-road (its first take, attempt 78, held all its energy under 300 Hz, in the thunk's band), town-murmur-1 (an unbroken murmur with no quiet floor) and town-murmur-4 (no silence before it and a -40 dB rumble tail). Attempt 84, the first road retake, was refused by the API with HTTP 400 (prompt 469 characters, over the 450 limit) and charged no credits that the response reported; the shortened prompt went out as attempt 87, whose log reason was corrected by hand because the script had already moved attempt 78 to rejected/ and logged 87 as a first take. The chatter retake failed the same way, so town-murmur-1 was retired and two new variants took its place (town-murmur-5, a call and laugh, and -6, a smithy; attempts 88-89). town-murmur-4's retake was saved by a gate instead of a third take. The cap is set to the 89 attempts logged. Before that, Stone well, 2026-10-20, under the owner's standing approval for new sounds (2026-10-19): the cap was raised from 68 by at most 4 for the well-windlass pool (two short one-shots for the stone well on every house_cluster tile, at most two attempts each). Three were spent (attempts 69-71, 120 credits): one first take per variant and one retake of well-windlass-2, whose first take (attempt 70) started mid-creak with no silence before it, had no splash at its end and cleared the floor criterion by only 0.3 dB. well-windlass-1's slow decay left its floor 35.7 dB under the peak window, so it was saved by a gate instead of a retake, and the cap is set to the 71 attempts logged. Before that, Landing, 2026-10-20: three branches each numbered their new attempts from 57 (buffer-clunk 2026-10-20T23:39-23:40, boats 23:49-23:51 and the train-whistle-1 retakes 2026-10-21T00:48-00:49), so the merged log was renumbered chronologically by requestedAt: buffer-clunk is attempts 57-59 (30 credits, unchanged), the boat-oar and boat-sail pools 60-65 (150 credits, were 57-62) and the train-whistle-1 retakes 66-68 (120 credits, were 57-59). Each of the three raised the cap from 56 under the 2026-10-19 standing approval for new sounds, and 12 attempts were spent in all, so the cap is set to the 68 attempts logged. The train-whistle-1 retakes: Owner audition, 2026-10-20: every round-3 cue was approved except train-whistle-1 (attempt 50, no reason given), so under the 2026-10-19 standing approval for new sounds the cap was raised from 56 by at most 3 for round-4 retakes of train-whistle-1. All three were spent (attempts 66-68, 120 credits), and attempt 66 was kept, so the cap was set to the 59 attempts logged on its branch. The boats: Boats, 2026-10-20, under the owner's standing approval for new sounds (2026-10-19): the cap was raised from 56 by at most 10 for the boat-oar pool (three short one-shots) and the boat-sail pool (two), at most two attempts each. Six were spent (attempts 60-65, 150 credits): one first take per variant and one retake of boat-sail-2, whose first take flapped and blew wind for the whole 3 s (floor 21.1 dB under the peak window). boat-sail-1 was saved by a gate instead of a retake, so the cap was set to the 62 attempts logged on its branch. The buffer clunk: Owner D2-Q5, 2026-10-20 (a soft buffer clunk when a train comes to rest at a line end), under the standing approval for new sounds: the cap was raised from 56 by at most 4 for the buffer-clunk pool (two short one-shots, at most two attempts each). Three were spent (attempts 57-59, 30 credits): one first take per variant and one retake of buffer-clunk-1, whose first take was a flat hiss burst, not a clunk. The retake's rumble tail was held down by a gate instead of a second retake, so the cap was set to the 59 attempts logged on its branch. Before that, Owner request, 2026-10-20 (\"a slosh sound when placing water tiles would be nice\"), under the standing approval for new sounds: the cap was raised from 53 by at most 6 for the place-slosh pool (three short one-shots, at most two attempts each). Three were spent (attempts 54-56, 60 credits), one first take per variant, all passing the floor criterion, so the cap is set to the 56 attempts logged. Before that, owner, 2026-10-19 (\"you have standing approval to generate any new sounds needed for the new items\"): the cap was raised from 39 by at most 18 for short non-loop ElevenLabs one-shots for the P3 items (farm-cow, farm-sheep, windmill-creak, wheat-rustle and shop-bell pools, and the unwired train-whistle and train-chuff). Fourteen were spent (attempts 40-53, 520 credits): one first take per cue and one retake of wheat-rustle-1, whose first take was a flat rustle with no swell. farm-sheep-2 and wheat-rustle-2 were saved by a cut and a gate instead of a retake, so the cap is set to the 53 attempts logged. Before that, owner request, 2026-10-14 (\"also add some sfx for the cars\"): the cap was raised from 30 by at most 10 for short non-loop ElevenLabs car takes (car-door, car-start and car-drive pools, and an optional rare car-horn). Nine were spent (attempts 31-39, 295 credits); the horn was not generated, so the cap is set to the 39 attempts logged. Before that, the forest and meadow loop beds were retired and the forests got one-shot pools: the cap was raised from 27 for short forest-leaves takes, three were spent (attempts 28-30, 40 credits each), and it was set to the 30 attempts logged.",
   "classes": {
     "music": {
       "lufs": -18,
@@ -27,6 +27,15 @@
     },
     "ui": {
       "lufs": -20,
+      "playback": "decode",
+      "bitrates": {
+        "m4a": {
+          "1": "160k"
+        }
+      }
+    },
+    "step": {
+      "lufs": -28,
       "playback": "decode",
       "bitrates": {
         "m4a": {
@@ -3840,6 +3849,304 @@
           "rawFloorBelowPeakDb": 45.3
         },
         "filterApplied": "high-pass 250 Hz, two stages"
+      }
+    },
+    {
+      "id": "town-step-1",
+      "kind": "ambience",
+      "class": "sfx",
+      "channels": 1,
+      "loop": false,
+      "pool": "town-step",
+      "use": "One footstep of the town-step pool: positional at a townsperson as their foot lands, near the camera only, on the ambience bus, or on demand (hexWorld.audio.play).",
+      "events": [],
+      "provider": "elevenlabs",
+      "generation": {
+        "text": "Foley footsteps, close microphone, completely dry: one person in soft leather-soled shoes strolls slowly on flat stone paving. Six separate, clearly spaced single steps, each a soft low heel-and-toe tap, with silence between them. Even, gentle, unhurried. No high heels, no clicks, no gravel, no scuffing, no clothing rustle, no echo, no reverb, no voices, no music.",
+        "durationSeconds": 5.0,
+        "promptInfluence": 0.7,
+        "loop": false
+      },
+      "review": {
+        "round": 14,
+        "roundNote": "Owner, 2026-12-27 (TMQ2 O1): footsteps for the townspeople and a few quiet street sounds, approved by the owner the same day (\"sounds approved\")."
+      },
+      "retired": true,
+      "retiredNote": "2026-12-27, before mastering: its steps are irregular, some scuffed, and 74% of the power is under 300 Hz, so they would vanish on small speakers. The five footsteps are cut from town-step-5's retake."
+    },
+    {
+      "id": "town-step-2",
+      "kind": "ambience",
+      "class": "step",
+      "channels": 1,
+      "loop": false,
+      "pool": "town-step",
+      "use": "One footstep of the town-step pool: positional at a townsperson as their foot lands, near the camera only, on the ambience bus, or on demand (hexWorld.audio.play).",
+      "events": [],
+      "provider": "elevenlabs",
+      "review": {
+        "round": 14,
+        "roundNote": "Owner, 2026-12-27 (TMQ2 O1): footsteps for the townspeople and a few quiet street sounds, approved by the owner the same day (\"sounds approved\")."
+      },
+      "filter": {
+        "highpassHz": 70,
+        "stages": 2
+      },
+      "cut": {
+        "startSeconds": 0.79,
+        "seconds": 0.5,
+        "fadeInSeconds": 0.01,
+        "fadeOutSeconds": 0.2
+      },
+      "sourceCue": "town-step-5",
+      "gate": {
+        "thresholdDbBelowPeak": 24,
+        "ratio": 4,
+        "rangeDb": 40,
+        "attackMs": 2,
+        "releaseMs": 60
+      }
+    },
+    {
+      "id": "town-step-3",
+      "kind": "ambience",
+      "class": "step",
+      "channels": 1,
+      "loop": false,
+      "pool": "town-step",
+      "use": "One footstep of the town-step pool: positional at a townsperson as their foot lands, near the camera only, on the ambience bus, or on demand (hexWorld.audio.play).",
+      "events": [],
+      "provider": "elevenlabs",
+      "review": {
+        "round": 14,
+        "roundNote": "Owner, 2026-12-27 (TMQ2 O1): footsteps for the townspeople and a few quiet street sounds, approved by the owner the same day (\"sounds approved\")."
+      },
+      "filter": {
+        "highpassHz": 70,
+        "stages": 2
+      },
+      "cut": {
+        "startSeconds": 1.66,
+        "seconds": 0.5,
+        "fadeInSeconds": 0.01,
+        "fadeOutSeconds": 0.2
+      },
+      "sourceCue": "town-step-5",
+      "gate": {
+        "thresholdDbBelowPeak": 24,
+        "ratio": 4,
+        "rangeDb": 40,
+        "attackMs": 2,
+        "releaseMs": 60
+      }
+    },
+    {
+      "id": "town-step-4",
+      "kind": "ambience",
+      "class": "step",
+      "channels": 1,
+      "loop": false,
+      "pool": "town-step",
+      "use": "One footstep of the town-step pool: positional at a townsperson as their foot lands, near the camera only, on the ambience bus, or on demand (hexWorld.audio.play).",
+      "events": [],
+      "provider": "elevenlabs",
+      "review": {
+        "round": 14,
+        "roundNote": "Owner, 2026-12-27 (TMQ2 O1): footsteps for the townspeople and a few quiet street sounds, approved by the owner the same day (\"sounds approved\")."
+      },
+      "filter": {
+        "highpassHz": 70,
+        "stages": 2
+      },
+      "cut": {
+        "startSeconds": 3.3,
+        "seconds": 0.5,
+        "fadeInSeconds": 0.01,
+        "fadeOutSeconds": 0.2
+      },
+      "sourceCue": "town-step-5",
+      "gate": {
+        "thresholdDbBelowPeak": 24,
+        "ratio": 4,
+        "rangeDb": 40,
+        "attackMs": 2,
+        "releaseMs": 60
+      }
+    },
+    {
+      "id": "town-step-6",
+      "kind": "ambience",
+      "class": "step",
+      "channels": 1,
+      "loop": false,
+      "pool": "town-step",
+      "use": "One footstep of the town-step pool: positional at a townsperson as their foot lands, near the camera only, on the ambience bus, or on demand (hexWorld.audio.play).",
+      "events": [],
+      "provider": "elevenlabs",
+      "review": {
+        "round": 14,
+        "roundNote": "Owner, 2026-12-27 (TMQ2 O1): footsteps for the townspeople and a few quiet street sounds, approved by the owner the same day (\"sounds approved\")."
+      },
+      "filter": {
+        "highpassHz": 70,
+        "stages": 2
+      },
+      "cut": {
+        "startSeconds": 3.99,
+        "seconds": 0.5,
+        "fadeInSeconds": 0.01,
+        "fadeOutSeconds": 0.2
+      },
+      "sourceCue": "town-step-5",
+      "gate": {
+        "thresholdDbBelowPeak": 24,
+        "ratio": 4,
+        "rangeDb": 40,
+        "attackMs": 2,
+        "releaseMs": 60
+      }
+    },
+    {
+      "id": "town-step-5",
+      "kind": "ambience",
+      "class": "step",
+      "channels": 1,
+      "loop": false,
+      "pool": "town-step",
+      "use": "One footstep of the town-step pool: positional at a townsperson as their foot lands, near the camera only, on the ambience bus, or on demand (hexWorld.audio.play).",
+      "events": [],
+      "provider": "elevenlabs",
+      "generation": {
+        "text": "Foley, close microphone, dry: single slow footsteps of ordinary leather shoes on dry stone paving slabs, one step every second. Each step is a light natural heel-then-toe tap with a little grit under the sole, crisp but soft. Complete silence between steps. No high heels, no boots, no bass thump, no echo, no reverb, no voices, no music.",
+        "durationSeconds": 6.0,
+        "promptInfluence": 0.75,
+        "loop": false
+      },
+      "review": {
+        "round": 14,
+        "roundNote": "Owner, 2026-12-27 (TMQ2 O1): footsteps for the townspeople and a few quiet street sounds, approved by the owner the same day (\"sounds approved\")."
+      },
+      "filter": {
+        "highpassHz": 70,
+        "stages": 2
+      },
+      "cut": {
+        "startSeconds": 5.15,
+        "seconds": 0.5,
+        "fadeInSeconds": 0.01,
+        "fadeOutSeconds": 0.2
+      },
+      "gate": {
+        "thresholdDbBelowPeak": 24,
+        "ratio": 4,
+        "rangeDb": 40,
+        "attackMs": 2,
+        "releaseMs": 60
+      }
+    },
+    {
+      "id": "town-street-1",
+      "kind": "ambience",
+      "class": "sfx",
+      "channels": 1,
+      "loop": false,
+      "pool": "town-street",
+      "use": "One street sound (milk can) of the town-street pool: positional at a town_street or town_junction tile within 3 hex steps of the camera focus, at random, on the ambience bus, or on demand (hexWorld.audio.play).",
+      "events": [],
+      "provider": "elevenlabs",
+      "generation": {
+        "text": "Foley, dry: a small metal milk can is set down gently on a stone doorstep: one soft dull metal clunk and a tiny rattle of its loose lid, then silence. Warm and low, a short distance away. Not bright, no ringing, no crash, no echo, no reverb, no footsteps, no voices, no music.",
+        "durationSeconds": 2.0,
+        "promptInfluence": 0.7,
+        "loop": false
+      },
+      "review": {
+        "round": 14,
+        "roundNote": "Owner, 2026-12-27 (TMQ2 O1): footsteps for the townspeople and a few quiet street sounds, approved by the owner the same day (\"sounds approved\")."
+      }
+    },
+    {
+      "id": "town-street-2",
+      "kind": "ambience",
+      "class": "sfx",
+      "channels": 1,
+      "loop": false,
+      "pool": "town-street",
+      "use": "One street sound (window) of the town-street pool: positional at a town_street or town_junction tile within 3 hex steps of the camera focus, at random, on the ambience bus, or on demand (hexWorld.audio.play).",
+      "events": [],
+      "provider": "elevenlabs",
+      "generation": {
+        "text": "Foley, dry: an old wooden sash window is slid shut in a house across a quiet street: a short soft wooden slide, then one dull low wooden thump as it closes. Warm and muffled. No squeak, no screech, no glass rattle, no echo, no reverb, no voices, no music. Silence before and after.",
+        "durationSeconds": 2.5,
+        "promptInfluence": 0.7,
+        "loop": false
+      },
+      "review": {
+        "round": 14,
+        "roundNote": "Owner, 2026-12-27 (TMQ2 O1): footsteps for the townspeople and a few quiet street sounds, approved by the owner the same day (\"sounds approved\")."
+      },
+      "gate": {
+        "thresholdDbBelowPeak": 30,
+        "ratio": 3,
+        "rangeDb": 30,
+        "attackMs": 5,
+        "releaseMs": 150
+      }
+    },
+    {
+      "id": "town-street-3",
+      "kind": "ambience",
+      "class": "sfx",
+      "channels": 1,
+      "loop": false,
+      "pool": "town-street",
+      "use": "One street sound (crate) of the town-street pool: positional at a town_street or town_junction tile within 3 hex steps of the camera focus, at random, on the ambience bus, or on demand (hexWorld.audio.play).",
+      "events": [],
+      "provider": "elevenlabs",
+      "generation": {
+        "text": "Foley, dry: a shopkeeper sets a wooden crate of apples down on stone paving: one soft wooden knock, then a brief gentle tumble of a few apples settling, then silence. Warm and low, a short distance away. No crash, no echo, no reverb, no voices, no music.",
+        "durationSeconds": 2.5,
+        "promptInfluence": 0.7,
+        "loop": false
+      },
+      "review": {
+        "round": 14,
+        "roundNote": "Owner, 2026-12-27 (TMQ2 O1): footsteps for the townspeople and a few quiet street sounds, approved by the owner the same day (\"sounds approved\")."
+      },
+      "gate": {
+        "thresholdDbBelowPeak": 30,
+        "ratio": 3,
+        "rangeDb": 30,
+        "attackMs": 5,
+        "releaseMs": 150
+      }
+    },
+    {
+      "id": "town-street-4",
+      "kind": "ambience",
+      "class": "sfx",
+      "channels": 1,
+      "loop": false,
+      "pool": "town-street",
+      "use": "One street sound (pigeons) of the town-street pool: positional at a town_street or town_junction tile within 3 hex steps of the camera focus, at random, on the ambience bus, or on demand (hexWorld.audio.play).",
+      "events": [],
+      "provider": "elevenlabs",
+      "generation": {
+        "text": "Two pigeons take off from a rooftop: a short burst of soft, feathery wing flaps, about one second, moving away and fading into silence. Natural and close to dry. No cooing, no other birds, no echo, no reverb, no wind, no voices, no music.",
+        "durationSeconds": 2.5,
+        "promptInfluence": 0.6,
+        "loop": false
+      },
+      "review": {
+        "round": 14,
+        "roundNote": "Owner, 2026-12-27 (TMQ2 O1): footsteps for the townspeople and a few quiet street sounds, approved by the owner the same day (\"sounds approved\")."
+      },
+      "gate": {
+        "thresholdDbBelowPeak": 30,
+        "ratio": 3,
+        "rangeDb": 30,
+        "attackMs": 5,
+        "releaseMs": 150
       }
     }
   ]

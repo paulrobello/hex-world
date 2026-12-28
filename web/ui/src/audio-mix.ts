@@ -9,12 +9,12 @@ export const BIOMES: readonly Biome[] = ["meadow", "forest", "river", "coast", "
 export type Mix = Record<Biome, number>;
 
 /**
- * A tile's biome from its catalog definition: houses are town, then river, coast and forest edges. Desert (Sand
+ * A tile's biome from its catalog definition: houses and town streets are town, then river, coast and forest edges. Desert (Sand
  * edges), tundra (Snow edges) and swamp (Marsh edges) count as meadow: the meadow music, no loop, no bed, and no one-shot row matches it. Their own wind
  * gusts belong in ONE_SHOTS (a `desert-wind` row, `isTileId("desert")`) once approved by ear.
  */
 export function biomeOf(id: string, edges: readonly string[]): Biome {
-  if (id.startsWith("house")) return "town";
+  if (id.startsWith("house") || id.startsWith("town_")) return "town";
   if (edges.includes("River")) return "river";
   if (edges.includes("Ocean") || edges.includes("Beach")) return "coast";
   if (edges.includes("Forest")) return "forest";
@@ -194,8 +194,17 @@ const isTileId =
   (_biome: Biome, _scatter: readonly string[], id: string): boolean =>
     id === want;
 
-/** The tile defs the town murmur plays at: the houses, the bakery and the station, where people are. */
-export const TOWN_MURMUR_TILES: readonly string[] = ["house_cluster", "bakery", "rail_station"];
+/** The town streets and junctions, whose pavements people walk. */
+const isStreetTile = (_biome: Biome, _scatter: readonly string[], id: string): boolean => id.startsWith("town_");
+
+/** The tile defs the town murmur plays at: the houses, the bakery, the station and the town streets, where people are. */
+export const TOWN_MURMUR_TILES: readonly string[] = [
+  "house_cluster",
+  "bakery",
+  "rail_station",
+  "town_street",
+  "town_junction",
+];
 
 const isTownTile = (_biome: Biome, _scatter: readonly string[], id: string): boolean => TOWN_MURMUR_TILES.includes(id);
 
@@ -270,6 +279,7 @@ export const ONE_SHOTS: readonly OneShotRow[] = [
     level: 0.25,
   },
   { name: "town-murmur", pool: "town-murmur", tile: isTownTile, delay: [30, 80], rangeSteps: 3, level: 0.25 },
+  { name: "town-street", pool: "town-street", tile: isStreetTile, delay: [25, 70], rangeSteps: 3, level: 0.2 },
   { name: "harbor-gulls", pool: "harbor-gulls", tile: isTileId("harbor"), delay: [25, 70], rangeSteps: 3, level: 0.25 },
   { name: "harbor-rope", pool: "harbor-rope", tile: isTileId("harbor"), delay: [30, 80], rangeSteps: 3, level: 0.2 },
   {
@@ -787,6 +797,110 @@ export function carStep(
       s.drove.push(c.id);
       s.lastDriveAt = now;
     }
+  }
+  return { state: s, play };
+}
+
+// ---------- Footsteps (P6 towns) ----------
+
+/** A townsperson in `play.folk.list`: who they are, where, and where they are in their stride. */
+export interface Walker {
+  home: readonly [number, number];
+  index: number;
+  pos: readonly [number, number];
+  speed: number;
+  /** Share of a gait cycle: a foot lands at 0 and at 0.5. */
+  phase: number;
+  /** Metres one cycle covers. */
+  stride: number;
+  opacity: number;
+}
+
+/**
+ * The townspeople's footsteps. They carry a few metres only, so they are heard on foot and at the closest zooms:
+ * full level within `ref` metres of the camera, then 1/d, fading to nothing at `range`.
+ */
+export const STEP_CUE = { pool: "town-step", level: 0.6, ref: 3, range: 18 } as const;
+/** Only the nearest walkers are heard, so a full pavement never patters. */
+export const STEP_WALKERS = 3;
+/** Slower than this (m/s) somebody is stopping or standing. */
+export const STEP_MIN_SPEED = 0.25;
+/** A step is scheduled when its foot lands within this time; longer than the mix update, so none is late. */
+export const STEP_AHEAD_S = 0.2;
+/** Each step's level varies up to this fraction either way. */
+const STEP_LEVEL_SPREAD = 0.15;
+
+export interface StepState {
+  /** Per walker, when the last step scheduled lands and which variant it was. */
+  last: Record<string, { at: number; cue: string }>;
+  plays: number;
+  gatedBy: OneShotGate | "out-of-range" | null;
+}
+
+export interface StepPlay {
+  walker: string;
+  cue: string;
+  x: number;
+  z: number;
+  /** Audio time the foot lands. */
+  at: number;
+  gain: number;
+  rate: number;
+}
+
+export const stepIdle = (): StepState => ({ last: {}, plays: 0, gatedBy: null });
+
+/** A footstep's gain at world x, z before the level spread. */
+export function stepGain(x: number, z: number, v: View): number {
+  const d = Math.hypot(x - v.camera[0], v.camera[1], z - v.camera[2]);
+  return STEP_CUE.level * attenuation(d, STEP_CUE.ref) * Math.max(0, 1 - (d / STEP_CUE.range) ** 2);
+}
+
+/**
+ * One footstep update at audio time `now`: each of the nearest STEP_WALKERS people who is walking gets a step at
+ * the moment the next foot lands, once, never the same variant twice running, at their own pitch.
+ */
+export function stepStep(
+  st: StepState,
+  now: number,
+  walkers: readonly Walker[],
+  v: View,
+  gate: OneShotGate,
+  variants: readonly string[],
+  rand: () => number,
+): { state: StepState; play: StepPlay[] } {
+  if (gate) return { state: { ...st, last: {}, gatedBy: gate }, play: [] };
+  const near = walkers
+    .filter((w) => w.speed >= STEP_MIN_SPEED && w.stride > 0 && w.opacity >= 0.5)
+    .map((w) => ({ w, gain: stepGain(w.pos[0], w.pos[1], v) }))
+    .filter(({ gain }) => gain >= MIN_EMITTER_GAIN)
+    .sort((a, b) => b.gain - a.gain)
+    .slice(0, STEP_WALKERS);
+  const s: StepState = { last: {}, plays: st.plays, gatedBy: near.length > 0 ? null : "out-of-range" };
+  const play: StepPlay[] = [];
+  for (const { w, gain } of near) {
+    const walker = `${w.home[0]},${w.home[1]}:${w.index}`;
+    const last = st.last[walker];
+    if (last) s.last[walker] = last;
+    const cycle = w.stride / w.speed;
+    const wait = (w.phase < 0.5 ? 0.5 - w.phase : 1 - w.phase) * cycle;
+    const at = now + wait;
+    // The same foot, seen again by a later update: a real next step is half a cycle on.
+    if (wait > STEP_AHEAD_S || (last && at - last.at < 0.25 * cycle)) continue;
+    const cue = pickVariant(variants, last?.cue ?? null, rand);
+    if (!cue) continue;
+    s.last[walker] = { at, cue };
+    s.plays++;
+    const id = Math.imul(w.home[0], 73856093) ^ Math.imul(w.home[1], 19349663) ^ w.index;
+    play.push({
+      walker,
+      cue,
+      x: w.pos[0],
+      z: w.pos[1],
+      at,
+      gain: gain * (1 + STEP_LEVEL_SPREAD * (2 * rand() - 1)),
+      rate: carRate(id),
+    });
   }
   return { state: s, play };
 }

@@ -12,8 +12,8 @@ import os
 
 import audio_lib as A
 
-CLASS_ORDER = ("sfx", "ui", "loop", "music")
-CLASS_TITLE = {"sfx": "Placement SFX (−16 LUFS)", "ui": "UI cues (−20 LUFS)",
+CLASS_ORDER = ("sfx", "step", "ui", "loop", "music")
+CLASS_TITLE = {"sfx": "Placement SFX (−16 LUFS)", "step": "Footsteps (−28 LUFS)", "ui": "UI cues (−20 LUFS)",
                "loop": "Ambience loops (−16 LUFS)", "music": "Music (−18 LUFS)"}
 
 STYLE = """
@@ -153,6 +153,12 @@ POOL_NOTE = {
                     "made out. town-murmur-1 (chatter) was retired at mastering (see its retiredNote). The game plays "
                     "one at a house_cluster, bakery or rail_station tile within 3 hex steps of the focus every 30-80 s, "
                     "at level 0.25 on the ambience bus."),
+    "town-step": ("One footstep each, five steps cut from one ElevenLabs take (town-step-5's retake, attempt 128), high-passed "
+                  "at 70 Hz and gated. The game plays one as each foot of the three nearest walking townspeople lands, "
+                  "within 18 m of the camera, at level 0.6 and at each person's own pitch. Approved by the owner 2026-12-27."),
+    "town-street": ("Occasional street sounds: a milk can set down (1), a sash window closing (2), a crate of apples (3) and "
+                    "pigeons taking off (4). The game plays one at a town street or junction within 3 hex steps of the "
+                    "focus every 25-70 s, at level 0.2. Approved by the owner 2026-12-27."),
     "rain-patter": ("Rain as occasional one-shots, never a loop bed (PQ7 O1): a soft shower that swells and fades, "
                     "band-passed 150 Hz-9 kHz and gated so it settles to silence. Both variants are retakes (attempts "
                     "109 and 110); rain-patter-3 was retired at mastering (see its retiredNote). The game plays one "

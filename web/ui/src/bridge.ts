@@ -550,6 +550,8 @@ export interface PlayState {
   weather: WeatherState;
   /** Every placed volcano, sorted by cell. */
   volcanoes: VolcanoState[];
+  /** The townspeople (P6). */
+  folk: FolkState;
 }
 
 /** What a volcano is doing. */
@@ -566,6 +568,31 @@ export interface VolcanoState {
   next_in: number | null;
   /** An `erupt` with `hold` pins it at `t`. */
   held: boolean;
+}
+
+/** `play.folk`: the townspeople out now, and how many live on the town tiles. */
+export interface FolkState {
+  people: number;
+  homes: number;
+  list: FolkPerson[];
+}
+
+/** Someone out on the pavements: `home` and `index` name them for as long as their home tile stands. */
+export interface FolkPerson {
+  cell: [number, number];
+  home: [number, number];
+  index: number;
+  piece: string;
+  /** World XZ in metres. */
+  pos: [number, number];
+  dir: [number, number];
+  /** Their speed now (m/s): 0 while they wait. */
+  speed: number;
+  /** Share of a gait cycle (0..1): a foot lands at 0 and at 0.5. */
+  phase: number;
+  /** Metres one gait cycle covers at this speed. */
+  stride: number;
+  opacity: number;
 }
 
 /** `play.weather`: the cloud cover, the precipitation (0..1 each), whether a storm may flash, and the surface it left. */
@@ -1225,8 +1252,22 @@ export const STATE_FIELDS = {
     time_of_day: true,
     weather: true,
     volcanoes: true,
+    folk: true,
   }),
   volcano: keys<VolcanoState>({ q: true, r: true, phase: true, t: true, next_in: true, held: true }),
+  folk: keys<FolkState>({ people: true, homes: true, list: true }),
+  folk_person: keys<FolkPerson>({
+    cell: true,
+    home: true,
+    index: true,
+    piece: true,
+    pos: true,
+    dir: true,
+    speed: true,
+    phase: true,
+    stride: true,
+    opacity: true,
+  }),
   time_of_day: keys<TimeOfDayState>({ hour: true, auto: true, speed: true }),
   weather: keys<WeatherState>({
     cover: true,

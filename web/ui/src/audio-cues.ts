@@ -102,7 +102,7 @@ export interface DecodePlan {
 }
 
 // Feedback first: interface and placement one-shots are small and must answer the first click.
-const PRIORITY: Record<string, number> = { ui: 0, sfx: 1, loop: 2 };
+const PRIORITY: Record<string, number> = { ui: 0, sfx: 1, step: 1, loop: 2 };
 
 /**
  * The decode-playback cues to load, interface and placement one-shots first, then ambience loops,

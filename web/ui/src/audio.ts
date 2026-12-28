@@ -29,6 +29,11 @@ import {
   type BoatVoice,
   boatIdle,
   boatStep,
+  STEP_CUE,
+  type StepState,
+  stepIdle,
+  stepStep,
+  type Walker,
   CAR_CUES,
   CAR_EVENT_KIND,
   type Candidate,
@@ -313,6 +318,17 @@ export interface AudioDebug {
     pools: Record<string, string[]>;
     recent: { id: string; event: string; boat: number; t: number; gain: number; rate: number }[];
   };
+  /**
+   * The townspeople's footsteps: steps scheduled so far, why none is due, the pool's variants, and the latest
+   * steps (`t` is the audio time the foot lands).
+   */
+  steps: {
+    plays: number;
+    gatedBy: StepState["gatedBy"];
+    pool: string;
+    variants: string[];
+    recent: { id: string; walker: string; t: number; gain: number; rate: number }[];
+  };
   /** The water slosh a placed water tile plays with the thunk: its pool's variants, plays and the last variant. */
   placeSlosh: { pool: string; variants: string[]; plays: number; lastCue: string | null };
   /**
@@ -423,6 +439,9 @@ export class GameAudio {
   /** Per boat pool, its variants from the manifest, in manifest order. */
   private boatPools = new Map<string, string[]>();
   private boatRecent: AudioDebug["boats"]["recent"] = [];
+  private steps: StepState = stepIdle();
+  private stepVariants: string[] = [];
+  private stepRecent: AudioDebug["steps"]["recent"] = [];
   private bell: BellState = bellIdle();
   private thunder: ThunderState = thunderIdle();
   /** The thunder pool's variants from the manifest, in manifest order. */
@@ -537,6 +556,7 @@ export class GameAudio {
         this.trainPools.set(pool, resolveOneShot(pool, m.cues, [])?.variants ?? []);
       for (const { pool } of Object.values(BOAT_CUES))
         this.boatPools.set(pool, resolveOneShot(pool, m.cues, [])?.variants ?? []);
+      this.stepVariants = resolveOneShot(STEP_CUE.pool, m.cues, [])?.variants ?? [];
       this.bellVariants = resolveOneShot(SHOP_BELL.pool, m.cues, [])?.variants ?? [];
       this.sloshVariants = resolveOneShot(PLACE_SLOSH.pool, m.cues, [])?.variants ?? [];
       this.thunderVariants = resolveOneShot(THUNDER.pool, m.cues, [])?.variants ?? [];
@@ -868,6 +888,7 @@ export class GameAudio {
     this.updateCars(ctx, v, play.car_list, state.photo?.agents_paused === true);
     this.updateTrains(ctx, v, play.train_list, state.photo?.agents_paused === true);
     this.updateBoats(ctx, v);
+    this.updateSteps(ctx, v, state.photo?.agents_paused ? [] : (play.folk?.list ?? []));
     this.updateBell(ctx, v);
     for (const [k, p] of this.pending)
       if (ctx.currentTime > p.deadline) {
@@ -1179,6 +1200,39 @@ export class GameAudio {
     for (const p of step.play) this.playBoat(ctx, p);
   }
 
+  /** Footsteps: a step as each foot of the nearest walking townspeople lands, near the camera only. */
+  private updateSteps(ctx: AudioContext, v: View, walkers: readonly Walker[]): void {
+    const { muted, volumes } = this.settings;
+    const variants = this.stepVariants.filter((id) => this.buffers.has(id));
+    const gate = oneShotGate({
+      muted,
+      master: volumes.master,
+      ambience: volumes.ambience,
+      loaded: variants.length > 0,
+    });
+    const step = stepStep(
+      this.steps,
+      ctx.currentTime,
+      walkers,
+      v,
+      poolGate(STEP_CUE.pool, gate),
+      variants,
+      Math.random,
+    );
+    this.steps = step.state;
+    for (const p of step.play) {
+      this.playAt(p.cue, p.x, p.z, p.gain, p.rate, undefined, p.at);
+      this.stepRecent.push({
+        id: p.cue,
+        walker: p.walker,
+        t: round(p.at, 3),
+        gain: round(p.gain),
+        rate: round(p.rate),
+      });
+      if (this.stepRecent.length > 16) this.stepRecent.shift();
+    }
+  }
+
   private playBoat(ctx: AudioContext, p: BoatPlay): void {
     this.playAt(p.cue, p.x, p.z, p.gain, p.rate);
     const event = p.kind === "oar" ? "boatStroke" : "sailFlap";
@@ -1213,13 +1267,13 @@ export class GameAudio {
     for (const p of step.play) this.playAt(p.cue, p.x, p.z, p.gain);
   }
 
-  /** A one-shot at a world point (a parking spot or a boat rather than a tile centre), on its cue's bus or `bus`. */
-  private playAt(id: string, x: number, z: number, gain: number, rate = 1, bus?: Bus): void {
+  /** A one-shot at a world point (a parking spot or a boat rather than a tile centre), on its cue's bus or `bus`, at audio time `at` (now). */
+  private playAt(id: string, x: number, z: number, gain: number, rate = 1, bus?: Bus, at = 0): void {
     const ctx = this.ctx;
     const buf = this.buffers.get(id);
     const cue = this.cues.get(id);
     if (!ctx || !buf || !cue) return;
-    const t = ctx.currentTime;
+    const t = Math.max(ctx.currentTime, at);
     const src = ctx.createBufferSource();
     src.buffer = buf;
     src.playbackRate.value = rate;
@@ -1362,6 +1416,7 @@ export class GameAudio {
     this.trainEvents = [];
     this.boats = boatIdle();
     this.boatEvents = [];
+    this.steps = stepIdle();
     this.bell = bellIdle();
     this.parks = [];
     this.thunder = thunderIdle();
@@ -1485,6 +1540,13 @@ export class GameAudio {
         inRange: this.trainsInRange,
         pools: Object.fromEntries(this.trainPools),
         recent: this.trainRecent.map((f) => ({ ...f })),
+      },
+      steps: {
+        plays: this.steps.plays,
+        gatedBy: this.steps.gatedBy,
+        pool: STEP_CUE.pool,
+        variants: [...this.stepVariants],
+        recent: this.stepRecent.map((f) => ({ ...f })),
       },
       boats: {
         voices: this.boats.voices.map((x) => ({ ...x, endsAt: round(x.endsAt, 3) })),
