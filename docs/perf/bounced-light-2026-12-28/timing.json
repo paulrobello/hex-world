@@ -1,0 +1,452 @@
+[
+ {
+  "round": 0,
+  "arm": "main",
+  "view": "overview",
+  "mean": 12.35,
+  "p50": 12.35,
+  "p95": 12.57,
+  "tiles": 2066,
+  "backup": [
+   null,
+   null
+  ],
+  "load_before": 1.7412109375,
+  "load_after": 2.228515625
+ },
+ {
+  "round": 0,
+  "arm": "main",
+  "view": "street",
+  "mean": 11.27,
+  "p50": 11.28,
+  "p95": 11.52,
+  "tiles": 2066,
+  "backup": [
+   null,
+   null
+  ],
+  "load_before": 1.7412109375,
+  "load_after": 2.228515625
+ },
+ {
+  "round": 0,
+  "arm": "unset",
+  "view": "overview",
+  "mean": 12.36,
+  "p50": 12.35,
+  "p95": 12.6,
+  "tiles": 2066,
+  "backup": [
+   null,
+   null
+  ],
+  "load_before": 1.85791015625,
+  "load_after": 1.88525390625
+ },
+ {
+  "round": 0,
+  "arm": "unset",
+  "view": "street",
+  "mean": 11.33,
+  "p50": 11.32,
+  "p95": 11.66,
+  "tiles": 2066,
+  "backup": [
+   null,
+   null
+  ],
+  "load_before": 1.85791015625,
+  "load_after": 1.88525390625
+ },
+ {
+  "round": 0,
+  "arm": "idle",
+  "view": "overview",
+  "mean": 12.36,
+  "p50": 12.36,
+  "p95": 12.59,
+  "tiles": 2066,
+  "backup": [
+   null,
+   null
+  ],
+  "load_before": 1.59423828125,
+  "load_after": 1.58154296875
+ },
+ {
+  "round": 0,
+  "arm": "idle",
+  "view": "street",
+  "mean": 11.29,
+  "p50": 11.3,
+  "p95": 11.57,
+  "tiles": 2066,
+  "backup": [
+   null,
+   null
+  ],
+  "load_before": 1.59423828125,
+  "load_after": 1.58154296875
+ },
+ {
+  "round": 0,
+  "arm": "flat",
+  "view": "overview",
+  "mean": 12.64,
+  "p50": 12.63,
+  "p95": 12.88,
+  "tiles": 2066,
+  "backup": [
+   null,
+   null
+  ],
+  "load_before": 1.26806640625,
+  "load_after": 1.74560546875
+ },
+ {
+  "round": 0,
+  "arm": "flat",
+  "view": "street",
+  "mean": 11.51,
+  "p50": 11.54,
+  "p95": 11.81,
+  "tiles": 2066,
+  "backup": [
+   null,
+   null
+  ],
+  "load_before": 1.26806640625,
+  "load_after": 1.74560546875
+ },
+ {
+  "round": 0,
+  "arm": "on",
+  "view": "overview",
+  "mean": 13.68,
+  "p50": 13.66,
+  "p95": 13.94,
+  "tiles": 2066,
+  "backup": [
+   null,
+   null
+  ],
+  "load_before": 1.6455078125,
+  "load_after": 1.58203125
+ },
+ {
+  "round": 0,
+  "arm": "on",
+  "view": "street",
+  "mean": 14.14,
+  "p50": 14.12,
+  "p95": 14.5,
+  "tiles": 2066,
+  "backup": [
+   null,
+   null
+  ],
+  "load_before": 1.6455078125,
+  "load_after": 1.58203125
+ },
+ {
+  "round": 1,
+  "arm": "unset",
+  "view": "overview",
+  "mean": 12.39,
+  "p50": 12.38,
+  "p95": 12.74,
+  "tiles": 2066,
+  "backup": [
+   null,
+   "HealthCheckFsck"
+  ],
+  "load_before": 1.54541015625,
+  "load_after": 1.9833984375
+ },
+ {
+  "round": 1,
+  "arm": "unset",
+  "view": "street",
+  "mean": 11.57,
+  "p50": 11.5,
+  "p95": 12.39,
+  "tiles": 2066,
+  "backup": [
+   null,
+   "HealthCheckFsck"
+  ],
+  "load_before": 1.54541015625,
+  "load_after": 1.9833984375
+ },
+ {
+  "round": 1,
+  "arm": "idle",
+  "view": "overview",
+  "mean": 13.04,
+  "p50": 13.05,
+  "p95": 13.52,
+  "tiles": 2066,
+  "backup": [
+   "FindingChanges",
+   "Copying"
+  ],
+  "load_before": 2.421875,
+  "load_after": 2.94775390625
+ },
+ {
+  "round": 1,
+  "arm": "idle",
+  "view": "street",
+  "mean": 11.9,
+  "p50": 11.91,
+  "p95": 12.48,
+  "tiles": 2066,
+  "backup": [
+   "FindingChanges",
+   "Copying"
+  ],
+  "load_before": 2.421875,
+  "load_after": 2.94775390625
+ },
+ {
+  "round": 1,
+  "arm": "flat",
+  "view": "overview",
+  "mean": 12.97,
+  "p50": 12.98,
+  "p95": 13.55,
+  "tiles": 2066,
+  "backup": [
+   "Copying",
+   "Copying"
+  ],
+  "load_before": 2.6650390625,
+  "load_after": 2.9208984375
+ },
+ {
+  "round": 1,
+  "arm": "flat",
+  "view": "street",
+  "mean": 11.93,
+  "p50": 11.93,
+  "p95": 12.44,
+  "tiles": 2066,
+  "backup": [
+   "Copying",
+   "Copying"
+  ],
+  "load_before": 2.6650390625,
+  "load_after": 2.9208984375
+ },
+ {
+  "round": 1,
+  "arm": "on",
+  "view": "overview",
+  "mean": 14,
+  "p50": 13.99,
+  "p95": 14.54,
+  "tiles": 2066,
+  "backup": [
+   "Copying",
+   "Copying"
+  ],
+  "load_before": 2.47265625,
+  "load_after": 1.8583984375
+ },
+ {
+  "round": 1,
+  "arm": "on",
+  "view": "street",
+  "mean": 14.2,
+  "p50": 14.2,
+  "p95": 14.81,
+  "tiles": 2066,
+  "backup": [
+   "Copying",
+   "Copying"
+  ],
+  "load_before": 2.47265625,
+  "load_after": 1.8583984375
+ },
+ {
+  "round": 1,
+  "arm": "main",
+  "view": "overview",
+  "mean": 12.64,
+  "p50": 12.61,
+  "p95": 13.19,
+  "tiles": 2066,
+  "backup": [
+   "Copying",
+   "Copying"
+  ],
+  "load_before": 1.94384765625,
+  "load_after": 2.955078125
+ },
+ {
+  "round": 1,
+  "arm": "main",
+  "view": "street",
+  "mean": 11.73,
+  "p50": 11.73,
+  "p95": 12.27,
+  "tiles": 2066,
+  "backup": [
+   "Copying",
+   "Copying"
+  ],
+  "load_before": 1.94384765625,
+  "load_after": 2.955078125
+ },
+ {
+  "round": 2,
+  "arm": "idle",
+  "view": "overview",
+  "mean": 12.7,
+  "p50": 12.69,
+  "p95": 13.21,
+  "tiles": 2066,
+  "backup": [
+   "Copying",
+   "Copying"
+  ],
+  "load_before": 2.72021484375,
+  "load_after": 2.548828125
+ },
+ {
+  "round": 2,
+  "arm": "idle",
+  "view": "street",
+  "mean": 11.74,
+  "p50": 11.76,
+  "p95": 12.26,
+  "tiles": 2066,
+  "backup": [
+   "Copying",
+   "Copying"
+  ],
+  "load_before": 2.72021484375,
+  "load_after": 2.548828125
+ },
+ {
+  "round": 2,
+  "arm": "flat",
+  "view": "overview",
+  "mean": 12.85,
+  "p50": 12.82,
+  "p95": 13.27,
+  "tiles": 2066,
+  "backup": [
+   "Copying",
+   null
+  ],
+  "load_before": 2.53076171875,
+  "load_after": 3.02734375
+ },
+ {
+  "round": 2,
+  "arm": "flat",
+  "view": "street",
+  "mean": 11.74,
+  "p50": 11.75,
+  "p95": 12.1,
+  "tiles": 2066,
+  "backup": [
+   "Copying",
+   null
+  ],
+  "load_before": 2.53076171875,
+  "load_after": 3.02734375
+ },
+ {
+  "round": 2,
+  "arm": "on",
+  "view": "overview",
+  "mean": 13.73,
+  "p50": 13.72,
+  "p95": 14.03,
+  "tiles": 2066,
+  "backup": [
+   null,
+   null
+  ],
+  "load_before": 2.50146484375,
+  "load_after": 2.4462890625
+ },
+ {
+  "round": 2,
+  "arm": "on",
+  "view": "street",
+  "mean": 14.16,
+  "p50": 14.15,
+  "p95": 14.55,
+  "tiles": 2066,
+  "backup": [
+   null,
+   null
+  ],
+  "load_before": 2.50146484375,
+  "load_after": 2.4462890625
+ },
+ {
+  "round": 2,
+  "arm": "main",
+  "view": "overview",
+  "mean": 12.46,
+  "p50": 12.43,
+  "p95": 12.78,
+  "tiles": 2066,
+  "backup": [
+   null,
+   null
+  ],
+  "load_before": 2.05859375,
+  "load_after": 2.08935546875
+ },
+ {
+  "round": 2,
+  "arm": "main",
+  "view": "street",
+  "mean": 11.46,
+  "p50": 11.46,
+  "p95": 11.8,
+  "tiles": 2066,
+  "backup": [
+   null,
+   null
+  ],
+  "load_before": 2.05859375,
+  "load_after": 2.08935546875
+ },
+ {
+  "round": 2,
+  "arm": "unset",
+  "view": "overview",
+  "mean": 12.41,
+  "p50": 12.4,
+  "p95": 12.69,
+  "tiles": 2066,
+  "backup": [
+   null,
+   null
+  ],
+  "load_before": 1.76171875,
+  "load_after": 2.5439453125
+ },
+ {
+  "round": 2,
+  "arm": "unset",
+  "view": "street",
+  "mean": 11.46,
+  "p50": 11.46,
+  "p95": 11.82,
+  "tiles": 2066,
+  "backup": [
+   null,
+   null
+  ],
+  "load_before": 1.76171875,
+  "load_after": 2.5439453125
+ }
+]
