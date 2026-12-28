@@ -36,7 +36,10 @@ impl Plugin for SimPlugin {
     fn build(&self, app: &mut App) {
         app.insert_resource(Time::<Fixed>::from_hz(f64::from(TICK_HZ)))
             .init_resource::<CarCapOverride>()
-            .add_systems(FixedUpdate, (follow_tier, tick).chain())
+            .add_systems(
+                FixedUpdate,
+                (follow_tier, tick).chain().before(hex_play::folk::tick),
+            )
             .configure_sets(
                 Update,
                 PlaySystems
@@ -78,6 +81,8 @@ pub struct SimStats {
     pub junctions: Vec<(Axial, &'static str, Vec<&'static str>)>,
     /// Level crossings closed to cars.
     pub closed_crossings: Vec<Axial>,
+    /// Zebra crossings: the cell, whether cars hold for it and whether people may step out.
+    pub zebras: Vec<(Axial, bool, bool)>,
 }
 
 /// A train as the state JSON reports it.
@@ -196,6 +201,24 @@ impl CarSim {
         self.sim.set_tunnels(&tunnels, world, catalog);
         self.refresh();
         true
+    }
+
+    /// Tells the cars who waits at each zebra crossing and who is on its road.
+    pub fn meet_people(&mut self, at: &BTreeMap<Axial, [u32; 2]>) {
+        let people = at
+            .iter()
+            .map(|(c, [waiting, on_road])| {
+                let (waiting, on_road) = (*waiting, *on_road);
+                (*c, hex_sim::AtZebra { waiting, on_road })
+            })
+            .collect();
+        self.sim.zebras_mut().report(&people);
+    }
+
+    /// The zebra crossings where people may step out.
+    pub fn zebras_to_walk(&self) -> std::collections::BTreeSet<Axial> {
+        let zebras = self.sim.zebras().iter();
+        zebras.filter(|z| z.1.walk()).map(|z| z.0).collect()
     }
 
     /// One fixed tick of `hex_sim::TICK_SECONDS`. Returns the trips that ended and began on it, in
@@ -418,6 +441,12 @@ impl CarSim {
                 })
                 .collect(),
             closed_crossings: self.sim.rails().closed_crossings(),
+            zebras: self
+                .sim
+                .zebras()
+                .iter()
+                .map(|(c, z)| (c, z.held(), z.walk()))
+                .collect(),
         };
     }
 
@@ -474,6 +503,16 @@ impl CarSim {
                     .map(|(c, set, facing)| json!({
                         "q": c.q, "r": c.r, "set": set, "facing": facing
                     }))
+                    .collect::<Vec<_>>()
+            ),
+        );
+        map.insert(
+            "zebras".into(),
+            json!(
+                self.stats
+                    .zebras
+                    .iter()
+                    .map(|(c, held, walk)| json!({"q": c.q, "r": c.r, "held": held, "walk": walk}))
                     .collect::<Vec<_>>()
             ),
         );
@@ -612,8 +651,28 @@ pub fn follow_tier(
 
 /// The fixed tick; the sim runs only while the play scenario is shown and photo mode has not
 /// paused the agents. Each trip's end and start goes out as an event (the audio layer's car cues).
-pub fn tick(mut sim: ResMut<CarSim>, active: Res<ActiveScenario>, paused: Res<AgentsPaused>) {
+///
+/// The cars and the people meet here (P6): the cars are told who is at each zebra crossing, and the people, who
+/// move after them, where they may step out. A player on foot counts as one of the people, one in a vehicle does not.
+pub fn tick(
+    mut sim: ResMut<CarSim>,
+    active: Res<ActiveScenario>,
+    paused: Res<AgentsPaused>,
+    folk: Option<ResMut<hex_play::folk::Folk>>,
+    session: Option<Res<crate::walk::WalkSession>>,
+) {
     if active.0 == Scenario::Play && !paused.0 {
+        let on_foot = session
+            .filter(|s| s.saved.is_some() && s.mount.is_none())
+            .map(|s| s.walker.feet.xz());
+        if let Some(mut folk) = folk {
+            sim.meet_people(&folk.at_zebras(on_foot));
+            for e in sim.tick() {
+                crate::game::publish_event(&e);
+            }
+            folk.let_walk(sim.zebras_to_walk());
+            return;
+        }
         for e in sim.tick() {
             crate::game::publish_event(&e);
         }

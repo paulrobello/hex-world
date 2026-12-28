@@ -420,6 +420,10 @@ pub struct TileDef {
     /// kind of water ([`TileDef::validate`]).
     #[serde(default)]
     pub pools: Vec<StillPool>,
+    /// Set on a town crossing: a zebra crossing over the middle of the road, which runs from edge 0 to edge 3
+    /// between pavements (`docs/kit/town-contract.md`, "Crossing"). People cross there and cars stop for them.
+    #[serde(default)]
+    pub zebra: bool,
 }
 
 /// The water a still pool holds.
@@ -612,6 +616,18 @@ impl TileDef {
 
         self.validate_look_and_rise(&mut issue);
         self.validate_pools(&mut issue);
+        let straight = matches!(
+            &self.networks[..],
+            [NetworkSegment {
+                kind: NetworkKind::Road,
+                from: Endpoint::Edge(0),
+                to: Endpoint::Edge(3),
+                ..
+            }]
+        );
+        if self.zebra && !(straight && self.edges[0].pavement && self.edges[3].pavement) {
+            issue("a zebra crossing needs one road from edge 0 to edge 3 between pavements".into());
+        }
 
         issues
     }
@@ -1288,7 +1304,17 @@ mod tests {
             tunnel: None,
             footprint: None,
             pools: vec![],
+            zebra: false,
         }
+    }
+
+    #[test]
+    fn a_zebra_crossing_needs_a_straight_paved_road() {
+        let sockets = SocketTable::builtin().unwrap();
+        let mut t = bend60();
+        t.zebra = true;
+        let issues = t.validate(&sockets);
+        assert!(issues.iter().any(|i| i.contains("zebra")), "{issues:?}");
     }
 
     /// A group of deserts placed without turning any shows no two neighbours alike; every other tile

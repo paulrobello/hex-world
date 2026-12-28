@@ -1,0 +1,7 @@
+    { "id": "town_beacon", "pack": "town", "kind": "prop",
+      "glb": "p1/town_beacon/town_beacon.glb", "provenance": "assets-source/kit/town_beacon/provenance.json",
+      "slots": {
+        "town_beacon_black": { "color": [0.020, 0.020, 0.022], "roughness": 0.45, "masks": true },
+        "town_beacon_white": { "color": [0.86, 0.85, 0.81], "roughness": 0.45, "masks": true },
+        "town_beacon_glass": { "unique": true, "roughness": 0.10, "masks": true } },
+      "maps": { "albedo": "p1/town_beacon/town_beacon.albedo", "masks": "p1/town_beacon/town_beacon.masks" } }

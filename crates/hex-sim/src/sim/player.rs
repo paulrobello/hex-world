@@ -29,6 +29,7 @@ use crate::geom::{self, LanePath, Pose, Vec2};
 use crate::network::{LinkId, Network, NodeId};
 use crate::rail::{CAR_CROSSING_STOP, CAR_LENGTH, CAR_QUEUE_GAP, CAR_QUEUE_SPACING, Railway};
 use crate::traffic::{CAR_WIDTH, LOOK_AHEAD, MERGE_HOLD, bodies_meet};
+use crate::zebra::{CAR_ZEBRA_STOP, Zebra, Zebras};
 
 /// The id [`Simulation::fade`] and the traffic rules know the player's car by. Car ids count up
 /// from 0, so no other car ever has it.
@@ -164,6 +165,8 @@ pub enum Limit {
     Traffic,
     /// A level crossing that is closed, has a train beside it, or has no room beyond it.
     Crossing,
+    /// People are crossing, or about to, on a zebra crossing.
+    Zebra,
     /// The crossing is closing and the car is being driven off its deck. The pedals do nothing.
     LeavingCrossing,
     /// The road ends ([`Simulation::turn_round`]).
@@ -196,7 +199,7 @@ pub enum TurnRefusal {
     NoRoom,
     /// Another car is in the way.
     Blocked,
-    /// The turn would swing over a railway.
+    /// The turn would swing over a railway or a zebra crossing.
     Crossing,
 }
 
@@ -365,13 +368,34 @@ fn lay(legs: &mut [Leg], offset: f32) -> LanePath {
     lane
 }
 
-/// A level crossing on the car's path, in meters along it.
+/// What crosses the roads: the railways, and people on the zebra crossings.
+#[derive(Clone, Copy)]
+pub(super) struct Over<'a> {
+    rails: &'a Railway,
+    zebras: &'a Zebras,
+}
+
+impl<'a> Over<'a> {
+    pub(super) fn new(rails: &'a Railway, zebras: &'a Zebras) -> Self {
+        Self { rails, zebras }
+    }
+
+    /// Whether a car body at `p` reaches a railway or a zebra crossing's bars.
+    fn fouls(&self, p: Pose) -> bool {
+        self.rails.decks().any(|d| Railway::fouls(d.1, p))
+            || self.zebras.iter().any(|z| z.1.fouls(p))
+    }
+}
+
+/// A level crossing or a zebra crossing on the car's path, in meters along it.
 #[derive(Clone, Debug, PartialEq)]
 struct Deck {
     cell: Axial,
+    /// A zebra crossing: nothing runs over it, so the car stops for it or drives through, and is never driven off.
+    zebra: bool,
     /// The stop line, where other cars hold too.
     stop: f32,
-    /// Between these a train on the crossing would touch the car's body.
+    /// Between these a train on the crossing would touch the car's body. On a zebra crossing from the stop line.
     foul: (f32, f32),
     /// Where the car stands clear beyond it.
     exit: f32,
@@ -874,8 +898,27 @@ impl PlayerCar {
     /// Meters it cannot help driving on: to a stop at the full brake, and off a deck it is on.
     fn rest(&self) -> f32 {
         let s = self.car.s;
-        let deck = self.decks.iter().find(|d| s > d.stop && s < d.exit);
+        let deck = self
+            .decks
+            .iter()
+            .find(|d| !d.zebra && s > d.stop && s < d.exit);
         braking_run(self.speed).max(deck.map_or(0.0, |d| d.exit - s))
+    }
+
+    /// Whether braking at up to twice the full brake stops it by `at`, or it stands there.
+    fn makes(&self, at: f32) -> bool {
+        let (s, v) = (self.car.s, self.speed);
+        at >= s - AT_LINE && v * v <= 4.0 * BRAKE * (at - s + AT_LINE)
+    }
+
+    /// Whether it is on the bars of the zebra crossing on `cell`, turning over them, or too near to stop.
+    pub(super) fn takes(&self, cell: Axial, z: &Zebra) -> bool {
+        if let Some(t) = &self.turn {
+            return t.sweep.iter().any(|p| z.fouls(*p));
+        }
+        let s = self.car.s;
+        let coming = |d: &Deck| d.zebra && d.cell == cell && s < d.exit && !self.makes(d.stop);
+        z.fouls(self.car.pose_at_distance(s)) || self.speed > 0.0 && self.decks.iter().any(coming)
     }
 
     /// Whether the player means it to move.
@@ -986,7 +1029,7 @@ impl PlayerCar {
         drive: f32,
         cars: &[Car],
         parked: &[ParkedCar],
-        rails: &Railway,
+        rails: Over<'_>,
         round: Option<&Guard>,
     ) {
         if self.turn.is_some() {
@@ -996,15 +1039,19 @@ impl PlayerCar {
         let s = self.car.s;
         let v = self.speed;
         let end = self.car.path.length() - END_STOP;
-        // Whether braking at up to twice the full brake stops it by `at`, or it stands there.
-        let makes = |at: f32| at >= s - AT_LINE && v * v <= 4.0 * BRAKE * (at - s + AT_LINE);
+        let makes = |at: f32| self.makes(at);
         let mut forced: Option<f32> = None;
         // The nearest crossing hold: where, and the farthest it may go if it cannot stop there.
         let mut crossing = f32::INFINITY;
+        let mut why = Limit::Crossing;
         for deck in self.decks.iter().filter(|d| s < d.exit) {
-            let shut = rails.crossing_unsafe(deck.cell, TRAIN_NEAR);
+            let shut = if deck.zebra {
+                rails.zebras.get(deck.cell).is_some_and(Zebra::held)
+            } else {
+                rails.rails.crossing_unsafe(deck.cell, TRAIN_NEAR)
+            };
             if s > deck.foul.0 + AT_LINE {
-                if shut {
+                if shut && !deck.zebra {
                     forced = Some(deck.exit);
                 }
                 continue;
@@ -1017,7 +1064,17 @@ impl PlayerCar {
                 continue;
             }
             if makes(deck.stop) {
-                crossing = crossing.min(deck.stop.max(s));
+                let hold = deck.stop.max(s);
+                if hold < crossing {
+                    crossing = hold;
+                    why = match (deck.zebra, shut) {
+                        (false, _) => Limit::Crossing,
+                        (true, true) => Limit::Zebra,
+                        (true, false) => Limit::Traffic,
+                    };
+                }
+            } else if deck.zebra {
+                // Too late to stop for it: nobody steps out until it is through (`takes`).
             } else if makes(deck.foul.0) {
                 // Past the line but short of the deck it stops where it can, and goes no nearer.
                 crossing = crossing.min((s + v * v / (2.0 * BRAKE)).min(deck.foul.0).max(s));
@@ -1039,7 +1096,7 @@ impl PlayerCar {
                 None if edging => (f32::INFINITY, 0.0, Limit::Traffic),
                 None => (cap.min(drive), f32::INFINITY, Limit::Traffic),
             },
-            (crossing, 0.0, Limit::Crossing),
+            (crossing, 0.0, why),
             // Driven off a deck it goes whatever it locks with.
             match forced {
                 None => (s + room, f32::INFINITY, Limit::Traffic),
@@ -1273,7 +1330,7 @@ impl PlayerCar {
     }
 
     /// Finds the tunnels and crossings on the path again.
-    fn survey(&mut self, rails: &Railway) {
+    fn survey(&mut self, rails: Over<'_>) {
         let end = |k: usize| {
             self.legs
                 .get(k + 1)
@@ -1285,7 +1342,7 @@ impl PlayerCar {
             .collect();
         let mut decks = vec![];
         for (k, leg) in self.legs.iter().enumerate().filter(|(_, l)| !l.hidden) {
-            for (cell, band) in rails.decks().filter(|d| d.0 == leg.link.cell) {
+            for (cell, band) in rails.rails.decks().filter(|d| d.0 == leg.link.cell) {
                 let (off, at) = self.car.path.project(band.pos, leg.start, end(k));
                 if off > 3.0 {
                     continue;
@@ -1299,10 +1356,24 @@ impl PlayerCar {
                 let foul = (first - 0.1, last + 0.1);
                 decks.push(Deck {
                     cell,
+                    zebra: false,
                     stop: (at - CAR_CROSSING_STOP).min(foul.0),
                     foul,
                     exit: (at + CAR_CROSSING_STOP).max(foul.1),
                 });
+            }
+            if let Some(z) = rails.zebras.get(leg.link.cell) {
+                let (off, at) = self.car.path.project(z.at().pos, leg.start, end(k));
+                if off <= 3.0 {
+                    let (stop, exit) = (at - CAR_ZEBRA_STOP, at + CAR_ZEBRA_STOP);
+                    decks.push(Deck {
+                        cell: leg.link.cell,
+                        zebra: true,
+                        stop,
+                        foul: (stop, exit),
+                        exit,
+                    });
+                }
             }
         }
         decks.sort_by(|a, b| a.stop.total_cmp(&b.stop));
@@ -1311,7 +1382,7 @@ impl PlayerCar {
 
     /// Puts the car on the lane nearest to it that goes its way, steering onto it when it is not on
     /// it already. `Err` when none is close enough.
-    fn seat(&mut self, net: &Network, rails: &Railway, offset: f32) -> Result<(), PlayerLost> {
+    fn seat(&mut self, net: &Network, rails: Over<'_>, offset: f32) -> Result<(), PlayerLost> {
         let here = self.car.path.pose_at_distance(self.car.s);
         let mut best: Option<(f32, Leg)> = None;
         for (id, _) in net.links().filter(|(id, _)| !is_drive(net, *id)) {
@@ -1378,7 +1449,7 @@ impl PlayerCar {
     fn revalidate(
         &mut self,
         net: &Network,
-        rails: &Railway,
+        rails: Over<'_>,
         offset: f32,
     ) -> Result<(), PlayerLost> {
         let gone = if self.in_tunnel() {
@@ -1392,6 +1463,7 @@ impl PlayerCar {
                 .iter()
                 .all(|p| corners(*p).iter().all(|c| off_road(net, *c) <= TURN_REACH))
                 && !rails
+                    .rails
                     .decks()
                     .any(|(_, band)| t.sweep.iter().any(|q| Railway::fouls(band, *q)));
             return if still { Ok(()) } else { Err(gone) };
@@ -1433,7 +1505,7 @@ impl PlayerCar {
     }
 
     /// Applies the player's choice at the next open junction and keeps the path long enough.
-    fn steer(&mut self, net: &Network, rails: &Railway, offset: f32) {
+    fn steer(&mut self, net: &Network, rails: Over<'_>, offset: f32) {
         let s = self.car.s;
         let press = self.input.exit.take().filter(|_| self.leaving.is_none());
         if let Some(exit) = press
@@ -1501,7 +1573,11 @@ impl PlayerCar {
         }
         self.car.claim = claim(stop);
         let s = self.car.s;
-        if let Some(d) = self.decks.iter().find(|d| s + stop > d.stop && s < d.exit) {
+        if let Some(d) = self
+            .decks
+            .iter()
+            .find(|d| !d.zebra && s + stop > d.stop && s < d.exit)
+        {
             // It may have to drive on to the far side whatever is there, so others leave it that.
             stop = stop.max(d.exit - s);
             self.car.claim = claim(stop);
@@ -1548,7 +1624,11 @@ impl Simulation {
         heading: Option<Vec2>,
     ) -> Result<(), SpawnRefusal> {
         let mut player = self.place_player(at, reach, heading)?;
-        player.steer(&self.roads, &self.rails, self.config.lane_offset);
+        player.steer(
+            &self.roads,
+            Over::new(&self.rails, &self.zebras),
+            self.config.lane_offset,
+        );
         self.player = Some(player);
         self.player_lost = None;
         Ok(())
@@ -1623,6 +1703,7 @@ impl Simulation {
                 prev: s,
                 s,
                 crossings: vec![],
+                zebras: vec![],
                 waiting: 0,
                 drives: (0.0, f32::INFINITY),
                 hidden: vec![],
@@ -1645,7 +1726,7 @@ impl Simulation {
             version: net.version(),
             leaving: None,
         };
-        player.survey(&self.rails);
+        player.survey(Over::new(&self.rails, &self.zebras));
         let pose = player.pose_at(1.0);
         if geom::dist(pose.pos, at) > reach + END_STOP {
             return Err(SpawnRefusal::NoRoad);
@@ -1750,11 +1831,8 @@ impl Simulation {
             if !lands {
                 continue;
             }
-            if self
-                .rails
-                .decks()
-                .any(|(_, band)| turn.sweep.iter().any(|q| Railway::fouls(band, *q)))
-            {
+            let over = Over::new(&self.rails, &self.zebras);
+            if turn.sweep.iter().any(|q| over.fouls(*q)) {
                 why = TurnRefusal::Crossing;
                 continue;
             }
@@ -1766,7 +1844,11 @@ impl Simulation {
                 ..turn.clone()
             });
             if after
-                .finish_turn(&self.roads, &self.rails, self.config.lane_offset)
+                .finish_turn(
+                    &self.roads,
+                    Over::new(&self.rails, &self.zebras),
+                    self.config.lane_offset,
+                )
                 .is_err()
             {
                 continue;
@@ -1822,17 +1904,17 @@ impl Simulation {
         let mut fate = Ok(());
         if p.version != version {
             p.version = version;
-            fate = p.revalidate(&self.roads, &self.rails, offset);
+            fate = p.revalidate(&self.roads, Over::new(&self.rails, &self.zebras), offset);
         }
         if fate.is_ok() && p.turn.as_ref().is_some_and(Turn::done) {
-            fate = p.finish_turn(&self.roads, &self.rails, offset);
+            fate = p.finish_turn(&self.roads, Over::new(&self.rails, &self.zebras), offset);
         }
         if let Err(why) = fate {
             self.lose(why, at);
             return None;
         }
         if p.turn.is_none() {
-            p.steer(&self.roads, &self.rails, offset);
+            p.steer(&self.roads, Over::new(&self.rails, &self.zebras), offset);
         }
         p.declare();
         p.find_queue(&mut self.cars);
@@ -1864,7 +1946,7 @@ impl PlayerCar {
     fn finish_turn(
         &mut self,
         net: &Network,
-        rails: &Railway,
+        rails: Over<'_>,
         offset: f32,
     ) -> Result<(), PlayerLost> {
         let Some(t) = self.turn.take() else {

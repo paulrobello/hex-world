@@ -1,0 +1,503 @@
+{
+  "pieceId": "town_crossing_center",
+  "version": 1,
+  "route": "scripted",
+  "generator": {
+    "path": "scripts/blender/kit/town_crossing_center.py",
+    "sha256": "6b2154c0f8e34d41538d78f03de11f64124dbf1daf8692f4caa01c39ce71fbf1"
+  },
+  "generatorDeps": [
+    {
+      "path": "scripts/blender/kit/_road.py",
+      "sha256": "2f8a0c9574ee224b70f79380fab3109ca945697c9a435e505cb41ef4d978fa25"
+    },
+    {
+      "path": "scripts/blender/kit/_town_crossing.py",
+      "sha256": "da14b11277d99f33f7b753c983b38120b3016ebeceb0449af235fab786bbc9a6"
+    },
+    {
+      "path": "scripts/blender/kit/_town_paving.py",
+      "sha256": "71b2989f8b1772fd4990d646143d1313975ff002740ed0eeb91aa6917f875efb"
+    },
+    {
+      "path": "scripts/blender/kit/_town_street.py",
+      "sha256": "e23c71fbbf5c83abcdd0313276a16bfb4b3da6f919b567d76dfb1310e6772641"
+    }
+  ],
+  "authoringAgent": {
+    "harness": "claude-code",
+    "model": "claude-opus-5-6"
+  },
+  "blender": "5.2.2 LTS",
+  "toolVersions": {
+    "gltfTransform": "4.5.1",
+    "meshoptimizer": "1.3.0",
+    "ktxSoftware": "ktx version: v4.4.2",
+    "node": "v26.15.1"
+  },
+  "bake": {
+    "blender": "5.2.2 LTS",
+    "channels": {
+      "albedo": {
+        "colorspace": "srgb",
+        "size": 1024
+      },
+      "masks": {
+        "colorspace": "linear",
+        "size": 512
+      }
+    },
+    "crossing": {
+      "barHalfLength": 1.5,
+      "barWidth": 0.5,
+      "bars": [
+        0.5,
+        1.5,
+        2.5
+      ],
+      "beacon": [
+        -2.65,
+        3.62
+      ],
+      "dip": {
+        "back": 3.9,
+        "from": 1.9,
+        "low": 0.1,
+        "to": 2.4
+      },
+      "kerbJoints": [
+        -2.4,
+        -1.9,
+        -0.95,
+        0,
+        0.95,
+        1.9,
+        2.4
+      ],
+      "paintLift": 0.0050000000000000044
+    },
+    "dashPeriodM": 5.542562584220407,
+    "device": "CPU",
+    "marginPx": 12,
+    "paintTexelDensityPxPerM": {
+      "max": 319.99645239053854,
+      "median": 319.98577212815707,
+      "min": 79.99999793025741
+    },
+    "paintedShare": [
+      0.863,
+      0.9353,
+      0.9155
+    ],
+    "pavement": {
+      "arc": [
+        [
+          13,
+          4.1
+        ],
+        [
+          12.97286,
+          4.35377
+        ],
+        [
+          12.89266,
+          4.59607
+        ],
+        [
+          12.76304,
+          4.81592
+        ],
+        [
+          12.58986,
+          5.00339
+        ],
+        [
+          12.38095,
+          5.15
+        ],
+        [
+          12.19668,
+          5.23254
+        ],
+        [
+          12.00119,
+          5.28301
+        ],
+        [
+          11.8,
+          5.3
+        ]
+      ],
+      "edging": 5.15,
+      "endX": 13,
+      "foot": -0.32,
+      "kerbBack": 3.25,
+      "plainRunFromX": 9.89743318610787,
+      "radius": 1.2,
+      "side": 5.300000000000001,
+      "tileM": 3.958973274443148,
+      "tileUvScale": 8,
+      "top": 0.2
+    },
+    "profile": [
+      [
+        -4.6,
+        -0.3
+      ],
+      [
+        -4,
+        0.06
+      ],
+      [
+        -3.25,
+        0.06
+      ],
+      [
+        -3.25,
+        0.2
+      ],
+      [
+        -3,
+        0.2
+      ],
+      [
+        -3,
+        0.08
+      ],
+      [
+        -1.5,
+        0.1
+      ],
+      [
+        0,
+        0.11
+      ],
+      [
+        1.5,
+        0.1
+      ],
+      [
+        3,
+        0.08
+      ],
+      [
+        3,
+        0.2
+      ],
+      [
+        3.25,
+        0.2
+      ],
+      [
+        3.25,
+        0.06
+      ],
+      [
+        4,
+        0.06
+      ],
+      [
+        4.6,
+        -0.3
+      ]
+    ],
+    "receiverSignature": "a8e816bd4f4c6af4562365130788e3bc219e58e6ae73f9f9c0fd6f4194b5a010",
+    "samples": 64,
+    "skipped": false,
+    "texelDensityPxPerM": {
+      "max": 288.3948004276564,
+      "median": 258.6528809125972,
+      "min": 217.49253165509344
+    }
+  },
+  "lods": [
+    {
+      "lod": 0,
+      "tris": 1600,
+      "ratio": 1
+    },
+    {
+      "lod": 1,
+      "tris": 616,
+      "ratio": 0.385
+    },
+    {
+      "lod": 2,
+      "tris": 228,
+      "ratio": 0.1425
+    }
+  ],
+  "collider": {
+    "node": "town_crossing_center_collider"
+  },
+  "sockets": [
+    {
+      "extras": {
+        "kind": "lamp",
+        "radius": 0.18
+      },
+      "name": "anchor-prop-0",
+      "position": [
+        6.400000095367432,
+        0.20000000298023224,
+        -3.619999885559082
+      ],
+      "yaw": 0
+    },
+    {
+      "extras": {
+        "kind": "lamp",
+        "radius": 0.18
+      },
+      "name": "anchor-prop-1",
+      "position": [
+        6.400000095367432,
+        0.20000000298023224,
+        3.619999885559082
+      ],
+      "yaw": 0
+    },
+    {
+      "extras": {
+        "kind": "lamp",
+        "radius": 0.18
+      },
+      "name": "anchor-prop-2",
+      "position": [
+        -6.400000095367432,
+        0.20000000298023224,
+        -3.619999885559082
+      ],
+      "yaw": 0
+    },
+    {
+      "extras": {
+        "kind": "lamp",
+        "radius": 0.18
+      },
+      "name": "anchor-prop-3",
+      "position": [
+        -6.400000095367432,
+        0.20000000298023224,
+        3.619999885559082
+      ],
+      "yaw": 0
+    },
+    {
+      "extras": {
+        "kind": "beacon",
+        "radius": 0.15
+      },
+      "name": "anchor-prop-4",
+      "position": [
+        2.6500000953674316,
+        0.20000000298023224,
+        -3.619999885559082
+      ],
+      "yaw": 0
+    },
+    {
+      "extras": {
+        "kind": "beacon",
+        "radius": 0.15
+      },
+      "name": "anchor-prop-5",
+      "position": [
+        -2.6500000953674316,
+        0.20000000298023224,
+        3.619999885559082
+      ],
+      "yaw": 0
+    }
+  ],
+  "pivot": "hex_center",
+  "texelDensityPxPerM": {
+    "max": 288.3948004276564,
+    "median": 258.6528809125972,
+    "min": 217.49253165509344
+  },
+  "compression": {
+    "meshopt": "EXT_meshopt_compression QUANTIZE (FLOAT attributes)",
+    "budgets": {
+      "class": "piece",
+      "ktxMax": 1500000,
+      "ktxBytes": {
+        "bc7": 385763,
+        "astc": 385385
+      },
+      "glbBytes": 82144
+    },
+    "textureEncodes": [
+      {
+        "channel": "albedo",
+        "family": "bc7",
+        "path": "assets/kit/p1/town_crossing_center/town_crossing_center.albedo.bc7.ktx2",
+        "format": "BC7_SRGB",
+        "transfer": "srgb",
+        "vkFormat": 146,
+        "levels": 11,
+        "bytes": 377091,
+        "sha256": "b41704797f60deb8705a7108c788692007944f6393d377e717d6f355cd3404f5"
+      },
+      {
+        "channel": "albedo",
+        "family": "astc",
+        "path": "assets/kit/p1/town_crossing_center/town_crossing_center.albedo.astc.ktx2",
+        "format": "ASTC_SRGB",
+        "transfer": "srgb",
+        "vkFormat": 158,
+        "levels": 11,
+        "bytes": 376820,
+        "sha256": "3ff96999d5fc4cb2b4d56f77b4757405c18760f50f3654af554970074d881731"
+      },
+      {
+        "channel": "albedo",
+        "family": "png",
+        "path": "assets/kit/p1/town_crossing_center/town_crossing_center.albedo.png",
+        "format": "PNG",
+        "transfer": "srgb",
+        "bytes": 679942,
+        "sha256": "2e4b174ee3f06ea514c4ffa45537b81591e24f4ca647b51fe1fb64d4268473b6"
+      },
+      {
+        "channel": "masks",
+        "family": "bc7",
+        "path": "assets/kit/p1/town_crossing_center/town_crossing_center.masks.bc7.ktx2",
+        "format": "BC7_UNORM",
+        "transfer": "linear",
+        "vkFormat": 145,
+        "levels": 10,
+        "bytes": 8672,
+        "sha256": "5788f2e92af6b98ca8acc82b4de7edbb111017c2722a6a2d7a59e96546a3763d"
+      },
+      {
+        "channel": "masks",
+        "family": "astc",
+        "path": "assets/kit/p1/town_crossing_center/town_crossing_center.masks.astc.ktx2",
+        "format": "ASTC_UNORM",
+        "transfer": "linear",
+        "vkFormat": 157,
+        "levels": 10,
+        "bytes": 8565,
+        "sha256": "fd8f1afe07d5b0566c5e37088378ade19437c82ff480357e9f26c3b63ca3216d"
+      },
+      {
+        "channel": "masks",
+        "family": "png",
+        "path": "assets/kit/p1/town_crossing_center/town_crossing_center.masks.png",
+        "format": "PNG",
+        "transfer": "linear",
+        "bytes": 19577,
+        "sha256": "9f35b072e05fdce34ef750ab5d5cd07c1151fb4c1084962a0b7e46aede3657eb"
+      }
+    ]
+  },
+  "derivedFiles": [
+    {
+      "path": "assets/kit/p1/town_crossing_center/town_crossing_center.glb",
+      "sha256": "0219c209416d6c86c5d071dffc95cebb8a903e5e40ee300aab4bb1b53d689281",
+      "bytes": 82144
+    },
+    {
+      "path": "assets/kit/p1/town_crossing_center/town_crossing_center.albedo.bc7.ktx2",
+      "sha256": "b41704797f60deb8705a7108c788692007944f6393d377e717d6f355cd3404f5",
+      "bytes": 377091
+    },
+    {
+      "path": "assets/kit/p1/town_crossing_center/town_crossing_center.albedo.astc.ktx2",
+      "sha256": "3ff96999d5fc4cb2b4d56f77b4757405c18760f50f3654af554970074d881731",
+      "bytes": 376820
+    },
+    {
+      "path": "assets/kit/p1/town_crossing_center/town_crossing_center.albedo.png",
+      "sha256": "2e4b174ee3f06ea514c4ffa45537b81591e24f4ca647b51fe1fb64d4268473b6",
+      "bytes": 679942
+    },
+    {
+      "path": "assets/kit/p1/town_crossing_center/town_crossing_center.masks.bc7.ktx2",
+      "sha256": "5788f2e92af6b98ca8acc82b4de7edbb111017c2722a6a2d7a59e96546a3763d",
+      "bytes": 8672
+    },
+    {
+      "path": "assets/kit/p1/town_crossing_center/town_crossing_center.masks.astc.ktx2",
+      "sha256": "fd8f1afe07d5b0566c5e37088378ade19437c82ff480357e9f26c3b63ca3216d",
+      "bytes": 8565
+    },
+    {
+      "path": "assets/kit/p1/town_crossing_center/town_crossing_center.masks.png",
+      "sha256": "9f35b072e05fdce34ef750ab5d5cd07c1151fb4c1084962a0b7e46aede3657eb",
+      "bytes": 19577
+    }
+  ],
+  "references": [
+    {
+      "path": "assets-source/refs/town_crossing/ref-1.jpg",
+      "sha256": "c135a61693c53197e08e25fc0386ea0df8100d4598e62c2b259021a2cfb26e36",
+      "sourceSha256": "0ab18651491b2a7dd39a835868a4c19d279054d038fbe16cafd02734dc8e8203",
+      "provider": "higgsfield",
+      "model": "nano_banana_pro",
+      "jobId": "d9cb853a-bd62-408e-8ab2-6093d9f4e40f",
+      "prompt": "A high camera looking down at about 45 degrees on a stretch of a stylized-real English market-town diorama street. A 6 m wide two-lane dark asphalt road with a faded dashed white centre line runs from the left side of the frame to the right side, with a low pale stone kerb and a 2 m wide pavement of worn grey stone slabs along both sides. In the middle of the frame one zebra crossing of broad flat worn-white painted bars on the dark asphalt, each bar running along the length of the road, the bars side by side from one kerb to the other so that together they make one straight band about 3 m wide across the road, the asphalt between the bars bare and dark. Exactly two posts stand by it, one on each pavement at the kerb beside the end of the band, each a slim round post about 2.6 m tall painted in broad black and white bands with a plain amber glass globe on top. At both ends of the band the kerb dips down level with the road. On the far pavement stand two small two-storey shopfront buildings, one of warm red brick and one timber-framed, with plain blank painted boards and no lettering. One townswoman about 1.7 m tall in a brick red coat walks across on the white bars, and one small light grey mid-century saloon car has stopped well short of the bars, facing them, in its own lane. No signs, no traffic lights, no other cars, stylized-real diorama miniature, real PBR materials, slightly exaggerated proportions, soft noon sun, neutral grey studio background"
+    },
+    {
+      "path": "assets-source/refs/town_crossing/ref-2.jpg",
+      "sha256": "73e1116f002f73ae817043f8b124f7c06e3f4a37576cfdfed01201df07d5bd45",
+      "sourceSha256": "4aa6aea4e660175a7e73c38aee12e9ce369f076278e0373c0d1ec72c3edfb837",
+      "provider": "higgsfield",
+      "model": "nano_banana_pro",
+      "jobId": "d4909001-e571-4734-b4d3-41950a1c4e71",
+      "prompt": "Close-up at pavement height of one end of a stylized-real zebra crossing on a diorama: a pavement of worn grey stone slabs in neat rows, its pale stone kerb dipping smoothly down to the level of the dark asphalt over a width of about 3 m, and starting at the kerb a zebra crossing of broad flat worn-white painted bars on the dark asphalt, each bar running along the length of the road, the bars side by side from one kerb to the other so that together they make one straight band about 3 m wide across the road, the asphalt between the bars bare and dark, the white paint slightly worn and cracked at its edges with the asphalt grain showing through. Beside the lowered kerb, on the pavement, stands a slim round post about 2.6 m tall painted in broad black and white bands with a plain amber glass globe on top. Nobody is in the picture, no cars, no signs or lettering, stylized-real diorama miniature, real PBR materials, slightly exaggerated proportions, soft noon sun, neutral grey studio background"
+    },
+    {
+      "path": "assets-source/refs/town_crossing/ref-3.jpg",
+      "sha256": "a1144deead0271bacc17965da2dbed92d937b10ea9c6c2c21e693ad41cfefc2b",
+      "sourceSha256": "bfda18cf92d7508acf233ce7d631e1344cb33c1567f44542265d8cd5ef1231d6",
+      "provider": "higgsfield",
+      "model": "nano_banana_pro",
+      "jobId": "9fbbfdaf-344a-4afa-897a-19b2f3bb6547",
+      "prompt": "One single object stands alone on the plain grey studio floor with a soft contact shadow: a mid-century English crossing beacon, a slim round post about 2.6 m tall painted in broad black and white bands with a plain amber glass globe on top, the bands even and matte with small chips at the edges, a small plain black cast-iron collar at the foot and another under the globe, the globe about 30 cm across with a soft warm glow inside. The whole post is centred in frame from foot to globe, no signs or lettering, stylized-real diorama miniature, real PBR materials, slightly exaggerated proportions, soft noon sun, neutral grey studio background"
+    }
+  ],
+  "license": "MIT (original work, Hex World repo)",
+  "validation": {
+    "pass": true,
+    "date": "2026-12-28T07:40:47.344Z",
+    "checks": [
+      "kit_gate geometry",
+      "kit_gate textures",
+      "kit_gate bevy reimport",
+      "blender reimport sockets",
+      "six-view render"
+    ]
+  },
+  "approvals": [
+    {
+      "who": "Paul Robello (owner)",
+      "when": "2026-12-27",
+      "gate": "reference",
+      "approved": [
+        "assets-source/refs/town_crossing/ref-1.jpg",
+        "assets-source/refs/town_crossing/ref-2.jpg",
+        "assets-source/refs/town_crossing/ref-3.jpg"
+      ],
+      "notes": "TCR1 O1: \"Approved\" in chat on 2026-12-27, after the review page. ref-1 sets the layout, ref-2 the paint and the dropped kerb. ref-3 is for the beacon's paint and glass only: its post is too short and thick. Crossings are a tile of their own (TCQ1 O1) and the beacons glow a steady amber at night (TCQ4 O1)."
+    },
+    {
+      "who": "pending (owner)",
+      "when": null,
+      "gate": "piece",
+      "status": "pending",
+      "revision": "town crossing, first review build",
+      "requested": "2026-12-28",
+      "notes": "Pending owner review; not an approval. The town street with six painted bars and a dropped kerb on each side. Refs assets-source/refs/town_crossing (TCR1), ref-1 the layout and ref-2 the paint and the kerb. Review the sheet docs/checkpoints/town-crossing/sheet.jpg."
+    },
+    {
+      "who": "Paul Robello (owner)",
+      "when": "2026-12-28",
+      "gate": "piece",
+      "status": "approved",
+      "revision": "town crossing, first review build",
+      "notes": "TXR1, TXQ1 and TXQ2 O1: \"Approved\" in chat on 2026-12-28, after the review page of the town crossings in the game (docs/checkpoints/town-crossing-play). Merge approved once the frame rate has been measured."
+    }
+  ]
+}

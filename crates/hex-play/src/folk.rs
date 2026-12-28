@@ -7,6 +7,9 @@
 //!   out, and nobody meets head-on.
 //! - **Room.** A person keeps [`GAP`] behind the one ahead, across seams too, and stops while the walker
 //!   stands in their way.
+//! - **Crossing.** On a town crossing some leave the kerb lane, wait at the kerb and walk over to the kerb lane
+//!   on the far side ([`Leg::Cross`]). `hex_sim::zebra` says when they may step out, and is told who waits and
+//!   who is on the road ([`Folk::at_zebras`]). One waits a side, clear of the lane, and the others walk on.
 //! - **How many.** Every town tile is home to about six people. The world shows [`crowd`] of them: up to
 //!   [`HIGH_TIER_CAP`] on High, fewer on lower tiers and after dark. Each has a fixed rank, so a changed
 //!   number only adds or removes the last ranked. They fade in and out.
@@ -49,6 +52,26 @@ const SHARP_CORNER: f32 = 0.35;
 const BORDER: f32 = HEX_RADIUS * 0.866_025_4;
 /// How far out along its arms a bend's road starts to turn (m): `_road_bend.py` JOINT.
 const ROAD_JOINT: f32 = 6.0;
+/// A crossing lane's distance from the tile's middle (m), and the radius of its turns off and onto the kerb lanes.
+const CROSS_X: f32 = 0.75;
+const CROSS_R: f32 = 0.4;
+const CROSS_TURN: f32 = CROSS_R * std::f32::consts::FRAC_PI_2;
+/// Where people wait, from the road's middle (m), and how far along the crossing lane that is.
+const WAIT_Z: f32 = 3.55;
+const WAIT_S: f32 = CROSS_TURN + LANES[0] - CROSS_R - WAIT_Z;
+/// A crossing lane's length (m).
+const CROSS_LEN: f32 = 2.0 * (CROSS_TURN + LANES[0] - CROSS_R);
+/// Where on the kerb lane a crossing lane leaves it (m), and how far on the other one joins it.
+const SPLIT: f32 = LANE_END - CROSS_X - CROSS_R;
+const BETWEEN: f32 = 2.0 * (CROSS_X + CROSS_R);
+/// Where on that stretch people let those coming off the road go first, and from how far (m) before the join.
+const GIVE_WAY: f32 = 1.05;
+const COMING: f32 = 4.0;
+/// How far along the two ways from a split people still stand in each other's way (m): on the crossing lane, and on
+/// the kerb lane.
+const NEAR_SPLIT: [f32; 2] = [0.8, 0.9];
+/// Share of the people coming to a crossing who cross.
+const CROSS_SHARE: f32 = 0.6;
 /// People at home on a town tile (owner TWQ3 O1: about six a tile).
 pub const PER_TILE: usize = 6;
 /// People in a world on High (owner TWQ3 O1).
@@ -134,6 +157,44 @@ pub enum Leg {
     /// The crossing of a joined seam into the tile next door: the kerb lane at arm a, the shop lane at b.
     KerbOut,
     ShopOut,
+    /// On a town crossing `Kerb` ends where one crossing lane leaves it. Then come the stretch to where the other
+    /// joins, and the rest of the kerb lane.
+    KerbBetween,
+    KerbAfter,
+    /// Over the road, from this strip's kerb lane to the other's.
+    Cross,
+}
+
+/// The height of the ground over the tile `z` from the middle of the road on a crossing lane (m): the dropped kerb's
+/// paving, the kerb and the crowned road (`docs/kit/town-contract.md`, "Crossing").
+pub(crate) fn crossing_y(z: f32) -> f32 {
+    let z = z.abs();
+    if z >= 3.0 {
+        0.1 + (0.1 * (z - 3.25) / 0.65).clamp(0.0, 0.1)
+    } else if z >= 1.5 {
+        0.1 - (z - 1.5) / 75.0
+    } else {
+        0.11 - z / 150.0
+    }
+}
+
+/// The tile-frame point and heading `s` along the crossing lane from the kerb lane at +z.
+fn crossing(s: f32) -> (Vec2, Vec2) {
+    let from_end = CROSS_LEN - s;
+    if s < CROSS_TURN {
+        let (sin, cos) = (s / CROSS_R).sin_cos();
+        let c = Vec2::new(-CROSS_X - CROSS_R, LANES[0] - CROSS_R);
+        (c + CROSS_R * Vec2::new(sin, cos), Vec2::new(cos, -sin))
+    } else if from_end < CROSS_TURN {
+        let (sin, cos) = (from_end / CROSS_R).sin_cos();
+        let c = Vec2::new(-CROSS_X - CROSS_R, CROSS_R - LANES[0]);
+        (c + CROSS_R * Vec2::new(sin, -cos), Vec2::new(-cos, -sin))
+    } else {
+        (
+            Vec2::new(-CROSS_X, LANES[0] - CROSS_R - (s - CROSS_TURN)),
+            Vec2::NEG_Y,
+        )
+    }
 }
 
 /// A place on the lanes: a tile, one of its strips, a leg of it and the distance along that (m).
@@ -217,6 +278,8 @@ pub struct Street {
     pub rotation: u8,
     pub level: u8,
     pub strips: Vec<[u8; 2]>,
+    /// A town crossing: its road runs through edges 0 and 3.
+    pub zebra: bool,
 }
 
 impl Street {
@@ -238,7 +301,7 @@ impl Lanes {
     /// The arm a turn or a crossing is at.
     fn end_arm(strip: [u8; 2], leg: Leg) -> Option<u8> {
         match leg {
-            Leg::Kerb | Leg::Shop => None,
+            Leg::Kerb | Leg::Shop | Leg::KerbBetween | Leg::KerbAfter | Leg::Cross => None,
             Leg::KerbTurn | Leg::KerbOut => Some(strip[0]),
             Leg::ShopTurn | Leg::ShopOut => Some(strip[1]),
         }
@@ -248,6 +311,10 @@ impl Lanes {
         let t = &self.streets[&cell];
         let strip = t.strips[strip as usize];
         match leg {
+            Leg::Kerb if t.zebra => SPLIT,
+            Leg::KerbBetween => BETWEEN,
+            Leg::KerbAfter => SPLIT,
+            Leg::Cross => CROSS_LEN,
             Leg::Kerb => along_strip(strip, t.bend(), LANES[0], 0.0).0,
             Leg::Shop => along_strip(strip, t.bend(), LANES[1], 0.0).0,
             Leg::KerbTurn | Leg::ShopTurn => std::f32::consts::PI * (LANES[1] - LANES[0]) / 2.0,
@@ -255,8 +322,9 @@ impl Lanes {
         }
     }
 
-    /// The lane that follows. `None` only on a crossing whose far tile is gone.
-    fn next(&self, (cell, strip, leg): (Axial, u8, Leg)) -> Option<(Axial, u8, Leg)> {
+    /// The lane that follows, over the road for one who means to `cross`. `None` only on a seam whose far tile is
+    /// gone.
+    fn next(&self, (cell, strip, leg): (Axial, u8, Leg), cross: bool) -> Option<(Axial, u8, Leg)> {
         let t = self.streets.get(&cell)?;
         let [a, b] = t.strips[strip as usize];
         let joined = |e: u8| self.joined.contains(&(cell, (e + t.rotation) % 6));
@@ -269,8 +337,12 @@ impl Lanes {
             Some((n, i as u8, leg))
         };
         match leg {
-            Leg::Kerb if joined(a) => Some((cell, strip, Leg::KerbOut)),
-            Leg::Kerb => Some((cell, strip, Leg::KerbTurn)),
+            Leg::Kerb if t.zebra && cross => Some((cell, strip, Leg::Cross)),
+            Leg::Kerb if t.zebra => Some((cell, strip, Leg::KerbBetween)),
+            Leg::KerbBetween => Some((cell, strip, Leg::KerbAfter)),
+            Leg::Cross => Some((cell, 1 - strip, Leg::KerbAfter)),
+            Leg::Kerb | Leg::KerbAfter if joined(a) => Some((cell, strip, Leg::KerbOut)),
+            Leg::Kerb | Leg::KerbAfter => Some((cell, strip, Leg::KerbTurn)),
             Leg::Shop if joined(b) => Some((cell, strip, Leg::ShopOut)),
             Leg::Shop => Some((cell, strip, Leg::ShopTurn)),
             Leg::KerbTurn => Some((cell, strip, Leg::Shop)),
@@ -281,14 +353,14 @@ impl Lanes {
     }
 
     /// The place `d` further along.
-    fn onward(&self, mut p: Place, d: f32) -> Place {
+    fn onward(&self, mut p: Place, d: f32, cross: bool) -> Place {
         p.s += d;
         loop {
             let len = self.length(p.lane());
             if p.s < len {
                 return p;
             }
-            let Some((cell, strip, leg)) = self.next(p.lane()) else {
+            let Some((cell, strip, leg)) = self.next(p.lane(), cross) else {
                 p.s = len;
                 return p;
             };
@@ -316,10 +388,21 @@ impl Lanes {
             )
         };
         let (at, dir) = match p.leg {
-            Leg::Kerb => {
-                let len = self.length(p.lane());
-                let (_, at, dir) = along_strip(strip, t.bend(), LANES[0], len - p.s);
+            Leg::Kerb | Leg::KerbBetween | Leg::KerbAfter => {
+                let before = match p.leg {
+                    Leg::Kerb => 0.0,
+                    Leg::KerbBetween => SPLIT,
+                    _ => SPLIT + BETWEEN,
+                };
+                let len = along_strip(strip, t.bend(), LANES[0], 0.0).0;
+                let (_, at, dir) = along_strip(strip, t.bend(), LANES[0], len - before - p.s);
                 (at, -dir)
+            }
+            Leg::Cross => {
+                // The two lanes are each other turned half round.
+                let side = if strip[0] == 0 { 1.0 } else { -1.0 };
+                let (at, dir) = crossing(p.s);
+                (at * side, dir * side)
             }
             Leg::Shop => {
                 let (_, at, dir) = along_strip(strip, t.bend(), LANES[1], p.s);
@@ -338,7 +421,12 @@ impl Lanes {
         };
         let w = to_world(p.cell, t.rotation, at);
         let d = to_world(p.cell, t.rotation, at + dir) - w;
-        let y = f32::from(t.level) * LEVEL_STEP + PAVEMENT_Y;
+        let over = if p.leg == Leg::Cross {
+            crossing_y(at.y)
+        } else {
+            PAVEMENT_Y
+        };
+        let y = f32::from(t.level) * LEVEL_STEP + over;
         (w.extend(y).xzy(), d)
     }
 
@@ -392,12 +480,18 @@ fn homes_of(lanes: &Lanes, cell: Axial, world_seed: u64) -> Vec<Home> {
     (0..PER_TILE)
         .map(|index| {
             let strip = (index % strips) as u8;
-            let kerb = lanes.length((cell, strip, Leg::Kerb));
+            let zebra = lanes.streets[&cell].zebra;
+            let first = lanes.length((cell, strip, Leg::Kerb));
+            let kerb = if zebra { 2.0 * SPLIT + BETWEEN } else { first };
             let both = kerb + lanes.length((cell, strip, Leg::Shop));
             let part = both / (PER_TILE / strips) as f32;
             let s = ((index / strips) as f32 + 0.7 * draw(&mut seed)) * part;
-            let (leg, s) = if s < kerb {
+            let (leg, s) = if s < first {
                 (Leg::Kerb, s)
+            } else if s < first + BETWEEN && s < kerb {
+                (Leg::KerbBetween, s - first)
+            } else if s < kerb {
+                (Leg::KerbAfter, s - first - BETWEEN)
             } else {
                 (Leg::Shop, s - kerb)
             };
@@ -451,6 +545,9 @@ pub struct Person {
     pace: f32,
     upper: u32,
     lower: u32,
+    /// Whether they mean to cross at the crossing they are coming to, and what the next choice is drawn from.
+    cross: bool,
+    chance: u64,
     now: Shown,
     before: Shown,
 }
@@ -478,6 +575,8 @@ pub struct Folk {
     homes: Vec<Home>,
     epoch: u64,
     seed: u64,
+    /// The crossings where people may step out this tick.
+    walk: BTreeSet<Axial>,
 }
 
 impl Folk {
@@ -544,19 +643,135 @@ impl Folk {
         }
     }
 
+    /// Who is at each town crossing: how many wait at a kerb and how many are on the road, the walker at world
+    /// `walker` among them.
+    pub fn at_zebras(&self, walker: Option<Vec2>) -> BTreeMap<Axial, [u32; 2]> {
+        let zebras = self.lanes.streets.iter().filter(|t| t.1.zebra);
+        let mut at: BTreeMap<Axial, [u32; 2]> = zebras.map(|t| (*t.0, [0; 2])).collect();
+        for p in self.people.iter().filter(|p| p.at.leg == Leg::Cross) {
+            let (Some(n), s) = (at.get_mut(&p.at.cell), p.at.s) else {
+                continue;
+            };
+            n[0] += u32::from(s > CROSS_TURN / 2.0 && s <= WAIT_S + 1e-3);
+            n[1] += u32::from(s > WAIT_S + 1e-3 && s < CROSS_LEN - WAIT_S);
+        }
+        if let Some(w) = walker {
+            for (cell, n) in &mut at {
+                let middle = to_world(*cell, 0, Vec2::ZERO);
+                let along = to_world(*cell, self.lanes.streets[cell].rotation, Vec2::X) - middle;
+                let (x, z) = (
+                    (w - middle).dot(along).abs(),
+                    (w - middle).perp_dot(along).abs(),
+                );
+                n[0] += u32::from(x < 1.5 && (3.25..3.95).contains(&z));
+                n[1] += u32::from(x < 1.5 + BODY_RADIUS && z < 3.25);
+            }
+        }
+        at
+    }
+
+    /// Sets the crossings where people may step out on the next tick.
+    pub fn let_walk(&mut self, cells: BTreeSet<Axial>) {
+        self.walk = cells;
+    }
+
     /// One tick with `crowd` people wanted, the walker's feet at world `walker` and the tiles `settled`
     /// says have finished rising.
     pub fn tick(&mut self, crowd: usize, walker: Option<Vec2>, settled: impl Fn(Axial) -> bool) {
         self.join(&settled);
         let mut on: HashMap<(Axial, u8, Leg), Vec<(f32, usize)>> = HashMap::new();
+        let mut speeds = Vec::with_capacity(self.people.len());
         for (i, p) in self.people.iter().enumerate() {
             on.entry(p.at.lane()).or_default().push((p.at.s, i));
+            speeds.push(p.speed);
         }
+        let on_lane = |lane| on.get(&lane).into_iter().flatten().copied();
         let wanted: HashSet<Townsperson> = self.homes.iter().take(crowd).map(|h| h.who).collect();
         let lanes = &self.lanes;
         for (i, p) in self.people.iter_mut().enumerate() {
             let mut lane = p.at.lane();
             let mut ahead = f32::MAX;
+            let (cell, strip, leg) = lane;
+            // One waits a side: with somebody there already they walk on.
+            if p.cross
+                && leg == Leg::Kerb
+                && on_lane((cell, strip, Leg::Cross)).any(|o| o.0 <= WAIT_S)
+            {
+                p.cross = false;
+            }
+            // A line to stop at.
+            let mut line = f32::MAX;
+            match leg {
+                Leg::Cross if p.at.s <= WAIT_S + 1e-3 => {
+                    let far = 1 - strip;
+                    // Nobody steps out onto a pavement with no room to land.
+                    let full = on_lane((cell, far, Leg::KerbAfter))
+                        .filter(|o| o.0 < 2.0)
+                        .chain(on_lane((cell, far, Leg::KerbBetween)).filter(|o| o.0 > GIVE_WAY))
+                        .any(|o| speeds[o.1] < 0.2);
+                    let taken = walker.is_some_and(|w| {
+                        (0..12).any(|k| {
+                            let s = CROSS_LEN - WAIT_S + 0.25 * k as f32;
+                            let at = Place { s: 0.0, ..p.at };
+                            let at = lanes.pose(lanes.onward(at, s, true)).0.xz();
+                            at.distance(w) < WALKER_CLEAR + 0.1
+                        })
+                    });
+                    if !self.walk.contains(&cell) || full || taken {
+                        line = WAIT_S - p.at.s;
+                    }
+                }
+                Leg::KerbBetween if p.at.s <= GIVE_WAY => {
+                    let mut coming = on_lane((cell, 1 - strip, Leg::Cross));
+                    if coming.any(|o| o.0 > CROSS_LEN - COMING) {
+                        line = GIVE_WAY - p.at.s;
+                    }
+                }
+                _ => {}
+            }
+            // Those on the other way from the split, or into the join, as if they were on this one.
+            let beside = match leg {
+                Leg::Cross | Leg::KerbBetween => {
+                    let cross = leg == Leg::Cross;
+                    let (other, near) = if cross {
+                        (Leg::KerbBetween, NEAR_SPLIT[1])
+                    } else {
+                        (Leg::Cross, NEAR_SPLIT[0])
+                    };
+                    let split = on_lane((cell, strip, other))
+                        .filter(|o| o.0 < near)
+                        .map(|o| (o.0 - p.at.s, o.1))
+                        .collect::<Vec<_>>();
+                    let left = lanes.length(p.at.lane()) - p.at.s;
+                    let join = on_lane((cell, 1 - strip, other))
+                        .filter(|o| {
+                            if cross {
+                                o.0 > GIVE_WAY
+                            } else {
+                                p.at.s > GIVE_WAY
+                            }
+                        })
+                        .map(|o| (left - (lanes.length((cell, 1 - strip, other)) - o.0), o.1));
+                    split.into_iter().chain(join).collect()
+                }
+                Leg::Kerb if lanes.streets[&cell].zebra => {
+                    let (other, near) = if p.cross {
+                        (Leg::KerbBetween, NEAR_SPLIT[1])
+                    } else {
+                        (Leg::Cross, NEAR_SPLIT[0])
+                    };
+                    on_lane((cell, strip, other))
+                        .filter(|o| o.0 < near)
+                        .map(|o| (SPLIT - p.at.s + o.0, o.1))
+                        .collect()
+                }
+                _ => vec![],
+            };
+            for (d, j) in beside {
+                if d > 0.0 || d == 0.0 && j > i {
+                    ahead = ahead.min(d);
+                }
+            }
             // Distance from the person to the start of `lane`.
             let mut start = -p.at.s;
             while start < GAP + SLOW {
@@ -568,11 +783,13 @@ impl Folk {
                     .map(|(s, _)| start + s)
                     .fold(f32::MAX, f32::min);
                 if first < f32::MAX {
-                    ahead = first;
+                    ahead = ahead.min(first);
                     break;
                 }
                 start += lanes.length(lane);
-                let Some(next) = lanes.next(lane) else { break };
+                let Some(next) = lanes.next(lane, p.cross) else {
+                    break;
+                };
                 lane = next;
             }
             // The walker is in the way when the next steps lead closer than arm's length.
@@ -581,7 +798,7 @@ impl Folk {
                 let now = here.distance(w);
                 now < WALKER_CLEAR + 0.7
                     && (1..=5).any(|k| {
-                        let step = lanes.onward(p.at, 0.12 * k as f32);
+                        let step = lanes.onward(p.at, 0.12 * k as f32, p.cross);
                         let d = lanes.pose(step).0.xz().distance(w);
                         d < WALKER_CLEAR && d < now
                     })
@@ -589,12 +806,19 @@ impl Folk {
             let want = if blocked {
                 0.0
             } else {
-                p.pace * ((ahead - GAP) / SLOW).clamp(0.0, 1.0)
+                p.pace * ((ahead - GAP).min(line) / SLOW).clamp(0.0, 1.0)
             };
             // Stopping is sharper than setting off, so nobody walks into the walker.
             p.speed += (want - p.speed).clamp(-3.0 * ACCEL, ACCEL);
-            let step = p.speed * TICK_SECONDS;
-            p.at = lanes.onward(p.at, step);
+            // Nobody runs over the line they stop at.
+            let step = (p.speed * TICK_SECONDS).min(line.max(0.0));
+            let was = p.at.lane();
+            p.at = lanes.onward(p.at, step, p.cross);
+            if p.at.lane() != was {
+                p.cross = p.at.leg == Leg::Kerb
+                    && lanes.streets[&p.at.cell].zebra
+                    && draw(&mut p.chance) < CROSS_SHARE;
+            }
             p.before = p.now;
             (p.now.pos, p.now.dir) = lanes.pose(p.at);
             p.now.walk = (p.speed / p.pace).clamp(0.0, 1.0);
@@ -636,6 +860,8 @@ impl Folk {
                 pace: h.pace,
                 upper: h.upper,
                 lower: h.lower,
+                cross: false,
+                chance: h.rank,
                 now: Shown {
                     opacity: FADE,
                     ..now
@@ -671,6 +897,8 @@ impl Folk {
                 pace: SPEED.0,
                 upper: 0,
                 lower: 0,
+                cross: false,
+                chance: 0,
                 now,
                 before: now,
             }],
@@ -749,12 +977,14 @@ fn sync(
         .tiles
         .iter()
         .filter_map(|t| {
-            let strips = strips_of(paved_edges(catalog.0.get(&t.tile)?));
+            let def = catalog.0.get(&t.tile)?;
+            let strips = strips_of(paved_edges(def));
             let street = Street {
                 tile: t.tile.clone(),
                 rotation: t.rotation,
                 level: t.level,
                 strips,
+                zebra: def.zebra,
             };
             (!street.strips.is_empty()).then_some((t.cell, street))
         })
@@ -764,8 +994,9 @@ fn sync(
     }
 }
 
+/// The people's fixed tick. The app runs it after the cars', which decides where they may step out.
 #[allow(clippy::too_many_arguments)]
-fn tick(
+pub fn tick(
     active: Res<ActiveScenario>,
     paused: Res<AgentsPaused>,
     rises: Res<PlayRises>,
@@ -858,6 +1089,8 @@ mod tests {
     use super::*;
 
     const STREET: u8 = 0b001001;
+    /// Marks a street with a crossing.
+    const ZEBRA: u8 = 1 << 7;
     const JUNCTION: u8 = 0b010101;
     /// The bends: edges 0 and 2, and 0 and 1.
     const WIDE: u8 = 0b000101;
@@ -878,7 +1111,8 @@ mod tests {
                     tile: String::new(),
                     rotation,
                     level: 0,
-                    strips: strips_of(paved),
+                    strips: strips_of(paved & 0b111111),
+                    zebra: paved & ZEBRA != 0,
                 };
                 (Axial::new(q, r), street)
             })
@@ -1008,7 +1242,7 @@ mod tests {
             f.join(&|_| true);
             let l = &f.lanes;
             let all = lanes_of(l);
-            let after: BTreeSet<_> = all.iter().map(|x| l.next(*x).unwrap()).collect();
+            let after: BTreeSet<_> = all.iter().map(|x| l.next(*x, false).unwrap()).collect();
             assert_eq!(after, all.iter().copied().collect());
             let place = |(cell, strip, leg), s| Place {
                 cell,
@@ -1018,7 +1252,7 @@ mod tests {
             };
             for x in all {
                 let (end, a) = l.pose(place(x, l.length(x)));
-                let (start, b) = l.pose(place(l.next(x).unwrap(), 0.0));
+                let (start, b) = l.pose(place(l.next(x, false).unwrap(), 0.0));
                 assert!(end.distance(start) < 1e-3, "{x:?}: {end} {start}");
                 assert!(a.distance(b) < 1e-3, "{x:?}: {a} {b}");
             }
@@ -1333,5 +1567,270 @@ mod tests {
         run(&mut f, 900, None);
         let back: HashSet<Townsperson> = f.people.iter().map(|p| p.who).collect();
         assert_eq!(back, all);
+    }
+
+    /// Cars and people together, as the app ticks them.
+    struct Town {
+        cars: hex_sim::Simulation,
+        folk: Folk,
+    }
+
+    impl Town {
+        /// Crossings and streets between two junctions with two house clusters each (`hex_sim`'s `zebra.rs`).
+        fn new(seed: u64, street: &[&'static str]) -> Self {
+            let c = PlayCatalog::default().0;
+            let config = hex_sim::SimConfig {
+                spawn_per_destination_hz: 0.2,
+                ..Default::default()
+            };
+            let mut cars = hex_sim::Simulation::new(seed, config);
+            let n = street.len() as i32;
+            let mut tiles: Vec<_> = (0..n).map(|r| (0, r, street[r as usize], 1)).collect();
+            tiles.extend([
+                (0, n, "town_junction", 0),
+                (1, n, "house_cluster", 3),
+                (-1, n + 1, "house_cluster", 5),
+                (0, -1, "town_junction", 1),
+                (-1, -1, "house_cluster", 0),
+                (1, -2, "house_cluster", 2),
+            ]);
+            let mut streets = BTreeMap::new();
+            for (q, r, id, rotation) in tiles {
+                let (cell, def) = (Axial::new(q, r), c.get(id).unwrap());
+                cars.apply_place(cell, def, rotation);
+                let strips = strips_of(paved_edges(def));
+                if !strips.is_empty() {
+                    let street = Street {
+                        tile: id.into(),
+                        rotation,
+                        level: 0,
+                        strips,
+                        zebra: def.zebra,
+                    };
+                    streets.insert(cell, street);
+                }
+            }
+            let mut folk = Folk::default();
+            folk.set_streets(streets, seed);
+            Self { cars, folk }
+        }
+
+        fn tick(&mut self, walker: Option<Vec2>) {
+            let at = self.folk.at_zebras(walker);
+            let people = at.iter().map(|(c, n)| {
+                let [waiting, on_road] = *n;
+                (*c, hex_sim::AtZebra { waiting, on_road })
+            });
+            self.cars.zebras_mut().report(&people.collect());
+            self.cars.tick();
+            let walk = self.cars.zebras().iter().filter(|z| z.1.walk());
+            self.folk.let_walk(walk.map(|z| z.0).collect());
+            self.folk.tick(ALL, walker, |_| true);
+        }
+
+        /// How far `p` is from the nearest car's body.
+        fn to_nearest_car(&self, p: Vec2) -> f32 {
+            let cars = self.cars.cars().iter().map(|c| c.pose_at(1.0));
+            cars.map(|c| {
+                let d = p - Vec2::from(c.pos);
+                let dir = Vec2::from(c.dir);
+                let out = Vec2::new(d.dot(dir).abs() - 2.7, d.perp_dot(dir).abs() - 1.0);
+                out.max(Vec2::ZERO).length()
+            })
+            .fold(f32::MAX, f32::min)
+        }
+    }
+
+    const CROSSINGS: [&[&str]; 3] = [
+        &["town_crossing"],
+        &["town_crossing", "town_crossing"],
+        &["town_street", "town_crossing", "town_street"],
+    ];
+
+    /// People and cars on every kind of town with crossings: nobody is on the road but on a crossing, no car comes
+    /// near one who is, nobody touches or jumps, and both sides keep moving.
+    #[test]
+    fn people_cross_while_cars_wait() {
+        for street in CROSSINGS {
+            for seed in 1..4 {
+                let mut t = Town::new(seed, street);
+                let mut waited: HashMap<Townsperson, u32> = default();
+                let (mut crossed, mut longest) = (0, 0);
+                for k in 0..12_000 {
+                    t.tick(None);
+                    let what = format!("{street:?} seed {seed} tick {k}");
+                    assert_apart(&t.folk, &what);
+                    for p in &t.folk.people {
+                        let far = p.now.pos.distance(p.before.pos);
+                        assert!(
+                            far <= SPEED.1 * TICK_SECONDS + 0.02,
+                            "{what}: {:?} jumped {far}",
+                            p.at
+                        );
+                        let near = t.to_nearest_car(p.now.pos.xz());
+                        assert!(
+                            near > HALF_WIDTH + 0.2,
+                            "{what}: {:?} {near} from a car",
+                            p.at
+                        );
+                        let wait = waited.entry(p.who).or_default();
+                        *wait = if p.speed < 0.02 { *wait + 1 } else { 0 };
+                        longest = longest.max(*wait);
+                        let s = p.at.s;
+                        let half = CROSS_LEN / 2.0;
+                        let step = p.speed * TICK_SECONDS;
+                        crossed +=
+                            u32::from(p.at.leg == Leg::Cross && s >= half && s - step < half);
+                    }
+                }
+                assert!(crossed > 12, "{street:?} {seed}: {crossed} crossed");
+                assert!(longest < 1200, "{street:?} {seed}: stood {longest}");
+                assert!(
+                    t.cars.departures() > 40,
+                    "{street:?} {seed}: {}",
+                    t.cars.departures()
+                );
+            }
+        }
+    }
+
+    /// The same town and seed give the same people and cars.
+    #[test]
+    fn a_crossing_is_repeatable() {
+        let go = || {
+            let mut t = Town::new(2, CROSSINGS[1]);
+            (0..3000).for_each(|_| t.tick(None));
+            let cars: Vec<_> = t
+                .cars
+                .cars()
+                .iter()
+                .map(|c| (c.id(), c.distance()))
+                .collect();
+            (t.folk.people, cars)
+        };
+        let (a, b) = (go(), go());
+        assert!(a == b);
+    }
+
+    /// The player on foot: cars stop while they stand on the bars or wait at the kerb, and nobody walks into them
+    /// wherever they stand on the crossing.
+    #[test]
+    fn the_walker_is_let_over_and_never_walked_into() {
+        let cell = Axial::ORIGIN;
+        for (x, z) in [
+            (0.0, 0.0),
+            (-0.75, 1.5),
+            (0.75, 3.6),
+            (-0.75, 3.6),
+            (-0.75, -3.6),
+            (-1.0, -4.0),
+            (-1.3, -4.2),
+        ] {
+            let mut t = Town::new(3, CROSSINGS[0]);
+            (0..200).for_each(|_| t.tick(None));
+            let w = to_world(cell, 1, Vec2::new(x, z));
+            let (mut held, mut walk) = (0, 0);
+            for k in 0..3000 {
+                t.tick(Some(w));
+                assert_apart(&t.folk, "walker");
+                let zebra = t.cars.zebras().get(cell).unwrap();
+                held += u32::from(zebra.held());
+                walk += u32::from(zebra.walk());
+                for p in &t.folk.people {
+                    let (d, was) = (p.now.pos.xz().distance(w), p.before.pos.xz().distance(w));
+                    assert!(
+                        d > BODY_RADIUS + HALF_WIDTH || d >= was || k < 20,
+                        "{x} {z} tick {k}: {:?} {d}",
+                        p.at
+                    );
+                }
+                if k > 200 && z.abs() < 3.0 {
+                    assert!(
+                        zebra.held() && t.to_nearest_car(w) > 1.0,
+                        "{x} {z} tick {k}"
+                    );
+                }
+            }
+            assert!(held > 300 && walk > 100, "{x} {z}: held {held} walk {walk}");
+        }
+    }
+
+    /// The crossing lanes run where the contract puts them, clear of the beacons, and turn into each other's.
+    #[test]
+    fn the_crossing_lanes_join_the_kerb_lanes() {
+        let f = world(&[(0, 0, STREET | ZEBRA, 0)]);
+        let l = &f.lanes;
+        for strip in 0..2u8 {
+            let at = |leg, s| {
+                l.pose(Place {
+                    cell: Axial::ORIGIN,
+                    strip,
+                    leg,
+                    s,
+                })
+            };
+            let far = |leg, s| {
+                l.pose(Place {
+                    cell: Axial::ORIGIN,
+                    strip: 1 - strip,
+                    leg,
+                    s,
+                })
+            };
+            for (a, b) in [
+                (at(Leg::Kerb, SPLIT), at(Leg::Cross, 0.0)),
+                (at(Leg::Kerb, SPLIT), at(Leg::KerbBetween, 0.0)),
+                (at(Leg::KerbBetween, BETWEEN), at(Leg::KerbAfter, 0.0)),
+                (at(Leg::Cross, CROSS_LEN), far(Leg::KerbAfter, 0.0)),
+            ] {
+                assert!(
+                    a.0.distance(b.0) < 1e-3 && a.1.distance(b.1) < 1e-3,
+                    "{a:?} {b:?}"
+                );
+            }
+            let n = 1000;
+            for i in 0..n {
+                let step = CROSS_LEN / n as f32;
+                let ((p, d), (q, _)) = (
+                    at(Leg::Cross, i as f32 * step),
+                    at(Leg::Cross, (i + 1) as f32 * step),
+                );
+                assert!(
+                    ((q - p).xz() - d * step).length() < 0.02 * step + 1e-4,
+                    "{i}"
+                );
+                assert!((q.y - p.y).abs() < 0.03, "{i}: a step of {}", q.y - p.y);
+                for post in [Vec2::new(-2.65, 3.62), Vec2::new(2.65, -3.62)] {
+                    assert!(p.xz().distance(post) > 0.15 + HALF_WIDTH + 0.1);
+                }
+            }
+            let (p, _) = at(Leg::Cross, WAIT_S);
+            assert!(
+                (p.z.abs() - WAIT_Z).abs() < 1e-3 && (p.x.abs() - CROSS_X).abs() < 1e-3,
+                "{p}"
+            );
+        }
+    }
+
+    /// A crossing taken away takes whoever is on it, and one with no cars about still lets people over.
+    #[test]
+    fn a_crossing_that_goes_leaves_nobody_on_the_road() {
+        let mut t = Town::new(1, CROSSINGS[0]);
+        while !t
+            .folk
+            .people
+            .iter()
+            .any(|p| p.at.leg == Leg::Cross && p.at.s > 3.0)
+        {
+            t.tick(None);
+        }
+        let mut streets = t.folk.lanes.streets.clone();
+        streets.remove(&Axial::ORIGIN);
+        t.cars.apply_bulldoze(Axial::ORIGIN);
+        t.folk.set_streets(streets, 1);
+        for _ in 0..200 {
+            t.tick(None);
+            assert!(t.folk.people.iter().all(|p| p.at.leg != Leg::Cross));
+        }
     }
 }

@@ -73,6 +73,7 @@ function drivingLine(d: DrivingState, locked: boolean): string | null {
   if (d.turning) return "Turning round";
   if (d.getting_out) return "Stopping to let you out";
   if (d.limit === "crossing") return "Waiting for the level crossing";
+  if (d.limit === "zebra") return "Waiting for people to cross";
   if (d.limit === "leaving_crossing") return "Clearing the level crossing";
   if (d.limit === "road_end") return "The road ends here, R turns round";
   const exit = exitLine(d);

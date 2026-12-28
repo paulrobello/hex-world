@@ -2697,6 +2697,7 @@ pub(crate) mod tests {
                 "road_junction",
                 "factory",
                 "town_street",
+                "town_crossing",
                 "town_junction",
                 "town_bend_120",
                 "town_bend_60",

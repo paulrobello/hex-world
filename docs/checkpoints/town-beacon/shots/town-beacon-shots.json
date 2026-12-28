@@ -1,0 +1,295 @@
+{
+  "command": [
+    "target/release/hex-world",
+    "--script",
+    "docs/checkpoints/town-beacon/town-beacon.json",
+    "--size",
+    "1600x1000",
+    "--seed",
+    "1",
+    "--fps",
+    "off",
+    "--tilt",
+    "off",
+    "--scenario",
+    "play",
+    "--clock",
+    "fixed",
+    "--water_clock",
+    "fixed",
+    "--diag"
+  ],
+  "env": {},
+  "attempts": [
+    {
+      "load_before": [
+        8.51,
+        6.57,
+        6.49
+      ],
+      "exit": 0,
+      "timed_out": false,
+      "seconds": 99.5,
+      "load_after": [
+        4.03,
+        5.58,
+        6.11
+      ],
+      "frames": {
+        "day-play": {
+          "mean": 0.3018,
+          "luma": 0.3347,
+          "contrast": 0.1664,
+          "problem": null
+        },
+        "day-play-west": {
+          "mean": 0.2376,
+          "luma": 0.2642,
+          "contrast": 0.2006,
+          "problem": null
+        },
+        "day-close": {
+          "mean": 0.2468,
+          "luma": 0.2563,
+          "contrast": 0.1976,
+          "problem": null
+        },
+        "day-shade": {
+          "mean": 0.0819,
+          "luma": 0.082,
+          "contrast": 0.1996,
+          "problem": null
+        },
+        "day-globe": {
+          "mean": 0.2283,
+          "luma": 0.2409,
+          "contrast": 0.1567,
+          "problem": null
+        },
+        "day-foot": {
+          "mean": 0.4087,
+          "luma": 0.416,
+          "contrast": 0.0941,
+          "problem": null
+        },
+        "day-lamp": {
+          "mean": 0.2126,
+          "luma": 0.2189,
+          "contrast": 0.2187,
+          "problem": null
+        },
+        "day-street": {
+          "mean": 0.1639,
+          "luma": 0.1651,
+          "contrast": 0.2322,
+          "problem": null
+        },
+        "far-60-0": {
+          "mean": 0.2383,
+          "luma": 0.2739,
+          "contrast": 0.1339,
+          "problem": null
+        },
+        "far-60-1": {
+          "mean": 0.2378,
+          "luma": 0.2735,
+          "contrast": 0.1387,
+          "problem": null
+        },
+        "far-60-2": {
+          "mean": 0.2377,
+          "luma": 0.2734,
+          "contrast": 0.1395,
+          "problem": null
+        },
+        "far-60-west": {
+          "mean": 0.23,
+          "luma": 0.263,
+          "contrast": 0.1546,
+          "problem": null
+        },
+        "far-140-0": {
+          "mean": 0.0968,
+          "luma": 0.1031,
+          "contrast": 0.4066,
+          "problem": null
+        },
+        "far-140-1": {
+          "mean": 0.0966,
+          "luma": 0.103,
+          "contrast": 0.4038,
+          "problem": null
+        },
+        "far-140-2": {
+          "mean": 0.0966,
+          "luma": 0.1029,
+          "contrast": 0.4005,
+          "problem": null
+        },
+        "far-140-west": {
+          "mean": 0.0965,
+          "luma": 0.1031,
+          "contrast": 0.4191,
+          "problem": null
+        },
+        "far-160-0": {
+          "mean": 0.0875,
+          "luma": 0.0921,
+          "contrast": 0.4356,
+          "problem": null
+        },
+        "far-160-1": {
+          "mean": 0.0873,
+          "luma": 0.092,
+          "contrast": 0.4344,
+          "problem": null
+        },
+        "far-160-2": {
+          "mean": 0.0873,
+          "luma": 0.092,
+          "contrast": 0.4319,
+          "problem": null
+        },
+        "far-160-west": {
+          "mean": 0.0869,
+          "luma": 0.0917,
+          "contrast": 0.4569,
+          "problem": null
+        },
+        "far-260-0": {
+          "mean": 0.0691,
+          "luma": 0.0705,
+          "contrast": 0.527,
+          "problem": null
+        },
+        "far-260-1": {
+          "mean": 0.0691,
+          "luma": 0.0705,
+          "contrast": 0.5245,
+          "problem": null
+        },
+        "far-260-2": {
+          "mean": 0.0691,
+          "luma": 0.0705,
+          "contrast": 0.5194,
+          "problem": null
+        },
+        "far-260-west": {
+          "mean": 0.0687,
+          "luma": 0.07,
+          "contrast": 0.5593,
+          "problem": null
+        },
+        "far-390-0": {
+          "mean": 0.063,
+          "luma": 0.0632,
+          "contrast": 0.6313,
+          "problem": null
+        },
+        "far-390-1": {
+          "mean": 0.063,
+          "luma": 0.0632,
+          "contrast": 0.6228,
+          "problem": null
+        },
+        "far-390-2": {
+          "mean": 0.063,
+          "luma": 0.0632,
+          "contrast": 0.6196,
+          "problem": null
+        },
+        "far-390-west": {
+          "mean": 0.0627,
+          "luma": 0.063,
+          "contrast": 0.6641,
+          "problem": null
+        },
+        "far-410-0": {
+          "mean": 0.0625,
+          "luma": 0.0627,
+          "contrast": 0.6225,
+          "problem": null
+        },
+        "far-410-1": {
+          "mean": 0.0625,
+          "luma": 0.0627,
+          "contrast": 0.6193,
+          "problem": null
+        },
+        "far-410-2": {
+          "mean": 0.0625,
+          "luma": 0.0627,
+          "contrast": 0.6133,
+          "problem": null
+        },
+        "far-410-west": {
+          "mean": 0.0623,
+          "luma": 0.0624,
+          "contrast": 0.6637,
+          "problem": null
+        },
+        "night-play": {
+          "mean": 0.0943,
+          "luma": 0.0978,
+          "contrast": 0.2394,
+          "problem": null
+        },
+        "night-lamp": {
+          "mean": 0.1287,
+          "luma": 0.1282,
+          "contrast": 0.2373,
+          "problem": null
+        },
+        "night-close": {
+          "mean": 0.1641,
+          "luma": 0.1647,
+          "contrast": 0.199,
+          "problem": null
+        },
+        "night-street": {
+          "mean": 0.0951,
+          "luma": 0.0922,
+          "contrast": 0.2591,
+          "problem": null
+        },
+        "night-far-160": {
+          "mean": 0.064,
+          "luma": 0.0642,
+          "contrast": 0.5114,
+          "problem": null
+        },
+        "night-far-410": {
+          "mean": 0.0591,
+          "luma": 0.0586,
+          "contrast": 0.6369,
+          "problem": null
+        },
+        "dusk-lamp": {
+          "mean": 0.1246,
+          "luma": 0.1278,
+          "contrast": 0.2094,
+          "problem": null
+        },
+        "snow-lamp": {
+          "mean": 0.3626,
+          "luma": 0.3642,
+          "contrast": 0.1537,
+          "problem": null
+        },
+        "snow-foot": {
+          "mean": 0.6456,
+          "luma": 0.6468,
+          "contrast": 0.0539,
+          "problem": null
+        },
+        "wet-lamp": {
+          "mean": 0.1799,
+          "luma": 0.1839,
+          "contrast": 0.2238,
+          "problem": null
+        }
+      },
+      "problems": []
+    }
+  ]
+}

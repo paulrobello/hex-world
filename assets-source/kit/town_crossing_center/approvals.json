@@ -1,0 +1,19 @@
+[
+  {
+    "who": "pending (owner)",
+    "when": null,
+    "gate": "piece",
+    "status": "pending",
+    "revision": "town crossing, first review build",
+    "requested": "2026-12-28",
+    "notes": "Pending owner review; not an approval. The town street with six painted bars and a dropped kerb on each side. Refs assets-source/refs/town_crossing (TCR1), ref-1 the layout and ref-2 the paint and the kerb. Review the sheet docs/checkpoints/town-crossing/sheet.jpg."
+  },
+  {
+    "who": "Paul Robello (owner)",
+    "when": "2026-12-28",
+    "gate": "piece",
+    "status": "approved",
+    "revision": "town crossing, first review build",
+    "notes": "TXR1, TXQ1 and TXQ2 O1: \"Approved\" in chat on 2026-12-28, after the review page of the town crossings in the game (docs/checkpoints/town-crossing-play). Merge approved once the frame rate has been measured."
+  }
+]

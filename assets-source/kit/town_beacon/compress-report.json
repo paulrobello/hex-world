@@ -1,0 +1,121 @@
+{
+  "name": "town_beacon",
+  "date": "2026-12-28T07:54:26.882Z",
+  "toolVersions": {
+    "gltfTransform": "4.5.1",
+    "meshoptimizer": "1.3.0",
+    "ktxSoftware": "ktx version: v4.4.2",
+    "node": "v26.15.1"
+  },
+  "settings": {
+    "meshopt": "EXT_meshopt_compression QUANTIZE (FLOAT attributes)",
+    "uastcQuality": 4,
+    "uastcThreads": 1,
+    "uastcAslrOff": true,
+    "zstd": 18,
+    "rdo": {
+      "albedo": {
+        "srgb": true,
+        "rdo": 0.5,
+        "normalize": false
+      },
+      "emissive": {
+        "srgb": true,
+        "rdo": 0.5,
+        "normalize": false
+      },
+      "normal": {
+        "srgb": false,
+        "rdo": 0.25,
+        "normalize": true
+      },
+      "orm": {
+        "srgb": false,
+        "rdo": 0.5,
+        "normalize": false
+      },
+      "masks": {
+        "srgb": false,
+        "rdo": 0.5,
+        "normalize": false
+      }
+    }
+  },
+  "textureEncodes": [
+    {
+      "channel": "albedo",
+      "family": "bc7",
+      "path": "assets/kit/p1/town_beacon/town_beacon.albedo.bc7.ktx2",
+      "format": "BC7_SRGB",
+      "transfer": "srgb",
+      "vkFormat": 146,
+      "levels": 10,
+      "bytes": 22189,
+      "sha256": "45d80943121be0c257a50fc248df6757c41016bed68074f43ca89006556d5b6d"
+    },
+    {
+      "channel": "albedo",
+      "family": "astc",
+      "path": "assets/kit/p1/town_beacon/town_beacon.albedo.astc.ktx2",
+      "format": "ASTC_SRGB",
+      "transfer": "srgb",
+      "vkFormat": 158,
+      "levels": 10,
+      "bytes": 22413,
+      "sha256": "142fd9ca40751dc82b8b60c35717c54d9b9a7e6be08b7d625dc7be3a528e0dc8"
+    },
+    {
+      "channel": "albedo",
+      "family": "png",
+      "path": "assets/kit/p1/town_beacon/town_beacon.albedo.png",
+      "format": "PNG",
+      "transfer": "srgb",
+      "bytes": 35606,
+      "sha256": "44841be75032cc2ebf09d1138b1174402a99732b1b81601e572c27fd6b1a065b"
+    },
+    {
+      "channel": "masks",
+      "family": "bc7",
+      "path": "assets/kit/p1/town_beacon/town_beacon.masks.bc7.ktx2",
+      "format": "BC7_UNORM",
+      "transfer": "linear",
+      "vkFormat": 145,
+      "levels": 10,
+      "bytes": 53647,
+      "sha256": "fcecad7558ee63d408b285fd1faf635d18cad198bc28b40ee83e4a8dbe58a5ee"
+    },
+    {
+      "channel": "masks",
+      "family": "astc",
+      "path": "assets/kit/p1/town_beacon/town_beacon.masks.astc.ktx2",
+      "format": "ASTC_UNORM",
+      "transfer": "linear",
+      "vkFormat": 157,
+      "levels": 10,
+      "bytes": 52557,
+      "sha256": "01b63e2685fc3cd5cd6b429596f2b8290badd6b3994ce65866c953eb7ea70485"
+    },
+    {
+      "channel": "masks",
+      "family": "png",
+      "path": "assets/kit/p1/town_beacon/town_beacon.masks.png",
+      "format": "PNG",
+      "transfer": "linear",
+      "bytes": 89500,
+      "sha256": "47111e43fbfe5dcfd4f0ca263faf8968ec4a902bc05c1d21981eb65166c3acf7"
+    }
+  ],
+  "budgets": {
+    "class": "piece",
+    "ktxMax": 1500000,
+    "ktxBytes": {
+      "bc7": 75836,
+      "astc": 74970
+    },
+    "glbBytes": 78548
+  },
+  "glb": {
+    "bytes": 78548,
+    "sha256": "9922f476661e6be4c5bc615228ae59ba876db17423a856c52fcfa476f579d837"
+  }
+}

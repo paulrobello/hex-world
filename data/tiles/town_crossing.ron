@@ -1,0 +1,37 @@
+// A town crossing (P6, owner TWQ4 O1 and TCQ1 O1, 2026-12-27): the town street with a zebra crossing over the middle of
+// its road (docs/kit/town-contract.md, "Crossing"). `zebra` is what the people and the cars read: people cross only
+// there (hex_play::folk) and cars stop for them (hex_sim::zebra). A beacon stands at the kerb on each side, clear of
+// the crossing lanes. Like the street, the tile looks the same turned half round.
+(
+    id: "town_crossing",
+    biome: Grass,
+    base: "meadow_base",
+    edges: (
+        (kind: Road, lane: Some((offset: 0.0, width: 6.0)), pavement: true),
+        (kind: Grass),
+        (kind: Grass),
+        (kind: Road, lane: Some((offset: 0.0, width: 6.0)), pavement: true),
+        (kind: Grass),
+        (kind: Grass),
+    ),
+    center: Some("town_crossing_center"),
+    networks: [
+        (kind: Road, from: Edge(0), to: Edge(3)),
+    ],
+    props: (
+        hero: [
+            (piece: "town_house", at: (-3.1, -5.65), yaw_deg: 90.0),
+            (piece: "town_shop", at: (3.8, -5.65), yaw_deg: 90.0),
+            (piece: "town_house", at: (3.1, 5.65), yaw_deg: 270.0),
+            (piece: "town_shop", at: (-3.8, 5.65), yaw_deg: 270.0),
+            (piece: "town_beacon", at: (-2.65, 3.62), y: 0.2),
+            (piece: "town_beacon", at: (2.65, -3.62), y: 0.2),
+            (piece: "town_lamp", at: (-6.4, -3.62), y: 0.2, yaw_deg: 90.0),
+            (piece: "town_lamp", at: (6.4, -3.62), y: 0.2, yaw_deg: 90.0),
+            (piece: "town_lamp", at: (-6.4, 3.62), y: 0.2, yaw_deg: 270.0),
+            (piece: "town_lamp", at: (6.4, 3.62), y: 0.2, yaw_deg: 270.0),
+        ],
+    ),
+    raisable: true,
+    zebra: true,
+)

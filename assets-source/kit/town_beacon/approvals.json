@@ -1,0 +1,19 @@
+[
+  {
+    "who": "pending (owner)",
+    "when": null,
+    "gate": "piece",
+    "status": "pending",
+    "revision": "town beacon, first review build",
+    "requested": "2026-12-27",
+    "notes": "Pending owner review; not an approval. The striped post with an amber globe at each side of a town crossing; the globe lights up at night. Refs assets-source/refs/town_crossing (TCR1). Review the sheet docs/checkpoints/town-beacon/sheet.jpg (in-engine shots on a town street, and Blender stills)."
+  },
+  {
+    "who": "Paul Robello (owner)",
+    "when": "2026-12-28",
+    "gate": "piece",
+    "status": "approved",
+    "revision": "town beacon, first review build",
+    "notes": "TXR1, TXQ1 and TXQ2 O1: \"Approved\" in chat on 2026-12-28, after the review page of the town crossings in the game (docs/checkpoints/town-crossing-play). Merge approved once the frame rate has been measured."
+  }
+]

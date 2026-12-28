@@ -1,0 +1,321 @@
+{
+  "pieceId": "town_beacon",
+  "version": 1,
+  "route": "scripted",
+  "generator": {
+    "path": "scripts/blender/kit/town_beacon.py",
+    "sha256": "e298862e6badf73f227b6e1489edcd3c73d71f6f42ad260ee204862fcae8527e"
+  },
+  "generatorDeps": [
+    {
+      "path": "scripts/blender/kit/_house.py",
+      "sha256": "54f10f79da191519ad188938a4e948438924c8d0ae632a490b8c2f3922a3f789"
+    }
+  ],
+  "authoringAgent": {
+    "harness": "claude-code",
+    "model": "claude-opus-5-6"
+  },
+  "blender": "5.2.2 LTS",
+  "toolVersions": {
+    "gltfTransform": "4.5.1",
+    "meshoptimizer": "1.3.0",
+    "ktxSoftware": "ktx version: v4.4.2",
+    "node": "v26.15.1"
+  },
+  "bake": {
+    "aoDistanceM": 0.35,
+    "aoOccluder": "pavement plane at z 0",
+    "beacon": {
+      "bandHeightM": 0.345,
+      "footRadiusM": 0.0961,
+      "globeCentreY": 2.45,
+      "globeRadiusM": 0.15,
+      "glowB": 0.4,
+      "heightM": 2.6
+    },
+    "blender": "5.2.2 LTS",
+    "channels": {
+      "albedo": {
+        "colorspace": "srgb",
+        "size": 512
+      },
+      "masks": {
+        "colorspace": "linear",
+        "size": 512
+      }
+    },
+    "device": "CPU",
+    "glassDensityPxPerM": [
+      400.4,
+      403.4,
+      397.6
+    ],
+    "lodTris": [
+      1398,
+      394,
+      146
+    ],
+    "marginPx": 2,
+    "maskStats": {
+      "aoMean": 0.9091858863830566,
+      "aoP05": 0.40000003576278687,
+      "centroids": {
+        "lod0": {
+          "minA": {
+            "black": 0,
+            "glass": 0,
+            "white": 0.988
+          },
+          "unbakedTris": 0
+        },
+        "lod1": {
+          "minA": {
+            "black": 0.176,
+            "glass": 0,
+            "white": 0.988
+          },
+          "unbakedTris": 0
+        },
+        "lod2": {
+          "minA": {
+            "black": 0.125,
+            "glass": 0.549,
+            "white": 1
+          },
+          "unbakedTris": 0
+        }
+      },
+      "coverage": 0.6175079345703125,
+      "filledTexels": 288,
+      "nightTexels": 53249
+    },
+    "masksDensityPxPerM": {
+      "town_beacon_lod0": {
+        "max": 746.6056493785702,
+        "median": 176.22834607093193,
+        "min": 130.0675333628539
+      },
+      "town_beacon_lod1": {
+        "max": 638.8147126696732,
+        "median": 176.07518462322474,
+        "min": 149.99501824476988
+      },
+      "town_beacon_lod2": {
+        "max": 648.7947202786796,
+        "median": 176.20355781652162,
+        "min": 171.63369696199115
+      }
+    },
+    "receiverSignature": "766e06b23e9efcbebb55da35935dfa7c17d07942073cf6b7398b7e5d4508e2f1",
+    "samples": 128,
+    "skipped": false
+  },
+  "lods": [
+    {
+      "lod": 0,
+      "tris": 1398,
+      "ratio": 1
+    },
+    {
+      "lod": 1,
+      "tris": 394,
+      "ratio": 0.28183118741058655
+    },
+    {
+      "lod": 2,
+      "tris": 146,
+      "ratio": 0.1044349070100143
+    }
+  ],
+  "collider": {
+    "node": "town_beacon_collider"
+  },
+  "sockets": [],
+  "pivot": "hex_center",
+  "texelDensityPxPerM": null,
+  "compression": {
+    "meshopt": "EXT_meshopt_compression QUANTIZE (FLOAT attributes)",
+    "budgets": {
+      "class": "piece",
+      "ktxMax": 1500000,
+      "ktxBytes": {
+        "bc7": 75836,
+        "astc": 74970
+      },
+      "glbBytes": 78548
+    },
+    "textureEncodes": [
+      {
+        "channel": "albedo",
+        "family": "bc7",
+        "path": "assets/kit/p1/town_beacon/town_beacon.albedo.bc7.ktx2",
+        "format": "BC7_SRGB",
+        "transfer": "srgb",
+        "vkFormat": 146,
+        "levels": 10,
+        "bytes": 22189,
+        "sha256": "45d80943121be0c257a50fc248df6757c41016bed68074f43ca89006556d5b6d"
+      },
+      {
+        "channel": "albedo",
+        "family": "astc",
+        "path": "assets/kit/p1/town_beacon/town_beacon.albedo.astc.ktx2",
+        "format": "ASTC_SRGB",
+        "transfer": "srgb",
+        "vkFormat": 158,
+        "levels": 10,
+        "bytes": 22413,
+        "sha256": "142fd9ca40751dc82b8b60c35717c54d9b9a7e6be08b7d625dc7be3a528e0dc8"
+      },
+      {
+        "channel": "albedo",
+        "family": "png",
+        "path": "assets/kit/p1/town_beacon/town_beacon.albedo.png",
+        "format": "PNG",
+        "transfer": "srgb",
+        "bytes": 35606,
+        "sha256": "44841be75032cc2ebf09d1138b1174402a99732b1b81601e572c27fd6b1a065b"
+      },
+      {
+        "channel": "masks",
+        "family": "bc7",
+        "path": "assets/kit/p1/town_beacon/town_beacon.masks.bc7.ktx2",
+        "format": "BC7_UNORM",
+        "transfer": "linear",
+        "vkFormat": 145,
+        "levels": 10,
+        "bytes": 53647,
+        "sha256": "fcecad7558ee63d408b285fd1faf635d18cad198bc28b40ee83e4a8dbe58a5ee"
+      },
+      {
+        "channel": "masks",
+        "family": "astc",
+        "path": "assets/kit/p1/town_beacon/town_beacon.masks.astc.ktx2",
+        "format": "ASTC_UNORM",
+        "transfer": "linear",
+        "vkFormat": 157,
+        "levels": 10,
+        "bytes": 52557,
+        "sha256": "01b63e2685fc3cd5cd6b429596f2b8290badd6b3994ce65866c953eb7ea70485"
+      },
+      {
+        "channel": "masks",
+        "family": "png",
+        "path": "assets/kit/p1/town_beacon/town_beacon.masks.png",
+        "format": "PNG",
+        "transfer": "linear",
+        "bytes": 89500,
+        "sha256": "47111e43fbfe5dcfd4f0ca263faf8968ec4a902bc05c1d21981eb65166c3acf7"
+      }
+    ]
+  },
+  "derivedFiles": [
+    {
+      "path": "assets/kit/p1/town_beacon/town_beacon.glb",
+      "sha256": "9922f476661e6be4c5bc615228ae59ba876db17423a856c52fcfa476f579d837",
+      "bytes": 78548
+    },
+    {
+      "path": "assets/kit/p1/town_beacon/town_beacon.albedo.bc7.ktx2",
+      "sha256": "45d80943121be0c257a50fc248df6757c41016bed68074f43ca89006556d5b6d",
+      "bytes": 22189
+    },
+    {
+      "path": "assets/kit/p1/town_beacon/town_beacon.albedo.astc.ktx2",
+      "sha256": "142fd9ca40751dc82b8b60c35717c54d9b9a7e6be08b7d625dc7be3a528e0dc8",
+      "bytes": 22413
+    },
+    {
+      "path": "assets/kit/p1/town_beacon/town_beacon.albedo.png",
+      "sha256": "44841be75032cc2ebf09d1138b1174402a99732b1b81601e572c27fd6b1a065b",
+      "bytes": 35606
+    },
+    {
+      "path": "assets/kit/p1/town_beacon/town_beacon.masks.bc7.ktx2",
+      "sha256": "fcecad7558ee63d408b285fd1faf635d18cad198bc28b40ee83e4a8dbe58a5ee",
+      "bytes": 53647
+    },
+    {
+      "path": "assets/kit/p1/town_beacon/town_beacon.masks.astc.ktx2",
+      "sha256": "01b63e2685fc3cd5cd6b429596f2b8290badd6b3994ce65866c953eb7ea70485",
+      "bytes": 52557
+    },
+    {
+      "path": "assets/kit/p1/town_beacon/town_beacon.masks.png",
+      "sha256": "47111e43fbfe5dcfd4f0ca263faf8968ec4a902bc05c1d21981eb65166c3acf7",
+      "bytes": 89500
+    }
+  ],
+  "references": [
+    {
+      "path": "assets-source/refs/town_crossing/ref-1.jpg",
+      "sha256": "c135a61693c53197e08e25fc0386ea0df8100d4598e62c2b259021a2cfb26e36",
+      "sourceSha256": "0ab18651491b2a7dd39a835868a4c19d279054d038fbe16cafd02734dc8e8203",
+      "provider": "higgsfield",
+      "model": "nano_banana_pro",
+      "jobId": "d9cb853a-bd62-408e-8ab2-6093d9f4e40f",
+      "prompt": "A high camera looking down at about 45 degrees on a stretch of a stylized-real English market-town diorama street. A 6 m wide two-lane dark asphalt road with a faded dashed white centre line runs from the left side of the frame to the right side, with a low pale stone kerb and a 2 m wide pavement of worn grey stone slabs along both sides. In the middle of the frame one zebra crossing of broad flat worn-white painted bars on the dark asphalt, each bar running along the length of the road, the bars side by side from one kerb to the other so that together they make one straight band about 3 m wide across the road, the asphalt between the bars bare and dark. Exactly two posts stand by it, one on each pavement at the kerb beside the end of the band, each a slim round post about 2.6 m tall painted in broad black and white bands with a plain amber glass globe on top. At both ends of the band the kerb dips down level with the road. On the far pavement stand two small two-storey shopfront buildings, one of warm red brick and one timber-framed, with plain blank painted boards and no lettering. One townswoman about 1.7 m tall in a brick red coat walks across on the white bars, and one small light grey mid-century saloon car has stopped well short of the bars, facing them, in its own lane. No signs, no traffic lights, no other cars, stylized-real diorama miniature, real PBR materials, slightly exaggerated proportions, soft noon sun, neutral grey studio background"
+    },
+    {
+      "path": "assets-source/refs/town_crossing/ref-2.jpg",
+      "sha256": "73e1116f002f73ae817043f8b124f7c06e3f4a37576cfdfed01201df07d5bd45",
+      "sourceSha256": "4aa6aea4e660175a7e73c38aee12e9ce369f076278e0373c0d1ec72c3edfb837",
+      "provider": "higgsfield",
+      "model": "nano_banana_pro",
+      "jobId": "d4909001-e571-4734-b4d3-41950a1c4e71",
+      "prompt": "Close-up at pavement height of one end of a stylized-real zebra crossing on a diorama: a pavement of worn grey stone slabs in neat rows, its pale stone kerb dipping smoothly down to the level of the dark asphalt over a width of about 3 m, and starting at the kerb a zebra crossing of broad flat worn-white painted bars on the dark asphalt, each bar running along the length of the road, the bars side by side from one kerb to the other so that together they make one straight band about 3 m wide across the road, the asphalt between the bars bare and dark, the white paint slightly worn and cracked at its edges with the asphalt grain showing through. Beside the lowered kerb, on the pavement, stands a slim round post about 2.6 m tall painted in broad black and white bands with a plain amber glass globe on top. Nobody is in the picture, no cars, no signs or lettering, stylized-real diorama miniature, real PBR materials, slightly exaggerated proportions, soft noon sun, neutral grey studio background"
+    },
+    {
+      "path": "assets-source/refs/town_crossing/ref-3.jpg",
+      "sha256": "a1144deead0271bacc17965da2dbed92d937b10ea9c6c2c21e693ad41cfefc2b",
+      "sourceSha256": "bfda18cf92d7508acf233ce7d631e1344cb33c1567f44542265d8cd5ef1231d6",
+      "provider": "higgsfield",
+      "model": "nano_banana_pro",
+      "jobId": "9fbbfdaf-344a-4afa-897a-19b2f3bb6547",
+      "prompt": "One single object stands alone on the plain grey studio floor with a soft contact shadow: a mid-century English crossing beacon, a slim round post about 2.6 m tall painted in broad black and white bands with a plain amber glass globe on top, the bands even and matte with small chips at the edges, a small plain black cast-iron collar at the foot and another under the globe, the globe about 30 cm across with a soft warm glow inside. The whole post is centred in frame from foot to globe, no signs or lettering, stylized-real diorama miniature, real PBR materials, slightly exaggerated proportions, soft noon sun, neutral grey studio background"
+    }
+  ],
+  "license": "MIT (original work, Hex World repo)",
+  "validation": {
+    "pass": true,
+    "date": "2026-12-28T07:58:08.962Z",
+    "checks": [
+      "kit_gate geometry",
+      "kit_gate textures",
+      "kit_gate bevy reimport",
+      "blender reimport sockets",
+      "six-view render"
+    ]
+  },
+  "approvals": [
+    {
+      "who": "Paul Robello (owner)",
+      "when": "2026-12-27",
+      "gate": "reference",
+      "approved": [
+        "assets-source/refs/town_crossing/ref-1.jpg",
+        "assets-source/refs/town_crossing/ref-2.jpg",
+        "assets-source/refs/town_crossing/ref-3.jpg"
+      ],
+      "notes": "TCR1 O1: \"Approved\" in chat on 2026-12-27, after the review page. ref-1 sets the layout, ref-2 the paint and the dropped kerb. ref-3 is for the beacon's paint and glass only: its post is too short and thick. Crossings are a tile of their own (TCQ1 O1) and the beacons glow a steady amber at night (TCQ4 O1)."
+    },
+    {
+      "who": "pending (owner)",
+      "when": null,
+      "gate": "piece",
+      "status": "pending",
+      "revision": "town beacon, first review build",
+      "requested": "2026-12-27",
+      "notes": "Pending owner review; not an approval. The striped post with an amber globe at each side of a town crossing; the globe lights up at night. Refs assets-source/refs/town_crossing (TCR1). Review the sheet docs/checkpoints/town-beacon/sheet.jpg (in-engine shots on a town street, and Blender stills)."
+    },
+    {
+      "who": "Paul Robello (owner)",
+      "when": "2026-12-28",
+      "gate": "piece",
+      "status": "approved",
+      "revision": "town beacon, first review build",
+      "notes": "TXR1, TXQ1 and TXQ2 O1: \"Approved\" in chat on 2026-12-28, after the review page of the town crossings in the game (docs/checkpoints/town-crossing-play). Merge approved once the frame rate has been measured."
+    }
+  ]
+}

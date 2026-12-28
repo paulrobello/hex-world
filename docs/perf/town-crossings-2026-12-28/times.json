@@ -1,0 +1,434 @@
+[
+ {
+  "round": 0,
+  "arm": "streets",
+  "view": "overview",
+  "mean": 12.35,
+  "p50": 12.35,
+  "p95": 12.61,
+  "visible_tris": 0,
+  "tiles": 2066,
+  "people": 200,
+  "cars": 25,
+  "backup": [
+   null,
+   null
+  ],
+  "load_before": 1.361328125,
+  "load_after": 2.1875
+ },
+ {
+  "round": 0,
+  "arm": "streets",
+  "view": "street",
+  "mean": 11.23,
+  "p50": 11.26,
+  "p95": 11.62,
+  "visible_tris": 0,
+  "tiles": 2066,
+  "people": 200,
+  "cars": 23,
+  "backup": [
+   null,
+   null
+  ],
+  "load_before": 1.361328125,
+  "load_after": 2.1875
+ },
+ {
+  "round": 0,
+  "arm": "crossings",
+  "view": "overview",
+  "mean": 12.35,
+  "p50": 12.34,
+  "p95": 12.68,
+  "visible_tris": 0,
+  "tiles": 2066,
+  "people": 200,
+  "cars": 26,
+  "backup": [
+   null,
+   null
+  ],
+  "load_before": 1.84326171875,
+  "load_after": 1.9384765625
+ },
+ {
+  "round": 0,
+  "arm": "crossings",
+  "view": "street",
+  "mean": 11.3,
+  "p50": 11.3,
+  "p95": 11.6,
+  "visible_tris": 0,
+  "tiles": 2066,
+  "people": 200,
+  "cars": 28,
+  "backup": [
+   null,
+   null
+  ],
+  "load_before": 1.84326171875,
+  "load_after": 1.9384765625
+ },
+ {
+  "round": 0,
+  "arm": "road",
+  "view": "bends-high",
+  "mean": 6.59,
+  "p50": 6.58,
+  "p95": 6.79,
+  "visible_tris": 0,
+  "tiles": 18,
+  "people": 24,
+  "cars": 0,
+  "backup": [
+   null,
+   null
+  ],
+  "load_before": 2.03662109375,
+  "load_after": 1.86767578125
+ },
+ {
+  "round": 0,
+  "arm": "road",
+  "view": "wide-close",
+  "mean": 9.93,
+  "p50": 9.92,
+  "p95": 10.26,
+  "visible_tris": 0,
+  "tiles": 18,
+  "people": 24,
+  "cars": 0,
+  "backup": [
+   null,
+   null
+  ],
+  "load_before": 2.03662109375,
+  "load_after": 1.86767578125
+ },
+ {
+  "round": 0,
+  "arm": "bends",
+  "view": "bends-high",
+  "mean": 6.63,
+  "p50": 6.63,
+  "p95": 6.8,
+  "visible_tris": 0,
+  "tiles": 18,
+  "people": 36,
+  "cars": 0,
+  "backup": [
+   null,
+   null
+  ],
+  "load_before": 1.4814453125,
+  "load_after": 2.0869140625
+ },
+ {
+  "round": 0,
+  "arm": "bends",
+  "view": "wide-close",
+  "mean": 9.48,
+  "p50": 9.48,
+  "p95": 9.66,
+  "visible_tris": 0,
+  "tiles": 18,
+  "people": 36,
+  "cars": 0,
+  "backup": [
+   null,
+   null
+  ],
+  "load_before": 1.4814453125,
+  "load_after": 2.0869140625
+ },
+ {
+  "round": 1,
+  "arm": "crossings",
+  "view": "overview",
+  "mean": 12.69,
+  "p50": 12.46,
+  "p95": 14.14,
+  "visible_tris": 0,
+  "tiles": 2066,
+  "people": 200,
+  "cars": 22,
+  "backup": [
+   null,
+   null
+  ],
+  "load_before": 1.59326171875,
+  "load_after": 2.09130859375
+ },
+ {
+  "round": 1,
+  "arm": "crossings",
+  "view": "street",
+  "mean": 11.29,
+  "p50": 11.3,
+  "p95": 11.56,
+  "visible_tris": 0,
+  "tiles": 2066,
+  "people": 200,
+  "cars": 24,
+  "backup": [
+   null,
+   null
+  ],
+  "load_before": 1.59326171875,
+  "load_after": 2.09130859375
+ },
+ {
+  "round": 1,
+  "arm": "road",
+  "view": "bends-high",
+  "mean": 6.58,
+  "p50": 6.59,
+  "p95": 6.77,
+  "visible_tris": 0,
+  "tiles": 18,
+  "people": 24,
+  "cars": 0,
+  "backup": [
+   null,
+   null
+  ],
+  "load_before": 1.90185546875,
+  "load_after": 2.09326171875
+ },
+ {
+  "round": 1,
+  "arm": "road",
+  "view": "wide-close",
+  "mean": 9.93,
+  "p50": 9.93,
+  "p95": 10.23,
+  "visible_tris": 0,
+  "tiles": 18,
+  "people": 24,
+  "cars": 0,
+  "backup": [
+   null,
+   null
+  ],
+  "load_before": 1.90185546875,
+  "load_after": 2.09326171875
+ },
+ {
+  "round": 1,
+  "arm": "bends",
+  "view": "bends-high",
+  "mean": 6.62,
+  "p50": 6.62,
+  "p95": 6.81,
+  "visible_tris": 0,
+  "tiles": 18,
+  "people": 36,
+  "cars": 0,
+  "backup": [
+   null,
+   null
+  ],
+  "load_before": 1.4912109375,
+  "load_after": 1.197265625
+ },
+ {
+  "round": 1,
+  "arm": "bends",
+  "view": "wide-close",
+  "mean": 9.49,
+  "p50": 9.49,
+  "p95": 9.69,
+  "visible_tris": 0,
+  "tiles": 18,
+  "people": 36,
+  "cars": 0,
+  "backup": [
+   null,
+   null
+  ],
+  "load_before": 1.4912109375,
+  "load_after": 1.197265625
+ },
+ {
+  "round": 1,
+  "arm": "streets",
+  "view": "overview",
+  "mean": 12.35,
+  "p50": 12.35,
+  "p95": 12.66,
+  "visible_tris": 0,
+  "tiles": 2066,
+  "people": 200,
+  "cars": 24,
+  "backup": [
+   null,
+   null
+  ],
+  "load_before": 1.06103515625,
+  "load_after": 1.47314453125
+ },
+ {
+  "round": 1,
+  "arm": "streets",
+  "view": "street",
+  "mean": 11.32,
+  "p50": 11.31,
+  "p95": 11.65,
+  "visible_tris": 0,
+  "tiles": 2066,
+  "people": 200,
+  "cars": 23,
+  "backup": [
+   null,
+   null
+  ],
+  "load_before": 1.06103515625,
+  "load_after": 1.47314453125
+ },
+ {
+  "round": 2,
+  "arm": "road",
+  "view": "bends-high",
+  "mean": 6.58,
+  "p50": 6.57,
+  "p95": 6.76,
+  "visible_tris": 0,
+  "tiles": 18,
+  "people": 24,
+  "cars": 0,
+  "backup": [
+   null,
+   null
+  ],
+  "load_before": 1.56591796875,
+  "load_after": 1.6953125
+ },
+ {
+  "round": 2,
+  "arm": "road",
+  "view": "wide-close",
+  "mean": 9.89,
+  "p50": 9.88,
+  "p95": 10.19,
+  "visible_tris": 0,
+  "tiles": 18,
+  "people": 24,
+  "cars": 0,
+  "backup": [
+   null,
+   null
+  ],
+  "load_before": 1.56591796875,
+  "load_after": 1.6953125
+ },
+ {
+  "round": 2,
+  "arm": "bends",
+  "view": "bends-high",
+  "mean": 6.62,
+  "p50": 6.62,
+  "p95": 6.81,
+  "visible_tris": 0,
+  "tiles": 18,
+  "people": 36,
+  "cars": 0,
+  "backup": [
+   null,
+   null
+  ],
+  "load_before": 1.66650390625,
+  "load_after": 1.591796875
+ },
+ {
+  "round": 2,
+  "arm": "bends",
+  "view": "wide-close",
+  "mean": 9.47,
+  "p50": 9.47,
+  "p95": 9.7,
+  "visible_tris": 0,
+  "tiles": 18,
+  "people": 36,
+  "cars": 0,
+  "backup": [
+   null,
+   null
+  ],
+  "load_before": 1.66650390625,
+  "load_after": 1.591796875
+ },
+ {
+  "round": 2,
+  "arm": "streets",
+  "view": "overview",
+  "mean": 13.38,
+  "p50": 13.5,
+  "p95": 14.28,
+  "visible_tris": 0,
+  "tiles": 2066,
+  "people": 200,
+  "cars": 24,
+  "backup": [
+   null,
+   null
+  ],
+  "load_before": 1.22119140625,
+  "load_after": 1.6435546875
+ },
+ {
+  "round": 2,
+  "arm": "streets",
+  "view": "street",
+  "mean": 11.94,
+  "p50": 12.02,
+  "p95": 12.57,
+  "visible_tris": 0,
+  "tiles": 2066,
+  "people": 200,
+  "cars": 23,
+  "backup": [
+   null,
+   null
+  ],
+  "load_before": 1.22119140625,
+  "load_after": 1.6435546875
+ },
+ {
+  "round": 2,
+  "arm": "crossings",
+  "view": "overview",
+  "mean": 13.64,
+  "p50": 13.68,
+  "p95": 14.64,
+  "visible_tris": 0,
+  "tiles": 2066,
+  "people": 200,
+  "cars": 26,
+  "backup": [
+   null,
+   null
+  ],
+  "load_before": 1.55078125,
+  "load_after": 2.10595703125
+ },
+ {
+  "round": 2,
+  "arm": "crossings",
+  "view": "street",
+  "mean": 12.61,
+  "p50": 12.6,
+  "p95": 13.44,
+  "visible_tris": 0,
+  "tiles": 2066,
+  "people": 200,
+  "cars": 25,
+  "backup": [
+   null,
+   null
+  ],
+  "load_before": 1.55078125,
+  "load_after": 2.10595703125
+ }
+]

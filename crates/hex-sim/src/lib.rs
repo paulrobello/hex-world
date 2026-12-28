@@ -18,6 +18,7 @@ pub mod rail;
 pub mod route;
 pub mod sim;
 pub mod traffic;
+pub mod zebra;
 
 pub use geom::Pose;
 pub use network::{Components, Link, LinkId, Network, Node, NodeId, NodeKey, TUNNEL_SEGMENT};
@@ -29,3 +30,4 @@ pub use sim::{
     LAMP_RAMP, Limit, MAX_LANE_OFFSET, PLAYER_CAR, ParkedCar, PlayerCar, PlayerLost, SimConfig,
     Simulation, SpawnRefusal, SpotRef, TICK_HZ, TICK_SECONDS, TurnRefusal,
 };
+pub use zebra::{AtZebra, Zebra, Zebras};

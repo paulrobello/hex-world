@@ -1,0 +1,88 @@
+{
+  "aoDistanceM": 0.35,
+  "aoOccluder": "pavement plane at z 0",
+  "beacon": {
+    "bandHeightM": 0.345,
+    "footRadiusM": 0.0961,
+    "globeCentreY": 2.45,
+    "globeRadiusM": 0.15,
+    "glowB": 0.4,
+    "heightM": 2.6
+  },
+  "blender": "5.2.2 LTS",
+  "channels": {
+    "albedo": {
+      "colorspace": "srgb",
+      "size": 512
+    },
+    "masks": {
+      "colorspace": "linear",
+      "size": 512
+    }
+  },
+  "device": "CPU",
+  "glassDensityPxPerM": [
+    400.4,
+    403.4,
+    397.6
+  ],
+  "lodTris": [
+    1398,
+    394,
+    146
+  ],
+  "marginPx": 2,
+  "maskStats": {
+    "aoMean": 0.9091858863830566,
+    "aoP05": 0.40000003576278687,
+    "centroids": {
+      "lod0": {
+        "minA": {
+          "black": 0.0,
+          "glass": 0.0,
+          "white": 0.988
+        },
+        "unbakedTris": 0
+      },
+      "lod1": {
+        "minA": {
+          "black": 0.176,
+          "glass": 0.0,
+          "white": 0.988
+        },
+        "unbakedTris": 0
+      },
+      "lod2": {
+        "minA": {
+          "black": 0.125,
+          "glass": 0.549,
+          "white": 1.0
+        },
+        "unbakedTris": 0
+      }
+    },
+    "coverage": 0.6175079345703125,
+    "filledTexels": 288,
+    "nightTexels": 53249
+  },
+  "masksDensityPxPerM": {
+    "town_beacon_lod0": {
+      "max": 746.6056493785702,
+      "median": 176.22834607093193,
+      "min": 130.0675333628539
+    },
+    "town_beacon_lod1": {
+      "max": 638.8147126696732,
+      "median": 176.07518462322474,
+      "min": 149.99501824476988
+    },
+    "town_beacon_lod2": {
+      "max": 648.7947202786796,
+      "median": 176.20355781652162,
+      "min": 171.63369696199115
+    }
+  },
+  "receiverSignature": "766e06b23e9efcbebb55da35935dfa7c17d07942073cf6b7398b7e5d4508e2f1",
+  "samples": 128,
+  "skipped": false
+}

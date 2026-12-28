@@ -16,6 +16,7 @@ export const TILE_NAMES: Record<string, string> = {
   bakery: "Bakery",
   factory: "Factory",
   town_street: "Town street",
+  town_crossing: "Town crossing",
   town_junction: "Town junction",
   town_bend_120: "Town bend 120°",
   town_bend_60: "Town bend 60°",

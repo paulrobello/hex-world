@@ -219,6 +219,12 @@
         ]
       },
       {
+        "id": "town_crossing",
+        "tiles": [
+          "town_crossing"
+        ]
+      },
+      {
         "id": "town_junction",
         "tiles": [
           "town_junction"
@@ -1487,6 +1493,83 @@
           ]
         ],
         "id": "town_street",
+        "land": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "lanes": [
+          [
+            0.0,
+            6.0,
+            0.0
+          ],
+          null,
+          null,
+          [
+            0.0,
+            6.0,
+            0.0
+          ],
+          null,
+          null
+        ],
+        "outer": null,
+        "period": 6,
+        "rail": false,
+        "raisable": true,
+        "scatter": [],
+        "stopped": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false
+        ],
+        "top": 0,
+        "tunnel": null
+      },
+      {
+        "edges": [
+          "Road",
+          "Grass",
+          "Grass",
+          "Road",
+          "Grass",
+          "Grass"
+        ],
+        "footprint": false,
+        "heights": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ]
+        ],
+        "id": "town_crossing",
         "land": [
           null,
           null,
@@ -6687,6 +6770,7 @@
       "volcanoes",
       "walk_mode",
       "weather",
+      "zebras",
       "zoom"
     ],
     "rising": [

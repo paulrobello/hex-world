@@ -3148,6 +3148,7 @@ dependencies = [
  "hex-core",
  "hex-play-state",
  "hex-render",
+ "hex-sim",
  "serde_json",
  "sha2",
  "wgpu",

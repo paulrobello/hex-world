@@ -1070,6 +1070,7 @@ test("town murmur: an ambience one-shot pool at houses, the bakery, the station 
     "rail_station",
     "town_bend_120",
     "town_bend_60",
+    "town_crossing",
     "town_junction",
     "town_street",
   ];
@@ -1105,6 +1106,7 @@ test("placement stingers: every catalog tile has a family whose stinger is a mas
     bakery: "town",
     factory: "town",
     town_street: "town",
+    town_crossing: "town",
     town_junction: "town",
     town_bend_60: "town",
     town_bend_120: "town",
@@ -1224,6 +1226,7 @@ test("placement: a water tile selects the slosh pool and a land tile does not", 
     "bakery",
     "factory",
     "town_street",
+    "town_crossing",
     "town_junction",
     "town_bend_60",
     "town_bend_120",
@@ -1754,6 +1757,7 @@ test("footsteps and street sounds: decoded ambience one-shots, approved by the o
   assert.deepEqual([...oneShotDefs(row, schema.catalog.tiles)].sort(), [
     "town_bend_120",
     "town_bend_60",
+    "town_crossing",
     "town_junction",
     "town_street",
   ]);

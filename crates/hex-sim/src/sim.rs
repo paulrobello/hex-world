@@ -10,8 +10,12 @@ use hex_core::{Axial, Destination, NetworkKind, TileCatalog, TileDef, Tunnel, Wo
 
 use crate::geom::{self, LanePath, Pose, Vec2};
 use crate::network::{LinkId, Network, NodeId};
+use crate::rail::CAR_CROSSING_STOP;
+use crate::zebra::{CAR_ZEBRA_STOP, Zebras};
 
 pub mod player;
+
+use player::Over;
 
 pub use player::{
     DriveInput, Exit, JunctionAhead, Limit, PLAYER_CAR, PlayerCar, PlayerLost, SpawnRefusal,
@@ -30,6 +34,14 @@ pub const HIGH_TIER_CAR_CAP: usize = 300;
 /// Ticks an excess car fades out for before a lowered car cap removes it (PRD §7.2): the
 /// Legend's 240 ms motion token, rounded up to whole 20 Hz ticks (250 ms).
 pub const CAR_FADE_TICKS: u64 = 5;
+
+/// A car that has stood on the road this long (90 s) fades out and is parked where it was going, so no layout stays jammed for good: cars round a
+/// full junction, or two at one yard, can each wait for the next in a circle.
+pub const JAM_TICKS: u32 = 90 * TICK_HZ;
+/// Time the others get to drive on before another goes (10 s).
+const JAM_PAUSE: u64 = 10 * TICK_HZ as u64;
+/// Cars this near (m) a crossing that is closed or held wait for it, however long.
+const JAM_REACH: f32 = 60.0;
 
 /// Largest distance a car drives right of the road centerline: the middle of the right half of the
 /// 6 m road lane (plan F3).
@@ -142,6 +154,8 @@ pub struct Car {
     /// Level crossings on the trip: the crossing cell and the distance along `path` where the car
     /// holds while the crossing is closed (P3).
     crossings: Vec<(Axial, f32)>,
+    /// Zebra crossings on the trip, likewise (P6).
+    zebras: Vec<(Axial, f32)>,
     /// Ticks the car has stood still in a row (giving way, queueing, waiting to pull out).
     waiting: u32,
     /// Where a pull-out from a forecourt on a through road ends and where a turn into one starts,
@@ -278,6 +292,11 @@ impl Car {
         &self.crossings
     }
 
+    /// The zebra crossings on the trip, as [`Car::crossings`].
+    pub fn zebras(&self) -> &[(Axial, f32)] {
+        &self.zebras
+    }
+
     pub fn arrived(&self) -> bool {
         self.s >= self.path.length()
     }
@@ -410,21 +429,26 @@ fn pick_join(
     best
 }
 
-/// The farthest each car (in `cars` order) may drive this tick, `f32::INFINITY` when nothing holds
-/// it: short of each closed crossing on its trip, cars that have not passed the hold queue on
+/// Lowers `holds`, the farthest each car (in `cars` order) may drive this tick, for the crossings in
+/// `closed`, level or zebra, that `on` lists for a car: short of each closed crossing on its trip, cars that have not passed the hold queue on
 /// their approach (the way they face at the hold) in order of the distance left to it, the front
 /// car stopping at the hold and each car behind it at least [`crate::rail::CAR_QUEUE_SPACING`]
 /// behind the car ahead's new position. No car is moved backwards, so one already too close waits
 /// where it is. Ties go to the lower id, so the queue is deterministic.
-fn crossing_holds(cars: &[Car], closed: &[Axial], step: f32) -> Vec<f32> {
-    let mut holds = vec![f32::INFINITY; cars.len()];
+fn crossing_holds(
+    cars: &[Car],
+    on: impl Fn(&Car) -> &[(Axial, f32)],
+    closed: &[Axial],
+    step: f32,
+    holds: &mut [f32],
+) {
     for &cell in closed {
         // (car, its hold on the path, distance left to it, its heading there)
         let mut waiting: Vec<(usize, f32, f32, Vec2)> = cars
             .iter()
             .enumerate()
             .filter_map(|(i, car)| {
-                let &(_, stop) = car.crossings.iter().find(|(c, _)| *c == cell)?;
+                let &(_, stop) = on(car).iter().find(|(c, _)| *c == cell)?;
                 let left = stop - car.s;
                 (left >= -1e-3).then(|| (i, stop, left, car.path.pose_at_distance(stop).dir))
             })
@@ -445,19 +469,20 @@ fn crossing_holds(cars: &[Car], closed: &[Axial], step: f32) -> Vec<f32> {
             }
         }
     }
-    holds
 }
 
 /// Holds a car at an open crossing's stop line until the car ahead has left it room to stand clear
 /// beyond: trains do not look for cars, and a queue at the next junction would otherwise stand on the
-/// deck. `road` is the cars `holds` answers for, then the player's car if there is one.
+/// deck, or on the bars of a zebra crossing. `road` is the cars `holds` answers for, then the player's car if there is one.
 fn keep_decks_clear(road: &[&Car], step: f32, holds: &mut [f32]) {
     for (car, hold) in road.iter().zip(holds) {
-        for &(_, stop) in &car.crossings {
+        let decks = car.crossings.iter().map(|x| (x.1, CAR_CROSSING_STOP));
+        let bars = car.zebras.iter().map(|x| (x.1, CAR_ZEBRA_STOP));
+        for (stop, short) in decks.chain(bars) {
             if car.s > stop + 1e-3 || car.s + step <= stop {
                 continue;
             }
-            let end = stop + 2.0 * crate::rail::CAR_CROSSING_STOP + crate::rail::CAR_QUEUE_SPACING;
+            let end = stop + 2.0 * short + crate::rail::CAR_QUEUE_SPACING;
             let full = road.iter().any(|o| {
                 let p = o.pose_at_distance(o.s);
                 let (off, at) = car.path.project(p.pos, stop, end);
@@ -828,6 +853,7 @@ pub struct Simulation {
     roads: Network,
     rivers: Network,
     rails: crate::rail::Railway,
+    zebras: Zebras,
     clusters: BTreeMap<Axial, Cluster>,
     /// Driving cars in id order.
     cars: Vec<Car>,
@@ -844,6 +870,8 @@ pub struct Simulation {
     player: Option<PlayerCar>,
     /// Why the last player's car went, and where it stood, until another is spawned.
     player_lost: Option<(PlayerLost, Pose)>,
+    /// The tick the last stuck car started to go ([`JAM_TICKS`]), and the car until it is parked.
+    unjammed: (u64, Option<CarId>),
 }
 
 impl Simulation {
@@ -857,6 +885,7 @@ impl Simulation {
             roads: Network::new(NetworkKind::Road),
             rivers: Network::new(NetworkKind::River),
             rails: crate::rail::Railway::with_seed(seed),
+            zebras: Zebras::default(),
             clusters: BTreeMap::new(),
             cars: vec![],
             parked: vec![],
@@ -868,6 +897,7 @@ impl Simulation {
             leaving: BTreeMap::new(),
             player: None,
             player_lost: None,
+            unjammed: (0, None),
         }
     }
 
@@ -922,6 +952,7 @@ impl Simulation {
     /// Deterministic: ids decide which cars go.
     pub fn set_max_cars(&mut self, max_cars: usize, fade_ticks: u64) {
         self.config.max_cars = max_cars;
+        self.unjammed.1 = None;
         let mut ids: Vec<CarId> = self
             .cars
             .iter()
@@ -996,6 +1027,10 @@ impl Simulation {
         self.roads.insert_tile(cell, def, rotation);
         self.rivers.insert_tile(cell, def, rotation);
         self.rails.insert_tile(cell, def, rotation);
+        self.zebras.remove(cell);
+        if def.zebra {
+            self.zebras.insert(cell, rotation);
+        }
         if !def.parking.is_empty() {
             self.clusters
                 .insert(cell, Cluster::new(cell, def, rotation));
@@ -1011,6 +1046,7 @@ impl Simulation {
         self.roads.remove_tile(cell);
         self.rivers.remove_tile(cell);
         self.rails.remove_tile(cell);
+        self.zebras.remove(cell);
         self.refill();
     }
 
@@ -1022,12 +1058,19 @@ impl Simulation {
     /// that had already arrived (so the final approach still renders), then starts departures.
     pub fn tick(&mut self) {
         self.ticks += 1;
-        let gone: std::collections::BTreeSet<CarId> = self
+        let mut gone: std::collections::BTreeSet<CarId> = self
             .leaving
             .iter()
             .filter(|(_, (_, end))| *end < self.ticks)
             .map(|(id, _)| *id)
             .collect();
+        let there = self.unjammed.1.take_if(|id| gone.contains(id));
+        if let Some(k) = self.cars.iter().position(|c| Some(c.id) == there) {
+            let c = self.cars.remove(k);
+            self.leaving.remove(&c.id);
+            gone.remove(&c.id);
+            self.park_at(c.id, c.home, c.to);
+        }
         self.remove_cars(&gone);
         self.rails.tick();
         let mut player = self.ready_player();
@@ -1037,7 +1080,24 @@ impl Simulation {
             }
         }
         let step = self.config.car_speed * TICK_SECONDS;
-        let mut holds = crossing_holds(&self.cars, &self.rails.closed_crossings(), step);
+        let (cars, driver) = (&self.cars, player.as_ref());
+        self.zebras.tick(|cell, z| {
+            // By the car's own stop line, as the holds judge it: whoever is past it drives on.
+            let past = |c: &Car| {
+                let over = |x: &(Axial, f32)| {
+                    x.0 == cell && c.s > x.1 + 1e-3 && c.s < x.1 + 2.0 * CAR_ZEBRA_STOP
+                };
+                c.zebras.iter().any(over)
+            };
+            cars.iter()
+                .any(|c| past(c) || z.fouls(c.pose_at_distance(c.s)))
+                || driver.is_some_and(|p| p.takes(cell, z))
+        });
+        let mut holds = vec![f32::INFINITY; self.cars.len()];
+        let closed = self.rails.closed_crossings();
+        crossing_holds(&self.cars, |c| &c.crossings, &closed, step, &mut holds);
+        let held = self.zebras.held();
+        crossing_holds(&self.cars, |c| &c.zebras, &held, step, &mut holds);
         // The player's car is last, so every other car keeps its index.
         let road: Vec<&Car> = self
             .cars
@@ -1069,7 +1129,7 @@ impl Simulation {
                 drives[last],
                 &self.cars,
                 &self.parked,
-                &self.rails,
+                Over::new(&self.rails, &self.zebras),
                 guard.as_ref(),
             );
             if let Some(g) = &mut guard {
@@ -1121,22 +1181,54 @@ impl Simulation {
             true
         });
         self.settle_player(player, in_the_way);
+        self.break_jam();
         self.mark_vacating();
         for (id, home, spot) in arrived {
-            let pose = self
-                .spot(spot)
-                .expect("reserved spots outlive their cars")
-                .pose;
-            self.park(ParkedCar {
-                id,
-                home,
-                spot,
-                pose,
-                since: self.ticks,
-            });
+            self.park_at(id, home, spot);
         }
         self.send_visitors_home();
         self.spawn();
+    }
+
+    fn park_at(&mut self, id: CarId, home: Home, spot: SpotRef) {
+        let pose = self
+            .spot(spot)
+            .expect("reserved spots outlive their cars")
+            .pose;
+        self.park(ParkedCar {
+            id,
+            home,
+            spot,
+            pose,
+            since: self.ticks,
+        });
+    }
+
+    /// Starts the car that has stood longest on its way out once it has stood for [`JAM_TICKS`]. Not while a
+    /// player drives, who may stand in the way for as long as they like.
+    fn break_jam(&mut self) {
+        if self.player.is_some() || self.ticks < self.unjammed.0 + JAM_PAUSE {
+            return;
+        }
+        let stuck = self
+            .cars
+            .iter()
+            .filter(|c| c.s > 0.0 && c.waiting >= JAM_TICKS && !self.leaving.contains_key(&c.id))
+            .filter(|c| {
+                let here = c.pose_at_distance(c.s).pos;
+                let rails = self.rails.crossings().iter().filter(|x| x.closed());
+                let zebras = self.zebras.iter().filter(|z| z.1.held());
+                !rails
+                    .map(|x| x.at())
+                    .chain(zebras.map(|z| z.1.at().pos))
+                    .any(|p| geom::dist(p, here) < JAM_REACH)
+            })
+            .max_by_key(|c| (c.waiting, std::cmp::Reverse(c.id)));
+        if let Some(c) = stuck {
+            self.leaving
+                .insert(c.id, (self.ticks, self.ticks + CAR_FADE_TICKS));
+            self.unjammed = (self.ticks, Some(c.id));
+        }
     }
 
     /// Ticks run so far.
@@ -1172,6 +1264,15 @@ impl Simulation {
     /// Departures refused because no other connected cluster had a free spot.
     pub fn refused(&self) -> u64 {
         self.refused
+    }
+
+    /// The zebra crossings (P6).
+    pub fn zebras(&self) -> &Zebras {
+        &self.zebras
+    }
+
+    pub fn zebras_mut(&mut self) -> &mut Zebras {
+        &mut self.zebras
     }
 
     /// The rail network, its junctions, crossings and trains (P3).
@@ -1392,7 +1493,15 @@ impl Simulation {
             .filter(|x| cells.contains(&x.cell()))
             .filter_map(|x| {
                 let (d, s) = crate::rail::closest_distance(&points, x.at());
-                (d < 3.0).then_some((x.cell(), (s - crate::rail::CAR_CROSSING_STOP).max(0.0)))
+                (d < 3.0).then_some((x.cell(), (s - CAR_CROSSING_STOP).max(0.0)))
+            })
+            .collect();
+        let zebras: Vec<(Axial, f32)> = cells
+            .iter()
+            .filter_map(|cell| {
+                let (d, s) =
+                    crate::rail::closest_distance(&points, self.zebras.get(*cell)?.at().pos);
+                (d < 3.0).then_some((*cell, (s - CAR_ZEBRA_STOP).max(0.0)))
             })
             .collect();
         // Where the trip runs through a tunnel: from the closest point to the arch it enters by
@@ -1433,6 +1542,7 @@ impl Simulation {
             prev: 0.0,
             s: 0.0,
             crossings,
+            zebras,
             waiting: 0,
             drives: (
                 if through {

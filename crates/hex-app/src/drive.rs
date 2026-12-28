@@ -96,6 +96,7 @@ pub fn limit_name(l: Limit) -> &'static str {
         Limit::Bend => "bend",
         Limit::Traffic => "traffic",
         Limit::Crossing => "crossing",
+        Limit::Zebra => "zebra",
         Limit::LeavingCrossing => "leaving_crossing",
         Limit::RoadEnd => "road_end",
     }

@@ -141,6 +141,7 @@ fn every_obstacle_reports_its_own_kind() {
         ("wall_*", "fence"),
         ("rail_buffer_stop", "buffer_stop"),
         ("town_lamp", "lamp"),
+        ("town_beacon", "lamp"),
         ("well_*", "well"),
         ("rock_*", "rock"),
         ("river_stones*", "rock"),
@@ -3303,6 +3304,36 @@ fn the_walker_goes_round_a_sharp_town_bend_on_the_paving() {
         let end = Vec2::new(13.6, -4.5);
         let end = if arm == 0 { end } else { mirror(end) };
         assert!(road.ground(end).unwrap() < 0.1, "arm {arm}");
+    }
+}
+
+/// A town crossing at every turn: the ground along both crossing lanes is where the townspeople walk (the painted
+/// bars stand 5 mm over the asphalt), and a walker goes over from pavement to pavement.
+#[test]
+fn the_walker_and_the_townspeople_cross_on_the_same_ground() {
+    for rotation in 0..6u8 {
+        let turn = piece_rotation(rotation);
+        let at = |x: f32, z: f32| (turn * Vec3::new(x, 0.0, z)).xz();
+        let g = world(&[(0, 0, "town_crossing", rotation)]);
+        for x in [-0.75, 0.75] {
+            for i in -84..=84 {
+                let z = 0.05 * i as f32 + 0.003;
+                let y = g.ground(at(x, z)).unwrap();
+                let want = crate::folk::crossing_y(z);
+                assert!(
+                    (y - want).abs() < 0.008,
+                    "r{rotation} ({x}, {z}): {y} {want}"
+                );
+            }
+            let way = at(0.0, -1.0);
+            let s = walk(&g, at(x, 4.6), way, 9.2);
+            assert_eq!(s.blocked, None, "r{rotation} {x}");
+            assert!(
+                s.pos.xz().distance(at(x, -4.6)) < 0.05,
+                "r{rotation}: {}",
+                s.pos
+            );
+        }
     }
 }
 

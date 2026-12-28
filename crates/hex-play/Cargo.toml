@@ -36,6 +36,7 @@ type_complexity = "allow"
 too_many_arguments = "allow"
 
 [dev-dependencies]
+hex-sim = { path = "../hex-sim" }
 gltf = { workspace = true, features = ["extras"] }
 serde_json = { workspace = true }
 sha2 = { workspace = true }

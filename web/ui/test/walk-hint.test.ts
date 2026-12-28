@@ -68,6 +68,7 @@ test("driving with the pointer free, the hint still says how to look round", () 
 test("driving, the hint says what holds the car only where that helps", () => {
   const junctions = [J];
   assert.equal(drive({ limit: "crossing", junctions }).line, "Waiting for the level crossing");
+  assert.equal(drive({ limit: "zebra" }).line, "Waiting for people to cross");
   assert.equal(drive({ limit: "leaving_crossing" }).line, "Clearing the level crossing");
   assert.equal(drive({ limit: "road_end" }).line, "The road ends here, R turns round");
   assert.equal(drive({ turning: true, limit: "road_end" }).line, "Turning round");

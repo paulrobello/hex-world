@@ -532,6 +532,8 @@ export interface PlayState {
   junctions: JunctionInfo[];
   /** Level crossings closed to cars while a train is near. */
   closed_crossings: Cell[];
+  /** The zebra crossings: whether cars hold for each and whether people may step out. */
+  zebras: (Cell & { held: boolean; walk: boolean })[];
   /** The complete tunnels: portal cells, the cover between, the level and the network kind. */
   tunnels: TunnelInfo[];
   /** The waterfalls, sorted by (q, r, edge). */
@@ -745,7 +747,7 @@ export type CarPaint = (typeof CAR_PAINTS)[number];
 export type DriveExit = "left" | "straight" | "right";
 
 /** What keeps the car from going faster. */
-export type DriveLimit = "none" | "bend" | "traffic" | "crossing" | "leaving_crossing" | "road_end";
+export type DriveLimit = "none" | "bend" | "traffic" | "crossing" | "zebra" | "leaving_crossing" | "road_end";
 
 /** Why the car went from under its driver. */
 export type CarLost = "road_gone" | "tunnel_gone" | "train";
@@ -1242,6 +1244,7 @@ export const STATE_FIELDS = {
     train_list: true,
     junctions: true,
     closed_crossings: true,
+    zebras: true,
     tunnels: true,
     falls: true,
     rising: true,

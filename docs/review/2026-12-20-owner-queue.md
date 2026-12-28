@@ -623,7 +623,7 @@ Page https://artifacts.pardev.net/a/01a2b9ef3eda764bb19cfaea0172d16d. Card `01a2
 
 ## Town crossings in the game (2026-12-28)
 
-Page https://artifacts.pardev.net/a/01a2bbcef27673809b2dc679fb5786e8. Branch `town-crossing`, not merged. Card `01a2b9dccfcd`. **Waiting on the owner.**
+Page https://artifacts.pardev.net/a/01a2bbcef27673809b2dc679fb5786e8. Card `01a2b9dccfcd`. **Answered by the owner on 2026-12-28: "Approved", taken as O1 for all three.** Frame rate measured (`docs/perf/town-crossings-2026-12-28/`), merged.
 
 - **TXR1.** Ready to merge? O1 yes, live once every check passes and the frame rate has been measured (recommended) / O2 change something first.
 - **TXQ1.** The beacons' bands blur together from about 140 m, since the approved post is slim. O1 keep it (recommended) / O2 a thicker post, less like the approved picture.
