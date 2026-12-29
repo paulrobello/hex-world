@@ -1,0 +1,60 @@
+{
+  "command": [
+    "target/release/hex-world",
+    "--script",
+    "docs/checkpoints/ship-steer/steer-anchor.json",
+    "--size",
+    "1600x1000",
+    "--seed",
+    "1",
+    "--fps",
+    "off",
+    "--tilt",
+    "off",
+    "--scenario",
+    "play",
+    "--clock",
+    "fixed",
+    "--water_clock",
+    "fixed"
+  ],
+  "env": {},
+  "attempts": [
+    {
+      "load_before": [
+        3.3,
+        5.5,
+        7.8
+      ],
+      "exit": 0,
+      "timed_out": false,
+      "seconds": 22.2,
+      "load_after": [
+        2.7,
+        5.22,
+        7.65
+      ],
+      "frames": {
+        "ship-anchor-bow": {
+          "mean": 0.3281,
+          "luma": 0.342,
+          "contrast": 0.1399,
+          "problem": null
+        },
+        "ship-anchor-shore": {
+          "mean": 0.3631,
+          "luma": 0.3693,
+          "contrast": 0.1417,
+          "problem": null
+        },
+        "ship-anchor-far": {
+          "mean": 0.3485,
+          "luma": 0.3644,
+          "contrast": 0.1114,
+          "problem": null
+        }
+      },
+      "problems": []
+    }
+  ]
+}

@@ -1,0 +1,386 @@
+{
+  "anchors": {
+    "anchor-prop-0": {
+      "blender": [
+        -0.8500000238418579,
+        0.0,
+        2.950000047683716
+      ],
+      "kind": "seat"
+    },
+    "anchor-prop-1": {
+      "blender": [
+        -2.75,
+        0.0,
+        6.0
+      ],
+      "kind": "smoke"
+    },
+    "anchor-prop-2": {
+      "blender": [
+        3.75,
+        0.0,
+        9.0
+      ],
+      "kind": "perch"
+    },
+    "anchor-prop-3": {
+      "blender": [
+        -5.75,
+        0.0,
+        7.3
+      ],
+      "kind": "perch"
+    },
+    "anchor-prop-4": {
+      "blender": [
+        8.0,
+        0.0,
+        0.0
+      ],
+      "kind": "wash"
+    },
+    "anchor-prop-5": {
+      "blender": [
+        -1.3799999952316284,
+        0.5,
+        3.2300000190734863
+      ],
+      "kind": "lamp"
+    }
+  },
+  "blender": "5.2.2 LTS",
+  "budgetClass": "hero",
+  "generator": {
+    "path": "scripts/blender/kit/ship_drifter.py",
+    "sha256": "68edcf508069bde10709d7f95d711d3526a05181ae08cfb98aef430c7ab16d72"
+  },
+  "generatorDeps": [
+    {
+      "path": "scripts/blender/kit/_boat.py",
+      "sha256": "acd12325177438492705459829608fcc36a15139528809a386d308ef28f6942e"
+    },
+    {
+      "path": "scripts/blender/kit/_house.py",
+      "sha256": "54f10f79da191519ad188938a4e948438924c8d0ae632a490b8c2f3922a3f789"
+    },
+    {
+      "path": "scripts/blender/kit/_ship.py",
+      "sha256": "75cbfce32e99fb3228ddcc69069ee1bba3b352a6e631f9226e6b61a8ddb75b6c"
+    },
+    {
+      "path": "scripts/blender/kit/_ship_paint.py",
+      "sha256": "f8538410688e08bcdbd21d8eae215e69b2f3031aa3d85873e70fa0e961b3eff4"
+    }
+  ],
+  "geometry": {
+    "beamM": 4.70688009262085,
+    "bow": "+x",
+    "deckZ": {
+      "-1": 0.812,
+      "-3": 0.83,
+      "-5": 0.92,
+      "-7": 1.082,
+      "0": 0.83,
+      "1": 0.865,
+      "3": 0.99,
+      "5": 1.185,
+      "7": 1.45
+    },
+    "draftM": 1.5199999809265137,
+    "foremastTopM": 9.0,
+    "funnelTopM": 6.0,
+    "hullLengthM": 16.0,
+    "lengthOverallM": 16.192660331726074,
+    "outline": {
+      "railHalf": [
+        [
+          8.0,
+          0.0
+        ],
+        [
+          7.727,
+          0.204
+        ],
+        [
+          6.928,
+          0.647
+        ],
+        [
+          5.657,
+          1.233
+        ],
+        [
+          4.0,
+          1.795
+        ],
+        [
+          2.071,
+          2.184
+        ],
+        [
+          0.0,
+          2.335
+        ],
+        [
+          -2.071,
+          2.333
+        ],
+        [
+          -4.0,
+          2.26
+        ],
+        [
+          -5.657,
+          2.017
+        ],
+        [
+          -6.928,
+          1.54
+        ],
+        [
+          -7.727,
+          0.851
+        ],
+        [
+          -8.0,
+          0.0
+        ]
+      ],
+      "waterlineHalf": [
+        [
+          7.96,
+          0.008
+        ],
+        [
+          7.72,
+          0.068
+        ],
+        [
+          6.96,
+          0.317
+        ],
+        [
+          5.76,
+          0.778
+        ],
+        [
+          4.16,
+          1.386
+        ],
+        [
+          2.36,
+          1.936
+        ],
+        [
+          0.4,
+          2.161
+        ],
+        [
+          -1.56,
+          2.178
+        ],
+        [
+          -3.4,
+          2.129
+        ],
+        [
+          -4.96,
+          1.852
+        ],
+        [
+          -6.16,
+          1.317
+        ],
+        [
+          -6.92,
+          0.64
+        ],
+        [
+          -7.16,
+          0.19
+        ]
+      ]
+    },
+    "topM": 9.0,
+    "waterlineZ": 0.0,
+    "wheelhouse": {
+      "eye": [
+        -0.8500000238418579,
+        0.0,
+        2.950000047683716
+      ],
+      "floorZ": 1.3,
+      "headZ": 3.2,
+      "outside": [
+        -1.75,
+        0.3,
+        -1.0,
+        1.0
+      ],
+      "pillarM": 0.085,
+      "sillZ": 2.34
+    }
+  },
+  "lodTris": {
+    "ship_drifter_lod0": 3906,
+    "ship_drifter_lod1": 1127,
+    "ship_drifter_lod2": 421
+  },
+  "nodes": [
+    "anchor-prop-0",
+    "anchor-prop-1",
+    "anchor-prop-2",
+    "anchor-prop-3",
+    "anchor-prop-4",
+    "anchor-prop-5",
+    "ship_drifter",
+    "ship_drifter_collider",
+    "ship_drifter_lod0",
+    "ship_drifter_lod1",
+    "ship_drifter_lod2",
+    "ship_drifter_propeller_lod0",
+    "ship_drifter_propeller_lod1",
+    "ship_drifter_propeller_lod2",
+    "ship_drifter_rudder_lod0",
+    "ship_drifter_rudder_lod1",
+    "ship_drifter_rudder_lod2",
+    "ship_drifter_wheel_lod0",
+    "ship_drifter_wheel_lod1",
+    "ship_drifter_wheel_lod2"
+  ],
+  "partTris": {
+    "ship_drifter_lod0": 3384,
+    "ship_drifter_lod1": 1045,
+    "ship_drifter_lod2": 411,
+    "ship_drifter_propeller_lod0": 58,
+    "ship_drifter_propeller_lod1": 54,
+    "ship_drifter_propeller_lod2": 4,
+    "ship_drifter_rudder_lod0": 30,
+    "ship_drifter_rudder_lod1": 24,
+    "ship_drifter_rudder_lod2": 2,
+    "ship_drifter_wheel_lod0": 434,
+    "ship_drifter_wheel_lod1": 4,
+    "ship_drifter_wheel_lod2": 4
+  },
+  "parts": {
+    "propeller": {
+      "axisLocal": [
+        1,
+        0,
+        0
+      ],
+      "kind": "propeller",
+      "pivotBlender": [
+        -6.5,
+        0.0,
+        -0.9300000071525574
+      ]
+    },
+    "rudder": {
+      "axisLocal": [
+        0,
+        0,
+        1
+      ],
+      "kind": "rudder",
+      "pivotBlender": [
+        -6.95,
+        0,
+        0
+      ],
+      "swingDeg": 35
+    },
+    "wheel": {
+      "axisLocal": [
+        1,
+        0,
+        0
+      ],
+      "kind": "wheel",
+      "pivotBlender": [
+        -0.20000000298023224,
+        0.0,
+        2.0999999046325684
+      ]
+    }
+  },
+  "pieceId": "ship_drifter",
+  "pngFallbackSize": {
+    "albedo": 1024
+  },
+  "sockets": [
+    {
+      "extras": {
+        "kind": "seat"
+      },
+      "name": "anchor-prop-0",
+      "position": [
+        -0.8500000238418579,
+        2.950000047683716,
+        -0.0
+      ],
+      "yaw": 0.0
+    },
+    {
+      "extras": {
+        "kind": "smoke"
+      },
+      "name": "anchor-prop-1",
+      "position": [
+        -2.75,
+        6.0,
+        -0.0
+      ],
+      "yaw": 0.0
+    },
+    {
+      "extras": {
+        "kind": "perch"
+      },
+      "name": "anchor-prop-2",
+      "position": [
+        3.75,
+        9.0,
+        -0.0
+      ],
+      "yaw": 0.0
+    },
+    {
+      "extras": {
+        "kind": "perch"
+      },
+      "name": "anchor-prop-3",
+      "position": [
+        -5.75,
+        7.300000190734863,
+        -0.0
+      ],
+      "yaw": 0.0
+    },
+    {
+      "extras": {
+        "kind": "wash"
+      },
+      "name": "anchor-prop-4",
+      "position": [
+        8.0,
+        0.0,
+        -0.0
+      ],
+      "yaw": 0.0
+    },
+    {
+      "extras": {
+        "kind": "lamp"
+      },
+      "name": "anchor-prop-5",
+      "position": [
+        -1.3799999952316284,
+        3.2300000190734863,
+        -0.5
+      ],
+      "yaw": 0.0
+    }
+  ]
+}

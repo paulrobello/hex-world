@@ -1,0 +1,48 @@
+{
+  "command": [
+    "target/release/hex-world",
+    "--script",
+    "docs/checkpoints/ship-steer/steer-beach.json",
+    "--size",
+    "1600x1000",
+    "--seed",
+    "1",
+    "--fps",
+    "off",
+    "--tilt",
+    "off",
+    "--scenario",
+    "play",
+    "--clock",
+    "fixed",
+    "--water_clock",
+    "fixed"
+  ],
+  "env": {},
+  "attempts": [
+    {
+      "load_before": [
+        3.39,
+        5.67,
+        7.92
+      ],
+      "exit": 0,
+      "timed_out": false,
+      "seconds": 19.6,
+      "load_after": [
+        3.3,
+        5.5,
+        7.8
+      ],
+      "frames": {
+        "ship-beach-night": {
+          "mean": 0.2279,
+          "luma": 0.2109,
+          "contrast": 0.1075,
+          "problem": null
+        }
+      },
+      "problems": []
+    }
+  ]
+}

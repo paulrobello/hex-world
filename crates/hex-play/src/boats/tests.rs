@@ -647,16 +647,18 @@ fn no_sea_shows_on_the_floor() {
         })
         .collect();
     let plan = BoatPlan::new(&tiles, &catalog(), 1);
-    for kind in [BoatKind::Rowing, BoatKind::Sailing] {
+    for kind in [BoatKind::Rowing, BoatKind::Sailing, BoatKind::Ship] {
         let hull: Vec<[Vec3; 3]> = walk_tests::mesh_tris(kind.piece(), "lod0")
             .unwrap()
             .iter()
             .map(|(t, _)| t.map(Vec3::from))
             .collect();
         let mut floor = vec![];
+        // The boats' floors; the ship's deck inside her rail, from the ship's side up.
+        let step = if kind == BoatKind::Ship { 3.3 } else { 1.0 };
         for i in -23..=23 {
             for j in -18..=18 {
-                let (x, z) = (i as f32 * 0.1, j as f32 * 0.05);
+                let (x, z) = (i as f32 * 0.1 * step, j as f32 * 0.05 * step.min(2.6));
                 floor.extend(top_at(&hull, x, z).map(|y| Vec3::new(x, y, z)));
             }
         }
@@ -685,13 +687,15 @@ fn no_sea_shows_on_the_floor() {
             .into_iter()
             .enumerate()
         {
-            let sea = DrawnSea::round(&plan, at, 4.0);
+            let reach = if kind == BoatKind::Ship { 9.5 } else { 4.0 };
+            let sea = DrawnSea::round(&plan, at, reach);
             for k in 0..160 {
                 let t = 11.0 + k as f32 * 0.61 + n as f32 * 7.0;
                 let h = Vec2::from_angle(k as f32 * 0.7);
                 let heel = match kind {
                     BoatKind::Sailing => 0.1 * leeward(h, 1.0),
                     BoatKind::Rowing => 0.0,
+                    BoatKind::Ship => 0.05 * leeward(h, 1.0),
                 };
                 let tr = ride(kind, at, h, heel, |q| surface_y(&plan.cells, q, t, 8));
                 if let Some(s) = shows(&tr, &sea.at(t)) {
@@ -761,6 +765,44 @@ fn the_other_boats_move_as_they_did() {
             .all(|(a, b)| (a.parse::<f32>().unwrap() - b).abs() < 0.02);
         assert!(near, "{w} vs {v:?}");
     }
+}
+
+/// The ship's checkpoint world (`docs/checkpoints/ship-steer/bay.hexworld`), placed by the rules: the
+/// start meadow's beach, a harbour at its end, and the sea.
+pub(crate) fn bay_world() -> World {
+    let c = catalog();
+    let mut w = World::new(1);
+    let mut put = |q: i32, r: i32, id: &str| {
+        w.place(&c, Axial::new(q, r), id, hex_core::Orientation::new(0, 0))
+            .unwrap_or_else(|e| panic!("{id} at ({q}, {r}): {e:?}"));
+    };
+    // Outward from the start meadow, each touching the last.
+    for (q, r) in [(1, 0), (0, 1), (-1, 2), (2, -1)] {
+        put(q, r, "beach");
+    }
+    put(-2, 3, "harbor");
+    for row in 2..=7 {
+        for r in [0, 1, 2, 3, 4, -1, -2] {
+            put(row - r, r, "ocean");
+        }
+    }
+    w
+}
+
+/// The committed bay is [`bay_world`]. `BAY_WRITE=1` writes it.
+#[test]
+fn the_bay_checkpoint_is_current() {
+    let at = |f: &str| format!("{}/../../docs/checkpoints/{f}", env!("CARGO_MANIFEST_DIR"));
+    let read = |f: &str| SaveData::decode(&std::fs::read(at(f)).unwrap(), &catalog()).unwrap();
+    let want = bay_world();
+    if std::env::var("BAY_WRITE").is_ok() {
+        // The boats' own checkpoint lends its camera and settings.
+        let mut save = read("boats-play/boats.hexworld");
+        save.world = want.clone();
+        std::fs::write(at("ship-steer/bay.hexworld"), save.encode()).unwrap();
+    }
+    let got = read("ship-steer/bay.hexworld").world;
+    assert_eq!(got.tiles(), want.tiles());
 }
 
 /// The boats checkpoint world (`docs/checkpoints/boats-play/`), placed by the rules: a river along

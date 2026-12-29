@@ -1,0 +1,20 @@
+[
+  {"cmd": "load", "path": "docs/checkpoints/ship-steer/bay.hexworld"},
+  {"cmd": "wait", "frames": 900},
+  {"cmd": "camera", "pos": [33.68, 6, 37.05], "look_at": [27.68, 0.5, 16.05]},
+  {"cmd": "wait", "frames": 20},
+  {"cmd": "dump_state", "name": "ship-anchor-bow"},
+  {"cmd": "screenshot", "name": "ship-anchor-bow"},
+  {"cmd": "wait", "frames": 3},
+  {"cmd": "camera", "pos": [7.68, 7, 2.0500000000000007], "look_at": [27.68, 0.5, 16.05]},
+  {"cmd": "wait", "frames": 20},
+  {"cmd": "dump_state", "name": "ship-anchor-shore"},
+  {"cmd": "screenshot", "name": "ship-anchor-shore"},
+  {"cmd": "wait", "frames": 3},
+  {"cmd": "camera", "pos": [67.68, 45, 66.05], "look_at": [27.68, 0.5, 16.05]},
+  {"cmd": "wait", "frames": 20},
+  {"cmd": "dump_state", "name": "ship-anchor-far"},
+  {"cmd": "screenshot", "name": "ship-anchor-far"},
+  {"cmd": "wait", "frames": 3},
+  {"cmd": "exit"}
+]

@@ -531,6 +531,49 @@
     "check": "docs/checkpoints/boat-steer/check.mjs"
   },
   {
+    "name": "ship-steer",
+    "about": "Steer the ship (PRD P8 phase 2): boarded off the beach, under way, turning, astern and ashore, at anchor from outside, at dusk and night, in photo mode and in winter",
+    "doc": "Steer the ship (PRD P8 phase 2, owner 2026-12-28): `docs/checkpoints/ship-steer/make_shots.py` writes seven scripts on its own `bay.hexworld` (`bay_world` in `boats/tests.rs`), where she lies off the start meadow's beach: `steer-trip.json` (boarded, under way, looking down at the deck, turning, refused ashore at sea, astern), `steer-back.json` (ashore and aboard again), `steer-light.json` and `steer-beach.json` (dusk and night), `steer-anchor.json` (from outside), `steer-outside.json` (photo mode and a load aboard) and `steer-winter.json`. `check.mjs` fails when a dump is not the trip its name says. Load-sensitive capture window; the owner reviews the stills before the work merges",
+    "runs": [
+      {
+        "script": "docs/checkpoints/ship-steer/steer-trip.json",
+        "out": "docs/checkpoints/ship-steer",
+        "args": "--scenario play --clock fixed --water_clock fixed"
+      },
+      {
+        "script": "docs/checkpoints/ship-steer/steer-back.json",
+        "out": "docs/checkpoints/ship-steer",
+        "args": "--scenario play --clock fixed --water_clock fixed"
+      },
+      {
+        "script": "docs/checkpoints/ship-steer/steer-light.json",
+        "out": "docs/checkpoints/ship-steer",
+        "args": "--scenario play --clock fixed --water_clock fixed"
+      },
+      {
+        "script": "docs/checkpoints/ship-steer/steer-beach.json",
+        "out": "docs/checkpoints/ship-steer",
+        "args": "--scenario play --clock fixed --water_clock fixed"
+      },
+      {
+        "script": "docs/checkpoints/ship-steer/steer-anchor.json",
+        "out": "docs/checkpoints/ship-steer",
+        "args": "--scenario play --clock fixed --water_clock fixed"
+      },
+      {
+        "script": "docs/checkpoints/ship-steer/steer-outside.json",
+        "out": "docs/checkpoints/ship-steer",
+        "args": "--scenario play --clock fixed --water_clock fixed"
+      },
+      {
+        "script": "docs/checkpoints/ship-steer/steer-winter.json",
+        "out": "docs/checkpoints/ship-steer",
+        "args": "--scenario play --clock fixed --water_clock fixed"
+      }
+    ],
+    "check": "docs/checkpoints/ship-steer/check.mjs"
+  },
+  {
     "name": "drive-car",
     "about": "Drive a car (PRD P8): the driver's view in the village, behind traffic, at a junction, a level crossing, a road end and turning round, in a tunnel, at dusk and night, and getting out",
     "doc": "Drive a car (PRD P8, owner 2026-12-23): `docs/checkpoints/drive-car/make_shots.py` writes four scripts: `drive-village.json` (a dead-end road to a Y junction between two house clusters: taking a car, the road end, a three-point turn, open road, the junction taken right, getting out), `drive-traffic.json` (the same village behind the cars that live there), `drive-crossing.json` (the crossing-queue world's closed level crossing with its train passing) and `drive-tunnel.json` (a road tunnel, then the road at dusk and night). Each shot has a state dump, and `check.mjs` fails when one is not the drive its name says. The seat comparison is separate: `docs/checkpoints/drive-car/seats/seats.sh`. Load-sensitive capture window; the owner reviews the stills before the work merges",

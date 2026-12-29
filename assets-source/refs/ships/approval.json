@@ -1,0 +1,10 @@
+{
+  "who": "Paul Robello (owner)",
+  "when": "2026-12-28",
+  "gate": "reference",
+  "decision": "SHR1 O1: the steam drifter (ref-1) is the ship to steer. The schooner (ref-2) and the paddle steamer (ref-3) were not picked. The name on the bow in ref-1 is left off, as the review page said.",
+  "approved": [
+    "assets-source/refs/ships/ref-1.jpg"
+  ],
+  "page": "https://artifacts.pardev.net/a/01a2be45120e744ca898340ec9fe49ee"
+}

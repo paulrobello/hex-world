@@ -634,6 +634,11 @@ mod schema {
                 x: -40.2,
                 z: 8.0,
             },
+            GameEvent::ShipEngine {
+                id: 1 << 40,
+                x: 175.0,
+                z: 38.5,
+            },
             GameEvent::Thunder { storm: 0.8 },
             GameEvent::Eruption {
                 q: 0,
@@ -643,7 +648,7 @@ mod schema {
                 phase: "burst",
             },
         ];
-        let mut seen = [false; 30];
+        let mut seen = [false; 31];
         for e in &samples {
             let i = match e {
                 GameEvent::TilePlaced { .. } => 0,
@@ -676,6 +681,7 @@ mod schema {
                 GameEvent::SailFlap { .. } => 27,
                 GameEvent::Thunder { .. } => 28,
                 GameEvent::Eruption { .. } => 29,
+                GameEvent::ShipEngine { .. } => 30,
             };
             seen[i] = true;
         }

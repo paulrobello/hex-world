@@ -1,0 +1,20 @@
+ship_drifter hand-back (P8). Files here: manifest-entry.json, pieces-entry.ron, hull.json.
+
+Landing: copy the manifest entry and the pieces entry before `landing_stage` in each file. The kit scene row
+("ship_drifter", 2, 1, [0.0, 0.0], 150.0, 0.0) goes at the end of BOATS in crates/hex-render/src/kit_scene.rs with
+PINNED_LEN 335 and PINNED_HASH 0xfee4_fc44_ed4b_2d55. All three are in the one commit "chore(ship): local wiring".
+No kit_gate change is needed.
+
+Runtime work the piece needs (not done here):
+- The parts `wheel`, `rudder` and `propeller` are nodes ship_drifter_<part>_lod<n>. Pivots and axes: hull.json.
+- walk/ground.rs and walk/tests.rs name the boat pieces by hand; add the ship when it can be boarded.
+- boats.rs `hull_ellipse`: a value that fits is in hull.json. The deck is closed and 0.81 m over still water.
+- The GLB collider is the hull's box up to the rail. Steer by the outline in hull.json, not by the box.
+
+Outlines: hull.json is the authority (measured from the mesh by outline.py). geometry.outline in the bake and export
+reports leaves out the counter's lean, so its stern waterline is too long.
+
+Lamp (SDQ2 O1): the ceiling lamp behind the helmsman's port shoulder has its anchor, anchor-prop-5 (kind "lamp"), at the
+centre of its glass, runtime (-1.38, 3.23, -0.5), and the glass is its own slot, ship_drifter_lamp_glass: masks B is 1
+there, so it glows with `kit.night` as town_lamp_glass does. The light the lamp casts is runtime work. LOD1 keeps the
+glass inside the closed wheelhouse, unseen, so the slot has a middle LOD; LOD2 leaves it out (bake report, lod2Drops).

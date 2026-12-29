@@ -1,0 +1,32 @@
+[
+  {
+    "gate": "piece",
+    "status": "pending",
+    "requested": "2026-12-28",
+    "revision": "revision 1",
+    "notes": "Pending owner review; not an approval. The steam drifter after assets-source/refs/ships/ref-1.jpg (SHR1 O1), without the bow name: a 16 m decked hull with a round counter stern, an open-windowed wheelhouse with a room to steer from, turning wheel, rudder and propeller, and a set tan mizzen. Review sheet and the four views from the wheel: docs/checkpoints/ship_drifter/. The controller records the owner's decision."
+  },
+  {
+    "gate": "piece",
+    "status": "pending",
+    "requested": "2026-12-28",
+    "revision": "revision 2",
+    "notes": "Pending owner review; not an approval. SDQ2 O1: the wheelhouse's inside walls and ceiling are painted lighter, and a small brass lamp hangs from its ceiling behind the helmsman's port shoulder. Only those two paint patches changed; every outside texel is as in revision 1."
+  },
+  {
+    "who": "Paul Robello (owner)",
+    "when": "2026-12-28",
+    "gate": "piece",
+    "status": "approved",
+    "revision": "revision 1",
+    "notes": "Approved in chat (\"approved all Implementing all recommendations.\", 2026-12-28): SDR1 O1 the model, SDQ1 O1 the mast stays ahead of the wheel, SDQ2 O1 a small lamp and slightly lighter inside paint."
+  },
+  {
+    "who": "Paul Robello (owner)",
+    "when": "2026-12-28",
+    "gate": "piece",
+    "status": "approved",
+    "revision": "revision 2",
+    "notes": "Approved in chat (\"approved both, engine sounds approved\", 2026-12-28) from the steering page, whose pictures show her with the lamp and the lighter paint: SHQ1 O1 merge, SHQ2 O1 leave the wheelhouse as dark as it is by day."
+  }
+]

@@ -1,0 +1,54 @@
+{
+  "command": [
+    "target/release/hex-world",
+    "--script",
+    "docs/checkpoints/ship-steer/steer-back.json",
+    "--size",
+    "1600x1000",
+    "--seed",
+    "1",
+    "--fps",
+    "off",
+    "--tilt",
+    "off",
+    "--scenario",
+    "play",
+    "--clock",
+    "fixed",
+    "--water_clock",
+    "fixed"
+  ],
+  "env": {},
+  "attempts": [
+    {
+      "load_before": [
+        3.81,
+        6.27,
+        8.29
+      ],
+      "exit": 0,
+      "timed_out": false,
+      "seconds": 22.8,
+      "load_after": [
+        3.61,
+        6.02,
+        8.14
+      ],
+      "frames": {
+        "ship-ashore": {
+          "mean": 0.4528,
+          "luma": 0.4547,
+          "contrast": 0.0416,
+          "problem": null
+        },
+        "ship-again": {
+          "mean": 0.2153,
+          "luma": 0.2182,
+          "contrast": 0.1343,
+          "problem": null
+        }
+      },
+      "problems": []
+    }
+  ]
+}

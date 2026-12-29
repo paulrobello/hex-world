@@ -838,6 +838,7 @@ const HOOKED: &[(&str, &[Need])] = &[
     ("assets/shaders/precip.wesl", &[Need::TimeOfDay]),
     ("assets/shaders/lava.wesl", &[Need::TimeOfDay]),
     ("assets/shaders/plume.wesl", &[Need::TimeOfDay]),
+    ("assets/shaders/funnel_smoke.wesl", &[Need::TimeOfDay]),
     ("crates/hex-render/src/hooks.wesl", &[Need::Library]),
 ];
 

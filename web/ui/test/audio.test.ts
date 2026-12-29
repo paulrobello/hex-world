@@ -1437,7 +1437,7 @@ const boatAt = (boat: number, kind: "oar" | "sail", q: number, r: number): BoatE
 const bstep = (st: BoatState, now: number, events: BoatEvent[], gate: OneShotGate = null, rand = () => 0.5) =>
   boatStep(st, now, events, carView, gate, boatVariants, boatSeconds, rand);
 
-test("boats: the oar and sail pools ship as decoded ambience one-shots routed by the runtime", () => {
+test("boats: the oar, sail and engine pools ship as decoded ambience one-shots routed by the runtime", () => {
   for (const { pool } of Object.values(BOAT_CUES)) {
     const variants = manifest.cues.filter((c) => c.pool === pool);
     assert.ok(variants.length >= 1, `${pool} has variants`);

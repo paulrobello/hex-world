@@ -6520,6 +6520,11 @@
       "tag",
       "tiles"
     ],
+    "shipEngine": [
+      "id",
+      "x",
+      "z"
+    ],
     "thunder": [
       "storm"
     ],

@@ -1,0 +1,220 @@
+{
+  "cueId": "ship-engine-3",
+  "kind": "ambience",
+  "class": "sfx",
+  "version": 1,
+  "use": "One engine beat of the ship-engine pool: positional at the steered ship on each shipEngine event, within 3 hex steps of the camera focus, soft on the ambience bus, or on demand (hexWorld.audio.play). The runtime routes it (BOAT_CUES and boatStep in web/ui/src/audio-mix.ts), so it lists no event.",
+  "events": [],
+  "loop": null,
+  "playback": "decode",
+  "channels": 1,
+  "provider": {
+    "name": "ElevenLabs",
+    "endpoint": "POST /v1/sound-generation",
+    "model": "eleven_text_to_sound_v2",
+    "subscription": "ElevenLabs Starter (paid, owner account; tier from GET /v1/user/subscription)",
+    "outputFormat": "mp3_44100_128"
+  },
+  "prompt": "Close, isolated recording of one turn of an old compound steam engine on a small drifter: a soft deep knock followed at once by a quiet breathy chuff from the funnel, about half a second altogether, then silence. Gentle and mellow. A single beat, not a rhythm. Studio-quiet background, no wind, no voices, no music, no hum.",
+  "promptFile": null,
+  "parameters": {
+    "text": "Close, isolated recording of one turn of an old compound steam engine on a small drifter: a soft deep knock followed at once by a quiet breathy chuff from the funnel, about half a second altogether, then silence. Gentle and mellow. A single beat, not a rhythm. Studio-quiet background, no wind, no voices, no music, no hum.",
+    "model_id": "eleven_text_to_sound_v2",
+    "duration_seconds": 1.0,
+    "prompt_influence": 0.6
+  },
+  "generation": {
+    "id": "a34e176785f94991889f07cdc9f6ea2b",
+    "generatedAt": "2026-12-29T01:46:54+00:00",
+    "attempt": 131,
+    "creditsCharged": 10,
+    "record": {
+      "path": "assets-source/audio/ambience/ship-engine-3/generation.json",
+      "sha256": "43db8aa179484535fd2f64b68cbd2ec67ff52c5bebcc3e6ebc5d8aa0109baa50",
+      "bytes": 2169
+    }
+  },
+  "source": {
+    "path": "assets-source/audio/ambience/ship-engine-3/ship-engine-3.mp3",
+    "sha256": "49f871f59d842ce561892809b7d11cbf2be81888585becb25c1af7108d9a323a",
+    "bytes": 17179,
+    "codec": "mp3",
+    "sampleRate": 44100,
+    "channels": 2,
+    "durationSeconds": 1.0
+  },
+  "loudness": {
+    "targetLufs": -16.0,
+    "toleranceLu": 1.0,
+    "truePeakCeilingDb": -1.0,
+    "masterTruePeakDb": -2.0,
+    "before": {
+      "integrated": -30.0,
+      "lra": 0.0,
+      "truePeak": -4.8
+    },
+    "master": {
+      "integrated": -16.9,
+      "lra": 0.0,
+      "truePeak": -2.0
+    },
+    "after": {
+      "webm": {
+        "integrated": -16.8,
+        "lra": 0.0,
+        "truePeak": -1.4
+      },
+      "m4a": {
+        "integrated": -16.9,
+        "lra": 0.0,
+        "truePeak": -2.0
+      }
+    }
+  },
+  "processing": [
+    {
+      "step": "decode",
+      "to": "48000 Hz float, 1 ch",
+      "fold": "pan=mono|c0=0.5*c0+0.5*c1"
+    },
+    {
+      "step": "filter",
+      "spec": {
+        "highpassHz": 90,
+        "lowpassHz": 6000,
+        "stages": 2
+      },
+      "chain": "highpass=f=90:poles=2,highpass=f=90:poles=2,lowpass=f=6000:poles=2,lowpass=f=6000:poles=2",
+      "circularPadFrames": 0
+    },
+    {
+      "step": "trim",
+      "leadFramesRemoved": 0,
+      "tailFramesRemoved": 0,
+      "leadThresholdDb": -45.0,
+      "tailThresholdDb": -60.0,
+      "preRollSeconds": 0.003,
+      "fadeInSeconds": 0.001,
+      "fadeOutSeconds": 0.015,
+      "minSeconds": 0.5
+    },
+    {
+      "step": "loudness",
+      "pass1": {
+        "integrated": -35.0,
+        "lra": 0.0,
+        "truePeak": -11.2
+      },
+      "targetLufs": -16.0,
+      "gainDb": 19.0,
+      "requiredPeakReductionDb": 9.8,
+      "mode": "limited",
+      "limiterInputGainDb": 31.1,
+      "limiterPasses": 4,
+      "limiterCeilingDb": -2.5,
+      "windowsOverCeilingPct": 4.0
+    },
+    {
+      "step": "settle",
+      "trimDb": 0.5
+    },
+    {
+      "step": "encode-webm",
+      "bitrate": "64k"
+    },
+    {
+      "step": "encode-m4a",
+      "bitrate": "160k"
+    }
+  ],
+  "master": {
+    "path": "target/audio-master/ambience/ship-engine-3.wav",
+    "sha256": "c29d3efd464ed21c2cdd820b6498ef7ca3a4f8ef2e5a3ccadd4b46f0babfa5ec",
+    "frames": 48000,
+    "sampleRate": 48000,
+    "format": "WAV float32 (target/, not committed; rebuilt by make audio-master)"
+  },
+  "runtime": [
+    {
+      "path": "assets/audio/ambience/ship-engine-3.webm",
+      "sha256": "60c3cfe4768a1761a3801e0d8cc6ce5711fa0af6ab47b2460ede801d9e213ae6",
+      "bytes": 7498,
+      "codec": "opus",
+      "bitrate": "64k",
+      "channels": 1,
+      "sampleRate": 48000,
+      "durationSeconds": 1.008,
+      "decodedFrames": 48000,
+      "loudness": {
+        "integrated": -16.8,
+        "lra": 0.0,
+        "truePeak": -1.4
+      },
+      "floor": {
+        "peakWindowDb": -7.4,
+        "floorDb": -51.7,
+        "floorBelowPeakDb": 44.4,
+        "floorBandPct": {
+          "below1500": 78.5,
+          "1500to9k": 21.4,
+          "above9k": 0.0
+        },
+        "interiorWindows": 20,
+        "problems": []
+      },
+      "command": "ffmpeg -nostdin -y -v error -i target/audio-master/ambience/ship-engine-3.wav -map_metadata -1 -fflags +bitexact -flags:a +bitexact -ac 1 -ar 48000 -c:a libopus -b:a 64k -vbr on -compression_level 10 -application audio -frame_duration 20 assets/audio/ambience/ship-engine-3.webm"
+    },
+    {
+      "path": "assets/audio/ambience/ship-engine-3.m4a",
+      "sha256": "fce24497bfa6ea65ae7af838bafd571653a93956bc0e5febd950a3937aa3a6b2",
+      "bytes": 20630,
+      "codec": "aac",
+      "bitrate": "160k",
+      "channels": 1,
+      "sampleRate": 48000,
+      "durationSeconds": 1.0,
+      "decodedFrames": 48000,
+      "loudness": {
+        "integrated": -16.9,
+        "lra": 0.0,
+        "truePeak": -2.0
+      },
+      "floor": {
+        "peakWindowDb": -7.4,
+        "floorDb": -51.7,
+        "floorBelowPeakDb": 44.3,
+        "floorBandPct": {
+          "below1500": 78.2,
+          "1500to9k": 21.8,
+          "above9k": 0.0
+        },
+        "interiorWindows": 20,
+        "problems": []
+      },
+      "command": "ffmpeg -nostdin -y -v error -i target/audio-master/ambience/ship-engine-3.wav -map_metadata -1 -fflags +bitexact -flags:a +bitexact -ac 1 -ar 48000 -c:a aac -b:a 160k -movflags +faststart assets/audio/ambience/ship-engine-3.m4a"
+    }
+  ],
+  "decodedBytes": 192000,
+  "toolVersions": {
+    "ffmpeg": "9.1",
+    "libavcodec": "63.24.100",
+    "libavformat": "63.16.100",
+    "libavfilter": "12.8.100",
+    "libopus": "1.6.1",
+    "aacEncoder": "ffmpeg native aac",
+    "python": "3.15.3",
+    "scripts": {
+      "scripts/audio/audio_lib.py": "fbe1981da2c7d816747c5312e263eebf38bc57ba4e19f3762b5d22400163b2c4",
+      "scripts/audio/master.py": "818e1842fd0a9901ff89166fe6a2c37c9bc46bc41d5df4acdba67115e9911332",
+      "scripts/audio/review.py": "9946ab0c0bc4fcd1db813ab40ec94d97484a0b211997d9b0815b688ed2f5fbff"
+    }
+  },
+  "license": "Generated with the owner's paid ElevenLabs Starter subscription. Per PRD D21 the owner holds the rights to this audio, so it is committed to the public Hex World repository and served from hex-world.pardev.net. Rights basis: the owner's D21 attestation; the provider's current terms were not re-verified by the mastering script.",
+  "deviation": null,
+  "approvals": {
+    "technical": "make audio-check",
+    "creative": "approved by the owner 2026-12-28 (\"approved both, engine sounds approved\")",
+    "rights": "owner attestation, PRD D21",
+    "owner": "approved by the owner 2026-12-28 (\"approved both, engine sounds approved\")"
+  }
+}

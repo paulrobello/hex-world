@@ -100,9 +100,13 @@ test("in a boat the hint has the helm keys and what stops it", () => {
   assert.equal(boat({ stop: "bridge", ahead: 0 }).line, "Mouse looks around");
   assert.equal(boat({ stop: "shore" }).line, "Mouse looks around");
   assert.equal(boat({ stop: "edge" }, refusedLine("no_shore", "boat")).line, "No shore in reach to step onto");
-  const near = (boards_boat: "rowing" | "sailing") => text(walkHint(at({ boards: "boat", boards_boat }), true));
+  assert.equal(text(boat({ kind: "ship" })), "W ahead · S astern · A D turn · E go ashore · P photo");
+  assert.ok(refusedLine("no_shore_ship", "boat"));
+  const near = (boards_boat: "rowing" | "sailing" | "ship") =>
+    text(walkHint(at({ boards: "boat", boards_boat }), true));
   assert.ok(near("rowing").startsWith("E row a boat · WASD walk"));
   assert.ok(near("sailing").startsWith("E sail a boat · WASD walk"));
+  assert.ok(near("ship").startsWith("E board the ship · WASD walk"));
 });
 
 test("refusals are worded for where the player is", () => {

@@ -38,7 +38,7 @@ struct WaterParams {
     // wc::rain_ring. 0 under a clear sky, which adds exactly nothing.
     rain: f32,
     // Boat hulls (water.rs `WaterParams::hulls`, hex_play::boats): two per boat, (centre xz,
-    // heading xz) then (kind, pitch, origin y, roll), in radians.
+    // heading xz) then (kind, pitch, origin y, roll), in radians; for the ship see ship_wash.
     hulls: array<vec4<f32>, 12>,
     boat_count: u32,
     // The snow that fell (hex_render::surface_weather `snow_accum`, not the season's): a white,
@@ -374,7 +374,8 @@ fn inside_hull(wp: vec3<f32>) -> bool {
         let a = water.hulls[2u * i];
         let b = water.hulls[2u * i + 1u];
         let d = vec3(wp.x - a.x, wp.y - b.z, wp.z - a.y);
-        if (dot(d, d) > 9.0) {
+        // The ship (kind 2) leaves the water whole: her deck is closed.
+        if (b.x > 1.5 || dot(d, d) > 9.0) {
             continue;
         }
         let along = dot(d.xz, a.zw);
@@ -387,6 +388,41 @@ fn inside_hull(wp: vec3<f32>) -> bool {
         }
     }
     return false;
+}
+
+// The steered ship's wash at world XZ `p` (0 to about 1). x: white along her sides from the stem and the wake
+// of her screw, bent along her track. y: the two arms spreading from the stem, a thin veil that takes no part
+// in the foam's threshold, which would break it into rows of dashes. She is always the first hull,
+// and in her place are kind 2, her speed (share of full, below 0 astern), and her track's curve (1/m).
+// Lengths in m: stem at +8.1, screw at -6.5, half beam 2.17 (docs/checkpoints/ship_drifter/handback/hull.json).
+fn ship_wash(p: vec2<f32>) -> vec2<f32> {
+    let a = water.hulls[0];
+    let b = water.hulls[1];
+    let d = p - a.xy;
+    if (water.boat_count == 0u || b.x < 1.5 || dot(d, d) > 3600.0) {
+        return vec2(0.0);
+    }
+    let x = dot(d, a.zw);
+    let run = max(-x, 0.0);
+    // Where she has been: to the side she is turning to.
+    let z = dot(d, vec2(-a.w, a.z)) - 0.5 * b.w * min(run, 45.0) * min(run, 45.0);
+    let v = abs(b.y);
+    let ahead = clamp(b.y * 4.0, 0.0, 1.0);
+    // Beside the hull: white at the stem, thinning aft.
+    let half = 2.17 * sqrt(clamp(1.0 - pow(abs((x + 0.4) / 8.4), 3.0), 0.0, 1.0));
+    let off = abs(z) - half;
+    let side = (1.0 - smoothstep(0.1, 0.35 + 0.05 * (8.0 - x), off)) * smoothstep(-0.4, 0.0, off);
+    let beside = side * smoothstep(-8.0, 5.0, x) * (1.0 - smoothstep(8.0, 8.8, x));
+    // The arms of the bow wave.
+    let aft = max(7.6 - x, 0.0);
+    let arm = abs(abs(z) - (0.35 + 0.42 * aft));
+    let arms = (1.0 - smoothstep(0.0, 0.35 + 0.07 * aft, arm)) * exp(-aft / 9.0) * smoothstep(0.0, 1.5, aft);
+    // The screw's wake, wider and thinner with distance; astern it boils under her counter.
+    let s = max(-6.0 - x, 0.0);
+    let wide = 0.8 + 0.07 * s;
+    let wake = (1.0 - smoothstep(0.45 * wide, 1.35 * wide, abs(z))) * exp(-s / (6.0 + 20.0 * v)) * step(x, -5.6);
+    let boil = (1.0 - smoothstep(0.8, 3.4, length(vec2(x + 6.6, z)))) * (1.0 - ahead);
+    return vec2(max(beside * ahead, max(wake * ahead, boil)), arms * ahead) * smoothstep(0.02, 0.7, v);
 }
 
 @fragment
@@ -564,7 +600,8 @@ fn fragment(in: WaterVarying) -> @location(0) vec4<f32> {
     let boil = noise_b(p + t * vec2(0.55, -0.35), 1.9) * noise_b(p - t * vec2(0.3, 0.6), 2.7);
     let core = smoothstep(0.3, 0.8, in.plunge) * (0.6 + 0.4 * smoothstep(0.05, 0.3, boil));
     let mist = max(in.plunge * in.plunge * (0.3 + 0.55 * smoothstep(0.08, 0.4, boil)), core);
-    let raw = max(contact, lines * 0.75) + crest + rapids + meet + churn + rings;
+    let wash = ship_wash(wp.xz);
+    let raw = max(contact, lines * 0.75) + crest + rapids + meet + churn + rings + 1.15 * wash.x;
     let below_ledge = sheet && tier_drop > 0.5;
     // The sheet is aerated white water (RQ5 O1). At High and Ultra the top tier stays clear and
     // refracts within SHEET_CLEAR m below its lip, turning white below (RQ5 O2); a tier below a
@@ -575,7 +612,7 @@ fn fragment(in: WaterVarying) -> @location(0) vec4<f32> {
     }
     // A sea rain ring's crest whitens (0 off the sea and without rain).
     let ring_foam = min(length(sea_ring) * SEA_RING_FOAM, 0.6) * (1.0 - river);
-    let foam = select(max(select(clamp((raw - (1.0 - nb) * 0.85) * 2.4, 0.0, 1.0), 0.0, skirt), max(mist, ring_foam)), sheet_foam, sheet);
+    let foam = select(max(select(clamp((raw - (1.0 - nb) * 0.85) * 2.4, 0.0, 1.0), 0.0, skirt), max(max(mist, ring_foam), wash.y * (0.3 + 0.45 * nb))), sheet_foam, sheet);
 
     // Surface lighting from Bevy's PBR: IBL reflection and the sun's specular (glints) with its
     // shadows, plus the in-scattered body as a diffuse layer and foam as a rough white one.

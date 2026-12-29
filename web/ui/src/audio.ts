@@ -326,8 +326,8 @@ export interface AudioDebug {
   shopBell: Omit<BellState, "pending"> & { pool: string; variants: string[]; pending: number; shops: number };
   /**
    * Boat cues: the voices sounding (oars capped at BOAT_OAR_VOICES), plays and drops so far, the last variant per
-   * pool, why the last event was dropped, each pool's variants, and the latest plays (`event` is boatStroke or
-   * sailFlap).
+   * pool, why the last event was dropped, each pool's variants, and the latest plays (`event` is boatStroke,
+   * sailFlap or shipEngine).
    */
   boats: {
     voices: BoatVoice[];
@@ -689,7 +689,7 @@ export class GameAudio {
         this.trainEvents.push({ train: e.id, x: e.x, z: e.z, at: ctx.currentTime, kind: "clunk" });
         continue;
       }
-      if (e.type === "boatStroke" || e.type === "sailFlap") {
+      if (e.type === "boatStroke" || e.type === "sailFlap" || e.type === "shipEngine") {
         this.boatEvents.push({ boat: e.id, kind: BOAT_EVENT_KIND[e.type]!, x: e.x, z: e.z });
         continue;
       }
@@ -1263,7 +1263,7 @@ export class GameAudio {
 
   private playBoat(ctx: AudioContext, p: BoatPlay): void {
     this.playAt(p.cue, p.x, p.z, p.gain, p.rate);
-    const event = p.kind === "oar" ? "boatStroke" : "sailFlap";
+    const event = { oar: "boatStroke", sail: "sailFlap", engine: "shipEngine" }[p.kind];
     const t = round(ctx.currentTime, 3);
     this.boatRecent.push({ id: p.cue, event, boat: p.boat, t, gain: round(p.gain), rate: round(p.rate) });
     if (this.boatRecent.length > 16) this.boatRecent.shift();

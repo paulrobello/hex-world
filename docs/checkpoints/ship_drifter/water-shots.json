@@ -1,0 +1,106 @@
+{
+  "command": [
+    "target/release/hex-world",
+    "--script",
+    "docs/checkpoints/ship_drifter/water.json",
+    "--size",
+    "1600x1000",
+    "--seed",
+    "1",
+    "--fps",
+    "off",
+    "--tilt",
+    "off",
+    "--clock",
+    "fixed",
+    "--offscreen",
+    "on"
+  ],
+  "env": {},
+  "attempts": [
+    {
+      "load_before": [
+        1.57,
+        3.04,
+        4.58
+      ],
+      "exit": 0,
+      "timed_out": false,
+      "seconds": 33.6,
+      "load_after": [
+        1.74,
+        2.94,
+        4.49
+      ],
+      "frames": {
+        "ship-wheel-ahead": {
+          "mean": 0.2283,
+          "luma": 0.2397,
+          "contrast": 0.196,
+          "problem": null
+        },
+        "ship-wheel-down": {
+          "mean": 0.2206,
+          "luma": 0.2308,
+          "contrast": 0.1445,
+          "problem": null
+        },
+        "ship-wheel-port": {
+          "mean": 0.1489,
+          "luma": 0.1573,
+          "contrast": 0.1836,
+          "problem": null
+        },
+        "ship-wheel-starboard": {
+          "mean": 0.2257,
+          "luma": 0.2346,
+          "contrast": 0.1234,
+          "problem": null
+        },
+        "ship-ref": {
+          "mean": 0.2058,
+          "luma": 0.2135,
+          "contrast": 0.1964,
+          "problem": null
+        },
+        "ship-stern": {
+          "mean": 0.1537,
+          "luma": 0.1614,
+          "contrast": 0.2218,
+          "problem": null
+        },
+        "ship-deck": {
+          "mean": 0.3902,
+          "luma": 0.4067,
+          "contrast": 0.1208,
+          "problem": null
+        },
+        "ship-house": {
+          "mean": 0.2585,
+          "luma": 0.2659,
+          "contrast": 0.1928,
+          "problem": null
+        },
+        "ship-play": {
+          "mean": 0.2765,
+          "luma": 0.305,
+          "contrast": 0.1571,
+          "problem": null
+        },
+        "ship-lod1": {
+          "mean": 0.2076,
+          "luma": 0.2153,
+          "contrast": 0.1789,
+          "problem": null
+        },
+        "ship-lod2": {
+          "mean": 0.2146,
+          "luma": 0.2222,
+          "contrast": 0.1718,
+          "problem": null
+        }
+      },
+      "problems": []
+    }
+  ]
+}

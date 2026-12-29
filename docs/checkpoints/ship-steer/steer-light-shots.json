@@ -1,0 +1,72 @@
+{
+  "command": [
+    "target/release/hex-world",
+    "--script",
+    "docs/checkpoints/ship-steer/steer-light.json",
+    "--size",
+    "1600x1000",
+    "--seed",
+    "1",
+    "--fps",
+    "off",
+    "--tilt",
+    "off",
+    "--scenario",
+    "play",
+    "--clock",
+    "fixed",
+    "--water_clock",
+    "fixed"
+  ],
+  "env": {},
+  "attempts": [
+    {
+      "load_before": [
+        3.61,
+        6.02,
+        8.14
+      ],
+      "exit": 0,
+      "timed_out": false,
+      "seconds": 37.8,
+      "load_after": [
+        3.39,
+        5.67,
+        7.92
+      ],
+      "frames": {
+        "ship-beach-dusk": {
+          "mean": 0.211,
+          "luma": 0.2082,
+          "contrast": 0.1311,
+          "problem": null
+        },
+        "ship-dusk": {
+          "mean": 0.1845,
+          "luma": 0.1889,
+          "contrast": 0.1278,
+          "problem": null
+        },
+        "ship-night": {
+          "mean": 0.1495,
+          "luma": 0.1423,
+          "contrast": 0.0997,
+          "problem": null
+        },
+        "ship-night-wheel": {
+          "mean": 0.1204,
+          "luma": 0.1157,
+          "contrast": 0.1024,
+          "problem": null
+        },
+        "ship-night-deck": {
+          "mean": 0.1611,
+          "luma": 0.1528,
+          "contrast": 0.0976,
+          "problem": null
+        }
+      },
+      "problems": []
+    }
+  ]
+}

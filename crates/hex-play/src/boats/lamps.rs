@@ -1,11 +1,15 @@
 //! Boat lamps for the night (owner 2026-12-10: "can you add some lights to the boats for night").
 //! Each boat carries a lamp rig built at runtime, as the vehicles' headlights do, so the approved
 //! boat pieces stay as they are: tiny unlit lenses and a soft additive glow on the water round the
-//! hull. No scene lights and no shadow casting.
+//! hull. No scene lights but the one in the ship's wheelhouse, and no shadow casting.
 //!
 //! - **Rowing boat:** a warm lantern on a short post standing on the stern sheets.
 //! - **Sailing boat:** a warm white masthead light just forward of the mast truck, a red port and a
 //!   green starboard sidelight on the gunwale forward.
+//! - **Ship:** a warm white light at each mast top, red and green sidelights on the wheelhouse's
+//!   sides, out of the helmsman's sight. The lamp in the wheelhouse is part of the piece, whose glass
+//!   glows at night; here is the light it casts ([`CABIN`]). It has no shadows, so a little falls on
+//!   the funnel behind the wall.
 //!
 //! The rig is a child of the boat entity, so it follows the hull's heave, pitch, roll and heel,
 //! and it is hidden with the boat (rise, thumbnails, other scenarios: no boat, no rig). It shows
@@ -86,11 +90,49 @@ const SAILING: LampRig = LampRig {
     glow: (0.3, 3.8, 2.7, 0.3),
 };
 
+/// The mast tops are `anchor-prop-2` and `-3`; the wheelhouse's sides are at z = 1.0
+/// (`docs/checkpoints/ship_drifter/handback/hull.json`).
+const SHIP: LampRig = LampRig {
+    lamps: &[
+        Lamp {
+            at: Vec3::new(3.87, 8.8, 0.0),
+            radius: 0.11,
+            colour: LampColour::Warm,
+        },
+        Lamp {
+            at: Vec3::new(-5.87, 7.1, 0.0),
+            radius: 0.1,
+            colour: LampColour::Warm,
+        },
+        Lamp {
+            at: Vec3::new(-0.2, 2.1, -1.05),
+            radius: 0.09,
+            colour: LampColour::Red,
+        },
+        Lamp {
+            at: Vec3::new(-0.2, 2.1, 1.05),
+            radius: 0.09,
+            colour: LampColour::Green,
+        },
+    ],
+    post: None,
+    // None: her lamps are high, and light on the water would gild her side under it.
+    glow: (0.0, 0.0, 0.0, 0.0),
+};
+
+/// The light of the wheelhouse lamp, 0.4 m under its glass (`anchor-prop-5`, over the helmsman's port
+/// shoulder), so that it falls on the wheel and the sills and not mostly on the ceiling beside it.
+const CABIN: Vec3 = Vec3::new(-1.33, 2.83, -0.42);
+/// Its light at full night: lumens, and how far it reaches (m), fading out before the foredeck.
+const CABIN_LUMENS: f32 = 20000.0;
+const CABIN_RANGE: f32 = 2.4;
+
 /// The rig of a boat kind.
 pub fn rig(kind: BoatKind) -> &'static LampRig {
     match kind {
         BoatKind::Rowing => &ROWING,
         BoatKind::Sailing => &SAILING,
+        BoatKind::Ship => &SHIP,
     }
 }
 
@@ -109,6 +151,10 @@ pub struct BoatLampRig;
 /// A rig's glow on the water: scaled by the night level.
 #[derive(Component)]
 pub struct BoatGlow;
+
+/// The light in the ship's wheelhouse.
+#[derive(Component)]
+pub struct CabinLight;
 
 /// The shared lamp meshes and materials: every boat of a kind draws the same handles.
 #[derive(Resource)]
@@ -220,7 +266,7 @@ pub fn attach(
 ) {
     for (e, hull, id) in &boats {
         // From aboard, the flat glow would cut through the floor and the bank alongside.
-        let glows = id.0 != super::player::PLAYER_BOAT;
+        let glows = id.0 != super::player::PLAYER_BOAT && hull.0 != BoatKind::Ship;
         let rig = rig(hull.0);
         commands.entity(e).insert(BoatLamps).with_children(|p| {
             p.spawn((BoatLampRig, Transform::IDENTITY, Visibility::Hidden))
@@ -243,6 +289,20 @@ pub fn attach(
                             NotShadowCaster,
                         ));
                     }
+                    if hull.0 == BoatKind::Ship {
+                        r.spawn((
+                            CabinLight,
+                            PointLight {
+                                color: Color::linear_rgb(1.0, 0.72, 0.4),
+                                intensity: 0.0,
+                                range: CABIN_RANGE,
+                                radius: 0.05,
+                                shadow_maps_enabled: false,
+                                ..default()
+                            },
+                            Transform::from_translation(CABIN),
+                        ));
+                    }
                     if !glows {
                         return;
                     }
@@ -263,6 +323,7 @@ pub fn update(
     tod: Option<Res<TimeOfDay>>,
     mut rigs: Query<(&mut Visibility, &Children), With<BoatLampRig>>,
     mut glows: Query<&mut Transform, With<BoatGlow>>,
+    mut cabins: Query<&mut PointLight, With<CabinLight>>,
 ) {
     if rigs.is_empty() {
         return;
@@ -277,6 +338,12 @@ pub fn update(
     for (mut visibility, children) in &mut rigs {
         visibility.set_if_neq(want);
         for child in children.iter() {
+            if let Ok(mut l) = cabins.get_mut(child) {
+                let lumens = CABIN_LUMENS * level;
+                if l.intensity != lumens {
+                    l.intensity = lumens;
+                }
+            }
             if let Ok(mut t) = glows.get_mut(child) {
                 let s = Vec3::new(level, 1.0, level);
                 if t.scale != s {
@@ -371,6 +438,40 @@ mod tests {
                 LampColour::Warm => panic!("a sidelight is red or green"),
             }
         }
+    }
+
+    /// The ship's lamps touch her: each lens has some of the mesh within 0.2 m, the sidelights are
+    /// outside the wheelhouse's sides and out of the helmsman's eye, and the cabin lamp is behind it.
+    #[test]
+    fn the_ships_lamps_sit_on_her() {
+        let tris = walk_tests::mesh_tris("ship_drifter", "lod0").unwrap();
+        let near = |at: Vec3| {
+            tris.iter()
+                .map(|(t, _)| {
+                    let [a, b, c] = t.map(Vec3::from);
+                    // Dense enough for the long, thin triangles of the masts and boards.
+                    let mut d = f32::MAX;
+                    for i in 0..=24 {
+                        for j in 0..=24 - i {
+                            let (u, v) = (i as f32 / 24.0, j as f32 / 24.0);
+                            d = d.min((a + (b - a) * u + (c - a) * v).distance(at));
+                        }
+                    }
+                    d
+                })
+                .fold(f32::MAX, f32::min)
+        };
+        let eye = super::super::player::seat(BoatKind::Ship, 1.0);
+        for l in SHIP.lamps {
+            let d = near(l.at);
+            assert!(d < 0.25, "{} hangs {d} m off", l.at);
+            match l.colour {
+                LampColour::Red => assert!(l.at.z < -1.0),
+                LampColour::Green => assert!(l.at.z > 1.0),
+                LampColour::Warm => assert_eq!(l.at.z, 0.0),
+            }
+        }
+        assert!(CABIN.x < eye.x - 0.4 && near(CABIN) < 0.45, "by its glass");
     }
 
     #[test]

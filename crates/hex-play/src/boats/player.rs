@@ -9,6 +9,8 @@
 //! - **Along the shore.** A step ahead that is barred is tried again turned off the bow, up to
 //!   [`SLIDE_MAX`], so a boat slides along what it meets, its bow easing round. A turn that would
 //!   swing the stern into something is tried with a small push away from it.
+//! - **The ship** answers her helm slowly: her rudder and engine follow it, and she needs way on to
+//!   turn. She lies off the beach nearest the world's middle ([`ship_berth`]) and is never brought.
 //! - **Its own state.** It is no part of the [`BoatPlan`], which is made anew when the water
 //!   changes. A boat taken from the plan is named by [`PlayerBoat::taken`]: the plan neither moves
 //!   nor draws it meanwhile.
@@ -31,6 +33,8 @@ use hex_core::HEX_RADIUS;
 /// The id the player's boat is drawn and heard by: past any plan's, short of the landing stages',
 /// and exact as a JavaScript number.
 pub const PLAYER_BOAT: u64 = 1 << 40;
+/// The id of the ship at anchor ([`BoatPlan::ship`]).
+pub const SHIP: u64 = 1 << 41;
 
 /// How a kind of boat handles.
 pub struct Handling {
@@ -46,6 +50,9 @@ pub struct Handling {
     pub draft: f32,
     /// Metres per oar stroke: longer than the other rowers' as it is faster.
     pub stroke_m: f32,
+    /// The share of `turn` it has at rest, and the speed (m/s) at which it has all of it.
+    pub turn_at_rest: f32,
+    pub steerage: f32,
 }
 
 /// Faster than the boats on their routes (1.1 and 2.4 m/s), under or near a 5 m/s walk.
@@ -60,6 +67,8 @@ pub fn handling(kind: BoatKind) -> Handling {
             turn_gain: 2.4,
             draft: 0.15,
             stroke_m: 4.0,
+            turn_at_rest: 1.0,
+            steerage: 0.0,
         },
         BoatKind::Sailing => Handling {
             ahead: 4.8,
@@ -70,6 +79,22 @@ pub fn handling(kind: BoatKind) -> Handling {
             turn_gain: 1.6,
             draft: 0.32,
             stroke_m: 4.0,
+            turn_at_rest: 1.0,
+            steerage: 0.0,
+        },
+        // Ten seconds to full speed and fifteen to lose it. Her tightest circle is 7 m in radius,
+        // at steerage way.
+        BoatKind::Ship => Handling {
+            ahead: 5.4,
+            astern: 1.8,
+            gain: 0.55,
+            drag: 0.36,
+            turn: 0.36,
+            turn_gain: 0.3,
+            draft: 1.52,
+            stroke_m: 4.0,
+            turn_at_rest: 0.2,
+            steerage: 2.5,
         },
     }
 }
@@ -81,18 +106,39 @@ pub fn seat(kind: BoatKind, boom: f32) -> Vec3 {
     match kind {
         BoatKind::Rowing => Vec3::new(-1.15, 1.35, 0.0),
         BoatKind::Sailing => Vec3::new(-1.75, 1.25, -0.55 * boom),
+        // Its `anchor-prop-0`, behind the wheel.
+        BoatKind::Ship => Vec3::new(-0.85, 2.95, 0.0),
     }
 }
 
+/// Seconds the ship's rudder takes from amidships to hard over, and her engine from stopped to full.
+const RUDDER_SECONDS: f32 = 1.6;
+const ENGINE_SECONDS: f32 = 2.5;
+/// Turns of her screw a second at full speed.
+const SCREW_TURNS: f32 = 2.2;
 /// How far off the bow (rad) a barred boat slides.
 const SLIDE_MAX: f32 = 1.0;
 const SLIDES: usize = 5;
 /// The push (m) a turn in a tight place may take in one tick.
 const TURN_PUSH: f32 = 0.08;
+/// Room (m) kept between a hull's outline and a bridge's stone: the stems reach a little past the
+/// outline.
+const ARCH_GAP: f32 = 0.35;
 /// How far (m) from its hull the walker reaches a boat and is put ashore from it, and how far (m)
 /// from the walker one is brought to the bank.
 pub const REACH: f32 = 3.0;
 pub const BRING_REACH: f32 = 7.0;
+/// [`REACH`] of the ship: she draws too much to come nearer than this to dry sand, so her crew's
+/// boat is taken for granted.
+pub const SHIP_REACH: f32 = 11.0;
+
+fn reach(kind: BoatKind) -> f32 {
+    if kind == BoatKind::Ship {
+        SHIP_REACH
+    } else {
+        REACH
+    }
+}
 /// Lowest and highest (m) feet that reach a boat may be over its waterline: wading, and on a quay
 /// or a bank's top.
 const FEET: (f32, f32) = (-0.7, 2.2);
@@ -125,11 +171,52 @@ fn extents(kind: BoatKind) -> (f32, f32, f32) {
     match kind {
         BoatKind::Rowing => (1.8, 1.8, 0.7),
         BoatKind::Sailing => (3.1, 2.55, 0.95),
+        BoatKind::Ship => (8.1, 8.1, 2.34),
     }
 }
 
+/// The ship's rail from bow to stern, (x, half breadth) in m
+/// (`docs/checkpoints/ship_drifter/handback/hull.json` `railHalf`, its first row the stem at the
+/// waterline, which stands out past the rail): it steers by this against other hulls, rocks and works.
+const SHIP_RAIL: [(f32, f32); 17] = [
+    (8.100, 0.070),
+    (7.170, 0.524),
+    (6.120, 1.041),
+    (5.210, 1.408),
+    (4.110, 1.765),
+    (2.910, 2.048),
+    (1.500, 2.250),
+    (0.000, 2.335),
+    (-1.600, 2.337),
+    (-3.200, 2.305),
+    (-4.600, 2.201),
+    (-5.810, 1.979),
+    (-6.720, 1.655),
+    (-7.300, 1.306),
+    (-7.780, 0.800),
+    (-7.980, 0.399),
+    (-8.100, 0.018),
+];
+/// Her waterline (`waterlineHalf`): it must float.
+const SHIP_WATERLINE: [(f32, f32); 7] = [
+    (8.090, 0.065),
+    (4.100, 1.401),
+    (1.500, 2.076),
+    (-1.600, 2.168),
+    (-4.245, 1.999),
+    (-5.725, 1.514),
+    (-6.765, 0.199),
+];
+
 /// A hull's outline in world XZ, `gap` metres wider all round, convex.
 pub fn hull(kind: BoatKind, p: Vec2, h: Vec2, gap: f32) -> Vec<Vec2> {
+    if kind == BoatKind::Ship {
+        let at = |(x, z): (f32, f32), side: f32| {
+            p + h * (x + gap * x / 8.1) + h.perp() * side * (z + gap)
+        };
+        let port = SHIP_RAIL.iter().rev().map(|r| at(*r, -1.0));
+        return SHIP_RAIL.iter().map(|r| at(*r, 1.0)).chain(port).collect();
+    }
     let (bow, stern, beam) = extents(kind);
     let (bow, stern, beam) = (bow + gap, stern + gap, beam + gap);
     let side = h.perp();
@@ -148,10 +235,16 @@ pub fn hull(kind: BoatKind, p: Vec2, h: Vec2, gap: f32) -> Vec<Vec2> {
 }
 
 /// Where a hull must float: its waterline's ends, quarters and beams, in the boat's frame.
-fn soundings(kind: BoatKind) -> [Vec2; 8] {
+fn soundings(kind: BoatKind) -> Vec<Vec2> {
     let (l, b) = match kind {
         BoatKind::Rowing => (1.6, 0.45),
         BoatKind::Sailing => (2.3, 0.6),
+        BoatKind::Ship => {
+            return SHIP_WATERLINE
+                .iter()
+                .flat_map(|(x, z)| [Vec2::new(*x, *z), Vec2::new(*x, -z)])
+                .collect();
+        }
     };
     [
         (l, 0.0),
@@ -164,6 +257,7 @@ fn soundings(kind: BoatKind) -> [Vec2; 8] {
         (-l, 0.0),
     ]
     .map(Vec2::from)
+    .to_vec()
 }
 
 /// How far (m) two convex outlines overlap: the least push that parts them, 0 when apart.
@@ -258,14 +352,14 @@ impl Waters<'_> {
                 None => add(1.0, Stop::Edge),
             }
         }
-        let (bow, stern, _) = extents(kind);
-        for q in [p + h * bow, p, p - h * stern] {
-            if self.plan.bridges.contains(&cell_at(q)) {
-                add(1.0, Stop::Bridge);
-            }
-        }
+        // Masts, bowsprits and seated heads are all over the hull, and none passes the arch: it
+        // stops short of the stone, on either side.
         let here = cell_at(p);
         for c in std::iter::once(here).chain((0..6).map(|e| here.neighbor(e))) {
+            if let Some(arch) = self.plan.bridges.get(&c) {
+                let clear = hull(kind, p, h, ARCH_GAP);
+                add(overlap(&clear, &arch.outline()), Stop::Bridge);
+            }
             let Some(w) = self.plan.cells.get(&c) else {
                 continue;
             };
@@ -298,9 +392,10 @@ impl Waters<'_> {
             if w.tile.tile == harbor::PIECE {
                 for i in 0..poly.len() {
                     let (a, b) = (poly[i], poly[(i + 1) % poly.len()]);
-                    for k in 0..4 {
+                    let n = (a.distance(b) / 0.5).ceil().max(4.0);
+                    for k in 0..n as usize {
                         let (s, t) =
-                            harbor::tile_coast(w.tile.rotation, a.lerp(b, k as f32 / 4.0) - centre);
+                            harbor::tile_coast(w.tile.rotation, a.lerp(b, k as f32 / n) - centre);
                         if s.hypot(t) < 1.5 * HEX_RADIUS && HarborWorks::solid(s, t) {
                             add(0.2, Stop::Shore);
                         }
@@ -308,8 +403,9 @@ impl Waters<'_> {
                 }
             }
         }
+        let far = |other: BoatKind| (extents(kind).1 + extents(other).1 + 2.0).powi(2);
         for s in &self.plan.stages {
-            if s.origin.distance_squared(p) < 64.0 {
+            if s.origin.distance_squared(p) < far(BoatKind::Rowing) {
                 let deck = [(-0.75, -1.4), (1.45, -1.4), (1.45, 1.4), (-0.75, 1.4)]
                     .map(|(x, z)| s.origin + s.x * x + s.z() * z);
                 add(overlap(&poly, &deck), Stop::Shore);
@@ -325,9 +421,14 @@ impl Waters<'_> {
                 continue;
             }
             let (q, k) = self.plan.pose(b);
-            if q.distance_squared(p) < 64.0 {
+            if q.distance_squared(p) < far(b.kind) {
                 add(overlap(&poly, &hull(b.kind, q, k, 0.0)), Stop::Boat);
             }
+        }
+        if let Some((q, k)) = self.plan.ship.filter(|_| self.taken != Some(SHIP))
+            && q.distance_squared(p) < far(BoatKind::Ship)
+        {
+            add(overlap(&poly, &hull(BoatKind::Ship, q, k, 0.0)), Stop::Boat);
         }
         (sum, worst.1)
     }
@@ -354,28 +455,39 @@ impl Waters<'_> {
     }
 
     /// The boat of the plan or the player's `own` that feet at `feet` reach: its plan id (`None`
-    /// for `own`) and kind.
+    /// for `own`) and kind. The ship, which is in reach from much of a beach, only when it looks
+    /// her way (`ahead`): turned from her, the same sand has a sailing boat. The player's own, which
+    /// it has just left, either way.
     pub fn in_reach(
         &self,
         own: Option<&PlayerBoat>,
         feet: Vec3,
+        ahead: Vec2,
     ) -> Option<(Option<u64>, BoatKind)> {
-        self.nearest(own, feet, REACH, |_| true)
+        self.nearest(own, feet, ahead, REACH, |_| true)
     }
 
     /// The boat lying still near enough to come to the bank instead of another.
-    pub fn lying(&self, own: Option<&PlayerBoat>, feet: Vec3) -> Option<(Option<u64>, BoatKind)> {
-        self.nearest(own, feet, BRING_REACH, |b| !b.moving())
+    pub fn lying(
+        &self,
+        own: Option<&PlayerBoat>,
+        feet: Vec3,
+        ahead: Vec2,
+    ) -> Option<(Option<u64>, BoatKind)> {
+        self.nearest(own, feet, ahead, BRING_REACH, |b| !b.moving())
     }
 
     fn nearest(
         &self,
         own: Option<&PlayerBoat>,
         feet: Vec3,
-        reach: f32,
+        ahead: Vec2,
+        within: f32,
         which: impl Fn(&Boat) -> bool,
     ) -> Option<(Option<u64>, BoatKind)> {
         let own = own.map(|b| (None, b.kind, b.pos, b.heading));
+        let ship = self.plan.ship.filter(|_| self.taken != Some(SHIP));
+        let ship = ship.map(|(p, h)| (Some(SHIP), BoatKind::Ship, p, h));
         self.plan
             .boats
             .iter()
@@ -385,9 +497,15 @@ impl Waters<'_> {
                 (Some(b.id), b.kind, p, h)
             })
             .chain(own)
+            .chain(ship)
             .filter(|(_, _, p, _)| self.reaches(*p, feet))
+            .filter(|(id, kind, p, _)| {
+                *kind != BoatKind::Ship
+                    || id.is_none()
+                    || (*p - feet.xz()).normalize_or_zero().dot(ahead) > 0.5
+            })
             .map(|(id, kind, p, h)| (distance(&hull(kind, p, h, 0.0), feet.xz()), id, kind))
-            .filter(|(d, ..)| *d <= reach)
+            .filter(|(d, _, kind)| *d <= within.max(reach(*kind)))
             .min_by(|a, b| a.0.total_cmp(&b.0))
             .map(|(_, id, kind)| (id, kind))
     }
@@ -402,6 +520,11 @@ impl Waters<'_> {
     /// within [`BRING_REACH`], its bow as near `ahead` as it fits. A rowing boat on a river, a
     /// sailing boat on the sea.
     pub fn bring(&self, feet: Vec3, ahead: Vec2) -> Option<(BoatKind, Vec2, Vec2)> {
+        // The boat taken goes back to its place when another is: that place is not free.
+        let back = Waters {
+            taken: None,
+            ..*self
+        };
         let here = cell_at(feet.xz());
         if !std::iter::once(here)
             .chain((0..6).map(|e| here.neighbor(e)))
@@ -431,7 +554,7 @@ impl Waters<'_> {
                     0.0f32, 1.0, -1.0, 2.0, -2.0, 3.0, -3.0, 4.0, -4.0, 5.0, -5.0, 6.0,
                 ] {
                     let h = ahead.rotate(Vec2::from_angle(k * std::f32::consts::FRAC_PI_6));
-                    if self.free(kind, p, h) {
+                    if back.free(kind, p, h) {
                         return Some((kind, p, h));
                     }
                 }
@@ -439,6 +562,103 @@ impl Waters<'_> {
         }
         None
     }
+}
+
+/// Water (m) under the ship's waterline where she lies and turns: her draft and some to spare.
+const SHIP_DEPTH: f32 = 1.7;
+/// Radius (m) of the open water beside her berth: she turns about within it, end for end.
+const SHIP_ROOM: f32 = 9.5;
+/// Least distance (m) from her middle to a river mouth's tile centre: half the mouth, half her length
+/// and room for a boat to pass, 8 m out.
+const MOUTH_CLEAR: f32 = 18.0;
+/// Least gap (m) between her at anchor and the way of a sailing boat.
+const ROUTE_GAP: f32 = 1.2;
+
+/// Where the player's ship lies at anchor: along a beach, as near it as she floats so that a walker
+/// on the sand reaches her, with water to turn about in beside her, no boat's way through her and
+/// clear of river mouths, which she would bar.
+/// Of all such places the one nearest the world's middle, where a player starts. `None` when the
+/// sea has none.
+pub fn ship_berth(plan: &BoatPlan) -> Option<(Vec2, Vec2)> {
+    let waters = Waters {
+        plan,
+        ground: None,
+        taken: None,
+    };
+    let deep = |p: Vec2| waters.water(p).is_some_and(|w| w.1 >= SHIP_DEPTH);
+    let mut places: Vec<(f32, Vec2, Vec2)> = vec![];
+    for (c, w) in &plan.cells {
+        let WaterKind::Coast(coast) = w.kind else {
+            continue;
+        };
+        let centre = Vec2::from(c.to_world(HEX_RADIUS));
+        for i in -4..=4 {
+            for j in -4..=4 {
+                let q = Vec2::new(i as f32, j as f32) * 3.0;
+                if cell_at(centre + q) != *c || !(5.0..14.0).contains(&coast.seaward(q)) {
+                    continue;
+                }
+                let s = coast.seaward(q);
+                let out = Vec2::new(
+                    coast.seaward(q + Vec2::X * 0.1) - s,
+                    coast.seaward(q + Vec2::Y * 0.1) - s,
+                )
+                .normalize_or(Vec2::X);
+                places.push(((centre + q).length_squared(), centre + q - out * s, out));
+            }
+        }
+    }
+    places.sort_by(|a, b| {
+        a.0.total_cmp(&b.0)
+            .then(a.1.x.total_cmp(&b.1.x))
+            .then(a.1.y.total_cmp(&b.1.y))
+    });
+    let mouths: Vec<Vec2> = plan
+        .cells
+        .iter()
+        .filter(|(_, w)| matches!(w.kind, WaterKind::RiverMouth(_)))
+        .map(|(c, _)| Vec2::from(c.to_world(HEX_RADIUS)))
+        .collect();
+    let clear = |p: Vec2, h: Vec2| {
+        if mouths.iter().any(|m| m.distance(p) < MOUTH_CLEAR) {
+            return false;
+        }
+        let mine = hull(BoatKind::Ship, p, h, ROUTE_GAP);
+        plan.routes.iter().all(|r| {
+            let n = (r.length() / 1.5).ceil() as usize;
+            (0..n).all(|k| {
+                let (q, d) = r.at(r.length() * k as f32 / n as f32);
+                q.distance_squared(p) > 150.0
+                    || overlap(&mine, &hull(BoatKind::Sailing, q, d, 0.0)) <= 0.0
+            })
+        })
+    };
+    places.into_iter().find_map(|(_, shore, out)| {
+        (0..5).find_map(|k| {
+            let p = shore + out * (8.0 + 0.6 * k as f32);
+            // Bow to the right along the shore, seen from it: the way she leaves it is open sea.
+            let h = out.perp();
+            let room = || {
+                (0..5).any(|k| {
+                    let c = p + out * (3.0 + 2.5 * k as f32);
+                    (0..24).all(|i| {
+                        let a = Vec2::from_angle(i as f32 * std::f32::consts::TAU / 24.0);
+                        deep(c + a * SHIP_ROOM) && deep(c + a * SHIP_ROOM * 0.5)
+                    }) && (0..6).all(|i| {
+                        let a = Vec2::from_angle(i as f32 * std::f32::consts::FRAC_PI_6);
+                        waters.free(BoatKind::Ship, c, a)
+                    })
+                })
+            };
+            (soundings(BoatKind::Ship)
+                .iter()
+                .all(|s| deep(p + h * s.x + h.perp() * s.y))
+                && waters.free(BoatKind::Ship, p, h)
+                && clear(p, h)
+                && room())
+            .then_some((p, h))
+        })
+    })
 }
 
 /// Whether water of `kind` carries boats: rivers, their springs and mouths, and the sea.
@@ -469,6 +689,10 @@ pub struct PlayerBoat {
     /// The boom's side (+1 starboard), and the helmsman's place easing after it.
     pub boom: f32,
     pub seat_side: f32,
+    /// The ship's rudder and engine as they answer the helm (-1 to 1), and her screw's turns.
+    pub rudder: f32,
+    pub engine: f32,
+    pub screw: f32,
     /// The plan boat it was; `None` for one brought to the bank.
     pub taken: Option<u64>,
     /// What stopped it on the latest tick.
@@ -488,6 +712,9 @@ impl PlayerBoat {
             trail: 1.0,
             boom,
             seat_side: boom,
+            rudder: 0.0,
+            engine: 0.0,
+            screw: 0.0,
             taken,
             stop: None,
         }
@@ -495,15 +722,21 @@ impl PlayerBoat {
 
     /// Takes the plan's boat `id` where it lies.
     pub fn take(plan: &BoatPlan, ground: Option<&WalkGround>, id: u64) -> Option<Self> {
-        let b = plan.boats.iter().find(|b| b.id == id)?;
+        let (kind, p, h) = match plan.ship {
+            Some((p, h)) if id == SHIP => (BoatKind::Ship, p, h),
+            _ => {
+                let b = plan.boats.iter().find(|b| b.id == id)?;
+                let (p, h) = plan.pose(b);
+                (b.kind, p, h)
+            }
+        };
         let waters = Waters {
             plan,
             ground,
             taken: Some(id),
         };
-        let (p, h) = plan.pose(b);
-        let (p, h) = waters.settle(b.kind, p, h)?;
-        Some(Self::at(b.kind, p, h, Some(id)))
+        let (p, h) = waters.settle(kind, p, h)?;
+        Some(Self::at(kind, p, h, Some(id)))
     }
 
     /// Brings one to a walker at `feet` looking along `ahead`.
@@ -523,6 +756,9 @@ impl PlayerBoat {
     /// After the water changed: moved to the nearest free place, or `false` when there is none.
     pub fn refloat(&mut self, plan: &BoatPlan, ground: Option<&WalkGround>) -> bool {
         self.taken = self.taken.filter(|id| {
+            if self.kind == BoatKind::Ship {
+                return plan.ship.is_some();
+            }
             plan.boats
                 .iter()
                 .any(|b| b.id == *id && b.kind == self.kind)
@@ -560,11 +796,23 @@ impl PlayerBoat {
             rate
         };
         self.speed = ease(self.speed, want, rate * dt);
-        self.yaw_rate = ease(
-            self.yaw_rate,
-            helm.x.clamp(-1.0, 1.0) * hd.turn,
-            hd.turn_gain * dt,
-        );
+        let ship = self.kind == BoatKind::Ship;
+        if ship {
+            self.rudder = ease(self.rudder, helm.x.clamp(-1.0, 1.0), dt / RUDDER_SECONDS);
+            self.engine = ease(self.engine, helm.y.clamp(-1.0, 1.0), dt / ENGINE_SECONDS);
+        }
+        let wheel = if ship {
+            self.rudder
+        } else {
+            helm.x.clamp(-1.0, 1.0)
+        };
+        let way = if hd.steerage > 0.0 {
+            (self.speed.abs() / hd.steerage).min(1.0)
+        } else {
+            1.0
+        };
+        let turn = hd.turn * (hd.turn_at_rest + (1.0 - hd.turn_at_rest) * way);
+        self.yaw_rate = ease(self.yaw_rate, wheel * turn, hd.turn_gain * dt);
         self.stop = None;
         if self.speed != 0.0 || self.yaw_rate != 0.0 {
             let waters = Waters {
@@ -599,6 +847,11 @@ impl PlayerBoat {
             Err(why) => why,
         };
         self.stop = why;
+        // An arch's face stands askew: along it a boat would end in the corner by the bank.
+        if d != 0.0 && turn == 0.0 && why == Some(Stop::Bridge) {
+            self.speed = 0.0;
+            return;
+        }
         if d != 0.0 {
             // Along what bars it, the way it is turning first; the bow (astern, the stern) eases
             // round with it when the player asks for no turn.
@@ -691,23 +944,35 @@ impl PlayerBoat {
                 }
                 self.seat_side += (self.boom - self.seat_side).clamp(-1.5 * dt, 1.5 * dt);
             }
+            BoatKind::Ship => {
+                let was = self.screw;
+                self.screw += self.engine * SCREW_TURNS * dt;
+                // A beat every second turn.
+                if (self.screw / 2.0).floor() != (was / 2.0).floor() {
+                    cues.push(BoatCue::Engine {
+                        id: PLAYER_BOAT,
+                        at: self.pos,
+                    });
+                }
+            }
         }
         cues
     }
 
     /// Where the player stands after leaving: the standable ground nearest the boat within
-    /// [`REACH`] of its hull, dry before wading.
+    /// [`REACH`] ([`SHIP_REACH`]) of its hull, dry before wading.
     pub fn ashore(&self, plan: &BoatPlan, ground: &WalkGround) -> Option<Vec3> {
         let level = plan.cells.get(&cell_at(self.pos))?.field().level();
         let outline = hull(self.kind, self.pos, self.heading, 0.0);
         let (bow, ..) = extents(self.kind);
         let near = |f: Vec3| {
-            distance(&outline, f.xz()) <= REACH && (FEET.0..=FEET.1).contains(&(f.y - level))
+            distance(&outline, f.xz()) <= reach(self.kind)
+                && (FEET.0..=FEET.1).contains(&(f.y - level))
         };
         let dry = |f: Vec3| near(f) && ground.water_depth(f.xz()) <= 0.0;
         ground
-            .nearest_stand_where(self.pos, bow + REACH, dry)
-            .or_else(|| ground.nearest_stand_where(self.pos, bow + REACH, near))
+            .nearest_stand_where(self.pos, bow + reach(self.kind), dry)
+            .or_else(|| ground.nearest_stand_where(self.pos, bow + reach(self.kind), near))
     }
 }
 

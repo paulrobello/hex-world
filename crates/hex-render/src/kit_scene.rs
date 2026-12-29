@@ -621,7 +621,7 @@ fn block_boats(v: &mut Vec<Placement>) {
     // (`hex_play::water::tiles::WATER_Y`), its origin on the bank's waterline 4 m from the centre
     // line and its +x toward it, with a rowing boat on the far half of the channel heading
     // downstream (no water is drawn there: the posts show against the bed); on the ocean tiles of
-    // the water patch the sailing boat on (2, 0) and a second rowing boat on (1, 1), on the
+    // the water patch the sailing boat on (2, 0), a second rowing boat on (1, 1) and the drifter on (2, 1), on the
     // look-dev water at y = 0 that `water_kit` draws there.
     for &(piece, q, r, at, yaw_deg, y) in BOATS {
         v.push(Placement {
@@ -807,6 +807,7 @@ const BOATS: &[(&str, i32, i32, [f32; 2], f32, f32)] = &[
     ("boat_rowing", -2, 6, [-1.299, 0.75], 60.0, PLAY_WATER_Y),
     ("boat_sail", 2, 0, [0.0, 0.0], 200.0, 0.0),
     ("boat_rowing", 1, 1, [-3.0, 2.0], 30.0, 0.0),
+    ("ship_drifter", 2, 1, [0.0, 0.0], 150.0, 0.0),
 ];
 
 /// (piece, at, yaw) of the hay-variants showcase on (1, 5): the farm's fence, the catslide barn
@@ -1378,8 +1379,8 @@ mod tests {
     use super::*;
     use hex_assets::parse_manifest;
 
-    const PINNED_LEN: usize = 334;
-    const PINNED_HASH: u64 = 0xa78f_7c0f_6706_b967;
+    const PINNED_LEN: usize = 335;
+    const PINNED_HASH: u64 = 0xfee4_fc44_ed4b_2d55;
 
     /// Every prop, tree and hero piece of the manifest is placed by [`kit_layout`] or has a
     /// `data/pieces.ron` `showcase: NotShowcased(reason)`, and no such piece is placed, so a new

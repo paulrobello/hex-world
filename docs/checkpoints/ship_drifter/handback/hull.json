@@ -1,0 +1,307 @@
+{
+ "frame": "runtime (x to the bow, y up from the water at rest, z to starboard); origin mid-hull at the waterline",
+ "outline": {
+  "railHalf": [
+   [
+    8.02,
+    0
+   ],
+   [
+    7.57,
+    0.302
+   ],
+   [
+    7.17,
+    0.524
+   ],
+   [
+    6.12,
+    1.041
+   ],
+   [
+    5.21,
+    1.408
+   ],
+   [
+    4.11,
+    1.765
+   ],
+   [
+    2.91,
+    2.048
+   ],
+   [
+    1.5,
+    2.25
+   ],
+   [
+    0.0,
+    2.335
+   ],
+   [
+    -1.6,
+    2.337
+   ],
+   [
+    -3.2,
+    2.305
+   ],
+   [
+    -4.6,
+    2.201
+   ],
+   [
+    -5.81,
+    1.979
+   ],
+   [
+    -6.72,
+    1.655
+   ],
+   [
+    -7.3,
+    1.306
+   ],
+   [
+    -7.78,
+    0.8
+   ],
+   [
+    -7.98,
+    0.399
+   ],
+   [
+    -8.1,
+    0.018
+   ]
+  ],
+  "waterlineHalf": [
+   [
+    8.09,
+    0.065
+   ],
+   [
+    4.1,
+    1.401
+   ],
+   [
+    3.796,
+    1.502
+   ],
+   [
+    2.9,
+    1.79
+   ],
+   [
+    2.545,
+    1.866
+   ],
+   [
+    1.5,
+    2.076
+   ],
+   [
+    0.0,
+    2.163
+   ],
+   [
+    -0.406,
+    2.165
+   ],
+   [
+    -1.6,
+    2.168
+   ],
+   [
+    -3.2,
+    2.135
+   ],
+   [
+    -4.245,
+    1.999
+   ],
+   [
+    -4.6,
+    1.934
+   ],
+   [
+    -5.379,
+    1.672
+   ],
+   [
+    -5.725,
+    1.514
+   ],
+   [
+    -6.105,
+    1.228
+   ],
+   [
+    -6.446,
+    0.894
+   ],
+   [
+    -6.452,
+    0.885
+   ],
+   [
+    -6.675,
+    0.498
+   ],
+   [
+    -6.704,
+    0.414
+   ],
+   [
+    -6.765,
+    0.199
+   ]
+  ],
+  "note": "[x, half breadth] from bow to stern, measured on the LOD0 mesh (outline.py); the other side is its mirror. Steer by railHalf against quays and ships, by waterlineHalf against shores. This file is the authority: geometry.outline in the bake and export reports leaves out the counter's lean at the waterline. The waterline is the convex outline: at the hollow bow it is up to 0.13 m a side wider than the hull."
+ },
+ "suggestedWaterClipEllipse": {
+  "halfLength": 6.1,
+  "halfBeam": 2.1,
+  "offset": -0.65,
+  "note": "inside the measured waterline by 5 cm. Not needed for looks in still water: the deck is closed and 0.81 m up."
+ },
+ "draftM": 1.52,
+ "deckY": {
+  "-1": 0.812,
+  "-3": 0.83,
+  "-5": 0.92,
+  "-7": 1.082,
+  "0": 0.83,
+  "1": 0.865,
+  "3": 0.99,
+  "5": 1.185,
+  "7": 1.45
+ },
+ "deckNote": "on the centreline by x; the deck falls 0.05 m to the bulwark, whose cap is 0.65 m over it",
+ "wheelhouse": {
+  "eye": [
+   -0.8500000238418579,
+   0.0,
+   2.950000047683716
+  ],
+  "floorZ": 1.3,
+  "headZ": 3.2,
+  "outside": [
+   -1.75,
+   0.3,
+   -1.0,
+   1.0
+  ],
+  "pillarM": 0.085,
+  "sillZ": 2.34
+ },
+ "parts": {
+  "propeller": {
+   "axisLocal": [
+    1,
+    0,
+    0
+   ],
+   "kind": "propeller",
+   "pivotBlender": [
+    -6.5,
+    0.0,
+    -0.9300000071525574
+   ],
+   "pivotRuntime": [
+    -6.5,
+    -0.93,
+    0.0
+   ]
+  },
+  "rudder": {
+   "axisLocal": [
+    0,
+    0,
+    1
+   ],
+   "kind": "rudder",
+   "pivotBlender": [
+    -6.95,
+    0,
+    0
+   ],
+   "swingDeg": 35,
+   "pivotRuntime": [
+    -6.95,
+    0,
+    0.0
+   ]
+  },
+  "wheel": {
+   "axisLocal": [
+    1,
+    0,
+    0
+   ],
+   "kind": "wheel",
+   "pivotBlender": [
+    -0.20000000298023224,
+    0.0,
+    2.0999999046325684
+   ],
+   "pivotRuntime": [
+    -0.2,
+    2.1,
+    0.0
+   ]
+  }
+ },
+ "partsNote": "axisLocal is in Blender's frame: local Z is runtime Y, local X stays X. Nodes: ship_drifter_<part>_lod<n>.",
+ "anchors": {
+  "anchor-prop-0": {
+   "runtime": [
+    -0.85,
+    2.95,
+    0.0
+   ],
+   "kind": "seat"
+  },
+  "anchor-prop-1": {
+   "runtime": [
+    -2.75,
+    6.0,
+    0.0
+   ],
+   "kind": "smoke"
+  },
+  "anchor-prop-2": {
+   "runtime": [
+    3.75,
+    9.0,
+    0.0
+   ],
+   "kind": "perch"
+  },
+  "anchor-prop-3": {
+   "runtime": [
+    -5.75,
+    7.3,
+    0.0
+   ],
+   "kind": "perch"
+  },
+  "anchor-prop-4": {
+   "runtime": [
+    8.0,
+    0.0,
+    0.0
+   ],
+   "kind": "wash"
+  },
+  "anchor-prop-5": {
+   "runtime": [
+    -1.38,
+    3.23,
+    -0.5
+   ],
+   "kind": "lamp",
+   "slot": "ship_drifter_lamp_glass"
+  }
+ }
+}

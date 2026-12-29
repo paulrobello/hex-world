@@ -1,0 +1,60 @@
+{
+  "command": [
+    "target/release/hex-world",
+    "--script",
+    "docs/checkpoints/ship-steer/steer-winter.json",
+    "--size",
+    "1600x1000",
+    "--seed",
+    "1",
+    "--fps",
+    "off",
+    "--tilt",
+    "off",
+    "--scenario",
+    "play",
+    "--clock",
+    "fixed",
+    "--water_clock",
+    "fixed"
+  ],
+  "env": {},
+  "attempts": [
+    {
+      "load_before": [
+        2.26,
+        4.66,
+        7.29
+      ],
+      "exit": 0,
+      "timed_out": false,
+      "seconds": 49.7,
+      "load_after": [
+        4.35,
+        4.9,
+        7.23
+      ],
+      "frames": {
+        "ship-winter-beach": {
+          "mean": 0.3029,
+          "luma": 0.2998,
+          "contrast": 0.1301,
+          "problem": null
+        },
+        "ship-winter": {
+          "mean": 0.2452,
+          "luma": 0.2448,
+          "contrast": 0.1381,
+          "problem": null
+        },
+        "ship-winter-deck": {
+          "mean": 0.2393,
+          "luma": 0.2409,
+          "contrast": 0.1829,
+          "problem": null
+        }
+      },
+      "problems": []
+    }
+  ]
+}

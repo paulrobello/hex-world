@@ -789,7 +789,8 @@ pub struct WaterParams {
     /// rings on the surface ([`rain_ring`]). 0 under a clear sky.
     pub rain: f32,
     /// The boats' hulls (`hex_play::boats`), two per boat: (centre x, centre z, heading x,
-    /// heading z) and (kind: 0 rowing, 1 sailing; pitch, origin y, roll; radians). The water
+    /// heading z) and (kind: 0 rowing, 1 sailing; pitch, origin y, roll; radians). The ship steered by the
+    /// player takes the first place with kind 2, speed, origin y and track curve: her wash. The water
     /// draws no surface inside them: on swell it would otherwise show through the hull floor.
     pub hulls: [Vec4; HULL_SLOTS],
     /// Boats in `hulls`: 0 draws the water everywhere.

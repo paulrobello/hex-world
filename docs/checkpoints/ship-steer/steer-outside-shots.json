@@ -1,0 +1,84 @@
+{
+  "command": [
+    "target/release/hex-world",
+    "--script",
+    "docs/checkpoints/ship-steer/steer-outside.json",
+    "--size",
+    "1600x1000",
+    "--seed",
+    "1",
+    "--fps",
+    "off",
+    "--tilt",
+    "off",
+    "--scenario",
+    "play",
+    "--clock",
+    "fixed",
+    "--water_clock",
+    "fixed"
+  ],
+  "env": {},
+  "attempts": [
+    {
+      "load_before": [
+        2.73,
+        5.18,
+        7.62
+      ],
+      "exit": 0,
+      "timed_out": false,
+      "seconds": 50.3,
+      "load_after": [
+        2.26,
+        4.66,
+        7.29
+      ],
+      "frames": {
+        "ship-photo": {
+          "mean": 0.2134,
+          "luma": 0.2155,
+          "contrast": 0.1108,
+          "problem": null
+        },
+        "ship-wash-bow": {
+          "mean": 0.3302,
+          "luma": 0.3415,
+          "contrast": 0.0982,
+          "problem": null
+        },
+        "ship-wash-stern": {
+          "mean": 0.3736,
+          "luma": 0.3856,
+          "contrast": 0.084,
+          "problem": null
+        },
+        "ship-wash-above": {
+          "mean": 0.4873,
+          "luma": 0.5081,
+          "contrast": 0.0678,
+          "problem": null
+        },
+        "ship-screw": {
+          "mean": 0.2919,
+          "luma": 0.2933,
+          "contrast": 0.1155,
+          "problem": null
+        },
+        "ship-photo-on": {
+          "mean": 0.2153,
+          "luma": 0.2165,
+          "contrast": 0.1451,
+          "problem": null
+        },
+        "ship-loaded": {
+          "mean": 0.3824,
+          "luma": 0.4003,
+          "contrast": 0.0935,
+          "problem": null
+        }
+      },
+      "problems": []
+    }
+  ]
+}

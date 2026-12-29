@@ -33,8 +33,9 @@ use hex_core::Axial;
 pub mod lamps;
 pub mod plan;
 pub mod player;
+pub mod smoke;
 
-use player::{PLAYER_BOAT, PlayerBoat, Waters};
+use player::{PLAYER_BOAT, PlayerBoat, SHIP, Waters};
 
 use plan::{BoatCue, BoatKind, BoatPlan, Motion, TICK_SECONDS};
 
@@ -108,11 +109,16 @@ pub fn hull_span(kind: BoatKind) -> (f32, f32) {
     match kind {
         BoatKind::Rowing => (-1.6, 1.6),
         BoatKind::Sailing => (-2.32, 2.16),
+        BoatKind::Ship => (-8.1, 8.09),
     }
 }
 
 /// Whether the water leaves out `p`, in the boat's own frame: `inside_hull` in `water.wesl`.
 pub fn hull_holds(kind: BoatKind, p: Vec3) -> bool {
+    // The ship's deck is closed and stands over the swell (`no_sea_shows_on_the_floor`).
+    if kind == BoatKind::Ship {
+        return false;
+    }
     let (stern, bow) = hull_span(kind);
     let u = (p.x - stern) / (bow - stern) * (HULL_STATIONS - 1) as f32;
     if !(0.0..(HULL_STATIONS - 1) as f32).contains(&u) || p.y >= HULL_TOP {
@@ -144,10 +150,28 @@ fn hull_clip(kind: BoatKind, tr: &Transform) -> [Vec4; 2] {
     let roll = (-(tr.rotation * Vec3::Z).y / pitch.cos())
         .clamp(-1.0, 1.0)
         .asin();
-    let first = if kind == BoatKind::Rowing { 0.0 } else { 1.0 };
+    let kind = if kind == BoatKind::Rowing { 0.0 } else { 1.0 };
     [
         Vec4::new(tr.translation.x, tr.translation.z, h.x, h.y),
-        Vec4::new(first, pitch, tr.translation.y, roll),
+        Vec4::new(kind, pitch, tr.translation.y, roll),
+    ]
+}
+
+/// The player's ship under way, in a hull's place: the water draws her wash instead of leaving her
+/// out (`ship_wash` in `water.wesl`): kind 2, her speed as a share of full, astern below 0, and the
+/// curve of her track (1/m, + to starboard).
+fn ship_wash(b: &PlayerBoat, tr: &Transform) -> [Vec4; 2] {
+    let full = player::handling(b.kind).ahead;
+    let [at, _] = hull_clip(b.kind, tr);
+    let curve = b.yaw_rate / b.speed.abs().max(1.0);
+    [
+        at,
+        Vec4::new(
+            2.0,
+            b.speed / full,
+            tr.translation.y,
+            curve.clamp(-0.12, 0.12),
+        ),
     ]
 }
 
@@ -237,6 +261,11 @@ impl Boats {
             .as_ref()
             .map_or(b.seat_side, |q| q.seat_side);
         let seat = player::seat(b.kind, was + (b.seat_side - was) * self.frac);
+        if b.kind == BoatKind::Ship {
+            // Fast in her wheelhouse: high over the water, it moves with her roll and pitch.
+            let pitch = (tr.rotation * Vec3::X).y.clamp(-1.0, 1.0).asin();
+            return Some((tr.transform_point(seat), h, 0.5 * pitch));
+        }
         let across = h.perp() * seat.z + h * seat.x;
         let pitch = (tr.rotation * Vec3::X).y.clamp(-1.0, 1.0).asin();
         Some((
@@ -297,6 +326,14 @@ impl Boats {
         serde_json::json!({
             "rowing": count(BoatKind::Rowing),
             "sailing": count(BoatKind::Sailing),
+            "ship": self.plan.ship.filter(|_| taken != Some(SHIP)).map(|(p, h)| {
+                let c = cell_at(p);
+                serde_json::json!({
+                    "cell": [c.q, c.r],
+                    "pos": [round(p.x), round(p.y)],
+                    "heading": [round(h.x), round(h.y)],
+                })
+            }),
             "list": list,
             "stages": stages,
             "ticks": self.plan.ticks,
@@ -319,6 +356,9 @@ pub enum PartKind {
     OarStbd,
     Main,
     Jib,
+    Wheel,
+    Rudder,
+    Propeller,
 }
 
 impl PartKind {
@@ -328,6 +368,9 @@ impl PartKind {
             "oar_stbd" => PartKind::OarStbd,
             "main" => PartKind::Main,
             "jib" => PartKind::Jib,
+            "wheel" => PartKind::Wheel,
+            "rudder" => PartKind::Rudder,
+            "propeller" => PartKind::Propeller,
             _ => return None,
         })
     }
@@ -371,10 +414,19 @@ impl Plugin for BoatsPlugin {
             .init_resource::<BoatParts>()
             .init_resource::<SailSwing>()
             .init_resource::<lamps::BoatLampAssets>()
-            .add_systems(FixedUpdate, tick)
+            .init_resource::<smoke::FunnelSmoke>()
+            .add_plugins(MaterialPlugin::<smoke::SmokeMaterial>::default())
+            .add_systems(FixedUpdate, (tick, smoke::tick).chain())
             .add_systems(
                 Update,
-                (sync, build_parts, draw, lamps::attach, lamps::update)
+                (
+                    sync,
+                    build_parts,
+                    draw,
+                    lamps::attach,
+                    lamps::update,
+                    smoke::draw,
+                )
                     .chain()
                     .in_set(BoatSystems)
                     .after(PlaySystems)
@@ -411,7 +463,7 @@ pub fn sync(
     mut boats: ResMut<Boats>,
 ) {
     if active.0 != Scenario::Play || no_boats.is_some() {
-        if !boats.plan.boats.is_empty() || !boats.plan.stages.is_empty() {
+        if boats.plan != BoatPlan::default() {
             *boats = Boats::default();
         }
         return;
@@ -492,7 +544,7 @@ fn build_parts(
     let PlayKit::Ready(pieces) = &*kit else {
         return;
     };
-    for kind in [BoatKind::Rowing, BoatKind::Sailing] {
+    for kind in [BoatKind::Rowing, BoatKind::Sailing, BoatKind::Ship] {
         let id = kind.piece();
         if parts.0.contains_key(id) {
             continue;
@@ -657,6 +709,7 @@ pub fn ride(
     let (a, b) = match kind {
         BoatKind::Rowing => (1.5, 0.6),
         BoatKind::Sailing => (2.2, 0.8),
+        BoatKind::Ship => return ride_ship(p, h, heel, height),
     };
     let side = Vec2::new(-h.y, h.x);
     let (bow, stern) = (height(p + h * a), height(p - h * a));
@@ -667,6 +720,26 @@ pub fn ride(
     let yaw = h.y.atan2(h.x);
     Transform::from_xyz(p.x, y, p.y).with_rotation(
         Quat::from_rotation_y(-yaw) * Quat::from_rotation_z(pitch) * Quat::from_rotation_x(roll),
+    )
+}
+
+/// [`ride`] for the ship: she spans the waves, so she rides the mean of the water all along her and
+/// its slopes, which are far smaller than a boat's.
+fn ride_ship(p: Vec2, h: Vec2, heel: f32, height: impl Fn(Vec2) -> f32) -> Transform {
+    const X: [f32; 5] = [-6.0, -3.0, 0.0, 3.0, 6.0];
+    const Z: f32 = 1.7;
+    let (mut y, mut pitch, mut roll) = (0.0, 0.0, 0.0);
+    for x in X {
+        let at = |z: f32| height(p + h * x + h.perp() * z);
+        let (stbd, port) = (at(Z), at(-Z));
+        y += (stbd + port) / 10.0;
+        pitch += x * (stbd + port) / 2.0 / 90.0;
+        roll += (stbd - port) / (2.0 * Z) / 5.0;
+    }
+    Transform::from_xyz(p.x, y, p.y).with_rotation(
+        Quat::from_rotation_y(-h.y.atan2(h.x))
+            * Quat::from_rotation_z(pitch.atan())
+            * Quat::from_rotation_x(heel - roll.atan()),
     )
 }
 
@@ -719,16 +792,40 @@ fn player_heel(b: &PlayerBoat) -> f32 {
         BoatKind::Sailing => {
             0.1 * b.seat_side * (b.speed / player::handling(b.kind).ahead).max(0.0)
         }
+        // Out of the turn.
+        BoatKind::Ship => {
+            -0.05 * b.yaw_rate * b.speed.abs()
+                / (player::handling(b.kind).turn * player::handling(b.kind).ahead)
+        }
     }
 }
 
-fn swing(kind: PartKind, oar: (f32, f32), sail: (f32, f32)) -> Quat {
-    let (sweep, dip) = (oar.0.to_radians(), oar.1.to_radians());
+/// How far a boat's parts are swung.
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+struct Swing {
+    /// [`oar_angles`] (degrees) and [`sail_angles`] (radians).
+    oar: (f32, f32),
+    sail: (f32, f32),
+    /// The ship's wheel, rudder and screw (radians), the first two + for a turn to starboard.
+    ship: (f32, f32, f32),
+}
+
+/// The ship's wheel turns this far (rad) and her rudder this far (rad, `hull.json` `swingDeg`) at
+/// full helm.
+const WHEEL_TURN: f32 = 4.4;
+const RUDDER_TURN: f32 = 0.61;
+
+fn swing(kind: PartKind, s: &Swing) -> Quat {
+    let (sail, ship) = (s.sail, s.ship);
+    let (sweep, dip) = (s.oar.0.to_radians(), s.oar.1.to_radians());
     match kind {
         PartKind::OarPort => Quat::from_rotation_y(sweep) * Quat::from_rotation_x(dip),
         PartKind::OarStbd => Quat::from_rotation_y(-sweep) * Quat::from_rotation_x(-dip),
         PartKind::Main => Quat::from_rotation_y(sail.0),
         PartKind::Jib => Quat::from_rotation_y(sail.1),
+        PartKind::Wheel => Quat::from_rotation_x(ship.0),
+        PartKind::Rudder => Quat::from_rotation_y(ship.1),
+        PartKind::Propeller => Quat::from_rotation_x(ship.2),
     }
 }
 
@@ -774,8 +871,7 @@ fn draw(
     let frac = boats.frac;
     let cells = &boats.plan.cells;
     // Wanted entities: boats by id, stages by u64::MAX - index.
-    let mut want: HashMap<u64, (Transform, BoatKind, Option<(f32, f32, f32, f32)>, bool)> =
-        HashMap::new();
+    let mut want: HashMap<u64, (Transform, BoatKind, Option<Swing>, bool)> = HashMap::new();
     let mut hulls: Vec<(BoatKind, Transform)> = vec![];
     let mut posed: Vec<(&'static str, Transform)> = vec![];
     let mut stages: Vec<Transform> = vec![];
@@ -826,18 +922,39 @@ fn draw(
             }
             want.insert(
                 b.id,
-                (tr, b.kind, Some((oar.0, oar.1, sail.0, sail.1)), shown),
+                (
+                    tr,
+                    b.kind,
+                    Some(Swing {
+                        oar,
+                        sail,
+                        ..default()
+                    }),
+                    shown,
+                ),
             );
+        }
+        if let Some((p, h)) = boats.plan.ship.filter(|_| taken != Some(SHIP)) {
+            let tr = ride(BoatKind::Ship, p, h, 0.0, |q| surface_y(cells, q, t, count));
+            let shown = rises.settled_cell(cell_at(p));
+            if shown {
+                posed.push((BoatKind::Ship.piece(), tr));
+            }
+            want.insert(SHIP, (tr, BoatKind::Ship, Some(Swing::default()), shown));
         }
         if let (Some(b), Some(tr)) = (&boats.player, boats.player_transform()) {
             let was = boats.player_prev.as_ref().unwrap_or(b);
-            let (oar, sail) = match b.kind {
+            let mix = |a: f32, b: f32| a + (b - a) * frac;
+            let parts = match b.kind {
                 BoatKind::Rowing => {
                     // The short way round from the catch.
                     let step = (b.stroke - was.stroke + 0.5).rem_euclid(1.0) - 0.5;
                     let phase = (was.stroke + step * frac).rem_euclid(1.0);
                     let trail = was.trail + (b.trail - was.trail) * frac;
-                    (oar_angles(phase, trail), (0.0, 0.0))
+                    Swing {
+                        oar: oar_angles(phase, trail),
+                        ..default()
+                    }
                 }
                 BoatKind::Sailing => {
                     let wanted = sail_angles(b.heading, b.boom);
@@ -845,22 +962,34 @@ fn draw(
                     let step = 70f32.to_radians() * dt;
                     cur.0 += (wanted.0 - cur.0).clamp(-step, step);
                     cur.1 += (wanted.1 - cur.1).clamp(-step, step);
-                    ((0.0, 0.0), *cur)
+                    Swing {
+                        sail: *cur,
+                        ..default()
+                    }
+                }
+                BoatKind::Ship => {
+                    let rudder = mix(was.rudder, b.rudder);
+                    let turns = mix(was.screw, b.screw);
+                    Swing {
+                        ship: (
+                            WHEEL_TURN * rudder,
+                            RUDDER_TURN * rudder,
+                            std::f32::consts::TAU * turns.fract(),
+                        ),
+                        ..default()
+                    }
                 }
             };
             clip_first(&mut hulls, (b.kind, tr));
             posed.push((b.kind.piece(), tr));
-            want.insert(
-                PLAYER_BOAT,
-                (tr, b.kind, Some((oar.0, oar.1, sail.0, sail.1)), true),
-            );
+            want.insert(PLAYER_BOAT, (tr, b.kind, Some(parts), true));
         } else {
             swing_state.0.remove(&PLAYER_BOAT);
         }
     }
     // Despawn the unwanted; move the rest.
     let mut have = HashSet::new();
-    let mut swings: HashMap<Entity, (BoatKind, (f32, f32, f32, f32))> = HashMap::new();
+    let mut swings: HashMap<Entity, Swing> = HashMap::new();
     for (e, be, hull, mut tr, mut vis) in &mut drawn {
         match want.get(&be.0) {
             Some((t, kind, angles, shown))
@@ -878,15 +1007,15 @@ fn draw(
                     *vis = v;
                 }
                 if let Some(a) = angles {
-                    swings.insert(e, (*kind, *a));
+                    swings.insert(e, *a);
                 }
             }
             _ => commands.entity(e).try_despawn(),
         }
     }
     for (part, parent, mut tr) in &mut part_q {
-        if let Some((_, a)) = swings.get(&parent.parent()) {
-            let q = part.base.rotation * swing(part.kind, (a.0, a.1), (a.2, a.3));
+        if let Some(a) = swings.get(&parent.parent()) {
+            let q = part.base.rotation * swing(part.kind, a);
             let next = Transform {
                 rotation: q,
                 ..part.base
@@ -956,7 +1085,10 @@ fn draw(
     let mut packed = [Vec4::ZERO; HULL_SLOTS];
     let n = hulls.len().min(MAX_HULLS);
     for (i, (kind, tr)) in hulls.iter().take(MAX_HULLS).enumerate() {
-        [packed[2 * i], packed[2 * i + 1]] = hull_clip(*kind, tr);
+        [packed[2 * i], packed[2 * i + 1]] = match (kind, &boats.player) {
+            (BoatKind::Ship, Some(b)) => ship_wash(b, tr),
+            _ => hull_clip(*kind, tr),
+        };
     }
     let stale: Vec<_> = water
         .iter()

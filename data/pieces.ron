@@ -1388,6 +1388,30 @@
             floor_slots: [],
             grows_through: None,
         ),
+        // The steam drifter the player steers (P8, `ship_drifter.py`): never a static prop, so no walk
+        // class and no footprint, as the boats. Hull outline, draft, deck height and part pivots:
+        // docs/checkpoints/ship_drifter/handback/hull.json.
+        (
+            id: "ship_drifter",
+            label: Some(Boat),
+            rise: Building(floors: 2),
+            walk: None,
+            variants: [],
+            variant_weights: None,
+            verge_variant_weights: None,
+            hero_variants: [],
+            footprint: None,
+            ground_box: None,
+            fence: None,
+            posts: [],
+            declared_parts: None,
+            showcase: Placed,
+            perches: false,
+            herd: None,
+            rock_base: None,
+            floor_slots: [],
+            grows_through: None,
+        ),
         (
             id: "landing_stage",
             label: Some(Stage),

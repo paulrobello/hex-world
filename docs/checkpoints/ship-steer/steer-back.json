@@ -1,0 +1,23 @@
+[
+  {"cmd": "load", "path": "docs/checkpoints/ship-steer/bay.hexworld"},
+  {"cmd": "wait", "frames": 900},
+  {"cmd": "walk", "on": true, "pointer_lock": null},
+  {"cmd": "wait", "frames": 5},
+  {"cmd": "walk_to", "x": 18.2, "z": 10.6, "heading": 120, "pitch": -4},
+  {"cmd": "wait", "frames": 40},
+  {"cmd": "ride", "on": null},
+  {"cmd": "wait", "frames": 20},
+  {"cmd": "helm", "ahead": 0, "turn": 0},
+  {"cmd": "wait", "frames": 60},
+  {"cmd": "ride", "on": null},
+  {"cmd": "wait", "frames": 20},
+  {"cmd": "dump_state", "name": "ship-ashore"},
+  {"cmd": "screenshot", "name": "ship-ashore"},
+  {"cmd": "wait", "frames": 3},
+  {"cmd": "ride", "on": null},
+  {"cmd": "wait", "frames": 20},
+  {"cmd": "dump_state", "name": "ship-again"},
+  {"cmd": "screenshot", "name": "ship-again"},
+  {"cmd": "wait", "frames": 3},
+  {"cmd": "exit"}
+]

@@ -287,6 +287,8 @@ export type GameEvent =
   | { type: "boatStroke"; id: number; x: number; z: number }
   /** A sailing boat's boom crosses to the other side on a turn (a tack or a gybe): its id and world XZ. */
   | { type: "sailFlap"; id: number; x: number; z: number }
+  /** The steered ship's engine beats, once every second turn of her screw: her boat id and world XZ. */
+  | { type: "shipEngine"; id: number; x: number; z: number }
   /** A storm's lightning pulse began (P5): the audio layer's distant thunder, at the storm's intensity. */
   | { type: "thunder"; storm: number }
   /** A phase of a volcano's eruption started, at its cell and its vent's world XZ (m). Sent under reduced motion too. */
@@ -714,7 +716,7 @@ export type WalkBlocked = PropKind | "water" | "edge" | "steep";
 /** What the walker rides or E would board. */
 export type MountKind = "train" | "car" | "boat";
 
-export type BoatKindName = "rowing" | "sailing";
+export type BoatKindName = "rowing" | "sailing" | "ship";
 
 /** Why boarding, getting off, turning round or a `walk_step` aboard was refused. */
 export type RideRefusal =
@@ -729,6 +731,8 @@ export type RideRefusal =
   | "no_room"
   /** In a boat, no ground in reach to step onto. */
   | "no_shore"
+  /** In the ship, no ground near enough: she keeps farther off than a boat. */
+  | "no_shore_ship"
   /** No car here: another is in the way, its pieces are still loading, or cars turn in and out here. */
   | "road_busy"
   | "loading"
@@ -1221,6 +1225,7 @@ export const EVENT_FIELDS: { [K in GameEvent["type"]]: string[] } = {
   trainAtLineEnd: keys<EventOf<"trainAtLineEnd">>({ id: true, x: true, z: true }),
   boatStroke: keys<EventOf<"boatStroke">>({ id: true, x: true, z: true }),
   sailFlap: keys<EventOf<"sailFlap">>({ id: true, x: true, z: true }),
+  shipEngine: keys<EventOf<"shipEngine">>({ id: true, x: true, z: true }),
   thunder: keys<EventOf<"thunder">>({ storm: true }),
   eruption: keys<EventOf<"eruption">>({ q: true, r: true, x: true, z: true, phase: true }),
   photoExported: keys<EventOf<"photoExported">>({ name: true, width: true, height: true }),

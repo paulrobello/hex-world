@@ -28,7 +28,7 @@ button { font:inherit; font-size:13px; padding:6px 10px; border-radius:6px; bord
 measured on the WebM by <code>make audio-master</code>. Loop cues have a gapless Web Audio player that loops at the
 manifest loop points, as the game will; the plain player's <code>loop</code> attribute can gap between repeats in some browsers.
 Serve the repo root over http (<code>python3 -m http.server</code>) for the gapless player.</p>
-<p class=lead>Generation attempts logged: 128 of 128. No owner approval pending.</p>
+<p class=lead>Generation attempts logged: 132 of 132. Owner approval pending: ship-engine-2, ship-engine-3.</p>
 <h2>Round 14: new one-shot pools to audition</h2><p class=lead>Owner, 2026-12-27 (TMQ2 O1): footsteps for the townspeople and a few quiet street sounds, approved by the owner the same day (&quot;sounds approved&quot;).</p><h2>New one-shot pool: town-step (5 variants)</h2><p class=lead>One footstep each, five steps cut from one ElevenLabs take (town-step-5&#x27;s retake, attempt 128), high-passed at 70 Hz and gated. The game plays one as each foot of the three nearest walking townspeople lands, within 18 m of the camera, at level 0.6 and at each person&#x27;s own pitch. Approved by the owner 2026-12-27. The floor numbers are the owner's 2026-10-14 criterion: the quietest interior 50 ms windows at least 40 dB under the loudest, and not a hiss.</p><p><button onclick="randomVariant(this, 'town-step')">Play a random variant</button> <span class=meta data-now='town-step'></span></p><div class=grid data-pool='town-step'><div class=card><h3>town-step-2</h3>
 <p class=meta>ambience · 1 ch · decode · events: none (continuous emitter or bed)</p>
 <audio controls preload=none><source src="../../assets/audio/ambience/town-step-2.webm" type="audio/webm; codecs=opus"><source src="../../assets/audio/ambience/town-step-2.m4a" type="audio/mp4"></audio>
@@ -146,6 +146,32 @@ id <code>f947250a6bec3ade4980b85fa824d7e4</code> · <a href="ambience/town-stree
 <details><summary>Prompt and generation</summary><p>Two pigeons take off from a rooftop: a short burst of soft, feathery wing flaps, about one second, moving away and fading into silence. Natural and close to dry. No cooing, no other birds, no echo, no reverb, no wind, no voices, no music.</p><p>prompt influence 0.6</p>
 <p>ElevenLabs · eleven_text_to_sound_v2 · attempt 126 ·
 id <code>92f9c9e04c3583481395258d47811b2f</code> · <a href="ambience/town-street-4/town-street-4.mp3">source</a></p></details>
+</div></div><h2>Round 7: new one-shot pools to audition</h2><p class=lead>P8, a ship to steer (2026-12-28), under the owner&#x27;s standing approval for new sounds (2026-10-19). Waiting for the owner&#x27;s ear.</p><h2>New one-shot pool: ship-engine (2 variants)</h2><p class=lead> The floor numbers are the owner's 2026-10-14 criterion: the quietest interior 50 ms windows at least 40 dB under the loudest, and not a hiss.</p><p><button onclick="randomVariant(this, 'ship-engine')">Play a random variant</button> <span class=meta data-now='ship-engine'></span></p><div class=grid data-pool='ship-engine'><div class=card><h3>ship-engine-2</h3>
+<p class=meta>ambience · 1 ch · decode · events: none (continuous emitter or bed)</p>
+<audio controls preload=none><source src="../../assets/audio/ambience/ship-engine-2.webm" type="audio/webm; codecs=opus"><source src="../../assets/audio/ambience/ship-engine-2.m4a" type="audio/mp4"></audio>
+
+<div class=nums><span>length <b>1.00 s</b></span>
+<span>WebM <b>-16.3 LUFS</b> / <b>-1.6 dBTP</b></span>
+<span>m4a <b>-16.3</b> / <b>-2.0</b></span>
+<span>source <b>-35.7 LUFS</b></span>
+<span>runtime <b>29 KB</b></span></div>
+<p class=meta>limited 7.7 dB on 8.0% of 20 ms windows</p><div class=nums><span>webm floor <b>75.6 dB</b> under peak (pass), &lt;1.5k 84.0% · 1.5–9k 15.9% · &gt;9k 0.0%</span><span>m4a floor <b>75.5 dB</b> under peak (pass), &lt;1.5k 83.9% · 1.5–9k 16.1% · &gt;9k 0.0%</span></div><p class=meta>Use: One engine beat of the ship-engine pool: positional at the steered ship on each shipEngine event, within 3 hex steps of the camera focus, soft on the ambience bus, or on demand (hexWorld.audio.play). The runtime routes it (BOAT_CUES and boatStep in web/ui/src/audio-mix.ts), so it lists no event.</p>
+<details><summary>Prompt and generation</summary><p>Isolated recording of one single stroke of a slow marine steam engine below deck in a small wooden fishing boat: a dull padded thud and a faint sigh of steam, about half a second, then silence. Soft and low, not metallic. One stroke only, no repetition. Studio-quiet background, no water, no voices, no music, no hum.</p><p>prompt influence 0.6</p>
+<p>ElevenLabs · eleven_text_to_sound_v2 · attempt 130 ·
+id <code>007aad0d6f5c7794debbc9291b29f88c</code> · <a href="ambience/ship-engine-2/ship-engine-2.mp3">source</a></p></details>
+</div><div class=card><h3>ship-engine-3</h3>
+<p class=meta>ambience · 1 ch · decode · events: none (continuous emitter or bed)</p>
+<audio controls preload=none><source src="../../assets/audio/ambience/ship-engine-3.webm" type="audio/webm; codecs=opus"><source src="../../assets/audio/ambience/ship-engine-3.m4a" type="audio/mp4"></audio>
+
+<div class=nums><span>length <b>1.00 s</b></span>
+<span>WebM <b>-16.8 LUFS</b> / <b>-1.4 dBTP</b></span>
+<span>m4a <b>-16.9</b> / <b>-2.0</b></span>
+<span>source <b>-30.0 LUFS</b></span>
+<span>runtime <b>27 KB</b></span></div>
+<p class=meta>limited 9.8 dB on 4.0% of 20 ms windows</p><div class=nums><span>webm floor <b>44.4 dB</b> under peak (pass), &lt;1.5k 78.5% · 1.5–9k 21.4% · &gt;9k 0.0%</span><span>m4a floor <b>44.3 dB</b> under peak (pass), &lt;1.5k 78.2% · 1.5–9k 21.8% · &gt;9k 0.0%</span></div><p class=meta>Use: One engine beat of the ship-engine pool: positional at the steered ship on each shipEngine event, within 3 hex steps of the camera focus, soft on the ambience bus, or on demand (hexWorld.audio.play). The runtime routes it (BOAT_CUES and boatStep in web/ui/src/audio-mix.ts), so it lists no event.</p>
+<details><summary>Prompt and generation</summary><p>Close, isolated recording of one turn of an old compound steam engine on a small drifter: a soft deep knock followed at once by a quiet breathy chuff from the funnel, about half a second altogether, then silence. Gentle and mellow. A single beat, not a rhythm. Studio-quiet background, no wind, no voices, no music, no hum.</p><p>prompt influence 0.6</p>
+<p>ElevenLabs · eleven_text_to_sound_v2 · attempt 131 ·
+id <code>a34e176785f94991889f07cdc9f6ea2b</code> · <a href="ambience/ship-engine-3/ship-engine-3.mp3">source</a></p></details>
 </div></div><h2>Earlier one-shot pools</h2><h2>One-shot pool: shop-bell (3 variants)</h2><p class=lead>A small shop-door bell, one ElevenLabs take each, high-passed at 250 Hz. shop-bell-1 to -3 were retired by the owner (see each retiredNote); shop-bell-4 to -6 were approved 2026-12-24. Not on a timer: the game rings one 1.2 s after a car parks at a bakery (its door closes first), at the spot, within 3 hex steps of the focus, at level 0.35. The floor numbers are the owner's 2026-10-14 criterion: the quietest interior 50 ms windows at least 40 dB under the loudest, and not a hiss.</p><p><button onclick="randomVariant(this, 'shop-bell')">Play a random variant</button> <span class=meta data-now='shop-bell'></span></p><div class=grid data-pool='shop-bell'><div class=card><h3>shop-bell-4</h3>
 <p class=meta>ambience · 1 ch · decode · events: none (continuous emitter or bed)</p>
 <audio controls preload=none><source src="../../assets/audio/ambience/shop-bell-4.webm" type="audio/webm; codecs=opus"><source src="../../assets/audio/ambience/shop-bell-4.m4a" type="audio/mp4"></audio>

@@ -1,0 +1,13 @@
+[
+  {"cmd": "load", "path": "docs/checkpoints/ship-steer/bay.hexworld"},
+  {"cmd": "wait", "frames": 900},
+  {"cmd": "walk", "on": true, "pointer_lock": null},
+  {"cmd": "wait", "frames": 5},
+  {"cmd": "set_time_of_day", "hour": 22.0, "auto": false},
+  {"cmd": "walk_to", "x": 18.2, "z": 10.6, "heading": 120, "pitch": -2},
+  {"cmd": "wait", "frames": 40},
+  {"cmd": "dump_state", "name": "ship-beach-night"},
+  {"cmd": "screenshot", "name": "ship-beach-night"},
+  {"cmd": "wait", "frames": 3},
+  {"cmd": "exit"}
+]

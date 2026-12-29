@@ -1,11 +1,11 @@
 use super::*;
 use crate::{
-    boats::tests::{catalog, checkpoint_world, sea_world},
+    boats::tests::{bay_world, catalog, checkpoint_world, sea_world},
     boids::plan::Rng,
     play::PlayTile,
     walk::tests::world_at,
 };
-use hex_core::Axial;
+use hex_core::{Axial, World};
 
 fn scene(tiles: &[(i32, i32, &str, u8, u8)]) -> (BoatPlan, WalkGround) {
     let play: Vec<PlayTile> = tiles
@@ -22,7 +22,10 @@ fn scene(tiles: &[(i32, i32, &str, u8, u8)]) -> (BoatPlan, WalkGround) {
 }
 
 fn checkpoint() -> (BoatPlan, WalkGround) {
-    let w = checkpoint_world();
+    placed(checkpoint_world())
+}
+
+fn placed(w: World) -> (BoatPlan, WalkGround) {
     let tiles: Vec<(i32, i32, String, u8, u8)> = w
         .tiles()
         .iter()
@@ -195,11 +198,8 @@ fn bridges_falls_and_the_map_edge_stop_it() {
     let mut b = boat(BoatKind::Rowing, Vec2::ZERO, Vec2::X);
     run(&mut b, &s, AHEAD, 400);
     assert_eq!(b.stop, Some(Stop::Bridge), "{b:?}");
-    // Its bow at the bridge tile's edge, still pointing at it.
-    assert!(
-        b.pos.x > 11.0 && b.pos.x < 12.2 && b.heading.x > 0.99,
-        "{b:?}"
-    );
+    // Well into the bridge's tile (its edge is at 13.9 m), still pointing at the arch.
+    assert!(b.pos.x > 18.0 && b.heading.x > 0.99, "{b:?}");
     let mut b = boat(BoatKind::Rowing, Vec2::ZERO, -Vec2::X);
     run(&mut b, &s, AHEAD, 400);
     assert_eq!(b.stop, Some(Stop::Edge), "{b:?}");
@@ -214,6 +214,69 @@ fn bridges_falls_and_the_map_edge_stop_it() {
         run(&mut b, &s, AHEAD, 600);
         assert_eq!(b.stop, Some(Stop::Waterfall), "{b:?}");
         assert!((b.pos.x - x).abs() > 1.0, "{b:?}");
+    }
+}
+
+/// Boats come right up to a bridge from both sides, whichever way its tile is turned and whatever it
+/// carries: no part of the boat, its mast or its rowers' heads enters the stone, and the stem is
+/// within a metre of it. From there the way ashore is open.
+#[test]
+fn boats_stop_at_the_arch() {
+    for (tile, r) in [("river_road_bridge", 4.6f32), ("river_rail_bridge", 2.9)] {
+        for rot in 0..6u8 {
+            let river = edge_dir(rot);
+            let next = Axial::new(0, 0).neighbor(rot);
+            let back = Axial::new(0, 0).neighbor(rot + 3);
+            let tiles = [
+                (0, 0, tile, rot, 0),
+                (next.q, next.r, "river_straight", rot, 0),
+                (back.q, back.r, "river_straight", rot, 0),
+            ];
+            let s = scene(&tiles);
+            let arch = s.0.bridges[&Axial::new(0, 0)];
+            // The tile's own stone, turned as its piece is drawn.
+            let turn = hex_render::kit_runtime::piece_rotation(rot);
+            let id = format!("{tile}_center");
+            let stone: Vec<Vec3> = crate::walk::tests::mesh_tris(&id, "lod0")
+                .unwrap()
+                .iter()
+                .flat_map(|(t, _)| t.map(|p| turn * Vec3::from(p)))
+                .collect();
+            let n = arch.along.perp();
+            let reach = stone
+                .iter()
+                // Over the water: the road's own skirt lies wider on the banks.
+                .filter(|p| p.y > -0.5 && p.xz().dot(river.perp()).abs() < 4.6)
+                .map(|p| p.xz().dot(n).abs())
+                .fold(0.0, f32::max);
+            assert!(
+                (reach - r).abs() < 0.02 && arch.half == r,
+                "{tile} {rot} {reach}"
+            );
+            for kind in [BoatKind::Rowing, BoatKind::Sailing] {
+                let hull: Vec<Vec3> = crate::walk::tests::mesh_tris(kind.piece(), "lod0")
+                    .unwrap()
+                    .iter()
+                    .flat_map(|(t, _)| t.map(Vec3::from))
+                    .chain([seat(kind, 1.0), seat(kind, -1.0)])
+                    .collect();
+                for side in [1.0f32, -1.0] {
+                    let mut b = boat(kind, river * side * 22.0, -river * side);
+                    assert_eq!(afloat(&b, &s), (0.0, None));
+                    run(&mut b, &s, AHEAD, 600);
+                    assert_eq!(b.stop, Some(Stop::Bridge), "{tile} {rot} {b:?}");
+                    let gap = hull
+                        .iter()
+                        .map(|p| {
+                            let w = b.pos + b.heading * p.x + b.heading.perp() * p.z;
+                            w.dot(n).abs() - r
+                        })
+                        .fold(f32::MAX, f32::min);
+                    assert!((0.02..1.0).contains(&gap), "{tile} {rot} {kind:?} {gap}");
+                    assert!(b.ashore(&s.0, &s.1).is_some(), "{tile} {rot} {b:?}");
+                }
+            }
+        }
     }
 }
 
@@ -293,12 +356,15 @@ fn a_lying_boat_is_taken_and_left() {
                 ground: Some(&s.1),
                 taken: None,
             };
-            assert_eq!(w.in_reach(None, feet), Some((Some(b.id), b.kind)));
+            assert_eq!(w.in_reach(None, feet, Vec2::X), Some((Some(b.id), b.kind)));
             let own = Waters {
                 taken: Some(b.id),
                 ..w
             };
-            assert_eq!(own.in_reach(Some(&mine), feet), Some((None, b.kind)));
+            assert_eq!(
+                own.in_reach(Some(&mine), feet, Vec2::X),
+                Some((None, b.kind))
+            );
         }
         taken += 1;
     }
@@ -335,13 +401,39 @@ fn the_others_hold_for_the_players_hull() {
         }
         let (held, _) = at(&plan, id);
         assert!(plan.tick_around(Some(&me)).iter().all(|c| match c {
-            BoatCue::Stroke { id: i, .. } | BoatCue::SailFlap { id: i, .. } => *i != id,
+            BoatCue::Stroke { id: i, .. }
+            | BoatCue::Engine { id: i, .. }
+            | BoatCue::SailFlap { id: i, .. } => *i != id,
         }));
         assert_eq!(at(&plan, id).0, held);
         for _ in 0..100 {
             plan.tick();
         }
         assert!(at(&plan, id).0.distance(held) > 1.0, "boat {id} goes on");
+    }
+    // The ship too, across the way with her middle, her bow or her stern: she is longer than any boat.
+    for id in s.0.boats.iter().filter(|b| b.moving()).map(|b| b.id) {
+        for off in [-7.0, 0.0, 7.0] {
+            let mut plan = s.0.clone();
+            let at = |plan: &BoatPlan| plan.pose(plan.boats.iter().find(|b| b.id == id).unwrap());
+            let mut ahead = s.0.clone();
+            for _ in 0..300 {
+                ahead.tick();
+            }
+            let (p, h) = at(&ahead);
+            let me = PlayerBoat::at(BoatKind::Ship, p + h.perp() * off, h.perp(), None).hull();
+            let mut before = f32::MAX;
+            for _ in 0..900 {
+                let was = at(&plan).0;
+                plan.tick_around(Some(&me));
+                let b = plan.boats.iter().find(|b| b.id == id).unwrap();
+                let (q, k) = plan.pose(b);
+                let deep = overlap(&hull(b.kind, q, k, 0.0), &me.poly);
+                assert_eq!(deep, 0.0, "boat {id} in the ship, {off} m off her middle");
+                before = q.distance(was);
+            }
+            assert_eq!(before, 0.0, "boat {id} waits");
+        }
     }
     // The boat the player took lies still.
     let mut plan = s.0.clone();
@@ -360,6 +452,250 @@ fn the_others_hold_for_the_players_hull() {
     for (i, b) in plan.boats.iter().enumerate() {
         let want = if b.id == id { &was[i] } else { &alone.boats[i] };
         assert_eq!(b, want);
+    }
+}
+
+/// A bay: a sea of `ring` hexes with beaches along its north side where the rules put them.
+fn bay(ring: i32) -> Vec<(i32, i32, &'static str, u8, u8)> {
+    let mut t = vec![];
+    for q in -ring..=ring {
+        for r in 0..=ring {
+            if (q + r).abs() <= ring {
+                t.push((q, r, "ocean", 0u8, 0u8));
+            }
+        }
+    }
+    t
+}
+
+/// Where the ship lies she floats, a walker on dry sand reaches her and steps back ashore from her,
+/// and she turns end for end beside her berth. No other boat's way is barred by her.
+#[test]
+fn the_ship_lies_off_a_beach_in_reach() {
+    // Across the only beach there, a river comes out.
+    assert_eq!(checkpoint().0.ship, None);
+    let s = placed(bay_world());
+    let (p, h) = s.0.ship.expect("the bay holds her");
+    let w = Waters {
+        plan: &s.0,
+        ground: Some(&s.1),
+        taken: None,
+    };
+    let mut b = PlayerBoat::take(&s.0, Some(&s.1), SHIP).unwrap();
+    assert_eq!((b.kind, b.taken), (BoatKind::Ship, Some(SHIP)));
+    assert!(b.pos.distance(p) < 0.3 && afloat(&b, &s).0 <= 0.0, "{b:?}");
+    let feet = b.ashore(&s.0, &s.1).expect("a beach beside her");
+    assert_eq!(s.1.water_depth(feet.xz()), 0.0, "dry sand");
+    let to = (p - feet.xz()).normalize();
+    assert_eq!(
+        w.in_reach(None, feet, to),
+        Some((Some(SHIP), BoatKind::Ship))
+    );
+    // Up the sand too, facing her; turned away, the beach has a sailing boat.
+    let out = to;
+    let up = s.1.nearest_stand(feet.xz() - out * 3.0).unwrap();
+    assert_eq!(s.1.water_depth(up.xz()), 0.0);
+    assert_eq!(
+        w.in_reach(None, up, out),
+        Some((Some(SHIP), BoatKind::Ship))
+    );
+    assert_eq!(w.in_reach(None, up, -out), None);
+    // Not from across the bay, and never brought.
+    assert_ne!(
+        w.in_reach(None, feet + Vec3::X * 40.0, -Vec2::X),
+        Some((Some(SHIP), BoatKind::Ship))
+    );
+    // Away from the shore, on her port side: she can turn round there.
+    let mut turned = false;
+    for n in 0..1600 {
+        b.tick(
+            &s.0,
+            Some(&s.1),
+            Vec2::new(if n < 60 { 0.0 } else { -1.0 }, 0.5),
+        );
+        assert!(afloat(&b, &s).0 <= 0.0, "{b:?}");
+        turned |= b.heading.dot(h) < -0.95;
+    }
+    assert!(turned, "{b:?}");
+}
+
+/// Left elsewhere, she goes back to her berth when another boat is taken: none is brought onto it.
+#[test]
+fn no_boat_is_brought_onto_her_berth() {
+    let s = placed(bay_world());
+    let (p, h) = s.0.ship.unwrap();
+    let w = Waters {
+        plan: &s.0,
+        ground: Some(&s.1),
+        taken: Some(SHIP),
+    };
+    let hers = hull(BoatKind::Ship, p, h, 0.0);
+    let mut brought = 0;
+    for i in -12..=12 {
+        for j in -12..=0 {
+            let q = p + h * i as f32 - h.perp() * j as f32;
+            let Some(feet) = s.1.nearest_stand(q) else {
+                continue;
+            };
+            for a in 0..6 {
+                let ahead = Vec2::from_angle(a as f32 * std::f32::consts::FRAC_PI_3);
+                if let Some((kind, at, to)) = w.bring(feet, ahead) {
+                    brought += 1;
+                    assert_eq!(overlap(&hull(kind, at, to, 0.0), &hers), 0.0, "{at}");
+                }
+            }
+        }
+    }
+    assert!(brought > 50, "{brought}");
+}
+
+/// What finding her berth costs, on coasts with and without one:
+/// `cargo test --release -p hex-play --lib berth_cost -- --ignored --nocapture`.
+#[test]
+#[ignore = "a measurement"]
+fn berth_cost() {
+    // A long straight beach, and the same with no sea beyond it: no room for her.
+    for rows in [0, 6] {
+        let mut t = vec![];
+        for q in -60..=60 {
+            t.push(((1 - q), q, "beach", 0u8, 0u8));
+            for r in 0..rows {
+                t.push(((2 - q + r), q, "ocean", 0, 0));
+            }
+        }
+        let s = scene(&t);
+        let n = 20;
+        let clock = std::time::Instant::now();
+        for _ in 0..n {
+            std::hint::black_box(ship_berth(&s.0));
+        }
+        println!(
+            "{rows} rows, {} tiles: berth {:?}, {:.2} ms",
+            t.len(),
+            s.0.ship,
+            clock.elapsed().as_secs_f64() * 1000.0 / n as f64
+        );
+    }
+}
+
+/// She answers slowly: far heavier than the sailing boat, and she hardly turns at rest.
+#[test]
+fn the_ship_is_heavy() {
+    let mut s = (
+        BoatPlan::new(&sea_world(5), &catalog(), 1),
+        WalkGround::default(),
+    );
+    (s.0.boats, s.0.ship) = (vec![], None);
+    let turn_in = |kind: BoatKind, ahead: f32, secs: usize| {
+        let mut b = boat(kind, Vec2::ZERO, Vec2::X);
+        if ahead > 0.0 {
+            for _ in 0..300 {
+                b.tick(&s.0, None, AHEAD);
+                b.pos = Vec2::ZERO;
+            }
+        }
+        let h = b.heading;
+        for _ in 0..secs * 20 {
+            b.tick(&s.0, None, Vec2::new(1.0, ahead));
+            b.pos = Vec2::ZERO;
+        }
+        h.angle_to(b.heading)
+    };
+    assert!(turn_in(BoatKind::Ship, 0.0, 5) < 0.4);
+    assert!(turn_in(BoatKind::Ship, 1.0, 5) > 1.0);
+    let to = |kind: BoatKind, share: f32| {
+        let mut b = boat(kind, Vec2::ZERO, Vec2::X);
+        (0..).find(|_| {
+            b.tick(&s.0, None, AHEAD);
+            b.speed >= share * handling(kind).ahead
+        })
+    };
+    assert!(to(BoatKind::Ship, 0.95) > to(BoatKind::Sailing, 0.95).map(|t| 2 * t));
+    // The engine beats while it turns, and not at rest.
+    let mut b = boat(BoatKind::Ship, Vec2::ZERO, Vec2::X);
+    let beats = |b: &mut PlayerBoat, helm: Vec2| {
+        (0..200)
+            .flat_map(|_| b.tick(&s.0, None, helm))
+            .filter(|c| matches!(c, BoatCue::Engine { .. }))
+            .count()
+    };
+    assert!((7..=12).contains(&beats(&mut b, AHEAD)));
+    beats(&mut b, Vec2::ZERO);
+    assert_eq!(beats(&mut b, Vec2::ZERO), 0);
+}
+
+/// Wherever she is steered she stays afloat and can always get away again, by one helm or another.
+#[test]
+fn the_ship_never_wedges() {
+    let mut port = bay(4);
+    port.retain(|t| (t.0, t.1) != (0, 1));
+    port.push((0, 1, "harbor", 0, 0));
+    let scenes = [
+        ("checkpoint", checkpoint()),
+        ("bay world", placed(bay_world())),
+        ("harbour", scene(&port)),
+        ("bay", scene(&bay(3))),
+    ];
+    let mut rng = Rng(11);
+    for (name, s) in &scenes {
+        let cells: Vec<Axial> = s.0.cells.keys().copied().collect();
+        let mut done = 0;
+        for _ in 0..2000 {
+            if done == 5 {
+                break;
+            }
+            let c = cells[(rng.next_u64() % cells.len() as u64) as usize];
+            let p = Vec2::from(c.to_world(HEX_RADIUS))
+                + Vec2::new(rng.unit() - 0.5, rng.unit() - 0.5) * 20.0;
+            let mut b = boat(
+                BoatKind::Ship,
+                p,
+                Vec2::from_angle(rng.unit() * std::f32::consts::TAU),
+            );
+            if afloat(&b, s).0 > 0.0 {
+                continue;
+            }
+            done += 1;
+            for _ in 0..12 {
+                let pick = |v: u64| [-1.0f32, 0.0, 1.0, 1.0][(v % 4) as usize];
+                let helm = Vec2::new(pick(rng.next_u64()), pick(rng.next_u64()));
+                for _ in 0..(60 + rng.next_u64() % 160) {
+                    b.tick(&s.0, Some(&s.1), helm);
+                }
+                let (t, why) = afloat(&b, s);
+                assert!(t <= 0.0, "{name} {t} {why:?} at {b:?}");
+                let helms = [
+                    (0.0, 1.0),
+                    (0.0, -1.0),
+                    (1.0, 1.0),
+                    (-1.0, 1.0),
+                    (1.0, -1.0),
+                    (-1.0, -1.0),
+                ];
+                let out = helms.iter().any(|&(x, y)| {
+                    let mut c = b.clone();
+                    (0..900).any(|_| {
+                        c.tick(&s.0, Some(&s.1), Vec2::new(x, y));
+                        c.pos.distance(b.pos) > 3.0
+                    })
+                });
+                assert!(out, "{name} stuck at {b:?}");
+            }
+        }
+        assert!(done > 0, "{name}: no room");
+    }
+}
+
+/// The outline she steers by is her mesh's: nothing of the hull or its rigging near the water or at
+/// the rail reaches past it.
+#[test]
+fn the_ships_outline_holds_her_hull() {
+    let tris = crate::walk::tests::mesh_tris("ship_drifter", "lod0").unwrap();
+    let poly = hull(BoatKind::Ship, Vec2::ZERO, Vec2::X, 0.03);
+    for p in tris.iter().flat_map(|(t, _)| t.map(Vec3::from)) {
+        if p.y > -0.2 && p.y < 2.0 {
+            assert_eq!(distance(&poly, p.xz()), 0.0, "{p} past the rail");
+        }
     }
 }
 

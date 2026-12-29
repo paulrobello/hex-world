@@ -695,6 +695,11 @@ pub fn publish_boat_cues(mut cues: ResMut<hex_play::boats::BoatCues>) {
                 x: at.x,
                 z: at.y,
             },
+            BoatCue::Engine { id, at } => GameEvent::ShipEngine {
+                id,
+                x: at.x,
+                z: at.y,
+            },
         };
         crate::game::publish_event(&e);
     }

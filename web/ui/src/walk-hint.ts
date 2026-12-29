@@ -1,6 +1,7 @@
 // What the walk hint says: its first line and its keys, for the walker's state. Free of the DOM so
 // Node tests read it directly.
 import type {
+  BoatKindName,
   BoatStop,
   CarLost,
   DriveExit,
@@ -45,6 +46,7 @@ const IN_CAR: Lines = {
 
 const IN_BOAT: Lines = {
   no_shore: "No shore in reach to step onto",
+  no_shore_ship: "Bring the ship closer to a beach or quay",
 };
 
 const ON_FOOT: Lines = {
@@ -112,9 +114,15 @@ const STOPPED: Partial<Record<BoatStop, string>> = {
 /** What stops the boat, where the player cannot see it plainly; a shore or another boat speaks for itself. */
 const boatLine = ({ stop, ahead }: SteeredBoat): string | null => (stop && ahead ? (STOPPED[stop] ?? null) : null);
 
-const boatKeys = (kind: SteeredBoat["kind"] | undefined): readonly HintKey[] => [
-  ["W", kind === "sailing" ? "sail" : "row"],
-  ["S", "back"],
+const BOAT: Record<BoatKindName, { ahead: string; take: string }> = {
+  rowing: { ahead: "row", take: "row a boat" },
+  sailing: { ahead: "sail", take: "sail a boat" },
+  ship: { ahead: "ahead", take: "board the ship" },
+};
+
+const boatKeys = (kind: BoatKindName = "rowing"): readonly HintKey[] => [
+  ["W", BOAT[kind].ahead],
+  ["S", kind === "ship" ? "astern" : "back"],
   ["A D", "turn"],
   ["E", "go ashore"],
   ["P", "photo"],
@@ -145,7 +153,7 @@ export function walkHint(
     ["Space", "hop"],
     ["P", "photo"],
   ];
-  if (walk?.boards === "boat") keys.unshift(["E", walk.boards_boat === "sailing" ? "sail a boat" : "row a boat"]);
+  if (walk?.boards === "boat") keys.unshift(["E", BOAT[walk.boards_boat ?? "rowing"].take]);
   else if (walk?.boards) keys.unshift(["E", walk.boards === "car" ? "drive a car" : "board the train"]);
   return { line: look, keys };
 }

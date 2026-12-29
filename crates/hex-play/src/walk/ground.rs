@@ -407,7 +407,7 @@ impl WalkGround {
             .cloned()
             .collect();
         let falls = crate::water::tiles::waterfalls(&shown, catalog);
-        for piece in ["boat_rowing", "boat_sail", "landing_stage"] {
+        for piece in ["boat_rowing", "boat_sail", "ship_drifter", "landing_stage"] {
             out.boat_shapes
                 .insert(piece.to_owned(), Arc::new(shape_of(piece)));
         }

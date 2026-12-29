@@ -188,7 +188,7 @@ fn every_collider_piece_has_a_label() {
         .chain(footprint_obstacles().iter().map(|o| o.part.as_str()));
     let pieces: Vec<&str> = obstacles()
         .chain(parts)
-        .chain(["boat_rowing", "boat_sail", "landing_stage"])
+        .chain(["boat_rowing", "boat_sail", "ship_drifter", "landing_stage"])
         .collect();
     for piece in pieces {
         let label = prop_kind(piece);

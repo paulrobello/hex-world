@@ -1,7 +1,8 @@
 //! Steering a boat from walk mode (PRD P8): the third [`Mount`] of [`crate::ride`], over the boat in
 //! [`hex_play::boats::player`]. E (or `ride`) takes the boat in reach, else brings one to the bank:
 //! a rowing boat on a river, a sailing boat on the sea. W and S row or sail ahead and astern, A and
-//! D turn, held.
+//! D turn, held. The ship is boarded and steered the same way, from her wheelhouse, but only where
+//! she lies ([`hex_play::boats::player::ship_berth`]).
 //!
 //! The boat outlives the ride: left at a bank it lies there, to be taken again, until walk mode ends
 //! or another is taken.
@@ -80,7 +81,10 @@ fn cm(v: f32) -> f64 {
 
 /// The boat in reach of the walker.
 pub fn in_reach(boats: &Boats, w: &Walker, ground: &WalkGround) -> Option<BoatOffer> {
-    let (id, kind) = boats.waters(ground).in_reach(boats.player(), w.feet)?;
+    let (ahead, _) = walk::axes(w.yaw);
+    let (id, kind) = boats
+        .waters(ground)
+        .in_reach(boats.player(), w.feet, ahead)?;
     Some(BoatOffer::InReach(id, kind))
 }
 
@@ -104,7 +108,7 @@ pub fn at_bank(
         *bank = Bank {
             asked: Some((w.feet, w.yaw, ground.revision)),
             offer: waters
-                .lying(boats.player(), w.feet)
+                .lying(boats.player(), w.feet, ahead)
                 .map(|(id, kind)| BoatOffer::InReach(id, kind))
                 .or_else(|| waters.bring(w.feet, ahead).map(|b| BoatOffer::Brought(b.0))),
             age: 0,
@@ -175,7 +179,7 @@ pub fn steer_on(
                         info!("helm: ashore at {feet}");
                         return;
                     }
-                    None => refuse(s, "no_shore"),
+                    None => refuse(s, no_shore(boats)),
                 }
             }
             WalkRequest::Ride(RideRequest::Board) | WalkRequest::Step { .. } => {
@@ -238,6 +242,14 @@ pub fn steer_on(
         stop: b.stop.map(Stop::name),
     });
     s.mount = Some(Mount::Boat(*r));
+}
+
+/// Why nobody can go ashore here: the ship keeps farther off than a boat.
+fn no_shore(boats: &Boats) -> &'static str {
+    match boats.player().map(|b| b.kind) {
+        Some(BoatKind::Ship) => "no_shore_ship",
+        _ => "no_shore",
+    }
 }
 
 fn set_pitch(r: &mut BoatRide, pitch: Option<f32>) {
@@ -587,7 +599,12 @@ mod tests {
             let w = (0..400)
                 .map(|k| p + Vec2::new((k % 20) as f32 - 10.0, (k / 20) as f32 - 10.0) * 0.7)
                 .filter_map(|q| Some(Vec3::new(q.x, ground.stand(q).ok()?, q.y)))
-                .filter(|f| boats.waters(ground).in_reach(Some(&b), *f).is_some())
+                .filter(|f| {
+                    boats
+                        .waters(ground)
+                        .in_reach(Some(&b), *f, -Vec2::Y)
+                        .is_some()
+                })
                 .collect::<Vec<_>>();
             (w, b)
         };

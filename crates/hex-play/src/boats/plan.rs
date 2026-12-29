@@ -35,7 +35,7 @@
 use std::collections::{BTreeMap, BTreeSet};
 
 use bevy::math::Vec2;
-use hex_core::{Axial, HEX_RADIUS, NetworkKind, TileCatalog, TileDef, cell_seed};
+use hex_core::{Axial, Endpoint, HEX_RADIUS, NetworkKind, TileCatalog, TileDef, cell_seed};
 
 use super::player;
 use crate::{
@@ -43,7 +43,8 @@ use crate::{
     harbor,
     play::PlayTile,
     water::tiles::{
-        CellWater, Coastline, PLUNGE_R, RiverEnd, WaterKind, oriented_rivers, pool_set_out,
+        CellWater, Coastline, PLUNGE_R, RiverEnd, WaterKind, edge_dir, oriented_rivers,
+        pool_set_out,
     },
 };
 
@@ -107,6 +108,8 @@ pub const STAGE_D: f32 = 4.0;
 pub enum BoatKind {
     Rowing,
     Sailing,
+    /// The steam drifter: only the player's ([`BoatPlan::ship`]).
+    Ship,
 }
 
 impl BoatKind {
@@ -114,6 +117,7 @@ impl BoatKind {
         match self {
             BoatKind::Rowing => "boat_rowing",
             BoatKind::Sailing => "boat_sail",
+            BoatKind::Ship => "ship_drifter",
         }
     }
 
@@ -121,7 +125,53 @@ impl BoatKind {
         match self {
             BoatKind::Rowing => "rowing",
             BoatKind::Sailing => "sailing",
+            BoatKind::Ship => "ship",
         }
+    }
+}
+
+/// The stone of a bridge over a river: a strip through its tile's centre, `half` metres to either side
+/// of the road or track it carries.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Arch {
+    pub centre: Vec2,
+    /// Unit, along the road or track.
+    pub along: Vec2,
+    pub half: f32,
+}
+
+/// The faces of the bridges' causeways from their centre lines (m): `_river_bridge.py` and
+/// `_rail_bridge.py` `W` (`the_arches_are_the_bridges_stone`).
+const ROAD_ARCH: f32 = 4.6;
+const RAIL_ARCH: f32 = 2.9;
+
+impl Arch {
+    fn of(cell: Axial, def: &TileDef, rotation: u8) -> Option<Arch> {
+        if !bridge(def) {
+            return None;
+        }
+        let n = def
+            .networks
+            .iter()
+            .find(|n| matches!(n.kind, NetworkKind::Road | NetworkKind::Rail))?;
+        let Endpoint::Edge(e) = n.from else {
+            return None;
+        };
+        Some(Arch {
+            centre: Vec2::from(cell.to_world(HEX_RADIUS)),
+            along: edge_dir(e + rotation),
+            half: if n.kind == NetworkKind::Road {
+                ROAD_ARCH
+            } else {
+                RAIL_ARCH
+            },
+        })
+    }
+
+    /// Its outline over its own tile, convex.
+    pub fn outline(&self) -> [Vec2; 4] {
+        let (a, n) = (self.along * HEX_RADIUS, self.along.perp() * self.half);
+        [a - n, a + n, n - a, -a - n].map(|p| self.centre + p)
     }
 }
 
@@ -718,6 +768,8 @@ pub enum BoatCue {
     Stroke { id: u64, at: Vec2 },
     /// The boom crosses sides on a turn.
     SailFlap { id: u64, at: Vec2 },
+    /// A ship's engine turns over.
+    Engine { id: u64, at: Vec2 },
 }
 
 /// A world's boats: derived from its tiles and seed.
@@ -729,8 +781,12 @@ pub struct BoatPlan {
     pub routes: Vec<Line>,
     pub stages: Vec<Stage>,
     pub boats: Vec<Boat>,
-    /// The bridge tiles over the rivers: too low for a boat ([`bridge`]).
-    pub bridges: BTreeSet<Axial>,
+    /// The bridges over the rivers, too low for a boat, by tile.
+    pub bridges: BTreeMap<Axial, Arch>,
+    /// Where the player's ship lies at anchor off a beach: its position and heading
+    /// ([`player::ship_berth`]). It is none of [`Self::boats`]: nobody else steers it, and their
+    /// ids, draws and routes are as they were without it.
+    pub ship: Option<(Vec2, Vec2)>,
     /// Ticks run.
     pub ticks: u64,
 }
@@ -786,8 +842,10 @@ impl BoatPlan {
             cells: cells.clone(),
             bridges: cells
                 .iter()
-                .filter(|(_, w)| catalog.get(&w.tile.tile).is_some_and(bridge))
-                .map(|(c, _)| *c)
+                .filter_map(|(c, w)| {
+                    let def = catalog.get(&w.tile.tile)?;
+                    Some((*c, Arch::of(*c, def, w.tile.rotation)?))
+                })
                 .collect(),
             runs,
             ..Default::default()
@@ -939,6 +997,7 @@ impl BoatPlan {
                 rowing += 1;
             }
         }
+        plan.ship = player::ship_berth(&plan);
         plan
     }
 

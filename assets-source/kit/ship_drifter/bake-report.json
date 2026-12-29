@@ -1,0 +1,304 @@
+{
+  "aoDistanceM": 0.6,
+  "blender": "5.2.2 LTS",
+  "channels": {
+    "albedo": {
+      "colorspace": "srgb",
+      "size": 2048
+    },
+    "masks": {
+      "colorspace": "linear",
+      "size": 1024
+    },
+    "normal": {
+      "colorspace": "linear",
+      "size": 1024
+    },
+    "orm": {
+      "colorspace": "linear",
+      "size": 1024
+    }
+  },
+  "colourIslandPxPerM": 28.02798199935569,
+  "colourSource": "numpy paint of the trim rows (no colour bake)",
+  "device": "CPU",
+  "geometry": {
+    "beamM": 4.70688009262085,
+    "bow": "+x",
+    "deckZ": {
+      "-1": 0.812,
+      "-3": 0.83,
+      "-5": 0.92,
+      "-7": 1.082,
+      "0": 0.83,
+      "1": 0.865,
+      "3": 0.99,
+      "5": 1.185,
+      "7": 1.45
+    },
+    "draftM": 1.5199999809265137,
+    "foremastTopM": 9.0,
+    "funnelTopM": 6.0,
+    "hullLengthM": 16.0,
+    "lengthOverallM": 16.192660331726074,
+    "outline": {
+      "railHalf": [
+        [
+          8.0,
+          0.0
+        ],
+        [
+          7.727,
+          0.204
+        ],
+        [
+          6.928,
+          0.647
+        ],
+        [
+          5.657,
+          1.233
+        ],
+        [
+          4.0,
+          1.795
+        ],
+        [
+          2.071,
+          2.184
+        ],
+        [
+          0.0,
+          2.335
+        ],
+        [
+          -2.071,
+          2.333
+        ],
+        [
+          -4.0,
+          2.26
+        ],
+        [
+          -5.657,
+          2.017
+        ],
+        [
+          -6.928,
+          1.54
+        ],
+        [
+          -7.727,
+          0.851
+        ],
+        [
+          -8.0,
+          0.0
+        ]
+      ],
+      "waterlineHalf": [
+        [
+          7.96,
+          0.008
+        ],
+        [
+          7.72,
+          0.068
+        ],
+        [
+          6.96,
+          0.317
+        ],
+        [
+          5.76,
+          0.778
+        ],
+        [
+          4.16,
+          1.386
+        ],
+        [
+          2.36,
+          1.936
+        ],
+        [
+          0.4,
+          2.161
+        ],
+        [
+          -1.56,
+          2.178
+        ],
+        [
+          -3.4,
+          2.129
+        ],
+        [
+          -4.96,
+          1.852
+        ],
+        [
+          -6.16,
+          1.317
+        ],
+        [
+          -6.92,
+          0.64
+        ],
+        [
+          -7.16,
+          0.19
+        ]
+      ]
+    },
+    "topM": 9.0,
+    "waterlineZ": 0.0,
+    "wheelhouse": {
+      "eye": [
+        -0.8500000238418579,
+        0.0,
+        2.950000047683716
+      ],
+      "floorZ": 1.3,
+      "headZ": 3.2,
+      "outside": [
+        -1.75,
+        0.3,
+        -1.0,
+        1.0
+      ],
+      "pillarM": 0.085,
+      "sillZ": 2.34
+    }
+  },
+  "lod2Drops": {
+    "ship_drifter_lamp_glass": "the wheelhouse lamp's glass is 0.1 m across and inside the closed house: under a pixel (0.31 m) at 400 m"
+  },
+  "lodTris": [
+    3906,
+    1127,
+    421
+  ],
+  "marginPx": 2,
+  "maskStats": {
+    "aoLowTexels": 16057,
+    "aoMeanBySlot": {
+      "ship_drifter_buff": 0.698,
+      "ship_drifter_hull": 0.894,
+      "ship_drifter_iron": 0.661,
+      "ship_drifter_lamp_glass": 0.465,
+      "ship_drifter_red": 0.813,
+      "ship_drifter_sail": 0.987,
+      "ship_drifter_white": 0.955
+    }
+  },
+  "parts": {
+    "propeller": {
+      "axisLocal": [
+        1,
+        0,
+        0
+      ],
+      "kind": "propeller",
+      "pivotBlender": [
+        -6.5,
+        0.0,
+        -0.9300000071525574
+      ]
+    },
+    "rudder": {
+      "axisLocal": [
+        0,
+        0,
+        1
+      ],
+      "kind": "rudder",
+      "pivotBlender": [
+        -6.95,
+        0,
+        0
+      ],
+      "swingDeg": 35
+    },
+    "wheel": {
+      "axisLocal": [
+        1,
+        0,
+        0
+      ],
+      "kind": "wheel",
+      "pivotBlender": [
+        -0.20000000298023224,
+        0.0,
+        2.0999999046325684
+      ]
+    }
+  },
+  "receiverSignature": "e141afb137fdeef01d5f208198731a88e92cb1cfdd150ec6e89dd1d6e872b1b0",
+  "samples": 64,
+  "skipped": false,
+  "texelDensityPxPerM": {
+    "ship_drifter_buff": {
+      "median": 28.0,
+      "min": 22.6,
+      "p05": 24.3
+    },
+    "ship_drifter_hull": {
+      "median": 28.1,
+      "min": 20.9,
+      "p05": 24.9
+    },
+    "ship_drifter_iron": {
+      "median": 28.0,
+      "min": 23.1,
+      "p05": 24.5
+    },
+    "ship_drifter_lamp_glass": {
+      "median": 28.0,
+      "min": 22.5,
+      "p05": 23.2
+    },
+    "ship_drifter_planks": {
+      "median": 270.0,
+      "min": 234.5,
+      "p05": 243.2
+    },
+    "ship_drifter_red": {
+      "median": 28.0,
+      "min": 22.6,
+      "p05": 25.3
+    },
+    "ship_drifter_sail": {
+      "median": 28.3,
+      "min": 25.6,
+      "p05": 26.1
+    },
+    "ship_drifter_white": {
+      "median": 28.8,
+      "min": 23.3,
+      "p05": 25.5
+    }
+  },
+  "view": {
+    "aheadHitM": {
+      "-10": 4.56,
+      "-15": 4.64,
+      "-2": 4.49,
+      "-20": 4.41,
+      "-25": 3.86,
+      "-30": 0.74,
+      "-4": 4.5,
+      "-6": 4.51,
+      "-8": 4.53,
+      "0": 4.49
+    },
+    "ceilingOverFloorM": 2.09,
+    "clearAtEyeM": 0.84,
+    "clearOverWaistM": 0.638,
+    "houseShareOfForwardView": 0.28,
+    "mastDegAtHorizon": [
+      -1.4,
+      1.4
+    ]
+  }
+}

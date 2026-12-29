@@ -1,0 +1,120 @@
+{
+  "command": [
+    "target/release/hex-world",
+    "--script",
+    "docs/checkpoints/ship-steer/steer-trip.json",
+    "--size",
+    "1600x1000",
+    "--seed",
+    "1",
+    "--fps",
+    "off",
+    "--tilt",
+    "off",
+    "--scenario",
+    "play",
+    "--clock",
+    "fixed",
+    "--water_clock",
+    "fixed"
+  ],
+  "env": {},
+  "attempts": [
+    {
+      "load_before": [
+        8.89,
+        7.55,
+        8.91
+      ],
+      "exit": 0,
+      "timed_out": false,
+      "seconds": 75.6,
+      "load_after": [
+        3.81,
+        6.27,
+        8.29
+      ],
+      "frames": {
+        "ship-offer": {
+          "mean": 0.3004,
+          "luma": 0.2972,
+          "contrast": 0.1306,
+          "problem": null
+        },
+        "ship-turned-away": {
+          "mean": 0.4911,
+          "luma": 0.5047,
+          "contrast": 0.044,
+          "problem": null
+        },
+        "ship-aboard": {
+          "mean": 0.2162,
+          "luma": 0.2192,
+          "contrast": 0.1311,
+          "problem": null
+        },
+        "ship-wheel": {
+          "mean": 0.1938,
+          "luma": 0.1993,
+          "contrast": 0.1563,
+          "problem": null
+        },
+        "ship-ahead": {
+          "mean": 0.2123,
+          "luma": 0.2137,
+          "contrast": 0.1316,
+          "problem": null
+        },
+        "ship-deck-down": {
+          "mean": 0.2095,
+          "luma": 0.2131,
+          "contrast": 0.1809,
+          "problem": null
+        },
+        "ship-deck-port": {
+          "mean": 0.2132,
+          "luma": 0.2172,
+          "contrast": 0.108,
+          "problem": null
+        },
+        "ship-deck-starboard": {
+          "mean": 0.2669,
+          "luma": 0.2753,
+          "contrast": 0.111,
+          "problem": null
+        },
+        "ship-aft": {
+          "mean": 0.2718,
+          "luma": 0.2745,
+          "contrast": 0.0454,
+          "problem": null
+        },
+        "ship-no-shore": {
+          "mean": 0.2107,
+          "luma": 0.2122,
+          "contrast": 0.1451,
+          "problem": null
+        },
+        "ship-turning": {
+          "mean": 0.2234,
+          "luma": 0.2288,
+          "contrast": 0.1262,
+          "problem": null
+        },
+        "ship-wheel-over": {
+          "mean": 0.2087,
+          "luma": 0.2159,
+          "contrast": 0.125,
+          "problem": null
+        },
+        "ship-astern": {
+          "mean": 0.2142,
+          "luma": 0.2194,
+          "contrast": 0.1299,
+          "problem": null
+        }
+      },
+      "problems": []
+    }
+  ]
+}

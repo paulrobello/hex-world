@@ -18,7 +18,7 @@ Filed by the hex-world /dbl session (claude-4086@macdaddy).
 
 ## Steering the ship (2026-12-28)
 
-Page https://artifacts.pardev.net/a/01a2bf854998745ba9074cca333baf57. Card `01a2be3f7aaf`. **Waiting for the owner.**
+Page https://artifacts.pardev.net/a/01a2bf854998745ba9074cca333baf57. Card `01a2be3f7aaf`. **Answered by the owner on 2026-12-28: "approved both, engine sounds approved", taken as O1 for all.**
 
 - **SHQ1.** Merge? O1 once every check passes and the frame rate is measured (recommended) / O2 change something first.
 - **SHQ2.** The wheelhouse is nearly black by day with the sun ahead. O1 leave it (recommended) / O2 brighter inside.
@@ -29,7 +29,7 @@ Page https://artifacts.pardev.net/a/01a2bf854998745ba9074cca333baf57. Card `01a2
 
 ## River, spring, beach and seabed stones (2026-12-28)
 
-Page https://artifacts.pardev.net/a/01a2bf8547b6746793b66b2c7f8ca569. Card `01a2be3f7e0c`. **Waiting for the owner.**
+Page https://artifacts.pardev.net/a/01a2bf8547b6746793b66b2c7f8ca569. Card `01a2be3f7e0c`. **Answered by the owner on 2026-12-28: "approved both, engine sounds approved", taken as O1 for all.**
 
 - **STR1.** River and spring stones. O1 approve (recommended) / O2 change something.
 - **STR2.** Beach pebbles. O1 approve (recommended) / O2 change something.

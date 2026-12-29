@@ -1790,6 +1790,62 @@
       "creditsCharged": 60,
       "subscriptionDelta": 0,
       "file": "assets-source/audio/ambience/town-step-5/town-step-5.mp3"
+    },
+    {
+      "n": 129,
+      "cueId": "ship-engine-1",
+      "requestedAt": "2026-12-29T01:46:47+00:00",
+      "reason": "first take",
+      "creditsBefore": 11732,
+      "status": "ok",
+      "httpStatus": 200,
+      "generationId": "05a64f649df717bf64f72da7464bb300",
+      "creditsAfter": 11732,
+      "creditsCharged": 10,
+      "subscriptionDelta": 0,
+      "file": "assets-source/audio/ambience/ship-engine-1/ship-engine-1.mp3"
+    },
+    {
+      "n": 130,
+      "cueId": "ship-engine-2",
+      "requestedAt": "2026-12-29T01:46:50+00:00",
+      "reason": "first take",
+      "creditsBefore": 11732,
+      "status": "ok",
+      "httpStatus": 200,
+      "generationId": "007aad0d6f5c7794debbc9291b29f88c",
+      "creditsAfter": 11732,
+      "creditsCharged": 10,
+      "subscriptionDelta": 0,
+      "file": "assets-source/audio/ambience/ship-engine-2/ship-engine-2.mp3"
+    },
+    {
+      "n": 131,
+      "cueId": "ship-engine-3",
+      "requestedAt": "2026-12-29T01:46:54+00:00",
+      "reason": "first take",
+      "creditsBefore": 11732,
+      "status": "ok",
+      "httpStatus": 200,
+      "generationId": "a34e176785f94991889f07cdc9f6ea2b",
+      "creditsAfter": 11732,
+      "creditsCharged": 10,
+      "subscriptionDelta": 0,
+      "file": "assets-source/audio/ambience/ship-engine-3/ship-engine-3.mp3"
+    },
+    {
+      "n": 132,
+      "cueId": "ship-engine-1",
+      "requestedAt": "2026-12-29T01:47:07+00:00",
+      "reason": "first take held 100% of its power under 300 Hz, silent on laptop speakers",
+      "creditsBefore": 11732,
+      "status": "ok",
+      "httpStatus": 200,
+      "generationId": "e03067cec8140102cda15eca27783afc",
+      "creditsAfter": 11732,
+      "creditsCharged": 10,
+      "subscriptionDelta": 0,
+      "file": "assets-source/audio/ambience/ship-engine-1/ship-engine-1.mp3"
     }
   ]
 }
