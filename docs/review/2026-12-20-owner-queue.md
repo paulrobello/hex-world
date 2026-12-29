@@ -16,6 +16,12 @@ Two items for Paul. Each names a recommended option.
 
 Filed by the hex-world /dbl session (claude-4086@macdaddy).
 
+## Oars and bank stones (2026-12-28)
+
+Page https://artifacts.pardev.net/a/01a2c0181ce97619b2e5c9995b403e16. Card `01a2bffc0338`. **Waiting for the owner.**
+
+- **OAR1.** Rowing boats bring their oars in past bank stones, and turn tighter at a river's end beside one. O1 approve (recommended) / O2 change something.
+
 ## Steering the ship (2026-12-28)
 
 Page https://artifacts.pardev.net/a/01a2bf854998745ba9074cca333baf57. Card `01a2be3f7aaf`. **Answered by the owner on 2026-12-28: "approved both, engine sounds approved", taken as O1 for all.**
