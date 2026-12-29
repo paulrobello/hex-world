@@ -16,6 +16,14 @@ Two items for Paul. Each names a recommended option.
 
 Filed by the hex-world /dbl session (claude-4086@macdaddy).
 
+## Birds reworked for close range (2026-12-28)
+
+Page https://artifacts.pardev.net/a/01a2c0c8eb4e70e09431327a04e87923. Card `01a2be3f7e0c`. **Waiting for the owner.**
+
+- **BCR1.** The gull, goldfinch and starling as reworked, the perched gull on pink legs. O1 approve and merge once the checks pass (recommended) / O2 change something.
+- **BCQ1.** The starling's rust breast meets the blue head in a slope, not a hard step. O1 keep the slope (recommended) / O2 bring back the step.
+- **BCQ2.** The gull's bill is slimmer at the face. O1 keep (recommended) / O2 the heavier bill.
+
 ## Birds, fish, people and tunnels up close (2026-12-28)
 
 Page https://artifacts.pardev.net/a/01a2c04127e577a387f3a191d9980d0c. Card `01a2be3f7e0c`. **Answered by the owner on 2026-12-28: "all approved", taken as O1 for all.**
