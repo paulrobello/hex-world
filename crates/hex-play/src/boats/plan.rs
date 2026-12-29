@@ -15,6 +15,9 @@
 //!   up the other, tangent to both. A rower reaching [`JUNCTION_D`] short of the node takes a
 //!   seeded link onto another arm, never back up its own. Runs joined by links form a river
 //!   system, and each system holds at most one moving rowing boat, so no two meet at a node.
+//! - **Oars.** A rower trails its oars past a mooring, and past a stone on the bank within their
+//!   reach ([`oars_foul`]). Where a stone would meet even the trailed oars as it turns back, it
+//!   turns in the [`TIGHT_LANE`]; otherwise its route is the same either way.
 //! - **Sailing boats** sail closed routes over sea water (ocean tiles, and coast and mouth tiles at
 //!   least [`SAIL_S`] seaward of the coastline: the 0.45 m of water a 0.32 m keel needs, runtime
 //!   notes), every point of a route with a [`SAIL_CLEAR`] disc of such water round it. A harbour
@@ -42,6 +45,7 @@ use crate::{
     boids::plan::{FishWorld, Rng, cell_at},
     harbor,
     play::PlayTile,
+    walk::WalkGround,
     water::tiles::{
         CellWater, Coastline, PLUNGE_R, RiverEnd, WaterKind, edge_dir, oriented_rivers,
         pool_set_out,
@@ -83,6 +87,18 @@ pub const PASS_ZONE: f32 = 7.5;
 pub const PASS_LANE: f32 = 1.5;
 /// Seconds to swing the oars between rowing and trailing.
 pub const TRAIL_SECONDS: f32 = 1.0;
+/// The water one oar's stroke and its swing to trailing cover, in the boat's frame: from the
+/// rowlock out to the blade's tip, and from the catch ahead to the trailed blade astern (m).
+pub const OAR_OUT: (f32, f32) = (0.68, 2.46);
+pub const OAR_ALONG: (f32, f32) = (-1.95, 0.9);
+/// The water a trailed oar covers, as [`OAR_OUT`] and [`OAR_ALONG`].
+pub const TRAILED_OUT: (f32, f32) = (0.6, 1.1);
+pub const TRAILED_ALONG: (f32, f32) = (-1.95, 0.0);
+/// The lane of a turn back whose trailed oars would swing over a stone on the bank from
+/// [`ROW_LANE`]: its stern stays 2.8 m from the centre line.
+pub const TIGHT_LANE: f32 = 1.0;
+/// How far (m) short of the turn a rower starts easing over to it.
+const TIGHT_FROM: f32 = 3.0;
 /// Lane change speed (m/s) toward a new lateral offset.
 pub const LANE_SPEED: f32 = 0.6;
 pub const SAIL_SPEED: f32 = 2.4;
@@ -1058,12 +1074,17 @@ impl BoatPlan {
 
     /// Advances every moving boat one tick, returning the cues it asks for.
     pub fn tick(&mut self) -> Vec<BoatCue> {
-        self.tick_around(None)
+        self.tick_around(None, None)
     }
 
     /// [`BoatPlan::tick`] round the player's boat: the boat it was taken from lies still, and a
-    /// boat whose way its hull bars holds where it is.
-    pub fn tick_around(&mut self, player: Option<&PlayerHull>) -> Vec<BoatCue> {
+    /// boat whose way its hull bars holds where it is. With the walk ground, rowers trail their oars
+    /// past what stands on the banks within their reach.
+    pub fn tick_around(
+        &mut self,
+        player: Option<&PlayerHull>,
+        ground: Option<&WalkGround>,
+    ) -> Vec<BoatCue> {
         self.ticks += 1;
         let dt = TICK_SECONDS;
         let mut cues = vec![];
@@ -1083,14 +1104,27 @@ impl BoatPlan {
                     let passing = stages.iter().any(|s| {
                         s.run == r.run && (s.u - r.u).abs() < PASS_ZONE && s.side == r.dir
                     });
+                    let ends = [0, 1].map(|e| {
+                        let mut draw = r.draw;
+                        onward(runs, r.run, e, &mut draw).is_none()
+                    });
+                    let tight = ground.is_some_and(|g| {
+                        let to_go = if r.dir > 0.0 { hi - r.u } else { r.u - lo };
+                        ends[usize::from(r.dir > 0.0)]
+                            && to_go < TIGHT_FROM
+                            && turn_fouls(g, &run.line, r, if r.dir > 0.0 { hi } else { lo })
+                    });
                     let want_lat = if passing && r.turn == 0.0 {
                         -PASS_LANE
+                    } else if tight {
+                        TIGHT_LANE
                     } else {
                         ROW_LANE
                     };
                     let step = LANE_SPEED * dt;
                     r.lat += (want_lat - r.lat).clamp(-step, step);
-                    let want_trail = if passing { 1.0 } else { 0.0 };
+                    let fouls = ground.is_some_and(|g| oars_foul(g, &run.line, r, (lo, hi), ends));
+                    let want_trail = if passing || fouls { 1.0 } else { 0.0 };
                     let tstep = dt / TRAIL_SECONDS;
                     r.trail += (want_trail - r.trail).clamp(-tstep, tstep);
                     if r.turn > 0.0 {
@@ -1214,6 +1248,66 @@ fn pose_of(stages: &[Stage], runs: &[Run], routes: &[Line], m: &Motion) -> (Vec2
         Motion::Rowing(r) => rower_pose(&runs[r.run].line, r),
         Motion::Sailing(s) => routes[s.route].at(s.s),
     }
+}
+
+/// Whether an oar of `r` would meet something standing on the bank now or before it could be
+/// trailed ([`TRAIL_SECONDS`]). `span` is where on the line it turns back, at the `ends` that have
+/// no way on.
+fn oars_foul(g: &WalkGround, line: &Line, r: &Rower, span: (f32, f32), ends: [bool; 2]) -> bool {
+    const STEPS: usize = 6;
+    let arc = std::f32::consts::PI * ROW_LANE;
+    (0..=STEPS).any(|k| {
+        let way = ROW_SPEED * TRAIL_SECONDS * 1.1 * k as f32 / STEPS as f32;
+        let mut q = r.clone();
+        if q.turn > 0.0 {
+            q.turn = (q.turn + way / arc).min(1.0);
+        } else {
+            q.u += q.dir * way;
+            let over = if q.dir > 0.0 {
+                q.u - span.1
+            } else {
+                span.0 - q.u
+            };
+            if over > 0.0 && ends[usize::from(q.dir > 0.0)] {
+                q.u -= q.dir * over;
+                q.turn = (over / arc).max(1e-4);
+            }
+        }
+        let (p, h) = rower_pose(line, &q);
+        oars_meet(g, p, h, OAR_ALONG, OAR_OUT)
+    })
+}
+
+/// Whether the trailed oars of `r` would meet something on the bank as it turns back at `end` in
+/// [`ROW_LANE`].
+fn turn_fouls(g: &WalkGround, line: &Line, r: &Rower, end: f32) -> bool {
+    (1..24).any(|k| {
+        let q = Rower {
+            u: end,
+            turn: k as f32 / 24.0,
+            lat: ROW_LANE,
+            ..r.clone()
+        };
+        let (p, h) = rower_pose(line, &q);
+        oars_meet(g, p, h, TRAILED_ALONG, TRAILED_OUT)
+    })
+}
+
+/// Whether anything standing overlaps the water `along` and `out` from a boat at `p` heading `h`,
+/// on either side.
+fn oars_meet(g: &WalkGround, p: Vec2, h: Vec2, along: (f32, f32), out: (f32, f32)) -> bool {
+    [1.0, -1.0].iter().any(|side| {
+        let right = Vec2::new(-h.y, h.x) * *side;
+        let at = |x: f32, o: f32| p + h * x + right * o;
+        let reach = [
+            at(along.0, out.0),
+            at(along.1, out.0),
+            at(along.1, out.1),
+            at(along.0, out.1),
+        ];
+        g.fixed_obstacles(p)
+            .any(|o| player::overlap(&reach, &o.poly) > 0.0)
+    })
 }
 
 /// A rowing boat's world XZ and heading: right of its heading by `lat`, or on the turn's half

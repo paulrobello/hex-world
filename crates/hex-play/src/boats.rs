@@ -524,7 +524,8 @@ pub fn tick(
         }
     }
     let hull = boats.player.as_ref().map(PlayerBoat::hull);
-    cues.0.extend(boats.plan.tick_around(hull.as_ref()));
+    cues.0
+        .extend(boats.plan.tick_around(hull.as_ref(), ground.as_deref()));
     if cues.0.len() > 64 {
         let n = cues.0.len() - 64;
         cues.0.drain(..n);

@@ -389,7 +389,7 @@ fn the_others_hold_for_the_players_hull() {
         let (p, h) = at(&ahead, id);
         let me = PlayerBoat::at(BoatKind::Sailing, p, h.perp(), None).hull();
         for _ in 0..600 {
-            plan.tick_around(Some(&me));
+            plan.tick_around(Some(&me), None);
             alone.tick();
             let b = plan.boats.iter().find(|b| b.id == id).unwrap();
             let (q, k) = plan.pose(b);
@@ -400,7 +400,7 @@ fn the_others_hold_for_the_players_hull() {
             );
         }
         let (held, _) = at(&plan, id);
-        assert!(plan.tick_around(Some(&me)).iter().all(|c| match c {
+        assert!(plan.tick_around(Some(&me), None).iter().all(|c| match c {
             BoatCue::Stroke { id: i, .. }
             | BoatCue::Engine { id: i, .. }
             | BoatCue::Horn { id: i, .. }
@@ -426,7 +426,7 @@ fn the_others_hold_for_the_players_hull() {
             let mut before = f32::MAX;
             for _ in 0..900 {
                 let was = at(&plan).0;
-                plan.tick_around(Some(&me));
+                plan.tick_around(Some(&me), None);
                 let b = plan.boats.iter().find(|b| b.id == id).unwrap();
                 let (q, k) = plan.pose(b);
                 let deep = overlap(&hull(b.kind, q, k, 0.0), &me.poly);
@@ -447,7 +447,7 @@ fn the_others_hold_for_the_players_hull() {
     let was = plan.boats.clone();
     let mut alone = plan.clone();
     for _ in 0..200 {
-        plan.tick_around(Some(&far));
+        plan.tick_around(Some(&far), None);
         alone.tick();
     }
     for (i, b) in plan.boats.iter().enumerate() {
@@ -778,4 +778,80 @@ fn an_edit_moves_the_boat_clear_or_takes_it() {
     assert_eq!(w.trouble(b.kind, b.pos, b.heading), (0.0, None));
     let mut under = boat(BoatKind::Rowing, Vec2::new(27.7, 0.0), Vec2::X);
     assert!(!under.refloat(&plan, None));
+}
+
+/// Rowed for five minutes on every kind of river tile, no blade meets a stone on the bank, and the
+/// oars still do most of the work.
+#[test]
+fn rowers_trail_their_oars_past_the_stones_on_the_bank() {
+    use crate::boats::{oar_angles, plan::Motion};
+    // The rowlock (aft of the middle, out from it), the oar's length outboard and half a blade.
+    let (aft, pin, length, blade) = (0.18, 0.685, 1.70, 0.07);
+    let rows: [(&str, u8); 4] = [
+        ("river_straight", 0),
+        ("river_bend", 0),
+        ("river_bend_60", 0),
+        ("river_fork", 0),
+    ];
+    let (mut ticks, mut trailed, mut fouled) = (0, 0, 0);
+    let mut score = |plan: &BoatPlan, ground: &WalkGround, what: &str| -> usize {
+        let mut met = 0;
+        for b in &plan.boats {
+            let Motion::Rowing(r) = &b.motion else {
+                continue;
+            };
+            let (p, h) = plan.pose(b);
+            ticks += 1;
+            trailed += usize::from(r.trail > 0.0);
+            for side in [1.0f32, -1.0] {
+                let out = h.perp() * side;
+                let blade_at = |trail: f32| {
+                    let a = oar_angles(r.stroke, trail).0.to_radians();
+                    let from = p - h * aft + out * pin;
+                    let along = out * a.cos() - h * a.sin();
+                    let (to, w) = (from + along * length, along.perp() * blade);
+                    [from + w, to + w, to - w, from - w]
+                };
+                for o in ground.fixed_obstacles(p) {
+                    fouled += usize::from(overlap(&blade_at(0.0), &o.poly) > 0.0);
+                    let d = overlap(&blade_at(r.trail), &o.poly);
+                    if d > 0.0 {
+                        met += 1;
+                        if met < 2 {
+                            println!("{what}: {} by {d} m, {r:?}", o.piece);
+                        }
+                    }
+                }
+            }
+        }
+        met
+    };
+    let mut met = 0;
+    let mut worlds: Vec<(String, Vec<(i32, i32, &str, u8, u8)>)> = vec![(
+        "a long river".into(),
+        (0..12).map(|q| (q, 0, "river_straight", 0, 0)).collect(),
+    )];
+    for (id, rot) in rows {
+        for at in 0..16 {
+            let mut t = vec![(at * 3, 0, id, rot, 0)];
+            if id == "river_straight" {
+                t.push((at * 3 + 1, 0, id, rot, 0));
+            }
+            worlds.push((format!("{id} at {at}"), t));
+        }
+    }
+    for (what, tiles) in &worlds {
+        let (mut plan, ground) = scene(tiles);
+        let secs = if tiles.len() > 2 { 300 } else { 60 };
+        for t in 0..20 * secs {
+            plan.tick_around(None, Some(&ground));
+            // One set down beside a stone needs a second to bring them in.
+            if t > 25 {
+                met += score(&plan, &ground, what);
+            }
+        }
+    }
+    assert!(fouled > 100, "the stones stand in the oars' way: {fouled}");
+    assert_eq!(met, 0);
+    assert!(trailed * 2 < ticks, "trailed {trailed} of {ticks} ticks");
 }
