@@ -46,16 +46,24 @@ for n, (gate, lane, heading, side) in enumerate(((AP + 4, Z - 4.2, 90, 1), (AP -
         out += stand(gate + side * (0.8 + 1.3 * k), kerb, 180 if lane > Z else 0, -10, 3) + shot(f"people-{n}-side-{k}")
 out += [{"cmd": "walk", "on": False}, wait(10)]
 
-# Birds on a roost and overhead, fish off the beach and in the river.
+# Songbirds on an oak (the boid checkpoint's own moment, then nearer), gulls on the harbour's bollards, fish in a spring.
 script = json.loads((CHECKS / "boids/boids.json").read_text())
 n = next(i for i, c in enumerate(script) if c.get("name") == "boids-02-roost-close")
-out += [{"cmd": "new_world"}, wait(20), *[c for c in script[1:n] if c["cmd"] not in ("screenshot", "dump_state")]]
-out += view("birds-roost", [-5.6, 8.3, -23.7], [-8.9, 7.45, -25.1]) + view("birds-roost-near", [-7.4, 7.9, -24.4], [-8.9, 7.45, -25.1])
-out += view("birds-from-ground", [-4, 1.7, -14], [-12, 7.5, -25])
-for k in range(4):
-    out += view(f"fish-sea-{k}", [82, 0.4, 4], [84.5, -2.8, 0], 90)
-for k in range(4):
-    out += view(f"fish-river-{k}", [-22, 0.6, 33], [-25.5, -1.8, 29.5], 90)
+out += [{"cmd": "new_world"}, wait(20), *script[1:n], *shot("birds-oak")]
+# The finch sits up and right of that aim: over the leaves toward it.
+for k, (up, side) in enumerate(((0.9, 0.0), (1.3, 0.0), (0.9, -1.2))):
+    out += view(f"birds-oak-near-{k}", [-6.4 + side, 8.6 + up, -24.3], [-9.6 + side, 8.5, -26.2], 2)
+out += [{"cmd": "toggle", "what": "photo"}, wait(5)]
+script = json.loads((CHECKS / "bird_gull/gull.json").read_text())
+n = next(i for i, c in enumerate(script) if c.get("name") == "gl-perch-bollard-close")
+out += [{"cmd": "new_world"}, wait(20), *script[:n], *shot("gulls-bollard")]
+for k, (dx, dz) in enumerate(((-1.5, 1.2), (-1.8, -0.4), (1.2, 1.5), (-0.7, 0.8))):
+    out += view(f"gulls-bollard-near-{k}", [31.07 + dx, 1.7, 3.09 + dz], [31.07, 1.0, 3.09], 2)
+if any(c == {"cmd": "toggle", "what": "photo"} for c in script[:n]):
+    out += [{"cmd": "toggle", "what": "photo"}, wait(5)]
+out += scene([*tiles(("meadow", (0, 1)), ("river_straight", (0, 2), (-1, 2)), ("river_spring", (1, 1)), ("meadow", (0, 3), (-1, 3))), *PHOTO])
+for k in range(8):
+    out += view(f"fish-spring-{k}", [40.6, -0.5, 25.6], [39.4, -1.9, 24.0], 60)
 out += [{"cmd": "toggle", "what": "photo"}, wait(5)]
 
 # Tunnel mouths: from the approach, beside the arch, and just inside looking out.
