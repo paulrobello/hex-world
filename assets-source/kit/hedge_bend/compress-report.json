@@ -1,16 +1,17 @@
 {
   "name": "hedge_bend",
-  "date": "2026-10-27T16:27:43.374Z",
+  "date": "2026-12-29T00:15:02.294Z",
   "toolVersions": {
-    "gltfTransform": "4.3.0",
-    "meshoptimizer": "0.25.0",
+    "gltfTransform": "4.5.1",
+    "meshoptimizer": "1.3.0",
     "ktxSoftware": "ktx version: v4.4.2",
-    "node": "v24.18.0"
+    "node": "v26.15.1"
   },
   "settings": {
     "meshopt": "EXT_meshopt_compression QUANTIZE (FLOAT attributes)",
     "uastcQuality": 4,
     "uastcThreads": 1,
+    "uastcAslrOff": true,
     "zstd": 18,
     "rdo": {
       "albedo": {
@@ -173,10 +174,10 @@
       "bc7": 820381,
       "astc": 822497
     },
-    "glbBytes": 119244
+    "glbBytes": 125492
   },
   "glb": {
-    "bytes": 119244,
-    "sha256": "c5773cc651e71f197c626510d77240cd9561d4811667580e343a16fce48712dd"
+    "bytes": 125492,
+    "sha256": "c025ba8aad29ee397aaf49fe11ca25e692c5b9b65e317af8b4ebc9e509468675"
   }
 }

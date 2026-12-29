@@ -4,7 +4,7 @@
   "route": "scripted",
   "generator": {
     "path": "scripts/blender/kit/wheat_field.py",
-    "sha256": "b10cb279b62111b62bd41ff57860cfea004692ed1ee60f5a20b3887ce5e64c97"
+    "sha256": "dcf786ac9411c8bcf154377b097b4f05d57afc284743f7330ef4f57327aaff34"
   },
   "generatorDeps": [
     {
@@ -17,19 +17,19 @@
     },
     {
       "path": "scripts/blender/kit/_wheat.py",
-      "sha256": "428adc565532fc99f2fa47c05627a54a23dffa274df31724780e18f544155aba"
+      "sha256": "8d7ceaef36f13a583987b063f81f2ef9191ac20f1c1be1e95089410fdef6a606"
     }
   ],
   "authoringAgent": {
     "harness": "claude-code",
-    "model": "claude-opus-5-5"
+    "model": "claude-opus-5-6"
   },
   "blender": "5.2.2 LTS",
   "toolVersions": {
-    "gltfTransform": "4.3.0",
-    "meshoptimizer": "0.25.0",
+    "gltfTransform": "4.5.1",
+    "meshoptimizer": "1.3.0",
     "ktxSoftware": "ktx version: v4.4.2",
-    "node": "v24.18.0"
+    "node": "v26.15.1"
   },
   "bake": {
     "bakeStats": {
@@ -57,15 +57,15 @@
           1
         ],
         "row2": [
-          0.9536,
-          0.9486,
-          0.9549,
-          0.9714,
-          0.9695,
-          1,
-          1,
-          1,
-          1
+          0.3711,
+          0.3305,
+          0.3586,
+          0.3891,
+          0.3958,
+          0.4125,
+          0.45,
+          0.375,
+          0.25
         ]
       },
       "alphaCutoff": 0.5
@@ -97,7 +97,7 @@
     ],
     "extentZ": [
       -0.23035217821598053,
-      1.0726206302642822
+      1.1600000858306885
     ],
     "field": {
       "apothemM": 10.8,
@@ -109,7 +109,7 @@
     "partTris": {
       "lod0": {
         "wheat_field_soil": 572,
-        "wheat_field_wheat": 600
+        "wheat_field_wheat": 872
       },
       "lod1": {
         "wheat_field_soil": 240,
@@ -120,32 +120,32 @@
         "wheat_field_wheat": 80
       }
     },
-    "receiverSignature": "46bc2e138ded31866feb57e8b76701a29e5c27c3c8325c40bf989f0be9a07efd",
+    "receiverSignature": "9639f12db9e7f965f3db8b3f21cb2f5cbbf117cad0a3c5b7b98f70d0f77e31b6",
     "samples": 0,
     "skipped": false,
     "texelDensityPxPerM": {
       "wheat_field_wheat": {
-        "max": 294.7,
+        "max": 379.3,
         "median": 283.7,
-        "min": 283.7
+        "min": 282.5
       }
     }
   },
   "lods": [
     {
       "lod": 0,
-      "tris": 1172,
+      "tris": 1444,
       "ratio": 1
     },
     {
       "lod": 1,
       "tris": 512,
-      "ratio": 0.43686006825938567
+      "ratio": 0.3545706371191136
     },
     {
       "lod": 2,
       "tris": 96,
-      "ratio": 0.08191126279863481
+      "ratio": 0.0664819944598338
     }
   ],
   "collider": {
@@ -155,9 +155,9 @@
   "pivot": "hex_center",
   "texelDensityPxPerM": {
     "wheat_field_wheat": {
-      "max": 294.7,
+      "max": 379.3,
       "median": 283.7,
-      "min": 283.7
+      "min": 282.5
     }
   },
   "compression": {
@@ -166,10 +166,10 @@
       "class": "piece",
       "ktxMax": 1500000,
       "ktxBytes": {
-        "bc7": 958817,
-        "astc": 963855
+        "bc7": 890083,
+        "astc": 893388
       },
-      "glbBytes": 89756
+      "glbBytes": 107456
     },
     "textureEncodes": [
       {
@@ -180,8 +180,8 @@
         "transfer": "srgb",
         "vkFormat": 146,
         "levels": 11,
-        "bytes": 744123,
-        "sha256": "ad431a54eedb41f0889d7a51d4eb6608f0f40d2b21b902d1f4184ab9131fd9ec"
+        "bytes": 684744,
+        "sha256": "abc458559eac52417d340fbd435855c7415deee6708ff3ad6b46b5200d018038"
       },
       {
         "channel": "albedo",
@@ -191,8 +191,8 @@
         "transfer": "srgb",
         "vkFormat": 158,
         "levels": 11,
-        "bytes": 743434,
-        "sha256": "e57275840690f1e1963b8bedb16c79d1f3fa8fa2a00116bda1e9cd8a35b8ea61"
+        "bytes": 680529,
+        "sha256": "a41d4330912f2802cac26956d926bd314c0f7f066e684953c7966b108113b212"
       },
       {
         "channel": "albedo",
@@ -200,8 +200,8 @@
         "path": "assets/kit/p1/wheat_field/wheat_field.albedo.png",
         "format": "PNG",
         "transfer": "srgb",
-        "bytes": 867737,
-        "sha256": "e196b8b6699d9527c7004efadf610a9196d41c4b1b70c0754fc37d754348716a"
+        "bytes": 753903,
+        "sha256": "6d7f8eced44becf620267a89353b1dcb00a4044567b6103116cce293c0863441"
       },
       {
         "channel": "masks",
@@ -242,8 +242,8 @@
         "transfer": "linear",
         "vkFormat": 145,
         "levels": 10,
-        "bytes": 195934,
-        "sha256": "0b75bbeb753d3575bb6fe5cc4f7c7ee9be9cd3fea5932dfccbdfdfb761f54e0e"
+        "bytes": 168167,
+        "sha256": "08dfc97cb8bc2b5ef689dae115275d2cc1114b837c11b1b27903d81dcd452036"
       },
       {
         "channel": "normal",
@@ -253,8 +253,8 @@
         "transfer": "linear",
         "vkFormat": 157,
         "levels": 10,
-        "bytes": 201770,
-        "sha256": "bbf853150758004848a3ddb58decab3a5e6c34bb235875a0a67356438753707b"
+        "bytes": 173340,
+        "sha256": "52ed9698ea29090f41f9e31f70bb689d6dc3e415bae14c47d1dfe94931a6afa3"
       },
       {
         "channel": "normal",
@@ -262,8 +262,8 @@
         "path": "assets/kit/p1/wheat_field/wheat_field.normal.png",
         "format": "PNG",
         "transfer": "linear",
-        "bytes": 299607,
-        "sha256": "d83a0fde34853b20815dfd6d43a42ad15f543f291897f56a76238ae1b6993b9e"
+        "bytes": 256114,
+        "sha256": "eb29e80b60ab58b1c3fa41b6a10a44c9cee87f40bcd22da530cdaad851463ae8"
       },
       {
         "channel": "orm",
@@ -273,8 +273,8 @@
         "transfer": "linear",
         "vkFormat": 145,
         "levels": 10,
-        "bytes": 18177,
-        "sha256": "b31c94a826d3a1a6abaca9163c7c1c7e9b21513fd7552e8f7ccc339f06e8053e"
+        "bytes": 36589,
+        "sha256": "e7ba86ae8d0723f22a6f89d8c7389a188a0a53a8faa8161f6c0d99a26df3f7f0"
       },
       {
         "channel": "orm",
@@ -284,8 +284,8 @@
         "transfer": "linear",
         "vkFormat": 157,
         "levels": 10,
-        "bytes": 18068,
-        "sha256": "8ff23dbf98b65072a2bdc162012b8454873237ed85e65eefd17c6c79b072ce92"
+        "bytes": 38936,
+        "sha256": "cbf5eb1a2c547c0788d45365dd5b68defbca6f625883e4974a4f51c81798c57d"
       },
       {
         "channel": "orm",
@@ -293,31 +293,31 @@
         "path": "assets/kit/p1/wheat_field/wheat_field.orm.png",
         "format": "PNG",
         "transfer": "linear",
-        "bytes": 23421,
-        "sha256": "211f8d7b4132187f89fdd19e48bd9ecaf71436069c4535e4426d2a4b19f24e7b"
+        "bytes": 35184,
+        "sha256": "2031be16c534a0657a04c0f506534799028a337f6106617bb37e3e31e251dd65"
       }
     ]
   },
   "derivedFiles": [
     {
       "path": "assets/kit/p1/wheat_field/wheat_field.glb",
-      "sha256": "bc2044d988c4fef889f6405f53d40abbec105d9831d65bd4b119bcbd123becef",
-      "bytes": 89756
+      "sha256": "1c0e2f7aa868c6fdeb75f2f3803b60886c4a7be98f96f9b87d1ddfeff1ebc108",
+      "bytes": 107456
     },
     {
       "path": "assets/kit/p1/wheat_field/wheat_field.albedo.bc7.ktx2",
-      "sha256": "ad431a54eedb41f0889d7a51d4eb6608f0f40d2b21b902d1f4184ab9131fd9ec",
-      "bytes": 744123
+      "sha256": "abc458559eac52417d340fbd435855c7415deee6708ff3ad6b46b5200d018038",
+      "bytes": 684744
     },
     {
       "path": "assets/kit/p1/wheat_field/wheat_field.albedo.astc.ktx2",
-      "sha256": "e57275840690f1e1963b8bedb16c79d1f3fa8fa2a00116bda1e9cd8a35b8ea61",
-      "bytes": 743434
+      "sha256": "a41d4330912f2802cac26956d926bd314c0f7f066e684953c7966b108113b212",
+      "bytes": 680529
     },
     {
       "path": "assets/kit/p1/wheat_field/wheat_field.albedo.png",
-      "sha256": "e196b8b6699d9527c7004efadf610a9196d41c4b1b70c0754fc37d754348716a",
-      "bytes": 867737
+      "sha256": "6d7f8eced44becf620267a89353b1dcb00a4044567b6103116cce293c0863441",
+      "bytes": 753903
     },
     {
       "path": "assets/kit/p1/wheat_field/wheat_field.masks.bc7.ktx2",
@@ -336,33 +336,33 @@
     },
     {
       "path": "assets/kit/p1/wheat_field/wheat_field.normal.bc7.ktx2",
-      "sha256": "0b75bbeb753d3575bb6fe5cc4f7c7ee9be9cd3fea5932dfccbdfdfb761f54e0e",
-      "bytes": 195934
+      "sha256": "08dfc97cb8bc2b5ef689dae115275d2cc1114b837c11b1b27903d81dcd452036",
+      "bytes": 168167
     },
     {
       "path": "assets/kit/p1/wheat_field/wheat_field.normal.astc.ktx2",
-      "sha256": "bbf853150758004848a3ddb58decab3a5e6c34bb235875a0a67356438753707b",
-      "bytes": 201770
+      "sha256": "52ed9698ea29090f41f9e31f70bb689d6dc3e415bae14c47d1dfe94931a6afa3",
+      "bytes": 173340
     },
     {
       "path": "assets/kit/p1/wheat_field/wheat_field.normal.png",
-      "sha256": "d83a0fde34853b20815dfd6d43a42ad15f543f291897f56a76238ae1b6993b9e",
-      "bytes": 299607
+      "sha256": "eb29e80b60ab58b1c3fa41b6a10a44c9cee87f40bcd22da530cdaad851463ae8",
+      "bytes": 256114
     },
     {
       "path": "assets/kit/p1/wheat_field/wheat_field.orm.bc7.ktx2",
-      "sha256": "b31c94a826d3a1a6abaca9163c7c1c7e9b21513fd7552e8f7ccc339f06e8053e",
-      "bytes": 18177
+      "sha256": "e7ba86ae8d0723f22a6f89d8c7389a188a0a53a8faa8161f6c0d99a26df3f7f0",
+      "bytes": 36589
     },
     {
       "path": "assets/kit/p1/wheat_field/wheat_field.orm.astc.ktx2",
-      "sha256": "8ff23dbf98b65072a2bdc162012b8454873237ed85e65eefd17c6c79b072ce92",
-      "bytes": 18068
+      "sha256": "cbf5eb1a2c547c0788d45365dd5b68defbca6f625883e4974a4f51c81798c57d",
+      "bytes": 38936
     },
     {
       "path": "assets/kit/p1/wheat_field/wheat_field.orm.png",
-      "sha256": "211f8d7b4132187f89fdd19e48bd9ecaf71436069c4535e4426d2a4b19f24e7b",
-      "bytes": 23421
+      "sha256": "2031be16c534a0657a04c0f506534799028a337f6106617bb37e3e31e251dd65",
+      "bytes": 35184
     }
   ],
   "references": [
@@ -388,7 +388,7 @@
   "license": "MIT (original work, Hex World repo)",
   "validation": {
     "pass": true,
-    "date": "2026-10-21T00:08:10.104Z",
+    "date": "2026-12-29T00:50:27.932Z",
     "checks": [
       "kit_gate geometry",
       "kit_gate textures",
@@ -428,6 +428,15 @@
       "gate": "piece",
       "status": "approved",
       "notes": "Approved in chat (\"all models approved\") from docs/review/approvals.html, generated 2026-10-20."
+    },
+    {
+      "who": "pending (owner)",
+      "when": null,
+      "gate": "piece",
+      "status": "pending",
+      "revision": "closeup-flora",
+      "requested": "2026-12-28",
+      "notes": "Pending owner review; not an approval. Close-up check CUQ5: the row ends were flat boards with a straight edge. At LOD0 every card of a row now ends in ragged loose stalks, each at a different length, and a sheaf of loose stalks stands across each row end. The atlas's third row strip became the loose stalks, at the same map sizes. LOD1 and LOD2 keep their geometry. Before and after: docs/checkpoints/flora-closeup/wheat.jpg."
     }
   ]
 }

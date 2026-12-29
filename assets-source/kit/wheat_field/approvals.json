@@ -19,5 +19,23 @@
     "gate": "piece",
     "status": "approved",
     "notes": "Approved in chat (\"all models approved\") from docs/review/approvals.html, generated 2026-10-20."
+  },
+  {
+    "who": "pending (owner)",
+    "when": null,
+    "gate": "piece",
+    "status": "pending",
+    "revision": "closeup-flora",
+    "requested": "2026-12-28",
+    "notes": "Pending owner review; not an approval. Close-up check CUQ5: the row ends were flat boards with a straight edge. At LOD0 every card of a row now ends in ragged loose stalks, each at a different length, and a sheaf of loose stalks stands across each row end. The atlas's third row strip became the loose stalks, at the same map sizes. LOD1 and LOD2 keep their geometry. Before and after: docs/checkpoints/flora-closeup/wheat.jpg."
+  },
+  {
+    "who": "Paul Robello (owner)",
+    "when": "2026-12-28",
+    "gate": "piece",
+    "status": "approved",
+    "revision": "closeup-flora",
+    "requested": "2026-12-28",
+    "notes": "Approved in chat (\"All approved with recommendations.\") on 2026-12-28, after the review page: FLR2 O1 and FLQ1 O1. Winter wheat and dune grass turn a dull straw afterwards (FLQ1), in the shader index only. Evidence: docs/checkpoints/flora-closeup/."
   }
 ]

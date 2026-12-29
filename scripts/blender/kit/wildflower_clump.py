@@ -7,8 +7,8 @@ the tiles are drawn in numpy (`_props.clump_atlas`: grass and per-species tufts 
 flower rosettes seen from above), so no Cycles bake is needed. Each tuft is three crossed vertical
 cards whose sod band starts SINK below the pivot, so the card's bottom edge is always under the turf;
 every other tile edge fades to alpha 0 inside the tile. Three near-horizontal rosette cards carry
-the flowers for the strategic (top-down) camera. Card normals blend the card's own normal with a
-rounded clump normal (never in the card plane, so MikkTSpace tangents stay valid).
+the flowers for the strategic (top-down) camera. Card normals are the clump's dome normal with a small
+share of the card's own (never in the card plane, so MikkTSpace tangents stay valid).
 
 Wind (TEXCOORD_1 `wind`, project.md "Tree wind data"): U = sway, 0 at the roots rising to ~1 at the
 blade tips; V = a seeded phase per tuft. The prop gate does not check it; it is authored to the
@@ -73,10 +73,11 @@ for i, cr in enumerate(TOP_TILES):
                  "phase": _props.unit_hash(PIECE, "top", i)})
 
 
-def clump_normal(p, face_n, keep=0.45):
-    """Rounded clump normal blended with the card's own normal (keeps it out of the card plane)."""
-    radial = Vector((p.x, p.y, 0.0)) / (RADIUS * 1.2) + Vector((0.0, 0.0, 0.9))
-    n = face_n.normalized() * keep + radial.normalized() * (1.0 - keep)
+def clump_normal(p, face_n, keep=0.15):
+    """The clump's dome normal, leaning up, with a little of the card's own: with more of it (0.45 until
+    2026-12-28) the cards on the side away from the sun and the camera draw black."""
+    dome = Vector((p.x, p.y, max(p.z, 0.0))) / RADIUS * 0.55 + Vector((0.0, 0.0, 1.0))
+    n = face_n.normalized() * keep + dome.normalized() * (1.0 - keep)
     return n.normalized()
 
 

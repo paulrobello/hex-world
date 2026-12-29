@@ -4,7 +4,7 @@
   "route": "scripted",
   "generator": {
     "path": "scripts/blender/kit/sapling_spruce_c.py",
-    "sha256": "9e4ee5510d034d01cd19a33db72c2db8808bb63f737df1a76070f80b5b51fec2"
+    "sha256": "97bf48b5d741d7ca8a9ff8155b26c4e24ae511fae4d5676d62a774654138dfa0"
   },
   "generatorDeps": [
     {
@@ -17,15 +17,15 @@
     },
     {
       "path": "scripts/blender/kit/_sapling.py",
-      "sha256": "275ea63aaf535622d3ebf1b230443b2b9f329bf3e53ffda74631477972298e32"
+      "sha256": "ecbebc1283224c922af304df766b2fdae8207eff09ef1557c1f7dca57e4ccb2f"
     },
     {
       "path": "scripts/blender/kit/_sapling_b.py",
-      "sha256": "5a183da1c8ba009eef4e3b694caf5a12d7192811ae77e9f05ee17b854c863ba0"
+      "sha256": "0438e16575caca1b8e8882a16ef6b0c6969300a6b7ceb97869d5d79044437e6f"
     },
     {
       "path": "scripts/blender/kit/_sapling_c.py",
-      "sha256": "f23f32327ccb47b22b466afddfd6ed3b476b82f4710340cc029c288acadba3eb"
+      "sha256": "a1b8dccc4a66ab984234c915038d2b8098a933f049f105d8f3739267bac25f73"
     },
     {
       "path": "scripts/blender/kit/_shared.py",
@@ -33,7 +33,7 @@
     },
     {
       "path": "scripts/blender/kit/_spruce.py",
-      "sha256": "5d037a06fa902f1977baf9c593123855fd49071159e697ab9f8e1312bcd81263"
+      "sha256": "e1d661801b4dc735638b481d53954294c4009d625d8a89fb874b198a7ca3ad69"
     },
     {
       "path": "scripts/blender/kit/_tree.py",
@@ -42,14 +42,14 @@
   ],
   "authoringAgent": {
     "harness": "claude-code",
-    "model": "claude-opus-5-5"
+    "model": "claude-opus-5-6"
   },
   "blender": "5.2.2 LTS",
   "toolVersions": {
-    "gltfTransform": "4.3.0",
-    "meshoptimizer": "0.25.0",
+    "gltfTransform": "4.5.1",
+    "meshoptimizer": "1.3.0",
     "ktxSoftware": "ktx version: v4.4.2",
-    "node": "v24.18.0"
+    "node": "v26.15.1"
   },
   "bake": {
     "aoDistanceM": 0.3,
@@ -112,7 +112,7 @@
     "device": "CPU",
     "marginPx": 8,
     "maxRayDistanceM": 0.3,
-    "receiverSignature": "9edcb217c40ef85ed4102e9fa664fe516730aad641ff426ba027780d1bb618bd",
+    "receiverSignature": "6b362c620c9273038fd975e2169033fc7b2b4209915a4dd4cfa3f475c4102295",
     "samples": 32,
     "shape": {
       "HEIGHT": 2,
@@ -142,18 +142,18 @@
   "lods": [
     {
       "lod": 0,
-      "tris": 428,
+      "tris": 380,
       "ratio": 1
     },
     {
       "lod": 1,
-      "tris": 158,
-      "ratio": 0.3691588785046729
+      "tris": 128,
+      "ratio": 0.3368421052631579
     },
     {
       "lod": 2,
-      "tris": 56,
-      "ratio": 0.1308411214953271
+      "tris": 44,
+      "ratio": 0.11578947368421053
     }
   ],
   "collider": {
@@ -179,10 +179,10 @@
       "class": "piece",
       "ktxMax": 1500000,
       "ktxBytes": {
-        "bc7": 1309859,
-        "astc": 1295617
+        "bc7": 1309356,
+        "astc": 1295031
       },
-      "glbBytes": 66188
+      "glbBytes": 56428
     },
     "textureEncodes": [
       {
@@ -193,8 +193,8 @@
         "transfer": "srgb",
         "vkFormat": 146,
         "levels": 11,
-        "bytes": 471880,
-        "sha256": "09af653aa39679c898a17bbbe4aa6ad49a6db5d866edd59f3f34282b073256a2"
+        "bytes": 471884,
+        "sha256": "b8e278a6f42b60a7105ce7b19c1fc8af9e35f20570cad3e31d6437f5200e8192"
       },
       {
         "channel": "albedo",
@@ -204,8 +204,8 @@
         "transfer": "srgb",
         "vkFormat": 158,
         "levels": 11,
-        "bytes": 471786,
-        "sha256": "b1665d6260807b87f3dc8ac6d2eca7d87e23b593bd84bc7a3ac88291f7795bf7"
+        "bytes": 471805,
+        "sha256": "850cec366526f2fbe3559bfcbba5be1a80c8afbe93bb5098dffd4421420237d2"
       },
       {
         "channel": "albedo",
@@ -224,8 +224,8 @@
         "transfer": "linear",
         "vkFormat": 145,
         "levels": 11,
-        "bytes": 5771,
-        "sha256": "87b44e3f7ad5025ef08566baca6899575fa2e02d1cc7fc656db9d668b188276f"
+        "bytes": 5779,
+        "sha256": "3037bc806dde93c91f93812930d4c6d77c74914d47c9a1632d5e2f21f5ca500b"
       },
       {
         "channel": "masks",
@@ -235,8 +235,8 @@
         "transfer": "linear",
         "vkFormat": 157,
         "levels": 11,
-        "bytes": 5667,
-        "sha256": "a90b6481e7e05a4423901dc0109219fe17a778daf3a3567f64f01d90590e33b9"
+        "bytes": 5669,
+        "sha256": "8b89770fe471c14759c71906de3ed7c9ca366a82f6b8d85662e290cf262ce2e8"
       },
       {
         "channel": "masks",
@@ -255,8 +255,8 @@
         "transfer": "linear",
         "vkFormat": 145,
         "levels": 11,
-        "bytes": 509072,
-        "sha256": "67ba030873b738a8bb05f1df4199f4682f03a26e9a12da749b0b9eb09c7463bc"
+        "bytes": 509043,
+        "sha256": "2de0db568ed08fdb4a6c2e66879c9c2cbe79c96f4ceb3f1f6183940d3a26463c"
       },
       {
         "channel": "normal",
@@ -266,8 +266,8 @@
         "transfer": "linear",
         "vkFormat": 157,
         "levels": 11,
-        "bytes": 497317,
-        "sha256": "29ce5cf779c75014a36eafb7c7f7af633ce3724a5e36a11e121d395895adc8a5"
+        "bytes": 497302,
+        "sha256": "cdfbd43c402a4908dcd8eaa2884ec828aa8709d46fc8da5ce1c6c383e4b3bd6e"
       },
       {
         "channel": "normal",
@@ -286,8 +286,8 @@
         "transfer": "linear",
         "vkFormat": 145,
         "levels": 11,
-        "bytes": 323136,
-        "sha256": "199d487e83322bb3082dac183161b98a04c211a70a612ac6c8c3311b545789d2"
+        "bytes": 322650,
+        "sha256": "ec3ab1532bd1afda3ad843cf60ea9919901d676533ce43cca7887063c619770e"
       },
       {
         "channel": "orm",
@@ -297,8 +297,8 @@
         "transfer": "linear",
         "vkFormat": 157,
         "levels": 11,
-        "bytes": 320847,
-        "sha256": "9893c8a70364aed71847ff8703c8b876a44b6b58b310af0429930046f57812cf"
+        "bytes": 320255,
+        "sha256": "9fe52e8c0119d74ddf2980ffa950d0d6dc5f19d05377c4b3b73babe83765917f"
       },
       {
         "channel": "orm",
@@ -314,18 +314,18 @@
   "derivedFiles": [
     {
       "path": "assets/kit/p1/sapling_spruce_c/sapling_spruce_c.glb",
-      "sha256": "97a0575be3a47ef8c7af48d3f89c1be35d9466d1c69b2d2ef4ef2ce72e4dc22d",
-      "bytes": 66188
+      "sha256": "0e19219d600227454e32c90084220d46137c9f85df85406e5635f7e460c852fd",
+      "bytes": 56428
     },
     {
       "path": "assets/kit/p1/sapling_spruce_c/sapling_spruce_c.albedo.bc7.ktx2",
-      "sha256": "09af653aa39679c898a17bbbe4aa6ad49a6db5d866edd59f3f34282b073256a2",
-      "bytes": 471880
+      "sha256": "b8e278a6f42b60a7105ce7b19c1fc8af9e35f20570cad3e31d6437f5200e8192",
+      "bytes": 471884
     },
     {
       "path": "assets/kit/p1/sapling_spruce_c/sapling_spruce_c.albedo.astc.ktx2",
-      "sha256": "b1665d6260807b87f3dc8ac6d2eca7d87e23b593bd84bc7a3ac88291f7795bf7",
-      "bytes": 471786
+      "sha256": "850cec366526f2fbe3559bfcbba5be1a80c8afbe93bb5098dffd4421420237d2",
+      "bytes": 471805
     },
     {
       "path": "assets/kit/p1/sapling_spruce_c/sapling_spruce_c.albedo.png",
@@ -334,13 +334,13 @@
     },
     {
       "path": "assets/kit/p1/sapling_spruce_c/sapling_spruce_c.masks.bc7.ktx2",
-      "sha256": "87b44e3f7ad5025ef08566baca6899575fa2e02d1cc7fc656db9d668b188276f",
-      "bytes": 5771
+      "sha256": "3037bc806dde93c91f93812930d4c6d77c74914d47c9a1632d5e2f21f5ca500b",
+      "bytes": 5779
     },
     {
       "path": "assets/kit/p1/sapling_spruce_c/sapling_spruce_c.masks.astc.ktx2",
-      "sha256": "a90b6481e7e05a4423901dc0109219fe17a778daf3a3567f64f01d90590e33b9",
-      "bytes": 5667
+      "sha256": "8b89770fe471c14759c71906de3ed7c9ca366a82f6b8d85662e290cf262ce2e8",
+      "bytes": 5669
     },
     {
       "path": "assets/kit/p1/sapling_spruce_c/sapling_spruce_c.masks.png",
@@ -349,13 +349,13 @@
     },
     {
       "path": "assets/kit/p1/sapling_spruce_c/sapling_spruce_c.normal.bc7.ktx2",
-      "sha256": "67ba030873b738a8bb05f1df4199f4682f03a26e9a12da749b0b9eb09c7463bc",
-      "bytes": 509072
+      "sha256": "2de0db568ed08fdb4a6c2e66879c9c2cbe79c96f4ceb3f1f6183940d3a26463c",
+      "bytes": 509043
     },
     {
       "path": "assets/kit/p1/sapling_spruce_c/sapling_spruce_c.normal.astc.ktx2",
-      "sha256": "29ce5cf779c75014a36eafb7c7f7af633ce3724a5e36a11e121d395895adc8a5",
-      "bytes": 497317
+      "sha256": "cdfbd43c402a4908dcd8eaa2884ec828aa8709d46fc8da5ce1c6c383e4b3bd6e",
+      "bytes": 497302
     },
     {
       "path": "assets/kit/p1/sapling_spruce_c/sapling_spruce_c.normal.png",
@@ -364,13 +364,13 @@
     },
     {
       "path": "assets/kit/p1/sapling_spruce_c/sapling_spruce_c.orm.bc7.ktx2",
-      "sha256": "199d487e83322bb3082dac183161b98a04c211a70a612ac6c8c3311b545789d2",
-      "bytes": 323136
+      "sha256": "ec3ab1532bd1afda3ad843cf60ea9919901d676533ce43cca7887063c619770e",
+      "bytes": 322650
     },
     {
       "path": "assets/kit/p1/sapling_spruce_c/sapling_spruce_c.orm.astc.ktx2",
-      "sha256": "9893c8a70364aed71847ff8703c8b876a44b6b58b310af0429930046f57812cf",
-      "bytes": 320847
+      "sha256": "9fe52e8c0119d74ddf2980ffa950d0d6dc5f19d05377c4b3b73babe83765917f",
+      "bytes": 320255
     },
     {
       "path": "assets/kit/p1/sapling_spruce_c/sapling_spruce_c.orm.png",
@@ -401,7 +401,7 @@
   "license": "MIT (original work, Hex World repo)",
   "validation": {
     "pass": true,
-    "date": "2026-10-20T18:33:05.988Z",
+    "date": "2026-12-29T00:50:45.488Z",
     "checks": [
       "kit_gate geometry",
       "kit_gate textures",
@@ -433,6 +433,15 @@
       "gate": "piece",
       "status": "approved",
       "notes": "Approved in chat from docs/review/2026-10-20-walkthrough.html item A8."
+    },
+    {
+      "who": "pending (owner)",
+      "when": null,
+      "gate": "piece",
+      "status": "pending",
+      "revision": "closeup-flora",
+      "requested": "2026-12-28",
+      "notes": "Pending owner review; not an approval. Close-up check CUQ6: a plain dark tube showed round the stem. It was the inner cone a 16 m spruce hides behind dense fronds; the saplings no longer have it, or its material slot. Stem, fronds and maps are unchanged. Before and after: docs/checkpoints/flora-closeup/sapling.jpg."
     }
   ]
 }

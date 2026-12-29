@@ -153,7 +153,9 @@ def build(piece: str, out: pathlib.Path, generator: str, *, species: str, height
             th = rot + k * math.pi / 2
             along = Vector((math.cos(th), math.sin(th), 0.0))
             fn = Vector((-math.sin(th), math.cos(th), 0.0))
-            n = (fn * 0.45 + up * 0.55).normalized()
+            # Mostly up: with more of the card's own facing (0.45 until 2026-12-28) a card turned away
+            # from the sun and the camera draws nearly black.
+            n = (fn * 0.15 + up * 0.85).normalized()
             cols = []
             for s in (0.0, 1.0):
                 col = []

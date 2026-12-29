@@ -33,6 +33,7 @@ import bmesh
 import bpy
 from mathutils import Vector
 
+import _tower_wall as tw
 from lib import scene
 
 P = "lighthouse"
@@ -43,6 +44,7 @@ SHARP_DEG = 50.0
 # dark stone plinth PLINTH_OUT proud of it.
 RB, RT, H = 2.2, 1.6, 14.0
 PLINTH_TOP, PLINTH_OUT = 0.45, 0.22
+SPLASH_Z = 2.1  # the ring where the stain at the shaft's foot (COLOR_0) has gone
 RED = (6.2, 9.2)
 # Gallery deck on stone corbels, its railing, the watch room, the lantern and the dome.
 GAL_R, GAL_Z0, GAL_Z1 = 2.4, H, H + 0.28
@@ -77,7 +79,8 @@ DOOR_W, DOOR_H = 0.62, 2.0
 WINDOWS = [(60.0, 3.4, 0.5, 0.78), (198.0, 7.3, 0.48, 0.74), (126.0, 10.4, 0.44, 0.7),
            (-36.0, 12.1, 0.42, 0.66)]
 
-# Linear colours; the manifest carries the same values (every slot but the gravel is colour-only).
+# Linear colours; the manifest carries the same values (`white` and `red` as `_tower_wall.tint` of them on the
+# plaster set, `gravel` on its own set).
 SLOTS = {
     "white": ((0.78, 0.77, 0.73), 0.85, (1.0, 0.45, 0.0)),
     "red": ((0.42, 0.035, 0.03), 0.75, (1.0, 0.4, 0.0)),
@@ -156,9 +159,9 @@ class Mesh:
                 self.face(ring if smooth else ring, c, up * sgn)
         return rings
 
-    def bar(self, a, b, half, up, slot, caps=(False, False), sides=4):
+    def bar(self, a, b, half, up, slot, caps=(False, False), sides=4, back=True):
         """A bar from a to b: rectangular (sides 4, half sizes across and along `up`) or triangular
-        (sides 3, circumradius half[0])."""
+        (sides 3, circumradius half[0]). back False leaves out the side away from `up`, against a wall."""
         a, b = Vector(a), Vector(b)
         t = (b - a).normalized()
         n1 = (Vector(up) - t * Vector(up).dot(t)).normalized()
@@ -170,6 +173,8 @@ class Mesh:
         ra = [a + n2 * u + n1 * v for u, v in corners]
         rb = [b + n2 * u + n1 * v for u, v in corners]
         for i in range(len(corners)):
+            if not back and i == 2:
+                continue
             j = (i + 1) % len(corners)
             mid = (ra[i] + ra[j] + rb[i] + rb[j]) / 4
             axis = a + t * (mid - a).dot(t)
@@ -195,6 +200,7 @@ class Mesh:
             self.face([pts[(-1, -1, z1)], pts[(1, -1, z1)], pts[(1, 1, z1)], pts[(-1, 1, z1)]], slot, (0, 0, 1))
 
     def obj(self, name, location=(0.0, 0.0, 0.0)):
+        chart_walls(self)
         bmesh.ops.triangulate(self.bm, faces=self.bm.faces)
         for f in self.bm.faces:
             f.smooth = True
@@ -207,6 +213,66 @@ class Mesh:
         for s in SLOTS:
             o.data.materials.append(bpy.data.materials[f"{P}_{s}"])
         return o
+
+
+# The painted walls' charts on UV0 (`_tower_wall`): the shaft, and the yard wall's outer and inner sides unrolled
+# along its run, the +y leg first.
+SHAFT, WALL_OUT, WALL_IN = 1, 2, 3
+WALL_LEG = COTTAGE_FRONT_X + 0.05
+WALL_LEN, WALL_V = 2 * WALL_LEG + math.pi * WALL_R, YARD_TOP + WALL_H - DROP
+PLACES = {SHAFT: (tw.PAD + tw.LEAD / tw.UV_M, tw.PAD), WALL_OUT: (tw.PAD + WALL_LEG / tw.UV_M, 0.443),
+          WALL_IN: (tw.PAD + WALL_LEG / tw.UV_M, 0.497)}
+RECTS = ((0.0, 0.555, 0.75, 1.0), (0.755, 0.0, 1.0, 1.0))
+
+
+def chart_walls(m):
+    """Puts the `white` and `red` faces of the shaft and the yard wall on their charts. The gate piers stay off them:
+    their faces are smaller than the set's repeat."""
+    tw.layers(m.bm)
+    m.bm.faces.ensure_lookup_table()
+    for f in m.bm.faces:
+        if f.material_index not in (m.idx["white"], m.idx["red"]):
+            continue
+        c = f.calc_center_median()
+        if math.hypot(c.x, c.y) < 2.45:
+            tw.round_face(m.bm, f, SHAFT, RB, 0.0)
+            continue
+        if c.y > 2.8 and (abs(c.x - GATE[0] + PIER[0] / 2) <= PIER[0] / 2 + 1e-4
+                          or abs(c.x - GATE[1] - PIER[0] / 2) <= PIER[0] / 2 + 1e-4):
+            continue
+        f.normal_update()
+        arc = c.x < -1e-4
+        out = Vector((c.x if arc else 0.0, c.y, 0.0)).normalized()
+        outer, top = f.normal.dot(out) > -1e-3, f.normal.z > 0.5
+
+        def to_uv(co, arc=arc, outer=outer, top=top, leg=math.copysign(1.0, c.y)):
+            if arc:
+                along, off = WALL_R * (math.atan2(co.y, co.x) % (2 * math.pi) - math.pi / 2), math.hypot(co.x, co.y)
+            else:
+                along, off = (-co.x if leg > 0 else math.pi * WALL_R + co.x), abs(co.y)
+            across = (WALL_R - off if outer else off - WALL_R) + WALL_T / 2
+            return along, WALL_V + max(across, 0.0) if top else min(co.z - DROP, WALL_V)
+        tw.chart(m.bm, f, WALL_OUT if outer else WALL_IN, to_uv)
+
+
+def stain_colour(co):
+    """COLOR_0 of the painted walls: the shaft's as `grime_colour`, the yard wall's stained toward the ground."""
+    if math.hypot(co.x, co.y) < 2.45:
+        return tw.grime_colour(PLINTH_TOP, H, SPLASH_Z - PLINTH_TOP)(co)
+    low = min(max(0.0, 1 - (co.z - DROP) / WALL_V), 1.0) * (0.75 + 0.25 * math.sin(2.3 * co.x + 1.1) * math.sin(1.7 * co.y))
+    return tuple(1 - g * low for g in (0.42, 0.36, 0.48))
+
+
+def weather(px, size):
+    """Light weathering of the painted walls in masks A."""
+    sills = [((az % 360.0) / 360.0, z, w / 2) for az, z, w, _h in WINDOWS]
+    px, shaft = tw.weather(px, size, PLACES[SHAFT], tw.turns(RB) * tw.TILE_M, H, 0.0, PLINTH_TOP, sills)
+    shares = [shaft]
+    for i in (WALL_OUT, WALL_IN):
+        px, share = tw.weather(px, size, PLACES[i], WALL_LEN, WALL_V + WALL_T, DROP, YARD_TOP, course=0.0,
+                               run=(0.15, 0.5), splash=(0.1, 0.35), lead=WALL_LEG, seed=20 + i)
+        shares.append(share)
+    return px, shares
 
 
 def facet(az_deg, z, seg, r_at=radius):
@@ -277,12 +343,12 @@ def door(m, frames, seg):
     m.face([q(-hw, YARD_TOP, 0.02), q(hw, YARD_TOP, 0.02), q(hw, DOOR_H, 0.02), q(-hw, DOOR_H, 0.02)], "door", n)
     if frames:
         for s in (-1, 1):
-            m.bar(q(s * (hw + 0.05), YARD_TOP, 0.04), q(s * (hw + 0.05), DOOR_H + 0.02, 0.04), (0.05, 0.08), n, "stone")
+            m.bar(q(s * (hw + 0.05), YARD_TOP, 0.04), q(s * (hw + 0.05), DOOR_H + 0.02, 0.04), (0.05, 0.08), n, "stone", back=False)
     lintel = q(0.0, DOOR_H + 0.11, 0.06)
-    m.bar(lintel - t * (hw + 0.2), lintel + t * (hw + 0.2), (0.11, 0.1), n, "stone", caps=(True, True))
+    m.bar(lintel - t * (hw + 0.2), lintel + t * (hw + 0.2), (0.11, 0.1), n, "stone", caps=(True, True), back=False)
     if frames:
         hood = q(0.0, DOOR_H + 0.27, 0.1)
-        m.bar(hood - t * (hw + 0.28), hood + t * (hw + 0.28), (0.05, 0.15), n, "stone", caps=(True, True))
+        m.bar(hood - t * (hw + 0.28), hood + t * (hw + 0.28), (0.05, 0.15), n, "stone", caps=(True, True), back=False)
 
 
 def plinth_radius(z):
@@ -315,8 +381,7 @@ def plinth(m, seg, door_open):
 def shaft(m, lod):
     seg = lod["seg"]
     plinth(m, seg, True)
-    m.lathe([(radius(PLINTH_TOP), PLINTH_TOP), (radius(RED[0]), RED[0]), (radius(RED[1]), RED[1]),
-             (radius(H), H)], seg, ["white", "red", "white"])
+    m.lathe([(radius(z), z) for z in (PLINTH_TOP, SPLASH_Z, *RED, H)], seg, ["white", "white", "red", "white"])
 
 
 def corbel(m, a, lod0):
@@ -408,7 +473,7 @@ def lantern(m, lod):
             for i in range(len(rings) - 1):
                 q = [rings[i][k], rings[i][j], rings[i + 1][j], rings[i + 1][k]]
                 m.face(q, "copper", sum((v.co for v in q), Vector()) / 4 - c)
-        m.bar((0, 0, base + 2 * BALL_R - 0.05), (0, 0, FINIAL_TOP), (0.016, 0.016), (1, 0, 0), "iron", caps=(False, True))
+        m.bar((0, 0, base + 2 * BALL_R - 0.05), (0, 0, FINIAL_TOP), (0.02, 0.02), (1, 0, 0), "iron", caps=(False, True), sides=3)
     if lod["ladder"]:
         # The keeper's ladder from the gallery deck to the eave, on the lantern's land side.
         a = math.radians(160.0)
@@ -442,6 +507,8 @@ def yard(m, lod):
         if abs(a.x - COTTAGE_FRONT_X) < 1e-6 and abs(b.x - COTTAGE_FRONT_X) < 1e-6:
             continue  # under the cottage's front wall
         mid = (a + b) / 2
+        if mid.y < -YARD_R + 1e-6:
+            continue  # inside the straight wall
         m.face([a, b, Vector((b.x, b.y, DROP)), Vector((a.x, a.y, DROP))], "gravel", Vector((mid.x, mid.y, 0)))
 
 
@@ -630,8 +697,8 @@ def lamp(i):
             prof = [(r0, -LENS_HALF), (r1, -LENS_HALF * 0.35), (r1, LENS_HALF * 0.35), (r0, LENS_HALF)]
         m.lathe(prof, seg, ["lens_glass"] * (len(prof) - 1), smooth=False)
         cr = r0 + 0.05
-        m.lathe([(cr, -LENS_HALF - 0.08), (cr, -LENS_HALF + 0.02)], seg, ["iron"], caps=("iron", None))
-        m.lathe([(cr, LENS_HALF - 0.02), (cr, LENS_HALF + 0.08)], seg, ["iron"], caps=(None, "iron"))
+        m.lathe([(cr, -LENS_HALF - 0.08), (cr, -LENS_HALF + 0.02)], seg, ["iron"])  # its ends face the pedestal
+        m.lathe([(cr, LENS_HALF - 0.02), (cr, LENS_HALF + 0.08)], seg, ["iron"])  # and the lantern's ceiling
         apothem = r1 * math.cos(math.pi / seg)
         for s in (-1, 1):
             bullseye(m, s, apothem, lod["bulls"])

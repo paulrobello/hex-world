@@ -2,12 +2,12 @@
   "blender": "5.2.2 LTS",
   "generator": {
     "path": "scripts/blender/kit/hedge_oak.py",
-    "sha256": "b3a3d7ab3bb62af3e5ab2de75dd7e51a7da783ad527506c9e400330318047ee3"
+    "sha256": "ad3ac1a11d482261d1eddabb8118873e7c6f8db8b9e2f9d1398385839401060b"
   },
   "generatorDeps": [
     {
       "path": "scripts/blender/kit/_hedge.py",
-      "sha256": "5791c3c4a9741d6baa835c2e5c49afe64441a06e5ea059e93ddc498e9e8c30be"
+      "sha256": "5553730cfddb721d6d421d296a01fc352b3fb60e32bc46597a78fc35ae0248e2"
     },
     {
       "path": "scripts/blender/kit/_props.py",
@@ -15,7 +15,7 @@
     },
     {
       "path": "scripts/blender/kit/_shrub.py",
-      "sha256": "3341c8f954d7845267b0814115e563f59f1b408863b81dcd2c866062b3b1e6b6"
+      "sha256": "280235b827c572740add94a68dc10bf7b5642a2b8b7706e8d23d0bba0779227e"
     },
     {
       "path": "scripts/blender/kit/_verge_bush.py",
@@ -23,8 +23,8 @@
     }
   ],
   "lodTris": {
-    "hedge_oak_lod0": 918,
-    "hedge_oak_lod1": 450,
+    "hedge_oak_lod0": 982,
+    "hedge_oak_lod1": 482,
     "hedge_oak_lod2": 124
   },
   "nodes": [

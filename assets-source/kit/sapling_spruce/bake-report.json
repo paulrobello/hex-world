@@ -59,7 +59,7 @@
   "device": "CPU",
   "marginPx": 8,
   "maxRayDistanceM": 0.3,
-  "receiverSignature": "30cb8e9b2989d5e72f626de6d4204cdf814501820a60647985e3c83fcfe029f1",
+  "receiverSignature": "7b53e7b4234ddb5f3a14e2e386e356cea738acf217e921bdd299003d68368f05",
   "samples": 32,
   "shape": {
     "HEIGHT": 2.2,

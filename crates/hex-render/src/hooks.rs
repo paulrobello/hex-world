@@ -60,8 +60,8 @@ pub const GRASS_WINTER: u32 = 7;
 /// (scaled by the tint dial), so the wheat stays gold and the green reeds turn straw (owner SQ3 O1,
 /// 2026-12-22).
 pub const SEASON_AUTUMN_STRAW: u32 = 8;
-/// Winter on the willows (`FLAG_WINTER_STRAW`): a paler, duller straw than autumn's, applied the same way, not the
-/// oaks' rust (owner WLQ5 O1, 2026-12-26).
+/// Winter on the willows, grasses and crops (`FLAG_WINTER_STRAW`): a paler, duller straw than autumn's, applied the same way, not the
+/// oaks' rust (owner WLQ5 O1, 2026-12-26; FLQ1 O1, 2026-12-28).
 pub const SEASON_WINTER_STRAW: u32 = 9;
 /// Every index `hooks.wesl` `season_tint` has an arm for (0 is its default arm).
 pub const SEASON_INDICES: [u32; 9] = [
@@ -408,10 +408,11 @@ pub fn is_straw(p: &PieceEntry) -> bool {
     STRAW_PIECES.iter().any(|c| piece_or_variant(&p.id, c))
 }
 
-/// A slot that also stays straw in winter ([`SEASON_WINTER_STRAW`]): the willows' (owner WLQ5 O1). The other
-/// [`STRAW_PIECES`] take the winter leaf index. Callers also require [`is_foliage`].
+/// A slot that also stays straw in winter ([`SEASON_WINTER_STRAW`]): every [`STRAW_PIECES`] slot. The willows' first
+/// (owner WLQ5 O1), then the grasses and crops, which the winter leaf index turned salmon pink (owner FLQ1 O1,
+/// 2026-12-28). Callers also require [`is_foliage`].
 pub fn is_winter_straw(p: &PieceEntry) -> bool {
-    piece_or_variant(&p.id, "tree_willow")
+    is_straw(p)
 }
 
 /// Scenarios lit by the look-dev sun, IBL and exposure (`scene::setup`); P0 scenarios keep theirs.

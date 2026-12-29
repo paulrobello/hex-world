@@ -1,7 +1,7 @@
 """sapling_spruce: a young Norway spruce of the forest undergrowth, about 2.2 m, a thin bare stem
 under five sparse needle tiers (refs: assets-source/refs/forest, ref-1: "undergrowth of ferns, shrubs
-and saplings"). A baby of tree_forest: same bark set, needle tiles, core cone and wind data; the
-pipeline is `_spruce.build` through `_sapling` (sapling crown floor, sparse fillers, thin core).
+and saplings"). A baby of tree_forest: same bark set, needle tiles and wind data; the
+pipeline is `_spruce.build` through `_sapling` (sapling crown floor, sparse fillers, no inner cone).
 Scripted route, headless: make kit-build PIECE=sapling_spruce. Kind `tree` (wind contract, leaf cards).
 
 The lowest tier sits at 0.85 m so its drooping, folded cards stay above 0.6 m (the gate's still band

@@ -26,7 +26,10 @@ its triangles have no ground footprint) and one near-horizontal top card carryin
 for the strategic camera and for views along the rows. The runtime keeps every wheat triangle out of
 the walk and scatter ground (`scatter::NOT_GROUND`): the walker walks through the field on the earth.
 Side cards join end to end on a global column grid, with one tile per row (tiles wrap horizontally),
-so no seam shows; the last card of a row maps a proportional slice of its tile.
+so no seam shows; the last card of a row maps a proportional slice of its tile. At LOD0 the last END_L
+or less of each card is a ragged end drawn from the loose-stalk strip, a different length on each, and
+a sheaf of loose stalks stands across the row's end, so no row ends on a straight edge or a flat board
+at walking height (2026-12-28).
 
 Wind (TEXCOORD_1 `wind`, project.md "Plant wind data"): U = 0 at each card's buried bottom and up to
 sqrt(H / 2 m) at the ear tops (H = the stalk height above the ridge), so the shader's U² bend moves
@@ -70,6 +73,9 @@ CARD_INSET = 0.12  # cards stop this far inside the bank's inner edge
 LEAN = math.radians(22.0)  # the V pair's outward lean from vertical
 FOOT = 0.07  # each V card's foot sits this far off the row line
 CENTRE = (True, False, False)  # LOD0 adds a vertical card on the row line
+END_L = 1.2  # length of a row's ragged ends: a third of the loose strip (LOD0)
+END_IN = (0.0, 0.18, 0.36)  # how far each card of a row (its V pair and centre) stops short of the row's end
+FAN = (0.26, 0.35, 0.16)  # the sheaf across a row's end: inset, yaw, outward lean (m)
 STALK_H = 0.95  # ear tops above the ridge
 SINK = 0.2  # card bottom below the ridge
 CARD_H = STALK_H + SINK + 0.05  # card height along the card (the tile's top 0.05 m is clear)
@@ -218,7 +224,7 @@ def ridge_z(x, y, lod_i):
 
 
 def tile_uv(tile, s, t):
-    """Atlas UV of `tile` ('row0', 'row1', 'top') at tile-local (s, t) in [0, 1]^2, inset half a texel."""
+    """Atlas UV of `tile` ('row0', 'row1', 'row2': the loose strip) at tile-local (s, t) in [0, 1]^2, inset half a texel."""
     v0, v1 = TILES[tile]
     return (EPS + s * (1 - 2 * EPS), v0 + EPS + t * (v1 - v0 - 2 * EPS))
 
@@ -246,13 +252,17 @@ def wheat_lod(i):
         hw = half_width(y, inner_a) - CARD_INSET
         if hw < 0.3:
             continue
-        tile = f"row{r % ROWS}"
+        ends = CENTRE[i]  # LOD0
         length = CARD_L[i] if CARD_L[i] is not None else 2 * hw
         if CARD_L[i] is None:
             cuts = [-hw, hw]
         else:
             k0, k1 = math.floor(-hw / length), math.ceil(hw / length)
-            cuts = [-hw] + [k * length for k in range(k0 + 1, k1) if -hw < k * length < hw] + [hw]
+            solid = max(hw - END_L, 0.0) if ends else hw
+            cuts = [-solid] + [k * length for k in range(k0 + 1, k1) if -solid < k * length < solid] + [solid]
+            if solid == 0.0:
+                cuts = []
+        end_l = min(END_L, hw)
         for x0, x1 in zip(cuts, cuts[1:]):
             if CARD_L[i] is None:
                 s0, s1 = 0.0, 1.0
@@ -261,7 +271,9 @@ def wheat_lod(i):
                 c0 = math.floor(x0 / length + 1e-9) * length
                 s0, s1 = (x0 - c0) / length, (x1 - c0) / length
             for foot, lean, shift in cards:
-                ts = f"row{(r + shift) % ROWS}"
+                solids = ROWS - 1
+                ts = f"row{(r + shift) % solids}"
+                flip = (r // solids + min(shift, 1)) % 2 == 1  # mirrored strips keep near rows from repeating
                 yb = y + foot
                 dy, dz = lean * CARD_H * math.sin(LEAN), CARD_H * math.cos(LEAN)
                 # The shading normal: half the card's own face normal (toward the lean side, -y for
@@ -272,11 +284,39 @@ def wheat_lod(i):
                 zb0, zb1 = ridge_z(x0, yb, i) - SINK, ridge_z(x1, yb, i) - SINK
                 # Bottom left, bottom right, top right, top left, counter-clockwise from the lean
                 # side (front faces outward; the slot is double-sided under alpha clip anyway).
-                c = [((x0, yb, zb0), tile_uv(ts, s0, 0.0), (0.0, phase(x0, y)), n),
-                     ((x1, yb, zb1), tile_uv(ts, s1, 0.0), (0.0, phase(x1, y)), n),
-                     ((x1, yb + dy, zb1 + dz), tile_uv(ts, s1, 1.0), (u_tip, phase(x1, y)), n),
-                     ((x0, yb + dy, zb0 + dz), tile_uv(ts, s0, 1.0), (u_tip, phase(x0, y)), n)]
+                t0, t1 = (1 - s0, 1 - s1) if flip else (s0, s1)
+                c = [((x0, yb, zb0), tile_uv(ts, t0, 0.0), (0.0, phase(x0, y)), n),
+                     ((x1, yb, zb1), tile_uv(ts, t1, 0.0), (0.0, phase(x1, y)), n),
+                     ((x1, yb + dy, zb1 + dz), tile_uv(ts, t1, 1.0), (u_tip, phase(x1, y)), n),
+                     ((x0, yb + dy, zb0 + dz), tile_uv(ts, t0, 1.0), (u_tip, phase(x0, y)), n)]
                 quad(c if (lean or -1) < 0 else [c[1], c[0], c[3], c[2]])
+        for sx in (-1, 1) if ends else ():
+            loose = f"row{ROWS - 1}"
+            for k, (foot, lean, _) in enumerate(cards):
+                stop = END_IN[(k + r + (sx > 0)) % 3] * end_l / END_L
+                yb, xi, xo = y + foot, sx * (hw - end_l), sx * (hw - stop)
+                dy, dz = lean * CARD_H * math.sin(LEAN), CARD_H * math.cos(LEAN)
+                face = Vector((0.0, (lean or -1) * math.cos(LEAN if lean else 0.0), abs(lean) * math.sin(LEAN)))
+                n = (face.normalized() + Vector((0.0, 0.0, 1.0))).normalized()
+                zi, zo = ridge_z(xi, yb, i) - SINK, ridge_z(xo, yb, i) - SINK
+                s1 = 1 / 3
+                c = [((xi, yb, zi), tile_uv(loose, 0.0, 0.0), (0.0, phase(xi, y)), n),
+                     ((xo, yb, zo), tile_uv(loose, s1, 0.0), (0.0, phase(xo, y)), n),
+                     ((xo, yb + dy, zo + dz), tile_uv(loose, s1, 1.0), (u_tip, phase(xo, y)), n),
+                     ((xi, yb + dy, zi + dz), tile_uv(loose, 0.0, 1.0), (u_tip, phase(xi, y)), n)]
+                quad(c if (lean or -1) * sx < 0 else [c[1], c[0], c[3], c[2]])
+            inset, yaw, out_m = FAN
+            yaw = yaw if r % 2 else -yaw
+            x, out = sx * (hw - inset), Vector((sx * math.cos(yaw), math.sin(yaw), 0.0))
+            side = Vector((-out.y, out.x, 0.0)) * (0.5 * CARD_L[0] / 3)
+            part = 1 + (r + (sx > 0)) % 2
+            n = (out * 0.35 + Vector((0.0, 0.0, 1.0))).normalized()
+            foot_p = Vector((x, y, ridge_z(x, y, i) - SINK))
+            tip = foot_p + out * out_m + Vector((0.0, 0.0, CARD_H))
+            quad([(foot_p - side, tile_uv(loose, part / 3, 0.0), (0.0, phase(x, y)), n),
+                  (foot_p + side, tile_uv(loose, (part + 1) / 3, 0.0), (0.0, phase(x, y)), n),
+                  (tip + side, tile_uv(loose, (part + 1) / 3, 1.0), (u_tip, phase(x, y)), n),
+                  (tip - side, tile_uv(loose, part / 3, 1.0), (u_tip, phase(x, y)), n)])
     me = bpy.data.meshes.new(f"{PIECE}_lod{i}_wheat")
     me.from_pydata(verts, [], tris)
     me.validate(clean_customdata=False)
@@ -379,6 +419,8 @@ if not skip_bake:
     print(f"{PIECE}: alpha coverage by mip {coverage}")
     # Mips down to 8 px tall (a tile's last rows are a few texels, where one row decides).
     for name, cov in coverage.items():
+        if name == f"row{ROWS - 1}":
+            continue  # the loose strip is gaps by design: it thins out with distance over the solid rows
         rows_px = round((TILES[name][1] - TILES[name][0]) * ATLAS)
         keep = [c for k, c in enumerate(cov) if rows_px >> k >= 8]
         assert min(keep) >= 0.5, (name, cov)

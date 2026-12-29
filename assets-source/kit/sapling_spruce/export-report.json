@@ -3,7 +3,7 @@
   "budgetClass": "piece",
   "generator": {
     "path": "scripts/blender/kit/sapling_spruce.py",
-    "sha256": "3ee44347cfb91251b2333a3f3cd86dc8f45b8657469b2aa9471ea28901e2d8ff"
+    "sha256": "e0c10ffc7249796054f61915b11110b1ba2a75825f1b6a12dde964fa107f6510"
   },
   "generatorDeps": [
     {
@@ -16,7 +16,7 @@
     },
     {
       "path": "scripts/blender/kit/_sapling.py",
-      "sha256": "275ea63aaf535622d3ebf1b230443b2b9f329bf3e53ffda74631477972298e32"
+      "sha256": "ecbebc1283224c922af304df766b2fdae8207eff09ef1557c1f7dca57e4ccb2f"
     },
     {
       "path": "scripts/blender/kit/_shared.py",
@@ -24,7 +24,7 @@
     },
     {
       "path": "scripts/blender/kit/_spruce.py",
-      "sha256": "5d037a06fa902f1977baf9c593123855fd49071159e697ab9f8e1312bcd81263"
+      "sha256": "e1d661801b4dc735638b481d53954294c4009d625d8a89fb874b198a7ca3ad69"
     },
     {
       "path": "scripts/blender/kit/_tree.py",
@@ -32,9 +32,9 @@
     }
   ],
   "lodTris": {
-    "sapling_spruce_lod0": 608,
-    "sapling_spruce_lod1": 258,
-    "sapling_spruce_lod2": 76
+    "sapling_spruce_lod0": 560,
+    "sapling_spruce_lod1": 228,
+    "sapling_spruce_lod2": 60
   },
   "nodes": [
     "sapling_spruce",

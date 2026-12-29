@@ -19,7 +19,7 @@ downhill side never floats on the beach slope (the scatter stands a piece at the
 under its centre and a 0.3 m ring; the dry band's slope is at most about 0.18), and its normals turn to +Z
 from 0.6 of the dome's radius out, so where it meets the sand it shades as sand. Its UV0 sits in the
 atlas's transparent bottom-left corner, where the masks carry sand values (R 1, G 0.85); the cards
-take R 0.5 (blades shed snow) and G 0.6.
+take R 0.2 (a dusting of snow) and G 0.6.
 
 Wind (TEXCOORD_1 `wind`, project.md "Tree wind data", the wildflower convention): U = 0 at and
 below the ground and on the mound, rising along each card to about 1 at its top; V = a seeded phase
@@ -276,7 +276,7 @@ def build_piece(piece: str, out: pathlib.Path, generator: str, c: Clump, height_
         bm.to_mesh(me)
         bm.free()
         me.uv_layers.active = me.uv_layers["UVMap"]
-        # Normals: the mound's analytic ones; the cards a rounded clump normal blended with their own.
+        # Normals: the mound's analytic ones; the cards the clump's dome normal with a little of their own.
         loops_n = [None] * len(me.loops)
         for poly in me.polygons:
             poly.use_smooth = True
@@ -292,10 +292,12 @@ def build_piece(piece: str, out: pathlib.Path, generator: str, c: Clump, height_
                     nn = nn.lerp(Vector((0.0, 0.0, 1.0)), q * q * (3 - 2 * q)).normalized()
                 else:
                     fn = poly.normal.copy()
-                    radial = Vector((p.x, p.y, 0.0)) / 0.5 + Vector((0.0, 0.0, 1.0))
-                    if fn.dot(radial) < 0:
+                    # The straw tufts' dome normal, leaning up: with more of the card's own facing (0.45
+                    # until 2026-12-28) the cards away from the sun and the camera draw black.
+                    dome = Vector((p.x, p.y, max(p.z, 0.0))) / 0.5 * 0.55 + Vector((0.0, 0.0, 1.0))
+                    if fn.dot(dome) < 0:
                         fn = -fn
-                    nn = (fn.normalized() * 0.45 + radial.normalized() * 0.55).normalized()
+                    nn = (fn.normalized() * 0.15 + dome.normalized() * 0.85).normalized()
                 loops_n[li] = tuple(nn)
         me.normals_split_custom_set(loops_n)
         me.update()
@@ -341,10 +343,10 @@ def build_piece(piece: str, out: pathlib.Path, generator: str, c: Clump, height_
     bake.write_png(ATLAS, alb.reshape(-1, 4), str(out / f"{piece}.albedo.png"), non_color=False)
     bake.write_png(NORMAL_SIZE, normal.reshape(-1, 4), str(out / f"{piece}.normal.png"))
     bake.write_png(ATLAS, orm.reshape(-1, 4), str(out / f"{piece}.orm.png"))
-    # masks (linear): the cards R 0.5 (blades shed snow), G 0.6; the sand corner (the mound's UV0)
+    # masks (linear): the cards R 0.2 (a dusting: their normals lean up, so snow lies over every blade), G 0.6; the sand corner (the mound's UV0)
     # R 1, G 0.85; B no night emissive; A 1 (the cards' AO is in ORM.R, the mound has none).
     mk = np.zeros((MASK_SIZE, MASK_SIZE, 4), np.float32)
-    mk[:] = (0.5, 0.6, 0.0, 1.0)
+    mk[:] = (0.2, 0.6, 0.0, 1.0)
     mk[:CORNER, :CORNER] = (1.0, 0.85, 0.0, 1.0)
     bake.write_png(MASK_SIZE, mk.reshape(-1, 4), str(out / f"{piece}.masks.png"))
     cov = coverage(alb)

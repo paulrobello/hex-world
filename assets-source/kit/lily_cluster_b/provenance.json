@@ -4,32 +4,40 @@
   "route": "scripted",
   "generator": {
     "path": "scripts/blender/kit/lily_cluster_b.py",
-    "sha256": "0500c4d632ba1c6149ed28caf9559c7b370a06468e68a9f32ceaf2a6f53287b1"
+    "sha256": "0d4c08537fc4ceb30577b7dfc6872df674b3bc2a1565eeb091d876dde37022d4"
   },
   "generatorDeps": [
+    {
+      "path": "scripts/blender/kit/_car.py",
+      "sha256": "7abd82e0204b56394680c42297b91fb796f2b2f6ee2a9f4c59f1cb34e5f25172"
+    },
+    {
+      "path": "scripts/blender/kit/_lily_pad.py",
+      "sha256": "7858d2728fc0cdf0dd6d2074bec3f6fe893f14dbc818bb52bdeef63437177dcd"
+    },
     {
       "path": "scripts/blender/kit/_river.py",
       "sha256": "56a0d89a32559539626ae161da47c4baa132a6e0dc425c5ca333d98b72ca29ba"
     },
     {
       "path": "scripts/blender/kit/_river_dress.py",
-      "sha256": "3761223a50d85b8cdfb1cb1bce63902d91e82278ebf608f2185e3de35981deb5"
+      "sha256": "7fc84fbebebd93e0ac38c7e68787050c6f4b4e124d7227ad1d75bf1a9eed6774"
     },
     {
       "path": "scripts/blender/kit/_water_props.py",
-      "sha256": "0ebbea596a805b004306bef56df9123fb58653df35c8b85302cf419a88955e37"
+      "sha256": "c0b3933b329fda7ba67a4363f6a6111c3220e9d63494946583daf8826c2ccbad"
     }
   ],
   "authoringAgent": {
     "harness": "claude-code",
-    "model": "claude-opus-5-5"
+    "model": "claude-opus-5-6"
   },
   "blender": "5.2.2 LTS",
   "toolVersions": {
-    "gltfTransform": "4.3.0",
-    "meshoptimizer": "0.25.0",
+    "gltfTransform": "4.5.1",
+    "meshoptimizer": "1.3.0",
     "ktxSoftware": "ktx version: v4.4.2",
-    "node": "v24.18.0"
+    "node": "v26.15.1"
   },
   "bake": {
     "blender": "5.2.2 LTS",
@@ -41,8 +49,8 @@
     },
     "device": "none",
     "lod2Drops": {
-      "water_lily_heart": "about a pixel at 400 m: the flower is 0.33 m across and 0.08 m tall (1.1 x 0.3 px at 0.31 m/px), and LOD2 is held to 15% of LOD0 by the pads it keeps",
-      "water_lily_petal": "about a pixel at 400 m: the flower is 0.33 m across and 0.08 m tall (1.1 x 0.3 px at 0.31 m/px), and LOD2 is held to 15% of LOD0 by the pads it keeps"
+      "water_lily_heart": "about a pixel at 400 m: the flower is 0.33 m across and 0.08 m tall (1.1 x 0.3 px at 0.31 m/px)",
+      "water_lily_petal": "about a pixel at 400 m: the flower is 0.33 m across and 0.08 m tall (1.1 x 0.3 px at 0.31 m/px)"
     },
     "marginPx": 0,
     "masks": {
@@ -56,6 +64,23 @@
       "snow": 1
     },
     "props": {
+      "colourLevels": [
+        [
+          0.9025,
+          0.8664,
+          0.8998
+        ],
+        [
+          0.8897,
+          0.8607,
+          0.8825
+        ],
+        [
+          1.0052,
+          0.9525,
+          0.8913
+        ]
+      ],
       "extra": "flower",
       "lod2Pads": 7,
       "padRadii": [
@@ -68,7 +93,7 @@
         0.26
       ],
       "pads": 7,
-      "reachM": 1.3886,
+      "reachM": 1.3952,
       "slotsPerLod": [
         [
           "river_lily",
@@ -85,31 +110,31 @@
         ]
       ],
       "tris": [
-        108,
-        34,
+        668,
+        76,
         14
       ]
     },
     "reason": "no Cycles bake: colour-only slots and a constant masks map on the planar UV0",
-    "receiverSignature": "1b2a4f053a492cded9a483a22f135712515da73eee1a71f8c97d3522b5079949",
+    "receiverSignature": "762e3f7ef96cc58eee82b677eb2ed68323247f278a1a6d711befab3bae5c632c",
     "samples": 0,
     "skipped": true
   },
   "lods": [
     {
       "lod": 0,
-      "tris": 108,
+      "tris": 668,
       "ratio": 1
     },
     {
       "lod": 1,
-      "tris": 34,
-      "ratio": 0.3148148148148148
+      "tris": 76,
+      "ratio": 0.11377245508982035
     },
     {
       "lod": 2,
       "tris": 14,
-      "ratio": 0.12962962962962962
+      "ratio": 0.020958083832335328
     }
   ],
   "collider": {
@@ -127,7 +152,7 @@
         "bc7": 468,
         "astc": 468
       },
-      "glbBytes": 22468
+      "glbBytes": 42668
     },
     "textureEncodes": [
       {
@@ -166,8 +191,8 @@
   "derivedFiles": [
     {
       "path": "assets/kit/p1/lily_cluster_b/lily_cluster_b.glb",
-      "sha256": "196ba40f620ca23e3aa6bfd802a8eb96fda133f897b8060b2561137530197f5d",
-      "bytes": 22468
+      "sha256": "056220dfde9848148ad2fb2d8766d5b8292a688ab93d7001b6f1f7f54eb9f601",
+      "bytes": 42668
     },
     {
       "path": "assets/kit/p1/lily_cluster_b/lily_cluster_b.masks.bc7.ktx2",
@@ -226,7 +251,7 @@
   "license": "MIT (original work, Hex World repo)",
   "validation": {
     "pass": true,
-    "date": "2026-10-27T05:32:14.436Z",
+    "date": "2026-12-29T01:26:30.775Z",
     "checks": [
       "kit_gate geometry",
       "kit_gate textures",
@@ -263,6 +288,13 @@
       "gate": "piece",
       "status": "approved",
       "notes": "Approved in chat (\"all approved\", 2026-10-27, A32 on the open-questions page, every recommended default): the piece, Q2 the far LOD keeps the biggest pads as flat quads, Q3 reed beds mostly on bends (8 of 168 springs), Q4 the reed bed's leaning plumes may reach past its footprint. Review sheet docs/checkpoints/water-props/."
+    },
+    {
+      "gate": "piece",
+      "status": "pending",
+      "requested": "2026-12-28",
+      "revision": "close-up rework",
+      "notes": "Pending owner review; not an approval. CUQ3: rounder, dished pads with veins, a rolled edge and a tone each; same places and sizes. Sheets: docs/checkpoints/towers_lilies/lilies.jpg and play.jpg."
     }
   ]
 }

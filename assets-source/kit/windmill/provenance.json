@@ -4,24 +4,36 @@
   "route": "scripted",
   "generator": {
     "path": "scripts/blender/kit/windmill.py",
-    "sha256": "cc4c606efd44d758c632c7cbb515944c148c463d29d47a2e1edf37199758e8e9"
+    "sha256": "04e54396be865532dc093b5ef713291655a1c6d473a7428f1cee2f8294d6a5a0"
   },
   "generatorDeps": [
     {
+      "path": "scripts/blender/kit/_car.py",
+      "sha256": "7abd82e0204b56394680c42297b91fb796f2b2f6ee2a9f4c59f1cb34e5f25172"
+    },
+    {
+      "path": "scripts/blender/kit/_house.py",
+      "sha256": "54f10f79da191519ad188938a4e948438924c8d0ae632a490b8c2f3922a3f789"
+    },
+    {
       "path": "scripts/blender/kit/_lod_copy.py",
       "sha256": "a3ff66917967758ade82f5e85c4241fde3ccb67c2ab87a26da7986c79ab6bf0e"
+    },
+    {
+      "path": "scripts/blender/kit/_tower_wall.py",
+      "sha256": "3ca2f318fe631ad2506b40781a4531cc0fa2589c1e6aa63a0fd80175c4bf58b9"
     }
   ],
   "authoringAgent": {
     "harness": "claude-code",
-    "model": "claude-opus-5-5"
+    "model": "claude-opus-5-6"
   },
   "blender": "5.2.2 LTS",
   "toolVersions": {
-    "gltfTransform": "4.3.0",
-    "meshoptimizer": "0.25.0",
+    "gltfTransform": "4.5.1",
+    "meshoptimizer": "1.3.0",
     "ktxSoftware": "ktx version: v4.4.2",
-    "node": "v24.18.0"
+    "node": "v26.15.1"
   },
   "bake": {
     "aoDistanceM": 0.6,
@@ -35,67 +47,69 @@
     "device": "CPU",
     "marginPx": 4,
     "maskStats": {
-      "aoMean": 0.7688384652137756,
-      "aoP05": 0.13725490868091583,
-      "coverage": 0.37302398681640625,
-      "nightTexels": 2334
+      "aoMean": 0.8008243441581726,
+      "aoP05": 0.14901961386203766,
+      "coverage": 0.6741161346435547,
+      "filledTexels": 7939,
+      "grimeMean": 0.05155929718554258,
+      "nightTexels": 4182
     },
     "masksDensityPxPerM": {
       "windmill_lod0": {
-        "max": 13.598193081455943,
-        "median": 13.590181665819077,
-        "min": 10.951597952361078
+        "max": 37.070131055580035,
+        "median": 19.220194153429357,
+        "min": 15.479389943931757
       },
       "windmill_lod1": {
-        "max": 13.59790384746317,
-        "median": 13.40777166113833,
-        "min": 11.390891479886623
+        "max": 37.20857899875794,
+        "median": 17.248526374603028,
+        "min": 14.597423131630354
       },
       "windmill_lod2": {
-        "max": 13.597938369107824,
-        "median": 11.442356056978952,
-        "min": 9.625333188179859
+        "max": 37.48148655015638,
+        "median": 16.81833852730395,
+        "min": 12.36036590506354
       },
       "windmill_rotor_lod0": {
-        "max": 13.59834865823937,
-        "median": 13.597897721018747,
-        "min": 11.30191075403058
+        "max": 19.225105565967123,
+        "median": 19.224620346835103,
+        "min": 15.97873974535595
       },
       "windmill_rotor_lod1": {
-        "max": 13.598283641409347,
-        "median": 13.597812352939188,
-        "min": 9.588137313243712
+        "max": 17.262141135925702,
+        "median": 17.26129066433663,
+        "min": 12.171337521231383
       },
       "windmill_rotor_lod2": {
-        "max": 13.597982184802706,
-        "median": 13.59793477595985,
-        "min": 13.597826219450589
+        "max": 17.26167525079421,
+        "median": 17.26156223626928,
+        "min": 17.261472457365542
       }
     },
-    "receiverSignature": "f6d6753ffab506ad8d128135d5b41a43cece25b90d701c3dd246a65f1f1c10ab",
+    "receiverSignature": "be84538dfcf9ad8358051f55941332ad5aefddd2faae97162c4590b270011aa5",
     "samples": 64,
     "skipped": false,
     "texelDensityPxPerM": {
-      "max": 13.598193081455943,
-      "median": 13.590181665819077,
-      "min": 10.951597952361078
+      "max": 37.070131055580035,
+      "median": 19.220194153429357,
+      "min": 15.479389943931757
     }
   },
   "lods": [
     {
       "lod": 0,
-      "tris": 1138,
+      "tris": 1258,
       "ratio": 1
     },
     {
       "lod": 1,
-      "tris": 546,
-      "ratio": 0.4797891036906854
+      "tris": 594,
+      "ratio": 0.47217806041335453
     },
     {
       "lod": 2,
       "tris": 144,
-      "ratio": 0.1265377855887522
+      "ratio": 0.11446740858505565
     }
   ],
   "collider": {
@@ -104,9 +118,9 @@
   "sockets": [],
   "pivot": "hex_center",
   "texelDensityPxPerM": {
-    "max": 13.598193081455943,
-    "median": 13.590181665819077,
-    "min": 10.951597952361078
+    "max": 37.070131055580035,
+    "median": 19.220194153429357,
+    "min": 15.479389943931757
   },
   "compression": {
     "meshopt": "EXT_meshopt_compression QUANTIZE (FLOAT attributes)",
@@ -114,10 +128,10 @@
       "class": "piece",
       "ktxMax": 1500000,
       "ktxBytes": {
-        "bc7": 241888,
-        "astc": 230014
+        "bc7": 361725,
+        "astc": 347731
       },
-      "glbBytes": 137616
+      "glbBytes": 158492
     },
     "textureEncodes": [
       {
@@ -128,8 +142,8 @@
         "transfer": "linear",
         "vkFormat": 145,
         "levels": 11,
-        "bytes": 241888,
-        "sha256": "b5ffc147628f41705063f6ed1a089d596f4c5d56a334da3521070cee838efe41"
+        "bytes": 361725,
+        "sha256": "f0502df078930ff073980e00e37c1c037210aafe26c7a7d3f5441a0ce410cd38"
       },
       {
         "channel": "masks",
@@ -139,8 +153,8 @@
         "transfer": "linear",
         "vkFormat": 157,
         "levels": 11,
-        "bytes": 230014,
-        "sha256": "f3263f09cef22d282e4e7f95349e3a2ee8c6af988d77f7d2607d2b12925a71f2"
+        "bytes": 347731,
+        "sha256": "f43c3a7bb11590d0c8f1c14cd655bd441a3e0040bef23cc224149afcb47a1bcb"
       },
       {
         "channel": "masks",
@@ -148,31 +162,31 @@
         "path": "assets/kit/p1/windmill/windmill.masks.png",
         "format": "PNG",
         "transfer": "linear",
-        "bytes": 372132,
-        "sha256": "9464bd81a2ae4f446c4c09b840373c72bf835f0ca009187146978d0b33c07793"
+        "bytes": 584257,
+        "sha256": "2386cad4700c888e5d0f7c03481e4ebf571be29462a4f83db3f12b147cce1299"
       }
     ]
   },
   "derivedFiles": [
     {
       "path": "assets/kit/p1/windmill/windmill.glb",
-      "sha256": "92da86f7a38dfa41fdb47bd2c88e34ba63d47f9aa9fffdfbe3e9116e7e2497cf",
-      "bytes": 137616
+      "sha256": "6151a5e7e3ae33517679559b2bc00b3e2f196f4f74d905ce644a445f1280eee9",
+      "bytes": 158492
     },
     {
       "path": "assets/kit/p1/windmill/windmill.masks.bc7.ktx2",
-      "sha256": "b5ffc147628f41705063f6ed1a089d596f4c5d56a334da3521070cee838efe41",
-      "bytes": 241888
+      "sha256": "f0502df078930ff073980e00e37c1c037210aafe26c7a7d3f5441a0ce410cd38",
+      "bytes": 361725
     },
     {
       "path": "assets/kit/p1/windmill/windmill.masks.astc.ktx2",
-      "sha256": "f3263f09cef22d282e4e7f95349e3a2ee8c6af988d77f7d2607d2b12925a71f2",
-      "bytes": 230014
+      "sha256": "f43c3a7bb11590d0c8f1c14cd655bd441a3e0040bef23cc224149afcb47a1bcb",
+      "bytes": 347731
     },
     {
       "path": "assets/kit/p1/windmill/windmill.masks.png",
-      "sha256": "9464bd81a2ae4f446c4c09b840373c72bf835f0ca009187146978d0b33c07793",
-      "bytes": 372132
+      "sha256": "2386cad4700c888e5d0f7c03481e4ebf571be29462a4f83db3f12b147cce1299",
+      "bytes": 584257
     }
   ],
   "references": [
@@ -207,7 +221,7 @@
   "license": "MIT (original work, Hex World repo)",
   "validation": {
     "pass": true,
-    "date": "2026-10-26T06:25:05.108Z",
+    "date": "2026-12-29T00:58:16.805Z",
     "checks": [
       "kit_gate geometry",
       "kit_gate textures",
@@ -256,6 +270,13 @@
       "gate": "piece",
       "status": "approved",
       "notes": "Approved in chat (\"A17 all approved\", 2026-10-26): the LOD slot pass (sheet docs/checkpoints/lod1-pass/sheet.jpg), including the platform's flat LOD1 flower mound and the wells' LOD1 courses."
+    },
+    {
+      "gate": "piece",
+      "status": "pending",
+      "requested": "2026-12-28",
+      "revision": "close-up rework",
+      "notes": "Pending owner review; not an approval. CUQ4: the white tower takes the plaster set, with light weathering; same shape. Sheets: docs/checkpoints/towers_lilies/towers.jpg and play.jpg."
     }
   ]
 }

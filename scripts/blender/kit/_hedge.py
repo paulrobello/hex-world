@@ -50,7 +50,10 @@ assert _verge_bush.LEAF_ROUGHNESS == (0.76, 0.86), _verge_bush.LEAF_ROUGHNESS
 # bush_verge's palette (scripts/blender/kit/bush_verge.py): the owner's "matte verge-bush green".
 PALETTE = dict(DARK="#18300f", MID="#2c5219", LIGHT="#5f8a32", BACK="#0f1f09", TWIG="#3e3224")
 HEIGHT, HALF_W, PROFILE_P = 1.9, 0.75, 2.2
-CORE_INSET = 0.3
+CORE_INSET = 0.6  # the core stops this far short of an open end, behind the end cards
+END_ROWS = (0.12, 0.45, 0.8, 1.15, 1.48)  # heights of the end cards' rows (m)
+END_SPACING = 0.42  # and their spacing across the end
+CORE_PIVOT, CORE_OPEN = 0.5, 0.8  # the core's size at the pivot and at an open end, of its full section
 CARD_FOOT = 0.08  # the profile's foot for cards (m): the lowest row's cards reach below the ground
 SINK = 0.25  # cards and core reach below the ground (the meadow relief dips to about -0.25 m)
 ARM = 2.0  # corner-piece arm length (m); a run is 2 * ARM
@@ -182,6 +185,30 @@ def cards(seed: str, kind: str, arms: tuple[float, ...], shape: dict) -> list[di
             s = half_width(z) * rng.uniform(0.3, 0.75) * rng.choice((1.0, -1.0))
             p = a + d * t + perp * s + Vector((0, 0, z))
             add(p, perp * (1 if s > 0 else -1) + Vector((0, 0, 0.6)), si, "inner")
+    out += end_cards(seed, kind, segs, card)
+    return out
+
+
+def end_cards(seed: str, kind: str, segs: list[tuple[Vector, Vector, float]], card: float) -> list[dict]:
+    """Cards across each open end, facing out along the arm. Where nothing abuts the hedge (it stops short
+    of a farm's barn) the end shows leaves and not the core's flat cap (2026-12-28). Their own random stream,
+    after every other card, so those keep their places, tiles and wind phases."""
+    rng = random.Random(f"{seed}:ends")
+    out: list[dict] = []
+    for a, d, ln in segs:
+        perp = Vector((-d.y, d.x, 0.0))
+        for t, face in ((ln, 1.0), (0.0, -1.0)) if kind == "run" else ((ln, 1.0),):
+            for k, z in enumerate(END_ROWS):
+                half = max(half_width(z) - 0.2, 0.0)
+                n = 1 + round(2 * half / END_SPACING)
+                for j in range(n):
+                    x = 0.0 if n == 1 else half * (2 * j / (n - 1) - 1)
+                    p = a + d * (t - face * rng.uniform(0.12, 0.34)) + perp * (x + rng.uniform(-0.06, 0.06))
+                    p += Vector((0, 0, z + rng.uniform(-0.06, 0.06)))
+                    nrm = d * face + perp * (x * 0.6 + rng.uniform(-0.35, 0.35)) + Vector((0, 0, rng.uniform(0.0, 0.5)))
+                    out.append({"p": p, "n": nrm.normalized(), "size": card * rng.uniform(1.05, 1.35),
+                                "roll": rng.uniform(0, 2 * math.pi), "tile": rng.randrange(_shrub.LEAF_TILES - 1),
+                                "kind": "end", "phase": unit(seed, "end", k, j, t)})
     return out
 
 
@@ -199,13 +226,17 @@ def card_mesh(name: str, cs: list[dict], every: int, grid: int, scale: float, ke
     grid x grid quad, grid 2 with its centre lifted (a soft cushion), with corner normals blending
     the card's surface normal (up-biased) and its face normal (never in the card plane)."""
     verts, faces, uvs, winds, normals = [], [], [], [], []
-    io = ii = 0
+    io = ii = ie = 0
     atlas, tile = _shrub.ATLAS, _shrub.TILE
     cushion = 0.05
     for c in cs:
         if c["kind"] == "outer":
             io += 1
             if (io - 1) % every:
+                continue
+        elif c["kind"] == "end":
+            ie += 1
+            if every > 2 or (ie - 1) % every:  # LOD2 draws no ends
                 continue
         else:
             ii += 1
@@ -276,11 +307,14 @@ def core_mesh(name: str, kind: str, arms: tuple[float, ...], sides: int) -> bpy.
     ring = right + [(0.0, h)] + [(-s, z) for s, z in reversed(right)]
     for a, d, ln in segments(kind, arms):
         perp = Vector((-d.y, d.x, 0.0))
-        # A run's core stops short of its open ends, so a gap beside it shows leaves, not the core.
+        # The core stops short of the open ends, behind the end cards.
         t0, t1 = (CORE_INSET, ln - CORE_INSET) if kind == "run" else (0.0, ln - CORE_INSET)
+        # Each end is smaller than the full section, so its flat cap and square corners stay behind the leaves:
+        # at a bend's pivot they came through between the two arms (2026-12-28).
         ends = []
-        for t in (t0, t1):
-            ends.append([bm.verts.new(a + d * t + perp * s + Vector((0, 0, z))) for s, z in ring])
+        for t, k in ((t0, CORE_OPEN if kind == "run" else CORE_PIVOT), (t1, CORE_OPEN)):
+            ends.append([bm.verts.new(a + d * t + perp * s * k + Vector((0, 0, z * k if z > 0 else z)))
+                         for s, z in ring])
         n = len(ring)
         for k in range(n):
             kn = (k + 1) % n
@@ -363,7 +397,7 @@ def build(piece: str, out: pathlib.Path, generator: str, *, kind: str, arms: tup
     bpy.data.objects.remove(tmp, do_unlink=True)
     zs = [v.co.z for v in leaf0.data.vertices]
     print(f"{piece}: tris per LOD {tris}, cards {sum(c['kind'] == 'outer' for c in cs)} outer + "
-          f"{sum(c['kind'] == 'inner' for c in cs)} inner, texel {texel}, z {min(zs):.3f}..{max(zs):.3f}")
+          f"{sum(c['kind'] == 'inner' for c in cs)} inner + {sum(c['kind'] == 'end' for c in cs)} end, texel {texel}, z {min(zs):.3f}..{max(zs):.3f}")
     budgets.check(tuple(tris), "prop", piece)
     assert texel[leaf_mat.name]["median"] >= 256, texel
     assert 1.8 <= max(zs) <= 2.4, max(zs)  # 1.9 m nominal, sprigs and tilted top cards above it

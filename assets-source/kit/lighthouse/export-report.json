@@ -2,16 +2,24 @@
   "blender": "5.2.2 LTS",
   "generator": {
     "path": "scripts/blender/kit/lighthouse.py",
-    "sha256": "5b9bde52925e40552b1ed90bdf0492997fd7994ae1445012db12b48db57f6060"
+    "sha256": "6230c6b6d26cfa30e441a5f410046dcfa2fb69fd697e428e1e3631812f9dfd35"
   },
   "generatorDeps": [
+    {
+      "path": "scripts/blender/kit/_car.py",
+      "sha256": "7abd82e0204b56394680c42297b91fb796f2b2f6ee2a9f4c59f1cb34e5f25172"
+    },
     {
       "path": "scripts/blender/kit/_house.py",
       "sha256": "54f10f79da191519ad188938a4e948438924c8d0ae632a490b8c2f3922a3f789"
     },
     {
       "path": "scripts/blender/kit/_lighthouse.py",
-      "sha256": "e694592d61c1ac5ce334f8a088f2a2d84d9d09e916482698de69f37dd200b914"
+      "sha256": "4917f062cbd32a78ab2267248a5747265cd9177dc771562f22d3c13a3ee35e3c"
+    },
+    {
+      "path": "scripts/blender/kit/_tower_wall.py",
+      "sha256": "3ca2f318fe631ad2506b40781a4531cc0fa2589c1e6aa63a0fd80175c4bf58b9"
     }
   ],
   "lamp": {
@@ -37,8 +45,8 @@
     ]
   },
   "lodTris": {
-    "lighthouse_lod0": 1485,
-    "lighthouse_lod1": 713,
+    "lighthouse_lod0": 1500,
+    "lighthouse_lod1": 722,
     "lighthouse_lod2": 219
   },
   "nodes": [
@@ -52,11 +60,11 @@
     "lighthouse_lod2"
   ],
   "partTris": {
-    "lighthouse_lamp_lod0": 184,
-    "lighthouse_lamp_lod1": 80,
+    "lighthouse_lamp_lod0": 176,
+    "lighthouse_lamp_lod1": 72,
     "lighthouse_lamp_lod2": 12,
-    "lighthouse_lod0": 1301,
-    "lighthouse_lod1": 633,
+    "lighthouse_lod0": 1324,
+    "lighthouse_lod1": 650,
     "lighthouse_lod2": 207
   },
   "pieceId": "lighthouse",

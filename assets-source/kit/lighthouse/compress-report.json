@@ -1,11 +1,11 @@
 {
   "name": "lighthouse",
-  "date": "2026-12-14T17:52:39.077Z",
+  "date": "2026-12-29T00:42:13.007Z",
   "toolVersions": {
     "gltfTransform": "4.5.1",
-    "meshoptimizer": "0.25.0",
+    "meshoptimizer": "1.3.0",
     "ktxSoftware": "ktx version: v4.4.2",
-    "node": "v24.24.0"
+    "node": "v26.15.1"
   },
   "settings": {
     "meshopt": "EXT_meshopt_compression QUANTIZE (FLOAT attributes)",
@@ -50,8 +50,8 @@
       "transfer": "linear",
       "vkFormat": 145,
       "levels": 11,
-      "bytes": 314329,
-      "sha256": "8423ffb3f542f3408d2fe67c5466e9ef13bbe4432832bf7eb5dba42b0d7f0658"
+      "bytes": 464977,
+      "sha256": "cc13fb6cd3843f18c230e7b00f4a7c74267e659764002088eedbd40b27b57994"
     },
     {
       "channel": "masks",
@@ -61,8 +61,8 @@
       "transfer": "linear",
       "vkFormat": 157,
       "levels": 11,
-      "bytes": 302407,
-      "sha256": "0a5441504fe03a022e9e1e05fbc37aa712dcfed42f79a493fcfcd3e67d029792"
+      "bytes": 448868,
+      "sha256": "5ffd5fba15b91d12312d5a52be0c263d0db5777c89e17abba8572c4b8dfd62f8"
     },
     {
       "channel": "masks",
@@ -70,21 +70,21 @@
       "path": "assets/kit/p1/lighthouse/lighthouse.masks.png",
       "format": "PNG",
       "transfer": "linear",
-      "bytes": 446124,
-      "sha256": "6824c16915e2a360ba8bf3b2a5dfe00a04cf07c425b199f94df1cb5403a21ad6"
+      "bytes": 683882,
+      "sha256": "de9b1c058421218508b43ea7aaf82d2a3b8331f335a26a854224416b7d2ab032"
     }
   ],
   "budgets": {
     "class": "piece",
     "ktxMax": 1500000,
     "ktxBytes": {
-      "bc7": 314329,
-      "astc": 302407
+      "bc7": 464977,
+      "astc": 448868
     },
-    "glbBytes": 164128
+    "glbBytes": 181208
   },
   "glb": {
-    "bytes": 164128,
-    "sha256": "86ba6712024138f8d54b6e32d2e10193927af5e9c9aef9d00e9cd20b4ac8bf20"
+    "bytes": 181208,
+    "sha256": "da63b02cdc758532ba5d27f792a1287ba14eefe34d8c83e2ee3a5a60cd222cec"
   }
 }

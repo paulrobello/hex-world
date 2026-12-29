@@ -1,15 +1,17 @@
 {
   "name": "wildflower_clump_b",
-  "date": "2026-10-15T02:46:08.932Z",
+  "date": "2026-12-29T00:06:23.685Z",
   "toolVersions": {
-    "gltfTransform": "4.3.0",
-    "meshoptimizer": "0.25.0",
+    "gltfTransform": "4.5.1",
+    "meshoptimizer": "1.3.0",
     "ktxSoftware": "ktx version: v4.4.2",
-    "node": "v24.18.0"
+    "node": "v26.15.1"
   },
   "settings": {
     "meshopt": "EXT_meshopt_compression QUANTIZE (FLOAT attributes)",
     "uastcQuality": 4,
+    "uastcThreads": 1,
+    "uastcAslrOff": true,
     "zstd": 18,
     "rdo": {
       "albedo": {
@@ -48,8 +50,8 @@
       "transfer": "srgb",
       "vkFormat": 146,
       "levels": 11,
-      "bytes": 759490,
-      "sha256": "1116c1b0cf51a867158dc113d27ce480c9661f4f05aba631795a456d17b97c88"
+      "bytes": 759654,
+      "sha256": "173e69d47428e589c8a0a2b5b9df813805d2777fb799962f41c6103154abf29b"
     },
     {
       "channel": "albedo",
@@ -59,8 +61,8 @@
       "transfer": "srgb",
       "vkFormat": 158,
       "levels": 11,
-      "bytes": 757565,
-      "sha256": "6fdcba02fc370def101c94ea24c7b3d00b69a2b0e5455a7b6049bfa9f0bd1342"
+      "bytes": 757652,
+      "sha256": "15c99d8fac97aa815c523cc6b3df414456cdca4adc4bf490418b9cba67051baa"
     },
     {
       "channel": "albedo",
@@ -110,8 +112,8 @@
       "transfer": "linear",
       "vkFormat": 145,
       "levels": 10,
-      "bytes": 182530,
-      "sha256": "d752ba83b149dfd001c276dfabad014c1135c19c487db188212846aff974090f"
+      "bytes": 182430,
+      "sha256": "20f1faf8d704c0595498b333961ab3f844082979b6d7525dd092b19ac93398a0"
     },
     {
       "channel": "normal",
@@ -121,8 +123,8 @@
       "transfer": "linear",
       "vkFormat": 157,
       "levels": 10,
-      "bytes": 188511,
-      "sha256": "5bcbca29fb2f59d65494ab98dbd83ef614086a34984521677e9d817d2721fc93"
+      "bytes": 188415,
+      "sha256": "f1db9fe86ea4844459f167738ff6140d7c69f3eabfa841c650d158d19374a0e3"
     },
     {
       "channel": "normal",
@@ -141,8 +143,8 @@
       "transfer": "linear",
       "vkFormat": 145,
       "levels": 11,
-      "bytes": 130895,
-      "sha256": "dd9961bde2239327be8253f015d4827b443c691a554601469533bf6e4eeb4216"
+      "bytes": 130587,
+      "sha256": "ceee3276edef7ad4ec9a42eec47e02e2b75f53df9ae8eb117251dbd9f7cb3166"
     },
     {
       "channel": "orm",
@@ -152,8 +154,8 @@
       "transfer": "linear",
       "vkFormat": 157,
       "levels": 11,
-      "bytes": 139342,
-      "sha256": "940108df3bc2decf65983583b7cf7592c6cf624c8ed12d2d0c65f598532e21fa"
+      "bytes": 138776,
+      "sha256": "06ef602923fa10fae9f191f50e783ae1991d3909967e6644d7ccbbeb624485d2"
     },
     {
       "channel": "orm",
@@ -169,13 +171,13 @@
     "class": "piece",
     "ktxMax": 1500000,
     "ktxBytes": {
-      "bc7": 1073498,
-      "astc": 1086001
+      "bc7": 1073254,
+      "astc": 1085426
     },
-    "glbBytes": 55428
+    "glbBytes": 55176
   },
   "glb": {
-    "bytes": 55428,
-    "sha256": "e1d56b317b90435f7f33420fe7c251779377fddbe9cf6b9513ec3ef7c320e025"
+    "bytes": 55176,
+    "sha256": "11c139fbd8af93c771cc641c378768e7d288b10e1668585fbf49271699f2460b"
   }
 }

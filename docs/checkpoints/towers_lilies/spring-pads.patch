@@ -1,0 +1,110 @@
+diff --git a/scripts/blender/kit/river_spring_center.py b/scripts/blender/kit/river_spring_center.py
+index 97a23b6..e2b84b9 100644
+--- a/scripts/blender/kit/river_spring_center.py
++++ b/scripts/blender/kit/river_spring_center.py
+@@ -1,6 +1,6 @@
+ """river_spring_center: the dressing of the river_spring tile, on river_spring_base (which carries the
+-bed): a ring of lichen-grey granite around the spring pool at its bank and a few flat lily pads
+-floating on the pool. The stream's bank stones and reed clumps, and the reeds on the pool's back
++bed): a ring of lichen-grey granite around the spring pool at its bank and a few lily pads
++(`_lily_pad.pad`) floating on the pool. The stream's bank stones and reed clumps, and the reeds on the pool's back
+ bank, are runtime scatter (owner, 2026-10-26: "scatter type items like rocks and reeds should not be
+ built into the tile"; `river_stones`, `river_reeds`); `placements` still draws them, unbuilt, so
+ the granite and lilies keep their seeded places. LODs: LOD0 the 12 granite stones (20 tris each)
+@@ -24,6 +24,7 @@ import numpy as np
+ 
+ from lib import bake, collider, export, geom, hexgeo, materials, scene, uv
+ 
++import _lily_pad
+ import _river_dress
+ import _spring
+ from _river import WATER
+@@ -31,7 +32,7 @@ from _river import WATER
+ PIECE = "river_spring_center"
+ GRANITE, LILY = "river_granite", "river_lily"
+ SLOTS = (GRANITE, LILY)
+-COLORS = {GRANITE: ("#8c8b80", 0.8), LILY: ("#4f6b3a", 0.7)}
++COLORS = {GRANITE: ("#8c8b80", 0.8)}
+ MASK_SIZE = 256  # 8 px/m on the 32 m planar UV0: every channel is a smooth field of (x, y)
+ LILY_UV = (0.5 / MASK_SIZE, 0.5 / MASK_SIZE)  # texel (0, 0): Blender (-15.94, -15.94), off the hex
+ EDGE_CLEAR = 1.5
+@@ -57,16 +58,6 @@ def masks_field():
+             np.ones(n, np.float32))
+ 
+ 
+-def lily(bm, at, radius, rot):
+-    """A flat pad: a 7-segment disc fan with one wedge cut out (6 tris), facing up."""
+-    c = bm.verts.new(at)
+-    ring = []
+-    for k in range(7):
+-        a = rot + 2 * math.pi * k / 8
+-        ring.append(bm.verts.new((at[0] + radius * math.cos(a), at[1] + radius * math.sin(a), at[2])))
+-    return [bm.faces.new([c, ring[k], ring[k + 1]]) for k in range(6)]
+-
+-
+ def granite_lo(bm, at, size, seed):
+     """A coarse granite stone: an octahedron (8 tris) on `at` with `size` semi-axes and a seeded
+     jitter, about the LOD0 icosahedron's extent (its axis vertices 1.1 out, where the icosahedron's
+@@ -132,6 +123,7 @@ def build():
+     scene.reset_scene(PIECE)
+     root = scene.empty(PIECE)
+     mats = {s: materials.pbr_material(s, materials.srgb(c), r) for s, (c, r) in COLORS.items()}
++    mats[LILY] = materials.pbr_material(LILY, (*_lily_pad.LILY, 1.0), 0.7)
+     stones, granite, reeds, lilies = placements()
+     plan = (  # per LOD: granite, its builder, lilies
+         (granite, _river_dress._stone, lilies),
+@@ -142,6 +134,7 @@ def build():
+     for li, (gr, build_stone, ly) in enumerate(plan):
+         bm = bmesh.new()
+         _river_dress.wind_layers(bm)
++        _lily_pad.layer(bm)
+         spans = []
+ 
+         def mark(slot):
+@@ -149,15 +142,17 @@ def build():
+         mark(GRANITE)
+         for at, size, seed in gr:
+             build_stone(bm, at, size, seed)
++        _lily_pad.white(bm, 0)
++        for f in bm.faces:
++            f.smooth = False
+         mark(LILY)
+         lily_from = len(bm.faces)
+         for at, rad, rot in ly:
+-            lily(bm, at, rad, rot)
++            _lily_pad.pad(bm, at, rad, rot, li)
+         bm.faces.ensure_lookup_table()
+         for fi, f in enumerate(bm.faces):
+             f.material_index = [m for start, m in spans if start <= fi][-1]
+-            f.smooth = False
+-        lily_faces = len(bm.faces) - lily_from
++        lily_faces = sum(len(f.verts) - 2 for f in bm.faces[lily_from:])
+         bmesh.ops.triangulate(bm, faces=bm.faces)
+         mesh = bpy.data.meshes.new(f"{PIECE}_lod{li}")
+         bm.to_mesh(mesh)
+@@ -173,6 +168,7 @@ def build():
+                 for k in p.loop_indices:
+                     layer[k].uv = LILY_UV
+         assert sum(1 for p in o.data.polygons if p.material_index == lily_idx) == lily_faces
++        _lily_pad.level(o, LILY)
+         print(f"{PIECE}_lod{li}: wind U max {_river_dress.wind_uv(o):.3f}")
+         o.parent = root
+         lods.append(o)
+@@ -184,6 +180,7 @@ def build():
+     col.parent = root
+     bake.write_png(MASK_SIZE, np.stack(masks_field(), axis=1), str(out / f"{PIECE}.masks.png"))
+     export.export_glb(root, str(out / f"{PIECE}.glb"))
++    _lily_pad.finish(out / f"{PIECE}.glb")
+     export.write_export_report(str(out / "export-report.json"), root, PIECE, __file__)
+     stats = {"granite": len(granite), "lilyPads": len(lilies), "tris": tris,
+              "toScatter": {"streamStones": len(stones), "reedClumps": len(reeds)}}
+diff --git a/assets/kit/manifest.json b/assets/kit/manifest.json
+--- a/assets/kit/manifest.json
++++ b/assets/kit/manifest.json
+@@ -952,5 +952,5 @@
+       "provenance": "assets-source/kit/river_spring_center/provenance.json",
+       "slots": { "river_granite": { "color": [0.262, 0.258, 0.216], "roughness": 0.8, "masks": true },
+-                 "river_lily": { "color": [0.078, 0.147, 0.042], "roughness": 0.7, "foliage": true, "masks": true } },
++                 "river_lily": { "color": [0.1638, 0.3087, 0.0882], "roughness": 0.7, "foliage": true, "masks": true } },
+       "maps": { "masks": "p1/river_spring_center/river_spring_center.masks" } },
+     { "id": "river_fork_base", "pack": "water", "kind": "base", "glb": "p1/river_fork_base/river_fork_base.glb",

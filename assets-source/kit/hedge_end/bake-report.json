@@ -96,7 +96,7 @@
     "kind": "corner"
   },
   "marginPx": 0,
-  "receiverSignature": "41f05c4a500abb7461f58aff43c97ad49aa720e74334e744794a39e5462621c0",
+  "receiverSignature": "e5c072bab7293937a37de2f39e83e392709c3ea90d48724a419ed318c71bddc7",
   "samples": 0,
   "shape": {
     "card": 0.46,
@@ -111,8 +111,8 @@
   "texelDensityPxPerM": {
     "hedge_end_leaves": {
       "max": 1622.9369457575408,
-      "median": 1050.0683884079212,
-      "min": 828.1892417019899
+      "median": 1039.4574114281386,
+      "min": 766.8772747564195
     }
   }
 }

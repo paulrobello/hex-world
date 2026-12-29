@@ -23,10 +23,11 @@ import bmesh
 import bpy
 import numpy as np
 
-from lib import bake, budgets, export, geom, materials, scene, uv
+from lib import bake, budgets, export, geom, materials, scene
 
 import _house
 import _lighthouse as lh
+import _tower_wall as tw
 
 P = lh.P
 MASK_SIZE = 1024
@@ -79,8 +80,7 @@ def main():
         off = float(np.hypot(*co[:, :2].mean(axis=0)))
         assert off < 0.01, f"{r.name} off its vertical axis by {off:.4f} m"
 
-    uv.atlas_unwrap(parts, margin=UV_MARGIN)
-    density = {o.name: uv.measure_texel_density(o, MASK_SIZE) for o in parts}
+    density = tw.layout([bodies[0], lamps[0]], bodies[1:] + lamps[1:], lh.PLACES, lh.RECTS, UV_MARGIN)
     print(f"{P}: masks density px/m {density}")
     signature = bake.receiver_signature(parts)
     stats = None
@@ -90,7 +90,8 @@ def main():
         scn.world = scn.world or bpy.data.worlds.new(P)  # reset_scene leaves no world
         scn.world.light_settings.distance = AO_DIST
         ao = bake.new_image(f"{P}.ao", MASK_SIZE, non_color=True)
-        for i, o in enumerate(parts):
+        baked = tw.bake_order(bodies, lamps)
+        for i, o in enumerate(baked):
             bake.bake_to(o, "AO", ao, margin=BAKE_MARGIN, clear=i == 0)
         ao_png = bake.save_png(ao, str(out / f"{P}.ao.tmp.png"))
         mats = [bpy.data.materials[n] for n in lh.NAMES]
@@ -98,7 +99,7 @@ def main():
         for s, (_, _, hk) in lh.SLOTS.items():
             bpy.data.materials[f"{P}_{s}"].node_tree.nodes["Principled BSDF"].inputs["Base Color"].default_value = (*hk, 1.0)
         hooks = bake.new_image(f"{P}.hooks", MASK_SIZE, non_color=True)
-        for i, o in enumerate(parts):
+        for i, o in enumerate(baked):
             bake.bake_emit_input([], o, "Base Color", hooks, margin=BAKE_MARGIN, clear=i == 0)
         hooks_png = bake.save_png(hooks, str(out / f"{P}.hooks.tmp.png"))
         for m in mats:
@@ -111,6 +112,7 @@ def main():
         # Thin members (glazing bars, rails, finial) cover no texel centre: fill their slot's hooks and
         # AO (the house family's fill), then assert every LOD triangle samples a baked texel.
         px, filled = _house.fill_unbaked(px, parts, MASK_SIZE, [hk_ for _, _, hk_ in lh.SLOTS.values()])
+        px, grime = lh.weather(px, MASK_SIZE)
         bake.write_png(MASK_SIZE, px, masks_png, non_color=True)
         _, px = bake.load_png(masks_png)
         covered = px[:, 1] > 0.01
@@ -118,16 +120,18 @@ def main():
         samples = _house.centroid_samples(parts, px, MASK_SIZE, lh.NAMES, P)
         stats = {"aoMean": float(a.mean()), "aoP05": float(np.percentile(a, 5)),
                  "nightTexels": int((px[:, 2] > 0.5).sum()), "coverage": float(covered.mean()),
-                 "filledTexels": filled, "centroids": samples}
+                 "filledTexels": filled, "centroids": samples, "grimeMean": grime}
         print(f"{P}: masks {stats}")
         bad = {k: v["unbakedTris"] for k, v in samples.items() if v["unbakedTris"]}
         assert not bad, f"triangles on unbaked masks texels: {bad}"
 
     for o in parts:
+        tw.stain(o, {f"{P}_white", f"{P}_red"}, lh.stain_colour)
         o.parent = root
     col = yard_collider(bodies)
     col.parent = root
     export.export_glb(root, str(out / f"{P}.glb"))
+    tw.finish(out / f"{P}.glb")
     report = export.write_export_report(str(out / "export-report.json"), root, P, __file__)
     report["lodTris"] = {f"{P}_lod{i}": t for i, t in enumerate(tris)}
     report["partTris"] = {o.name: geom.tri_count(o) for o in parts}

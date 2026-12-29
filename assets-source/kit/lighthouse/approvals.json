@@ -12,5 +12,21 @@
     "gate": "piece",
     "revision": "revision 2 (visual-standard rework)",
     "notes": "Approved in play (8094, beam at 19:00), recorded on card 01a13e01 criterion 3 and in handoff 437c7de. Rocky headland not modelled; approved without it."
+  },
+  {
+    "gate": "piece",
+    "status": "pending",
+    "requested": "2026-12-28",
+    "revision": "close-up rework",
+    "notes": "Pending owner review; not an approval. CUQ4: the white and red walls take the plaster set, with painted masonry joints and light weathering; same shape and red band. Sheets: docs/checkpoints/towers_lilies/towers.jpg and play.jpg."
+  },
+  {
+    "who": "Paul Robello (owner)",
+    "when": "2026-12-28",
+    "gate": "piece",
+    "status": "approved",
+    "revision": "close-up rework",
+    "requested": "2026-12-28",
+    "notes": "Approved in chat (\"All approved with recommendations.\") on 2026-12-28, after the review page: TLR1 and TLQ1 O1. Evidence: docs/checkpoints/towers_lilies/."
   }
 ]

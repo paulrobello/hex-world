@@ -1,16 +1,17 @@
 {
   "name": "lily_cluster_c",
-  "date": "2026-10-27T05:31:44.724Z",
+  "date": "2026-12-29T01:26:10.971Z",
   "toolVersions": {
-    "gltfTransform": "4.3.0",
-    "meshoptimizer": "0.25.0",
+    "gltfTransform": "4.5.1",
+    "meshoptimizer": "1.3.0",
     "ktxSoftware": "ktx version: v4.4.2",
-    "node": "v24.18.0"
+    "node": "v26.15.1"
   },
   "settings": {
     "meshopt": "EXT_meshopt_compression QUANTIZE (FLOAT attributes)",
     "uastcQuality": 4,
     "uastcThreads": 1,
+    "uastcAslrOff": true,
     "zstd": 18,
     "rdo": {
       "albedo": {
@@ -80,10 +81,10 @@
       "bc7": 468,
       "astc": 468
     },
-    "glbBytes": 14344
+    "glbBytes": 28696
   },
   "glb": {
-    "bytes": 14344,
-    "sha256": "10c83a7f03adc9c5625cf605666143957325483e562a4b6444b29148dae5fc57"
+    "bytes": 28696,
+    "sha256": "f47552bee752fe58b37e5714e8349e640638b8de5eed0299fa9e90c18820f6f9"
   }
 }

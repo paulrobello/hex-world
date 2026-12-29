@@ -3,7 +3,7 @@
     "gate": "piece",
     "status": "pending",
     "requested": "2026-10-14",
-    "notes": "Pending owner review; not an approval. Review from the six-view renders in assets-source/kit/windmill/renders/ and the kit-scenario shots in docs/checkpoints/windmill/ (windmill-t1 and windmill-t2 one second apart: the sails turn 24\u00b0; windmill-closeup; windmill-context). White tower per the A17 answer (the refs draw it black), flat tile, still fantail. The controller records the owner's decision."
+    "notes": "Pending owner review; not an approval. Review from the six-view renders in assets-source/kit/windmill/renders/ and the kit-scenario shots in docs/checkpoints/windmill/ (windmill-t1 and windmill-t2 one second apart: the sails turn 24°; windmill-closeup; windmill-context). White tower per the A17 answer (the refs draw it black), flat tile, still fantail. The controller records the owner's decision."
   },
   {
     "who": "Paul Robello (owner)",
@@ -27,5 +27,21 @@
     "gate": "piece",
     "status": "approved",
     "notes": "Approved in chat (\"A17 all approved\", 2026-10-26): the LOD slot pass (sheet docs/checkpoints/lod1-pass/sheet.jpg), including the platform's flat LOD1 flower mound and the wells' LOD1 courses."
+  },
+  {
+    "gate": "piece",
+    "status": "pending",
+    "requested": "2026-12-28",
+    "revision": "close-up rework",
+    "notes": "Pending owner review; not an approval. CUQ4: the white tower takes the plaster set, with light weathering; same shape. Sheets: docs/checkpoints/towers_lilies/towers.jpg and play.jpg."
+  },
+  {
+    "who": "Paul Robello (owner)",
+    "when": "2026-12-28",
+    "gate": "piece",
+    "status": "approved",
+    "revision": "close-up rework",
+    "requested": "2026-12-28",
+    "notes": "Approved in chat (\"All approved with recommendations.\") on 2026-12-28, after the review page: TLR1 and TLQ1 O1. Evidence: docs/checkpoints/towers_lilies/."
   }
 ]

@@ -30,5 +30,23 @@
     "gate": "piece",
     "status": "approved",
     "notes": "Approved in chat (\"Foliage approved\", 2026-10-28, from docs/review/approvals.html): the A35 O1 matte-foliage rebuild, review images docs/checkpoints/foliage-matte/."
+  },
+  {
+    "who": "pending (owner)",
+    "when": null,
+    "gate": "piece",
+    "status": "pending",
+    "revision": "closeup-flora",
+    "requested": "2026-12-28",
+    "notes": "Pending owner review; not an approval. Close-up check CUQ1: the cards on the side away from the sun drew nearly black at walking height. Their normals held 45% of the card's own facing; they now hold 15%, the rest a dome normal leaning up, as the straw and sedge tufts. Only normals changed: same cards, triangles, albedo, normal map and ORM. The blades' snow mask went from 0.5 to 0.2, because the upward normals would otherwise turn the whole clump white in snow. Before and after: docs/checkpoints/flora-closeup/black.jpg."
+  },
+  {
+    "who": "Paul Robello (owner)",
+    "when": "2026-12-28",
+    "gate": "piece",
+    "status": "approved",
+    "revision": "closeup-flora",
+    "requested": "2026-12-28",
+    "notes": "Approved in chat (\"All approved with recommendations.\") on 2026-12-28, after the review page: FLR1 O1 and FLQ1 O1. Winter wheat and dune grass turn a dull straw afterwards (FLQ1), in the shader index only. Evidence: docs/checkpoints/flora-closeup/."
   }
 ]

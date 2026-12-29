@@ -2,12 +2,12 @@
   "blender": "5.2.2 LTS",
   "generator": {
     "path": "scripts/blender/kit/hedge_end.py",
-    "sha256": "28cfa55af34d10fe2a4793d3829c4634330b281cdd871178cbc6e361800a421a"
+    "sha256": "48b90f53689ff08096fa4d53a347cd8ee96680ce70e5e7c2dbbf4f493f423a58"
   },
   "generatorDeps": [
     {
       "path": "scripts/blender/kit/_hedge.py",
-      "sha256": "5791c3c4a9741d6baa835c2e5c49afe64441a06e5ea059e93ddc498e9e8c30be"
+      "sha256": "5553730cfddb721d6d421d296a01fc352b3fb60e32bc46597a78fc35ae0248e2"
     },
     {
       "path": "scripts/blender/kit/_props.py",
@@ -15,7 +15,7 @@
     },
     {
       "path": "scripts/blender/kit/_shrub.py",
-      "sha256": "3341c8f954d7845267b0814115e563f59f1b408863b81dcd2c866062b3b1e6b6"
+      "sha256": "280235b827c572740add94a68dc10bf7b5642a2b8b7706e8d23d0bba0779227e"
     },
     {
       "path": "scripts/blender/kit/_verge_bush.py",
@@ -23,8 +23,8 @@
     }
   ],
   "lodTris": {
-    "hedge_end_lod0": 660,
-    "hedge_end_lod1": 326,
+    "hedge_end_lod0": 692,
+    "hedge_end_lod1": 342,
     "hedge_end_lod2": 88
   },
   "nodes": [

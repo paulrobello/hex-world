@@ -117,9 +117,11 @@ def build(piece: str, out: pathlib.Path, generator: str, *, species: tuple[str, 
                      "z": rng.uniform(0.2, 0.25), "s": rng.uniform(0.5, 0.6), "tile": cr,
                      "phase": _props.unit_hash(piece, "top", i)})
 
-    def clump_normal(p, face_n, keep=0.45):
-        radial = Vector((p.x, p.y, 0.0)) / (RADIUS * 1.2) + Vector((0.0, 0.0, 0.9))
-        n = face_n.normalized() * keep + radial.normalized() * (1.0 - keep)
+    def clump_normal(p, face_n, keep=0.15):
+        """The clump's dome normal, leaning up, with a little of the card's own: with more of it (0.45 until
+        2026-12-28) the cards on the side away from the sun and the camera draw black."""
+        dome = Vector((p.x, p.y, max(p.z, 0.0))) / RADIUS * 0.55 + Vector((0.0, 0.0, 1.0))
+        n = face_n.normalized() * keep + dome.normalized() * (1.0 - keep)
         return n.normalized()
 
     def build_lod(name, every, cards_per_tuft, rows, wscale, hscale):

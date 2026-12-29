@@ -81,7 +81,7 @@
   },
   "device": "none (numpy-drawn tiles, no Cycles bake)",
   "extentZ": [
-    -0.25,
+    -0.33182668685913086,
     2.0809669494628906
   ],
   "hedge": {
@@ -97,7 +97,7 @@
     "kind": "corner"
   },
   "marginPx": 0,
-  "receiverSignature": "970d13e3649257708de9869fa1528e1f2f2457d56ee00f5238233dbd2bc52af6",
+  "receiverSignature": "b14a90e3e4d12e340a15f3b8c0a5e115327749ab663037d3780a0b63cf24a3cb",
   "samples": 0,
   "shape": {
     "card": 0.46,
@@ -112,8 +112,8 @@
   "texelDensityPxPerM": {
     "hedge_bend_leaves": {
       "max": 1722.1195197401514,
-      "median": 1053.3722117471946,
-      "min": 828.8951818726098
+      "median": 1033.2409853964164,
+      "min": 766.9983790882833
     }
   }
 }

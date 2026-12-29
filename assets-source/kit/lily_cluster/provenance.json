@@ -4,32 +4,40 @@
   "route": "scripted",
   "generator": {
     "path": "scripts/blender/kit/lily_cluster.py",
-    "sha256": "6288af8f91be8434b547875407eafd9fd72060e04cbfa96808c0f022cb7aeb30"
+    "sha256": "1da8dc007a0bfa58917f8bd97c2042584bd73ba9ad336a31dc7c7f0d836f42cb"
   },
   "generatorDeps": [
+    {
+      "path": "scripts/blender/kit/_car.py",
+      "sha256": "7abd82e0204b56394680c42297b91fb796f2b2f6ee2a9f4c59f1cb34e5f25172"
+    },
+    {
+      "path": "scripts/blender/kit/_lily_pad.py",
+      "sha256": "7858d2728fc0cdf0dd6d2074bec3f6fe893f14dbc818bb52bdeef63437177dcd"
+    },
     {
       "path": "scripts/blender/kit/_river.py",
       "sha256": "56a0d89a32559539626ae161da47c4baa132a6e0dc425c5ca333d98b72ca29ba"
     },
     {
       "path": "scripts/blender/kit/_river_dress.py",
-      "sha256": "3761223a50d85b8cdfb1cb1bce63902d91e82278ebf608f2185e3de35981deb5"
+      "sha256": "7fc84fbebebd93e0ac38c7e68787050c6f4b4e124d7227ad1d75bf1a9eed6774"
     },
     {
       "path": "scripts/blender/kit/_water_props.py",
-      "sha256": "0ebbea596a805b004306bef56df9123fb58653df35c8b85302cf419a88955e37"
+      "sha256": "c0b3933b329fda7ba67a4363f6a6111c3220e9d63494946583daf8826c2ccbad"
     }
   ],
   "authoringAgent": {
     "harness": "claude-code",
-    "model": "claude-opus-5-5"
+    "model": "claude-opus-5-6"
   },
   "blender": "5.2.2 LTS",
   "toolVersions": {
-    "gltfTransform": "4.3.0",
-    "meshoptimizer": "0.25.0",
+    "gltfTransform": "4.5.1",
+    "meshoptimizer": "1.3.0",
     "ktxSoftware": "ktx version: v4.4.2",
-    "node": "v24.18.0"
+    "node": "v26.15.1"
   },
   "bake": {
     "blender": "5.2.2 LTS",
@@ -53,15 +61,32 @@
       "snow": 1
     },
     "props": {
+      "colourLevels": [
+        [
+          0.8668,
+          0.9249,
+          1.1052
+        ],
+        [
+          0.8537,
+          0.919,
+          1.084
+        ],
+        [
+          0.9647,
+          1.0172,
+          1.0951
+        ]
+      ],
       "extra": null,
-      "lod2Pads": 1,
+      "lod2Pads": 3,
       "padRadii": [
         0.46,
         0.4,
         0.32
       ],
       "pads": 3,
-      "reachM": 0.8966,
+      "reachM": 0.8941,
       "slotsPerLod": [
         [
           "river_lily"
@@ -74,31 +99,31 @@
         ]
       ],
       "tris": [
-        18,
-        9,
-        2
+        258,
+        27,
+        6
       ]
     },
     "reason": "no Cycles bake: colour-only slots and a constant masks map on the planar UV0",
-    "receiverSignature": "8e01156573b5c745497ff8155471dd11c00ef6fbfdb4cb0c2c605edfc7d3f4a2",
+    "receiverSignature": "ae5d8291b8d6305304ae5056016dc2a770e3765e2dc5c8898444d6f7b4e2c226",
     "samples": 0,
     "skipped": true
   },
   "lods": [
     {
       "lod": 0,
-      "tris": 18,
+      "tris": 258,
       "ratio": 1
     },
     {
       "lod": 1,
-      "tris": 9,
-      "ratio": 0.5
+      "tris": 27,
+      "ratio": 0.10465116279069768
     },
     {
       "lod": 2,
-      "tris": 2,
-      "ratio": 0.1111111111111111
+      "tris": 6,
+      "ratio": 0.023255813953488372
     }
   ],
   "collider": {
@@ -116,7 +141,7 @@
         "bc7": 468,
         "astc": 468
       },
-      "glbBytes": 8436
+      "glbBytes": 17144
     },
     "textureEncodes": [
       {
@@ -155,8 +180,8 @@
   "derivedFiles": [
     {
       "path": "assets/kit/p1/lily_cluster/lily_cluster.glb",
-      "sha256": "aeacfff25e94a75a8fdd205d8cdf0e78aa1306938a4385f9a76e508b749f0366",
-      "bytes": 8436
+      "sha256": "c6b14b8f4de772b3db1c229d7d7d900b93b9d6e424e4a9711a2d47255d6ea50f",
+      "bytes": 17144
     },
     {
       "path": "assets/kit/p1/lily_cluster/lily_cluster.masks.bc7.ktx2",
@@ -215,7 +240,7 @@
   "license": "MIT (original work, Hex World repo)",
   "validation": {
     "pass": true,
-    "date": "2026-10-27T05:32:11.631Z",
+    "date": "2026-12-29T01:26:22.254Z",
     "checks": [
       "kit_gate geometry",
       "kit_gate textures",
@@ -252,6 +277,13 @@
       "gate": "piece",
       "status": "approved",
       "notes": "Approved in chat (\"all approved\", 2026-10-27, A32 on the open-questions page, every recommended default): the piece, Q2 the far LOD keeps the biggest pads as flat quads, Q3 reed beds mostly on bends (8 of 168 springs), Q4 the reed bed's leaning plumes may reach past its footprint. Review sheet docs/checkpoints/water-props/."
+    },
+    {
+      "gate": "piece",
+      "status": "pending",
+      "requested": "2026-12-28",
+      "revision": "close-up rework",
+      "notes": "Pending owner review; not an approval. CUQ3: rounder, dished pads with veins, a rolled edge and a tone each; same places and sizes. Sheets: docs/checkpoints/towers_lilies/lilies.jpg and play.jpg."
     }
   ]
 }

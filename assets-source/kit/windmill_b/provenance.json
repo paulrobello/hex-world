@@ -4,9 +4,13 @@
   "route": "scripted",
   "generator": {
     "path": "scripts/blender/kit/windmill_b.py",
-    "sha256": "fc1dc8bc1dda8e2799edaa325c605cd8c28e0d24abd4285c53cde4263f2b8b01"
+    "sha256": "a26b5838742ce4d4b80eb15ecdd33f2528e9999705c158e8f4411098e7ae809a"
   },
   "generatorDeps": [
+    {
+      "path": "scripts/blender/kit/_car.py",
+      "sha256": "7abd82e0204b56394680c42297b91fb796f2b2f6ee2a9f4c59f1cb34e5f25172"
+    },
     {
       "path": "scripts/blender/kit/_house.py",
       "sha256": "54f10f79da191519ad188938a4e948438924c8d0ae632a490b8c2f3922a3f789"
@@ -14,18 +18,22 @@
     {
       "path": "scripts/blender/kit/_lod_copy.py",
       "sha256": "a3ff66917967758ade82f5e85c4241fde3ccb67c2ab87a26da7986c79ab6bf0e"
+    },
+    {
+      "path": "scripts/blender/kit/_tower_wall.py",
+      "sha256": "3ca2f318fe631ad2506b40781a4531cc0fa2589c1e6aa63a0fd80175c4bf58b9"
     }
   ],
   "authoringAgent": {
     "harness": "claude-code",
-    "model": "claude-opus-5-5"
+    "model": "claude-opus-5-6"
   },
   "blender": "5.2.2 LTS",
   "toolVersions": {
-    "gltfTransform": "4.3.0",
-    "meshoptimizer": "0.25.0",
+    "gltfTransform": "4.5.1",
+    "meshoptimizer": "1.3.0",
     "ktxSoftware": "ktx version: v4.4.2",
-    "node": "v24.18.0"
+    "node": "v26.15.1"
   },
   "bake": {
     "aoDistanceM": 0.6,
@@ -183,7 +191,7 @@
         "bc7": 237548,
         "astc": 225073
       },
-      "glbBytes": 155600
+      "glbBytes": 170868
     },
     "textureEncodes": [
       {
@@ -222,8 +230,8 @@
   "derivedFiles": [
     {
       "path": "assets/kit/p1/windmill_b/windmill_b.glb",
-      "sha256": "312fbabd0c30bacbb6dabecc70b9ab6989580170555b6e725d5e819ae59680be",
-      "bytes": 155600
+      "sha256": "2db9ee66264a918a0e5c075402985d98791088e662edfd6cc5d3e0e2bf8c890e",
+      "bytes": 170868
     },
     {
       "path": "assets/kit/p1/windmill_b/windmill_b.masks.bc7.ktx2",
@@ -273,7 +281,7 @@
   "license": "MIT (original work, Hex World repo)",
   "validation": {
     "pass": true,
-    "date": "2026-10-26T06:25:07.810Z",
+    "date": "2026-12-29T00:58:25.698Z",
     "checks": [
       "kit_gate geometry",
       "kit_gate textures",
@@ -323,6 +331,13 @@
       "gate": "piece",
       "status": "approved",
       "notes": "Approved in chat (\"A17 all approved\", 2026-10-26): the LOD slot pass (sheet docs/checkpoints/lod1-pass/sheet.jpg), including the platform's flat LOD1 flower mound and the wells' LOD1 courses."
+    },
+    {
+      "gate": "piece",
+      "status": "pending",
+      "requested": "2026-12-28",
+      "revision": "close-up rework",
+      "notes": "Pending owner review; not an approval. CUQ4: the white smock and the brick base take the plaster set, with light weathering; same shape. Sheets: docs/checkpoints/towers_lilies/towers.jpg and play.jpg."
     }
   ]
 }

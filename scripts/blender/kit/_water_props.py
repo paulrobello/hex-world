@@ -5,11 +5,9 @@ places them (`hex-play` scatter): a pad cluster's pivot at the water at rest plu
 river_spring_center's pads), a reed bed's pivot at the water at rest (y -1.4) with its +y (Blender)
 pointing up the bank.
 
-- Lily clusters (`lily`): `river_spring_center`'s pad, copied verbatim (a 7-vertex disc fan with one
-  90-degree wedge cut out, 6 tris) in its `river_lily` slot and colour, packed into a disc of the
-  cluster's reach. LOD1 keeps every pad as 3 tris (a 4-vertex fan that keeps the notch); LOD2 keeps the
-  biggest pads as 2-tri quads, as many as the 15% ceiling allows (the gate needs a LOD2 mesh, so the
-  pads cannot leave it entirely). `lily_cluster_b` carries a white water lily (15 cupped double-sided
+- Lily clusters: `_lily_pad.pad`, the pad `river_spring_center` floats too, in its `river_lily` slot, packed
+  into a disc of the cluster's reach. LOD1 keeps every pad's outline; LOD2 keeps the biggest pads as 2-tri
+  quads, as many as the 15% ceiling allows (the gate needs a LOD2 mesh, so the pads cannot leave it entirely). `lily_cluster_b` carries a white water lily (15 cupped double-sided
   petals and a yellow heart), `lily_cluster_c` a pink bud on a short stalk; at LOD1 each reduces to a
   few tris and both leave LOD2 with a measured reason (`FLOWER_LOD2_DROP`).
 - Reed bed (`reed_bed`): about 70 common-reed stems in a 4 x 2 m ellipse, tallest in the middle and
@@ -42,7 +40,6 @@ from _river import WATER, profile_z
 LILY, PETAL, HEART, BUD = "river_lily", "water_lily_petal", "water_lily_heart", "water_lily_bud"
 LEAF, PLUME = "reed_bed_leaf", "reed_bed_plume"
 COLORS = {
-    LILY: ("#4f6b3a", 0.7),  # river_spring_center's river_lily, exactly
     PETAL: ("#eeebe2", 0.6),
     HEART: ("#e2b62e", 0.7),
     BUD: ("#d98aa6", 0.6),
@@ -58,32 +55,6 @@ COLLIDER_H = 0.05
 PX_400 = 0.31  # metres per pixel at 400 m (45 degree vertical field of view, 1080 rows)
 REED_D = 3.3  # nominal distance of a reed bed's centre from the river centre line (scatter band 3.0-3.6)
 REED_BURY = 0.3
-
-
-def lily(bm, at, radius, rot):
-    """A flat pad: a 7-segment disc fan with one wedge cut out (6 tris), facing up
-    (`river_spring_center.lily`, verbatim)."""
-    c = bm.verts.new(at)
-    ring = []
-    for k in range(7):
-        a = rot + 2 * math.pi * k / 8
-        ring.append(bm.verts.new((at[0] + radius * math.cos(a), at[1] + radius * math.sin(a), at[2])))
-    return [bm.faces.new([c, ring[k], ring[k + 1]]) for k in range(6)]
-
-
-def lily_lo(bm, at, radius, rot):
-    """LOD1 pad: the fan on ring vertices 0, 2, 4 and 6 of `lily` (3 tris), so the notch stays."""
-    c = bm.verts.new(at)
-    ring = [bm.verts.new((at[0] + radius * math.cos(rot + math.pi * k / 2),
-                          at[1] + radius * math.sin(rot + math.pi * k / 2), at[2])) for k in range(4)]
-    return [bm.faces.new([c, ring[k], ring[k + 1]]) for k in range(3)]
-
-
-def lily_quad(bm, at, radius, rot):
-    """LOD2 pad: the square on ring vertices 0, 2, 4 and 6 of `lily` (2 tris)."""
-    ring = [bm.verts.new((at[0] + radius * math.cos(rot + math.pi * k / 2),
-                          at[1] + radius * math.sin(rot + math.pi * k / 2), at[2])) for k in range(4)]
-    return [bm.faces.new([ring[0], ring[1], ring[2]]), bm.faces.new([ring[0], ring[2], ring[3]])]
 
 
 def pad_plan(seed, radii, reach, keep_out=()):
@@ -213,7 +184,7 @@ def _collider_disc(piece, reach):
     return obj
 
 
-def _finish(piece, generator, root, lods, slots_per_lod, porosity, drops, stats, wind):
+def _finish(piece, generator, root, lods, slots_per_lod, porosity, drops, stats, wind, pads=None):
     out = pathlib.Path(sys.argv[sys.argv.index("--") + 1])
     tris = [geom.tri_count(o) for o in lods]
     print(f"{piece}: tris per LOD {tris}")
@@ -223,6 +194,8 @@ def _finish(piece, generator, root, lods, slots_per_lod, porosity, drops, stats,
                       np.ones(n, np.float32)), axis=1)
     bake.write_png(MASK_SIZE, masks, str(out / f"{piece}.masks.png"))
     export.export_glb(root, str(out / f"{piece}.glb"))
+    if pads:
+        pads.finish(out / f"{piece}.glb")
     export.write_export_report(str(out / "export-report.json"), root, piece, generator)
     stats = dict(stats, tris=tris, slotsPerLod=slots_per_lod)
     bake.write_bake_report(str(out / "bake-report.json"), receiverSignature=bake.receiver_signature([lods[0]]),
@@ -241,7 +214,6 @@ def _mesh(piece, li, bm, slots, spans, mats):
     bm.faces.ensure_lookup_table()
     for fi, f in enumerate(bm.faces):
         f.material_index = slots.index([s for start, s in spans if start <= fi][-1])
-        f.smooth = False
     bmesh.ops.triangulate(bm, faces=bm.faces)
     mesh = bpy.data.meshes.new(f"{piece}_lod{li}")
     bm.to_mesh(mesh)
@@ -253,30 +225,36 @@ def _mesh(piece, li, bm, slots, spans, mats):
     return o
 
 
-def build_lily(piece, generator, radii, reach, extra=None, seed=None):
-    """A pad cluster of `radii` in a disc of `reach`; `extra` is None, "flower" or "bud"."""
+def build_lily(piece, generator, lily_pad, radii, reach, extra=None, seed=None):
+    """A pad cluster of `radii` in a disc of `reach`; `extra` is None, "flower" or "bud". `lily_pad` is the module
+    `_lily_pad`, passed in because importing it here would make it a dependency of the reed bed's provenance."""
     scene.reset_scene(piece)
     root = scene.empty(piece)
     slots = [LILY] + {None: [], "flower": [PETAL, HEART], "bud": [BUD]}[extra]
-    mats = {s: materials.pbr_material(s, materials.srgb(COLORS[s][0]), COLORS[s][1]) for s in slots}
+    mats = {s: materials.pbr_material(s, materials.srgb(COLORS[s][0]), COLORS[s][1]) for s in slots if s != LILY}
+    mats[LILY] = materials.pbr_material(LILY, (*lily_pad.LILY, 1.0), 0.7)
     rnd = random.Random(f"{piece}-extra")
     spot = None
     if extra:
         a, q = rnd.uniform(0, 2 * math.pi), rnd.uniform(0.05, 0.2)
         spot = (q * math.cos(a), q * math.sin(a), 0.17 if extra == "flower" else 0.08)
     pads = pad_plan(seed if seed is not None else piece, radii, reach, [spot] if spot else ())
-    lod0_tris = 6 * len(pads) + {None: 0, "flower": 15 * 4 + 6, "bud": 15 + 6}[extra]
+    lod0_tris = lily_pad.TRIS0 * len(pads) + {None: 0, "flower": 15 * 4 + 6, "bud": 15 + 6}[extra]
     n_lod2 = min(len(pads), int(0.15 * lod0_tris) // 2)
-    lods, slots_per_lod = [], []
+    lods, slots_per_lod, levels = [], [], []
     rot_x = rnd.uniform(0, 2 * math.pi)
     tilt = math.radians(rnd.uniform(6, 14))
     for li in range(3):
         bm = bmesh.new()
+        lily_pad.layer(bm)
         spans = [(0, LILY)]
         for at, r, rot in pads[: (len(pads), len(pads), n_lod2)[li]]:
-            (lily, lily_lo, lily_quad)[li](bm, at, r, rot)
+            lily_pad.pad(bm, at, r, rot, li)
+        painted = len(bm.verts)
         if extra == "bud" and li == 0:
             stalk(bm, (spot[0], spot[1], 0.03), tilt)
+            lily_pad.white(bm, painted, 1.0 / lily_pad.GAIN)  # the approved green
+        petals_from = len(bm.verts)
         if extra and li < 2:
             if extra == "flower":
                 spans.append((len(bm.faces), PETAL))
@@ -285,7 +263,9 @@ def build_lily(piece, generator, radii, reach, extra=None, seed=None):
             else:
                 spans.append((len(bm.faces), BUD))
                 bud(bm, (spot[0], spot[1], 0.03), tilt, li)
+        lily_pad.white(bm, petals_from)
         o = _mesh(piece, li, bm, slots, spans, mats)
+        levels.append(lily_pad.level(o, LILY, painted))
         layer = o.data.uv_layers["UVMap"].data
         for p in o.data.polygons:
             if p.material_index == 0:
@@ -303,14 +283,14 @@ def build_lily(piece, generator, radii, reach, extra=None, seed=None):
     elif extra == "bud":
         drops = {BUD: BUD_LOD2_DROP}
     stats = {"pads": len(pads), "lod2Pads": n_lod2, "reachM": round(reach_m, 4),
-             "padRadii": [round(r, 3) for _, r, _ in pads], "extra": extra}
-    tris = _finish(piece, generator, root, lods, slots_per_lod, LILY_POROSITY, drops, stats, False)
+             "padRadii": [round(r, 3) for _, r, _ in pads], "extra": extra, "colourLevels": levels}
+    tris = _finish(piece, generator, root, lods, slots_per_lod, LILY_POROSITY, drops, stats, False, lily_pad)
     assert tris[0] == lod0_tris, (tris, lod0_tris)
     print(f"{piece}: reach {reach_m:.3f} m, pads {len(pads)}, LOD2 pads {n_lod2}")
 
 
 FLOWER_LOD2_DROP = ("about a pixel at 400 m: the flower is 0.33 m across and 0.08 m tall "
-                    f"(1.1 x 0.3 px at {PX_400} m/px), and LOD2 is held to 15% of LOD0 by the pads it keeps")
+                    f"(1.1 x 0.3 px at {PX_400} m/px)")
 BUD_LOD2_DROP = (f"under a pixel at 400 m: the bud is 0.12 m across and 0.25 m tall (0.4 x 0.8 px at {PX_400} m/px)")
 
 

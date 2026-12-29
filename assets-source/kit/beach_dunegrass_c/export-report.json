@@ -2,12 +2,12 @@
   "blender": "5.2.2 LTS",
   "generator": {
     "path": "scripts/blender/kit/beach_dunegrass_c.py",
-    "sha256": "b610fc03eb7f4377ac8bd8659d7fbfe30fed9008f3110991472a51b1b55fc8db"
+    "sha256": "167bceed61c7249c334742d2b478946b31eb09763f7cd35d07a540cab275ee4b"
   },
   "generatorDeps": [
     {
       "path": "scripts/blender/kit/_dunegrass.py",
-      "sha256": "554e88388c54a3f0153e316df35091ac9873add53db18c0a1191f057542a15f2"
+      "sha256": "a185606bf37882064a15dac49165662167fb7bb664d283bada73e29fc17cbe2e"
     },
     {
       "path": "scripts/blender/kit/_props.py",
@@ -15,7 +15,7 @@
     },
     {
       "path": "scripts/blender/kit/_shrub.py",
-      "sha256": "3341c8f954d7845267b0814115e563f59f1b408863b81dcd2c866062b3b1e6b6"
+      "sha256": "280235b827c572740add94a68dc10bf7b5642a2b8b7706e8d23d0bba0779227e"
     },
     {
       "path": "scripts/blender/kit/_verge_bush.py",

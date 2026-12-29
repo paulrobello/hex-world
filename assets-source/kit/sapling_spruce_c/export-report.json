@@ -3,7 +3,7 @@
   "budgetClass": "piece",
   "generator": {
     "path": "scripts/blender/kit/sapling_spruce_c.py",
-    "sha256": "9e4ee5510d034d01cd19a33db72c2db8808bb63f737df1a76070f80b5b51fec2"
+    "sha256": "97bf48b5d741d7ca8a9ff8155b26c4e24ae511fae4d5676d62a774654138dfa0"
   },
   "generatorDeps": [
     {
@@ -16,15 +16,15 @@
     },
     {
       "path": "scripts/blender/kit/_sapling.py",
-      "sha256": "275ea63aaf535622d3ebf1b230443b2b9f329bf3e53ffda74631477972298e32"
+      "sha256": "ecbebc1283224c922af304df766b2fdae8207eff09ef1557c1f7dca57e4ccb2f"
     },
     {
       "path": "scripts/blender/kit/_sapling_b.py",
-      "sha256": "5a183da1c8ba009eef4e3b694caf5a12d7192811ae77e9f05ee17b854c863ba0"
+      "sha256": "0438e16575caca1b8e8882a16ef6b0c6969300a6b7ceb97869d5d79044437e6f"
     },
     {
       "path": "scripts/blender/kit/_sapling_c.py",
-      "sha256": "f23f32327ccb47b22b466afddfd6ed3b476b82f4710340cc029c288acadba3eb"
+      "sha256": "a1b8dccc4a66ab984234c915038d2b8098a933f049f105d8f3739267bac25f73"
     },
     {
       "path": "scripts/blender/kit/_shared.py",
@@ -32,7 +32,7 @@
     },
     {
       "path": "scripts/blender/kit/_spruce.py",
-      "sha256": "5d037a06fa902f1977baf9c593123855fd49071159e697ab9f8e1312bcd81263"
+      "sha256": "e1d661801b4dc735638b481d53954294c4009d625d8a89fb874b198a7ca3ad69"
     },
     {
       "path": "scripts/blender/kit/_tree.py",
@@ -40,9 +40,9 @@
     }
   ],
   "lodTris": {
-    "sapling_spruce_c_lod0": 428,
-    "sapling_spruce_c_lod1": 158,
-    "sapling_spruce_c_lod2": 56
+    "sapling_spruce_c_lod0": 380,
+    "sapling_spruce_c_lod1": 128,
+    "sapling_spruce_c_lod2": 44
   },
   "nodes": [
     "sapling_spruce_c",

@@ -16,6 +16,19 @@ Two items for Paul. Each names a recommended option.
 
 Filed by the hex-world /dbl session (claude-4086@macdaddy).
 
+## Plants, towers and lily pads up close (2026-12-28)
+
+Pages https://artifacts.pardev.net/a/01a2bf57b06774ccba91e682f4ff3ab8 (plants) and https://artifacts.pardev.net/a/01a2bf6bfe51706babad601d57eb207c (towers and lily pads). Card `01a2be3f7e0c`. **Answered by the owner on 2026-12-28: "All approved with recommendations.", taken as O1 for all.**
+
+- **FLR1.** Wildflowers and dune grass without black patches. O1 approve (recommended) / O2 change something.
+- **FLR2.** Wheat rows end in loose stalks. O1 approve (recommended) / O2 change something.
+- **FLR3.** Leaves over the hedges' open ends. O1 approve (recommended) / O2 change something.
+- **FLR4.** No tube round the spruce saplings' trunks. O1 approve (recommended) / O2 change something.
+- **FLQ1.** Wheat and dune grass turn salmon pink in winter. O1 the willows' dull straw, with the reeds and sedge checked too (recommended) / O2 leave them pink.
+- **TLR1.** Lighthouse and windmills with plastered walls. O1 approve (recommended) / O2 change something.
+- **TLQ1.** How worn the walls look. O1 keep it light (recommended) / O2 more stains and visible stone joints.
+- **TLR2.** Round, dished lily pads. O1 approve (recommended) / O2 change something.
+
 ## Rowing and sailing (2026-12-28)
 
 Page https://artifacts.pardev.net/a/01a2beca883275f3b00de1f824c68e41. Card `01a2be3f78c4`. **Answered by the owner on 2026-12-28: "approved all Implementing all recommendations.", taken as O1 for all.**

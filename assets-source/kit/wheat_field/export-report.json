@@ -2,7 +2,7 @@
   "blender": "5.2.2 LTS",
   "generator": {
     "path": "scripts/blender/kit/wheat_field.py",
-    "sha256": "b10cb279b62111b62bd41ff57860cfea004692ed1ee60f5a20b3887ce5e64c97"
+    "sha256": "dcf786ac9411c8bcf154377b097b4f05d57afc284743f7330ef4f57327aaff34"
   },
   "generatorDeps": [
     {
@@ -15,11 +15,11 @@
     },
     {
       "path": "scripts/blender/kit/_wheat.py",
-      "sha256": "428adc565532fc99f2fa47c05627a54a23dffa274df31724780e18f544155aba"
+      "sha256": "8d7ceaef36f13a583987b063f81f2ef9191ac20f1c1be1e95089410fdef6a606"
     }
   ],
   "lodTris": {
-    "wheat_field_lod0": 1172,
+    "wheat_field_lod0": 1444,
     "wheat_field_lod1": 512,
     "wheat_field_lod2": 96
   },

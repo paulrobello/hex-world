@@ -1,16 +1,17 @@
 {
   "name": "hedge_run",
-  "date": "2026-10-27T16:15:10.391Z",
+  "date": "2026-12-29T00:18:10.987Z",
   "toolVersions": {
-    "gltfTransform": "4.3.0",
-    "meshoptimizer": "0.25.0",
+    "gltfTransform": "4.5.1",
+    "meshoptimizer": "1.3.0",
     "ktxSoftware": "ktx version: v4.4.2",
-    "node": "v24.18.0"
+    "node": "v26.15.1"
   },
   "settings": {
     "meshopt": "EXT_meshopt_compression QUANTIZE (FLOAT attributes)",
     "uastcQuality": 4,
     "uastcThreads": 1,
+    "uastcAslrOff": true,
     "zstd": 18,
     "rdo": {
       "albedo": {
@@ -173,10 +174,10 @@
       "bc7": 831055,
       "astc": 833611
     },
-    "glbBytes": 109152
+    "glbBytes": 115296
   },
   "glb": {
-    "bytes": 109152,
-    "sha256": "21b0054c46dfd4e6f1de8bef8f41e849730b55d40ff057008b8843aa5c454448"
+    "bytes": 115296,
+    "sha256": "ed9fafebd323020d2549fda37fc98d1e783d1bd6171f8e154f0dbca4670bebb6"
   }
 }

@@ -2,7 +2,7 @@
 forest, ref-1: "undergrowth of ferns, shrubs and saplings"), shade-suppressed: a 2.0 m stem (leader tip
 2.25 m), bare to 1.1 m and crooked 0.14 m to one side through the crown, five sparse, level tiers of long
 narrow fronds (every other branch of a whorl), nearly as wide at the top as at the bottom (0.6-0.75 m),
-a thin leader and a thin dark heart. Same bark set, needle tiles and wind data as sapling_spruce and sapling_spruce_b; the pipeline
+a thin leader. Same bark set, needle tiles and wind data as sapling_spruce and sapling_spruce_b; the pipeline
 is `_spruce.build` through `_sapling`, `_sapling_b` and `_sapling_c`. Scripted route, headless:
 make kit-build PIECE=sapling_spruce_c. Kind `tree`.
 
@@ -23,4 +23,4 @@ LODS = (dict(sides=6, step=0.4, core=(6, 3), segs=4, folded=True, fsegs=2, ffold
 _sapling_c.build("sapling_spruce_c", pathlib.Path(sys.argv[sys.argv.index("--") + 1]), __file__,
                  shape=dict(HEIGHT=2.0, Z0=1.1, ZTOP=1.92, WHORLS=5, RMAX=0.15, TRUNK_R0=0.03, TRUNK_R1=0.009),
                  tip_floor=0.6, leader_scale=0.35, droop_scale=0.8, flare=0.01, bark_uv_per_m=1 / 64, lods=LODS,
-                 filler_whorls=1, core=dict(scale=0.22, tip=0.1, foot=0.06), lod0_max=1000)
+                 filler_whorls=1, lod0_max=1000)

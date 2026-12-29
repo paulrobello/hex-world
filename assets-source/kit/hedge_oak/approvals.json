@@ -14,5 +14,23 @@
     "gate": "piece",
     "status": "approved",
     "notes": "Approved in chat (\"all approved\", 2026-10-27, A34 on the open-questions page): the piece and its placement as built (field boundaries where farm or wheat_field meets meadow, forest, oak or windmill). Review sheet docs/checkpoints/walls-hedges/sheet.jpg."
+  },
+  {
+    "who": "pending (owner)",
+    "when": null,
+    "gate": "piece",
+    "status": "pending",
+    "revision": "closeup-flora",
+    "requested": "2026-12-28",
+    "notes": "Pending owner review; not an approval. Close-up check CUQ6: the brown core showed as a flat board at open ends, and its square corners came through the leaves on the inside of a bend. The core now stops 0.6 m short of an open end and is smaller at each end, and leaf cards stand across every open end (LOD0 and LOD1). Every earlier leaf card keeps its place. Before and after: docs/checkpoints/flora-closeup/hedge.jpg."
+  },
+  {
+    "who": "Paul Robello (owner)",
+    "when": "2026-12-28",
+    "gate": "piece",
+    "status": "approved",
+    "revision": "closeup-flora",
+    "requested": "2026-12-28",
+    "notes": "Approved in chat (\"All approved with recommendations.\") on 2026-12-28, after the review page: FLR3 O1. Evidence: docs/checkpoints/flora-closeup/."
   }
 ]

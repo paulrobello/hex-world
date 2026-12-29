@@ -2,7 +2,7 @@
   "blender": "5.2.2 LTS",
   "generator": {
     "path": "scripts/blender/kit/wildflower_single_c.py",
-    "sha256": "871e156ab32b6a2ad46570efabdf6141ce0d1b8d4dde0255e484dc3960b1963c"
+    "sha256": "33bbb26dc0848838acbf4e53d4562dbad76203dc0d6d442f0510789cb98f4991"
   },
   "generatorDeps": [
     {
@@ -11,7 +11,7 @@
     },
     {
       "path": "scripts/blender/kit/_single.py",
-      "sha256": "d17f7af31d9b8eef29794f25882ccdfd72ea3c55266e0040803da551eace59a0"
+      "sha256": "88a39a2dc07ed7ce0c7c6d463c261e44563e63ebd9ce7c9bcec2970bde219a92"
     }
   ],
   "lodTris": {

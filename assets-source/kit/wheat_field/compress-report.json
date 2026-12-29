@@ -1,15 +1,17 @@
 {
   "name": "wheat_field",
-  "date": "2026-10-20T23:59:14.511Z",
+  "date": "2026-12-29T00:11:06.646Z",
   "toolVersions": {
-    "gltfTransform": "4.3.0",
-    "meshoptimizer": "0.25.0",
+    "gltfTransform": "4.5.1",
+    "meshoptimizer": "1.3.0",
     "ktxSoftware": "ktx version: v4.4.2",
-    "node": "v24.18.0"
+    "node": "v26.15.1"
   },
   "settings": {
     "meshopt": "EXT_meshopt_compression QUANTIZE (FLOAT attributes)",
     "uastcQuality": 4,
+    "uastcThreads": 1,
+    "uastcAslrOff": true,
     "zstd": 18,
     "rdo": {
       "albedo": {
@@ -48,8 +50,8 @@
       "transfer": "srgb",
       "vkFormat": 146,
       "levels": 11,
-      "bytes": 744123,
-      "sha256": "ad431a54eedb41f0889d7a51d4eb6608f0f40d2b21b902d1f4184ab9131fd9ec"
+      "bytes": 684744,
+      "sha256": "abc458559eac52417d340fbd435855c7415deee6708ff3ad6b46b5200d018038"
     },
     {
       "channel": "albedo",
@@ -59,8 +61,8 @@
       "transfer": "srgb",
       "vkFormat": 158,
       "levels": 11,
-      "bytes": 743434,
-      "sha256": "e57275840690f1e1963b8bedb16c79d1f3fa8fa2a00116bda1e9cd8a35b8ea61"
+      "bytes": 680529,
+      "sha256": "a41d4330912f2802cac26956d926bd314c0f7f066e684953c7966b108113b212"
     },
     {
       "channel": "albedo",
@@ -68,8 +70,8 @@
       "path": "assets/kit/p1/wheat_field/wheat_field.albedo.png",
       "format": "PNG",
       "transfer": "srgb",
-      "bytes": 867737,
-      "sha256": "e196b8b6699d9527c7004efadf610a9196d41c4b1b70c0754fc37d754348716a"
+      "bytes": 753903,
+      "sha256": "6d7f8eced44becf620267a89353b1dcb00a4044567b6103116cce293c0863441"
     },
     {
       "channel": "masks",
@@ -110,8 +112,8 @@
       "transfer": "linear",
       "vkFormat": 145,
       "levels": 10,
-      "bytes": 195934,
-      "sha256": "0b75bbeb753d3575bb6fe5cc4f7c7ee9be9cd3fea5932dfccbdfdfb761f54e0e"
+      "bytes": 168167,
+      "sha256": "08dfc97cb8bc2b5ef689dae115275d2cc1114b837c11b1b27903d81dcd452036"
     },
     {
       "channel": "normal",
@@ -121,8 +123,8 @@
       "transfer": "linear",
       "vkFormat": 157,
       "levels": 10,
-      "bytes": 201770,
-      "sha256": "bbf853150758004848a3ddb58decab3a5e6c34bb235875a0a67356438753707b"
+      "bytes": 173340,
+      "sha256": "52ed9698ea29090f41f9e31f70bb689d6dc3e415bae14c47d1dfe94931a6afa3"
     },
     {
       "channel": "normal",
@@ -130,8 +132,8 @@
       "path": "assets/kit/p1/wheat_field/wheat_field.normal.png",
       "format": "PNG",
       "transfer": "linear",
-      "bytes": 299607,
-      "sha256": "d83a0fde34853b20815dfd6d43a42ad15f543f291897f56a76238ae1b6993b9e"
+      "bytes": 256114,
+      "sha256": "eb29e80b60ab58b1c3fa41b6a10a44c9cee87f40bcd22da530cdaad851463ae8"
     },
     {
       "channel": "orm",
@@ -141,8 +143,8 @@
       "transfer": "linear",
       "vkFormat": 145,
       "levels": 10,
-      "bytes": 18177,
-      "sha256": "b31c94a826d3a1a6abaca9163c7c1c7e9b21513fd7552e8f7ccc339f06e8053e"
+      "bytes": 36589,
+      "sha256": "e7ba86ae8d0723f22a6f89d8c7389a188a0a53a8faa8161f6c0d99a26df3f7f0"
     },
     {
       "channel": "orm",
@@ -152,8 +154,8 @@
       "transfer": "linear",
       "vkFormat": 157,
       "levels": 10,
-      "bytes": 18068,
-      "sha256": "8ff23dbf98b65072a2bdc162012b8454873237ed85e65eefd17c6c79b072ce92"
+      "bytes": 38936,
+      "sha256": "cbf5eb1a2c547c0788d45365dd5b68defbca6f625883e4974a4f51c81798c57d"
     },
     {
       "channel": "orm",
@@ -161,21 +163,21 @@
       "path": "assets/kit/p1/wheat_field/wheat_field.orm.png",
       "format": "PNG",
       "transfer": "linear",
-      "bytes": 23421,
-      "sha256": "211f8d7b4132187f89fdd19e48bd9ecaf71436069c4535e4426d2a4b19f24e7b"
+      "bytes": 35184,
+      "sha256": "2031be16c534a0657a04c0f506534799028a337f6106617bb37e3e31e251dd65"
     }
   ],
   "budgets": {
     "class": "piece",
     "ktxMax": 1500000,
     "ktxBytes": {
-      "bc7": 958817,
-      "astc": 963855
+      "bc7": 890083,
+      "astc": 893388
     },
-    "glbBytes": 89756
+    "glbBytes": 107456
   },
   "glb": {
-    "bytes": 89756,
-    "sha256": "bc2044d988c4fef889f6405f53d40abbec105d9831d65bd4b119bcbd123becef"
+    "bytes": 107456,
+    "sha256": "1c0e2f7aa868c6fdeb75f2f3803b60886c4a7be98f96f9b87d1ddfeff1ebc108"
   }
 }

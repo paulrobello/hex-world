@@ -86,7 +86,7 @@ pub const FLAG_OLD_SNOW: u32 = 262144;
 pub const FLAG_BOG: u32 = 524288;
 /// The dark grass outside the swamp's peat, which its moss spills over (`Slot::bog_rim`, `kit_common.wesl` `bog_spill`).
 pub const FLAG_BOG_RIM: u32 = 1048576;
-/// A [`FLAG_STRAW`] slot that stays straw in winter too (`hooks::is_winter_straw`: the willows). Only
+/// A [`FLAG_STRAW`] slot that stays straw in winter too (`hooks::is_winter_straw`). Only
 /// `crate::season::kit_index` reads it.
 pub const FLAG_WINTER_STRAW: u32 = 2097152;
 /// A townsperson (`crate::person`): its vertex stages walk it by the instance's `MeshTag` person word with
@@ -1051,9 +1051,8 @@ mod tests {
         ] {
             assert_ne!(flags(id, "b_tree") & FLAG_STRAW, 0, "{id}");
             assert_eq!(flags(id, "b_cap") & FLAG_STRAW, 0, "{id} cap");
-            // Only the willows stay straw in winter (owner WLQ5 O1).
-            let winter = flags(id, "b_tree") & FLAG_WINTER_STRAW != 0;
-            assert_eq!(winter, id.starts_with("tree_willow"), "{id} in winter");
+            // They stay straw in winter too (owner WLQ5 O1, FLQ1 O1).
+            assert_ne!(flags(id, "b_tree") & FLAG_WINTER_STRAW, 0, "{id} in winter");
         }
         for id in ["tree_oak", "hedge_run", "fern_clump", "wildflower_clump"] {
             assert_eq!(flags(id, "b_tree") & FLAG_STRAW, 0, "{id}");

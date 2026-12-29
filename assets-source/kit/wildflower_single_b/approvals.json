@@ -4,7 +4,7 @@
     "status": "pending",
     "requested": "2026-10-14",
     "revision": "new variant: single buttercup",
-    "notes": "Pending owner approval; not an approval. New PRD \u00a76 variety piece: one stem with leaves and a buttercup head, 0.9 m, 14 tris. Review assets-source/kit/wildflower_single_b/renders/ and the in-play shots in docs/checkpoints/prop-variants/. The controller records the owner's decision."
+    "notes": "Pending owner approval; not an approval. New PRD §6 variety piece: one stem with leaves and a buttercup head, 0.9 m, 14 tris. Review assets-source/kit/wildflower_single_b/renders/ and the in-play shots in docs/checkpoints/prop-variants/. The controller records the owner's decision."
   },
   {
     "who": "Paul Robello (owner)",
@@ -12,5 +12,23 @@
     "gate": "piece",
     "status": "approved",
     "notes": "Approved in chat (\"all models approved\") from docs/review/approvals.html, generated 2026-10-20."
+  },
+  {
+    "who": "pending (owner)",
+    "when": null,
+    "gate": "piece",
+    "status": "pending",
+    "revision": "closeup-flora",
+    "requested": "2026-12-28",
+    "notes": "Pending owner review; not an approval. Close-up check CUQ1: the cards on the side away from the sun drew nearly black at walking height. Their normals held 45% of the card's own facing; they now hold 15%, the rest a dome normal leaning up, as the straw and sedge tufts. Only normals changed: same cards, triangles, albedo, normal map and ORM. Before and after: docs/checkpoints/flora-closeup/black.jpg."
+  },
+  {
+    "who": "Paul Robello (owner)",
+    "when": "2026-12-28",
+    "gate": "piece",
+    "status": "approved",
+    "revision": "closeup-flora",
+    "requested": "2026-12-28",
+    "notes": "Approved in chat (\"All approved with recommendations.\") on 2026-12-28, after the review page: FLR1 O1. Evidence: docs/checkpoints/flora-closeup/."
   }
 ]

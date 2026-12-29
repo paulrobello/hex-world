@@ -24,15 +24,15 @@
         1.0
       ],
       "row2": [
-        0.9536,
-        0.9486,
-        0.9549,
-        0.9714,
-        0.9695,
-        1.0,
-        1.0,
-        1.0,
-        1.0
+        0.3711,
+        0.3305,
+        0.3586,
+        0.3891,
+        0.3958,
+        0.4125,
+        0.45,
+        0.375,
+        0.25
       ]
     },
     "alphaCutoff": 0.5
@@ -64,7 +64,7 @@
   ],
   "extentZ": [
     -0.23035217821598053,
-    1.0726206302642822
+    1.1600000858306885
   ],
   "field": {
     "apothemM": 10.8,
@@ -76,7 +76,7 @@
   "partTris": {
     "lod0": {
       "wheat_field_soil": 572,
-      "wheat_field_wheat": 600
+      "wheat_field_wheat": 872
     },
     "lod1": {
       "wheat_field_soil": 240,
@@ -87,14 +87,14 @@
       "wheat_field_wheat": 80
     }
   },
-  "receiverSignature": "46bc2e138ded31866feb57e8b76701a29e5c27c3c8325c40bf989f0be9a07efd",
+  "receiverSignature": "9639f12db9e7f965f3db8b3f21cb2f5cbbf117cad0a3c5b7b98f70d0f77e31b6",
   "samples": 0,
   "skipped": false,
   "texelDensityPxPerM": {
     "wheat_field_wheat": {
-      "max": 294.7,
+      "max": 379.3,
       "median": 283.7,
-      "min": 283.7
+      "min": 282.5
     }
   }
 }

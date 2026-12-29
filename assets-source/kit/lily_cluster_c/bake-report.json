@@ -22,8 +22,25 @@
     "snow": 1.0
   },
   "props": {
+    "colourLevels": [
+      [
+        0.8994,
+        0.8897,
+        0.9587
+      ],
+      [
+        0.8862,
+        0.884,
+        0.9402
+      ],
+      [
+        1.0013,
+        0.9782,
+        0.9496
+      ]
+    ],
     "extra": "bud",
-    "lod2Pads": 3,
+    "lod2Pads": 5,
     "padRadii": [
       0.5,
       0.45,
@@ -32,7 +49,7 @@
       0.3
     ],
     "pads": 5,
-    "reachM": 1.173,
+    "reachM": 1.181,
     "slotsPerLod": [
       [
         "river_lily",
@@ -47,13 +64,13 @@
       ]
     ],
     "tris": [
+      451,
       51,
-      21,
-      6
+      10
     ]
   },
   "reason": "no Cycles bake: colour-only slots and a constant masks map on the planar UV0",
-  "receiverSignature": "dcd432aed756f5e35574d161ea286160bc60fc6c35a319348a2c05008bd27112",
+  "receiverSignature": "32ae4a2752bea2b74d23b959ed696adfe7c1fb0264e6227334c258654feda38b",
   "samples": 0,
   "skipped": true
 }

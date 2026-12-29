@@ -4,12 +4,12 @@
   "route": "scripted",
   "generator": {
     "path": "scripts/blender/kit/hedge_run.py",
-    "sha256": "7f72c9ffda90e1579146815593b3a12b33b8f27dbb5bbbf5d1a3518676cc7f0c"
+    "sha256": "b32d54566033e01f74e5825887e1680edf8cccc68c347bc2cbfc9971d88e14f1"
   },
   "generatorDeps": [
     {
       "path": "scripts/blender/kit/_hedge.py",
-      "sha256": "5791c3c4a9741d6baa835c2e5c49afe64441a06e5ea059e93ddc498e9e8c30be"
+      "sha256": "5553730cfddb721d6d421d296a01fc352b3fb60e32bc46597a78fc35ae0248e2"
     },
     {
       "path": "scripts/blender/kit/_props.py",
@@ -17,7 +17,7 @@
     },
     {
       "path": "scripts/blender/kit/_shrub.py",
-      "sha256": "3341c8f954d7845267b0814115e563f59f1b408863b81dcd2c866062b3b1e6b6"
+      "sha256": "280235b827c572740add94a68dc10bf7b5642a2b8b7706e8d23d0bba0779227e"
     },
     {
       "path": "scripts/blender/kit/_verge_bush.py",
@@ -26,14 +26,14 @@
   ],
   "authoringAgent": {
     "harness": "claude-code",
-    "model": "claude-opus-5-5"
+    "model": "claude-opus-5-6"
   },
   "blender": "5.2.2 LTS",
   "toolVersions": {
-    "gltfTransform": "4.3.0",
-    "meshoptimizer": "0.25.0",
+    "gltfTransform": "4.5.1",
+    "meshoptimizer": "1.3.0",
     "ktxSoftware": "ktx version: v4.4.2",
-    "node": "v24.18.0"
+    "node": "v26.15.1"
   },
   "bake": {
     "bakeStats": {
@@ -118,7 +118,7 @@
     },
     "device": "none (numpy-drawn tiles, no Cycles bake)",
     "extentZ": [
-      -0.25,
+      -0.33713221549987793,
       2.125148057937622
     ],
     "hedge": {
@@ -131,7 +131,7 @@
       "kind": "run"
     },
     "marginPx": 0,
-    "receiverSignature": "9e6af5964fe04e1ec2afffc6604db1c8be7826137b484cf68984c6af25f752b8",
+    "receiverSignature": "5cb8511854887116ebb5dc20af2ee07044715d62ed8fb3668fc980e1122ae710",
     "samples": 0,
     "shape": {
       "card": 0.46,
@@ -146,26 +146,26 @@
     "texelDensityPxPerM": {
       "hedge_run_leaves": {
         "max": 1457.2143783103563,
-        "median": 1042.580828041509,
-        "min": 828.9747094120207
+        "median": 1022.2624126613816,
+        "min": 786.2224562500887
       }
     }
   },
   "lods": [
     {
       "lod": 0,
-      "tris": 936,
+      "tris": 1000,
       "ratio": 1
     },
     {
       "lod": 1,
-      "tris": 456,
-      "ratio": 0.48717948717948717
+      "tris": 488,
+      "ratio": 0.488
     },
     {
       "lod": 2,
       "tris": 140,
-      "ratio": 0.14957264957264957
+      "ratio": 0.14
     }
   ],
   "collider": {
@@ -176,8 +176,8 @@
   "texelDensityPxPerM": {
     "hedge_run_leaves": {
       "max": 1457.2143783103563,
-      "median": 1042.580828041509,
-      "min": 828.9747094120207
+      "median": 1022.2624126613816,
+      "min": 786.2224562500887
     }
   },
   "compression": {
@@ -189,7 +189,7 @@
         "bc7": 831055,
         "astc": 833611
       },
-      "glbBytes": 109152
+      "glbBytes": 115296
     },
     "textureEncodes": [
       {
@@ -321,8 +321,8 @@
   "derivedFiles": [
     {
       "path": "assets/kit/p1/hedge_run/hedge_run.glb",
-      "sha256": "21b0054c46dfd4e6f1de8bef8f41e849730b55d40ff057008b8843aa5c454448",
-      "bytes": 109152
+      "sha256": "ed9fafebd323020d2549fda37fc98d1e783d1bd6171f8e154f0dbca4670bebb6",
+      "bytes": 115296
     },
     {
       "path": "assets/kit/p1/hedge_run/hedge_run.albedo.bc7.ktx2",
@@ -426,7 +426,7 @@
   "license": "MIT (original work, Hex World repo)",
   "validation": {
     "pass": true,
-    "date": "2026-10-27T17:28:07.297Z",
+    "date": "2026-12-29T00:50:35.877Z",
     "checks": [
       "kit_gate geometry",
       "kit_gate textures",
@@ -463,6 +463,15 @@
       "gate": "piece",
       "status": "approved",
       "notes": "Approved in chat (\"all approved\", 2026-10-27, A34 on the open-questions page): the piece and its placement as built (field boundaries where farm or wheat_field meets meadow, forest, oak or windmill). Review sheet docs/checkpoints/walls-hedges/sheet.jpg."
+    },
+    {
+      "who": "pending (owner)",
+      "when": null,
+      "gate": "piece",
+      "status": "pending",
+      "revision": "closeup-flora",
+      "requested": "2026-12-28",
+      "notes": "Pending owner review; not an approval. Close-up check CUQ6: the brown core showed as a flat board at open ends, and its square corners came through the leaves on the inside of a bend. The core now stops 0.6 m short of an open end and is smaller at each end, and leaf cards stand across every open end (LOD0 and LOD1). Every earlier leaf card keeps its place. Before and after: docs/checkpoints/flora-closeup/hedge.jpg."
     }
   ]
 }

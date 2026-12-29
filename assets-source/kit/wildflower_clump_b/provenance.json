@@ -4,12 +4,12 @@
   "route": "scripted",
   "generator": {
     "path": "scripts/blender/kit/wildflower_clump_b.py",
-    "sha256": "63f45707db66d69c12754518265285edf13eb0f41bf8a9942a0d416c1ec3f0d6"
+    "sha256": "b859be5fc80331a5581ef7bbb0761442d154e3e3fec89c263fb8bfc971c126c5"
   },
   "generatorDeps": [
     {
       "path": "scripts/blender/kit/_flowers.py",
-      "sha256": "be88f719f3d8174d1a47cec3c3100f72c8dd56197ac01bc53f5bb14cb66f72b0"
+      "sha256": "209bb8a969d22af9bd1be732a356e8582476a85119f582f0ab8d828a565bc617"
     },
     {
       "path": "scripts/blender/kit/_props.py",
@@ -18,14 +18,14 @@
   ],
   "authoringAgent": {
     "harness": "claude-code",
-    "model": "claude-opus-5-5"
+    "model": "claude-opus-5-6"
   },
   "blender": "5.2.2 LTS",
   "toolVersions": {
-    "gltfTransform": "4.3.0",
-    "meshoptimizer": "0.25.0",
+    "gltfTransform": "4.5.1",
+    "meshoptimizer": "1.3.0",
     "ktxSoftware": "ktx version: v4.4.2",
-    "node": "v24.18.0"
+    "node": "v26.15.1"
   },
   "bake": {
     "bakeStats": {
@@ -247,7 +247,7 @@
       0.42461392283439636
     ],
     "marginPx": 0,
-    "receiverSignature": "409f341caa67d99680f3814524947fd7aa702c097cec42f8fee75a0d41738e24",
+    "receiverSignature": "84d918cf02a91024c36b2c95ab3b350066b5c925bd7615c209f04c45130378dd",
     "samples": 0,
     "sinkM": 0.07,
     "skipped": false,
@@ -295,10 +295,10 @@
       "class": "piece",
       "ktxMax": 1500000,
       "ktxBytes": {
-        "bc7": 1073498,
-        "astc": 1086001
+        "bc7": 1073254,
+        "astc": 1085426
       },
-      "glbBytes": 55428
+      "glbBytes": 55176
     },
     "textureEncodes": [
       {
@@ -309,8 +309,8 @@
         "transfer": "srgb",
         "vkFormat": 146,
         "levels": 11,
-        "bytes": 759490,
-        "sha256": "1116c1b0cf51a867158dc113d27ce480c9661f4f05aba631795a456d17b97c88"
+        "bytes": 759654,
+        "sha256": "173e69d47428e589c8a0a2b5b9df813805d2777fb799962f41c6103154abf29b"
       },
       {
         "channel": "albedo",
@@ -320,8 +320,8 @@
         "transfer": "srgb",
         "vkFormat": 158,
         "levels": 11,
-        "bytes": 757565,
-        "sha256": "6fdcba02fc370def101c94ea24c7b3d00b69a2b0e5455a7b6049bfa9f0bd1342"
+        "bytes": 757652,
+        "sha256": "15c99d8fac97aa815c523cc6b3df414456cdca4adc4bf490418b9cba67051baa"
       },
       {
         "channel": "albedo",
@@ -371,8 +371,8 @@
         "transfer": "linear",
         "vkFormat": 145,
         "levels": 10,
-        "bytes": 182530,
-        "sha256": "d752ba83b149dfd001c276dfabad014c1135c19c487db188212846aff974090f"
+        "bytes": 182430,
+        "sha256": "20f1faf8d704c0595498b333961ab3f844082979b6d7525dd092b19ac93398a0"
       },
       {
         "channel": "normal",
@@ -382,8 +382,8 @@
         "transfer": "linear",
         "vkFormat": 157,
         "levels": 10,
-        "bytes": 188511,
-        "sha256": "5bcbca29fb2f59d65494ab98dbd83ef614086a34984521677e9d817d2721fc93"
+        "bytes": 188415,
+        "sha256": "f1db9fe86ea4844459f167738ff6140d7c69f3eabfa841c650d158d19374a0e3"
       },
       {
         "channel": "normal",
@@ -402,8 +402,8 @@
         "transfer": "linear",
         "vkFormat": 145,
         "levels": 11,
-        "bytes": 130895,
-        "sha256": "dd9961bde2239327be8253f015d4827b443c691a554601469533bf6e4eeb4216"
+        "bytes": 130587,
+        "sha256": "ceee3276edef7ad4ec9a42eec47e02e2b75f53df9ae8eb117251dbd9f7cb3166"
       },
       {
         "channel": "orm",
@@ -413,8 +413,8 @@
         "transfer": "linear",
         "vkFormat": 157,
         "levels": 11,
-        "bytes": 139342,
-        "sha256": "940108df3bc2decf65983583b7cf7592c6cf624c8ed12d2d0c65f598532e21fa"
+        "bytes": 138776,
+        "sha256": "06ef602923fa10fae9f191f50e783ae1991d3909967e6644d7ccbbeb624485d2"
       },
       {
         "channel": "orm",
@@ -430,18 +430,18 @@
   "derivedFiles": [
     {
       "path": "assets/kit/p1/wildflower_clump_b/wildflower_clump_b.glb",
-      "sha256": "e1d56b317b90435f7f33420fe7c251779377fddbe9cf6b9513ec3ef7c320e025",
-      "bytes": 55428
+      "sha256": "11c139fbd8af93c771cc641c378768e7d288b10e1668585fbf49271699f2460b",
+      "bytes": 55176
     },
     {
       "path": "assets/kit/p1/wildflower_clump_b/wildflower_clump_b.albedo.bc7.ktx2",
-      "sha256": "1116c1b0cf51a867158dc113d27ce480c9661f4f05aba631795a456d17b97c88",
-      "bytes": 759490
+      "sha256": "173e69d47428e589c8a0a2b5b9df813805d2777fb799962f41c6103154abf29b",
+      "bytes": 759654
     },
     {
       "path": "assets/kit/p1/wildflower_clump_b/wildflower_clump_b.albedo.astc.ktx2",
-      "sha256": "6fdcba02fc370def101c94ea24c7b3d00b69a2b0e5455a7b6049bfa9f0bd1342",
-      "bytes": 757565
+      "sha256": "15c99d8fac97aa815c523cc6b3df414456cdca4adc4bf490418b9cba67051baa",
+      "bytes": 757652
     },
     {
       "path": "assets/kit/p1/wildflower_clump_b/wildflower_clump_b.albedo.png",
@@ -465,13 +465,13 @@
     },
     {
       "path": "assets/kit/p1/wildflower_clump_b/wildflower_clump_b.normal.bc7.ktx2",
-      "sha256": "d752ba83b149dfd001c276dfabad014c1135c19c487db188212846aff974090f",
-      "bytes": 182530
+      "sha256": "20f1faf8d704c0595498b333961ab3f844082979b6d7525dd092b19ac93398a0",
+      "bytes": 182430
     },
     {
       "path": "assets/kit/p1/wildflower_clump_b/wildflower_clump_b.normal.astc.ktx2",
-      "sha256": "5bcbca29fb2f59d65494ab98dbd83ef614086a34984521677e9d817d2721fc93",
-      "bytes": 188511
+      "sha256": "f1db9fe86ea4844459f167738ff6140d7c69f3eabfa841c650d158d19374a0e3",
+      "bytes": 188415
     },
     {
       "path": "assets/kit/p1/wildflower_clump_b/wildflower_clump_b.normal.png",
@@ -480,13 +480,13 @@
     },
     {
       "path": "assets/kit/p1/wildflower_clump_b/wildflower_clump_b.orm.bc7.ktx2",
-      "sha256": "dd9961bde2239327be8253f015d4827b443c691a554601469533bf6e4eeb4216",
-      "bytes": 130895
+      "sha256": "ceee3276edef7ad4ec9a42eec47e02e2b75f53df9ae8eb117251dbd9f7cb3166",
+      "bytes": 130587
     },
     {
       "path": "assets/kit/p1/wildflower_clump_b/wildflower_clump_b.orm.astc.ktx2",
-      "sha256": "940108df3bc2decf65983583b7cf7592c6cf624c8ed12d2d0c65f598532e21fa",
-      "bytes": 139342
+      "sha256": "06ef602923fa10fae9f191f50e783ae1991d3909967e6644d7ccbbeb624485d2",
+      "bytes": 138776
     },
     {
       "path": "assets/kit/p1/wildflower_clump_b/wildflower_clump_b.orm.png",
@@ -517,7 +517,7 @@
   "license": "MIT (original work, Hex World repo)",
   "validation": {
     "pass": true,
-    "date": "2026-10-21T09:20:49.333Z",
+    "date": "2026-12-29T00:50:08.635Z",
     "checks": [
       "kit_gate geometry",
       "kit_gate textures",
@@ -550,6 +550,15 @@
       "gate": "piece",
       "status": "approved",
       "notes": "Approved in chat (\"all models approved\") from docs/review/approvals.html, generated 2026-10-20."
+    },
+    {
+      "who": "pending (owner)",
+      "when": null,
+      "gate": "piece",
+      "status": "pending",
+      "revision": "closeup-flora",
+      "requested": "2026-12-28",
+      "notes": "Pending owner review; not an approval. Close-up check CUQ1: the cards on the side away from the sun drew nearly black at walking height. Their normals held 45% of the card's own facing; they now hold 15%, the rest a dome normal leaning up, as the straw and sedge tufts. Only normals changed: same cards, triangles, albedo, normal map and ORM. Before and after: docs/checkpoints/flora-closeup/black.jpg."
     }
   ]
 }

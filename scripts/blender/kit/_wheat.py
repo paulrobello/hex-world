@@ -7,7 +7,7 @@ below the ridge at runtime) up to the ear line, and above it the ears with their
 before the top edge. The body holds the alpha coverage down the mip chain (`_props.coverage_by_mip`), so
 a distant row stays a solid golden band under alphaCutoff 0.5. Tiles wrap horizontally (every stalk is
 drawn with wrapped columns), so cards butted along a row join without a seam, whichever variant each
-draws."""
+draws. The last strip is loose stalks with clear gaps (`_loose`), for the ends of the rows."""
 from __future__ import annotations
 
 import math
@@ -44,9 +44,30 @@ def _stamp(img, mask_fn, x0, x1, y0, y1, w):
     return ys[:, None], (xi % w)[None, :], m
 
 
-def row_tile(w: int, h: int, card_w_m: float, card_h_m: float, sink_m: float, seed: str, k: int):
+def _loose(rng: random.Random, w: int, ppm: float) -> list[tuple[float, float, float, float]]:
+    """The stalks of the loose strip as (root px, lean, top m, depth), over its three equal parts:
+    LOOSE_END, a row's ragged end (its stalks thin out and lean away toward the right), and the two
+    LOOSE_FANS, sheaves spreading from a narrow foot, for the cards across a row's end."""
+    part, out = w / 3, []
+    for _ in range(330):  # the end: the full row's density at the left, single stalks at the right
+        s = rng.random()
+        if rng.random() < 1.04 - s * 1.05:
+            lean = max(0.0, s - 0.25) * rng.uniform(0.05, 0.34) + rng.gauss(0, 0.05)
+            if s < 0.12:
+                lean = abs(lean)  # nothing leans out past the strip's left edge, where it would wrap
+            out.append((8 + s * 0.78 * part, lean, rng.uniform(0.74, 0.95) - 0.10 * s * rng.random(), rng.random()))
+    for k in (1, 2):
+        for _ in range(78):
+            x = max(-1.0, min(1.0, rng.gauss(0, 0.5)))
+            out.append(((k + 0.5) * part + x * 0.17 * ppm, x * rng.uniform(0.12, 0.36) + rng.gauss(0, 0.05),
+                        rng.uniform(0.72, 0.95) - 0.08 * abs(x), rng.random()))
+    return out
+
+
+def row_tile(w: int, h: int, card_w_m: float, card_h_m: float, sink_m: float, seed: str, k: int, loose: bool = False):
     """One row-card tile of w x h px covering card_w_m x card_h_m metres, its bottom sink_m below the
-    ridge. Returns (albedo RGBA with sRGB RGB, normal RGB, roughness, ao), each (h, w[, c])."""
+    ridge. Returns (albedo RGBA with sRGB RGB, normal RGB, roughness, ao), each (h, w[, c]). `loose`
+    draws the strip of `_loose` stalks instead, with clear gaps between them down to the ground."""
     rng = random.Random(f"{seed}:row:{k}")
     ppm_x, ppm_y = w / card_w_m, h / card_h_m
     ground = sink_m * ppm_y  # the ridge line, in px from the bottom
@@ -73,12 +94,15 @@ def row_tile(w: int, h: int, card_w_m: float, card_h_m: float, sink_m: float, se
 
     # Ripe wheat stands about 1 m tall and evenly topped: ear heads between 0.78 and 0.95 m above the
     # ridge, so the row reads as one level golden band at play distance.
-    stalks = int(card_w_m * 300)
-    for i in range(stalks):
-        d = rng.random()  # depth: 0 back, 1 front
-        x0 = rng.uniform(0, w)
-        top_m = rng.uniform(0.78, 0.95)
-        lean = rng.gauss(0, 0.05)  # m of tip drift per m of height
+    drawn = _loose(rng, w, ppm_x) if loose else [None] * int(card_w_m * 300)
+    for stalk in drawn:
+        if stalk:
+            x0, lean, top_m, d = stalk
+        else:
+            d = rng.random()  # depth: 0 back, 1 front
+            x0 = rng.uniform(0, w)
+            top_m = rng.uniform(0.78, 0.95)
+            lean = rng.gauss(0, 0.05)  # m of tip drift per m of height
         nod = rng.uniform(0.02, 0.07)  # the heavy ear droops a little to one side
         if rng.random() < 0.5:
             nod = -nod
@@ -91,7 +115,7 @@ def row_tile(w: int, h: int, card_w_m: float, card_h_m: float, sink_m: float, se
         # The stem: from the bottom edge up to the ear's base.
         y_ear0 = y_top - ear_len * ppm_y
         x_at = lambda Y, x0=x0, lean=lean: x0 + lean * ppm_x * np.clip(Y - ground, 0, None) / ppm_y  # noqa: E731
-        half = max(stem_w * ppm_x * 0.5, 0.55)
+        half = max(stem_w * ppm_x * 0.5, 1.0 if loose else 0.55)  # a lone stalk needs 2 px to hold one mip down
         xe = x0 + lean * (y_ear0 - ground) / ppm_y * ppm_x
 
         def stem(X, Y, x_at=x_at, half=half):
@@ -148,8 +172,17 @@ def row_tile(w: int, h: int, card_w_m: float, card_h_m: float, sink_m: float, se
     xx = (np.arange(w, dtype=np.float32) + 0.5)[None, :] / w
     ragged = sum(a * np.sin(2 * np.pi * (f_ * xx + rng.random())) for a, f_ in ((0.03, 7), (0.02, 19), (0.012, 53)))
     crown = ground + (0.86 + ragged) * ppm_y
+    if loose:
+        # Only the end part has a body: it falls from the row's height to nothing in ragged steps a
+        # few stalks wide, so the solid row beside it never stops at a line.
+        step = 5
+        jag = np.repeat([rng.uniform(0.45, 1.0) for _ in range(w // step + 1)], step)[:w]
+        s = np.clip(xx * 3, 0, 1)
+        fall = np.clip(1.12 - s / 0.62, 0, 1) * np.where(s < 0.1, 1.0, jag[None, :])
+        body, crown = ground + (body - ground) * fall, ground + (crown - ground) * fall
+        body, crown = (np.where(fall > 0, v, -1.0) for v in (body, crown))
     fill = (alpha < 0.5) & (yy < body)
-    f = np.clip((yy - ground) / (body - ground), 0, 1)
+    f = np.clip((yy - ground) / np.maximum(body - ground, 1), 0, 1)
     under = STALK_DARK * 0.9 + (STALK * 0.7 - STALK_DARK * 0.9) * f[..., None]
     rgb = np.where(fill[..., None], np.broadcast_to(under, rgb.shape), rgb)
     alpha = np.where(fill, 1.0, alpha)
@@ -159,6 +192,8 @@ def row_tile(w: int, h: int, card_w_m: float, card_h_m: float, sink_m: float, se
     rgb = np.where(band[..., None], band_col, rgb)
     alpha = np.where(band, 1.0, alpha)
     rgb = _props.dilate(rgb, alpha)
+    if loose:
+        rgb[(alpha < 0.5) & (rgb.sum(-1) == 0)] = STALK * 0.8  # between far-apart stalks, for the mips
     # Alpha 0 at least 4 px below the top edge, so no texel of the next tile up bleeds in.
     alpha[h - 4:] = 0.0
     rough = np.where(alpha > 0.5, 0.72, 0.8).astype(np.float32)
@@ -169,8 +204,8 @@ def row_tile(w: int, h: int, card_w_m: float, card_h_m: float, sink_m: float, se
 
 
 def atlas(size: int, rows: int, card_w_m: float, card_h_m: float, sink_m: float, seed: str):
-    """`rows` row-card variants of size x (size // rows) px stacked from the bottom of a size x size
-    atlas (any rows left over at the top repeat the last tile's colour at alpha 0). Returns (albedo
+    """`rows` row-card strips of size x (size // rows) px, the last one the loose stalks, stacked from
+    the bottom of a size x size atlas (any rows left over at the top repeat the last tile's colour at alpha 0). Returns (albedo
     RGBA, normal RGB, roughness, ao, tiles) with tiles = {name: (v0, v1)} in atlas V."""
     row_h = size // rows
     alb = np.zeros((size, size, 4), np.float32)
@@ -180,7 +215,7 @@ def atlas(size: int, rows: int, card_w_m: float, card_h_m: float, sink_m: float,
     ao = np.ones((size, size), np.float32)
     tiles = {}
     for k in range(rows):
-        a, n, r, o = row_tile(size, row_h, card_w_m, card_h_m, sink_m, seed, k)
+        a, n, r, o = row_tile(size, row_h, card_w_m, card_h_m, sink_m, seed, k, loose=k == rows - 1)
         sl = slice(k * row_h, (k + 1) * row_h)
         alb[sl], nrm[sl], rough[sl], ao[sl] = a, n, r, o
         tiles[f"row{k}"] = (k * row_h / size, (k + 1) * row_h / size)

@@ -11,5 +11,23 @@
     "gate": "piece",
     "status": "approved",
     "notes": "Approved in chat from docs/review/2026-10-20-walkthrough.html item A8."
+  },
+  {
+    "who": "pending (owner)",
+    "when": null,
+    "gate": "piece",
+    "status": "pending",
+    "revision": "closeup-flora",
+    "requested": "2026-12-28",
+    "notes": "Pending owner review; not an approval. Close-up check CUQ6: a plain dark tube showed round the stem. It was the inner cone a 16 m spruce hides behind dense fronds; the saplings no longer have it, or its material slot. Stem, fronds and maps are unchanged. Before and after: docs/checkpoints/flora-closeup/sapling.jpg."
+  },
+  {
+    "who": "Paul Robello (owner)",
+    "when": "2026-12-28",
+    "gate": "piece",
+    "status": "approved",
+    "revision": "closeup-flora",
+    "requested": "2026-12-28",
+    "notes": "Approved in chat (\"All approved with recommendations.\") on 2026-12-28, after the review page: FLR4 O1. Evidence: docs/checkpoints/flora-closeup/."
   }
 ]

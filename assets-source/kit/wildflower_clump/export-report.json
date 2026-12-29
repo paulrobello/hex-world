@@ -2,7 +2,7 @@
   "blender": "5.2.2 LTS",
   "generator": {
     "path": "scripts/blender/kit/wildflower_clump.py",
-    "sha256": "8365d24e8bb13fe522c48a0be4ca588ae39a580d4ddbfed7f0d678cb6fe5b6b1"
+    "sha256": "f5a644f22f938e6866b7e53de757f6fb1607a52ae07897ca5139d2e8e43d6470"
   },
   "generatorDeps": [
     {

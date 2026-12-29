@@ -8,8 +8,8 @@
   },
   "device": "none",
   "lod2Drops": {
-    "water_lily_heart": "about a pixel at 400 m: the flower is 0.33 m across and 0.08 m tall (1.1 x 0.3 px at 0.31 m/px), and LOD2 is held to 15% of LOD0 by the pads it keeps",
-    "water_lily_petal": "about a pixel at 400 m: the flower is 0.33 m across and 0.08 m tall (1.1 x 0.3 px at 0.31 m/px), and LOD2 is held to 15% of LOD0 by the pads it keeps"
+    "water_lily_heart": "about a pixel at 400 m: the flower is 0.33 m across and 0.08 m tall (1.1 x 0.3 px at 0.31 m/px)",
+    "water_lily_petal": "about a pixel at 400 m: the flower is 0.33 m across and 0.08 m tall (1.1 x 0.3 px at 0.31 m/px)"
   },
   "marginPx": 0,
   "masks": {
@@ -23,6 +23,23 @@
     "snow": 1.0
   },
   "props": {
+    "colourLevels": [
+      [
+        0.9025,
+        0.8664,
+        0.8998
+      ],
+      [
+        0.8897,
+        0.8607,
+        0.8825
+      ],
+      [
+        1.0052,
+        0.9525,
+        0.8913
+      ]
+    ],
     "extra": "flower",
     "lod2Pads": 7,
     "padRadii": [
@@ -35,7 +52,7 @@
       0.26
     ],
     "pads": 7,
-    "reachM": 1.3886,
+    "reachM": 1.3952,
     "slotsPerLod": [
       [
         "river_lily",
@@ -52,13 +69,13 @@
       ]
     ],
     "tris": [
-      108,
-      34,
+      668,
+      76,
       14
     ]
   },
   "reason": "no Cycles bake: colour-only slots and a constant masks map on the planar UV0",
-  "receiverSignature": "1b2a4f053a492cded9a483a22f135712515da73eee1a71f8c97d3522b5079949",
+  "receiverSignature": "762e3f7ef96cc58eee82b677eb2ed68323247f278a1a6d711befab3bae5c632c",
   "samples": 0,
   "skipped": true
 }

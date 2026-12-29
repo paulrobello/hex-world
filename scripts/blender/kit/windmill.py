@@ -34,9 +34,11 @@ import bpy
 import numpy as np
 from mathutils import Vector
 
-from lib import bake, collider, export, geom, materials, scene, uv
+from lib import bake, collider, export, geom, materials, scene
 
 import _lod_copy
+import _tower_wall as tw
+from _house import fill_unbaked
 
 P = "windmill"
 DROP = -0.35
@@ -69,7 +71,7 @@ SAIL_TRAIL, SAIL_LEAD = -1.15, 0.5
 FAN_C = Vector((XB - 0.9, 0.0, EAVE + 2.2))
 FAN_R0, FAN_R1 = 0.35, 1.4
 
-# Blender colours are linear and equal the manifest colours (every slot is colour-only).
+# Blender colours are linear and equal the manifest colours; `tower` is `_tower_wall.tint` of its on the plaster set.
 SLOTS = {
     "tower": ((0.62, 0.60, 0.55), 0.9, (1.0, 0.5, 0.0)),
     "cap": ((0.68, 0.68, 0.64), 0.75, (1.0, 0.45, 0.0)),
@@ -100,6 +102,13 @@ LOD = [
 
 def radius(z):
     return RB + (RT - RB) * z / H
+
+
+# The rendered tower's chart on UV0 (`_tower_wall`), and the rings COLOR_0's stain needs.
+TOWER = 1
+PLACES = {TOWER: (tw.PAD + tw.LEAD / tw.UV_M, tw.PAD)}
+RECTS = ((0.0, 0.352, 0.66, 1.0), (0.665, 0.0, 1.0, 1.0))
+STAIN = (PLINTH_TOP + 0.7, PLINTH_TOP + 2.2, H - 1.4)
 
 
 class Mesh:
@@ -174,6 +183,11 @@ class Mesh:
         return rings
 
     def obj(self, name, location=(0.0, 0.0, 0.0), rotation=(0.0, 0.0, 0.0)):
+        tw.layers(self.bm)
+        self.bm.faces.ensure_lookup_table()
+        for f in self.bm.faces:
+            if f.material_index == self.idx["tower"]:
+                tw.round_face(self.bm, f, TOWER, RB, DROP)
         bmesh.ops.triangulate(self.bm, faces=self.bm.faces)
         for f in self.bm.faces:
             f.smooth = True
@@ -322,7 +336,7 @@ def body(i):
     seg = lod["seg"]
     m = Mesh()
     if i < 2:
-        m.lathe([(radius(DROP), DROP), (radius(PLINTH_TOP), PLINTH_TOP), (radius(H), H)], seg, ["tar", "tower"])
+        m.lathe([(radius(z), z) for z in (DROP, PLINTH_TOP, *STAIN[i:], H)], seg, ["tar"] + ["tower"] * (4 - i))
     else:
         m.lathe([(radius(DROP), DROP), (radius(H), H)], seg, ["tower"])
     m.lathe([(RT - 0.05, CURB_Z0), (RD, CURB_Z1)], seg, ["tar"])
@@ -431,7 +445,7 @@ def main():
     print(f"{P}: tris per LOD {tris} (body, rotor) {split}")
     assert tris[0] <= PROP_LOD0_MAX and tris[1] <= 0.5 * tris[0] and tris[2] <= 0.15 * tris[0], tris
 
-    uv.atlas_unwrap(parts, margin=0.012)
+    density = tw.layout([bodies[0], rotors[0]], bodies[1:] + rotors[1:], PLACES, RECTS, 0.012)
     signature = bake.receiver_signature(parts)
     stats = None
     if not skip_bake:
@@ -442,7 +456,8 @@ def main():
         ao = bake.new_image(f"{P}.ao", MASK_SIZE, non_color=True)
         # A 4 px margin stays inside the 12 px island spacing, so a later part's bake cannot spill
         # onto an earlier part's islands; each part bakes alone (bake_to hides the others).
-        for i, o in enumerate(parts):
+        baked = tw.bake_order(bodies, rotors)
+        for i, o in enumerate(baked):
             bake.bake_to(o, "AO", ao, margin=4, clear=i == 0)
         ao_png = bake.save_png(ao, str(out / f"{P}.ao.tmp.png"))
         mats = [bpy.data.materials[n] for n in NAMES]
@@ -450,7 +465,7 @@ def main():
         for s, (_, _, hk) in SLOTS.items():
             bpy.data.materials[f"{P}_{s}"].node_tree.nodes["Principled BSDF"].inputs["Base Color"].default_value = (*hk, 1.0)
         hooks = bake.new_image(f"{P}.hooks", MASK_SIZE, non_color=True)
-        for i, o in enumerate(parts):
+        for i, o in enumerate(baked):
             bake.bake_emit_input([], o, "Base Color", hooks, margin=4, clear=i == 0)
         hooks_png = bake.save_png(hooks, str(out / f"{P}.hooks.tmp.png"))
         for m in mats:
@@ -460,10 +475,17 @@ def main():
         os.remove(ao_png)
         os.remove(hooks_png)
         _, px = bake.load_png(masks_png)
+        px, filled = fill_unbaked(px, parts, MASK_SIZE, [hk_ for _, _, hk_ in SLOTS.values()])
+        sills = [((az % 360.0) / 360.0, z, w / 2) for az, z, w, _h in WINDOWS]
+        px, grime = tw.weather(px, MASK_SIZE, PLACES[TOWER], tw.turns(RB) * tw.TILE_M, H - DROP, DROP, PLINTH_TOP,
+                               sills, course=0.0, seed=11)
+        bake.write_png(MASK_SIZE, px, masks_png, non_color=True)
+        _, px = bake.load_png(masks_png)
         covered = px[:, 1] > 0.01  # every slot has porosity >= 0.05; empty texels stay 0
         a = px[covered, 3]
         stats = {"aoMean": float(a.mean()), "aoP05": float(np.percentile(a, 5)),
-                 "nightTexels": int((px[:, 2] > 0.5).sum()), "coverage": float(covered.mean())}
+                 "nightTexels": int((px[:, 2] > 0.5).sum()), "coverage": float(covered.mean()),
+                 "filledTexels": filled, "grimeMean": grime}
         print(f"{P}: masks {stats}")
 
     # LOD1 and LOD2 keep the fantail's iron hub (owner A2 Q4: every slot has a middle LOD; at 400 m the
@@ -478,10 +500,13 @@ def main():
     assert tris[1] <= 0.5 * tris[0] and tris[2] <= 0.15 * tris[0], tris
 
     for o in parts:
+        tw.stain(o, {f"{P}_tower"}, tw.grime_colour(PLINTH_TOP, H))
+    for o in parts:
         o.parent = root
     col = tower_collider()
     col.parent = root
     export.export_glb(root, str(out / f"{P}.glb"))
+    tw.finish(out / f"{P}.glb")
     report = export.write_export_report(str(out / "export-report.json"), root, P, __file__)
     # The gate counts each LOD as its body plus its rotor; fold the rotor into lodTris (provenance
     # reads one entry per LOD) and keep the split for the record.
@@ -490,7 +515,6 @@ def main():
     report["rotor"] = {"nodes": [o.name for o in rotors], "axisLocal": [1.0, 0.0, 0.0],
                        "tiltDeg": math.degrees(THETA)}
     (out / "export-report.json").write_text(json.dumps(report, indent=2, sort_keys=True) + "\n")
-    density = {o.name: uv.measure_texel_density(o, MASK_SIZE) for o in parts}
     bake.write_bake_report(str(out / "bake-report.json"), receiverSignature=signature,
                            device=os.environ.get("HEXW_BAKE_DEVICE", "CPU"), samples=SAMPLES, marginPx=4,
                            aoDistanceM=AO_DIST, channels={"masks": {"size": MASK_SIZE, "colorspace": "linear"}},

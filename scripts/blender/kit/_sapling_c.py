@@ -3,7 +3,7 @@ saplings"): a shade-suppressed young spruce. Beside `sapling_spruce`'s tiered co
 `sapling_spruce_b`'s short bushy cone it has a long bare stem with a crook in it, and a sparse,
 flat-topped crown: three to four tiers of long, narrow, level fronds that stay nearly as wide at the top
 as at the bottom (a spruce in deep shade spreads its laterals rather than its leader), a short weak
-leader and a thin dark heart.
+leader.
 
 Pipeline: `_sapling_b.build` over `_sapling.build` over `_spruce.build`, all unchanged and driven
 through module globals: `_sapling.TIP_FLOOR` (with a small `RMAX`, the near-equal tier widths),
@@ -72,7 +72,7 @@ def branches() -> list[dict]:
 
 def build(piece: str, out: pathlib.Path, generator: str, *, shape: dict, tip_floor: float, leader_scale: float,
           droop_scale: float, flare: float, bark_uv_per_m: float, lods: tuple[dict, ...], filler_whorls: int,
-          core: dict, lod0_max: int) -> None:
+          lod0_max: int) -> None:
     """`_sapling_b.build` with this family's globals, then the group checks (module docstring)."""
     _sapling.TIP_FLOOR = tip_floor
     _sapling.LEADER_SCALE = leader_scale
@@ -80,7 +80,7 @@ def build(piece: str, out: pathlib.Path, generator: str, *, shape: dict, tip_flo
     _sapling_b._SAP_BRANCHES = branches
     _sapling_b.offset = offset
     _sapling_b.build(piece, out, generator, shape=shape, flare=flare, bark_uv_per_m=bark_uv_per_m, lods=lods,
-                     filler_whorls=filler_whorls, core=core, lod0_max=lod0_max)
+                     filler_whorls=filler_whorls, lod0_max=lod0_max)
     assert _sapling_b.offset is offset and _sapling_b._SAP_BRANCHES is branches
     col = bpy.data.objects[f"{piece}_collider"]
     ground = max(math.hypot(*(col.matrix_world @ v.co).xy) for v in col.data.vertices)

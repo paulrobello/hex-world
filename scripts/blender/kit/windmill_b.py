@@ -20,9 +20,9 @@ each LOD as its body plus its rotor (LOD0 <= 1,500 as a prop, LOD1 <= 50 %, LOD2
 sequence are the monolithic steps copied here (pitfalls.md, Variants). The unbaked-texel fill and the
 centroid check come from `_house.py`.
 
-Look: every surface is a colour-only slot plus the piece's `masks` (an octagonal smock and a curved
-cap cannot take a world-space tileable set, and a unique 256 px/m atlas would not fit a prop's
-budget). The weatherboard courses, stage rail, sail bars and shutters are geometry. masks: R snow 1
+Look: the smock and the base take the `plaster` set in world space (their octagon's facets are flat; owner CUQ4,
+2026-12-28), stained by COLOR_0 (`_tower_wall.stain`); every other surface is a colour-only slot (a curved cap would
+smear a world-space set), all with the piece's `masks`. The weatherboard courses, stage rail, sail bars and shutters are geometry. masks: R snow 1
 (0 on glass), G porosity per surface, B night glow on the glass, A baked AO, every part and LOD on its
 own islands of one 1024² atlas, with sub-texel strips filled from their slot (`_house.fill_unbaked`).
 The body and the rotor are baked as separate objects (bake_to hides every other mesh), so no shadow of
@@ -42,6 +42,7 @@ import numpy as np
 from mathutils import Vector
 
 import _lod_copy
+import _tower_wall as tw
 from _house import centroid_samples, fill_unbaked
 from lib import bake, budgets, collider, export, geom, materials, scene, uv
 
@@ -85,7 +86,7 @@ FAN_R0, FAN_R1 = 0.3, 1.05
 SAIL_CLEAR_Z = 0.5   # above the stage rail
 SAIL_CLEAR_R = 0.15  # off the smock and cap
 
-# Blender colours are linear and equal the manifest colours (every slot is colour-only).
+# Blender colours are linear and equal the manifest colours; `smock` and `brick` are `_tower_wall.tint` of theirs.
 # (colour, roughness, (snow, porosity, night))
 SLOTS = {
     "smock": ((0.66, 0.65, 0.61), 0.85, (1.0, 0.5, 0.0)),
@@ -413,6 +414,15 @@ def body(i):
     return m.obj(f"{P}_lod{i}")
 
 
+def smock_stain(co):
+    """Every weatherboard course is grubbier at its foot, more so low on the smock, under `grime_colour`."""
+    h = (SMOCK_TOP - BASE_TOP) / COURSES
+    down = 1.0 - ((co.z - BASE_TOP + 1e-3) % h) / h
+    low = 1.0 - (co.z - BASE_TOP) / (SMOCK_TOP - BASE_TOP)
+    share = max(down, 0.0) * (0.06 + 0.07 * low)
+    return tuple(c * (1 - share * k) for c, k in zip(tw.grime_colour(BASE_TOP, SMOCK_TOP)(co), (1.0, 0.9, 1.15)))
+
+
 STOCK_DX = (0.05, -0.17)  # local x of the two stocks' centres (they cross at the canister)
 STOCK_HALF = (0.09, 0.12)  # half width, half depth (along the windshaft)
 
@@ -595,10 +605,13 @@ def main():
     budgets.check(tuple(tris), "prop", P)
 
     for o in parts:
+        tw.stain(o, {f"{P}_smock"}, smock_stain)
+    for o in parts:
         o.parent = root
     col = tower_collider()
     col.parent = root
     export.export_glb(root, str(out / f"{P}.glb"))
+    tw.finish(out / f"{P}.glb")
     report = export.write_export_report(str(out / "export-report.json"), root, P, __file__)
     # The gate counts each LOD as its body plus its rotor; fold the rotor into lodTris (provenance
     # reads one entry per LOD) and keep the split for the record.

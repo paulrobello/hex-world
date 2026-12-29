@@ -5,6 +5,7 @@ import sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+import _lily_pad
 import _water_props
 
-_water_props.build_lily("lily_cluster", __file__, (0.46, 0.4, 0.32), 0.9)
+_water_props.build_lily("lily_cluster", __file__, _lily_pad, (0.46, 0.4, 0.32), 0.9)

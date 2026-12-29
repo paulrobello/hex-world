@@ -1,16 +1,17 @@
 {
   "name": "windmill_b",
-  "date": "2026-10-26T06:21:48.680Z",
+  "date": "2026-12-29T00:43:06.502Z",
   "toolVersions": {
-    "gltfTransform": "4.3.0",
-    "meshoptimizer": "0.25.0",
+    "gltfTransform": "4.5.1",
+    "meshoptimizer": "1.3.0",
     "ktxSoftware": "ktx version: v4.4.2",
-    "node": "v24.18.0"
+    "node": "v26.15.1"
   },
   "settings": {
     "meshopt": "EXT_meshopt_compression QUANTIZE (FLOAT attributes)",
     "uastcQuality": 4,
     "uastcThreads": 1,
+    "uastcAslrOff": true,
     "zstd": 18,
     "rdo": {
       "albedo": {
@@ -80,10 +81,10 @@
       "bc7": 237548,
       "astc": 225073
     },
-    "glbBytes": 155600
+    "glbBytes": 170868
   },
   "glb": {
-    "bytes": 155600,
-    "sha256": "312fbabd0c30bacbb6dabecc70b9ab6989580170555b6e725d5e819ae59680be"
+    "bytes": 170868,
+    "sha256": "2db9ee66264a918a0e5c075402985d98791088e662edfd6cc5d3e0e2bf8c890e"
   }
 }

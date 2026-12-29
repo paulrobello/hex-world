@@ -4,12 +4,12 @@
   "route": "scripted",
   "generator": {
     "path": "scripts/blender/kit/beach_dunegrass_c.py",
-    "sha256": "b610fc03eb7f4377ac8bd8659d7fbfe30fed9008f3110991472a51b1b55fc8db"
+    "sha256": "167bceed61c7249c334742d2b478946b31eb09763f7cd35d07a540cab275ee4b"
   },
   "generatorDeps": [
     {
       "path": "scripts/blender/kit/_dunegrass.py",
-      "sha256": "554e88388c54a3f0153e316df35091ac9873add53db18c0a1191f057542a15f2"
+      "sha256": "a185606bf37882064a15dac49165662167fb7bb664d283bada73e29fc17cbe2e"
     },
     {
       "path": "scripts/blender/kit/_props.py",
@@ -17,7 +17,7 @@
     },
     {
       "path": "scripts/blender/kit/_shrub.py",
-      "sha256": "3341c8f954d7845267b0814115e563f59f1b408863b81dcd2c866062b3b1e6b6"
+      "sha256": "280235b827c572740add94a68dc10bf7b5642a2b8b7706e8d23d0bba0779227e"
     },
     {
       "path": "scripts/blender/kit/_verge_bush.py",
@@ -26,14 +26,14 @@
   ],
   "authoringAgent": {
     "harness": "claude-code",
-    "model": "claude-opus-5-5"
+    "model": "claude-opus-5-6"
   },
   "blender": "5.2.2 LTS",
   "toolVersions": {
-    "gltfTransform": "4.3.0",
-    "meshoptimizer": "0.25.0",
+    "gltfTransform": "4.5.1",
+    "meshoptimizer": "1.3.0",
     "ktxSoftware": "ktx version: v4.4.2",
-    "node": "v24.18.0"
+    "node": "v26.15.1"
   },
   "bake": {
     "bakeStats": {
@@ -124,7 +124,7 @@
       "radiusM": 0.7,
       "sinkM": 0.04
     },
-    "receiverSignature": "cadb01ce9abcde80924c0a3c8823834dffc798ae4f3959116f86a0de9844a568",
+    "receiverSignature": "b1c9416bb20e640ceaa87e5298f2676992a95c0357f2a72cd3190e3534362e77",
     "samples": 0,
     "sinkM": 0.05,
     "skipped": false,
@@ -167,10 +167,10 @@
       "class": "piece",
       "ktxMax": 1500000,
       "ktxBytes": {
-        "bc7": 1004954,
+        "bc7": 1004950,
         "astc": 999502
       },
-      "glbBytes": 28076
+      "glbBytes": 26152
     },
     "textureEncodes": [
       {
@@ -212,8 +212,8 @@
         "transfer": "linear",
         "vkFormat": 145,
         "levels": 7,
-        "bytes": 775,
-        "sha256": "5b48e82eca73cd942fafa5c22db8c1b419a2010d2696f229d2c323e365159092"
+        "bytes": 771,
+        "sha256": "c7542822e2fd236168f28c42574cb9950586d0d35993cba3cc693aee3eacf292"
       },
       {
         "channel": "masks",
@@ -224,7 +224,7 @@
         "vkFormat": 157,
         "levels": 7,
         "bytes": 742,
-        "sha256": "bd9072966aa6f1992d7c0f60a4fb9fd899b4452ffc05d1d132c6700b0608b1bb"
+        "sha256": "66db19ebac2597286a8624a0aab51630616b0ef0115c6844fa5e6563148d8c80"
       },
       {
         "channel": "masks",
@@ -233,7 +233,7 @@
         "format": "PNG",
         "transfer": "linear",
         "bytes": 397,
-        "sha256": "0daac71fff4567a00a8a76325124acf05ce1b1f2b6360d704390d79c3e116ed3"
+        "sha256": "577af0a05ae3a5d8d08874f1564418a3d8722d3f3668c9084ea0dfbace426052"
       },
       {
         "channel": "normal",
@@ -302,8 +302,8 @@
   "derivedFiles": [
     {
       "path": "assets/kit/p1/beach_dunegrass_c/beach_dunegrass_c.glb",
-      "sha256": "117a8733476032f9daecb0867b851ac44e631bed9c8541aeae57fe024ecad57e",
-      "bytes": 28076
+      "sha256": "36dc0a31e4d149541fcfe47d87be7717e4fb3f50781a96d3d07bc73da576f2ef",
+      "bytes": 26152
     },
     {
       "path": "assets/kit/p1/beach_dunegrass_c/beach_dunegrass_c.albedo.bc7.ktx2",
@@ -322,17 +322,17 @@
     },
     {
       "path": "assets/kit/p1/beach_dunegrass_c/beach_dunegrass_c.masks.bc7.ktx2",
-      "sha256": "5b48e82eca73cd942fafa5c22db8c1b419a2010d2696f229d2c323e365159092",
-      "bytes": 775
+      "sha256": "c7542822e2fd236168f28c42574cb9950586d0d35993cba3cc693aee3eacf292",
+      "bytes": 771
     },
     {
       "path": "assets/kit/p1/beach_dunegrass_c/beach_dunegrass_c.masks.astc.ktx2",
-      "sha256": "bd9072966aa6f1992d7c0f60a4fb9fd899b4452ffc05d1d132c6700b0608b1bb",
+      "sha256": "66db19ebac2597286a8624a0aab51630616b0ef0115c6844fa5e6563148d8c80",
       "bytes": 742
     },
     {
       "path": "assets/kit/p1/beach_dunegrass_c/beach_dunegrass_c.masks.png",
-      "sha256": "0daac71fff4567a00a8a76325124acf05ce1b1f2b6360d704390d79c3e116ed3",
+      "sha256": "577af0a05ae3a5d8d08874f1564418a3d8722d3f3668c9084ea0dfbace426052",
       "bytes": 397
     },
     {
@@ -389,7 +389,7 @@
   "license": "MIT (original work, Hex World repo)",
   "validation": {
     "pass": true,
-    "date": "2026-10-27T22:41:42.929Z",
+    "date": "2026-12-29T00:50:26.010Z",
     "checks": [
       "kit_gate geometry",
       "kit_gate textures",
@@ -440,6 +440,15 @@
       "gate": "piece",
       "status": "approved",
       "notes": "Approved in chat (\"Foliage approved\", 2026-10-28, from docs/review/approvals.html): the A35 O1 matte-foliage rebuild, review images docs/checkpoints/foliage-matte/."
+    },
+    {
+      "who": "pending (owner)",
+      "when": null,
+      "gate": "piece",
+      "status": "pending",
+      "revision": "closeup-flora",
+      "requested": "2026-12-28",
+      "notes": "Pending owner review; not an approval. Close-up check CUQ1: the cards on the side away from the sun drew nearly black at walking height. Their normals held 45% of the card's own facing; they now hold 15%, the rest a dome normal leaning up, as the straw and sedge tufts. Only normals changed: same cards, triangles, albedo, normal map and ORM. The blades' snow mask went from 0.5 to 0.2, because the upward normals would otherwise turn the whole clump white in snow. Before and after: docs/checkpoints/flora-closeup/black.jpg."
     }
   ]
 }

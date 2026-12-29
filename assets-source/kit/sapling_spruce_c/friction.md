@@ -59,3 +59,6 @@
    close-up targets on
    cells adjacent to the shot cluster, ranked by clearance from the crowns in the layout dump, and put
    the camera off the tile's open edge."
+
+## 2026-12-28 close-up rework (CUQ6)
+- The tube was `_forest.core_mesh`'s inner cone. The stem wanders and bows, so no cone stays inside it: the saplings have no core now, and the `_core` slot left the manifest.

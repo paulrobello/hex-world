@@ -2,12 +2,12 @@
   "blender": "5.2.2 LTS",
   "generator": {
     "path": "scripts/blender/kit/wildflower_clump_b.py",
-    "sha256": "63f45707db66d69c12754518265285edf13eb0f41bf8a9942a0d416c1ec3f0d6"
+    "sha256": "b859be5fc80331a5581ef7bbb0761442d154e3e3fec89c263fb8bfc971c126c5"
   },
   "generatorDeps": [
     {
       "path": "scripts/blender/kit/_flowers.py",
-      "sha256": "be88f719f3d8174d1a47cec3c3100f72c8dd56197ac01bc53f5bb14cb66f72b0"
+      "sha256": "209bb8a969d22af9bd1be732a356e8582476a85119f582f0ab8d828a565bc617"
     },
     {
       "path": "scripts/blender/kit/_props.py",

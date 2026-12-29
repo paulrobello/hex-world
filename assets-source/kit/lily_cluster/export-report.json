@@ -2,26 +2,34 @@
   "blender": "5.2.2 LTS",
   "generator": {
     "path": "scripts/blender/kit/lily_cluster.py",
-    "sha256": "6288af8f91be8434b547875407eafd9fd72060e04cbfa96808c0f022cb7aeb30"
+    "sha256": "1da8dc007a0bfa58917f8bd97c2042584bd73ba9ad336a31dc7c7f0d836f42cb"
   },
   "generatorDeps": [
+    {
+      "path": "scripts/blender/kit/_car.py",
+      "sha256": "7abd82e0204b56394680c42297b91fb796f2b2f6ee2a9f4c59f1cb34e5f25172"
+    },
+    {
+      "path": "scripts/blender/kit/_lily_pad.py",
+      "sha256": "7858d2728fc0cdf0dd6d2074bec3f6fe893f14dbc818bb52bdeef63437177dcd"
+    },
     {
       "path": "scripts/blender/kit/_river.py",
       "sha256": "56a0d89a32559539626ae161da47c4baa132a6e0dc425c5ca333d98b72ca29ba"
     },
     {
       "path": "scripts/blender/kit/_river_dress.py",
-      "sha256": "3761223a50d85b8cdfb1cb1bce63902d91e82278ebf608f2185e3de35981deb5"
+      "sha256": "7fc84fbebebd93e0ac38c7e68787050c6f4b4e124d7227ad1d75bf1a9eed6774"
     },
     {
       "path": "scripts/blender/kit/_water_props.py",
-      "sha256": "0ebbea596a805b004306bef56df9123fb58653df35c8b85302cf419a88955e37"
+      "sha256": "c0b3933b329fda7ba67a4363f6a6111c3220e9d63494946583daf8826c2ccbad"
     }
   ],
   "lodTris": {
-    "lily_cluster_lod0": 18,
-    "lily_cluster_lod1": 9,
-    "lily_cluster_lod2": 2
+    "lily_cluster_lod0": 258,
+    "lily_cluster_lod1": 27,
+    "lily_cluster_lod2": 6
   },
   "nodes": [
     "lily_cluster",

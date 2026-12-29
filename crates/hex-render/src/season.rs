@@ -129,7 +129,7 @@ pub fn season_freeze(season: Season) -> f32 {
 /// A kit material's season index at world `xz`: its foliage index, or 0 for a slot the season
 /// does not tint. An animal slot's tag is its herd motion word (`hex_play::farm`), never a season.
 /// The grasses and crops (`FLAG_STRAW`) turn straw in autumn instead of orange and red (owner SQ3
-/// O1), and the willows (`FLAG_WINTER_STRAW`) stay straw in winter (owner WLQ5 O1).
+/// O1), and they and the willows (`FLAG_WINTER_STRAW`) stay straw in winter (owner WLQ5 O1, FLQ1 O1).
 pub fn kit_index(flags: u32, season: Season, xz: Vec2) -> u32 {
     if flags & FLAG_FOLIAGE == 0 || flags & FLAG_ANIMAL != 0 {
         return SEASON_SUMMER;
@@ -579,9 +579,9 @@ mod tests {
         }
     }
 
-    /// Owner WLQ5 O1: the willows are straw in autumn and winter, and follow the other leaves in spring and summer.
+    /// Owner WLQ5 O1 and FLQ1 O1: the willows, grasses and crops are straw in autumn and winter, and follow the other leaves in spring and summer.
     #[test]
-    fn willows_stay_straw_in_winter() {
+    fn straw_foliage_stays_straw_in_winter() {
         let willow = FLAG_FOLIAGE | FLAG_STRAW | FLAG_WINTER_STRAW;
         for p in spots() {
             assert_eq!(kit_index(willow, Season::Winter, p), SEASON_WINTER_STRAW);

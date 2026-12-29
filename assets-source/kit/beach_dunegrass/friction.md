@@ -43,3 +43,7 @@
 - **A scratch script named `numbers.py` shadowed the stdlib** (2 min): PIL's PNG plugin imports
   `fractions`, which imports `numbers`, and Python put the scratch directory first. Name scratch
   scripts distinctively (`bd_numbers.py`).
+
+## 2026-12-28 close-up rework (CUQ1)
+- The side away from the sun drew black. Tested in engine on the old GLB: the same with SSAO off (`--tier medium`) and with `--shadows off`, and gone with new normals, so it was the card normals (45% own facing). Now 15% own facing, 85% dome.
+- Normals that lean up take lying snow (`smoothstep(0.55, 0.85, N.y)`): at masks R 0.5 the clump turned white in the `snow` hook shot. R is 0.2 now, and under `--season winter` the blades' mean cover per unit of snow, worked out from the normals, goes 0.09 to 0.20 (`_b` 0.17 to 0.20, `_c` 0.24 to 0.20), spread over the clump instead of lying at its foot. Proposed skill text: after leaning a plant's normals up, take `--season winter` shots before and after. `--kit_hooks snow` is a test view: it reads the mask where the real winter does not (wildflowers), and `--kit_hooks autumn` turns straw plants orange.
