@@ -18,7 +18,7 @@ Filed by the hex-world /dbl session (claude-4086@macdaddy).
 
 ## Birds, fish, people and tunnels up close (2026-12-28)
 
-Page https://artifacts.pardev.net/a/01a2c04127e577a387f3a191d9980d0c. Card `01a2be3f7e0c`. **Waiting for the owner.**
+Page https://artifacts.pardev.net/a/01a2c04127e577a387f3a191d9980d0c. Card `01a2be3f7e0c`. **Answered by the owner on 2026-12-28: "all approved", taken as O1 for all.**
 
 - **BDR1.** Birds and fish lit by their own shape (they looked see-through on High). O1 approve and merge once the checks pass (recommended) / O2 change something.
 - **BDQ1.** Rework the gull, goldfinch and starling for close range: notches, ribbed shading, blocky bodies. O1 rework (recommended) / O2 leave.
@@ -26,7 +26,7 @@ Page https://artifacts.pardev.net/a/01a2c04127e577a387f3a191d9980d0c. Card `01a2
 
 ## Oars and bank stones (2026-12-28)
 
-Page https://artifacts.pardev.net/a/01a2c0181ce97619b2e5c9995b403e16. Card `01a2bffc0338`. **Waiting for the owner.**
+Page https://artifacts.pardev.net/a/01a2c0181ce97619b2e5c9995b403e16. Card `01a2bffc0338`. **Answered by the owner on 2026-12-28: "all approved", taken as O1 for all.**
 
 - **OAR1.** Rowing boats bring their oars in past bank stones, and turn tighter at a river's end beside one. O1 approve (recommended) / O2 change something.
 
