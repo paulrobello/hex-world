@@ -4,4 +4,4 @@ Kit pieces and ground seen from a walker's eye (1.7 m), 2026-12-28. Owner answer
 
 `make_shots.py` (showcase pieces), `make_play.py` (tiles in a world), `make_banks.py` (the same river near and far from the map's centre) and `make_rest.py` (trains, cars, small pieces) write the scripts beside them; run one by hand with `--script`. The showcase positions come from the test `the_layout_can_be_exported` (`KIT_LAYOUT=<file>`, feature `gate-tools`).
 
-Not checked up close: people, birds, fish, tunnel mouths.
+`make_living.py` covers people, birds, fish and tunnel mouths. People and tunnel mouths need nothing. Birds and fish were lit with the prepass normal and ambient occlusion of what lay behind them on High (`BEHIND` in `crates/hex-play/src/boids.rs`; `review/birds-solid.jpg`, `fish-lit.jpg`). Not photographed: the starling, the mackerel close to.

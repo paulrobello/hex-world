@@ -43,8 +43,8 @@ use bevy::{
     camera::visibility::NoFrustumCulling,
     core_pipeline::schedule::camera_driver,
     gltf::{Gltf, GltfMesh},
-    mesh::{Indices, PrimitiveTopology, VertexAttributeValues},
-    pbr::{ExtendedMaterial, MaterialExtension},
+    mesh::{Indices, MeshVertexBufferLayoutRef, PrimitiveTopology, VertexAttributeValues},
+    pbr::{ExtendedMaterial, MaterialExtension, MaterialExtensionKey, MaterialExtensionPipeline},
     prelude::*,
     render::{
         Render, RenderApp, RenderStartup, RenderSystems,
@@ -59,7 +59,7 @@ use bevy::{
         settings::WgpuFeatures,
         storage::{GpuShaderBuffer, ShaderBuffer},
     },
-    shader::ShaderRef,
+    shader::{ShaderDefVal, ShaderRef},
 };
 use bytemuck::Zeroable;
 
@@ -437,6 +437,9 @@ pub struct BoidExt {
 
 pub type BoidMaterial = ExtendedMaterial<StandardMaterial, BoidExt>;
 
+/// The shader defs that read the prepass's normal and the ambient occlusion made from it.
+const BEHIND: [&str; 2] = ["LOAD_PREPASS_NORMALS", "SCREEN_SPACE_AMBIENT_OCCLUSION"];
+
 impl MaterialExtension for BoidExt {
     fn vertex_shader() -> ShaderRef {
         MATERIAL_SHADER.into()
@@ -453,6 +456,20 @@ impl MaterialExtension for BoidExt {
     }
     fn enable_shadows() -> bool {
         false
+    }
+    /// Out of the prepass, a boid's pixels there hold what lies behind it. Shaded with that normal
+    /// and ambient occlusion, a gull on a bollard showed the jetty's planks through its body.
+    fn specialize(
+        _: &MaterialExtensionPipeline,
+        descriptor: &mut RenderPipelineDescriptor,
+        _: &MeshVertexBufferLayoutRef,
+        _: MaterialExtensionKey<Self>,
+    ) -> Result<(), SpecializedMeshPipelineError> {
+        if let Some(f) = descriptor.fragment.as_mut() {
+            f.shader_defs
+                .retain(|d| !BEHIND.map(ShaderDefVal::from).contains(d));
+        }
+        Ok(())
     }
 }
 
