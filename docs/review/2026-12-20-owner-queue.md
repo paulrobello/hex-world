@@ -16,6 +16,26 @@ Two items for Paul. Each names a recommended option.
 
 Filed by the hex-world /dbl session (claude-4086@macdaddy).
 
+## Steering the ship (2026-12-28)
+
+Page https://artifacts.pardev.net/a/01a2bf854998745ba9074cca333baf57. Card `01a2be3f7aaf`. **Waiting for the owner.**
+
+- **SHQ1.** Merge? O1 once every check passes and the frame rate is measured (recommended) / O2 change something first.
+- **SHQ2.** The wheelhouse is nearly black by day with the sun ahead. O1 leave it (recommended) / O2 brighter inside.
+- **SHQ3.** Going ashore. O1 straight onto the sand (recommended) / O2 row in with a small boat.
+- **SHQ4.** A horn. O1 on H while steering, its sound approved by ear (recommended) / O2 none.
+- **SHQ5.** Where she is. O1 off a beach (recommended) / O2 called with E from any beach.
+- **SHS1.** Engine beats `ship-engine-2` and `-3`. O1 approve both / O2 keep one / O3 new ones.
+
+## River, spring, beach and seabed stones (2026-12-28)
+
+Page https://artifacts.pardev.net/a/01a2bf8547b6746793b66b2c7f8ca569. Card `01a2be3f7e0c`. **Waiting for the owner.**
+
+- **STR1.** River and spring stones. O1 approve (recommended) / O2 change something.
+- **STR2.** Beach pebbles. O1 approve (recommended) / O2 change something.
+- **STR3.** Seabed stones. O1 approve (recommended) / O2 change something.
+- **STQ1.** The two biggest stones of `river_stones_c` overlap. O1 move them apart (recommended) / O2 leave them.
+
 ## Plants, towers and lily pads up close (2026-12-28)
 
 Pages https://artifacts.pardev.net/a/01a2bf57b06774ccba91e682f4ff3ab8 (plants) and https://artifacts.pardev.net/a/01a2bf6bfe51706babad601d57eb207c (towers and lily pads). Card `01a2be3f7e0c`. **Answered by the owner on 2026-12-28: "All approved with recommendations.", taken as O1 for all.**
