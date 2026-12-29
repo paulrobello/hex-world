@@ -1,18 +1,22 @@
 {
-  "blender": "5.2.2 LTS",
+  "blender": "5.3.1",
   "generator": {
     "path": "scripts/blender/kit/bird_starling.py",
-    "sha256": "cc649478c2b7ec7ef156489458b212324d0dfeaa0894801859674fa68c9c22e0"
+    "sha256": "06785cd8a0aad1ef623f7808fd3ab301eb116e57647c3616bf38d90a9b8f033b"
   },
   "generatorDeps": [
     {
       "path": "scripts/blender/kit/_fauna.py",
       "sha256": "184bf0e63afe49ef50c453dec9e881575ef56aa54303340258e74de61f5cd2f1"
+    },
+    {
+      "path": "scripts/blender/kit/_fauna_bird.py",
+      "sha256": "f19b5985f00586deee402870b87395cfe6ab19a878f341bb0de91be9553fd449"
     }
   ],
   "lodTris": {
-    "bird_starling_lod0": 184,
-    "bird_starling_lod1": 74,
+    "bird_starling_lod0": 298,
+    "bird_starling_lod1": 86,
     "bird_starling_lod2": 22
   },
   "nodes": [

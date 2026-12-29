@@ -4,41 +4,45 @@
   "route": "scripted",
   "generator": {
     "path": "scripts/blender/kit/bird_goldfinch.py",
-    "sha256": "3fe4a1ba789673b187d9e72bc1afb8cb761cd6e67f247cb35f4900229229e9c8"
+    "sha256": "8b531d7ac2fffdf3c72eff5d25ac3853afe0a90c9d768d967c6a2c22c1e4d4a8"
   },
   "generatorDeps": [
     {
       "path": "scripts/blender/kit/_fauna.py",
       "sha256": "184bf0e63afe49ef50c453dec9e881575ef56aa54303340258e74de61f5cd2f1"
+    },
+    {
+      "path": "scripts/blender/kit/_fauna_bird.py",
+      "sha256": "f19b5985f00586deee402870b87395cfe6ab19a878f341bb0de91be9553fd449"
     }
   ],
   "authoringAgent": {
     "harness": "claude-code",
-    "model": "claude-opus-5-5"
+    "model": "claude-opus-5-6"
   },
-  "blender": "5.2.2 LTS",
+  "blender": "5.3.1",
   "toolVersions": {
-    "gltfTransform": "4.3.0",
-    "meshoptimizer": "0.25.0",
+    "gltfTransform": "4.5.1",
+    "meshoptimizer": "1.3.0",
     "ktxSoftware": "ktx version: v4.4.2",
-    "node": "v24.18.0"
+    "node": "v26.15.1"
   },
   "bake": {
     "aoDistanceM": 0.08,
     "bakeStats": {
       "albedoLuma": {
-        "mean": 0.4492325186729431,
-        "p05": 0.10608786344528198
+        "mean": 0.452291339635849,
+        "p05": 0.10819859057664871
       },
       "ao": {
-        "mean": 0.9280447959899902,
+        "mean": 0.9810851216316223,
         "min": 0,
-        "p05": 0.5921568870544434,
-        "texels": 90408
+        "p05": 0.9686275124549866,
+        "texels": 89084
       },
-      "coverage": 0.344879150390625
+      "coverage": 0.3398284912109375
     },
-    "blender": "5.2.2 LTS",
+    "blender": "5.3.1",
     "boid": {
       "flap": "U > 0: rotate (|x| - hingeX, y - hingeY) about the hinge line by sign(x) * theta",
       "fold": {
@@ -61,7 +65,7 @@
       "realSpanM": 0.24,
       "species": "goldfinch",
       "tc1": {
-        "u": "wing weight: 0 body and tail, (|x| - hingeX) / (tipX - hingeX) on the wings",
+        "u": "wing weight: 0 body and tail, (|x| - hingeX) / (tipX - hingeX) on the wings, above 0 at the root",
         "v": "tail weight: 0 at the tail base (z = -0.027), 1 at the tail tip (z = -0.072)"
       }
     },
@@ -86,35 +90,35 @@
     "colourSource": "numpy paint (no colour bake)",
     "device": "CPU",
     "lodTris": [
-      184,
-      74,
+      298,
+      86,
       22
     ],
     "marginPx": 4,
-    "receiverSignature": "b1e725122aaee371a82b481816addaffcd7f72c033d706258327249c36420b9a",
+    "receiverSignature": "d7f483c7bdd835d6eb5154c69c61fb4e87c9a208e2c678c76cd5fde5403436d2",
     "samples": 32,
     "skipped": false,
     "texelDensityPxPerM": {
-      "max": 2579.515221506391,
-      "median": 2529.145878188385,
-      "min": 1784.8045757661955
+      "max": 2617.8988316758127,
+      "median": 2532.657586632438,
+      "min": 1910.5655016691746
     }
   },
   "lods": [
     {
       "lod": 0,
-      "tris": 184,
+      "tris": 298,
       "ratio": 1
     },
     {
       "lod": 1,
-      "tris": 74,
-      "ratio": 0.40217391304347827
+      "tris": 86,
+      "ratio": 0.28859060402684567
     },
     {
       "lod": 2,
       "tris": 22,
-      "ratio": 0.11956521739130435
+      "ratio": 0.0738255033557047
     }
   ],
   "collider": {
@@ -123,9 +127,9 @@
   "sockets": [],
   "pivot": "hex_center",
   "texelDensityPxPerM": {
-    "max": 2579.515221506391,
-    "median": 2529.145878188385,
-    "min": 1784.8045757661955
+    "max": 2617.8988316758127,
+    "median": 2532.657586632438,
+    "min": 1910.5655016691746
   },
   "compression": {
     "meshopt": "EXT_meshopt_compression QUANTIZE (FLOAT attributes)",
@@ -133,10 +137,10 @@
       "class": "piece",
       "ktxMax": 1500000,
       "ktxBytes": {
-        "bc7": 185111,
-        "astc": 187631
+        "bc7": 137739,
+        "astc": 138748
       },
-      "glbBytes": 19716
+      "glbBytes": 22992
     },
     "textureEncodes": [
       {
@@ -147,8 +151,8 @@
         "transfer": "srgb",
         "vkFormat": 146,
         "levels": 10,
-        "bytes": 76270,
-        "sha256": "09afaadf77b8a77e584e1853b391a8105628ec5ad4c8e0d62f1eb70a227c0a1f"
+        "bytes": 69225,
+        "sha256": "95584d11ae6c5ac2e018472ed9f2c76f305e2c40c74fb10d55493e45d66f1575"
       },
       {
         "channel": "albedo",
@@ -158,8 +162,8 @@
         "transfer": "srgb",
         "vkFormat": 158,
         "levels": 10,
-        "bytes": 75792,
-        "sha256": "95c2ee1d372396458e837819edfcb027e5d9eb5169b718ef036b88bd1128d6c1"
+        "bytes": 68838,
+        "sha256": "9255c26b193f977583858a216a79dacaf37d0af2eefdbc87248b086b794ab0e5"
       },
       {
         "channel": "albedo",
@@ -167,8 +171,8 @@
         "path": "assets/kit/p1/bird_goldfinch/bird_goldfinch.albedo.png",
         "format": "PNG",
         "transfer": "srgb",
-        "bytes": 74705,
-        "sha256": "2ee3b759dff8a0059a8d2f6c3254439271d2279a71cc9c5498877212eee3cd0e"
+        "bytes": 70620,
+        "sha256": "c18abf56b93b6bff0aff4e42539169542f040a282150db128500c6ee5c2ed562"
       },
       {
         "channel": "masks",
@@ -178,8 +182,8 @@
         "transfer": "linear",
         "vkFormat": 145,
         "levels": 8,
-        "bytes": 3200,
-        "sha256": "fc8d635890322073b9c2c3132b627922408bce227bc6c6f0e067ee6dd74a6121"
+        "bytes": 3160,
+        "sha256": "f430ef6943d04d44dbee53a6db01035fbc82252549886500808935673aaeddd7"
       },
       {
         "channel": "masks",
@@ -189,8 +193,8 @@
         "transfer": "linear",
         "vkFormat": 157,
         "levels": 8,
-        "bytes": 3200,
-        "sha256": "1c0c1be080fa5d753a8041763259d3704144966b7fb06d07d2abcdb392b8c8ad"
+        "bytes": 3195,
+        "sha256": "752c250b2fc72d6e86edbe5eb266dc0df56d4f280902c0d9677b7fb51603fb8d"
       },
       {
         "channel": "masks",
@@ -198,8 +202,8 @@
         "path": "assets/kit/p1/bird_goldfinch/bird_goldfinch.masks.png",
         "format": "PNG",
         "transfer": "linear",
-        "bytes": 2398,
-        "sha256": "7929a35bc876c484b2f8a9c7de667328a8a54cb819979e777f3e070dbd35c91a"
+        "bytes": 2394,
+        "sha256": "a0724b61163bc01a53e6a8d8a38227d21cc083a910a1ead1fe1be38f3b537385"
       },
       {
         "channel": "normal",
@@ -209,8 +213,8 @@
         "transfer": "linear",
         "vkFormat": 145,
         "levels": 10,
-        "bytes": 51480,
-        "sha256": "a3cee51c069f1fb7a9df4935eb8af4336a67ecad9c215b124ddb002ba48ac520"
+        "bytes": 44851,
+        "sha256": "edd2c8bc28bba3f1d88e81df18dabae4ed5c889c9284a58d919a2d23c0e878dd"
       },
       {
         "channel": "normal",
@@ -220,8 +224,8 @@
         "transfer": "linear",
         "vkFormat": 157,
         "levels": 10,
-        "bytes": 51895,
-        "sha256": "36fc390b92be51f7f1c32490037bdb45fdc30a3271efd2ff191eacf21f525b32"
+        "bytes": 45448,
+        "sha256": "45bddc7e2f4188ea3663c6e0185e88b1ccf5cde8442bc72584b4ad8a6ca8f696"
       },
       {
         "channel": "normal",
@@ -229,8 +233,8 @@
         "path": "assets/kit/p1/bird_goldfinch/bird_goldfinch.normal.png",
         "format": "PNG",
         "transfer": "linear",
-        "bytes": 58281,
-        "sha256": "0e30572789ba1f0d30adce3f5c8a654ec7c59f507f1943eaab7f2d4f549c74fc"
+        "bytes": 51693,
+        "sha256": "0ec036040275d7d70af247febd94ebfdb11d9fdcba7a556e13849aeb70939474"
       },
       {
         "channel": "orm",
@@ -240,8 +244,8 @@
         "transfer": "linear",
         "vkFormat": 145,
         "levels": 10,
-        "bytes": 54161,
-        "sha256": "0705ee4a51b21629fd35d696362d997824bf77c08e2c19d3902497b22d6f8db1"
+        "bytes": 20503,
+        "sha256": "8092870d61f1d0290afcd3050fdf89016cac6b84e947e93d93eaa5d1974c90ac"
       },
       {
         "channel": "orm",
@@ -251,8 +255,8 @@
         "transfer": "linear",
         "vkFormat": 157,
         "levels": 10,
-        "bytes": 56744,
-        "sha256": "aa45cebbea27aa4610d795364ad0d8400d21da66bd1504f6088d0be46ed697cb"
+        "bytes": 21267,
+        "sha256": "77a24694008024c331a08c3a72d1312102add891d75b1ea831b6172152c1a76e"
       },
       {
         "channel": "orm",
@@ -260,76 +264,76 @@
         "path": "assets/kit/p1/bird_goldfinch/bird_goldfinch.orm.png",
         "format": "PNG",
         "transfer": "linear",
-        "bytes": 71275,
-        "sha256": "5669251d8cc7e7fa4b69626e4bc0e65a43b385f5f44c6501ee64cd9d314ebac4"
+        "bytes": 27299,
+        "sha256": "170c4a3d0fd36ac430df199003096ae815fec634c806160c34b00b156903ab0e"
       }
     ]
   },
   "derivedFiles": [
     {
       "path": "assets/kit/p1/bird_goldfinch/bird_goldfinch.glb",
-      "sha256": "7c55927e159dd42312c88850b8d840a1aed3241dade12e74cdcfd04eed5ad268",
-      "bytes": 19716
+      "sha256": "4c69813b0530e48e97bd6e5b80a8bfef75152e4113a64718042a113019da18a1",
+      "bytes": 22992
     },
     {
       "path": "assets/kit/p1/bird_goldfinch/bird_goldfinch.albedo.bc7.ktx2",
-      "sha256": "09afaadf77b8a77e584e1853b391a8105628ec5ad4c8e0d62f1eb70a227c0a1f",
-      "bytes": 76270
+      "sha256": "95584d11ae6c5ac2e018472ed9f2c76f305e2c40c74fb10d55493e45d66f1575",
+      "bytes": 69225
     },
     {
       "path": "assets/kit/p1/bird_goldfinch/bird_goldfinch.albedo.astc.ktx2",
-      "sha256": "95c2ee1d372396458e837819edfcb027e5d9eb5169b718ef036b88bd1128d6c1",
-      "bytes": 75792
+      "sha256": "9255c26b193f977583858a216a79dacaf37d0af2eefdbc87248b086b794ab0e5",
+      "bytes": 68838
     },
     {
       "path": "assets/kit/p1/bird_goldfinch/bird_goldfinch.albedo.png",
-      "sha256": "2ee3b759dff8a0059a8d2f6c3254439271d2279a71cc9c5498877212eee3cd0e",
-      "bytes": 74705
+      "sha256": "c18abf56b93b6bff0aff4e42539169542f040a282150db128500c6ee5c2ed562",
+      "bytes": 70620
     },
     {
       "path": "assets/kit/p1/bird_goldfinch/bird_goldfinch.masks.bc7.ktx2",
-      "sha256": "fc8d635890322073b9c2c3132b627922408bce227bc6c6f0e067ee6dd74a6121",
-      "bytes": 3200
+      "sha256": "f430ef6943d04d44dbee53a6db01035fbc82252549886500808935673aaeddd7",
+      "bytes": 3160
     },
     {
       "path": "assets/kit/p1/bird_goldfinch/bird_goldfinch.masks.astc.ktx2",
-      "sha256": "1c0c1be080fa5d753a8041763259d3704144966b7fb06d07d2abcdb392b8c8ad",
-      "bytes": 3200
+      "sha256": "752c250b2fc72d6e86edbe5eb266dc0df56d4f280902c0d9677b7fb51603fb8d",
+      "bytes": 3195
     },
     {
       "path": "assets/kit/p1/bird_goldfinch/bird_goldfinch.masks.png",
-      "sha256": "7929a35bc876c484b2f8a9c7de667328a8a54cb819979e777f3e070dbd35c91a",
-      "bytes": 2398
+      "sha256": "a0724b61163bc01a53e6a8d8a38227d21cc083a910a1ead1fe1be38f3b537385",
+      "bytes": 2394
     },
     {
       "path": "assets/kit/p1/bird_goldfinch/bird_goldfinch.normal.bc7.ktx2",
-      "sha256": "a3cee51c069f1fb7a9df4935eb8af4336a67ecad9c215b124ddb002ba48ac520",
-      "bytes": 51480
+      "sha256": "edd2c8bc28bba3f1d88e81df18dabae4ed5c889c9284a58d919a2d23c0e878dd",
+      "bytes": 44851
     },
     {
       "path": "assets/kit/p1/bird_goldfinch/bird_goldfinch.normal.astc.ktx2",
-      "sha256": "36fc390b92be51f7f1c32490037bdb45fdc30a3271efd2ff191eacf21f525b32",
-      "bytes": 51895
+      "sha256": "45bddc7e2f4188ea3663c6e0185e88b1ccf5cde8442bc72584b4ad8a6ca8f696",
+      "bytes": 45448
     },
     {
       "path": "assets/kit/p1/bird_goldfinch/bird_goldfinch.normal.png",
-      "sha256": "0e30572789ba1f0d30adce3f5c8a654ec7c59f507f1943eaab7f2d4f549c74fc",
-      "bytes": 58281
+      "sha256": "0ec036040275d7d70af247febd94ebfdb11d9fdcba7a556e13849aeb70939474",
+      "bytes": 51693
     },
     {
       "path": "assets/kit/p1/bird_goldfinch/bird_goldfinch.orm.bc7.ktx2",
-      "sha256": "0705ee4a51b21629fd35d696362d997824bf77c08e2c19d3902497b22d6f8db1",
-      "bytes": 54161
+      "sha256": "8092870d61f1d0290afcd3050fdf89016cac6b84e947e93d93eaa5d1974c90ac",
+      "bytes": 20503
     },
     {
       "path": "assets/kit/p1/bird_goldfinch/bird_goldfinch.orm.astc.ktx2",
-      "sha256": "aa45cebbea27aa4610d795364ad0d8400d21da66bd1504f6088d0be46ed697cb",
-      "bytes": 56744
+      "sha256": "77a24694008024c331a08c3a72d1312102add891d75b1ea831b6172152c1a76e",
+      "bytes": 21267
     },
     {
       "path": "assets/kit/p1/bird_goldfinch/bird_goldfinch.orm.png",
-      "sha256": "5669251d8cc7e7fa4b69626e4bc0e65a43b385f5f44c6501ee64cd9d314ebac4",
-      "bytes": 71275
+      "sha256": "170c4a3d0fd36ac430df199003096ae815fec634c806160c34b00b156903ab0e",
+      "bytes": 27299
     }
   ],
   "references": [
@@ -364,7 +368,7 @@
   "license": "MIT (original work, Hex World repo)",
   "validation": {
     "pass": true,
-    "date": "2026-10-20T18:32:21.109Z",
+    "date": "2026-12-29T07:32:41.548Z",
     "checks": [
       "kit_gate geometry",
       "kit_gate textures",
@@ -398,6 +402,13 @@
       "gate": "piece",
       "status": "approved",
       "notes": "Approved in chat from docs/review/2026-10-20-walkthrough.html item A11 (approved from the sheet; to draw at 5x)."
+    },
+    {
+      "gate": "piece",
+      "status": "pending",
+      "requested": "2026-12-28",
+      "revision": "close-range rework",
+      "notes": "Pending owner approval; not an approval. Asked for by the owner on 2026-12-28 (BDQ1 O1: rework for close range, same colours, markings and display size). The feather rows on the body (a regular ripple in the albedo and normal map, the stripes seen up close) are gone, the body has more sides and stations, and the wing is arched with its root sunk into the flank, so it folds as one piece with no notch. No legs (BDQ2 O1). LOD0 298 tris (was 184). Review docs/checkpoints/birds-close/. The controller records the owner's decision."
     }
   ]
 }

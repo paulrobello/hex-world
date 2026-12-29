@@ -35,3 +35,7 @@ Second boid bird. Builder `scripts/blender/kit/_fauna.py` (imported unedited, so
    oak's roost wave (perched from 8 s, launching at 22 s) or a bulldoze-undo of an oak for flapping
    birds settling (`docs/checkpoints/bird_goldfinch/goldfinch.json`)." Lost about 15 minutes over
    three runs.
+
+## Close-range rework, 2026-12-28
+
+The stripes and the wing-root step had the gull's causes: see `assets-source/kit/bird_gull/friction.md`.

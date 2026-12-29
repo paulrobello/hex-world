@@ -35,3 +35,25 @@ its own generator), sheets `scripts/blender/fauna_sheet.py`.
    pulls its gulls onto the perches over the first 8 s (`APPROACH`), so a perch shot at 5 s showed
    bare bollards. Shoot perches after 10 s and the launch after 22 s, as `harbor-rt.json` does.
    Lost about 5 minutes.
+
+## Close-range rework, 2026-12-28
+
+1. **The stripes were painted, not shaded.** The body's "soft scallops" were a cosine of f alone, so they
+   ran round the body as rings, in the albedo and in the height the normal map comes from (measured: the
+   maps' ripple period equals the row spacing). At play distance the mips hid them. A row pattern on a body
+   of revolution always reads as ribs up close: leave it out, or break it along the arc too.
+2. **The notch was a wing root with weight 0.** The vertex shader poses only U > 0. The root vertices sat
+   inside the hinge (|x| < HINGE_X), so their U clipped to 0 and they stayed in the glide pose while the
+   next row folded away. `_fauna_bird.U_MIN` keeps U at 0.004 or more on every wing vertex, and
+   `gull_feet_stand_on_the_harbour_perches` checks it on the shipped GLBs. Proposed skill text
+   (`pitfalls.md`): "A boid's wing vertices all need U > 0, the root included."
+3. **A flat wing cannot fold onto a round flank.** Moving the root alone left the plate cutting through the
+   body. The root drop and the arch were solved against the body's stations so the folded inner wing stands
+   0 to 13 mm outside it, with its front edge and root sunk.
+4. **One cargo target directory for two source trees returned the wrong binary.** The "after" build finished in
+   0.2 s and was the "before" program, so the first captures had the new model at the old perch height (legs
+   sunk in the bollard). Compare the two binaries' hashes before shooting a before and after pair.
+5. **`kit-provenance` needs a git checkout.** `no_kit_artifacts_outside_the_manifest` runs `git ls-files`, so an
+   rsynced tree without `.git` fails it; `git init` and `git add` there is enough.
+6. **A CPU preview saved the GPU.** Posing the staged GLB in numpy with the shader's own formulas shows a
+   fold in half a second. It must draw both windings, since the material is double-sided.

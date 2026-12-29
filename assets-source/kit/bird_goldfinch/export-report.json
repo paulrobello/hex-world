@@ -1,18 +1,22 @@
 {
-  "blender": "5.2.2 LTS",
+  "blender": "5.3.1",
   "generator": {
     "path": "scripts/blender/kit/bird_goldfinch.py",
-    "sha256": "3fe4a1ba789673b187d9e72bc1afb8cb761cd6e67f247cb35f4900229229e9c8"
+    "sha256": "8b531d7ac2fffdf3c72eff5d25ac3853afe0a90c9d768d967c6a2c22c1e4d4a8"
   },
   "generatorDeps": [
     {
       "path": "scripts/blender/kit/_fauna.py",
       "sha256": "184bf0e63afe49ef50c453dec9e881575ef56aa54303340258e74de61f5cd2f1"
+    },
+    {
+      "path": "scripts/blender/kit/_fauna_bird.py",
+      "sha256": "f19b5985f00586deee402870b87395cfe6ab19a878f341bb0de91be9553fd449"
     }
   ],
   "lodTris": {
-    "bird_goldfinch_lod0": 184,
-    "bird_goldfinch_lod1": 74,
+    "bird_goldfinch_lod0": 298,
+    "bird_goldfinch_lod1": 86,
     "bird_goldfinch_lod2": 22
   },
   "nodes": [

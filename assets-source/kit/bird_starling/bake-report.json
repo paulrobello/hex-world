@@ -2,18 +2,18 @@
   "aoDistanceM": 0.08,
   "bakeStats": {
     "albedoLuma": {
-      "mean": 0.47245514392852783,
+      "mean": 0.47467702627182007,
       "p05": 0.18562091886997223
     },
     "ao": {
-      "mean": 0.9357007741928101,
+      "mean": 0.985965371131897,
       "min": 0.0,
-      "p05": 0.6235294342041016,
-      "texels": 105428
+      "p05": 0.9686275124549866,
+      "texels": 104952
     },
-    "coverage": 0.4021759033203125
+    "coverage": 0.400360107421875
   },
-  "blender": "5.2.2 LTS",
+  "blender": "5.3.1",
   "boid": {
     "flap": "U > 0: rotate (|x| - hingeX, y - hingeY) about the hinge line by sign(x) * theta",
     "fold": {
@@ -40,7 +40,7 @@
     "realLengthM": 0.197,
     "realSpanM": 0.4,
     "tc1": {
-      "u": "wing weight: 0 body and tail, (|x| - hingeX) / (tipX - hingeX) on the wings",
+      "u": "wing weight: 0 body and tail, (|x| - hingeX) / (tipX - hingeX) on the wings, above 0 at the root",
       "v": "tail weight: 0 at the tail base (z = -0.046), 1 at the tail tip (z = -0.112)"
     }
   },
@@ -65,17 +65,17 @@
   "colourSource": "numpy paint (no colour bake)",
   "device": "CPU",
   "lodTris": [
-    184,
-    74,
+    298,
+    86,
     22
   ],
   "marginPx": 4,
-  "receiverSignature": "d2b7e8fa0c50bf80c739497dce42b15cce24d6c8f0c49445ec3fdd4d3441c113",
+  "receiverSignature": "2b93a664d86051ffd2340e306a541ab5b82b0834ee18047aee8212cad59cf8e1",
   "samples": 32,
   "skipped": false,
   "texelDensityPxPerM": {
-    "max": 1858.4732457659898,
-    "median": 1827.7429925144654,
-    "min": 1469.515890903509
+    "max": 1912.3531938998906,
+    "median": 1822.4512836136312,
+    "min": 1414.0072435018346
   }
 }

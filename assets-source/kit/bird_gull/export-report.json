@@ -2,17 +2,21 @@
   "blender": "5.3.1",
   "generator": {
     "path": "scripts/blender/kit/bird_gull.py",
-    "sha256": "488d442b5b0ef9c9c46903644e2f1144b5f371cc4bad5fd9d38b355c5be85d48"
+    "sha256": "cb4a9523cade7b062990e9d38f217c1cf7283032cc0ae37018556ab6d17e65f5"
   },
   "generatorDeps": [
     {
       "path": "scripts/blender/kit/_fauna.py",
       "sha256": "184bf0e63afe49ef50c453dec9e881575ef56aa54303340258e74de61f5cd2f1"
+    },
+    {
+      "path": "scripts/blender/kit/_fauna_bird.py",
+      "sha256": "f19b5985f00586deee402870b87395cfe6ab19a878f341bb0de91be9553fd449"
     }
   ],
   "lodTris": {
-    "bird_gull_lod0": 184,
-    "bird_gull_lod1": 74,
+    "bird_gull_lod0": 318,
+    "bird_gull_lod1": 86,
     "bird_gull_lod2": 22
   },
   "nodes": [

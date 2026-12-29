@@ -20,3 +20,7 @@ Shared with `fish_trout` (builder `scripts/blender/kit/_fauna.py`, sheets `scrip
    to 0.429 (fish: 0.579 to 0.516). Boids sample those mips. `_fauna.fill_index` now fills every texel
    from its nearest island (0.474 and 0.586 at 16²). Folded into `pitfalls.md` ("Small or distant
    pieces"). Caught in review before the owner checkpoint; cost one rebuild, about 8 minutes.
+
+## Close-range rework, 2026-12-28
+
+The stripes and the wing-root step had the gull's causes: see `assets-source/kit/bird_gull/friction.md`.

@@ -4,41 +4,45 @@
   "route": "scripted",
   "generator": {
     "path": "scripts/blender/kit/bird_starling.py",
-    "sha256": "cc649478c2b7ec7ef156489458b212324d0dfeaa0894801859674fa68c9c22e0"
+    "sha256": "06785cd8a0aad1ef623f7808fd3ab301eb116e57647c3616bf38d90a9b8f033b"
   },
   "generatorDeps": [
     {
       "path": "scripts/blender/kit/_fauna.py",
       "sha256": "184bf0e63afe49ef50c453dec9e881575ef56aa54303340258e74de61f5cd2f1"
+    },
+    {
+      "path": "scripts/blender/kit/_fauna_bird.py",
+      "sha256": "f19b5985f00586deee402870b87395cfe6ab19a878f341bb0de91be9553fd449"
     }
   ],
   "authoringAgent": {
     "harness": "claude-code",
-    "model": "claude-opus-5-5"
+    "model": "claude-opus-5-6"
   },
-  "blender": "5.2.2 LTS",
+  "blender": "5.3.1",
   "toolVersions": {
-    "gltfTransform": "4.3.0",
-    "meshoptimizer": "0.25.0",
+    "gltfTransform": "4.5.1",
+    "meshoptimizer": "1.3.0",
     "ktxSoftware": "ktx version: v4.4.2",
-    "node": "v24.18.0"
+    "node": "v26.15.1"
   },
   "bake": {
     "aoDistanceM": 0.08,
     "bakeStats": {
       "albedoLuma": {
-        "mean": 0.47245514392852783,
+        "mean": 0.47467702627182007,
         "p05": 0.18562091886997223
       },
       "ao": {
-        "mean": 0.9357007741928101,
+        "mean": 0.985965371131897,
         "min": 0,
-        "p05": 0.6235294342041016,
-        "texels": 105428
+        "p05": 0.9686275124549866,
+        "texels": 104952
       },
-      "coverage": 0.4021759033203125
+      "coverage": 0.400360107421875
     },
-    "blender": "5.2.2 LTS",
+    "blender": "5.3.1",
     "boid": {
       "flap": "U > 0: rotate (|x| - hingeX, y - hingeY) about the hinge line by sign(x) * theta",
       "fold": {
@@ -65,7 +69,7 @@
       "realLengthM": 0.197,
       "realSpanM": 0.4,
       "tc1": {
-        "u": "wing weight: 0 body and tail, (|x| - hingeX) / (tipX - hingeX) on the wings",
+        "u": "wing weight: 0 body and tail, (|x| - hingeX) / (tipX - hingeX) on the wings, above 0 at the root",
         "v": "tail weight: 0 at the tail base (z = -0.046), 1 at the tail tip (z = -0.112)"
       }
     },
@@ -90,35 +94,35 @@
     "colourSource": "numpy paint (no colour bake)",
     "device": "CPU",
     "lodTris": [
-      184,
-      74,
+      298,
+      86,
       22
     ],
     "marginPx": 4,
-    "receiverSignature": "d2b7e8fa0c50bf80c739497dce42b15cce24d6c8f0c49445ec3fdd4d3441c113",
+    "receiverSignature": "2b93a664d86051ffd2340e306a541ab5b82b0834ee18047aee8212cad59cf8e1",
     "samples": 32,
     "skipped": false,
     "texelDensityPxPerM": {
-      "max": 1858.4732457659898,
-      "median": 1827.7429925144654,
-      "min": 1469.515890903509
+      "max": 1912.3531938998906,
+      "median": 1822.4512836136312,
+      "min": 1414.0072435018346
     }
   },
   "lods": [
     {
       "lod": 0,
-      "tris": 184,
+      "tris": 298,
       "ratio": 1
     },
     {
       "lod": 1,
-      "tris": 74,
-      "ratio": 0.40217391304347827
+      "tris": 86,
+      "ratio": 0.28859060402684567
     },
     {
       "lod": 2,
       "tris": 22,
-      "ratio": 0.11956521739130435
+      "ratio": 0.0738255033557047
     }
   ],
   "collider": {
@@ -127,9 +131,9 @@
   "sockets": [],
   "pivot": "hex_center",
   "texelDensityPxPerM": {
-    "max": 1858.4732457659898,
-    "median": 1827.7429925144654,
-    "min": 1469.515890903509
+    "max": 1912.3531938998906,
+    "median": 1822.4512836136312,
+    "min": 1414.0072435018346
   },
   "compression": {
     "meshopt": "EXT_meshopt_compression QUANTIZE (FLOAT attributes)",
@@ -137,10 +141,10 @@
       "class": "piece",
       "ktxMax": 1500000,
       "ktxBytes": {
-        "bc7": 184179,
-        "astc": 186650
+        "bc7": 140429,
+        "astc": 141448
       },
-      "glbBytes": 19808
+      "glbBytes": 23064
     },
     "textureEncodes": [
       {
@@ -151,8 +155,8 @@
         "transfer": "srgb",
         "vkFormat": 146,
         "levels": 10,
-        "bytes": 73389,
-        "sha256": "d27e2e8315263461fb9459f89b235f85fea1b376a8b2ce58c3674ddd4f0565c3"
+        "bytes": 67955,
+        "sha256": "1c1b6ed02c734cdb95cd7b89aaed83b7fdf69932647eb332d2ffdbf0e0fa7621"
       },
       {
         "channel": "albedo",
@@ -162,8 +166,8 @@
         "transfer": "srgb",
         "vkFormat": 158,
         "levels": 10,
-        "bytes": 72824,
-        "sha256": "a362bb7b0febfab4c8816a6462d235011405400df60dea39cb2dd083aa593b70"
+        "bytes": 67300,
+        "sha256": "465799dccc74b438859680a049ce84a00b11c28fae75e74c0baeb3b1f4744952"
       },
       {
         "channel": "albedo",
@@ -171,8 +175,8 @@
         "path": "assets/kit/p1/bird_starling/bird_starling.albedo.png",
         "format": "PNG",
         "transfer": "srgb",
-        "bytes": 67883,
-        "sha256": "30724eb1f8e9fe10cadee36be4da454db85ad26c05a882cc8cc54bf19b1c9a1a"
+        "bytes": 64865,
+        "sha256": "a0300e57fbd88dd54d0470fd8410808141f1f63225574fbdbc841088af07eab7"
       },
       {
         "channel": "masks",
@@ -182,8 +186,8 @@
         "transfer": "linear",
         "vkFormat": 145,
         "levels": 8,
-        "bytes": 3237,
-        "sha256": "4cd6201492e8166d61f1361e9beee61058ea9593cf6a3e574388c9333c9154a6"
+        "bytes": 3194,
+        "sha256": "7a7d7726a17dc55bb8b4232817abc9ddb912c6b8fd746476a1a03c7cfe01a49e"
       },
       {
         "channel": "masks",
@@ -193,8 +197,8 @@
         "transfer": "linear",
         "vkFormat": 157,
         "levels": 8,
-        "bytes": 3218,
-        "sha256": "0cbad101aa3c22524c99d1b0c5797ebe51b6dd96eb55accc10acb22498427796"
+        "bytes": 3198,
+        "sha256": "048605388aa95b189338117b67a457d114f30a26af099f5277388921e2297ac2"
       },
       {
         "channel": "masks",
@@ -202,8 +206,8 @@
         "path": "assets/kit/p1/bird_starling/bird_starling.masks.png",
         "format": "PNG",
         "transfer": "linear",
-        "bytes": 2302,
-        "sha256": "c0b1e753d7fa25d6fa3c419f291387c4d705414da3153c830f24a6f0150ef776"
+        "bytes": 2344,
+        "sha256": "f784b75d07448e1a1b4f33d7bfbbca19c9dd2653d28accd40553746d6097b936"
       },
       {
         "channel": "normal",
@@ -213,8 +217,8 @@
         "transfer": "linear",
         "vkFormat": 145,
         "levels": 10,
-        "bytes": 54832,
-        "sha256": "6b9e784dc5beedc09a572a59d2e8ecd2249f6d2f689eceb5ccb24b337a0aa5bb"
+        "bytes": 47942,
+        "sha256": "243bba30dfd1343a50c8c3b3049296c54da199657fc25a78abb98aba19ac4695"
       },
       {
         "channel": "normal",
@@ -224,8 +228,8 @@
         "transfer": "linear",
         "vkFormat": 157,
         "levels": 10,
-        "bytes": 55678,
-        "sha256": "6cd0450818494cc04725d8708fff534ecf19811b9635cf109e2c01edaea35ef1"
+        "bytes": 48973,
+        "sha256": "669e87cb0d3fdba7b51a349e321b3b946e25e5cdac45ed619440fd946bf8e5e3"
       },
       {
         "channel": "normal",
@@ -233,8 +237,8 @@
         "path": "assets/kit/p1/bird_starling/bird_starling.normal.png",
         "format": "PNG",
         "transfer": "linear",
-        "bytes": 65297,
-        "sha256": "e5af783333f60e3a6aad7fd279b5ba58d50f636635d9121d4ea915b24a753849"
+        "bytes": 58126,
+        "sha256": "4602f4afb1d1d5da3e74bfa1aea5c740cfa573c6c7f8e5796a296d253ea9e6d4"
       },
       {
         "channel": "orm",
@@ -244,8 +248,8 @@
         "transfer": "linear",
         "vkFormat": 145,
         "levels": 10,
-        "bytes": 52721,
-        "sha256": "1a4277101499b7615e36f5a3fd8b784128da1d9e4bc51b147df4a043e2d8a0c5"
+        "bytes": 21338,
+        "sha256": "d162df0d85a77bc26327a2e835b0305164af883e7813f9fa026775e90f7a85fe"
       },
       {
         "channel": "orm",
@@ -255,8 +259,8 @@
         "transfer": "linear",
         "vkFormat": 157,
         "levels": 10,
-        "bytes": 54930,
-        "sha256": "dc889816769cd3b32fae30a4b9852ecd28d60da08288d19b5a25ee5d6077f069"
+        "bytes": 21977,
+        "sha256": "8754148601bc7eabcdbe99d436e602b983843ad28d8f3781f5184c1ef3602960"
       },
       {
         "channel": "orm",
@@ -264,76 +268,76 @@
         "path": "assets/kit/p1/bird_starling/bird_starling.orm.png",
         "format": "PNG",
         "transfer": "linear",
-        "bytes": 65969,
-        "sha256": "f2730cc16671e3c1080444443c0aaac51467f310a46927f11c606ba781476010"
+        "bytes": 28403,
+        "sha256": "a93ad40f3dddc7ac0d731e8ce7c219ee50266c88fc45af731ac3a2806a9ad3ec"
       }
     ]
   },
   "derivedFiles": [
     {
       "path": "assets/kit/p1/bird_starling/bird_starling.glb",
-      "sha256": "ba11fd62cba5f5d1db37166dc08a9f997704eb1f551aa9fbe7dd4f08a562e8b5",
-      "bytes": 19808
+      "sha256": "100fd40d9141c252562b1aa50c612d35e7d75245049f7809063fc0843720138b",
+      "bytes": 23064
     },
     {
       "path": "assets/kit/p1/bird_starling/bird_starling.albedo.bc7.ktx2",
-      "sha256": "d27e2e8315263461fb9459f89b235f85fea1b376a8b2ce58c3674ddd4f0565c3",
-      "bytes": 73389
+      "sha256": "1c1b6ed02c734cdb95cd7b89aaed83b7fdf69932647eb332d2ffdbf0e0fa7621",
+      "bytes": 67955
     },
     {
       "path": "assets/kit/p1/bird_starling/bird_starling.albedo.astc.ktx2",
-      "sha256": "a362bb7b0febfab4c8816a6462d235011405400df60dea39cb2dd083aa593b70",
-      "bytes": 72824
+      "sha256": "465799dccc74b438859680a049ce84a00b11c28fae75e74c0baeb3b1f4744952",
+      "bytes": 67300
     },
     {
       "path": "assets/kit/p1/bird_starling/bird_starling.albedo.png",
-      "sha256": "30724eb1f8e9fe10cadee36be4da454db85ad26c05a882cc8cc54bf19b1c9a1a",
-      "bytes": 67883
+      "sha256": "a0300e57fbd88dd54d0470fd8410808141f1f63225574fbdbc841088af07eab7",
+      "bytes": 64865
     },
     {
       "path": "assets/kit/p1/bird_starling/bird_starling.masks.bc7.ktx2",
-      "sha256": "4cd6201492e8166d61f1361e9beee61058ea9593cf6a3e574388c9333c9154a6",
-      "bytes": 3237
+      "sha256": "7a7d7726a17dc55bb8b4232817abc9ddb912c6b8fd746476a1a03c7cfe01a49e",
+      "bytes": 3194
     },
     {
       "path": "assets/kit/p1/bird_starling/bird_starling.masks.astc.ktx2",
-      "sha256": "0cbad101aa3c22524c99d1b0c5797ebe51b6dd96eb55accc10acb22498427796",
-      "bytes": 3218
+      "sha256": "048605388aa95b189338117b67a457d114f30a26af099f5277388921e2297ac2",
+      "bytes": 3198
     },
     {
       "path": "assets/kit/p1/bird_starling/bird_starling.masks.png",
-      "sha256": "c0b1e753d7fa25d6fa3c419f291387c4d705414da3153c830f24a6f0150ef776",
-      "bytes": 2302
+      "sha256": "f784b75d07448e1a1b4f33d7bfbbca19c9dd2653d28accd40553746d6097b936",
+      "bytes": 2344
     },
     {
       "path": "assets/kit/p1/bird_starling/bird_starling.normal.bc7.ktx2",
-      "sha256": "6b9e784dc5beedc09a572a59d2e8ecd2249f6d2f689eceb5ccb24b337a0aa5bb",
-      "bytes": 54832
+      "sha256": "243bba30dfd1343a50c8c3b3049296c54da199657fc25a78abb98aba19ac4695",
+      "bytes": 47942
     },
     {
       "path": "assets/kit/p1/bird_starling/bird_starling.normal.astc.ktx2",
-      "sha256": "6cd0450818494cc04725d8708fff534ecf19811b9635cf109e2c01edaea35ef1",
-      "bytes": 55678
+      "sha256": "669e87cb0d3fdba7b51a349e321b3b946e25e5cdac45ed619440fd946bf8e5e3",
+      "bytes": 48973
     },
     {
       "path": "assets/kit/p1/bird_starling/bird_starling.normal.png",
-      "sha256": "e5af783333f60e3a6aad7fd279b5ba58d50f636635d9121d4ea915b24a753849",
-      "bytes": 65297
+      "sha256": "4602f4afb1d1d5da3e74bfa1aea5c740cfa573c6c7f8e5796a296d253ea9e6d4",
+      "bytes": 58126
     },
     {
       "path": "assets/kit/p1/bird_starling/bird_starling.orm.bc7.ktx2",
-      "sha256": "1a4277101499b7615e36f5a3fd8b784128da1d9e4bc51b147df4a043e2d8a0c5",
-      "bytes": 52721
+      "sha256": "d162df0d85a77bc26327a2e835b0305164af883e7813f9fa026775e90f7a85fe",
+      "bytes": 21338
     },
     {
       "path": "assets/kit/p1/bird_starling/bird_starling.orm.astc.ktx2",
-      "sha256": "dc889816769cd3b32fae30a4b9852ecd28d60da08288d19b5a25ee5d6077f069",
-      "bytes": 54930
+      "sha256": "8754148601bc7eabcdbe99d436e602b983843ad28d8f3781f5184c1ef3602960",
+      "bytes": 21977
     },
     {
       "path": "assets/kit/p1/bird_starling/bird_starling.orm.png",
-      "sha256": "f2730cc16671e3c1080444443c0aaac51467f310a46927f11c606ba781476010",
-      "bytes": 65969
+      "sha256": "a93ad40f3dddc7ac0d731e8ce7c219ee50266c88fc45af731ac3a2806a9ad3ec",
+      "bytes": 28403
     }
   ],
   "references": [
@@ -368,7 +372,7 @@
   "license": "MIT (original work, Hex World repo)",
   "validation": {
     "pass": true,
-    "date": "2026-10-14T18:43:22.646Z",
+    "date": "2026-12-29T07:32:50.593Z",
     "checks": [
       "kit_gate geometry",
       "kit_gate textures",
@@ -395,6 +399,13 @@
       "gate": "piece",
       "status": "approved",
       "notes": "Approved from vs_ref1_glide.jpg and vs_ref3_perch.jpg. Display scale in the boids: x4 of real size (owner chose readable over the x7 placeholder size)."
+    },
+    {
+      "gate": "piece",
+      "status": "pending",
+      "requested": "2026-12-28",
+      "revision": "close-range rework",
+      "notes": "Pending owner approval; not an approval. Asked for by the owner on 2026-12-28 (BDQ1 O1: rework for close range, same colours, markings and display size). The feather rows on the body (a regular ripple in the albedo and normal map, the stripes seen up close) are gone, the body has more sides and stations, and the wing is arched with its root sunk into the flank, so it folds as one piece with no notch. No legs (BDQ2 O1). The breast colour now meets the head's blue in a slope instead of a step. LOD0 298 tris (was 184). Review docs/checkpoints/birds-close/. The controller records the owner's decision."
     }
   ]
 }

@@ -1,15 +1,17 @@
 {
   "name": "bird_goldfinch",
-  "date": "2026-10-20T18:30:10.271Z",
+  "date": "2026-12-29T07:23:15.094Z",
   "toolVersions": {
-    "gltfTransform": "4.3.0",
-    "meshoptimizer": "0.25.0",
+    "gltfTransform": "4.5.1",
+    "meshoptimizer": "1.3.0",
     "ktxSoftware": "ktx version: v4.4.2",
-    "node": "v24.18.0"
+    "node": "v26.15.1"
   },
   "settings": {
     "meshopt": "EXT_meshopt_compression QUANTIZE (FLOAT attributes)",
     "uastcQuality": 4,
+    "uastcThreads": 1,
+    "uastcAslrOff": true,
     "zstd": 18,
     "rdo": {
       "albedo": {
@@ -48,8 +50,8 @@
       "transfer": "srgb",
       "vkFormat": 146,
       "levels": 10,
-      "bytes": 76270,
-      "sha256": "09afaadf77b8a77e584e1853b391a8105628ec5ad4c8e0d62f1eb70a227c0a1f"
+      "bytes": 69225,
+      "sha256": "95584d11ae6c5ac2e018472ed9f2c76f305e2c40c74fb10d55493e45d66f1575"
     },
     {
       "channel": "albedo",
@@ -59,8 +61,8 @@
       "transfer": "srgb",
       "vkFormat": 158,
       "levels": 10,
-      "bytes": 75792,
-      "sha256": "95c2ee1d372396458e837819edfcb027e5d9eb5169b718ef036b88bd1128d6c1"
+      "bytes": 68838,
+      "sha256": "9255c26b193f977583858a216a79dacaf37d0af2eefdbc87248b086b794ab0e5"
     },
     {
       "channel": "albedo",
@@ -68,8 +70,8 @@
       "path": "assets/kit/p1/bird_goldfinch/bird_goldfinch.albedo.png",
       "format": "PNG",
       "transfer": "srgb",
-      "bytes": 74705,
-      "sha256": "2ee3b759dff8a0059a8d2f6c3254439271d2279a71cc9c5498877212eee3cd0e"
+      "bytes": 70620,
+      "sha256": "c18abf56b93b6bff0aff4e42539169542f040a282150db128500c6ee5c2ed562"
     },
     {
       "channel": "masks",
@@ -79,8 +81,8 @@
       "transfer": "linear",
       "vkFormat": 145,
       "levels": 8,
-      "bytes": 3200,
-      "sha256": "fc8d635890322073b9c2c3132b627922408bce227bc6c6f0e067ee6dd74a6121"
+      "bytes": 3160,
+      "sha256": "f430ef6943d04d44dbee53a6db01035fbc82252549886500808935673aaeddd7"
     },
     {
       "channel": "masks",
@@ -90,8 +92,8 @@
       "transfer": "linear",
       "vkFormat": 157,
       "levels": 8,
-      "bytes": 3200,
-      "sha256": "1c0c1be080fa5d753a8041763259d3704144966b7fb06d07d2abcdb392b8c8ad"
+      "bytes": 3195,
+      "sha256": "752c250b2fc72d6e86edbe5eb266dc0df56d4f280902c0d9677b7fb51603fb8d"
     },
     {
       "channel": "masks",
@@ -99,8 +101,8 @@
       "path": "assets/kit/p1/bird_goldfinch/bird_goldfinch.masks.png",
       "format": "PNG",
       "transfer": "linear",
-      "bytes": 2398,
-      "sha256": "7929a35bc876c484b2f8a9c7de667328a8a54cb819979e777f3e070dbd35c91a"
+      "bytes": 2394,
+      "sha256": "a0724b61163bc01a53e6a8d8a38227d21cc083a910a1ead1fe1be38f3b537385"
     },
     {
       "channel": "normal",
@@ -110,8 +112,8 @@
       "transfer": "linear",
       "vkFormat": 145,
       "levels": 10,
-      "bytes": 51480,
-      "sha256": "a3cee51c069f1fb7a9df4935eb8af4336a67ecad9c215b124ddb002ba48ac520"
+      "bytes": 44851,
+      "sha256": "edd2c8bc28bba3f1d88e81df18dabae4ed5c889c9284a58d919a2d23c0e878dd"
     },
     {
       "channel": "normal",
@@ -121,8 +123,8 @@
       "transfer": "linear",
       "vkFormat": 157,
       "levels": 10,
-      "bytes": 51895,
-      "sha256": "36fc390b92be51f7f1c32490037bdb45fdc30a3271efd2ff191eacf21f525b32"
+      "bytes": 45448,
+      "sha256": "45bddc7e2f4188ea3663c6e0185e88b1ccf5cde8442bc72584b4ad8a6ca8f696"
     },
     {
       "channel": "normal",
@@ -130,8 +132,8 @@
       "path": "assets/kit/p1/bird_goldfinch/bird_goldfinch.normal.png",
       "format": "PNG",
       "transfer": "linear",
-      "bytes": 58281,
-      "sha256": "0e30572789ba1f0d30adce3f5c8a654ec7c59f507f1943eaab7f2d4f549c74fc"
+      "bytes": 51693,
+      "sha256": "0ec036040275d7d70af247febd94ebfdb11d9fdcba7a556e13849aeb70939474"
     },
     {
       "channel": "orm",
@@ -141,8 +143,8 @@
       "transfer": "linear",
       "vkFormat": 145,
       "levels": 10,
-      "bytes": 54161,
-      "sha256": "0705ee4a51b21629fd35d696362d997824bf77c08e2c19d3902497b22d6f8db1"
+      "bytes": 20503,
+      "sha256": "8092870d61f1d0290afcd3050fdf89016cac6b84e947e93d93eaa5d1974c90ac"
     },
     {
       "channel": "orm",
@@ -152,8 +154,8 @@
       "transfer": "linear",
       "vkFormat": 157,
       "levels": 10,
-      "bytes": 56744,
-      "sha256": "aa45cebbea27aa4610d795364ad0d8400d21da66bd1504f6088d0be46ed697cb"
+      "bytes": 21267,
+      "sha256": "77a24694008024c331a08c3a72d1312102add891d75b1ea831b6172152c1a76e"
     },
     {
       "channel": "orm",
@@ -161,21 +163,21 @@
       "path": "assets/kit/p1/bird_goldfinch/bird_goldfinch.orm.png",
       "format": "PNG",
       "transfer": "linear",
-      "bytes": 71275,
-      "sha256": "5669251d8cc7e7fa4b69626e4bc0e65a43b385f5f44c6501ee64cd9d314ebac4"
+      "bytes": 27299,
+      "sha256": "170c4a3d0fd36ac430df199003096ae815fec634c806160c34b00b156903ab0e"
     }
   ],
   "budgets": {
     "class": "piece",
     "ktxMax": 1500000,
     "ktxBytes": {
-      "bc7": 185111,
-      "astc": 187631
+      "bc7": 137739,
+      "astc": 138748
     },
-    "glbBytes": 19716
+    "glbBytes": 22992
   },
   "glb": {
-    "bytes": 19716,
-    "sha256": "7c55927e159dd42312c88850b8d840a1aed3241dade12e74cdcfd04eed5ad268"
+    "bytes": 22992,
+    "sha256": "4c69813b0530e48e97bd6e5b80a8bfef75152e4113a64718042a113019da18a1"
   }
 }

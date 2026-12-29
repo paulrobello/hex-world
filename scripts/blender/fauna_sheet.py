@@ -131,7 +131,10 @@ def pose(obj, base, w, extras, mode, theta=0.0):
     h = extras["hinge"]
     hx, hz = h["x"], h["y"]
     co = base.copy()
-    wing = w[:, 0] > 0.0
+    leg = (w[:, 0] > 0.5) & (w[:, 1] > 0.5)  # bird_gull's legs: drawn on the perch only
+    wing = (w[:, 0] > 0.0) & ~leg
+    if mode == "flap":
+        co[leg] = 0.0
     x, y, z = co[wing, 0], co[wing, 1], co[wing, 2]
     s = np.sign(x)
     dx, dz = np.abs(x) - hx, z - hz
@@ -319,6 +322,7 @@ if extras.get("form") == "bird":
     lod0.data.vertices.foreach_get("co", base)
     base = base.reshape(-1, 3)
     w = motion(lod0)
+    pose(lod0, base, w, extras, "flap")  # the glide as modelled, bird_gull's legs away
     view = (0.75, -0.55, -0.18)
     # Frames are sized for the songbirds' 0.40 m span; a larger bird (bird_gull) scales them up.
     Z = max(1.0, extras["realSpanM"] / 0.40)

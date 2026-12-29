@@ -5,5 +5,19 @@
     "gate": "piece",
     "status": "approved",
     "notes": "Approved from vs_ref1_glide.jpg and vs_ref3_perch.jpg. Display scale in the boids: x4 of real size (owner chose readable over the x7 placeholder size)."
+  },
+  {
+    "gate": "piece",
+    "status": "pending",
+    "requested": "2026-12-28",
+    "revision": "close-range rework",
+    "notes": "Pending owner approval; not an approval. Asked for by the owner on 2026-12-28 (BDQ1 O1: rework for close range, same colours, markings and display size). The feather rows on the body (a regular ripple in the albedo and normal map, the stripes seen up close) are gone, the body has more sides and stations, and the wing is arched with its root sunk into the flank, so it folds as one piece with no notch. No legs (BDQ2 O1). The breast colour now meets the head's blue in a slope instead of a step. LOD0 298 tris (was 184). Review docs/checkpoints/birds-close/. The controller records the owner's decision."
+  },
+  {
+    "who": "Paul Robello (owner)",
+    "when": "2026-12-29",
+    "gate": "piece",
+    "status": "approved",
+    "notes": "Owner approved in chat on 2026-12-29 (\"all approved, merge with recomendations\") from the review page of docs/checkpoints/birds-close/: BCR1 O1 approve; BCQ1 O1 keep the breast's slope."
   }
 ]

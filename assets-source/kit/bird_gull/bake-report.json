@@ -2,16 +2,16 @@
   "aoDistanceM": 0.25,
   "bakeStats": {
     "albedoLuma": {
-      "mean": 0.7875573039054871,
-      "p05": 0.49354061484336853
+      "mean": 0.7945617437362671,
+      "p05": 0.6520963311195374
     },
     "ao": {
-      "mean": 0.9489471316337585,
+      "mean": 0.9953717589378357,
       "min": 0.0,
-      "p05": 0.7176470756530762,
-      "texels": 91352
+      "p05": 1.0,
+      "texels": 89059
     },
-    "coverage": 0.348480224609375
+    "coverage": 0.3397331237792969
   },
   "blender": "5.3.1",
   "boid": {
@@ -39,13 +39,14 @@
       "x": 0.05,
       "y": 0.04
     },
-    "pivotToFeetM": 0.058,
+    "pivotToFeetM": 0.098,
     "realLengthM": 0.6,
     "realSpanM": 1.4,
     "refs": "gull",
     "species": "herring gull",
     "tc1": {
-      "u": "wing weight: 0 body and tail, (|x| - hingeX) / (tipX - hingeX) on the wings",
+      "legs": "u = v = 1: drawn perched, gathered into the pivot otherwise",
+      "u": "wing weight: 0 body and tail, (|x| - hingeX) / (tipX - hingeX) on the wings, above 0 at the root",
       "v": "tail weight: 0 at the tail base (z = -0.165), 1 at the tail tip (z = -0.35)"
     }
   },
@@ -70,17 +71,17 @@
   "colourSource": "numpy paint (no colour bake)",
   "device": "CPU",
   "lodTris": [
-    184,
-    74,
+    318,
+    86,
     22
   ],
   "marginPx": 4,
-  "receiverSignature": "cd7375593fe01b2fce0372eb6d45eec6b427667f8e0672c2893f89f383afbee0",
+  "receiverSignature": "6df8be3121fbef47891063a46bb07e9e18856e6883aaf9116d8e8f7a6ac1bb10",
   "samples": 32,
   "skipped": false,
   "texelDensityPxPerM": {
-    "max": 620.508524066598,
-    "median": 609.6055648770739,
-    "min": 520.1122543880377
+    "max": 643.0107443322739,
+    "median": 604.4635473731423,
+    "min": 51.50798566269959
   }
 }

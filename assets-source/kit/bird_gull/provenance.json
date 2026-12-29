@@ -4,39 +4,43 @@
   "route": "scripted",
   "generator": {
     "path": "scripts/blender/kit/bird_gull.py",
-    "sha256": "488d442b5b0ef9c9c46903644e2f1144b5f371cc4bad5fd9d38b355c5be85d48"
+    "sha256": "cb4a9523cade7b062990e9d38f217c1cf7283032cc0ae37018556ab6d17e65f5"
   },
   "generatorDeps": [
     {
       "path": "scripts/blender/kit/_fauna.py",
       "sha256": "184bf0e63afe49ef50c453dec9e881575ef56aa54303340258e74de61f5cd2f1"
+    },
+    {
+      "path": "scripts/blender/kit/_fauna_bird.py",
+      "sha256": "f19b5985f00586deee402870b87395cfe6ab19a878f341bb0de91be9553fd449"
     }
   ],
   "authoringAgent": {
     "harness": "claude-code",
-    "model": "claude-opus-5-5"
+    "model": "claude-opus-5-6"
   },
   "blender": "5.3.1",
   "toolVersions": {
     "gltfTransform": "4.5.1",
     "meshoptimizer": "1.3.0",
     "ktxSoftware": "ktx version: v4.4.2",
-    "node": "v26.15.0"
+    "node": "v26.15.1"
   },
   "bake": {
     "aoDistanceM": 0.25,
     "bakeStats": {
       "albedoLuma": {
-        "mean": 0.7875573039054871,
-        "p05": 0.49354061484336853
+        "mean": 0.7945617437362671,
+        "p05": 0.6520963311195374
       },
       "ao": {
-        "mean": 0.9489471316337585,
+        "mean": 0.9953717589378357,
         "min": 0,
-        "p05": 0.7176470756530762,
-        "texels": 91352
+        "p05": 1,
+        "texels": 89059
       },
-      "coverage": 0.348480224609375
+      "coverage": 0.3397331237792969
     },
     "blender": "5.3.1",
     "boid": {
@@ -64,13 +68,14 @@
         "x": 0.05,
         "y": 0.04
       },
-      "pivotToFeetM": 0.058,
+      "pivotToFeetM": 0.098,
       "realLengthM": 0.6,
       "realSpanM": 1.4,
       "refs": "gull",
       "species": "herring gull",
       "tc1": {
-        "u": "wing weight: 0 body and tail, (|x| - hingeX) / (tipX - hingeX) on the wings",
+        "legs": "u = v = 1: drawn perched, gathered into the pivot otherwise",
+        "u": "wing weight: 0 body and tail, (|x| - hingeX) / (tipX - hingeX) on the wings, above 0 at the root",
         "v": "tail weight: 0 at the tail base (z = -0.165), 1 at the tail tip (z = -0.35)"
       }
     },
@@ -95,35 +100,35 @@
     "colourSource": "numpy paint (no colour bake)",
     "device": "CPU",
     "lodTris": [
-      184,
-      74,
+      318,
+      86,
       22
     ],
     "marginPx": 4,
-    "receiverSignature": "cd7375593fe01b2fce0372eb6d45eec6b427667f8e0672c2893f89f383afbee0",
+    "receiverSignature": "6df8be3121fbef47891063a46bb07e9e18856e6883aaf9116d8e8f7a6ac1bb10",
     "samples": 32,
     "skipped": false,
     "texelDensityPxPerM": {
-      "max": 620.508524066598,
-      "median": 609.6055648770739,
-      "min": 520.1122543880377
+      "max": 643.0107443322739,
+      "median": 604.4635473731423,
+      "min": 51.50798566269959
     }
   },
   "lods": [
     {
       "lod": 0,
-      "tris": 184,
+      "tris": 318,
       "ratio": 1
     },
     {
       "lod": 1,
-      "tris": 74,
-      "ratio": 0.40217391304347827
+      "tris": 86,
+      "ratio": 0.27044025157232704
     },
     {
       "lod": 2,
       "tris": 22,
-      "ratio": 0.11956521739130435
+      "ratio": 0.06918238993710692
     }
   ],
   "collider": {
@@ -132,9 +137,9 @@
   "sockets": [],
   "pivot": "hex_center",
   "texelDensityPxPerM": {
-    "max": 620.508524066598,
-    "median": 609.6055648770739,
-    "min": 520.1122543880377
+    "max": 643.0107443322739,
+    "median": 604.4635473731423,
+    "min": 51.50798566269959
   },
   "compression": {
     "meshopt": "EXT_meshopt_compression QUANTIZE (FLOAT attributes)",
@@ -142,10 +147,10 @@
       "class": "piece",
       "ktxMax": 1500000,
       "ktxBytes": {
-        "bc7": 144277,
-        "astc": 146388
+        "bc7": 102645,
+        "astc": 103030
       },
-      "glbBytes": 19684
+      "glbBytes": 24560
     },
     "textureEncodes": [
       {
@@ -156,8 +161,8 @@
         "transfer": "srgb",
         "vkFormat": 146,
         "levels": 10,
-        "bytes": 55034,
-        "sha256": "c350e7ff2e74ae675dc60e3b21128e55dd49dc293ac1755c78927000989443f0"
+        "bytes": 47714,
+        "sha256": "68e61e27eeb3510b29b6d0b486eae47e7c48ec1a6043ccf3ae9f8d95de5c2e50"
       },
       {
         "channel": "albedo",
@@ -167,8 +172,8 @@
         "transfer": "srgb",
         "vkFormat": 158,
         "levels": 10,
-        "bytes": 55949,
-        "sha256": "b668989f02018688189e5792f9804cd5fb58e8a5cada3e11d64db993062f0f2c"
+        "bytes": 48116,
+        "sha256": "ec95517d96682e9971b228b74973c118e62b3a2ecae4599b320594ed2f71df8c"
       },
       {
         "channel": "albedo",
@@ -176,8 +181,8 @@
         "path": "assets/kit/p1/bird_gull/bird_gull.albedo.png",
         "format": "PNG",
         "transfer": "srgb",
-        "bytes": 62951,
-        "sha256": "45cba2cf9f8ad78fa209d83592bbe06fd86e61b5efe485417a6d3150c1f70bb7"
+        "bytes": 54257,
+        "sha256": "f41891aa64fbb339e1ce3739d404e3bed7018e2356896665733ca4ba6e0afe31"
       },
       {
         "channel": "masks",
@@ -187,8 +192,8 @@
         "transfer": "linear",
         "vkFormat": 145,
         "levels": 8,
-        "bytes": 2696,
-        "sha256": "160349b36044bf4d015f58085b5894d3e857d1f50bbfe495f91b3331bd97dd58"
+        "bytes": 2736,
+        "sha256": "e6dad83c2eefef16c1e847903013c33d2120972a12120edcfb0e4ff3704d0d87"
       },
       {
         "channel": "masks",
@@ -198,8 +203,8 @@
         "transfer": "linear",
         "vkFormat": 157,
         "levels": 8,
-        "bytes": 2757,
-        "sha256": "68e7c138a38fcacbb4dfd19eaa8c872cdde8d2a7fae670b4694716e7093e8a87"
+        "bytes": 2754,
+        "sha256": "e6bb8c61c1f6bf99726c0ade68c41ef595f0deafbc1695d2a95cd273fb408f93"
       },
       {
         "channel": "masks",
@@ -207,8 +212,8 @@
         "path": "assets/kit/p1/bird_gull/bird_gull.masks.png",
         "format": "PNG",
         "transfer": "linear",
-        "bytes": 2048,
-        "sha256": "ac137e256a121d298a81b23cc85d9964ff7339a4aebe2dd3002ce98b61ab9b6e"
+        "bytes": 2085,
+        "sha256": "9d3da79a9149ac7bb5ada7e3e25a9515a0474dd7aff409cb590a061de3d23865"
       },
       {
         "channel": "normal",
@@ -218,8 +223,8 @@
         "transfer": "linear",
         "vkFormat": 145,
         "levels": 10,
-        "bytes": 41528,
-        "sha256": "41dc773a55dae57f40c9560def5f8858ab43ffdfe83cb4ac1abbb9845738f9dc"
+        "bytes": 34588,
+        "sha256": "318daf9d8aca9fa6aa6b8b5ea9dfbb70004fe31784ff3d2e2ec87b32b864517a"
       },
       {
         "channel": "normal",
@@ -229,8 +234,8 @@
         "transfer": "linear",
         "vkFormat": 157,
         "levels": 10,
-        "bytes": 41141,
-        "sha256": "5037c3d839f108bf15073830d360791e920829b3997867e73f45ad0d3f74db46"
+        "bytes": 34165,
+        "sha256": "a61145fa4fd0978632e78ac5f35193dda758a2b7a2ad87a34a4097aefe1bff54"
       },
       {
         "channel": "normal",
@@ -238,8 +243,8 @@
         "path": "assets/kit/p1/bird_gull/bird_gull.normal.png",
         "format": "PNG",
         "transfer": "linear",
-        "bytes": 54920,
-        "sha256": "d1b5f8272abb58f68af1dcfc70b7bf5369872088228c9761fef077d42d8209b2"
+        "bytes": 45563,
+        "sha256": "09c9f1c50ee2a15ea8d62ddd23b9131d05dd8dc393d6a1b17b73e86a2056e9a0"
       },
       {
         "channel": "orm",
@@ -249,8 +254,8 @@
         "transfer": "linear",
         "vkFormat": 145,
         "levels": 10,
-        "bytes": 45019,
-        "sha256": "d6b063a04dc6cc3d0fb06edc65463d88b02eecf8a62a279d12f7218465c2828f"
+        "bytes": 17607,
+        "sha256": "00dda93ae0de0ad72ad784da63f32fd86d5080951191a6067fa3ed8901d4a7ee"
       },
       {
         "channel": "orm",
@@ -260,8 +265,8 @@
         "transfer": "linear",
         "vkFormat": 157,
         "levels": 10,
-        "bytes": 46541,
-        "sha256": "89231a58e05d7e981326553f5e895f770156b65d4299ff64fa77f20b09a3ee4a"
+        "bytes": 17995,
+        "sha256": "a14e3b54b69c81bda40dc32305981e6335b908c30391e8e1dddf06e1cfbbfd9a"
       },
       {
         "channel": "orm",
@@ -269,76 +274,76 @@
         "path": "assets/kit/p1/bird_gull/bird_gull.orm.png",
         "format": "PNG",
         "transfer": "linear",
-        "bytes": 54085,
-        "sha256": "572f30f46c6b92812b0af33cc6f86ef5f76218413f42c2efc3f10b643f62833f"
+        "bytes": 23888,
+        "sha256": "40b7c52ae01df3ac8770c6ea83816bff64fdb3c2bd1c2e0a4a3d6951683da1b2"
       }
     ]
   },
   "derivedFiles": [
     {
       "path": "assets/kit/p1/bird_gull/bird_gull.glb",
-      "sha256": "9cca28198a7451196078228a6f0b74568236b1e7ae921850ccba07ac6512726b",
-      "bytes": 19684
+      "sha256": "a2232d3dd2e08a82e9b43ce0409adeccf79ac3cfb6d2c77bf912f0cc08ad747c",
+      "bytes": 24560
     },
     {
       "path": "assets/kit/p1/bird_gull/bird_gull.albedo.bc7.ktx2",
-      "sha256": "c350e7ff2e74ae675dc60e3b21128e55dd49dc293ac1755c78927000989443f0",
-      "bytes": 55034
+      "sha256": "68e61e27eeb3510b29b6d0b486eae47e7c48ec1a6043ccf3ae9f8d95de5c2e50",
+      "bytes": 47714
     },
     {
       "path": "assets/kit/p1/bird_gull/bird_gull.albedo.astc.ktx2",
-      "sha256": "b668989f02018688189e5792f9804cd5fb58e8a5cada3e11d64db993062f0f2c",
-      "bytes": 55949
+      "sha256": "ec95517d96682e9971b228b74973c118e62b3a2ecae4599b320594ed2f71df8c",
+      "bytes": 48116
     },
     {
       "path": "assets/kit/p1/bird_gull/bird_gull.albedo.png",
-      "sha256": "45cba2cf9f8ad78fa209d83592bbe06fd86e61b5efe485417a6d3150c1f70bb7",
-      "bytes": 62951
+      "sha256": "f41891aa64fbb339e1ce3739d404e3bed7018e2356896665733ca4ba6e0afe31",
+      "bytes": 54257
     },
     {
       "path": "assets/kit/p1/bird_gull/bird_gull.masks.bc7.ktx2",
-      "sha256": "160349b36044bf4d015f58085b5894d3e857d1f50bbfe495f91b3331bd97dd58",
-      "bytes": 2696
+      "sha256": "e6dad83c2eefef16c1e847903013c33d2120972a12120edcfb0e4ff3704d0d87",
+      "bytes": 2736
     },
     {
       "path": "assets/kit/p1/bird_gull/bird_gull.masks.astc.ktx2",
-      "sha256": "68e7c138a38fcacbb4dfd19eaa8c872cdde8d2a7fae670b4694716e7093e8a87",
-      "bytes": 2757
+      "sha256": "e6bb8c61c1f6bf99726c0ade68c41ef595f0deafbc1695d2a95cd273fb408f93",
+      "bytes": 2754
     },
     {
       "path": "assets/kit/p1/bird_gull/bird_gull.masks.png",
-      "sha256": "ac137e256a121d298a81b23cc85d9964ff7339a4aebe2dd3002ce98b61ab9b6e",
-      "bytes": 2048
+      "sha256": "9d3da79a9149ac7bb5ada7e3e25a9515a0474dd7aff409cb590a061de3d23865",
+      "bytes": 2085
     },
     {
       "path": "assets/kit/p1/bird_gull/bird_gull.normal.bc7.ktx2",
-      "sha256": "41dc773a55dae57f40c9560def5f8858ab43ffdfe83cb4ac1abbb9845738f9dc",
-      "bytes": 41528
+      "sha256": "318daf9d8aca9fa6aa6b8b5ea9dfbb70004fe31784ff3d2e2ec87b32b864517a",
+      "bytes": 34588
     },
     {
       "path": "assets/kit/p1/bird_gull/bird_gull.normal.astc.ktx2",
-      "sha256": "5037c3d839f108bf15073830d360791e920829b3997867e73f45ad0d3f74db46",
-      "bytes": 41141
+      "sha256": "a61145fa4fd0978632e78ac5f35193dda758a2b7a2ad87a34a4097aefe1bff54",
+      "bytes": 34165
     },
     {
       "path": "assets/kit/p1/bird_gull/bird_gull.normal.png",
-      "sha256": "d1b5f8272abb58f68af1dcfc70b7bf5369872088228c9761fef077d42d8209b2",
-      "bytes": 54920
+      "sha256": "09c9f1c50ee2a15ea8d62ddd23b9131d05dd8dc393d6a1b17b73e86a2056e9a0",
+      "bytes": 45563
     },
     {
       "path": "assets/kit/p1/bird_gull/bird_gull.orm.bc7.ktx2",
-      "sha256": "d6b063a04dc6cc3d0fb06edc65463d88b02eecf8a62a279d12f7218465c2828f",
-      "bytes": 45019
+      "sha256": "00dda93ae0de0ad72ad784da63f32fd86d5080951191a6067fa3ed8901d4a7ee",
+      "bytes": 17607
     },
     {
       "path": "assets/kit/p1/bird_gull/bird_gull.orm.astc.ktx2",
-      "sha256": "89231a58e05d7e981326553f5e895f770156b65d4299ff64fa77f20b09a3ee4a",
-      "bytes": 46541
+      "sha256": "a14e3b54b69c81bda40dc32305981e6335b908c30391e8e1dddf06e1cfbbfd9a",
+      "bytes": 17995
     },
     {
       "path": "assets/kit/p1/bird_gull/bird_gull.orm.png",
-      "sha256": "572f30f46c6b92812b0af33cc6f86ef5f76218413f42c2efc3f10b643f62833f",
-      "bytes": 54085
+      "sha256": "40b7c52ae01df3ac8770c6ea83816bff64fdb3c2bd1c2e0a4a3d6951683da1b2",
+      "bytes": 23888
     }
   ],
   "references": [
@@ -373,7 +378,7 @@
   "license": "MIT (original work, Hex World repo)",
   "validation": {
     "pass": true,
-    "date": "2026-12-22T20:52:32.565Z",
+    "date": "2026-12-29T07:32:32.480Z",
     "checks": [
       "kit_gate geometry",
       "kit_gate textures",
@@ -393,6 +398,26 @@
         "assets-source/refs/gull/ref-3.jpg"
       ],
       "notes": "GQ1: \"gull approved\" in chat after viewing sheet.jpg (O1, all three). ref-1 (glide, side profile) and ref-3 (perched on a bollard, wings folded over the tail) are the modeling references; ref-2 (top-down glide) is the wing planform reference only."
+    },
+    {
+      "gate": "piece",
+      "status": "pending",
+      "requested": "2026-12-22",
+      "revision": "new boid species: herring gull (the harbour's gulls)",
+      "notes": "Pending owner approval; not an approval. Built from the approved gull references (GQ1 O1, assets-source/refs/gull: ref-1 glide and ref-3 perched as the model, ref-2 for the wing planform). Real size 0.60 m long, 1.40 m span, drawn at 1.3x. Perches with a sweep fold (wings folded back over the tail) and sits on its belly with no legs. Review docs/checkpoints/bird_gull/sheet.jpg, README.md (questions GLQ1 and up) and assets-source/kit/bird_gull/renders/vs_*.jpg. The controller records the owner's decision."
+    },
+    {
+      "gate": "piece",
+      "status": "approved",
+      "decided": "2026-12-22",
+      "notes": "Approved in chat (\"approved use recomendations\") from the review page of docs/checkpoints/bird_gull/sheet.jpg: GLR1 approve; GLQ1 O1 as built at 1.3x; GLQ2 O1 no legs; GLQ3 O1 as built; GLQ4 O1 harbour only; GLQ5 O1 perches face the sea."
+    },
+    {
+      "gate": "piece",
+      "status": "pending",
+      "requested": "2026-12-28",
+      "revision": "close-range rework and legs",
+      "notes": "Pending owner approval; not an approval. Asked for by the owner on 2026-12-28 (BDQ1 O1: rework for close range, same colours, markings and display size). The feather rows on the body (a regular ripple in the albedo and normal map, the stripes seen up close) are gone, the body has more sides and stations, and the wing is arched with its root sunk into the flank, so it folds as one piece with no notch. BDQ2 O1: short pink legs, drawn on the perch only; the pivot stands 0.098 m over the feet (was 0.058 m on its belly). LOD0 318 tris (was 184). Review docs/checkpoints/birds-close/. The controller records the owner's decision."
     }
   ]
 }

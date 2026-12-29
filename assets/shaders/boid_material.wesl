@@ -113,6 +113,10 @@ fn vertex(v: Vertex) -> VertexOutput {
     if (fish_form) {
         // Tail wag: x += U^2 * amplitude * sin(phase).
         p.x += w * w * form.wag * sin(b.anim.x);
+    } else if (gull_form && w > 0.5 && v.uv_b.y > 0.5) {
+        // The gull's legs (TEXCOORD_1 (1, 1), no wing or tail vertex's pair) stand on the perch only:
+        // otherwise every leg vertex is on the pivot, inside the body, so nothing rasterizes.
+        if (mode < PERCH - 0.5) { p = vec3<f32>(0.0); }
     } else if (w > 0.0 && gull_form && mode > PERCH - 0.5) {
         // Sweep fold (bird_gull.py): in the side's mirrored (outward, up, forward) frame the span folds
         // back along the flank and the chord stands up it, upper surface out. A linear map J of

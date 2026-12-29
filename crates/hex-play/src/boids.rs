@@ -211,14 +211,15 @@ pub const BIRDS: [BirdPiece; plan::BIRD_SPECIES as usize] = [
 /// The herring gull (owner GQ1 O1, 2026-12-22): the gull slots' bird ([`plan::gull_base`]), over the
 /// sea and coast and on the harbour's perches. Drawn at 1.3x: 0.78 m long and 1.82 m across, so a
 /// perched gull (0.66 m bill to folded wingtips at 1.3x) fits the store's ridge perches 0.9 m apart
-/// (`gull_fits_the_harbour_perches`); it faces the sea, across the ridge ([`plan::perch_face`]).
+/// (`gull_fits_the_harbour_perches`); it faces the sea, across the ridge ([`plan::perch_face`]). It
+/// perches on short pink legs (owner BDQ2 O1), which `boid_material.wesl` hides in flight.
 pub const GULL: BirdPiece = BirdPiece {
     id: "bird_gull",
     hinge: [0.050, 0.040],
     fold_k: 0.66,
     fold_roll_deg: 20.0,
     fold_back: 0.0,
-    pivot_to_feet_m: 0.058,
+    pivot_to_feet_m: 0.098,
     scale: 1.3,
     sweep: Some(([0.5, 0.070, 0.0, 0.060], [0.050, -0.057, 0.14, 0.66])),
 };
@@ -1823,7 +1824,24 @@ mod tests {
         let folded_len = 0.25 + 0.38; // bill tip f 0.25 to the folded wingtips, front - k * (tip - hinge) = -0.38
         assert!(folded_len * GULL.scale < 0.9, "{}", folded_len * GULL.scale);
         assert!(1.40 * GULL.scale > 0.40 * BIRDS[0].scale);
-        assert!((GULL.perch_lift() - 0.058 * 1.3).abs() < 1e-6);
+        assert!((GULL.perch_lift() - 0.098 * 1.3).abs() < 1e-6);
+    }
+
+    /// The gull's legs (owner BDQ2 O1, 2026-12-28) show on the perch only, and never on another form:
+    /// the leg branch comes before both wing branches, which would fold or flap the legs (their U is 1).
+    #[test]
+    fn gull_legs_show_only_on_the_perch() {
+        let src = std::fs::read_to_string(
+            std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+                .join("../../assets/shaders/boid_material.wesl"),
+        )
+        .unwrap();
+        let at = |s: &str| src.find(s).unwrap_or_else(|| panic!("{s}"));
+        let legs = at("else if (gull_form && w > 0.5 && v.uv_b.y > 0.5) {");
+        let fold = at("else if (w > 0.0 && gull_form && mode > PERCH - 0.5) {");
+        let flap = at("else if (w > 0.0) {");
+        assert!(legs < fold && fold < flap);
+        assert!(src[legs..fold].contains("if (mode < PERCH - 0.5) { p = vec3<f32>(0.0); }"));
     }
 
     /// Both fish species are lifted under water (owner A12-Q3, 2026-10-20: the mackerel read as a

@@ -317,3 +317,78 @@ fn only_the_harbour_roosts_on_the_cottage() {
         }
     }
 }
+
+/// The perched gull's soles (owner BDQ2 O1, 2026-12-28) stand on every harbour perch, posed as
+/// `boid_material.wesl` poses them: facing the sea, the pivot `perch_lift` over the perch point. No sole
+/// point sinks into the bollard cap or the ridge, and each foot touches: the ridge falls away under the
+/// toes and heel of a foot laid across it. The songbirds have no legs.
+#[test]
+fn gull_feet_stand_on_the_harbour_perches() {
+    use crate::boids::{BIRDS, GULL};
+    let verts = |id: &str| -> Vec<(Vec3, [f32; 2])> {
+        let (doc, buffers) = glb(id);
+        let name = format!("{id}_lod0");
+        let mesh = doc.meshes().find(|m| m.name() == Some(&name)).unwrap();
+        let prim = mesh.primitives().next().unwrap();
+        let rd = prim.reader(|b| Some(&buffers[b.index()]));
+        let uv = rd.read_tex_coords(1).unwrap().into_f32();
+        rd.read_positions()
+            .unwrap()
+            .map(Vec3::from)
+            .zip(uv)
+            .collect()
+    };
+    let is_leg = |m: &[f32; 2]| m[0] > 0.5 && m[1] > 0.5;
+    for b in BIRDS {
+        assert!(!verts(b.id).iter().any(|(_, m)| is_leg(m)), "{}", b.id);
+    }
+    let gull = verts(GULL.id);
+    // Only U > 0 is posed: a wing root at U 0 would stay behind when the wing folds and tear a notch.
+    for (id, v) in BIRDS
+        .iter()
+        .map(|b| (b.id, verts(b.id)))
+        .chain([(GULL.id, gull.clone())])
+    {
+        let low = v.iter().map(|(_, m)| m[0]).filter(|&u| u > 0.0);
+        assert!(low.fold(1.0, f32::min) < 0.01, "{id}: wing root weight");
+    }
+    let sole: Vec<Vec3> = gull
+        .iter()
+        .filter(|(p, m)| is_leg(m) && p.y < -GULL.pivot_to_feet_m + 0.001)
+        .map(|(p, _)| *p)
+        .collect();
+    assert!(sole.iter().any(|p| p.x > 0.0) && sole.iter().any(|p| p.x < 0.0));
+    let (doc, buffers) = glb(PIECE);
+    let mut roof = tris(&doc, &buffers, "harbor_lod0");
+    let (doc, buffers) = glb(STORE.piece);
+    let yaw = Quat::from_rotation_y(-STORE.yaw_deg.to_radians());
+    let at = Vec3::new(STORE.at.0, STORE.y, STORE.at.1);
+    roof.extend(
+        tris(&doc, &buffers, "house_cottage_b_lod0")
+            .iter()
+            .map(|t| t.map(|p| at + yaw * p)),
+    );
+    let fwd = seaward();
+    let right = Vec3::Y.cross(fwd);
+    for q in perches() {
+        for side in [-1.0, 1.0] {
+            // The whole sole, not its corners: a ridge's crest runs under the middle of the foot.
+            let foot: Vec<Vec3> = sole.iter().copied().filter(|p| p.x * side > 0.0).collect();
+            let gaps: Vec<f32> = foot
+                .iter()
+                .flat_map(|a| foot.iter().map(move |b| (a, b)))
+                .flat_map(|(a, b)| (0..=20).map(move |k| a.lerp(*b, k as f32 / 20.0)))
+                .map(|p| {
+                    let s = p * GULL.scale;
+                    let w = q + right * s.x + fwd * s.z + Vec3::Y * (s.y + GULL.perch_lift());
+                    w.y - top(&roof, w.x, w.z).unwrap()
+                })
+                .collect();
+            let near = gaps.iter().copied().fold(f32::MAX, f32::min);
+            assert!(
+                (-0.001..0.008).contains(&near),
+                "perch {q}: sole {near} over it"
+            );
+        }
+    }
+}

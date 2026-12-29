@@ -11,5 +11,19 @@
     "status": "approved",
     "decided": "2026-12-22",
     "notes": "Approved in chat (\"approved use recomendations\") from the review page of docs/checkpoints/bird_gull/sheet.jpg: GLR1 approve; GLQ1 O1 as built at 1.3x; GLQ2 O1 no legs; GLQ3 O1 as built; GLQ4 O1 harbour only; GLQ5 O1 perches face the sea."
+  },
+  {
+    "gate": "piece",
+    "status": "pending",
+    "requested": "2026-12-28",
+    "revision": "close-range rework and legs",
+    "notes": "Pending owner approval; not an approval. Asked for by the owner on 2026-12-28 (BDQ1 O1: rework for close range, same colours, markings and display size). The feather rows on the body (a regular ripple in the albedo and normal map, the stripes seen up close) are gone, the body has more sides and stations, and the wing is arched with its root sunk into the flank, so it folds as one piece with no notch. BDQ2 O1: short pink legs, drawn on the perch only; the pivot stands 0.098 m over the feet (was 0.058 m on its belly). LOD0 318 tris (was 184). Review docs/checkpoints/birds-close/. The controller records the owner's decision."
+  },
+  {
+    "who": "Paul Robello (owner)",
+    "when": "2026-12-29",
+    "gate": "piece",
+    "status": "approved",
+    "notes": "Owner approved in chat on 2026-12-29 (\"all approved, merge with recomendations\") from the review page of docs/checkpoints/birds-close/: BCR1 O1 approve; BCQ2 O1 keep the slimmer bill."
   }
 ]
