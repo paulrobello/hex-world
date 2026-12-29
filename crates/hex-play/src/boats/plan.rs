@@ -770,6 +770,8 @@ pub enum BoatCue {
     SailFlap { id: u64, at: Vec2 },
     /// A ship's engine turns over.
     Engine { id: u64, at: Vec2 },
+    /// The ship's horn.
+    Horn { id: u64, at: Vec2 },
 }
 
 /// A world's boats: derived from its tiles and seed.

@@ -1427,10 +1427,14 @@ test("trains: an arrival at a buffer stop clunks once from the buffer-clunk pool
 });
 
 // ---------- Boats ----------
-const boatPools: Record<string, string[]> = { "boat-oar": ["oar-a", "oar-b", "oar-c"], "boat-sail": ["sail-a"] };
+const boatPools: Record<string, string[]> = {
+  "boat-oar": ["oar-a", "oar-b", "oar-c"],
+  "boat-sail": ["sail-a"],
+  "ship-horn": ["horn-a", "horn-b"],
+};
 const boatVariants = (pool: string) => boatPools[pool] ?? [];
 const boatSeconds = (cue: string) => (cue.startsWith("oar") ? 1.6 : 2.5);
-const boatAt = (boat: number, kind: "oar" | "sail", q: number, r: number): BoatEvent => {
+const boatAt = (boat: number, kind: BoatEvent["kind"], q: number, r: number): BoatEvent => {
   const [x, z] = cellWorld(q, r, R);
   return { boat, kind, x, z };
 };
@@ -1492,6 +1496,14 @@ test("boats: dropped while muted, with the ambience bus at 0, or beyond three he
     () => 0.5,
   );
   assert.deepEqual([empty.play.length, empty.state.gatedBy], [0, "not-loaded"]);
+});
+
+test("boats: the ship's horn sounds one blast at a time", () => {
+  const horn = boatAt(1, "horn", 0, 0);
+  const r = bstep(boatIdle(), 0, [horn, horn]);
+  assert.deepEqual([r.play.length, r.state.gatedBy], [1, "cap"]);
+  assert.equal(bstep(r.state, 1, [horn]).play.length, 0, "nor while the first still sounds");
+  assert.equal(bstep(r.state, 4, [horn]).play.length, 1);
 });
 
 test("boats: never the same oar twice running, and every take of the pool is used", () => {

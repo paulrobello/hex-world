@@ -195,6 +195,10 @@ pub fn steer_on(
                 };
                 r.held = Vec2::new(part(turn, r.held.x), part(ahead, r.held.y));
             }
+            // Only the ship has one.
+            WalkRequest::Ride(RideRequest::Horn) => {
+                boats.horn = boats.player().is_some_and(|b| b.kind == BoatKind::Ship);
+            }
             WalkRequest::Ride(RideRequest::Look { yaw, pitch }) => {
                 if let Some(y) = yaw.filter(|y| y.is_finite()) {
                     r.look = yaw_of_heading(y);
@@ -468,6 +472,10 @@ mod tests {
             (&"boat".into(), &"rowing".into()),
             "{v}"
         );
+        // A rowing boat has no horn, and asking for one is no refusal.
+        ride(&mut app, RideRequest::Horn);
+        assert!(!app.world().resource::<Boats>().horn);
+        assert_eq!(state(&app)["ride_refused"], serde_json::Value::Null);
         let from = pos(&app);
         // Turned to the river's run, held by the script, it goes along it.
         ride(

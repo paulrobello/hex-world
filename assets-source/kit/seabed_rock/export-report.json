@@ -2,18 +2,26 @@
   "blender": "5.2.2 LTS",
   "generator": {
     "path": "scripts/blender/kit/seabed_rock.py",
-    "sha256": "8422db6a04703609f0dfec95163b7550124ffc20bb27780b8990e092593938fd"
+    "sha256": "4652c9fedd9cc6ecf5083511b740430b5a7979c3c2736d8f57e6a98d8ada3e33"
   },
   "generatorDeps": [
     {
+      "path": "scripts/blender/kit/_desert.py",
+      "sha256": "ed3ce62a7c7ef9fec0356108ada20d597a3b1798af9c129ca47b60a50a6ba1ce"
+    },
+    {
       "path": "scripts/blender/kit/_stones.py",
-      "sha256": "1e0bb5df8b8d0122bfae086e6c8f27355e4b48492c2c64e768932733edd74bba"
+      "sha256": "e401cb074cc110a1f116f9e3b343859f20a6a56cc681d8c58907bd784855ec85"
+    },
+    {
+      "path": "scripts/blender/kit/_water_stones.py",
+      "sha256": "a6cf574c978144c3d15eff8aaa4cad29dfbc3c1aefb3fd7ee43980fdb0ee3c55"
     }
   ],
   "lodTris": {
-    "seabed_rock_lod0": 80,
-    "seabed_rock_lod1": 20,
-    "seabed_rock_lod2": 6
+    "seabed_rock_lod0": 84,
+    "seabed_rock_lod1": 30,
+    "seabed_rock_lod2": 12
   },
   "nodes": [
     "seabed_rock",

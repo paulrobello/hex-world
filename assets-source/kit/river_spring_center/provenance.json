@@ -4,90 +4,149 @@
   "route": "scripted",
   "generator": {
     "path": "scripts/blender/kit/river_spring_center.py",
-    "sha256": "2f08402a98e9e4b73b7fe9adb836978cab5fc7e0fc82cd94ac4012d6ec865d32"
+    "sha256": "db07cc80901debb94b43f3d1ed23b1f121e3de1be008660f7ecd680181571ff5"
   },
   "generatorDeps": [
+    {
+      "path": "scripts/blender/kit/_car.py",
+      "sha256": "7abd82e0204b56394680c42297b91fb796f2b2f6ee2a9f4c59f1cb34e5f25172"
+    },
+    {
+      "path": "scripts/blender/kit/_desert.py",
+      "sha256": "ed3ce62a7c7ef9fec0356108ada20d597a3b1798af9c129ca47b60a50a6ba1ce"
+    },
+    {
+      "path": "scripts/blender/kit/_lily_pad.py",
+      "sha256": "7858d2728fc0cdf0dd6d2074bec3f6fe893f14dbc818bb52bdeef63437177dcd"
+    },
     {
       "path": "scripts/blender/kit/_river.py",
       "sha256": "56a0d89a32559539626ae161da47c4baa132a6e0dc425c5ca333d98b72ca29ba"
     },
     {
-      "path": "scripts/blender/kit/_river_dress.py",
-      "sha256": "3761223a50d85b8cdfb1cb1bce63902d91e82278ebf608f2185e3de35981deb5"
-    },
-    {
       "path": "scripts/blender/kit/_spring.py",
       "sha256": "b548707da2708223389671f561d9e76ad94971b7f3a9c2ca0133fc6a2075dcd6"
+    },
+    {
+      "path": "scripts/blender/kit/_water_stones.py",
+      "sha256": "a6cf574c978144c3d15eff8aaa4cad29dfbc3c1aefb3fd7ee43980fdb0ee3c55"
     }
   ],
   "authoringAgent": {
     "harness": "claude-code",
-    "model": "claude-opus-5-5"
+    "model": "claude-opus-5-6"
   },
   "blender": "5.2.2 LTS",
   "toolVersions": {
-    "gltfTransform": "4.3.0",
-    "meshoptimizer": "0.25.0",
+    "gltfTransform": "4.5.1",
+    "meshoptimizer": "1.3.0",
     "ktxSoftware": "ktx version: v4.4.2",
-    "node": "v24.18.0"
+    "node": "v26.15.1"
   },
   "bake": {
+    "bakeStats": {
+      "albedoMeanLinear": {
+        "granite11": [
+          0.2147,
+          0.2091,
+          0.1708
+        ],
+        "granite23": [
+          0.2424,
+          0.2338,
+          0.1959
+        ],
+        "granite38": [
+          0.2345,
+          0.2311,
+          0.1832
+        ],
+        "pale63": [
+          0.431,
+          0.3948,
+          0.3349
+        ],
+        "seabed74": [
+          0.23,
+          0.2203,
+          0.1889
+        ],
+        "slate52": [
+          0.1757,
+          0.1748,
+          0.1685
+        ],
+        "warm41": [
+          0.2798,
+          0.2257,
+          0.1682
+        ]
+      },
+      "granite": 12,
+      "lilyPads": 5
+    },
     "blender": "5.2.2 LTS",
     "channels": {
+      "albedo": {
+        "colorspace": "srgb",
+        "size": 1024
+      },
       "masks": {
         "colorspace": "linear",
         "size": 256
+      },
+      "normal": {
+        "colorspace": "linear",
+        "size": 512
+      },
+      "orm": {
+        "colorspace": "linear",
+        "size": 512
       }
     },
-    "device": "none",
-    "dressing": {
-      "granite": 12,
-      "lilyPads": 5,
-      "toScatter": {
-        "reedClumps": 10,
-        "streamStones": 10
-      },
-      "tris": [
-        270,
-        114,
-        40
-      ]
-    },
+    "device": "none (numpy-drawn atlas, no Cycles bake)",
     "lod2Drops": {},
-    "marginPx": 0,
-    "masks": {
-      "ao": 1,
-      "lilyUv": [
-        0.001953125,
-        0.001953125
-      ],
-      "night": 0,
-      "porosity": [
-        1,
-        0.8
-      ],
-      "snow": "0 under water, 1 elsewhere"
-    },
-    "reason": "no Cycles bake: the masks are an analytic field of (x, y) on the planar UV0",
-    "receiverSignature": "41ef512858494822e0b53ed8063f8b2aaef2623273275362be9868358215db2c",
+    "marginPx": 10,
+    "receiverSignature": "8172079bafd71c4986c4ae3b202102c56719296c9d279a0e4315776450afb610",
     "samples": 0,
-    "skipped": true
+    "shape": {
+      "colliderReach": 10.017,
+      "max": [
+        0.9559999704360962,
+        6.052000045776367,
+        -0.5329999923706055
+      ],
+      "min": [
+        -8.170000076293945,
+        -6.190000057220459,
+        -1.9869999885559082
+      ],
+      "reach": 8.255
+    },
+    "skipped": false,
+    "texelDensityPxPerM": {
+      "river_granite": {
+        "max": 412.3,
+        "median": 257.7,
+        "min": 152.4
+      }
+    }
   },
   "lods": [
     {
       "lod": 0,
-      "tris": 270,
+      "tris": 2278,
       "ratio": 1
     },
     {
       "lod": 1,
-      "tris": 114,
-      "ratio": 0.4222222222222222
+      "tris": 507,
+      "ratio": 0.22256365232660227
     },
     {
       "lod": 2,
-      "tris": 40,
-      "ratio": 0.14814814814814814
+      "tris": 90,
+      "ratio": 0.03950834064969271
     }
   ],
   "collider": {
@@ -95,72 +154,91 @@
   },
   "sockets": [],
   "pivot": "hex_center",
-  "texelDensityPxPerM": null,
+  "texelDensityPxPerM": {
+    "river_granite": {
+      "max": 412.3,
+      "median": 257.7,
+      "min": 152.4
+    }
+  },
   "compression": {
     "meshopt": "EXT_meshopt_compression QUANTIZE (FLOAT attributes)",
     "budgets": {
       "class": "piece",
       "ktxMax": 1500000,
       "ktxBytes": {
-        "bc7": 4513,
-        "astc": 4210
+        "bc7": 0,
+        "astc": 0
       },
-      "glbBytes": 43772
+      "glbBytes": 82884
     },
-    "textureEncodes": [
-      {
-        "channel": "masks",
-        "family": "bc7",
-        "path": "assets/kit/p1/river_spring_center/river_spring_center.masks.bc7.ktx2",
-        "format": "BC7_UNORM",
-        "transfer": "linear",
-        "vkFormat": 145,
-        "levels": 9,
-        "bytes": 4513,
-        "sha256": "36c2e14692f84ce5feb927ea2e5131a24ddbe174c2ce85bf1499829820061b0c"
-      },
-      {
-        "channel": "masks",
-        "family": "astc",
-        "path": "assets/kit/p1/river_spring_center/river_spring_center.masks.astc.ktx2",
-        "format": "ASTC_UNORM",
-        "transfer": "linear",
-        "vkFormat": 157,
-        "levels": 9,
-        "bytes": 4210,
-        "sha256": "9b328bb0c9f3f25b2ed074909f1b9cbb6270831ec2645b54590ca43a80193dde"
-      },
-      {
-        "channel": "masks",
-        "family": "png",
-        "path": "assets/kit/p1/river_spring_center/river_spring_center.masks.png",
-        "format": "PNG",
-        "transfer": "linear",
-        "bytes": 5031,
-        "sha256": "ac0f6c071c60fe29d4c437085e0d76b0c79aee777cf17358af7f718ce579c934"
-      }
-    ]
+    "textureEncodes": []
   },
   "derivedFiles": [
     {
       "path": "assets/kit/p1/river_spring_center/river_spring_center.glb",
-      "sha256": "9cfd229e3151b9bc54709d7e0afeddc156dded20a5f2ef18f0894fbb28dc2cea",
-      "bytes": 43772
+      "sha256": "440ec5fb50ae8a2ad83f4bddf442452d322c123752e0d9c33e54bce51af5a19c",
+      "bytes": 82884
     },
     {
-      "path": "assets/kit/p1/river_spring_center/river_spring_center.masks.bc7.ktx2",
-      "sha256": "36c2e14692f84ce5feb927ea2e5131a24ddbe174c2ce85bf1499829820061b0c",
-      "bytes": 4513
+      "path": "assets/kit/p1/river_stones/river_stones.albedo.bc7.ktx2",
+      "sha256": "1f85cc2ea1e6273cc044785c317004df8e5fcee00ba46d8b6764e8421b46f71a",
+      "bytes": 874362
     },
     {
-      "path": "assets/kit/p1/river_spring_center/river_spring_center.masks.astc.ktx2",
-      "sha256": "9b328bb0c9f3f25b2ed074909f1b9cbb6270831ec2645b54590ca43a80193dde",
-      "bytes": 4210
+      "path": "assets/kit/p1/river_stones/river_stones.albedo.astc.ktx2",
+      "sha256": "079bbbf791a503dae275995e03d08bc9eac4c9f34330b47034cb80d0ed33a2ae",
+      "bytes": 902414
     },
     {
-      "path": "assets/kit/p1/river_spring_center/river_spring_center.masks.png",
-      "sha256": "ac0f6c071c60fe29d4c437085e0d76b0c79aee777cf17358af7f718ce579c934",
-      "bytes": 5031
+      "path": "assets/kit/p1/river_stones/river_stones.albedo.png",
+      "sha256": "f8928c8912295d2274c502b251e6e04ef5649f291dc10b1b997feb386e818af7",
+      "bytes": 1426707
+    },
+    {
+      "path": "assets/kit/p1/river_stones/river_stones.masks.bc7.ktx2",
+      "sha256": "7a012250913635adcbb998e35f04d04acf066f6db72dc771732790e105f20b9c",
+      "bytes": 1614
+    },
+    {
+      "path": "assets/kit/p1/river_stones/river_stones.masks.astc.ktx2",
+      "sha256": "05f543ed62c29dae33c12f14c14b528e93e05bd992e97b9ce37fa48fd8492ac5",
+      "bytes": 1529
+    },
+    {
+      "path": "assets/kit/p1/river_stones/river_stones.masks.png",
+      "sha256": "8ed4ddde63514a04d7c54064ee95abd6f2a46d03c662edb115cb89da6ef058e5",
+      "bytes": 2261
+    },
+    {
+      "path": "assets/kit/p1/river_stones/river_stones.normal.bc7.ktx2",
+      "sha256": "422c374849d136e37beadbb2ed5298ac7e347e38ca36597ee8ff798cbcd7bf3f",
+      "bytes": 241427
+    },
+    {
+      "path": "assets/kit/p1/river_stones/river_stones.normal.astc.ktx2",
+      "sha256": "86f22f9db6716b2d61a2210e10973d013f1fc74b30dd715ebcff14d817315455",
+      "bytes": 243772
+    },
+    {
+      "path": "assets/kit/p1/river_stones/river_stones.normal.png",
+      "sha256": "b2c9f188ddcca248cc74bc7241d85c5e754b00753a6dd4e6047ad9c618652804",
+      "bytes": 437351
+    },
+    {
+      "path": "assets/kit/p1/river_stones/river_stones.orm.bc7.ktx2",
+      "sha256": "457b5a66267f8a17249e1a435f6d11a4d65c81edd80a18d6f5b37f5c9a81cc79",
+      "bytes": 218956
+    },
+    {
+      "path": "assets/kit/p1/river_stones/river_stones.orm.astc.ktx2",
+      "sha256": "9813968d1e92ee45d2b902f0cf4da991b379d4246f4c52f13b439de38aa48116",
+      "bytes": 223973
+    },
+    {
+      "path": "assets/kit/p1/river_stones/river_stones.orm.png",
+      "sha256": "acf9d8920dd41160028ba8d1ca8b303d601fe4aa32f5a877d6dce8023127c4bf",
+      "bytes": 343519
     }
   ],
   "references": [
@@ -195,7 +273,7 @@
   "license": "MIT (original work, Hex World repo)",
   "validation": {
     "pass": true,
-    "date": "2026-10-26T17:30:31.761Z",
+    "date": "2026-12-29T03:51:48.946Z",
     "checks": [
       "kit_gate geometry",
       "kit_gate textures",
@@ -283,6 +361,24 @@
       "gate": "piece",
       "status": "approved",
       "notes": "Approved in chat (\"all approved with your recomendations\", 2026-10-26, from the open-questions page and docs/review/approvals.html): A22, review sheet docs/checkpoints/riverbank-scatter/sheet.jpg."
+    },
+    {
+      "who": "pending (owner)",
+      "when": null,
+      "gate": "piece",
+      "status": "pending",
+      "revision": "close-up rework (2026-12-28)",
+      "requested": "2026-12-28",
+      "notes": "Pending owner review; not an approval. Close-up rework (owner 2026-12-28, \"approved all Implementing all recommendations.\"): the flat grey facets rebuilt as water-worn granite in rock_small's colours, with rock_small's fine grain, clouding and soft moss, darker at the fixed waterline; same places and sizes. The collider box follows the new LOD2: x -8.01 to 0.14 and z -5.98 to 6.02 m (was -8.32 to 0.43 and -6.20 to 6.18). The piece's own five lily pads are unchanged. The scattered lily cluster beside them moves, because the rounder granite covers other cells of the scatter mask, so the close views show pads before and none after; the pool view shows both. Review docs/checkpoints/water-stones/river.jpg (before and after at walking height) and docs/checkpoints/water-stones/weather.jpg (beside a land rock, and in summer, winter and rain)."
+    },
+    {
+      "who": "pending (owner)",
+      "when": null,
+      "gate": "piece",
+      "status": "pending",
+      "revision": "close-up rework, shared lily pads (2026-12-28)",
+      "requested": "2026-12-28",
+      "notes": "Pending owner review; not an approval. The pool's five pads are now `_lily_pad.pad`, the pad of the lily clusters (dished leaf, narrow notch, veins, rolled rim), at their old places and sizes. The granite is unchanged. The scattered lily clusters and reed beds beside them move, because the new outline covers other cells of the scatter mask. Review docs/checkpoints/water-stones/spring.jpg (before and after at walking height)."
     }
   ]
 }

@@ -26,6 +26,7 @@ Page https://artifacts.pardev.net/a/01a2bf854998745ba9074cca333baf57. Card `01a2
 - **SHQ4.** A horn. O1 on H while steering, its sound approved by ear (recommended) / O2 none.
 - **SHQ5.** Where she is. O1 off a beach (recommended) / O2 called with E from any beach.
 - **SHS1.** Engine beats `ship-engine-2` and `-3`. O1 approve both / O2 keep one / O3 new ones.
+- **HNS1.** Horn takes `ship-horn-1` and `-2` (page https://artifacts.pardev.net/a/01a2bfec709d73eaac7c81ffad38046c). O1 both / O2 one / O3 new ones. **Answered 2026-12-28: "both horn takes approved" (O1).**
 
 ## River, spring, beach and seabed stones (2026-12-28)
 

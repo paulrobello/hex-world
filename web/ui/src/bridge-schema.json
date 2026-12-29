@@ -6032,6 +6032,7 @@
       "ahead",
       "turn"
     ],
+    "horn": [],
     "hover": [
       "q",
       "r"
@@ -6521,6 +6522,11 @@
       "tiles"
     ],
     "shipEngine": [
+      "id",
+      "x",
+      "z"
+    ],
+    "shipHorn": [
       "id",
       "x",
       "z"

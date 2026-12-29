@@ -421,6 +421,8 @@ pub enum Command {
         ahead: Option<f32>,
         turn: Option<f32>,
     },
+    /// At the ship's wheel: sound her horn (the H key).
+    Horn,
     /// The paint of the car the player drives (`hex_play::cars::PAINT_NAMES`), at once and for the
     /// cars taken later. An unknown one is logged and skipped.
     SetCarPaint {
@@ -820,6 +822,9 @@ pub fn run_commands(
         Command::Helm { ahead, turn } => walk
             .requests
             .push_back(WalkRequest::Ride(RideRequest::Helm { ahead, turn })),
+        Command::Horn => walk
+            .requests
+            .push_back(WalkRequest::Ride(RideRequest::Horn)),
         Command::SetCarPaint { paint } => match hex_play::cars::PlayerPaint::named(&paint) {
             Some(p) => walk.paint = p,
             None => warn!("set_car_paint command: no paint {paint:?}, skipped"),

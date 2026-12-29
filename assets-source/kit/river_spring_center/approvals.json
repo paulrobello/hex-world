@@ -66,5 +66,39 @@
     "gate": "piece",
     "status": "approved",
     "notes": "Approved in chat (\"all approved with your recomendations\", 2026-10-26, from the open-questions page and docs/review/approvals.html): A22, review sheet docs/checkpoints/riverbank-scatter/sheet.jpg."
+  },
+  {
+    "who": "pending (owner)",
+    "when": null,
+    "gate": "piece",
+    "status": "pending",
+    "revision": "close-up rework (2026-12-28)",
+    "requested": "2026-12-28",
+    "notes": "Pending owner review; not an approval. Close-up rework (owner 2026-12-28, \"approved all Implementing all recommendations.\"): the flat grey facets rebuilt as water-worn granite in rock_small's colours, with rock_small's fine grain, clouding and soft moss, darker at the fixed waterline; same places and sizes. The collider box follows the new LOD2: x -8.01 to 0.14 and z -5.98 to 6.02 m (was -8.32 to 0.43 and -6.20 to 6.18). The piece's own five lily pads are unchanged. The scattered lily cluster beside them moves, because the rounder granite covers other cells of the scatter mask, so the close views show pads before and none after; the pool view shows both. Review docs/checkpoints/water-stones/river.jpg (before and after at walking height) and docs/checkpoints/water-stones/weather.jpg (beside a land rock, and in summer, winter and rain)."
+  },
+  {
+    "who": "pending (owner)",
+    "when": null,
+    "gate": "piece",
+    "status": "pending",
+    "revision": "close-up rework, shared lily pads (2026-12-28)",
+    "requested": "2026-12-28",
+    "notes": "Pending owner review; not an approval. The pool's five pads are now `_lily_pad.pad`, the pad of the lily clusters (dished leaf, narrow notch, veins, rolled rim), at their old places and sizes. The granite is unchanged. The scattered lily clusters and reed beds beside them move, because the new outline covers other cells of the scatter mask. Review docs/checkpoints/water-stones/spring.jpg (before and after at walking height)."
+  },
+  {
+    "who": "Paul Robello (owner)",
+    "when": "2026-12-28",
+    "gate": "piece",
+    "status": "approved",
+    "revision": "close-up rework (2026-12-28)",
+    "notes": "Approved in chat (\"approved both, engine sounds approved\", 2026-12-28, taken as O1 for all): STR1 O1, from the stones page."
+  },
+  {
+    "who": "Paul Robello (owner)",
+    "when": "2026-12-28",
+    "gate": "piece",
+    "status": "approved",
+    "revision": "close-up rework, shared lily pads (2026-12-28)",
+    "notes": "The pads are the shared lily pad the owner approved (TLR2 O1, \"All approved with recommendations.\", 2026-12-28), after being told the spring's pads would follow in the same style. The owner has not seen them on the spring; the controller checked docs/checkpoints/water-stones/spring.jpg."
   }
 ]

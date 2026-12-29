@@ -196,6 +196,9 @@ impl WalkSession {
             Action::Pedals(p) => self.keys.pedals = Some(p),
             Action::Steer(n) => self.keys.steer += n,
             Action::Helm(h) => self.keys.helm = Some(h),
+            Action::Horn => self
+                .requests
+                .push_back(WalkRequest::Ride(RideRequest::Horn)),
             Action::Repaint => self.paint = self.paint.next(),
             Action::TurnRound => self
                 .requests

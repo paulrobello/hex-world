@@ -413,6 +413,7 @@ mod schema {
         r#"{"cmd":"ride_look","yaw":-90,"pitch":0}"#,
         r#"{"cmd":"drive","throttle":1,"brake":0,"exit":"left"}"#,
         r#"{"cmd":"turn_round"}"#,
+        r#"{"cmd":"horn"}"#,
         r#"{"cmd":"helm","ahead":1,"turn":-0.5}"#,
         r#"{"cmd":"set_car_paint","paint":"red"}"#,
         r#"{"cmd":"debug","lod_tint":true,"force_lod":"auto","perf":true,"grid":false,"sockets":false,"colliders":false,"scatter":false,"networks":false}"#,
@@ -469,6 +470,7 @@ mod schema {
             Command::Drive { .. } => "drive",
             Command::TurnRound => "turn_round",
             Command::Helm { .. } => "helm",
+            Command::Horn => "horn",
             Command::SetCarPaint { .. } => "set_car_paint",
             Command::Debug { .. } => "debug",
         }
@@ -639,6 +641,11 @@ mod schema {
                 x: 175.0,
                 z: 38.5,
             },
+            GameEvent::ShipHorn {
+                id: 1 << 40,
+                x: 175.0,
+                z: 38.5,
+            },
             GameEvent::Thunder { storm: 0.8 },
             GameEvent::Eruption {
                 q: 0,
@@ -648,7 +655,7 @@ mod schema {
                 phase: "burst",
             },
         ];
-        let mut seen = [false; 31];
+        let mut seen = [false; 32];
         for e in &samples {
             let i = match e {
                 GameEvent::TilePlaced { .. } => 0,
@@ -682,6 +689,7 @@ mod schema {
                 GameEvent::Thunder { .. } => 28,
                 GameEvent::Eruption { .. } => 29,
                 GameEvent::ShipEngine { .. } => 30,
+                GameEvent::ShipHorn { .. } => 31,
             };
             seen[i] = true;
         }

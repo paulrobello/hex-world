@@ -1,0 +1,216 @@
+{
+  "cueId": "ship-horn-2",
+  "kind": "ambience",
+  "class": "sfx",
+  "version": 1,
+  "use": "One blast of the steered ship's horn: positional at her on each shipHorn event (H at the wheel), one at a time, on the ambience bus, or on demand (hexWorld.audio.play). The runtime routes it (BOAT_CUES and boatStep in web/ui/src/audio-mix.ts), so it lists no event.",
+  "events": [],
+  "loop": null,
+  "playback": "decode",
+  "channels": 1,
+  "provider": {
+    "name": "ElevenLabs",
+    "endpoint": "POST /v1/sound-generation",
+    "model": "eleven_text_to_sound_v2",
+    "subscription": "ElevenLabs Starter (paid, owner account; tier from GET /v1/user/subscription)",
+    "outputFormat": "mp3_44100_128"
+  },
+  "prompt": "Isolated recording of a little harbour steamer's brass steam horn: one round, slightly husky two-tone chord, swelling quickly, held for about one second, then fading softly to silence. Warm and gentle, not a truck horn, not a ferry's deep boom. One blast only. Studio-quiet background, no engine, no waves, no voices, no music.",
+  "promptFile": null,
+  "parameters": {
+    "text": "Isolated recording of a little harbour steamer's brass steam horn: one round, slightly husky two-tone chord, swelling quickly, held for about one second, then fading softly to silence. Warm and gentle, not a truck horn, not a ferry's deep boom. One blast only. Studio-quiet background, no engine, no waves, no voices, no music.",
+    "model_id": "eleven_text_to_sound_v2",
+    "duration_seconds": 3.0,
+    "prompt_influence": 0.6
+  },
+  "generation": {
+    "id": "0cf15f7b7789c97c3fc3295d788a6633",
+    "generatedAt": "2026-12-29T03:42:48+00:00",
+    "attempt": 134,
+    "creditsCharged": 30,
+    "record": {
+      "path": "assets-source/audio/ambience/ship-horn-2/generation.json",
+      "sha256": "3a73c00c461d8028364af9d961648d6649c1862fe0691fab8e0677fb88811669",
+      "bytes": 2146
+    }
+  },
+  "source": {
+    "path": "assets-source/audio/ambience/ship-horn-2/ship-horn-2.mp3",
+    "sha256": "2e59f772f89bd0db40ba700fd769bf6d63291a9def07506185fc2db2cdd57397",
+    "bytes": 48944,
+    "codec": "mp3",
+    "sampleRate": 44100,
+    "channels": 2,
+    "durationSeconds": 3.0
+  },
+  "loudness": {
+    "targetLufs": -16.0,
+    "toleranceLu": 1.0,
+    "truePeakCeilingDb": -1.0,
+    "masterTruePeakDb": -2.0,
+    "before": {
+      "integrated": -8.9,
+      "lra": 20.0,
+      "truePeak": -0.1
+    },
+    "master": {
+      "integrated": -16.0,
+      "lra": 0.0,
+      "truePeak": -4.6
+    },
+    "after": {
+      "webm": {
+        "integrated": -16.0,
+        "lra": 0.0,
+        "truePeak": -4.5
+      },
+      "m4a": {
+        "integrated": -16.0,
+        "lra": 0.0,
+        "truePeak": -4.6
+      }
+    }
+  },
+  "processing": [
+    {
+      "step": "decode",
+      "to": "48000 Hz float, 1 ch",
+      "fold": "pan=mono|c0=0.5*c0+0.5*c1"
+    },
+    {
+      "step": "filter",
+      "spec": {
+        "highpassHz": 120,
+        "lowpassHz": 9000,
+        "stages": 2
+      },
+      "chain": "highpass=f=120:poles=2,highpass=f=120:poles=2,lowpass=f=9000:poles=2,lowpass=f=9000:poles=2",
+      "circularPadFrames": 0
+    },
+    {
+      "step": "trim",
+      "leadFramesRemoved": 933,
+      "tailFramesRemoved": 13269,
+      "leadThresholdDb": -45.0,
+      "tailThresholdDb": -60.0,
+      "preRollSeconds": 0.003,
+      "fadeInSeconds": 0.001,
+      "fadeOutSeconds": 0.015,
+      "minSeconds": 0.5
+    },
+    {
+      "step": "loudness",
+      "pass1": {
+        "integrated": -8.8,
+        "lra": 0.0,
+        "truePeak": 2.6
+      },
+      "targetLufs": -16.0,
+      "gainDb": -7.2,
+      "requiredPeakReductionDb": 0.0,
+      "mode": "linear"
+    },
+    {
+      "step": "settle",
+      "trimDb": 0.0
+    },
+    {
+      "step": "encode-webm",
+      "bitrate": "64k"
+    },
+    {
+      "step": "encode-m4a",
+      "bitrate": "160k"
+    }
+  ],
+  "master": {
+    "path": "target/audio-master/ambience/ship-horn-2.wav",
+    "sha256": "7c64c6dd44cbe3eabeffdb64f8d5ff3e324b94651fda89504ac1334bde663bc3",
+    "frames": 129798,
+    "sampleRate": 48000,
+    "format": "WAV float32 (target/, not committed; rebuilt by make audio-master)"
+  },
+  "runtime": [
+    {
+      "path": "assets/audio/ambience/ship-horn-2.webm",
+      "sha256": "9706852cd10971baa18d80a4559515a935e130255eceb931461d908e967f60b3",
+      "bytes": 25534,
+      "codec": "opus",
+      "bitrate": "64k",
+      "channels": 1,
+      "sampleRate": 48000,
+      "durationSeconds": 2.712,
+      "decodedFrames": 129798,
+      "loudness": {
+        "integrated": -16.0,
+        "lra": 0.0,
+        "truePeak": -4.5
+      },
+      "floor": {
+        "peakWindowDb": -15.0,
+        "floorDb": -57.8,
+        "floorBelowPeakDb": 42.8,
+        "floorBandPct": {
+          "below1500": 88.8,
+          "1500to9k": 11.2,
+          "above9k": 0.0
+        },
+        "interiorWindows": 54,
+        "problems": []
+      },
+      "command": "ffmpeg -nostdin -y -v error -i target/audio-master/ambience/ship-horn-2.wav -map_metadata -1 -fflags +bitexact -flags:a +bitexact -ac 1 -ar 48000 -c:a libopus -b:a 64k -vbr on -compression_level 10 -application audio -frame_duration 20 assets/audio/ambience/ship-horn-2.webm"
+    },
+    {
+      "path": "assets/audio/ambience/ship-horn-2.m4a",
+      "sha256": "8f7aa74ba15b86a3a9d383c460790341c65d51702c61c6752380759740bccad9",
+      "bytes": 55694,
+      "codec": "aac",
+      "bitrate": "160k",
+      "channels": 1,
+      "sampleRate": 48000,
+      "durationSeconds": 2.7041,
+      "decodedFrames": 129798,
+      "loudness": {
+        "integrated": -16.0,
+        "lra": 0.0,
+        "truePeak": -4.6
+      },
+      "floor": {
+        "peakWindowDb": -15.0,
+        "floorDb": -57.8,
+        "floorBelowPeakDb": 42.8,
+        "floorBandPct": {
+          "below1500": 88.8,
+          "1500to9k": 11.2,
+          "above9k": 0.0
+        },
+        "interiorWindows": 54,
+        "problems": []
+      },
+      "command": "ffmpeg -nostdin -y -v error -i target/audio-master/ambience/ship-horn-2.wav -map_metadata -1 -fflags +bitexact -flags:a +bitexact -ac 1 -ar 48000 -c:a aac -b:a 160k -movflags +faststart assets/audio/ambience/ship-horn-2.m4a"
+    }
+  ],
+  "decodedBytes": 519192,
+  "toolVersions": {
+    "ffmpeg": "9.1",
+    "libavcodec": "63.24.100",
+    "libavformat": "63.16.100",
+    "libavfilter": "12.8.100",
+    "libopus": "1.6.1",
+    "aacEncoder": "ffmpeg native aac",
+    "python": "3.12.8",
+    "scripts": {
+      "scripts/audio/audio_lib.py": "fbe1981da2c7d816747c5312e263eebf38bc57ba4e19f3762b5d22400163b2c4",
+      "scripts/audio/master.py": "818e1842fd0a9901ff89166fe6a2c37c9bc46bc41d5df4acdba67115e9911332",
+      "scripts/audio/review.py": "9946ab0c0bc4fcd1db813ab40ec94d97484a0b211997d9b0815b688ed2f5fbff"
+    }
+  },
+  "license": "Generated with the owner's paid ElevenLabs Starter subscription. Per PRD D21 the owner holds the rights to this audio, so it is committed to the public Hex World repository and served from hex-world.pardev.net. Rights basis: the owner's D21 attestation; the provider's current terms were not re-verified by the mastering script.",
+  "deviation": null,
+  "approvals": {
+    "technical": "make audio-check",
+    "creative": "approved by the owner 2026-12-28 (\"both horn takes approved\")",
+    "rights": "owner attestation, PRD D21",
+    "owner": "approved by the owner 2026-12-28 (\"both horn takes approved\")"
+  }
+}

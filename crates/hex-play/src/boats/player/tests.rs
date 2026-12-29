@@ -403,6 +403,7 @@ fn the_others_hold_for_the_players_hull() {
         assert!(plan.tick_around(Some(&me)).iter().all(|c| match c {
             BoatCue::Stroke { id: i, .. }
             | BoatCue::Engine { id: i, .. }
+            | BoatCue::Horn { id: i, .. }
             | BoatCue::SailFlap { id: i, .. } => *i != id,
         }));
         assert_eq!(at(&plan, id).0, held);

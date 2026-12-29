@@ -1073,21 +1073,23 @@ export function trainStep(
 
 // ---------- Boats (river) ----------
 
-export type BoatKind = "oar" | "sail" | "engine";
+export type BoatKind = "oar" | "sail" | "engine" | "horn";
 
 /**
- * A rowing boat's oar stroke, a sailing boat's sail flap and the ship's engine beat: each pool and its level before
- * the focus mix. A pool with no sound yet stays silent.
+ * A rowing boat's oar stroke, a sailing boat's sail flap and the ship's engine beat and horn: each pool and its
+ * level before the focus mix. A pool with no sound yet stays silent.
  */
 export const BOAT_CUES: Record<BoatKind, CarCue> = {
   oar: { pool: "boat-oar", level: 0.3 },
   sail: { pool: "boat-sail", level: 0.35 },
   engine: { pool: "ship-engine", level: 0.3 },
+  horn: { pool: "ship-horn", level: 0.6 },
 };
 export const BOAT_EVENT_KIND: Record<string, BoatKind> = {
   boatStroke: "oar",
   sailFlap: "sail",
   shipEngine: "engine",
+  shipHorn: "horn",
 };
 /** Boats sound only within this many hex steps of the focus. */
 export const BOAT_RANGE_STEPS = 3;
@@ -1096,7 +1098,7 @@ export const BOAT_OAR_VOICES = 2;
 /** Each boat cue plays at its own random rate, up to this fraction either way, so a three-take pool varies. */
 export const BOAT_RATE_SPREAD = 0.05;
 
-/** A boatStroke, sailFlap or shipEngine event: the boat's id, the cue kind and the boat's world XZ. */
+/** A boatStroke, sailFlap, shipEngine or shipHorn event: the boat's id, the cue kind and the boat's world XZ. */
 export interface BoatEvent {
   boat: number;
   kind: BoatKind;
@@ -1169,6 +1171,11 @@ export function boatStep(
       continue;
     }
     if (e.kind === "oar" && s.voices.filter((x) => x.kind === "oar").length >= BOAT_OAR_VOICES) {
+      drop("cap");
+      continue;
+    }
+    // One blast at a time, however fast H is pressed.
+    if (e.kind === "horn" && s.voices.some((x) => x.kind === "horn")) {
       drop("cap");
       continue;
     }

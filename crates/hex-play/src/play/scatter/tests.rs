@@ -2936,11 +2936,14 @@ fn flat_river_hash() -> u64 {
     h
 }
 
-/// A river with no fall scatters exactly as it did before the falls (hash computed at 9d6331d,
-/// before this task's scatter changes), and [`with_falls`] with no seam leaves the layout alone.
+/// A river with no fall scatters exactly as it did before the falls, and [`with_falls`] with no seam
+/// leaves the layout alone. The hash was computed at 9d6331d, before the falls' scatter changes, and
+/// again twice on 2026-12-28 for `river_spring` alone: its rounder granite covers other mask cells, so
+/// its reeds, lilies and reed beds draw other places, and then its own pads' new outline does, which
+/// moves its lilies and reed beds only. The other seven tiles hash as they did.
 #[test]
 fn a_flat_river_scatters_exactly_as_before() {
-    assert_eq!(flat_river_hash(), 0xdc79_7e66_0380_7365);
+    assert_eq!(flat_river_hash(), 0xb404_810c_4c0d_7397);
     for (def, g) in river_grounds() {
         for s in 0..256 {
             let seed = seed_of(s);

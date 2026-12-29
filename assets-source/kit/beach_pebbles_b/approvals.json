@@ -14,5 +14,22 @@
     "gate": "piece",
     "status": "approved",
     "notes": "Approved in chat (\"all approved with your recomendations\", 2026-10-26, from the open-questions page and docs/review/approvals.html): A24, review sheet docs/checkpoints/beach-ocean-scatter/bos-sheet.jpg."
+  },
+  {
+    "who": "pending (owner)",
+    "when": null,
+    "gate": "piece",
+    "status": "pending",
+    "revision": "close-up rework (2026-12-28)",
+    "requested": "2026-12-28",
+    "notes": "Pending owner review; not an approval. Close-up rework (owner 2026-12-28, \"approved all Implementing all recommendations.\"): rounded pebbles in three stones, seated higher and laid closer, so none is buried to a rim on the beach. On the crater pool's steeper bank a pebble can still be buried at the worst yaw. Review docs/checkpoints/water-stones/beach.jpg (before and after at walking height)."
+  },
+  {
+    "who": "Paul Robello (owner)",
+    "when": "2026-12-28",
+    "gate": "piece",
+    "status": "approved",
+    "revision": "close-up rework (2026-12-28)",
+    "notes": "Approved in chat (\"approved both, engine sounds approved\", 2026-12-28, taken as O1 for all): STR2 O1, from the stones page."
   }
 ]

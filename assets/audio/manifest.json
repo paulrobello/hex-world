@@ -1438,6 +1438,60 @@
       "provenance": "assets-source/audio/ambience/ship-engine-3/provenance.json"
     },
     {
+      "id": "ship-horn-1",
+      "kind": "ambience",
+      "class": "sfx",
+      "status": "mastered",
+      "pool": "ship-horn",
+      "events": [],
+      "playback": "decode",
+      "channels": 1,
+      "loop": null,
+      "durationSeconds": 2.6,
+      "decodedBytes": 499200,
+      "targetLufs": -16.0,
+      "files": {
+        "webm": {
+          "path": "ambience/ship-horn-1.webm",
+          "sha256": "4d0217f1f39e0b75cbe73226c793ac01c45bb18496359a5fefdbe0b860db105f",
+          "bytes": 23521
+        },
+        "m4a": {
+          "path": "ambience/ship-horn-1.m4a",
+          "sha256": "663b159273a44a98878af0f6070a717ee38d0cde18846edead0bc9326c2e72ad",
+          "bytes": 53000
+        }
+      },
+      "provenance": "assets-source/audio/ambience/ship-horn-1/provenance.json"
+    },
+    {
+      "id": "ship-horn-2",
+      "kind": "ambience",
+      "class": "sfx",
+      "status": "mastered",
+      "pool": "ship-horn",
+      "events": [],
+      "playback": "decode",
+      "channels": 1,
+      "loop": null,
+      "durationSeconds": 2.704125,
+      "decodedBytes": 519192,
+      "targetLufs": -16.0,
+      "files": {
+        "webm": {
+          "path": "ambience/ship-horn-2.webm",
+          "sha256": "9706852cd10971baa18d80a4559515a935e130255eceb931461d908e967f60b3",
+          "bytes": 25534
+        },
+        "m4a": {
+          "path": "ambience/ship-horn-2.m4a",
+          "sha256": "8f7aa74ba15b86a3a9d383c460790341c65d51702c61c6752380759740bccad9",
+          "bytes": 55694
+        }
+      },
+      "provenance": "assets-source/audio/ambience/ship-horn-2/provenance.json"
+    },
+    {
       "id": "well-windlass-1",
       "kind": "ambience",
       "class": "sfx",

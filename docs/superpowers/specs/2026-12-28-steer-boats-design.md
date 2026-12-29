@@ -36,7 +36,7 @@ The steam drifter `ship_drifter` (16 m long, draft 1.52 m). Its measurements are
 
 **Light.** Mast-top lamps and side lights as on the boats, without their glow on the water, which gilded her underwater side. The wheelhouse lamp (SDQ2 O1) is over the helmsman's port shoulder: its glass glows at night and a small point light under it reaches 2.4 m, fading out before the foredeck. It casts no shadows, so a little falls on the funnel behind the wall. It is the game's first point light.
 
-**Sounds.** The engine beat is sent as `shipEngine` and routed to the `ship-engine` pool (`ship-engine-2` and `-3`, approved by the owner 2026-12-28). The train's chuff is a recording of an engine passing and does not fit. Missing: the engine beat (short, one beat, two or three takes) and a horn.
+**Sounds.** The engine beat is sent as `shipEngine` and routed to the `ship-engine` pool (`ship-engine-2` and `-3`, approved by the owner 2026-12-28). The train's chuff is a recording of an engine passing and does not fit. H at the wheel sends `shipHorn`, routed to the `ship-horn` pool (`ship-horn-1` and `-2`, approved the same day).
 
 ## Also
 

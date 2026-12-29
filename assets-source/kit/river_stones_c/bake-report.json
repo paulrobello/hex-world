@@ -1,31 +1,94 @@
 {
+  "bakeStats": {
+    "albedoMeanLinear": {
+      "granite11": [
+        0.2147,
+        0.2091,
+        0.1708
+      ],
+      "granite23": [
+        0.2424,
+        0.2338,
+        0.1959
+      ],
+      "granite38": [
+        0.2345,
+        0.2311,
+        0.1832
+      ],
+      "pale63": [
+        0.431,
+        0.3948,
+        0.3349
+      ],
+      "seabed74": [
+        0.23,
+        0.2203,
+        0.1889
+      ],
+      "slate52": [
+        0.1757,
+        0.1748,
+        0.1685
+      ],
+      "warm41": [
+        0.2798,
+        0.2257,
+        0.1682
+      ]
+    },
+    "groundDropM": [
+      0.645,
+      0.531,
+      0.6,
+      0.354
+    ],
+    "stones": 4
+  },
   "blender": "5.2.2 LTS",
   "channels": {
+    "albedo": {
+      "colorspace": "srgb",
+      "size": 1024
+    },
     "masks": {
       "colorspace": "linear",
-      "size": 16
+      "size": 256
+    },
+    "normal": {
+      "colorspace": "linear",
+      "size": 512
+    },
+    "orm": {
+      "colorspace": "linear",
+      "size": 512
     }
   },
-  "device": "none",
+  "device": "none (numpy-drawn atlas, no Cycles bake)",
   "lod2Drops": {},
-  "marginPx": 0,
-  "masks": {
-    "ao": 1.0,
-    "night": 0.0,
-    "porosity": 0.9,
-    "snow": 1.0
-  },
-  "props": {
-    "reedClumps": 0,
-    "stones": 4,
-    "tris": [
-      320,
-      80,
-      8
-    ]
-  },
-  "reason": "no Cycles bake: colour-only slots and a constant masks map on the planar UV0",
-  "receiverSignature": "041857808b8e7144a6d5558c8ae907984240ad82bc5b315b4e4c0092a6edd3a3",
+  "marginPx": 10,
+  "receiverSignature": "8172079bafd71c4986c4ae3b202102c56719296c9d279a0e4315776450afb610",
   "samples": 0,
-  "skipped": true
+  "shape": {
+    "colliderReach": 1.262,
+    "max": [
+      1.215999960899353,
+      0.46399998664855957,
+      0.36000001430511475
+    ],
+    "min": [
+      -1.2170000076293945,
+      -0.4650000035762787,
+      -0.7699999809265137
+    ],
+    "reach": 1.225
+  },
+  "skipped": false,
+  "texelDensityPxPerM": {
+    "river_stone": {
+      "max": 713.1,
+      "median": 380.5,
+      "min": 169.8
+    }
+  }
 }

@@ -4,94 +4,151 @@
   "route": "scripted",
   "generator": {
     "path": "scripts/blender/kit/beach_pebbles_c.py",
-    "sha256": "f1d5b343852a3492068357388ae119b339fda123c2003fcf8beab974b8e3f5ff"
+    "sha256": "2ed747e771030f461df2444ee7de2f28a93c2024808a56de7bd3e7b60e1ea50b"
   },
   "generatorDeps": [
     {
+      "path": "scripts/blender/kit/_desert.py",
+      "sha256": "ed3ce62a7c7ef9fec0356108ada20d597a3b1798af9c129ca47b60a50a6ba1ce"
+    },
+    {
       "path": "scripts/blender/kit/_stones.py",
-      "sha256": "1e0bb5df8b8d0122bfae086e6c8f27355e4b48492c2c64e768932733edd74bba"
+      "sha256": "e401cb074cc110a1f116f9e3b343859f20a6a56cc681d8c58907bd784855ec85"
+    },
+    {
+      "path": "scripts/blender/kit/_water_stones.py",
+      "sha256": "a6cf574c978144c3d15eff8aaa4cad29dfbc3c1aefb3fd7ee43980fdb0ee3c55"
     }
   ],
   "authoringAgent": {
     "harness": "claude-code",
-    "model": "claude-opus-5-5"
+    "model": "claude-opus-5-6"
   },
   "blender": "5.2.2 LTS",
   "toolVersions": {
-    "gltfTransform": "4.3.0",
-    "meshoptimizer": "0.25.0",
+    "gltfTransform": "4.5.1",
+    "meshoptimizer": "1.3.0",
     "ktxSoftware": "ktx version: v4.4.2",
-    "node": "v24.18.0"
+    "node": "v26.15.1"
   },
   "bake": {
+    "bakeStats": {
+      "albedoMeanLinear": {
+        "granite11": [
+          0.2147,
+          0.2091,
+          0.1708
+        ],
+        "granite23": [
+          0.2424,
+          0.2338,
+          0.1959
+        ],
+        "granite38": [
+          0.2345,
+          0.2311,
+          0.1832
+        ],
+        "pale63": [
+          0.431,
+          0.3948,
+          0.3349
+        ],
+        "seabed74": [
+          0.23,
+          0.2203,
+          0.1889
+        ],
+        "slate52": [
+          0.1757,
+          0.1748,
+          0.1685
+        ],
+        "warm41": [
+          0.2798,
+          0.2257,
+          0.1682
+        ]
+      },
+      "lod2Keeps": 3,
+      "shownShareOfHalfHeight": {
+        "beach": 0.79,
+        "flat": 1.54,
+        "pool": -0.98
+      },
+      "topM": 0.1743,
+      "widthsM": [
+        0.32,
+        0.239,
+        0.219,
+        0.206,
+        0.199,
+        0.19,
+        0.188
+      ]
+    },
     "blender": "5.2.2 LTS",
     "channels": {
+      "albedo": {
+        "colorspace": "srgb",
+        "size": 1024
+      },
       "masks": {
         "colorspace": "linear",
-        "size": 32
+        "size": 256
+      },
+      "normal": {
+        "colorspace": "linear",
+        "size": 512
+      },
+      "orm": {
+        "colorspace": "linear",
+        "size": 512
       }
     },
-    "device": "none",
-    "marginPx": 0,
-    "masks": {
-      "ao": 1,
-      "night": 0,
-      "porosity": 0.65,
-      "snow": 1
-    },
-    "reason": "colour-only slot; uniform masks, no Cycles bake",
-    "receiverSignature": "c9615516a27d16c26258c340301c616cdc2388f590a7318601df20a71ef62c14",
+    "device": "none (numpy-drawn atlas, no Cycles bake)",
+    "lod2Drops": {},
+    "marginPx": 10,
+    "receiverSignature": "8172079bafd71c4986c4ae3b202102c56719296c9d279a0e4315776450afb610",
     "samples": 0,
-    "skipped": true,
-    "stones": {
-      "count": 7,
-      "lod2Keeps": 3,
-      "pxAt150m": [
-        1.81,
-        1.78,
-        1.75,
-        1.59,
-        1.34,
-        1.29,
-        1.22
+    "shape": {
+      "colliderReach": 0.54,
+      "max": [
+        0.375,
+        0.4449999928474426,
+        0.17399999499320984
       ],
-      "pxAt400m": [
-        0.7,
-        0.69,
-        0.68,
-        0.62,
-        0.52,
-        0.5,
-        0.47
+      "min": [
+        -0.375,
+        -0.503000020980835,
+        -0.1289999932050705
       ],
-      "reachM": 0.5397,
-      "topM": 0.0809,
-      "widthsM": [
-        0.2175,
-        0.2138,
-        0.2101,
-        0.1914,
-        0.1602,
-        0.1553,
-        0.1467
-      ]
+      "reach": 0.54
+    },
+    "skipped": false,
+    "texelDensityPxPerM": {
+      "beach_pebble": {
+        "max": 932.3,
+        "median": 609.5,
+        "min": 361.5
+      }
     }
   },
   "lods": [
     {
       "lod": 0,
-      "tris": 140,
+      "tris": 588,
       "ratio": 1
     },
     {
       "lod": 1,
-      "tris": 56,
-      "ratio": 0.4
+      "tris": 147,
+      "ratio": 0.25
     },
     {
       "lod": 2,
-      "tris": 12,
-      "ratio": 0.08571428571428572
+      "tris": 36,
+      "ratio": 0.061224489795918366
     }
   ],
   "collider": {
@@ -99,72 +156,91 @@
   },
   "sockets": [],
   "pivot": "hex_center",
-  "texelDensityPxPerM": null,
+  "texelDensityPxPerM": {
+    "beach_pebble": {
+      "max": 932.3,
+      "median": 609.5,
+      "min": 361.5
+    }
+  },
   "compression": {
     "meshopt": "EXT_meshopt_compression QUANTIZE (FLOAT attributes)",
     "budgets": {
       "class": "piece",
       "ktxMax": 1500000,
       "ktxBytes": {
-        "bc7": 525,
-        "astc": 525
+        "bc7": 0,
+        "astc": 0
       },
-      "glbBytes": 27956
+      "glbBytes": 39568
     },
-    "textureEncodes": [
-      {
-        "channel": "masks",
-        "family": "bc7",
-        "path": "assets/kit/p1/beach_pebbles_c/beach_pebbles_c.masks.bc7.ktx2",
-        "format": "BC7_UNORM",
-        "transfer": "linear",
-        "vkFormat": 145,
-        "levels": 6,
-        "bytes": 525,
-        "sha256": "c0d407853e19b6d04442b83e9d9a90d68115ab9f7b4cfa8df322bd4f8b3239fb"
-      },
-      {
-        "channel": "masks",
-        "family": "astc",
-        "path": "assets/kit/p1/beach_pebbles_c/beach_pebbles_c.masks.astc.ktx2",
-        "format": "ASTC_UNORM",
-        "transfer": "linear",
-        "vkFormat": 157,
-        "levels": 6,
-        "bytes": 525,
-        "sha256": "e07aa4f5dae8acc75d11eaf5ef57d0732de4ceb4e888fb929a9f3c73187d0c12"
-      },
-      {
-        "channel": "masks",
-        "family": "png",
-        "path": "assets/kit/p1/beach_pebbles_c/beach_pebbles_c.masks.png",
-        "format": "PNG",
-        "transfer": "linear",
-        "bytes": 291,
-        "sha256": "5c7f09c93c48fd7cfabc5593939e1e8caf41902faa46854db90735691d74f5c6"
-      }
-    ]
+    "textureEncodes": []
   },
   "derivedFiles": [
     {
       "path": "assets/kit/p1/beach_pebbles_c/beach_pebbles_c.glb",
-      "sha256": "9cae8c696ab8cf3fd7b97e90b15869c09fced55c16ca73a430f20775f36867dc",
-      "bytes": 27956
+      "sha256": "94616b6e19327eaa85d969773d46c4985b80e4633fe6eae1752a3cab8c06707a",
+      "bytes": 39568
     },
     {
-      "path": "assets/kit/p1/beach_pebbles_c/beach_pebbles_c.masks.bc7.ktx2",
-      "sha256": "c0d407853e19b6d04442b83e9d9a90d68115ab9f7b4cfa8df322bd4f8b3239fb",
-      "bytes": 525
+      "path": "assets/kit/p1/river_stones/river_stones.albedo.bc7.ktx2",
+      "sha256": "1f85cc2ea1e6273cc044785c317004df8e5fcee00ba46d8b6764e8421b46f71a",
+      "bytes": 874362
     },
     {
-      "path": "assets/kit/p1/beach_pebbles_c/beach_pebbles_c.masks.astc.ktx2",
-      "sha256": "e07aa4f5dae8acc75d11eaf5ef57d0732de4ceb4e888fb929a9f3c73187d0c12",
-      "bytes": 525
+      "path": "assets/kit/p1/river_stones/river_stones.albedo.astc.ktx2",
+      "sha256": "079bbbf791a503dae275995e03d08bc9eac4c9f34330b47034cb80d0ed33a2ae",
+      "bytes": 902414
     },
     {
-      "path": "assets/kit/p1/beach_pebbles_c/beach_pebbles_c.masks.png",
-      "sha256": "5c7f09c93c48fd7cfabc5593939e1e8caf41902faa46854db90735691d74f5c6",
-      "bytes": 291
+      "path": "assets/kit/p1/river_stones/river_stones.albedo.png",
+      "sha256": "f8928c8912295d2274c502b251e6e04ef5649f291dc10b1b997feb386e818af7",
+      "bytes": 1426707
+    },
+    {
+      "path": "assets/kit/p1/river_stones/river_stones.masks.bc7.ktx2",
+      "sha256": "7a012250913635adcbb998e35f04d04acf066f6db72dc771732790e105f20b9c",
+      "bytes": 1614
+    },
+    {
+      "path": "assets/kit/p1/river_stones/river_stones.masks.astc.ktx2",
+      "sha256": "05f543ed62c29dae33c12f14c14b528e93e05bd992e97b9ce37fa48fd8492ac5",
+      "bytes": 1529
+    },
+    {
+      "path": "assets/kit/p1/river_stones/river_stones.masks.png",
+      "sha256": "8ed4ddde63514a04d7c54064ee95abd6f2a46d03c662edb115cb89da6ef058e5",
+      "bytes": 2261
+    },
+    {
+      "path": "assets/kit/p1/river_stones/river_stones.normal.bc7.ktx2",
+      "sha256": "422c374849d136e37beadbb2ed5298ac7e347e38ca36597ee8ff798cbcd7bf3f",
+      "bytes": 241427
+    },
+    {
+      "path": "assets/kit/p1/river_stones/river_stones.normal.astc.ktx2",
+      "sha256": "86f22f9db6716b2d61a2210e10973d013f1fc74b30dd715ebcff14d817315455",
+      "bytes": 243772
+    },
+    {
+      "path": "assets/kit/p1/river_stones/river_stones.normal.png",
+      "sha256": "b2c9f188ddcca248cc74bc7241d85c5e754b00753a6dd4e6047ad9c618652804",
+      "bytes": 437351
+    },
+    {
+      "path": "assets/kit/p1/river_stones/river_stones.orm.bc7.ktx2",
+      "sha256": "457b5a66267f8a17249e1a435f6d11a4d65c81edd80a18d6f5b37f5c9a81cc79",
+      "bytes": 218956
+    },
+    {
+      "path": "assets/kit/p1/river_stones/river_stones.orm.astc.ktx2",
+      "sha256": "9813968d1e92ee45d2b902f0cf4da991b379d4246f4c52f13b439de38aa48116",
+      "bytes": 223973
+    },
+    {
+      "path": "assets/kit/p1/river_stones/river_stones.orm.png",
+      "sha256": "acf9d8920dd41160028ba8d1ca8b303d601fe4aa32f5a877d6dce8023127c4bf",
+      "bytes": 343519
     }
   ],
   "references": [
@@ -190,7 +266,7 @@
   "license": "MIT (original work, Hex World repo)",
   "validation": {
     "pass": true,
-    "date": "2026-10-26T16:24:25.693Z",
+    "date": "2026-12-29T01:22:00.869Z",
     "checks": [
       "kit_gate geometry",
       "kit_gate textures",
@@ -225,6 +301,15 @@
       "gate": "piece",
       "status": "approved",
       "notes": "Approved in chat (\"all approved with your recomendations\", 2026-10-26, from the open-questions page and docs/review/approvals.html): A24, review sheet docs/checkpoints/beach-ocean-scatter/bos-sheet.jpg."
+    },
+    {
+      "who": "pending (owner)",
+      "when": null,
+      "gate": "piece",
+      "status": "pending",
+      "revision": "close-up rework (2026-12-28)",
+      "requested": "2026-12-28",
+      "notes": "Pending owner review; not an approval. Close-up rework (owner 2026-12-28, \"approved all Implementing all recommendations.\"): rounded pebbles in three stones, seated higher and laid closer, so none is buried to a rim on the beach. On the crater pool's steeper bank a pebble can still be buried at the worst yaw. Review docs/checkpoints/water-stones/beach.jpg (before and after at walking height)."
     }
   ]
 }

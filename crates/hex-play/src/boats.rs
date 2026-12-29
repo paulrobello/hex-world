@@ -190,6 +190,8 @@ pub struct Boats {
     player_prev: Option<PlayerBoat>,
     /// The player's helm: x to starboard, y ahead.
     pub helm: Vec2,
+    /// The horn was asked for; the next tick sounds it.
+    pub horn: bool,
     /// When the boats were last drawn: the fixed step's fraction (held while the agents pause), the
     /// water clock and the water's wave count.
     frac: f32,
@@ -514,6 +516,12 @@ pub fn tick(
         // No drawn tile is ground yet: the hull still sounds the plan's water.
         let ground = ground.as_deref().filter(|g| !g.is_empty());
         cues.0.extend(b.tick(&boats.plan, ground, boats.helm));
+        if std::mem::take(&mut boats.horn) && b.kind == BoatKind::Ship {
+            cues.0.push(BoatCue::Horn {
+                id: player::PLAYER_BOAT,
+                at: b.pos,
+            });
+        }
     }
     let hull = boats.player.as_ref().map(PlayerBoat::hull);
     cues.0.extend(boats.plan.tick_around(hull.as_ref()));

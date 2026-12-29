@@ -204,6 +204,8 @@ export type Command =
   | { cmd: "turn_round" }
   /** In a boat: a null part stays as it is; both hold until the next `helm` or a helm key. */
   | { cmd: "helm"; ahead: number | null; turn: number | null }
+  /** At the ship's wheel: sound her horn. */
+  | { cmd: "horn" }
   /** The paint of the car the player drives, now and later. */
   | { cmd: "set_car_paint"; paint: CarPaint }
   /** Developer overlays: each switch given is set, omitted ones keep theirs. Never saved. */
@@ -289,6 +291,8 @@ export type GameEvent =
   | { type: "sailFlap"; id: number; x: number; z: number }
   /** The steered ship's engine beats, once every second turn of her screw: her boat id and world XZ. */
   | { type: "shipEngine"; id: number; x: number; z: number }
+  /** The steered ship's horn: her boat id and world XZ. */
+  | { type: "shipHorn"; id: number; x: number; z: number }
   /** A storm's lightning pulse began (P5): the audio layer's distant thunder, at the storm's intensity. */
   | { type: "thunder"; storm: number }
   /** A phase of a volcano's eruption started, at its cell and its vent's world XZ (m). Sent under reduced motion too. */
@@ -1173,6 +1177,7 @@ export const COMMAND_FIELDS: { [K in Command["cmd"]]: string[] } = {
   drive: keys<CommandOf<"drive">>({ throttle: true, brake: true, exit: true }),
   turn_round: keys<CommandOf<"turn_round">>({}),
   helm: keys<CommandOf<"helm">>({ ahead: true, turn: true }),
+  horn: keys<CommandOf<"horn">>({}),
   set_car_paint: keys<CommandOf<"set_car_paint">>({ paint: true }),
   debug: keys<CommandOf<"debug">>({
     lod_tint: true,
@@ -1226,6 +1231,7 @@ export const EVENT_FIELDS: { [K in GameEvent["type"]]: string[] } = {
   boatStroke: keys<EventOf<"boatStroke">>({ id: true, x: true, z: true }),
   sailFlap: keys<EventOf<"sailFlap">>({ id: true, x: true, z: true }),
   shipEngine: keys<EventOf<"shipEngine">>({ id: true, x: true, z: true }),
+  shipHorn: keys<EventOf<"shipHorn">>({ id: true, x: true, z: true }),
   thunder: keys<EventOf<"thunder">>({ storm: true }),
   eruption: keys<EventOf<"eruption">>({ q: true, r: true, x: true, z: true, phase: true }),
   photoExported: keys<EventOf<"photoExported">>({ name: true, width: true, height: true }),

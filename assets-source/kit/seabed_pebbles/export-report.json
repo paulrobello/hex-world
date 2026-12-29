@@ -2,18 +2,26 @@
   "blender": "5.2.2 LTS",
   "generator": {
     "path": "scripts/blender/kit/seabed_pebbles.py",
-    "sha256": "6079cbf2c391c9107b37efd14cf5a04cb3acee4ae66b38d0301c2ab3829af76b"
+    "sha256": "46143d14cae45c1fe70376d2b05295680150653e84ff51da87c90e2fe98e699a"
   },
   "generatorDeps": [
     {
+      "path": "scripts/blender/kit/_desert.py",
+      "sha256": "ed3ce62a7c7ef9fec0356108ada20d597a3b1798af9c129ca47b60a50a6ba1ce"
+    },
+    {
       "path": "scripts/blender/kit/_stones.py",
-      "sha256": "1e0bb5df8b8d0122bfae086e6c8f27355e4b48492c2c64e768932733edd74bba"
+      "sha256": "e401cb074cc110a1f116f9e3b343859f20a6a56cc681d8c58907bd784855ec85"
+    },
+    {
+      "path": "scripts/blender/kit/_water_stones.py",
+      "sha256": "a6cf574c978144c3d15eff8aaa4cad29dfbc3c1aefb3fd7ee43980fdb0ee3c55"
     }
   ],
   "lodTris": {
-    "seabed_pebbles_lod0": 120,
-    "seabed_pebbles_lod1": 48,
-    "seabed_pebbles_lod2": 12
+    "seabed_pebbles_lod0": 270,
+    "seabed_pebbles_lod1": 90,
+    "seabed_pebbles_lod2": 8
   },
   "nodes": [
     "seabed_pebbles",

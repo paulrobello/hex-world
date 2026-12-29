@@ -1,16 +1,17 @@
 {
   "name": "river_spring_center",
-  "date": "2026-10-26T17:30:09.225Z",
+  "date": "2026-12-29T03:45:07.369Z",
   "toolVersions": {
-    "gltfTransform": "4.3.0",
-    "meshoptimizer": "0.25.0",
+    "gltfTransform": "4.5.1",
+    "meshoptimizer": "1.3.0",
     "ktxSoftware": "ktx version: v4.4.2",
-    "node": "v24.18.0"
+    "node": "v26.15.1"
   },
   "settings": {
     "meshopt": "EXT_meshopt_compression QUANTIZE (FLOAT attributes)",
     "uastcQuality": 4,
     "uastcThreads": 1,
+    "uastcAslrOff": true,
     "zstd": 18,
     "rdo": {
       "albedo": {
@@ -40,50 +41,19 @@
       }
     }
   },
-  "textureEncodes": [
-    {
-      "channel": "masks",
-      "family": "bc7",
-      "path": "assets/kit/p1/river_spring_center/river_spring_center.masks.bc7.ktx2",
-      "format": "BC7_UNORM",
-      "transfer": "linear",
-      "vkFormat": 145,
-      "levels": 9,
-      "bytes": 4513,
-      "sha256": "36c2e14692f84ce5feb927ea2e5131a24ddbe174c2ce85bf1499829820061b0c"
-    },
-    {
-      "channel": "masks",
-      "family": "astc",
-      "path": "assets/kit/p1/river_spring_center/river_spring_center.masks.astc.ktx2",
-      "format": "ASTC_UNORM",
-      "transfer": "linear",
-      "vkFormat": 157,
-      "levels": 9,
-      "bytes": 4210,
-      "sha256": "9b328bb0c9f3f25b2ed074909f1b9cbb6270831ec2645b54590ca43a80193dde"
-    },
-    {
-      "channel": "masks",
-      "family": "png",
-      "path": "assets/kit/p1/river_spring_center/river_spring_center.masks.png",
-      "format": "PNG",
-      "transfer": "linear",
-      "bytes": 5031,
-      "sha256": "ac0f6c071c60fe29d4c437085e0d76b0c79aee777cf17358af7f718ce579c934"
-    }
-  ],
+  "textureEncodes": [],
   "budgets": {
     "class": "piece",
     "ktxMax": 1500000,
     "ktxBytes": {
-      "bc7": 4513,
-      "astc": 4210
+      "bc7": 0,
+      "astc": 0
     },
-    "glbBytes": 43772
+    "glbBytes": 82884
   },
   "glb": {
-    "bytes": 43772,
-    "sha256": "9cfd229e3151b9bc54709d7e0afeddc156dded20a5f2ef18f0894fbb28dc2cea"
-  }
+    "bytes": 82884,
+    "sha256": "440ec5fb50ae8a2ad83f4bddf442452d322c123752e0d9c33e54bce51af5a19c"
+  },
+  "sharedMapsFrom": "river_stones"
 }

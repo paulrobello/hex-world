@@ -29,6 +29,8 @@ export class Walk {
   private lost: CarLost | null = null;
   /** The car's paint as last seen at the wheel, kept for the viewer when C changes it. */
   private paint: CarPaint | null = null;
+  /** At the ship's wheel, where H is her horn. */
+  private atWheel = false;
   /** The hint on screen, so an unchanged one is not written (it is a live region). */
   private shownHint = "";
 
@@ -82,7 +84,7 @@ export class Walk {
 
   /** Owns walk exit and P (photo mode from here) and suppresses build keys, leaving movement to the engine. */
   key(e: KeyboardEvent): boolean {
-    switch (walkKey(e, this.riding === "car")) {
+    switch (walkKey(e, this.riding === "car", this.atWheel)) {
       case "leave_walk":
         if (!e.repeat) this.set(false);
         return true;
@@ -136,6 +138,7 @@ export class Walk {
     if (paint && this.paint && paint !== this.paint) writeStored(CAR_PAINT_KEY, paint);
     this.paint = paint;
     this.riding = riding;
+    this.atWheel = walk?.boat?.kind === "ship";
     this.lost = lost;
     const hint = walkHint(walk, this.locked, this.refused?.line);
     const key = JSON.stringify(hint);

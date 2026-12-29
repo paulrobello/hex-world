@@ -50,7 +50,7 @@ await until("the hint offers her", async () => /E\s*board the ship/.test(await h
 await shot("ship-hint-offer");
 await page.keyboard.press("e");
 await until("E boards her", async () => (await walk()).boat?.kind === "ship");
-await until("the hint lists the helm", async () => /W\s*ahead.*S\s*astern.*E\s*go ashore/s.test(await hint()));
+await until("the hint lists the helm", async () => /W\s*ahead.*S\s*astern.*H\s*horn.*E\s*go ashore/s.test(await hint()));
 await cmd({ cmd: "ride_look", yaw: 0, pitch: -4 });
 const from = await walk();
 await page.keyboard.down("w");
@@ -63,6 +63,13 @@ await until("her engine beats reach the sound layer", () =>
   page.evaluate(() => {
     const b = window.hexWorld.audio?.state?.().boats;
     return b && (b.recent.some((r) => r.event === "shipEngine") || b.gatedBy === "not-loaded");
+  }),
+);
+await page.keyboard.press("h");
+await until("H sounds her horn", () =>
+  page.evaluate(() => {
+    const b = window.hexWorld.audio?.state?.().boats;
+    return b && (b.recent.some((r) => r.event === "shipHorn") || b.gatedBy === "not-loaded");
   }),
 );
 await page.keyboard.up("w");

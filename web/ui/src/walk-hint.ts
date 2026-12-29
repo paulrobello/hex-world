@@ -124,6 +124,7 @@ const boatKeys = (kind: BoatKindName = "rowing"): readonly HintKey[] => [
   ["W", BOAT[kind].ahead],
   ["S", kind === "ship" ? "astern" : "back"],
   ["A D", "turn"],
+  ...(kind === "ship" ? ([["H", "horn"]] as const) : []),
   ["E", "go ashore"],
   ["P", "photo"],
 ];

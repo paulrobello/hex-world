@@ -388,7 +388,9 @@ impl Cars<'_, '_> {
                 WalkRequest::Ride(RideRequest::Board) | WalkRequest::Step { .. } => {
                     refuse(s, "riding");
                 }
-                WalkRequest::Ride(RideRequest::Helm { .. }) => refuse(s, "not_steering"),
+                WalkRequest::Ride(RideRequest::Helm { .. } | RideRequest::Horn) => {
+                    refuse(s, "not_steering")
+                }
                 WalkRequest::Ride(RideRequest::Look { yaw, pitch }) => {
                     if let Some(y) = yaw.filter(|y| y.is_finite()) {
                         r.look = yaw_of_heading(y);

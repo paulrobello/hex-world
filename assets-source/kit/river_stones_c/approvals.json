@@ -14,5 +14,39 @@
     "gate": "piece",
     "status": "approved",
     "notes": "Approved in chat (\"all approved with your recomendations\", 2026-10-26, from the open-questions page and docs/review/approvals.html): A22, review sheet docs/checkpoints/riverbank-scatter/sheet.jpg."
+  },
+  {
+    "who": "pending (owner)",
+    "when": null,
+    "gate": "piece",
+    "status": "pending",
+    "revision": "close-up rework (2026-12-28)",
+    "requested": "2026-12-28",
+    "notes": "Pending owner review; not an approval. Close-up rework (owner 2026-12-28, \"approved all Implementing all recommendations.\"): the flat grey facets rebuilt as water-worn granite in rock_small's colours, with rock_small's fine grain, clouding and soft moss; same plan, sizes, collider and footprint. A darker foot (COLOR_0) shows only toward the water, and is hard to tell from shade. Review docs/checkpoints/water-stones/river.jpg (before and after at walking height) and docs/checkpoints/water-stones/weather.jpg (beside a land rock, and in summer, winter and rain)."
+  },
+  {
+    "who": "pending (owner)",
+    "when": null,
+    "gate": "piece",
+    "status": "pending",
+    "revision": "close-up rework, stones apart (2026-12-28)",
+    "requested": "2026-12-28",
+    "notes": "Pending owner review; not an approval. Owner STQ1 O1 (2026-12-28): the two biggest stones stood in one another, so the four are laid out anew, 2.4 cm or more apart at LOD0, with the same sizes and granite. The collider box is 2.35 x 0.82 m, reach 1.262 m (was 1.275), inside the 1.3 m footprint, which is unchanged. Review docs/checkpoints/water-stones/river_stones_c.jpg (before and after at walking height)."
+  },
+  {
+    "who": "Paul Robello (owner)",
+    "when": "2026-12-28",
+    "gate": "piece",
+    "status": "approved",
+    "revision": "close-up rework (2026-12-28)",
+    "notes": "Approved in chat (\"approved both, engine sounds approved\", 2026-12-28, taken as O1 for all): STR1 O1, from the stones page."
+  },
+  {
+    "who": "Paul Robello (owner)",
+    "when": "2026-12-28",
+    "gate": "piece",
+    "status": "approved",
+    "revision": "close-up rework, stones apart (2026-12-28)",
+    "notes": "The change the owner chose in the same answer (\"approved both, engine sounds approved\", 2026-12-28): STQ1 O1, move the two biggest stones apart. The owner has not seen this layout; the controller checked docs/checkpoints/water-stones/river_stones_c.jpg."
   }
 ]

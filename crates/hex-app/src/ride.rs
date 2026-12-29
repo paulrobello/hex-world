@@ -120,6 +120,8 @@ pub enum RideRequest {
         ahead: Option<f32>,
         turn: Option<f32>,
     },
+    /// At the ship's wheel: sound her horn.
+    Horn,
 }
 
 /// The pitch (radians) a rider boards at.
@@ -248,7 +250,7 @@ pub fn sync(
                 (RideRequest::Drive { .. } | RideRequest::TurnRound, _) => {
                     refuse(s, "not_driving");
                 }
-                (RideRequest::Helm { .. }, _) => refuse(s, "not_steering"),
+                (RideRequest::Helm { .. } | RideRequest::Horn, _) => refuse(s, "not_steering"),
             }
         }
     }
@@ -336,7 +338,9 @@ fn ride_on(
             WalkRequest::Ride(RideRequest::Drive { .. } | RideRequest::TurnRound) => {
                 refuse(s, "not_driving");
             }
-            WalkRequest::Ride(RideRequest::Helm { .. }) => refuse(s, "not_steering"),
+            WalkRequest::Ride(RideRequest::Helm { .. } | RideRequest::Horn) => {
+                refuse(s, "not_steering")
+            }
             WalkRequest::Ride(RideRequest::Look { yaw, pitch }) => {
                 if let Some(y) = yaw.filter(|y| y.is_finite()) {
                     r.look = yaw_of_heading(y);

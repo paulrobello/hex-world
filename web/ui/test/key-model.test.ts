@@ -76,7 +76,10 @@ test("Escape goes to the first of: unpin, Worlds, Settings, leave bulldoze, show
 });
 
 test("walking: F and Esc leave, P opens photo mode from the eye, build keys are swallowed, movement passes", () => {
-  const walk = (key: string, o: { code?: string; ctrlKey?: boolean; metaKey?: boolean; driving?: boolean } = {}) =>
+  const walk = (
+    key: string,
+    o: { code?: string; ctrlKey?: boolean; metaKey?: boolean; driving?: boolean; atWheel?: boolean } = {},
+  ) =>
     walkKey(
       {
         key,
@@ -85,6 +88,7 @@ test("walking: F and Esc leave, P opens photo mode from the eye, build keys are 
         metaKey: o.metaKey ?? false,
       },
       o.driving,
+      o.atWheel,
     );
   assert.equal(walk("f"), "leave_walk");
   assert.equal(walk("Escape", { code: "Escape" }), "leave_walk");
@@ -96,5 +100,7 @@ test("walking: F and Esc leave, P opens photo mode from the eye, build keys are 
   assert.equal(walk("p", { ctrlKey: true }), "pass", "a chord is not the photo key");
   assert.equal(walk("r", { driving: true }), "pass", "R turns the car round");
   for (const k of ["b", "h", "1", "Enter"]) assert.equal(walk(k, { driving: true }), "swallow", k);
+  assert.equal(walk("h", { atWheel: true }), "pass", "H sounds the ship's horn");
+  for (const k of ["b", "r", "1", "Enter"]) assert.equal(walk(k, { atWheel: true }), "swallow", k);
   assert.equal(walk("f", { metaKey: true }), "pass");
 });

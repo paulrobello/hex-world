@@ -1846,6 +1846,34 @@
       "creditsCharged": 10,
       "subscriptionDelta": 0,
       "file": "assets-source/audio/ambience/ship-engine-1/ship-engine-1.mp3"
+    },
+    {
+      "n": 133,
+      "cueId": "ship-horn-1",
+      "requestedAt": "2026-12-29T03:42:45+00:00",
+      "reason": "first take",
+      "creditsBefore": 11772,
+      "status": "ok",
+      "httpStatus": 200,
+      "generationId": "2cb9bd96c1a543cda534bdbbd80ec63e",
+      "creditsAfter": 11772,
+      "creditsCharged": 30,
+      "subscriptionDelta": 0,
+      "file": "assets-source/audio/ambience/ship-horn-1/ship-horn-1.mp3"
+    },
+    {
+      "n": 134,
+      "cueId": "ship-horn-2",
+      "requestedAt": "2026-12-29T03:42:48+00:00",
+      "reason": "first take",
+      "creditsBefore": 11772,
+      "status": "ok",
+      "httpStatus": 200,
+      "generationId": "0cf15f7b7789c97c3fc3295d788a6633",
+      "creditsAfter": 11772,
+      "creditsCharged": 30,
+      "subscriptionDelta": 0,
+      "file": "assets-source/audio/ambience/ship-horn-2/ship-horn-2.mp3"
     }
   ]
 }

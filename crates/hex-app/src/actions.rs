@@ -93,6 +93,8 @@ pub enum Action {
     Steer(i32),
     /// In a boat: the helm (x to starboard, y ahead, -1 to 1) while W, S, A or D is down.
     Helm(Vec2),
+    /// At the ship's wheel: H sounds her horn.
+    Horn,
     /// Driving: R turns the car round.
     TurnRound,
     /// Driving: C gives the car its next paint.
@@ -121,6 +123,7 @@ impl Action {
                 | Action::Pedals(_)
                 | Action::Steer(_)
                 | Action::Helm(_)
+                | Action::Horn
                 | Action::TurnRound
                 | Action::Repaint
         )
@@ -248,7 +251,8 @@ pub enum Seated {
 /// or the arrows walk at the `speed` setting (Shift sprints at twice it), Space hops, E boards the
 /// vehicle in reach or gets off, and the mouse
 /// looks while a button is held or the page holds the pointer lock. In a car W and S are the
-/// pedals, A and D step the next junction's exit, R turns round and C changes the paint. In a boat WASD is the helm. Nothing places or rotates.
+/// pedals, A and D step the next junction's exit, R turns round and C changes the paint. In a boat WASD is the helm and H the
+/// ship's horn. Nothing places or rotates.
 pub fn map_walk_input(
     f: &InputFrame,
     pointer_lock: bool,
@@ -294,6 +298,9 @@ pub fn map_walk_input(
         if at == Seated::Boat {
             if dir != Vec2::ZERO {
                 out.push(Action::Helm(dir));
+            }
+            if f.pressed(KeyCode::KeyH) {
+                out.push(Action::Horn);
             }
         } else if at == Seated::Car {
             let pedals = Vec2::new(
@@ -635,10 +642,19 @@ mod tests {
             [Action::Helm(-Vec2::ONE)]
         );
         assert!(aboard(vec![]).is_empty(), "a script's helm holds");
+        assert_eq!(
+            super::map_walk_input(&press(KeyCode::KeyH), false, set, Seated::Boat),
+            [Action::Horn]
+        );
+        assert!(
+            aboard(vec![KeyCode::KeyH]).is_empty(),
+            "a held H sounds the horn once"
+        );
         for k in [
             KeyCode::KeyR,
             KeyCode::KeyT,
             KeyCode::KeyB,
+            KeyCode::KeyH,
             KeyCode::Tab,
             KeyCode::Digit1,
         ] {

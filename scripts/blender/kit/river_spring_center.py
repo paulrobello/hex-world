@@ -1,15 +1,15 @@
 """river_spring_center: the dressing of the river_spring tile, on river_spring_base (which carries the
-bed): a ring of lichen-grey granite around the spring pool at its bank and a few flat lily pads
-floating on the pool. The stream's bank stones and reed clumps, and the reeds on the pool's back
+bed): a ring of lichen-grey granite around the spring pool at its bank and a few lily pads
+(`_lily_pad.pad`) floating on the pool. The stream's bank stones and reed clumps, and the reeds on the pool's back
 bank, are runtime scatter (owner, 2026-10-26: "scatter type items like rocks and reeds should not be
 built into the tile"; `river_stones`, `river_reeds`); `placements` still draws them, unbuilt, so
-the granite and lilies keep their seeded places. LODs: LOD0 the 12 granite stones (20 tris each)
-and 5 lilies; LOD1 the 12 as 8-tri octahedra (`granite_lo`) and 3 lilies; LOD2 the 5 biggest
-octahedra (the lilies, under a pixel at 400 m, were already left out of LOD2). Every item is seated on the pinned bed (`_spring.bed_z`); the edge-0 stub
-metre and 1.5 m from every hex edge stay clear. Colour-only slots plus the §9.4 masks map as an
-analytic field of (x, y) on the planar UV0 (no Cycles bake): R snow 0 under water, G porosity, B 0,
-A 1. The lily pads float over water, so their UVs point at one off-hex texel (dry meadow: R 1,
-G 0.8). Scripted route (PRD section 11.1)."""
+the granite and lilies keep their seeded places. LODs: LOD0 the 12 granite stones and 5 lilies; LOD1 the
+12 and 3 lilies; LOD2 the 5 biggest stones (the lilies, under a pixel at 400 m, were already left out
+of LOD2). Every item is seated on the pinned bed (`_spring.bed_z`); the edge-0 stub metre and 1.5 m from
+every hex edge stay clear. The stones are `_water_stones`' granite on the atlas river_stones owns. They
+stand at fixed heights by still water, so COLOR_0 darkens each below the waterline and a little above
+it (`_water_stones.damp`). The lily pads carry their own COLOR_0 over a plain colour slot and sample the
+atlas's plain patch (snow and rain hooks only). Scripted route (PRD section 11.1)."""
 import math
 import pathlib
 import random
@@ -19,67 +19,26 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
 
 import bmesh
-import bpy
 import numpy as np
 
-from lib import bake, collider, export, geom, hexgeo, materials, scene, uv
+from lib import collider, hexgeo, scene
 
-import _river_dress
+import _desert as de
+import _lily_pad
 import _spring
+import _water_stones as ws
 from _river import WATER
 
 PIECE = "river_spring_center"
 GRANITE, LILY = "river_granite", "river_lily"
 SLOTS = (GRANITE, LILY)
-COLORS = {GRANITE: ("#8c8b80", 0.8), LILY: ("#4f6b3a", 0.7)}
-MASK_SIZE = 256  # 8 px/m on the 32 m planar UV0: every channel is a smooth field of (x, y)
-LILY_UV = (0.5 / MASK_SIZE, 0.5 / MASK_SIZE)  # texel (0, 0): Blender (-15.94, -15.94), off the hex
+GRID = ((6, 14), (3, 8), (2, 6))  # (rings, segments) of a stone per LOD
 EDGE_CLEAR = 1.5
 NX, NY = _spring.NODE
 
 
 def clear(x, y, radius):
     return hexgeo.dist_to_border(x, y) >= EDGE_CLEAR + radius
-
-
-def masks_field():
-    """(R, G, B, A) as (size*size,) arrays in Blender pixel order over the planar UV0. R 0 where the
-    bed lies under the water at rest, 1 elsewhere; G 1.0 at and below the swash line easing to 0.8 up
-    the bank; B 0; A 1 (colour-only slots had no AO, so the look is unchanged)."""
-    c = (np.arange(MASK_SIZE, dtype=np.float64) + 0.5) / MASK_SIZE * 2 * hexgeo.HEX_R - hexgeo.HEX_R
-    xs, ys = np.meshgrid(c, c)
-    bed = np.vectorize(_spring.bed_z)(xs, ys)
-    t = np.clip((bed + 1.0) / 0.7, 0.0, 1.0)
-    wet = 1.0 - 0.2 * t * t * (3.0 - 2.0 * t)
-    n = MASK_SIZE * MASK_SIZE
-    snow = np.where(bed < WATER, 0.0, 1.0)
-    return (snow.ravel().astype(np.float32), wet.ravel().astype(np.float32), np.zeros(n, np.float32),
-            np.ones(n, np.float32))
-
-
-def lily(bm, at, radius, rot):
-    """A flat pad: a 7-segment disc fan with one wedge cut out (6 tris), facing up."""
-    c = bm.verts.new(at)
-    ring = []
-    for k in range(7):
-        a = rot + 2 * math.pi * k / 8
-        ring.append(bm.verts.new((at[0] + radius * math.cos(a), at[1] + radius * math.sin(a), at[2])))
-    return [bm.faces.new([c, ring[k], ring[k + 1]]) for k in range(6)]
-
-
-def granite_lo(bm, at, size, seed):
-    """A coarse granite stone: an octahedron (8 tris) on `at` with `size` semi-axes and a seeded
-    jitter, about the LOD0 icosahedron's extent (its axis vertices 1.1 out, where the icosahedron's
-    faces sit about 0.8-1.0 out)."""
-    rnd = random.Random(seed)
-    vs = []
-    for d in ((1, 0, 0), (-1, 0, 0), (0, 1, 0), (0, -1, 0), (0, 0, 1), (0, 0, -1)):
-        j = 1.1 * (1.0 + 0.3 * (rnd.random() - 0.5))
-        vs.append(bm.verts.new((at[0] + d[0] * size[0] * j, at[1] + d[1] * size[1] * j,
-                                at[2] + d[2] * size[2] * j)))
-    for a, b in ((0, 2), (2, 1), (1, 3), (3, 0)):
-        bm.faces.new((vs[a], vs[b], vs[4]))
-        bm.faces.new((vs[b], vs[a], vs[5]))
 
 
 def placements():
@@ -127,74 +86,45 @@ def placements():
     return stones, granite, reeds, lilies
 
 
-def build():
-    out = pathlib.Path(sys.argv[sys.argv.index("--") + 1])
-    scene.reset_scene(PIECE)
-    root = scene.empty(PIECE)
-    mats = {s: materials.pbr_material(s, materials.srgb(c), r) for s, (c, r) in COLORS.items()}
-    stones, granite, reeds, lilies = placements()
-    plan = (  # per LOD: granite, its builder, lilies
-        (granite, _river_dress._stone, lilies),
-        (granite, granite_lo, lilies[:3]),
-        (granite[:5], granite_lo, []),
-    )
-    lods = []
-    for li, (gr, build_stone, ly) in enumerate(plan):
-        bm = bmesh.new()
-        _river_dress.wind_layers(bm)
-        spans = []
+def ground_drop(x, y, half):
+    """How far the bed falls below a stone's own spot anywhere under its rim."""
+    ring = [2 * math.pi * k / 24 for k in range(24)]
+    return _spring.bed_z(x, y) - min(_spring.bed_z(x + half * math.cos(a), y + half * math.sin(a)) for a in ring)
 
-        def mark(slot):
-            spans.append((len(bm.faces), SLOTS.index(slot)))
-        mark(GRANITE)
-        for at, size, seed in gr:
-            build_stone(bm, at, size, seed)
-        mark(LILY)
-        lily_from = len(bm.faces)
-        for at, rad, rot in ly:
-            lily(bm, at, rad, rot)
-        bm.faces.ensure_lookup_table()
-        for fi, f in enumerate(bm.faces):
-            f.material_index = [m for start, m in spans if start <= fi][-1]
-            f.smooth = False
-        lily_faces = len(bm.faces) - lily_from
-        bmesh.ops.triangulate(bm, faces=bm.faces)
-        mesh = bpy.data.meshes.new(f"{PIECE}_lod{li}")
-        bm.to_mesh(mesh)
-        bm.free()
-        o = scene.link(bpy.data.objects.new(f"{PIECE}_lod{li}", mesh))
-        for s in SLOTS:
-            o.data.materials.append(mats[s])
-        uv.planar_cap_uv(o)
-        layer = o.data.uv_layers["UVMap"].data
-        lily_idx = SLOTS.index(LILY)
-        for p in o.data.polygons:
-            if p.material_index == lily_idx:
-                for k in p.loop_indices:
-                    layer[k].uv = LILY_UV
-        assert sum(1 for p in o.data.polygons if p.material_index == lily_idx) == lily_faces
-        print(f"{PIECE}_lod{li}: wind U max {_river_dress.wind_uv(o):.3f}")
-        o.parent = root
+
+def build():
+    scene.reset_scene(PIECE)
+    _stones, granite, _reeds, lilies = placements()
+    lods = []
+    for li, (gr, ly) in enumerate(((granite, lilies), (granite, lilies[:3]), (granite[:5], []))):
+        mesh = de.Mesh()
+        for i, (at, size, seed) in enumerate(gr):
+            foot = ws.down(at[2] - _spring.bed_z(*at[:2]), ground_drop(*at[:2], ws.RIM[0] * size[0]) + 0.04)
+            ws.add(mesh, ws.GRANITE[i % 3], at, (*size, foot), math.pi * (seed % 2), *GRID[li], i)
+        paint = ws.damp(np.array(mesh.verts), WATER + 0.14).tolist()
+        for i, (at, rad, rot) in enumerate(ly):
+            bm = bmesh.new()
+            lay = _lily_pad.layer(bm)
+            _lily_pad.pad(bm, at, rad, rot, li)
+            bmesh.ops.triangulate(bm, faces=bm.faces)
+            bm.normal_update()
+            for f in bm.faces:
+                mesh.face([(tuple(v.co), ws.PLAIN_UV, tuple(v.normal)) for v in f.verts], SLOTS.index(LILY), len(gr) + i)
+                for v in f.verts:
+                    k = mesh.vert(v.co, len(gr) + i)
+                    paint += [None] * (k + 1 - len(paint))
+                    paint[k] = tuple(v[lay])
+            bm.free()
+        o = ws.lod_object(PIECE, li, mesh, list(SLOTS) if ly else [GRANITE])
+        col = o.data.color_attributes.new(_lily_pad.PAINT, "FLOAT_COLOR", "POINT")
+        for c, rgba in zip(col.data, paint, strict=True):
+            c.color = rgba
+        o.data.color_attributes.active_color = col
+        _lily_pad.level(o, LILY)
         lods.append(o)
-    tris = [geom.tri_count(o) for o in lods]
-    print(f"{PIECE}: tris per LOD {tris}")
-    assert tris[0] <= _river_dress.LOD0_MAX and tris[2] <= 120, tris
-    assert tris[1] <= 0.5 * tris[0] and tris[2] <= 0.15 * tris[0], tris
     col = collider.collider_from(lods[2], "box", f"{PIECE}_collider")
-    col.parent = root
-    bake.write_png(MASK_SIZE, np.stack(masks_field(), axis=1), str(out / f"{PIECE}.masks.png"))
-    export.export_glb(root, str(out / f"{PIECE}.glb"))
-    export.write_export_report(str(out / "export-report.json"), root, PIECE, __file__)
-    stats = {"granite": len(granite), "lilyPads": len(lilies), "tris": tris,
-             "toScatter": {"streamStones": len(stones), "reedClumps": len(reeds)}}
-    bake.write_bake_report(str(out / "bake-report.json"), receiverSignature=bake.receiver_signature([lods[0]]),
-                           device="none", samples=0, marginPx=0,
-                           channels={"masks": {"size": MASK_SIZE, "colorspace": "linear"}}, dressing=stats,
-                           skipped=True,
-                           reason="no Cycles bake: the masks are an analytic field of (x, y) on the planar UV0",
-                           masks={"snow": "0 under water, 1 elsewhere", "porosity": [1.0, 0.8], "night": 0.0,
-                                  "ao": 1.0, "lilyUv": list(LILY_UV)},
-                           lod2Drops={})
+    ws.finish(PIECE, __file__, lods, col, "box", {"granite": len(granite), "lilyPads": len(lilies)}, plain=(LILY,))
+    _lily_pad.finish(pathlib.Path(sys.argv[sys.argv.index("--") + 1]) / f"{PIECE}.glb")
 
 
 build()

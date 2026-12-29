@@ -2,7 +2,7 @@
   "blender": "5.2.2 LTS",
   "generator": {
     "path": "scripts/blender/kit/river_stones_b.py",
-    "sha256": "ee09de8e13bcb716b4124a36efdb34f94b58497a85f7a5c2ee96ba3a874f198f"
+    "sha256": "47f219aaff257e7826d29d441a1ede82360dd363ba81531731196369de1047fb"
   },
   "generatorDeps": [
     {
@@ -10,18 +10,30 @@
       "sha256": "1bb867ad8c5730664f30571815a0f5e594ac1f5083a11ba50dadb4fff1c30d88"
     },
     {
+      "path": "scripts/blender/kit/_desert.py",
+      "sha256": "ed3ce62a7c7ef9fec0356108ada20d597a3b1798af9c129ca47b60a50a6ba1ce"
+    },
+    {
       "path": "scripts/blender/kit/_river.py",
       "sha256": "56a0d89a32559539626ae161da47c4baa132a6e0dc425c5ca333d98b72ca29ba"
     },
     {
       "path": "scripts/blender/kit/_river_dress.py",
-      "sha256": "3761223a50d85b8cdfb1cb1bce63902d91e82278ebf608f2185e3de35981deb5"
+      "sha256": "7fc84fbebebd93e0ac38c7e68787050c6f4b4e124d7227ad1d75bf1a9eed6774"
+    },
+    {
+      "path": "scripts/blender/kit/_river_stones.py",
+      "sha256": "567f83c07f172dd7cdf327ea4ad70e1af91dc16c1aa6cf86af5649307b177bce"
+    },
+    {
+      "path": "scripts/blender/kit/_water_stones.py",
+      "sha256": "a6cf574c978144c3d15eff8aaa4cad29dfbc3c1aefb3fd7ee43980fdb0ee3c55"
     }
   ],
   "lodTris": {
-    "river_stones_b_lod0": 160,
-    "river_stones_b_lod1": 40,
-    "river_stones_b_lod2": 8
+    "river_stones_b_lod0": 308,
+    "river_stones_b_lod1": 80,
+    "river_stones_b_lod2": 36
   },
   "nodes": [
     "river_stones_b",

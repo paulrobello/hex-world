@@ -700,6 +700,11 @@ pub fn publish_boat_cues(mut cues: ResMut<hex_play::boats::BoatCues>) {
                 x: at.x,
                 z: at.y,
             },
+            BoatCue::Horn { id, at } => GameEvent::ShipHorn {
+                id,
+                x: at.x,
+                z: at.y,
+            },
         };
         crate::game::publish_event(&e);
     }

@@ -14,5 +14,22 @@
     "gate": "piece",
     "status": "approved",
     "notes": "Approved in chat (\"all approved with your recomendations\", 2026-10-26, from the open-questions page and docs/review/approvals.html): A24, review sheet docs/checkpoints/beach-ocean-scatter/bos-sheet.jpg."
+  },
+  {
+    "who": "pending (owner)",
+    "when": null,
+    "gate": "piece",
+    "status": "pending",
+    "revision": "close-up rework (2026-12-28)",
+    "requested": "2026-12-28",
+    "notes": "Pending owner review; not an approval. Close-up rework (owner 2026-12-28, \"approved all Implementing all recommendations.\"): the same stone and grain on the ocean floor, darkened to its old tone and still within the 0.10 m allowance. Review docs/checkpoints/water-stones/seabed.jpg (before and after at walking height)."
+  },
+  {
+    "who": "Paul Robello (owner)",
+    "when": "2026-12-28",
+    "gate": "piece",
+    "status": "approved",
+    "revision": "close-up rework (2026-12-28)",
+    "notes": "Approved in chat (\"approved both, engine sounds approved\", 2026-12-28, taken as O1 for all): STR3 O1, from the stones page."
   }
 ]

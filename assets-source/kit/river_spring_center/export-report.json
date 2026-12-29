@@ -2,26 +2,38 @@
   "blender": "5.2.2 LTS",
   "generator": {
     "path": "scripts/blender/kit/river_spring_center.py",
-    "sha256": "2f08402a98e9e4b73b7fe9adb836978cab5fc7e0fc82cd94ac4012d6ec865d32"
+    "sha256": "db07cc80901debb94b43f3d1ed23b1f121e3de1be008660f7ecd680181571ff5"
   },
   "generatorDeps": [
+    {
+      "path": "scripts/blender/kit/_car.py",
+      "sha256": "7abd82e0204b56394680c42297b91fb796f2b2f6ee2a9f4c59f1cb34e5f25172"
+    },
+    {
+      "path": "scripts/blender/kit/_desert.py",
+      "sha256": "ed3ce62a7c7ef9fec0356108ada20d597a3b1798af9c129ca47b60a50a6ba1ce"
+    },
+    {
+      "path": "scripts/blender/kit/_lily_pad.py",
+      "sha256": "7858d2728fc0cdf0dd6d2074bec3f6fe893f14dbc818bb52bdeef63437177dcd"
+    },
     {
       "path": "scripts/blender/kit/_river.py",
       "sha256": "56a0d89a32559539626ae161da47c4baa132a6e0dc425c5ca333d98b72ca29ba"
     },
     {
-      "path": "scripts/blender/kit/_river_dress.py",
-      "sha256": "3761223a50d85b8cdfb1cb1bce63902d91e82278ebf608f2185e3de35981deb5"
-    },
-    {
       "path": "scripts/blender/kit/_spring.py",
       "sha256": "b548707da2708223389671f561d9e76ad94971b7f3a9c2ca0133fc6a2075dcd6"
+    },
+    {
+      "path": "scripts/blender/kit/_water_stones.py",
+      "sha256": "a6cf574c978144c3d15eff8aaa4cad29dfbc3c1aefb3fd7ee43980fdb0ee3c55"
     }
   ],
   "lodTris": {
-    "river_spring_center_lod0": 270,
-    "river_spring_center_lod1": 114,
-    "river_spring_center_lod2": 40
+    "river_spring_center_lod0": 2278,
+    "river_spring_center_lod1": 507,
+    "river_spring_center_lod2": 90
   },
   "nodes": [
     "river_spring_center",

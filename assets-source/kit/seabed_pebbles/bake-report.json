@@ -1,51 +1,97 @@
 {
+  "bakeStats": {
+    "albedoMeanLinear": {
+      "granite11": [
+        0.2147,
+        0.2091,
+        0.1708
+      ],
+      "granite23": [
+        0.2424,
+        0.2338,
+        0.1959
+      ],
+      "granite38": [
+        0.2345,
+        0.2311,
+        0.1832
+      ],
+      "pale63": [
+        0.431,
+        0.3948,
+        0.3349
+      ],
+      "seabed74": [
+        0.23,
+        0.2203,
+        0.1889
+      ],
+      "slate52": [
+        0.1757,
+        0.1748,
+        0.1685
+      ],
+      "warm41": [
+        0.2798,
+        0.2257,
+        0.1682
+      ]
+    },
+    "lod2Keeps": 2,
+    "topM": 0.0848,
+    "widthsM": [
+      0.35,
+      0.337,
+      0.317,
+      0.279,
+      0.246,
+      0.202
+    ]
+  },
   "blender": "5.2.2 LTS",
   "channels": {
+    "albedo": {
+      "colorspace": "srgb",
+      "size": 1024
+    },
     "masks": {
       "colorspace": "linear",
-      "size": 32
+      "size": 256
+    },
+    "normal": {
+      "colorspace": "linear",
+      "size": 512
+    },
+    "orm": {
+      "colorspace": "linear",
+      "size": 512
     }
   },
-  "device": "none",
-  "marginPx": 0,
-  "masks": {
-    "ao": 1.0,
-    "night": 0.0,
-    "porosity": 0.0,
-    "snow": 0.0
-  },
-  "reason": "colour-only slot; uniform masks, no Cycles bake",
-  "receiverSignature": "235103bd146e604bc26d9a5a5f4ddfe0cf4c6afa135f9fb251d52054ed637562",
+  "device": "none (numpy-drawn atlas, no Cycles bake)",
+  "lod2Drops": {},
+  "marginPx": 10,
+  "receiverSignature": "8172079bafd71c4986c4ae3b202102c56719296c9d279a0e4315776450afb610",
   "samples": 0,
-  "skipped": true,
-  "stones": {
-    "count": 6,
-    "lod2Keeps": 3,
-    "pxAt150m": [
-      2.7,
-      2.47,
-      1.85,
-      1.69,
-      1.68,
-      1.62
+  "shape": {
+    "colliderReach": 0.531,
+    "max": [
+      0.44999998807907104,
+      0.4490000009536743,
+      0.08500000089406967
     ],
-    "pxAt400m": [
-      1.05,
-      0.96,
-      0.72,
-      0.65,
-      0.65,
-      0.63
+    "min": [
+      -0.37599998712539673,
+      -0.45899999141693115,
+      -0.02800000086426735
     ],
-    "reachM": 0.5393,
-    "topM": 0.0846,
-    "widthsM": [
-      0.3243,
-      0.2966,
-      0.2222,
-      0.2028,
-      0.2018,
-      0.1945
-    ]
+    "reach": 0.531
+  },
+  "skipped": false,
+  "texelDensityPxPerM": {
+    "coast_pebble": {
+      "max": 1359.3,
+      "median": 758.7,
+      "min": 563.8
+    }
   }
 }

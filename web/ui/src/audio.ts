@@ -689,7 +689,7 @@ export class GameAudio {
         this.trainEvents.push({ train: e.id, x: e.x, z: e.z, at: ctx.currentTime, kind: "clunk" });
         continue;
       }
-      if (e.type === "boatStroke" || e.type === "sailFlap" || e.type === "shipEngine") {
+      if (e.type === "boatStroke" || e.type === "sailFlap" || e.type === "shipEngine" || e.type === "shipHorn") {
         this.boatEvents.push({ boat: e.id, kind: BOAT_EVENT_KIND[e.type]!, x: e.x, z: e.z });
         continue;
       }
@@ -1263,7 +1263,7 @@ export class GameAudio {
 
   private playBoat(ctx: AudioContext, p: BoatPlay): void {
     this.playAt(p.cue, p.x, p.z, p.gain, p.rate);
-    const event = { oar: "boatStroke", sail: "sailFlap", engine: "shipEngine" }[p.kind];
+    const event = { oar: "boatStroke", sail: "sailFlap", engine: "shipEngine", horn: "shipHorn" }[p.kind];
     const t = round(ctx.currentTime, 3);
     this.boatRecent.push({ id: p.cue, event, boat: p.boat, t, gain: round(p.gain), rate: round(p.rate) });
     if (this.boatRecent.length > 16) this.boatRecent.shift();
